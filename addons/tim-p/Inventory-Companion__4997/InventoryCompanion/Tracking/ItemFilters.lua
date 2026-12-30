@@ -17,6 +17,10 @@ local definitions = {
     { id = "junk", name = "Items: Marked as junk", label = "Marked as junk" },
     { id = "stolen", name = "Items: Stolen", label = "Stolen" },
     { id = "treasure", name = "Items: Treasures", label = "Treasures" },
+    { id = "ttcTrash", name = "TTC: Trash", label = "TTC Trash" },
+    { id = "ttcTreasure", name = "TTC: Valuable", label = "TTC Valuable" },
+    { id = "ttcJackpot", name = "TTC: Jackpot", label = "TTC Jackpot" },
+    { id = "ttcUnknown", name = "TTC: Unknown", label = "Unknown TTC" },
     { id = "myAlliance", name = "PVP (My Alliance)", label = "PVP (My Alliance)" },
     { id = "otherAlliance", name = "PVP (Not My Alliance)", label = "PVP (Not My Alliance)" },
     { id = "tradeableBindOnEquip", name = "Tradeable: Bind on equip (tradeable)", label = "Bind on equip (tradeable)" },
@@ -213,12 +217,26 @@ local function IsTradeable(facts)
 end
 
 function filters.Evaluate(condition, facts)
-    assert(type(condition) == "table" and definitionsById[condition.id],
+    assert(type(condition) == "table" and (definitionsById[condition.id] or condition.id == "__ttcBand"),
         "Item filter evaluation requires a known condition")
     assert(type(facts) == "table" and type(facts.values) == "table",
         "Item filter evaluation requires a fact context")
     local id = condition.id
-    if id == "craftedByMe" or id == "notCraftedByMe" then
+    if id == "ttcTrash" or id == "ttcTreasure" or id == "ttcJackpot"
+        or id == "ttcUnknown" or id == "__ttcBand" then
+        local band = ReadFact(facts, "ttcBand", function()
+            return this.TamrielTradeCentre.ClassifyItem(facts.itemLink, facts.bagId, facts.slotIndex)
+        end)
+        if band == nil then return nil end
+        if id == "__ttcBand" then
+            assert(type(condition.band) == "string", "TTC band condition requires a band")
+            return band == condition.band
+        end
+        if id == "ttcTrash" then return band == "trash" end
+        if id == "ttcTreasure" then return band == "treasure" end
+        if id == "ttcJackpot" then return band == "jackpot" end
+        return band == "noData"
+    elseif id == "craftedByMe" or id == "notCraftedByMe" then
         local creator = ReadCreator(facts)
         local player = ReadFact(facts, "player", function()
             if type(GetUnitName) ~= "function" then return nil end

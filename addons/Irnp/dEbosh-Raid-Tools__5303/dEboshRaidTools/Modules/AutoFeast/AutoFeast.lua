@@ -1,3 +1,4 @@
+local L = RaidTools.L
 local ZO_SavedVars = RaidTools.SavedVars
 local LibAddonMenu2 = LibAddonMenu2 and RaidTools.LAM("AutoFeast")
 local EVENT_MANAGER = RaidTools.Events("AutoFeast", "AutoFeast")
@@ -11,8 +12,8 @@ local defaults = {
     enabled = true,
     food = { id = 0, pve = true, pvp = true, early = 10, low = 10 },
     torte = { id = 0, pve = false, pvp = true, early = 0, low = 3 },
-    combatRemind = true, combatSlot = false,
-    screen = true, chat = true, seconds = 3, fontSize = 30, offsetY = -250,
+    combatRemind = true,
+    screen = true, chat = true, seconds = 3, fontSize = 30, offsetX = 0, offsetY = -250,
     warn = { enabled = true, pve = true, pvp = true, minutes = 0, every = 60 },   -- "you have no food"
     torteLeft = 0, torteBuffs = {},   -- learned buff ids of war tortes
 }
@@ -23,7 +24,7 @@ local retryAt = { food = 0, torte = 0 }
 local blocked = {}             -- kinds stopped for safety, until the choice changes
 local lastCount = {}           -- last seen size of the chosen stacks
 local torteCount, buffsBefore, lastTick
-local remindAt, previousSlot, foodSlot = 0, nil, nil
+local remindAt = 0
 local warnAt = 0
 
 local function isTorte(id)
@@ -113,7 +114,7 @@ local function announce(text, icon, force)
     if not (sv.screen or force) then return end
     label:SetFont(string.format("$(BOLD_FONT)|%d|soft-shadow-thick", sv.fontSize))
     label:ClearAnchors()
-    label:SetAnchor(CENTER, GuiRoot, CENTER, 0, sv.offsetY)
+    label:SetAnchor(CENTER, GuiRoot, CENTER, sv.offsetX, sv.offsetY)
     local image = icon and string.format("|t%d:%d:%s|t ", sv.fontSize + 8, sv.fontSize + 8, icon) or ""
     label:SetText(image .. text)
     label.until_ = GetFrameTimeSeconds() + sv.seconds
@@ -135,12 +136,12 @@ local function checkStock(kind)
     local count, _, name = findItem(cfg.id)
     local last = lastCount[kind]
     lastCount[kind] = count
-    cfg.name = name or cfg.name or "выбранный предмет"
+    cfg.name = name or cfg.name or L("выбранный предмет")
     if last and count >= last then return end
     if count == 0 then
-        chat("|cFF4040закончилось:|r " .. cfg.name)
+        chat(L("|cFF4040закончилось:|r ") .. cfg.name)
     elseif count <= cfg.low then
-        chat(string.format("заканчивается %s, осталось %d шт.", cfg.name, count))
+        chat(string.format(L("заканчивается %s, осталось %d шт."), cfg.name, count))
     end
 end
 
@@ -155,14 +156,14 @@ local function confirm()
     if not use then return end
     local count = findItem(use.id)
     if count >= use.count then return end   -- the game refused, try again later
-    local what = use.kind == "food" and "Еда съедена: " or "Тортик съеден: "
+    local what = use.kind == "food" and L("Еда съедена: ") or L("Тортик съеден: ")
     announce(what .. use.name, use.icon)
     if use.kind == "torte" then
         if not learnTorte(use.before) then sv.torteLeft = TORTE_SECONDS end
     elseif timeLeft("food") == 0 then
         -- unknown food: better stop than eat the whole stack
         blocked.food = true
-        chat(use.name .. " съедено, но бафф еды не распознан. Автоеда остановлена, выберите другое блюдо.")
+        chat(use.name .. L(" съедено, но бафф еды не распознан. Автоеда остановлена, выберите другое блюдо."))
     end
 end
 
@@ -179,7 +180,7 @@ local function tryEat(kind)
     return true
 end
 
--- the game does not let an addon eat in combat: remind, and if asked, ready the quickslot
+-- the game does not let an addon eat in combat, so only remind
 local function combatHelp()
     local cfg = sv.food
     local needed = sv.enabled and sv.combatRemind and IsUnitInCombat("player") and not IsUnitDead("player")
@@ -187,24 +188,12 @@ local function combatHelp()
     local count, _, name, icon
     if needed then count, _, name, icon = findItem(cfg.id) end
     if not needed or count == 0 then
-        -- give the potion (or whatever was selected) back
-        if previousSlot and GetCurrentQuickslot() == foodSlot then SetCurrentQuickslot(previousSlot) end
-        previousSlot, foodSlot, remindAt = nil, nil, 0
+        remindAt = 0
         return
-    end
-    if sv.combatSlot and not previousSlot then
-        for slot = 1, 8 do
-            local link = GetSlotItemLink(slot, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
-            if GetItemLinkItemId(link) == cfg.id and slot ~= GetCurrentQuickslot() then
-                previousSlot, foodSlot = GetCurrentQuickslot(), slot
-                SetCurrentQuickslot(slot)
-                break
-            end
-        end
     end
     if GetFrameTimeSeconds() >= remindAt then
         remindAt = GetFrameTimeSeconds() + 30
-        announce("Пора поесть: " .. name .. " (быстрый слот)", icon)
+        announce(L("Пора поесть: ") .. name .. L(" (быстрый слот)"), icon)
     end
 end
 
@@ -222,8 +211,8 @@ local function warnNoFood()
     local now = GetFrameTimeSeconds()
     if now < warnAt then return end
     warnAt = now + cfg.every
-    local text = left == 0 and "Еда не съедена!"
-        or string.format("Еда заканчивается: %d мин.", math.ceil(left / 60))
+    local text = left == 0 and L("Еда не съедена!")
+        or string.format(L("Еда заканчивается: %d мин."), math.ceil(left / 60))
     announce("|cFF4040" .. text .. "|r", nil, true)
 end
 
@@ -256,7 +245,7 @@ local function choose(kind, id)
 end
 
 local function foodChoices()
-    local names, values, seen = { "Не есть" }, { 0 }, {}
+    local names, values, seen = { L("Не есть") }, { 0 }, {}
     for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
         local itemType = GetItemType(BAG_BACKPACK, slot)
         local id = GetItemId(BAG_BACKPACK, slot)
@@ -269,16 +258,16 @@ local function foodChoices()
     end
     -- keep the chosen food in the list even when the stack is empty
     if sv.food.id ~= 0 and not seen[sv.food.id] then
-        names[#names + 1] = (sv.food.name or "Выбранное") .. " (0)"
+        names[#names + 1] = (sv.food.name or L("Выбранное")) .. " (0)"
         values[#values + 1] = sv.food.id
     end
     return names, values
 end
 
 local function torteChoices()
-    local names, values = { "Не есть" }, { 0 }
+    local names, values = { L("Не есть") }, { 0 }
     for i, id in ipairs(TORTES) do
-        names[#names + 1] = string.format("%s: %d шт.", TORTE_NAMES[i], (findItem(id)))
+        names[#names + 1] = string.format(L("%s: %d шт."), L(TORTE_NAMES[i]), (findItem(id)))
         values[#values + 1] = id
     end
     return names, values
@@ -322,8 +311,6 @@ local function initSettings()
         { type = "button", name = "Обновить списки", func = refreshLists },
         { type = "submenu", name = "Если еда кончается в бою", controls = {
             value("checkbox", "Напоминать на экране", root, "combatRemind"),
-            value("checkbox", "Выбирать еду в быстром слоте (потом вернуть прежний)", root, "combatSlot",
-                { warning = "Пока еда не съедена, вместо зелья будет выбрана еда." }),
         } },
         { type = "submenu", name = "Предупреждение «еда не съедена»", controls = {
             value("checkbox", "Предупреждать, если нет еды", function() return sv.warn end, "enabled"),
@@ -339,9 +326,10 @@ local function initSettings()
             value("checkbox", "Сообщения в чат о запасах", root, "chat"),
             value("slider", "Размер надписи", root, "fontSize", { min = 18, max = 54, step = 1 }),
             value("slider", "Сколько секунд показывать", root, "seconds", { min = 1, max = 10, step = 1 }),
+            value("slider", "Положение по горизонтали", root, "offsetX", { min = -900, max = 900, step = 10 }),
             value("slider", "Положение по вертикали", root, "offsetY", { min = -500, max = 500, step = 10 }),
             { type = "button", name = "Показать пример",
-                func = function() announce("Еда съедена: пример") end },
+                func = function() announce(L("Еда съедена: пример")) end },
         } },
     })
     CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(opened)
@@ -361,9 +349,12 @@ local function onLoaded(_, addon)
     label:SetHidden(true)
 
     initSettings()
+    RaidTools.AddHandle("Auto Feast", function() return sv.offsetX, sv.offsetY, 420, sv.fontSize + 24 end,
+        function(x, y) sv.offsetX, sv.offsetY = x, y end,
+        function() return sv.screen or sv.warn.enabled end)
     SLASH_COMMANDS["/feast"] = function()
         sv.enabled = not sv.enabled
-        d("Auto Feast: " .. (sv.enabled and "включён" or "выключен"))
+        d("Auto Feast: " .. (sv.enabled and L("включён") or L("выключен")))
     end
     -- eat right after a fight instead of waiting out the retry pause
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)

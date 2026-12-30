@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026.12.29.03
+- **Start here now covers one account with several characters.** Step 2 has the three switches that give every character on the main account the same game settings, keybinds, and chat and meter spots. They were only in settings, so new players missed them and had to log in again. Step 1 says the addon works for one account as well as several. Thanks to the guild member who reported it. A reload of the UI is enough.
+
+## 2026.12.29.02
+- **New players notice Start here.** On a new install the Start here button is bright until the guide is finished, says "Continue: step 2 of 7" when you stopped on the way, and the settings window asks "New here?" on top. Skip closes the guide. Nothing changes if you already had the addon.
+- Needs LibFury 2026.12.29.08. A reload of the UI is enough.
+
+## 2026.12.29.01
+- **New settings window.** Settings > Addons > Fury's Account Sync now starts with a big button, "Open the settings window". The window holds the same settings as short rows: the small buttons at the end of a row turn it on or off, a click on a row shows the rest of its settings on the right, and there is a search box and "Only what is on". "What to copy" and "Which addons" are pages of their own there, one row per tick box, so the long addon list can be searched and cut down to what is ticked. The gear on the addon's window opens it, and the gear on the settings window opens the page under Settings > Addons. No setting changed. Needs LibFury 2026.12.29.02. A reload of the UI is enough.
+
+## 2026.12.28.01
+- The first login of an account with this addon no longer writes a line into chat. It shows the small welcome pop-up with a button that opens the window. With an older LibFury it is still a chat line.
+
+## 2026.12.27.04
+- Guild Toolset: the Guild rules (bank alert limits, bank space, inactivity, milestones) of a guild your main account isn't in now stay as you set them on each account. Before, every copy put them back to the main account's general ones.
+
+## 2026.12.27.03
+- Guild Toolset: each account now keeps its own list of guilds to get alerts from, and its own choice of whether a report opens at login. Before, they were copied from the main account, and guilds you had turned off on another account came back on.
+
+## 2026.12.27.02
+- Tidied up the code: long files and functions are split by job. Nothing you see or do changes.
+
+## 2026.12.27.01
+- Builds page: in French, Spanish and Russian the words beside a tick box ran over the next tick box. A box now starts after the words of the one before it.
+
 ## 2026.12.26.01
 - **Watch the intro video** is on the first and the last step of Start here. It opens the video in your browser, and the game asks first.
 

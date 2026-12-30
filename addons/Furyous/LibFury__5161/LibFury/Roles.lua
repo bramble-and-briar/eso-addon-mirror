@@ -115,6 +115,26 @@ function Roles.StepAside()
     end
 end
 
+-- The three role windows act as one: the window of the role you click opens where this one stood, as tall, on the
+-- same tab and pinned the same way.
+local function Swap(role, key)
+    local own, other, from = Roles.list[role], Roles.list[key], Roles.windows[role]
+    local A, Z = own and own.toolset, other and other.toolset
+    local left, top, height = from:GetLeft(), from:GetTop(), from:GetHeight()
+    if A and Z then
+        local size = A.SV().pageSize
+        Z.SV().pagePinned = A.SV().pagePinned
+        Z.SV().pageSize = size and { w = size.w, h = size.h } or nil
+    end
+    if own and own.hide then own.hide() end
+    if other and other.show then other.show(A and A.PageOn()) end
+    local to = Roles.windows[key]
+    if not to or to == from then return end
+    to:ClearAnchors()
+    to:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, left, top)
+    to:SetHeight(height)
+end
+
 function Roles.Row(T, win, role)
     Roles.windows[role] = win
     if Roles.Count() < 2 or win.furyRoleRow then return win.furyRoleRow end
@@ -128,11 +148,7 @@ function Roles.Row(T, win, role)
     local x = 12
     for _, key in ipairs(Roles.order) do
         if Roles.list[key] then
-            local tab = T.Tab(name .. key, row, { OnClicked = function()
-                local own, other = Roles.list[role], Roles.list[key]
-                if own and own.hide then own.hide() end
-                if other and other.show then other.show() end
-            end })
+            local tab = T.Tab(name .. key, row, { OnClicked = function() Swap(role, key) end })
             tab:SetText(Roles.Name(key))
             local width = tab:GetLabelControl():GetTextWidth() + 24
             tab:SetDimensions(width, 30)

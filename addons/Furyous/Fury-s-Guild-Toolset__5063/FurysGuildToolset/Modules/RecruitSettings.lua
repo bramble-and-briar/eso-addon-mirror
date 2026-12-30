@@ -234,9 +234,9 @@ function Recruit:BuildSettings(options)
     self.panel = GT.Settings:AddPage("Recruit", GetString(SI_FURYSGUILDTOOLSET_RECRUITING), controls, true)
     GT.Settings:AddPointer(options, GetString(SI_FURYSGUILDTOOLSET_RECRUITING),
         GetString(SI_FURYSGUILDTOOLSET_ZONE_ADS_THE_ZONE_TOUR_WELCOMES),
-        function() self:OpenSettings() end, function() return self.sv.enabled end)
+        function() LibAddonMenu2:OpenToPanel(self.panel) end, function() return self.sv.enabled end)
 end
 
 function Recruit:OpenSettings()
-    LibAddonMenu2:OpenToPanel(self.panel)
+    GT.Settings:ShowWindow(GetString(SI_FURYSGUILDTOOLSET_RECRUITING))
 end

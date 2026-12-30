@@ -10,6 +10,7 @@
       SetTracker.lua     gear set procs, cooldowns and the re-proc cue
       DebuffTracker.lua  Major debuffs on your target and on you
       SiegeTracker.lua   siege icons (fed by the danger listeners here)
+      RiposteTracker.lua Riposte Champion star: armed hit, cooldown, ready
       PerfMeter.lua      FPS and ping readout (bottom-left corner)
       Synergy.lua        synergy priority order (game priority overrides)
       Reposition.lua     move / scale every frame with a gamepad stick
@@ -51,7 +52,7 @@ local Tech = Tech
 
 Tech.name        = "Tech"            -- must match the folder and manifest name exactly
 Tech.displayName = "Tech"
-Tech.version     = "1.3.5"
+Tech.version     = "1.4.0"
 Tech.svName      = "TechSavedVars"   -- must match "## SavedVariables:" in Tech.addon
 Tech.svVersion   = 1
 
@@ -61,8 +62,9 @@ local NS = Tech.name
 -- Bump when the compact bar layout defaults change, so existing players
 -- get the new sizes once (their positions are kept).
 local BAR_LAYOUT_VERSION = 2
--- 1.3.0 replaced the set bars with icons: set / debuff sizes reset once.
-local ICON_LAYOUT_VERSION = 1
+-- 1: 1.3.0 replaced the set bars with icons (set / debuff sizes reset once).
+-- 2: 1.4.0 made the set row one icon longer (see MigrateSavedVars).
+local ICON_LAYOUT_VERSION = 2
 
 ----------------------------------------------------------------------
 -- Defaults (category / skill tables are filled from AbilityData.lua)
@@ -137,6 +139,16 @@ Tech.defaults = {
         offsetX  = 0,
         offsetY  = -180,
         items = {},      -- [dangerKey] = { enabled }
+    },
+    riposte = {
+        enabled    = true,  -- only shows while the star is slotted
+        showReady  = true,  -- keep the icon up while Riposte is ready
+        scale      = 1.0,
+        iconSize   = 40,
+        fontSize   = 18,
+        timeColors = true,  -- border fades green -> orange -> red while the hit is armed
+        offsetX    = 430,   -- just below the gear set icons
+        offsetY    = 268,
     },
     perf = {
         enabled  = true,  -- FPS and ping readout
@@ -1165,10 +1177,11 @@ function Tech.RefreshActivation()
         state.debugMode = debugMode
     end
 
-    -- Gear set and Major debuff trackers only watch you and your target,
-    -- so they run in every zone (sets like Alkosh are PvE staples).
+    -- Gear set, Major debuff and Riposte trackers only watch you and your
+    -- target, so they run in every zone (sets like Alkosh are PvE staples).
     Tech.Sets.SetActive(sv.enabled and sv.sets.enabled)
     Tech.Debuffs.SetActive(sv.enabled and sv.debuffs.enabled)
+    Tech.Riposte.SetActive(sv.enabled and sv.riposte.enabled)
     Tech.Perf.Refresh()
     Tech.UI.RequestUpdate()
 end
@@ -1191,7 +1204,7 @@ end
 
 -- Every movable frame keeps offsetX / offsetY / scale in one of these
 -- SavedVariables tables (the sliders and the joystick mode share them).
-Tech.FRAME_KEYS = { "alerts", "bars", "sets", "debuffs", "siege", "perf" }
+Tech.FRAME_KEYS = { "alerts", "bars", "sets", "debuffs", "siege", "riposte", "perf" }
 
 function Tech.ResetFramePosition(frameKey)
     local def = Tech.defaults[frameKey]
@@ -1306,6 +1319,7 @@ function Tech.ResetSession()
     Tech.Sets.Reset()
     Tech.Debuffs.Reset()
     Tech.Siege.Reset()
+    Tech.Riposte.Reset()
 end
 
 ----------------------------------------------------------------------
@@ -1317,7 +1331,7 @@ local function ParseXY(args)
 end
 
 -- Slash words for each movable frame.
-local FRAME_BY_WORD = { alert = "alerts", bars = "bars", sets = "sets", debuffs = "debuffs", siege = "siege", fps = "perf", ping = "perf" }
+local FRAME_BY_WORD = { alert = "alerts", bars = "bars", sets = "sets", debuffs = "debuffs", siege = "siege", riposte = "riposte", fps = "perf", ping = "perf" }
 
 local function SlashHandler(text)
     local cmd, rest = (text or ""):match("^%s*(%S*)%s*(.-)%s*$")
@@ -1354,7 +1368,7 @@ local function SlashHandler(text)
             sv[FRAME_BY_WORD[which]].scale = zo_clamp(value, 0.5, 2)
             Tech.UI.ApplyLayout()
         else
-            Print("Usage: /tech scale alert|bars|sets|debuffs|siege|fps <0.5 - 2.0>")
+            Print("Usage: /tech scale alert|bars|sets|debuffs|siege|riposte|fps <0.5 - 2.0>")
         end
     elseif cmd == "debug" then
         sv.debug = not sv.debug
@@ -1369,12 +1383,15 @@ local function SlashHandler(text)
         Tech.RefreshActivation()
         Print(sv.enabled and "Enabled." or "Disabled.")
     elseif cmd == "status" or cmd == "mem" then
-        Print(string.format("Listening: %s | PvP zone: %s | Duel: %s | Listeners: %d (+%d sets, +%d debuffs) | Active bars: %d",
+        Print(string.format("Listening: %s | PvP zone: %s | Duel: %s | Listeners: %d (+%d sets, +%d debuffs, +%d Riposte) | Active bars: %d",
             tostring(Tech.IsListening()), tostring(Tech.IsInPvPZone()), tostring(duel.active),
-            Tech.GetListenerCount(), Tech.Sets.GetListenerCount(), Tech.Debuffs.GetListenerCount(), #bursts))
+            Tech.GetListenerCount(), Tech.Sets.GetListenerCount(), Tech.Debuffs.GetListenerCount(),
+            Tech.Riposte.GetListenerCount(), #bursts))
+        Print(Tech.Sets.GetStatusText("GORETHIEF"))
+        Print(Tech.Riposte.GetStatusText())
         Print(Tech.Sync.GetStatusText() .. " | " .. Tech.GetMemoryText())
     else
-        Print("Commands: /tech move | unlock | lock | test | reset | alert|bars|sets|debuffs|siege|fps <x> <y> | scale alert|bars|sets|debuffs|siege|fps <n> | synergies | debug | log | on | off | status")
+        Print("Commands: /tech move | unlock | lock | test | reset | alert|bars|sets|debuffs|siege|riposte|fps <x> <y> | scale alert|bars|sets|debuffs|siege|riposte|fps <n> | synergies | debug | log | on | off | status")
         Print("/techdebug logs every hostile ability that touches you for 10 seconds.")
     end
 end
@@ -1437,14 +1454,26 @@ local function MigrateSavedVars(sv)
     end
     -- 1.3.0: set bars became icons. Use the new icon sizes once and drop
     -- the old bar sizes; positions and scale are kept.
-    if (sv.iconLayout or 0) < ICON_LAYOUT_VERSION then
+    local iconLayout = sv.iconLayout or 0
+    if iconLayout < 1 then
         local st, sdef = sv.sets, Tech.defaults.sets
         st.iconSize, st.spacing, st.fontSize = sdef.iconSize, sdef.spacing, sdef.fontSize
         st.width, st.height = nil, nil
         local db, ddef = sv.debuffs, Tech.defaults.debuffs
         db.iconSize, db.fontSize = ddef.iconSize, ddef.fontSize
-        sv.iconLayout = ICON_LAYOUT_VERSION
+    elseif iconLayout < 2 then
+        -- 1.4.0: Gorethief made the set row one icon longer. The row is
+        -- placed by its centre, so move it half an icon: the icons stay
+        -- exactly where the player put them.
+        local st = sv.sets
+        local half = zo_round((st.iconSize + st.spacing) * (st.scale or 1) / 2)
+        if st.vertical then
+            st.offsetY = st.offsetY + half
+        else
+            st.offsetX = st.offsetX + half
+        end
     end
+    sv.iconLayout = ICON_LAYOUT_VERSION
     -- A colour that is not a valid RGBA table falls back to the default.
     for _, cfg in pairs(sv.bars.skills) do
         local c = cfg.color
@@ -1503,6 +1532,7 @@ local function OnAddOnLoaded(eventCode, addOnName)
     Tech.Sets.Initialize()
     Tech.Debuffs.Initialize()
     Tech.Siege.Initialize()
+    Tech.Riposte.Initialize()
     Tech.Perf.Initialize()
     Tech.Reposition.Initialize()
     Tech.UI.FinishInitialize()

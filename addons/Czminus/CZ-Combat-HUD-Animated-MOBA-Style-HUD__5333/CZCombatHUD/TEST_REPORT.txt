@@ -1,0 +1,55 @@
+CZ Combat HUD 1.2.4 — Release candidate verification
+Live API manifest 101051 (Update 51) and required LibAddonMenu-2.0 >=43.
+- Verified localized DDS-only instruction and reference to ESOUI description.
+- Native inventory BAG_WORN event filter enabled; no native settings edits.
+- All 140 original portraits, fixed local slots, native emblem fallback,
+  circular mask path and per-character selection regression retained.
+- Existing simulated UI, cooldown, shield/Trauma, stats, death/restore,
+  native gameplay controls, texture-path and layout regressions retained.
+- Offline tests only; experimental local texture probing, mask appearance,
+  real client texture cache and compatibility with other addons require
+  actual client testing. Do not claim official certification.
+- XP arc regression: the former first-quarter fill was obscured by the
+  level/Champion badge. Recalibrated the existing atlas and fallback sweep
+  to the visible arc, retaining all artwork and positions.
+- CP580, 32,289 / 167,811 (19.24%): old atlas tile showed 0% visible fill;
+  new tile shows approximately 20% in an offline composite of real DDS
+  assets and the badge. Checked zero, positive minimum, full, and level 49.
+- Companion ultimate: validated native 101051 action bar resource/cost
+  getters against the extracted original UI source. The existing numeric
+  meter was not connected to the liquid renderer; now companion and player
+  each have independent liquid/ready state. Simulated 0%, 50%, 80%, 100%,
+  smooth gains, spending, changed companion/cost, actual cooldown, unusable
+  ability, unknown data, hide toggle, death/revive and dismiss/resummon.
+  Real-client companion charge display still requires in-game verification.
+PASS	103505	simulated checks
+
+1.2.3 targeted scene hotfix (offline):
+- ESO's native ZO_LootScene opens "loot" for keyboard loot windows.
+  The prior HUD/hudui-only allowlist erroneously released its native UI
+  hide reasons during that scene. Now loot and transitions between the
+  three combat scenes retain the custom HUD. No loot window, keybind,
+  looting action or item handling is modified.
+- Compiled all Lua modules and passed 175 focused assertions against the
+  production scene, state-change, timer and native restoration code,
+  including hud/hudui/loot transitions, ordinary menus, gamepad, theme,
+  disable, special action bars, death and another add-on's hide reason.
+- 103,505 checks above refer to the 1.2.2 full regression run, not a
+  repeated full suite on 1.2.3. Live-client loot behavior awaits testing.
+
+1.2.4 personal portrait probe mitigation (offline):
+- Reproduced the supplied file with a 256x256 DXT5 header, successfully
+  decoded RGBA; byte-for-byte identical to the bundled sorcerer Khajiit
+  male portrait. The input file itself was not modified or redistributed.
+- Replaced invisible 1px/zero-alpha probes with explicit visible native
+  thumbnails for up to five seconds and a known shipped reference.
+  This addresses possible lazy-render texture loading; live verification
+  is necessary to distinguish it from client path/texture cache failure.
+- Only validated native 256x256 candidates are added to the existing
+  dropdown. /czhud portraitdebug reports load/dimensions for ten fixed
+  paths and the reference. No arbitrary I/O, networking, directory scan,
+  file opening or external tool execution. Cleaned up on deactivation.
+- All Lua modules syntax checked; 53 focused mock assertions passed
+  for visible/lazy texture load, valid and invalid dimensions, missing
+  files, repeat scan, all ten slots and cancellation. Prior suites above
+  were run on prior versions and not rerun on this build.

@@ -82,12 +82,11 @@ function Raffle:ConfirmText(r, b)
     local template = zo_strtrim(self.sv.confirmBody or "") ~= "" and self.sv.confirmBody or CONFIRM_BODY
     local body = FillConfirm(template, values)
     -- A long list of ticket numbers can run past the game's mail length; shorten it.
-    if #body > MAIL_BODY_MAX and #b.ranges > 1 then
+    if ZoUTF8StringLength(body) > MAIL_BODY_MAX and #b.ranges > 1 then
         values.numbers = string.format(GetString(SI_FURYSGUILDTOOLSET_OUT_NUMBER_GROUPS), #b.ranges, b.ranges[1][1], b.ranges[#b.ranges][2])
         body = FillConfirm(template, values)
     end
-    if #body > MAIL_BODY_MAX then body = body:sub(1, MAIL_BODY_MAX) end
-    return subject, body
+    return subject, LibFury.Cut(body, MAIL_BODY_MAX)
 end
 
 function Raffle:MarkConfirmed(r, who, n, how)

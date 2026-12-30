@@ -164,6 +164,7 @@ local function Listen(on)
         GROUP_FINDER_SEARCH_MANAGER:UnregisterCallback("OnGroupFinderSearchResultsUpdated", OnResults)
         GROUP_FINDER_KEYBOARD_FRAGMENT:UnregisterCallback("StateChange", OnGameFinder)
         EVENT_MANAGER:UnregisterForUpdate(NAME .. "Search")
+        EVENT_MANAGER:UnregisterForUpdate(NAME .. "Results")
         QuietLongSearch(false)
         GF.SetBlink(false)
         if not GameFinderOpen() then RequestSetGroupFinderExpectingUpdates(false) end

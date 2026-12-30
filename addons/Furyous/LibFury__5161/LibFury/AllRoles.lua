@@ -7,8 +7,9 @@ local Roles = L.Roles
 local MIXED = -1                 -- the drop-down's value when the boxes are not all set the same
 
 -- What else can be on in a role than its boxes: saved field, name.
-local MORE = { { "fightsOn", SI_LIBFURY_KEEP_FIGHTS }, { "fightsBossOnly", SI_LIBFURY_BOSS_ONLY },
-    { "fightsOpen", SI_LIBFURY_OPEN_AFTER }, { "shareOn", SI_LIBFURY_SHARE_NAME } }
+local MORE = { { "fightsOn", SI_LIBFURY_KEEP_FIGHTS, SI_LIBFURY_KEEP_FIGHTS_TIP },
+    { "fightsBossOnly", SI_LIBFURY_BOSS_ONLY, SI_LIBFURY_BOSS_ONLY_TIP },
+    { "fightsOpen", SI_LIBFURY_OPEN_AFTER, SI_LIBFURY_OPEN_AFTER_TIP }, { "shareOn", SI_LIBFURY_SHARE_NAME, SI_LIBFURY_SHARE_TIP } }
 
 -- Numbers of the Fights box that one slider here sets in every role.
 local SLIDERS = { "fightsMinSeconds", "fightsMax" }
@@ -236,6 +237,25 @@ local function PlaceButtons(A)
             func = function() A.Theme.Confirm(yes, tip, yes, function() FirstPlaces(A) end) end }
 end
 
+-- The same rules for Battle HUD, each asked for one toolset: { name, tip, rule }.
+local function OneToolset(rule)
+    return {
+        Has = function(A) return rule.Has == nil or rule.Has(A, A.about) end,
+        Get = function(A) return rule.Get(A, A.about) end,
+        Set = function(A, on) rule.Set(A, A.about, on) end,
+    }
+end
+
+function Roles.SharedRules()
+    local list = { { SI_LIBFURY_W_ONLY_IN_COMBAT, SI_LIBFURY_ALL_COMBAT_TIP, OneToolset(COMBAT) },
+        { SI_LIBFURY_PLACES_SAME, SI_LIBFURY_PLACES_SAME_TIP, OneToolset(PLACES) },
+        { SI_LIBFURY_GLOW, SI_LIBFURY_GLOW_TIP, OneToolset(OUTLINE) },
+        { SI_LIBFURY_DARK_BACKGROUND, SI_LIBFURY_BOX_BG_TIP, OneToolset(FieldRule("boxBg")) } }
+    for _, part in ipairs(MORE) do list[#list + 1] = { part[2], part[3], OneToolset(FieldRule(part[1])) } end
+    return list
+end
+Roles.SharedAfterFight, Roles.SharedNames = AfterFight, PlayerNames
+
 function Roles.AllBox(A, o)
     local lists, box = {}, nil
     local function List(rule, name, tip)
@@ -262,7 +282,9 @@ function Roles.AllBox(A, o)
         local outline = List(OUTLINE, GetString(SI_LIBFURY_GLOW), GetString(SI_LIBFURY_GLOW_TIP))
         local dark = List(FieldRule("boxBg"), GetString(SI_LIBFURY_DARK_BACKGROUND), GetString(SI_LIBFURY_BOX_BG_TIP))
         box = A.OptionBox(GetString(SI_LIBFURY_ROLES_BOX), GetString(SI_LIBFURY_ROLES_BOX_TIP), {
-            { { type = "description", text = GetString(SI_LIBFURY_ROLES_BOX_TEXT) } },
+            { { type = "description", text = GetString(SI_LIBFURY_ROLES_BOX_TEXT) },
+              { type = "button", name = GetString(SI_LIBFURY_BH_OPEN), tooltip = GetString(SI_LIBFURY_BH_OPEN_TIP), width = "full",
+                func = function() A.ShowBattleHud() end } },
             { heading = GetString(SI_LIBFURY_TOOL_WHEN),
               { type = "checkbox", name = GetString(SI_LIBFURY_FOLLOW_ROLE), tooltip = GetString(SI_LIBFURY_FOLLOW_ROLE_TIP),
                 default = true, getFunc = Roles.Follow, setFunc = Roles.SetFollow },

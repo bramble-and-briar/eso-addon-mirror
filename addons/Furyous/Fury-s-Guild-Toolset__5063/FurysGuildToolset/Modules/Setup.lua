@@ -13,10 +13,6 @@ local function Module(id)
     return GT:GetModule(id)
 end
 
-local function OpenPanel(panel)
-    if panel then LibAddonMenu2:OpenToPanel(panel) end
-end
-
 -- Inactivity alerts are a setting of each guild. With no guild ticked yet, the switch shows what
 -- a guild will start with.
 local function InactiveOn()
@@ -74,7 +70,7 @@ local FEATURES = {
         tip = GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS_AND_BANK_HOPPERS_USE),
         get = function() return Module("log").sv.enabled end,
         set = function(on) Module("log").sv.enabled = on end,
-        settings = function() GT.Settings:Open() end,
+        settings = function() GT.Settings:Open("bank") end,
     },
     {
         id = "inactive", suggested = true, name = GetString(SI_FURYSGUILDTOOLSET_INACTIVE_MEMBERS), perGuild = true, tab = "inactive",
@@ -107,7 +103,7 @@ local FEATURES = {
         tip = GetString(SI_FURYSGUILDTOOLSET_FILLS_THE_TRADER_TAB_FROM_THE),
         get = function() return Module("trader").sv.enabled end,
         set = function(on) Module("trader").sv.enabled = on end,
-        settings = function() GT.Settings:Open() end,
+        settings = function() GT.Settings:Open("members") end,
     },
     {
         id = "recruit", name = GetString(SI_FURYSGUILDTOOLSET_RECRUITING), tab = "recruit",
@@ -115,7 +111,7 @@ local FEATURES = {
         tip = GetString(SI_FURYSGUILDTOOLSET_THIS_SWITCH_IS_FOR_AUTO_RECRUIT),
         get = function() return Module("recruit").sv.enabled end,
         set = SetRecruit,
-        settings = function() OpenPanel(Module("recruit").panel) end,
+        settings = function() Module("recruit"):OpenSettings() end,
     },
     {
         -- The Applications log has its own switch on the Recruiting page; the guide shows it too.
@@ -123,7 +119,7 @@ local FEATURES = {
         text = GetString(SI_FURYSGUILDTOOLSET_KEEPS_EVERY_GUILD_APPLICATION_IN_A),
         get = function() return Module("recruit").sv.appLog end,
         set = function(on) local recruit = Module("recruit"); recruit.sv.appLog = on; recruit:ListenApps() end,
-        settings = function() OpenPanel(Module("recruit").panel) end,
+        settings = function() Module("recruit"):OpenSettings() end,
     },
     {
         id = "events", name = GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), tab = "events",
@@ -131,7 +127,7 @@ local FEATURES = {
         tip = GetString(SI_FURYSGUILDTOOLSET_WORKS_WITH_SESH_POSTS_OR_ANY),
         get = function() return Module("events").sv.enabled end,
         set = function(on) Module("events"):SetEnabled(on) end,
-        settings = function() OpenPanel(Module("events").panel) end,
+        settings = function() Module("events"):OpenSettings() end,
     },
     {
         id = "raffle", name = GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2), reload = true, tab = "raffle",
@@ -139,7 +135,7 @@ local FEATURES = {
         tip = GetString(SI_FURYSGUILDTOOLSET_THE_PRIZE_TICKET_PRICE_AND_SALE),
         get = function() return Module("raffle").sv.enabled end,
         set = function(on) Module("raffle").sv.enabled = on end,
-        settings = function() OpenPanel(Module("raffle").panel) end,
+        settings = function() Module("raffle"):OpenSettings() end,
     },
     {
         id = "milestones", suggested = true, name = GetString(SI_FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES), reload = true, perGuild = true,
@@ -148,7 +144,7 @@ local FEATURES = {
         tip = GetString(SI_FURYSGUILDTOOLSET_USES_THE_JOIN_DATES_FROM_ROSTER),
         get = function() return Module("milestones").sv.enabled end,
         set = function(on) Module("milestones").sv.enabled = on end,
-        settings = function() GT.Settings:Open() end,
+        settings = function() GT.Settings:Open("members") end,
     },
     {
         id = "bankjunk", name = GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_JUNK),
@@ -156,7 +152,7 @@ local FEATURES = {
         tip = GetString(SI_FURYSGUILDTOOLSET_DECONSTRUCTABLE_ITEMS_WAIT_FOR_YOUR_NEXT),
         get = function() return Module("bankjunk").sv.enabled end,
         set = function(on) Module("bankjunk").sv.enabled = on; Module("bankjunk"):Listen() end,
-        settings = function() GT.Settings:Open() end,
+        settings = function() GT.Settings:Open("bank") end,
     },
     {
         id = "restack", name = GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_RESTACK),
@@ -164,10 +160,10 @@ local FEATURES = {
         tip = GetString(SI_FURYSGUILDTOOLSET_EACH_MOVE_SHOWS_IN_GUILD_HISTORY),
         get = function() return Module("restack").sv.enabled end,
         set = function(on) Module("restack").sv.enabled = on; Module("restack"):Listen() end,
-        settings = function() GT.Settings:Open() end,
+        settings = function() GT.Settings:Open("bank") end,
     },
     {
-        id = "crier", name = "Guild Crier", always = true, tab = "crier",
+        id = "crier", name = GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES), always = true, tab = "crier",
         text = GetString(SI_FURYSGUILDTOOLSET_YOUR_SAVED_GUILD_ZONE_AND_WHISPER),
         tip = GetString(SI_FURYSGUILDTOOLSET_ALWAYS_ON_OPEN_IT_FROM_THE),
         settings = OpenCrierSettings,
@@ -190,9 +186,11 @@ function Setup:OpenSettingsForTab(tabId)
     if feature then feature.settings() else GT.Settings:Open() end
 end
 
+
 -- Name of the settings page the gear opens for a tab, for its hover tip.
 local PAGE_NAMES = { rules = GetString(SI_FURYSGUILDTOOLSET_GUILD_RULES), recruit = GetString(SI_FURYSGUILDTOOLSET_RECRUITING),
-    events = GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), raffle = GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2), crier = "Guild Crier" }
+    events = GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), raffle = GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2),
+    crier = GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES) }
 local RULES_TABS = { members = true, inactive = true, bank = true, watchlist = true, capacity = true }
 
 function Setup:SettingsPageForTab(tabId)

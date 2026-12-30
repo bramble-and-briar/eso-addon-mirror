@@ -38,10 +38,8 @@
 --                                console's; true once it is over. The item is the one last made at every piece. into[i], for
 --                                standing listing i (Figures.Listing's): 0 where it is relevant, else why not:
 --                                Relevance.GONE, PLACELESS, DEAR or BEATEN (ELSEWHERE: not at `trader`). Of the level shown it leaves J.fair (its Fair
---                                Price), J.bound (the dearest price for one that passes, 0 none) and J.low (the cheapest
---                                for one that passes at a busy trader, 0 none)
+--                                Price) and J.bound (the dearest price for one that passes, 0 none)
 --   Relevance.Why(unfit) -> text or nothing   why such a listing is not relevant, for the words beside its row
---   Relevance.Tallied(tally) -> text   what the listings counted by their `unfit` come to, for the log
 --   Relevance.LIKELY             0.5: a going is likely sold from this chance up, a definition (more likely sold than
 --                                not), the one cut the item's Sales and a guild's Sales read
 --   Relevance.Status(sale, bought, relisted, removed, chance) -> status
@@ -210,7 +208,7 @@ end
 local function Turn(J, k, g, each)
   if g ~= J.group then
     J.group, J.run, J.units, J.isDoubted = g, 0, 0, false
-    J.fair, J.bounds[g], J.lows[g] = Out.by.price[g], 0, 0
+    J.fair, J.bounds[g] = Out.by.price[g], 0
     -- (where sales were set aside as of a market that is over, the doubt is less by as much: it stands among them as before)
     local left, aside = Out.by.weightSeen[g] + Out.by.weightGuessed[g], Out.by.aside[g]
     J.doubt = left > 0 and DOUBT * left / (left + aside) or DOUBT
@@ -239,7 +237,7 @@ local function Judge(J, i, g, each)
   if J.bounds[g] > 0 and each > J.bounds[g] then
     return Unless(i, Relevance.DEAR)
   elseif TraderTable.Busy(trader) then
-    J.units, J.lows[g] = J.units + In.listingStack[i], J.lows[g] > 0 and J.lows[g] or each
+    J.units = J.units + In.listingStack[i]
   end
   return 0
 end
@@ -247,7 +245,7 @@ end
 function Relevance.Begin(J, trader, isPage)
   J.trader, J.isPage, J.at, J.from, J.group, J.each, J.first, J.units = trader, isPage, 1, 1, 0, nil, 0, 0
   J.met, J.doubt = false, DOUBT
-  J.bounds, J.lows = J.bounds or {}, J.lows or {}
+  J.bounds = J.bounds or {}
 end
 
 function Relevance.Piece(J, into)
@@ -295,7 +293,6 @@ function Relevance.Piece(J, into)
   end
   J.fair = Out.price
   J.bound = g > 0 and J.fair > 0 and (J.bounds[g] > 0 and J.bounds[g] or J.fair * DOUBT_AT) or 0
-  J.low = g > 0 and J.lows[g] or 0
   return true
 end
 
@@ -310,12 +307,6 @@ end
 
 function Relevance.Why(unfit)
   return WHY[unfit]
-end
-
-function Relevance.Tallied(tally)
-  return Text.Format("%s likely gone, %s at a guild likely without a trader this week, %s too dear, %s no cheaper than at the busy traders",
-    Text.Whole(tally[Relevance.GONE] or 0), Text.Whole(tally[Relevance.PLACELESS] or 0), Text.Whole(tally[Relevance.DEAR] or 0),
-    Text.Whole(tally[Relevance.BEATEN] or 0))
 end
 
 function Relevance.Status(sale, bought, relisted, removed, chance)

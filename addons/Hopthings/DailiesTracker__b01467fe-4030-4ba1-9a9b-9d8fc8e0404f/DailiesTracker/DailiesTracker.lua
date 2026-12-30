@@ -16,7 +16,7 @@
 --
 -- Change it from Settings > Add-ons (needs LibHarvensAddonSettings) or in chat:
 --   /dt all   /dt todo   /dt show wrothgar always   /dt left 40   /dt right   /dt up 10   /dt down
---   /dt size 27   /dt width 360   /dt combat   /dt look   /dt scan   /dt reset
+--   /dt size 27   /dt width 360   /dt combat   /dt dungeon   /dt look   /dt scan   /dt reset
 
 local NAME = "DailiesTracker"
 local HOUR, DAY = 3600, 86400
@@ -28,6 +28,7 @@ M.DEFAULTS = {
 	size = 22, -- text size: 18, 22 or 27
 	width = 340,
 	combat = true, -- hide it in a fight
+	dungeon = true, -- hide it in dungeons, delves and trials
 	todo = false, -- the full list has only what is still to do
 }
 M.SIZES = { 18, 22, 27 }
@@ -1002,14 +1003,22 @@ function M:DrawBoard(rows, status)
 	hideFrom("Cell", #rows + 1)
 end
 
+-- Whether you are in a dungeon. The game means delves, public dungeons and trials by that as well,
+-- and may mean houses, which are not.
+function M.InDungeon()
+	return IsUnitInDungeon ~= nil and IsUnitInDungeon("player")
+		and not (GetCurrentZoneHouseId and (GetCurrentZoneHouseId() or 0) ~= 0)
+end
+
 -- Shown with the HUD when there is something to do, not under the full list, and not in a fight
--- unless that is switched off; and for a few seconds after a setting changes, so it can be placed
+-- or a dungeon unless that is switched off; and for a few seconds after a setting changes, so it can be placed
 -- from a menu.
 function M:Refresh()
 	if not self.window then
 		return
 	end
 	local wanted = self.hud and self.rows > 0 and not self.boardOpen and not (self.saved.combat and self.inCombat)
+		and not (self.saved.dungeon and M.InDungeon())
 	self.window:SetHidden(not (wanted or self.previewing))
 	self.board:SetHidden(not self.boardOpen)
 end
@@ -1107,7 +1116,7 @@ function M.Look()
 	local left = M.Turn()
 	local _, from = M.NextReset(now())
 	out[1] = "Zone: " .. here .. ". Level " .. tostring(GetUnitLevel and GetUnitLevel("player") or "?")
-		.. ". The day ends in " .. M.Clock(left) .. ", from " .. from .. "."
+		.. ". In a dungeon: " .. (M.InDungeon() and "yes" or "no") .. ". The day ends in " .. M.Clock(left) .. ", from " .. from .. "."
 	local guilds = {}
 	for _, line in pairs(M.Lines() or {}) do
 		guilds[#guilds + 1] = line.name .. " " .. line.rank
@@ -1197,7 +1206,7 @@ end
 
 local HELP = "DailiesTracker: /dt all (the full list, or put it away); /dt todo (only what is left in it, or everything); /dt show <group> always, near or never; "
 	.. "/dt left, right, up or down (add a number for how far); /dt size 18, 22 or 27; /dt width 240-500; "
-	.. "/dt combat (hide in a fight, or not); /dt look (what the game reports); /dt scan (dailies not in the list); /dt reset"
+	.. "/dt combat (hide in a fight, or not); /dt dungeon (hide in dungeons, delves and trials, or not); /dt look (what the game reports); /dt scan (dailies not in the list); /dt reset"
 
 local MOVES = {
 	left = { -1, 0 },
@@ -1252,6 +1261,10 @@ function M.Command(text)
 		saved.combat = not saved.combat
 		M:Changed()
 		say(saved.combat and "DailiesTracker: hidden in a fight." or "DailiesTracker: shown in a fight too.")
+	elseif word == "dungeon" then
+		saved.dungeon = not saved.dungeon
+		M:Changed()
+		say(saved.dungeon and "DailiesTracker: hidden in dungeons, delves and trials." or "DailiesTracker: shown in dungeons too.")
 	elseif word == "look" then
 		for _, line in ipairs(M.Look()) do
 			say(line)
@@ -1362,6 +1375,19 @@ local function addSettings()
 			end,
 			setFunction = function(value)
 				M.saved.combat = value and true or false
+				M:Changed()
+			end,
+		},
+		{
+			type = lib.ST_CHECKBOX,
+			label = "Hide in dungeons",
+			tooltip = "Keep the list out of the way in dungeons, public dungeons, delves and trials.",
+			default = M.DEFAULTS.dungeon,
+			getFunction = function()
+				return M.saved.dungeon
+			end,
+			setFunction = function(value)
+				M.saved.dungeon = value and true or false
 				M:Changed()
 			end,
 		},

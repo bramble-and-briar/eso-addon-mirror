@@ -86,9 +86,8 @@ if rawget(_G, "FurysArmory") then
             for i, key in ipairs(view.columns) do   -- lean-ok: needs the column's place, to put the new one after it
                 if key == "classBuild" then table.insert(view.columns, i + 1, "armoryBuild") break end
             end
-            -- Race, Alliance and Build give room to Armory build and Other class lines Armory build
-            -- and Maxed trimmed
-            view.widths = { race = 76, alliance = 104, classBuild = 74, armoryBuild = 168, classMaxed = 46, classOther = 198 }
+            -- Race, Alliance and Build give room to Armory build and Other class lines
+            view.widths = { race = 76, alliance = 104, classBuild = 74, armoryBuild = 168, classOther = 198 }
         end
     end
 end

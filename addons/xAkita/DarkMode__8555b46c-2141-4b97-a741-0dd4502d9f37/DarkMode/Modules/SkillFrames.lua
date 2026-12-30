@@ -1,4 +1,4 @@
--- ESO Addon Testing Skill Frames
+-- DarkMode Skill Frames
 
 DarkMode = DarkMode or {}
 DarkMode.SkillFrames = DarkMode.SkillFrames or {}

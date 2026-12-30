@@ -1,3 +1,4 @@
+local HavocBigPack, DL_OVERLAY, TOPLEFT, math, unpack = HavocBigPack, DL_OVERLAY, TOPLEFT, math, unpack
 -- Havoc BigPack: local companion health display.
 local ADDON="HavocBigPack"
 local EM,WM=EVENT_MANAGER,WINDOW_MANAGER
@@ -6,7 +7,7 @@ local nativeControl,nativeAlpha
 local W,H=278,52
 local gold={.94,.76,.39,1}
 
-local function tr(de,en) return HavocBigPackLocale.IsGerman() and de or en end
+local function tr(de,en) return HavocBigPack.Locale.IsGerman() and de or en end
 local function rect(c,p,x,y,w,h)
     c:ClearAnchors();c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y);c:SetDimensions(w,h)
 end
@@ -48,7 +49,7 @@ end
 local function update()
     local hud=SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")
     local actual=settings.enabled and hud and DoesUnitExist("companion") and HasActiveCompanion()
-    local editing=settings.enabled and HavocBigPackLocale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
+    local editing=settings.enabled and HavocBigPack.Locale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
     local preview=editing and not actual
     local visible=actual or preview
     root:SetHidden(not visible);dragGrip:SetHidden(not editing);dragGrip:SetMouseEnabled(editing and true or false)
@@ -79,7 +80,7 @@ end
 local function loaded(_,name)
     if name~=ADDON then return end
     EM:UnregisterForEvent(ADDON.."Companion",EVENT_ADD_ON_LOADED)
-    settings=ZO_SavedVars:NewAccountWide("HavocBigPackCompanionSettings",1,nil,{enabled=true,scale=100})
+    settings=HavocBigPack.NewWorldSavedVars("HavocBigPackCompanionSettings",1,nil,{enabled=true,scale=100})
     root=WM:CreateTopLevelWindow(ADDON.."Companion")
     root:SetDimensions(W,H);root:SetMouseEnabled(false);root:SetHidden(true);root:SetDrawLayer(DL_OVERLAY)
     nameLabel=label(root,3,0,W-100,24,"ZoFontGameBold",gold)
@@ -106,6 +107,7 @@ local function loaded(_,name)
     position()
     EM:RegisterForUpdate(ADDON.."CompanionUpdate",120,update)
     EM:RegisterForEvent(ADDON.."CompanionPower",EVENT_POWER_UPDATE,function(_,unitTag) if unitTag=="companion" then update() end end)
+    EM:AddFilterForEvent(ADDON.."CompanionPower",EVENT_POWER_UPDATE,REGISTER_FILTER_UNIT_TAG,"companion")
     SLASH_COMMANDS["/havocbigpackbegleiter"]=function(arg)
         local n=tonumber(arg)
         if n then settings.scale=math.max(60,math.min(250,n));position()

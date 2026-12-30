@@ -1,8 +1,8 @@
 ## Title: Semi's Debug Playground
 ## Author: Semigroup1329
 ## APIVersion: 101050 101051
-## AddOnVersion: 623
-## Version: 0.0.623
+## AddOnVersion: 629
+## Version: 0.0.629
 ## IsLibrary: False
 ## DependsOn: LibGroupBroadcast LibAsync>=30100
 ## OptionalDependsOn: LibHarvensAddonSettings WizardsWardrobe LibCharacterKnowledge TSCPriceFetcher2 DolgubonsLazyWritCreator
@@ -79,6 +79,7 @@ network/dpsshare.lua
 network/dpssender.lua
 network/encountershare.lua
 network/setupshare.lua
+network/debugblock.lua
 network/export.lua
 network/shareurl.lua
 
@@ -184,7 +185,7 @@ ui/inventory_poc.lua
 ; Personal antiquity reminders (requires inventory automation)
 antiquity_leads.lua
 
-; Personal trial of a marker fix for Crutch Alerts: /bsmarks
+; Trial of a marker fix for Crutch Alerts, playground only: /bsmarks
 crutch_marks.lua
 
 ; Personal UI trust checks: /bst (docs/inventory-addon/ui-taint.md)

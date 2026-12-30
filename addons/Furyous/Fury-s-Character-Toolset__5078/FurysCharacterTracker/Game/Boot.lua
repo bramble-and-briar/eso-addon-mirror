@@ -42,7 +42,7 @@ end
 
 -- Export
 -- The game only writes saved data on a reload or logout, so save and reload in one go.
--- AutoExport.ps1 (Windows tools, turned on with "Turn On Auto Export.cmd") sees the new request and writes the CSV.
+-- Character Toolset Auto Export in Fury's Tools sees the new request and writes the CSV.
 function CT.RequestExport()
     CT.Roster:BuildExportRows()
     CT.sv.exportRequestedAt = GetTimeStamp()
@@ -170,6 +170,7 @@ local function OnAddOnLoaded(_, addonName)
     elseif sv.dataVersion == nil then
         sv.startShown = true
     end
+    CT.Theme.KeepGuide(isNewInstall)
     CT.UpgradeProfile(sv, isNewInstall)
     CT.UpgradeAll()
 

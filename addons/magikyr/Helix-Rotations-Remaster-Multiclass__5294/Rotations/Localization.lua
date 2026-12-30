@@ -4,6 +4,7 @@
 -- Fallback-Kette: Aktive Sprache -> DefaultFallback (en) -> SecondaryFallback (de) -> Key
 
 Rotations = Rotations or {}
+local Rotations = Rotations
 Rotations.Lang = Rotations.Lang or {}
 local HelixLang = Rotations.Lang
 
@@ -1597,12 +1598,10 @@ function HelixLang.L(key, ...)
         or tostring(key)
 
     if select("#", ...) > 0 then
-        local ok, formatted = pcall(string.format, template, ...)
-        if ok then
-            return formatted
-        end
+        return string.format(template, ...)
     end
     return template
+
 end
 
 HelixLang.SetLanguage("auto")

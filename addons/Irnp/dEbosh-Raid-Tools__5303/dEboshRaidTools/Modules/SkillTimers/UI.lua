@@ -1,5 +1,5 @@
 -- Draws the rows. The update loop runs only while something is on screen.
-local ST = SkillTimers
+local ST = RaidTools.SkillTimers
 local UI = {}
 ST.UI = UI
 
@@ -15,7 +15,7 @@ local function acquire()
     local control = table.remove(free)
     if not control then
         count = count + 1
-        control = CreateControlFromVirtual("SkillTimersRow", window, "SkillTimersRow", count)
+        control = CreateControlFromVirtual("dEboshRaidTools_SkillTimersRow", window, "dEboshRaidTools_SkillTimersRow", count)
         control.icon = control:GetNamedChild("Icon")
         control.bar = control:GetNamedChild("Bar")
         control.bg = control:GetNamedChild("Bg")
@@ -203,6 +203,7 @@ function UI.SavePosition()
 end
 
 function UI.SetUnlocked(unlocked)
+    if unlocked == (UI.unlocked == true) then return end
     UI.unlocked = unlocked
     window:SetMovable(unlocked)
     window:SetMouseEnabled(unlocked)
@@ -214,6 +215,7 @@ function UI.SetUnlocked(unlocked)
     else
         HUD_SCENE:AddFragment(fragment)
         HUD_UI_SCENE:AddFragment(fragment)
+        window:SetHidden(not (HUD_SCENE:IsShowing() or HUD_UI_SCENE:IsShowing()))
         ST.Tracker.Rescan()
     end
 end
@@ -224,13 +226,13 @@ function UI.Test()
     for i, skill in ipairs(ST.skills) do
         local id = next(skill.effects)
         ST.Tracker.rows["test" .. i] = { id = "test" .. i, skill = skill, effectId = id, account = "@test" .. i,
-            start = now, finish = now + (UI.unlocked and 60 or seconds[i]) }
+            start = now, finish = now + (UI.unlocked and 3600 or seconds[i]) }
     end
     UI.Refresh()
 end
 
 function UI.Init()
-    window = SkillTimersWindow
+    window = dEboshRaidTools_SkillTimersWindow
     window:ClearAnchors()
     window:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, ST.sv.left, ST.sv.top)
     window:SetScale(ST.sv.scale)
@@ -238,4 +240,5 @@ function UI.Init()
     HUD_SCENE:AddFragment(fragment)
     HUD_UI_SCENE:AddFragment(fragment)
     ST.Tracker.onChange = UI.Refresh
+    RaidTools.AddMover(UI.SetUnlocked)
 end

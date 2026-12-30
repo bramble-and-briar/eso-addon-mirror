@@ -1,8 +1,9 @@
--- .Ebosh Raid Tools 1.1, @Irnp. Sources and authors: CREDITS.txt
-local RT = { name = "dEboshRaidTools", version = "1.1" }
+-- .Ebosh Raid Tools 1.1.1, @Irnp. Sources and authors: CREDITS.txt
+local RT = { name = "dEboshRaidTools", version = "1.1.1" }
 RaidTools = RT
 
 local EM = EVENT_MANAGER
+local function L(text) return RT.L(text) end -- defined in Lang.lua
 local loaders, panels, defaultsByKey = {}, {}, {}
 local root, profile
 
@@ -14,6 +15,7 @@ RT.modules = {
     { "CrownCompass", "Compass and Pointer" }, { "CrownPillar", "Crown Pillar" },
     { "DarkMark", "Dark Mark" }, { "DeathBeacon", "Death Beacon" }, { "HardCC", "Hard CC" },
     { "PVPBannerTracker", "PVP Banner Tracker" }, { "SkillTimers", "Skill Timers" },
+    { "AcuityTracker", "Acuity Tracker" },
     { "SynergyBlock", "Synergy Block" },
     { "RTCyrodiil", "Cyrodiil Status" },
 }
@@ -79,8 +81,8 @@ function RT.ToRender(x, y, z)
 end
 
 -- /rtpos: было ли смещение окон
-SLASH_COMMANDS["/rtpos"] = function()
-    d(".Ebosh Raid Tools: смещение 3D-окна: " .. drift)
+local function positionCommand()
+    d(L(".Ebosh Raid Tools: смещение 3D-окна: ") .. L(drift))
 end
 
 ---------------------------------------------------------------- проверка обмена с группой
@@ -101,17 +103,17 @@ function RT.Received(channel, unitTag)
     channel.got[name] = (channel.got[name] or 0) + 1
 end
 
-SLASH_COMMANDS["/rtnet"] = function()
-    if not LibGroupBroadcast then say(NO_LIBRARY) return end
-    say("LibGroupBroadcast загружен. В группе: " .. (IsUnitGrouped("player") and "да" or "нет"))
-    if #channels == 0 then say("ни один протокол не объявлен, проверьте ошибки при загрузке") end
+local function networkCommand()
+    if not LibGroupBroadcast then say(L(NO_LIBRARY)) return end
+    say(L("LibGroupBroadcast загружен. В группе: ") .. (IsUnitGrouped("player") and L("да") or L("нет")))
+    if #channels == 0 then say(L("ни один протокол не объявлен, проверьте ошибки при загрузке")) end
     for _, channel in ipairs(channels) do
         local from = {}
         for name, count in pairs(channel.got) do from[#from + 1] = name .. " " .. count end
-        local state = not channel.ready and "ОШИБКА регистрации"
-            or channel.protocol:IsEnabled() and "включён" or "ВЫКЛЮЧЕН в настройках LibGroupBroadcast"
-        d(string.format("%s: %s, поставлено в очередь %d, получено: %s", channel.label, state, channel.sent,
-            #from > 0 and table.concat(from, ", ") or "ничего"))
+        local state = not channel.ready and L("ОШИБКА регистрации")
+            or channel.protocol:IsEnabled() and L("включён") or L("ВЫКЛЮЧЕН в настройках LibGroupBroadcast")
+        d(string.format(L("%s: %s, поставлено в очередь %d, получено: %s"), channel.label, state, channel.sent,
+            #from > 0 and table.concat(from, ", ") or L("ничего")))
     end
 end
 
@@ -159,6 +161,46 @@ function RT.LAM(id)
     }
 end
 
+---------------------------------------------------------------- action bar guard
+-- LibAddonMenu builds a big page in parts. If the menu is closed before that ends, it still reports
+-- "page opened", and addons that hide the action bar for the menu (FancyActionBar+) hide it in game.
+-- The bar is brought back only when the game itself considers it shown.
+local barReturns, barLast = 0, nil
+
+local function guardBar()
+    local bar, fragment = ZO_ActionBar1, ACTION_BAR_FRAGMENT
+    if not bar or not fragment or not bar:IsHidden() then return end
+    if IsUnitDead("player") or not (HUD_SCENE:IsShowing() or HUD_UI_SCENE:IsShowing()) then return end
+    if not fragment:IsShowing() then return end
+    bar:SetHidden(false)
+    barReturns, barLast = barReturns + 1, GetGameTimeSeconds()
+end
+
+local function startBarGuard()
+    local name = RT.name .. "Bar"
+    local function watch(seconds)
+        local finish = GetGameTimeSeconds() + seconds
+        EM:UnregisterForUpdate(name)
+        EM:RegisterForUpdate(name, 500, function()
+            guardBar()
+            if GetGameTimeSeconds() > finish then EM:UnregisterForUpdate(name) end
+        end)
+    end
+    EM:RegisterForEvent(name, EVENT_PLAYER_ACTIVATED, function() watch(60) end)
+    CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function() watch(5) end)
+    watch(60)
+end
+
+-- /rtbar: was the bar hidden by someone and brought back
+local function barCommand()
+    local bar, fragment = ZO_ActionBar1, ACTION_BAR_FRAGMENT
+    local function word(value) return value and L("да") or L("нет") end
+    say(string.format(L("панель умений возвращена раз: %d%s. Сейчас скрыта: %s, игра считает её показанной: %s"),
+        barReturns,
+        barLast and string.format(L(" (последний %d с назад)"), GetGameTimeSeconds() - barLast) or "",
+        word(bar and bar:IsHidden()), word(fragment and fragment:IsShowing())))
+end
+
 ---------------------------------------------------------------- profiles
 local function newProfile() return { data = {}, off = {} } end
 
@@ -195,7 +237,7 @@ local function migrate()
                 end
                 profile.data[sv] = data
                 root.migrated[sv] = true
-                say("перенесены настройки " .. sv)
+                say(L("перенесены настройки ") .. sv)
             end
         end
     end
@@ -305,56 +347,204 @@ local function isOn(m)
     return not profile.off[m[1]] and not (m.needs and profile.off[m.needs])
 end
 
+-- one step back after a profile was overwritten, deleted or replaced by an import
+local function keepBackup(name)
+    root.backup = { name = name, profile = copy(root.profiles[name]) }
+end
+
+local function profileMenu()
+    local LISTS = { "dEboshRaidTools_ProfileLoad", "dEboshRaidTools_ProfileSave",
+        "dEboshRaidTools_ProfileSource", "dEboshRaidTools_ProfileEdit" }
+    local active = RT.profileName
+    local CLEAN = "" -- "standard settings" in the list of sources
+    local load, save, source, edit = active, nil, active, active
+    local newName, rename, exchange = "", "", ""
+
+    local function gold(name) return "|cFFD060" .. tostring(name) .. "|r" end
+    local function trim(text) return text:match("^%s*(.-)%s*$") end
+
+    local function choices(kind)
+        local names, values = {}, {}
+        if kind == 3 then names[1], values[1] = L("Стандартные настройки"), CLEAN end
+        for _, name in ipairs(profileNames()) do
+            if kind ~= 2 or name ~= active then
+                names[#names + 1] = name == active and name .. L(" (активный)") or name
+                values[#values + 1] = name
+            end
+        end
+        if #names == 0 then names[1], values[1] = L("Других профилей пока нет"), CLEAN end
+        return names, values
+    end
+    local function firstOther()
+        local _, values = choices(2)
+        return values[1]
+    end
+    save = firstOther()
+
+    local function refresh()
+        if not root.profiles[load] then load = active end
+        if not root.profiles[save] or save == active then save = firstOther() end
+        if source ~= CLEAN and not root.profiles[source] then source = active end
+        if not root.profiles[edit] then edit = active end
+        for kind, reference in ipairs(LISTS) do
+            local control = _G[reference]
+            if control then control:UpdateChoices(choices(kind)) end
+        end
+        CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", RT.panel)
+        prioritySave()
+    end
+
+    local function list(kind, name, get, set, tooltip)
+        local names, values = choices(kind)
+        return { type = "dropdown", name = name, tooltip = tooltip, choices = names, choicesValues = values,
+            reference = LISTS[kind], getFunc = get, setFunc = set }
+    end
+    -- warning: asks for a confirmation with this text before the action
+    local function button(name, func, warning, disabled, tooltip)
+        return { type = "button", name = name, func = func, warning = warning, isDangerous = warning ~= nil,
+            disabled = disabled, tooltip = tooltip, width = "half" }
+    end
+    local function freeName(text)
+        local name = trim(text)
+        if name == "" then say(L("введите имя профиля")) return nil end
+        if root.profiles[name] then say(L("профиль ") .. gold(name) .. L(" уже есть, выберите другое имя")) return nil end
+        return name
+    end
+    local function create(switch)
+        local name = freeName(newName)
+        if not name then return end
+        root.profiles[name] = source == CLEAN and newProfile() or copy(root.profiles[source])
+        newName = ""
+        if switch then useProfile(name) return end
+        say(L("создан профиль ") .. gold(name))
+        refresh()
+    end
+
+    return {
+        { type = "description", text = function()
+            return L("Сейчас работает профиль ") .. gold(active) .. L(". Любая настройка, которую вы меняете, ")
+                .. L("сразу сохраняется в него.\nВсе профили: ") .. table.concat(profileNames(), ", ")
+        end },
+
+        { type = "header", name = "1. Перейти на другой профиль" },
+        list(1, "Какой загрузить", function() return load end, function(v) load = v end),
+        button("Загрузить профиль", function() useProfile(load) end,
+            function() return L("Перейти на профиль ") .. gold(load) .. L("? Интерфейс перезагрузится. Настройки профиля ")
+                .. gold(active) .. L(" останутся в нём.") end,
+            function() return load == active end),
+        button("Этот профиль на весь аккаунт", function()
+            for i = 1, GetNumCharacters() do
+                local _, _, _, _, _, _, id = GetCharacterInfo(i)
+                root.chars[id] = load
+            end
+            for id in pairs(root.chars) do root.chars[id] = load end
+            useProfile(load)
+        end, function()
+            return string.format(L("Включить профиль %s на всех персонажах аккаунта? Сервер: %s. Сами профили не меняются, интерфейс перезагрузится."),
+                gold(load), GetWorldName())
+        end, nil, "Все персонажи аккаунта на этом сервере перейдут на профиль, выбранный выше. Дальше его настройки у них общие."),
+
+        { type = "header", name = "2. Скопировать текущие настройки в другой профиль" },
+        list(2, "В какой сохранить", function() return save end, function(v) save = v end,
+            "Активный профиль не меняется: вы остаётесь на нём."),
+        button("Сохранить в этот профиль", function()
+            keepBackup(save)
+            root.profiles[save] = copy(profile)
+            say(L("настройки ") .. gold(active) .. L(" сохранены в профиль ") .. gold(save))
+            refresh()
+        end, function() return L("Настройки профиля ") .. gold(save) .. L(" будут заменены настройками профиля ")
+            .. gold(active) .. "." end,
+            function() return not root.profiles[save] or save == active end),
+
+        { type = "header", name = "3. Создать новый профиль" },
+        { type = "editbox", name = "Имя нового профиля", getFunc = function() return newName end,
+            setFunc = function(v) newName = v end },
+        list(3, "Скопировать настройки из", function() return source end, function(v) source = v end,
+            "Новый профиль начнётся с копии выбранного или со стандартных настроек."),
+        button("Создать", function() create(false) end, nil, nil, "Создаёт профиль, вы остаётесь на текущем."),
+        button("Создать и перейти", function() create(true) end, nil, nil,
+            "Создаёт профиль и сразу включает его. Интерфейс перезагрузится."),
+
+        { type = "header", name = "4. Переименовать или удалить" },
+        list(4, "Профиль", function() return edit end, function(v) edit = v end),
+        { type = "editbox", name = "Новое имя", getFunc = function() return rename end,
+            setFunc = function(v) rename = v end, disabled = function() return edit == "Default" end },
+        button("Переименовать", function()
+            local name = freeName(rename)
+            if not name then return end
+            root.profiles[name], root.profiles[edit] = root.profiles[edit], nil
+            for id, used in pairs(root.chars) do
+                if used == edit then root.chars[id] = name end
+            end
+            if root.last == edit then root.last = name end
+            say(L("профиль ") .. gold(edit) .. L(" теперь называется ") .. gold(name))
+            if edit == active then active, RT.profileName = name, name end
+            edit, rename = name, ""
+            refresh()
+        end, nil, function() return edit == "Default" end, "Профиль Default переименовать нельзя."),
+        button("Удалить", function()
+            keepBackup(edit)
+            root.profiles[edit] = nil
+            if edit == active then useProfile("Default") return end
+            say(L("профиль ") .. gold(edit) .. L(" удалён"))
+            refresh()
+        end, function() return L("Удалить профиль ") .. gold(edit) .. "?"
+            .. (edit == active and L(" Он сейчас активен: включится Default, интерфейс перезагрузится.") or "") end,
+            function() return edit == "Default" end, "Профиль Default удалить нельзя."),
+
+        { type = "header", name = "5. Отменить последнюю замену или удаление" },
+        { type = "description", text = function()
+            return root.backup and L("Можно вернуть прежний вид профиля ") .. gold(root.backup.name) .. "."
+                or L("Возвращать пока нечего.")
+        end },
+        button("Вернуть", function()
+            local old = root.backup
+            local current = root.profiles[old.name]
+            root.profiles[old.name] = old.profile
+            -- pressing it again returns the newer version
+            root.backup = current and { name = old.name, profile = current } or nil
+            if old.name == active then reload() return end
+            say(L("профиль ") .. gold(old.name) .. L(" возвращён"))
+            refresh()
+        end, function() return L("Вернуть прежний вид профиля ") .. gold(root.backup and root.backup.name) .. "?"
+            .. (root.backup and root.backup.name == active and L(" Интерфейс перезагрузится.") or "") end,
+            function() return not root.backup end),
+
+        { type = "header", name = "6. Экспорт и импорт" },
+        { type = "editbox", name = "Строка настроек", isMultiline = true, isExtraWide = true,
+            maxChars = 30000, getFunc = function() return exchange end,
+            setFunc = function(v) exchange = v end },
+        button("Экспортировать", function()
+            exchange = RT.Export()
+            CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", RT.panel)
+            say(L("длина строки: ") .. #exchange .. L(". Выделите всё (Ctrl+A) и скопируйте (Ctrl+C)"))
+            if #exchange > 30000 then say(L("строка не помещается в поле, копия будет неполной")) end
+        end),
+        button("Импортировать", function()
+            local result = RT.Parse(exchange)
+            if not result then say(L("строка повреждена или не от .Ebosh Raid Tools")) return end
+            keepBackup(active)
+            root.profiles[active] = result
+            reload()
+        end, function() return L("Настройки активного профиля ") .. gold(active)
+            .. L(" будут заменены настройками из строки. Интерфейс перезагрузится.") end),
+    }
+end
+
 local function buildMenu()
     local LAM = LibAddonMenu2
-    local exchange, newName, picked = "", "", RT.profileName
-    local function button(name, func, warning)
-        return { type = "button", name = name, func = func, warning = warning, width = "half" }
-    end
     local options = {
         { type = "description", text = "Обязательные библиотеки: LibAddonMenu-2.0, LibFoodDrinkBuff, "
             .. "LibGroupBroadcast, LibDebugLogger. Без них аддон не включится. Проверка обмена с группой: /rtnet" },
-        { type = "submenu", name = "|cFFD060Профили, экспорт и импорт|r", controls = {
-            { type = "description", text = "Активный профиль: |cFFD060" .. RT.profileName
-                .. "|r. Все изменения настроек сохраняются в него." },
-            { type = "dropdown", name = "Профиль", choices = profileNames(),
-                getFunc = function() return picked end, setFunc = function(v) picked = v end },
-            button("Загрузить выбранный", function() useProfile(picked) end,
-                "Интерфейс перезагрузится."),
-            button("Сохранить в выбранный", function()
-                if picked ~= RT.profileName then root.profiles[picked] = copy(profile) end
-                useProfile(picked)
-            end, "Выбранный профиль будет заменён текущими настройками."),
-            { type = "editbox", name = "Имя нового профиля", getFunc = function() return newName end,
-                setFunc = function(v) newName = v end },
-            button("Создать профиль", function()
-                local name = newName:match("^%s*(.-)%s*$")
-                if name == "" or root.profiles[name] then say("введите новое имя") return end
-                root.profiles[name] = copy(profile)
-                useProfile(name)
-            end),
-            button("Удалить выбранный", function()
-                if picked == "Default" then say("профиль Default удалить нельзя") return end
-                root.profiles[picked] = nil
-                useProfile(picked == RT.profileName and "Default" or RT.profileName)
-            end, "Профиль будет удалён без возможности восстановления."),
-            { type = "header", name = "Экспорт и импорт" },
-            { type = "editbox", name = "Строка настроек", isMultiline = true, isExtraWide = true,
-                maxChars = 30000, getFunc = function() return exchange end,
-                setFunc = function(v) exchange = v end },
-            button("Экспортировать", function()
-                exchange = RT.Export()
-                CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", RT.panel)
-                say("длина строки: " .. #exchange .. ". Выделите всё (Ctrl+A) и скопируйте (Ctrl+C)")
-                if #exchange > 30000 then say("строка не помещается в поле, копия будет неполной") end
-            end),
-            button("Импортировать", function()
-                local result = RT.Parse(exchange)
-                if not result then say("строка повреждена или не от .Ebosh Raid Tools") return end
-                root.profiles[RT.profileName] = result
-                reload()
-            end, "Активный профиль будет заменён. Интерфейс перезагрузится."),
-        } },
+        { type = "dropdown", name = "Язык / Language", choices = { "Авто (как в игре)", "Русский", "English" },
+            choicesValues = RT.LANGUAGES, tooltip = "Один на весь аккаунт, от профиля не зависит. Нужна перезагрузка интерфейса.",
+            getFunc = function() return root.language or "auto" end, setFunc = function(v) root.language = v end,
+            requiresReload = true },
+        { type = "checkbox", name = "Разблокировать весь интерфейс",
+            tooltip = "Показывает окна всех включённых модулей, их можно перетащить мышью. "
+                .. "Выключите, чтобы закрепить всё обратно. Команда: /rtmove",
+            getFunc = function() return RT.unlocked end, setFunc = RT.SetUnlocked },
+        { type = "submenu", name = "|cFFD060Профили, экспорт и импорт|r", controls = profileMenu() },
     }
 
     -- one expandable item per addon; LibAddonMenu has no nested submenus, so sections become headers
@@ -396,6 +586,7 @@ local function buildMenu()
     end
     -- settings of every addon are sorted into coloured tabs (Tabs.lua)
     for id, own in pairs(items) do RT.Arrange(id, own) end
+    RT.TranslateMenu(options)
 
     RT.panel = LAM:RegisterAddonPanel("RaidToolsPanel", { type = "panel", name = ".Ebosh Raid Tools",
         author = "@Irnp", version = RT.version, slashCommand = "/rt", registerForRefresh = true })
@@ -419,24 +610,33 @@ end
 
 local function hideWindows()
     if profile.off.AltGroupFrames and ALTGF_UnitFrames then ALTGF_UnitFrames:SetHidden(true) end
-    if profile.off.SkillTimers and SkillTimersWindow then SkillTimersWindow:SetHidden(true) end
+    local timers = dEboshRaidTools_SkillTimersWindow
+    if profile.off.SkillTimers and timers then timers:SetHidden(true) end
 end
 
 EM:RegisterForEvent(RT.name, EVENT_ADD_ON_LOADED, function(_, addon)
     if addon ~= RT.name then return end
     EM:UnregisterForEvent(RT.name, EVENT_ADD_ON_LOADED)
+    SLASH_COMMANDS["/rtpos"] = positionCommand
+    SLASH_COMMANDS["/rtnet"] = networkCommand
+    SLASH_COMMANDS["/rtmove"] = function()
+        RT.SetUnlocked(not RT.unlocked)
+        say(RT.unlocked and L("интерфейс разблокирован, повторите /rtmove, чтобы закрепить") or L("интерфейс закреплён"))
+        if RT.panel then CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", RT.panel) end
+    end
 
     local old = oldAddonsEnabled()
     if #old > 0 then
         EM:RegisterForEvent(RT.name, EVENT_PLAYER_ACTIVATED, function()
             EM:UnregisterForEvent(RT.name, EVENT_PLAYER_ACTIVATED)
-            say("не запущен. Отключите старые аддоны: " .. table.concat(old, ", "))
+            say(L("не запущен. Отключите старые аддоны: ") .. table.concat(old, ", "))
         end)
         return
     end
 
     root = ZO_SavedVars:NewAccountWide("RaidToolsSV", 1, nil,
         { profiles = {}, chars = {}, migrated = {} }, GetWorldName())
+    RT.SetLanguage(root.language)
     -- once: put the preset into Default, keeping the previous Default as a separate profile
     local preset = not root.presetApplied and RT.Parse(RT.preset)
     if preset then
@@ -452,6 +652,8 @@ EM:RegisterForEvent(RT.name, EVENT_ADD_ON_LOADED, function(_, addon)
     end
     profile = root.profiles[RT.profileName]
     if not preset then migrate() end
+    SLASH_COMMANDS["/rtbar"] = barCommand
+    startBarGuard()
 
     local enabled = {}
     for _, m in ipairs(RT.modules) do enabled[m[1]] = isOn(m) end
@@ -460,7 +662,7 @@ EM:RegisterForEvent(RT.name, EVENT_ADD_ON_LOADED, function(_, addon)
         for _, loader in ipairs(loaders) do
             if loader.id == m[1] and enabled[loader.id] then
                 local ok, err = pcall(loader.fn)
-                if not ok then say("ошибка в модуле " .. loader.id .. ": " .. tostring(err)) end
+                if not ok then say(L("ошибка в модуле ") .. loader.id .. ": " .. tostring(err)) end
             end
         end
     end
@@ -469,6 +671,6 @@ EM:RegisterForEvent(RT.name, EVENT_ADD_ON_LOADED, function(_, addon)
         EM:UnregisterForEvent(RT.name, EVENT_PLAYER_ACTIVATED)
         hideWindows()
         buildMenu()
-        if not LibGroupBroadcast then say(NO_LIBRARY) end
+        if not LibGroupBroadcast then say(L(NO_LIBRARY)) end
     end)
 end)

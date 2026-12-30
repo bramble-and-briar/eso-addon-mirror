@@ -44,6 +44,8 @@ function MailTransport:Initialize()
     self._sendSuccessCount = 0
     self._sendFailCount = 0
     self._openedMailbox = false
+    self._failedReportKeys = {}
+    self._autoRetriedReportKeys = {}
     if Addon.MailInbox and Addon.MailInbox.Initialize then
         Addon.MailInbox:Initialize()
     end
@@ -92,7 +94,12 @@ function MailTransport:Initialize()
                     if sender ~= "" then
                         local ok, errKey = self:SendCompletionReport(payload)
                         if not ok and errKey then
-                            self:NotifySendError(sender, errKey)
+                            self._failedReportKeys[tostring(payload.id) .. ":completed"] = true
+                            self:NotifySendError(sender, errKey, nil, {
+                                questId = payload.id,
+                                kind = "completed",
+                                title = payload.title,
+                            })
                         end
                     end
                 end
@@ -130,16 +137,24 @@ function MailTransport:Initialize()
                     if sender ~= "" then
                         local ok, errKey = self:SendFailureReport(payload)
                         if not ok and errKey then
-                            self:NotifySendError(sender, errKey)
+                            self._failedReportKeys[tostring(payload.id) .. ":failed"] = true
+                            self:NotifySendError(sender, errKey, nil, {
+                                questId = payload.id,
+                                kind = "failed",
+                                title = payload.title,
+                            })
                         end
                     end
                 end
+            elseif evType == "QUEST_RESET" and type(payload) == "table" and payload.id then
+                self:ClearReportState(payload.id)
             end
         end)
         self._repoListenerAdded = true
     end
 
     self.isInitialized = true
+    self:RetryPendingReports("login")
 end
 
 function MailTransport:RegisterListener(fn)
@@ -165,13 +180,18 @@ function MailTransport:GetMaxMailParts()
     return MAX_MAIL_PARTS
 end
 
+function MailTransport:GetMaxTotalBodyChars()
+    local chunkSize = math.max(1, self:GetMaxBodyLength() - PART_HEADER_RESERVE)
+    return chunkSize * MAX_MAIL_PARTS
+end
+
 function MailTransport:GenerateTxId(seedText)
     self._txSeq = (self._txSeq or 0) + 1
     local hash = 0
     if Addon.ShareCodec and Addon.ShareCodec.ComputeCRC16 and type(seedText) == "string" then
         hash = Addon.ShareCodec:ComputeCRC16(seedText) or 0
     end
-    local ts = GetTimeStamp() or 0
+    local ts = GetTimeStamp()
     local mixed = (hash + ts + self._txSeq * 7919) % 65536
     return string.format("%04X", mixed)
 end
@@ -322,7 +342,7 @@ function MailTransport:ScheduleSendTimeout(delayMs, gen, doneCount)
     end, delayMs)
 end
 
-function MailTransport:FormatSendFailureMessage(to, reason, partialInfo)
+function MailTransport:FormatSendFailureMessage(to, reason, partialInfo, reportInfo)
     local detail
     if reason == MAIL_SEND_RESULT_CANT_SEND_TO_SELF or reason == "ERR_MAIL_SELF_RECIPIENT" then
         detail = Addon.Locale:Get("ERR_MAIL_SELF_RECIPIENT")
@@ -341,6 +361,10 @@ function MailTransport:FormatSendFailureMessage(to, reason, partialInfo)
         detail = Addon.Locale:Get("ERR_MAIL_API_UNAVAILABLE")
     end
     local target = (type(to) == "string" and to ~= "") and to or "?"
+    if type(reportInfo) == "table" then
+        local title = (type(reportInfo.title) == "string" and reportInfo.title ~= "") and reportInfo.title or "RPQuest"
+        return Addon.Locale:Get("ALERT_MAIL_REPORT_SEND_FAILED", title, target, detail)
+    end
     if type(partialInfo) == "table" then
         return Addon.Locale:Get(
             "ALERT_MAIL_SEND_PARTIAL_FAILED",
@@ -354,11 +378,11 @@ function MailTransport:FormatSendFailureMessage(to, reason, partialInfo)
     return Addon.Locale:Get("ALERT_MAIL_SEND_FAILED", target, detail)
 end
 
-function MailTransport:NotifySendError(to, reason, partialInfo)
+function MailTransport:NotifySendError(to, reason, partialInfo, reportInfo)
     if reason == MAIL_SEND_RESULT_CANCELED then
         return
     end
-    local message = self:FormatSendFailureMessage(to, reason, partialInfo)
+    local message = self:FormatSendFailureMessage(to, reason, partialInfo, reportInfo)
     if Addon.Announcements and Addon.Announcements.ShowAlert then
         Addon.Announcements:ShowAlert(message, true)
     end
@@ -367,6 +391,8 @@ function MailTransport:NotifySendError(to, reason, partialInfo)
         reason = reason,
         message = message,
         partialInfo = partialInfo,
+        questId = type(reportInfo) == "table" and reportInfo.questId or nil,
+        reportKind = type(reportInfo) == "table" and reportInfo.kind or nil,
     })
 end
 
@@ -396,7 +422,9 @@ function MailTransport:OnMailboxOpened()
     if self._isSending and self._waitingForMailboxOpen then
         self._waitingForMailboxOpen = false
         self:DispatchNextQueuedMail()
+        return
     end
+    self:RetryPendingReports("mailbox")
 end
 
 function MailTransport:OnMailboxClosed()
@@ -434,6 +462,29 @@ function MailTransport:AbortSendQueue(reason)
             end
         end
     end
+    local failedReports = {}
+    local function collectReport(item)
+        if not item then return end
+        if item.completionQuestId then
+            table.insert(failedReports, {
+                questId = item.completionQuestId,
+                kind = "completed",
+                title = item.questTitle,
+                to = item.to,
+            })
+        elseif item.failureQuestId then
+            table.insert(failedReports, {
+                questId = item.failureQuestId,
+                kind = "failed",
+                title = item.questTitle,
+                to = item.to,
+            })
+        end
+    end
+    collectReport(self._currentSendItem)
+    for _, queued in ipairs(self._sendQueue) do
+        collectReport(queued)
+    end
     local remaining = #self._sendQueue + (self._currentSendItem and 1 or 0)
     if remaining > 0 then
         self._sendFailCount = self._sendFailCount + remaining
@@ -447,7 +498,15 @@ function MailTransport:AbortSendQueue(reason)
     self._isSending = false
     self._sendGen = (self._sendGen or 0) + 1
     self:FinalizeCoopSendState()
-    self:NotifySendError(target, reason)
+    if #failedReports > 0 then
+        self._failedReportKeys = self._failedReportKeys or {}
+        for _, rep in ipairs(failedReports) do
+            self._failedReportKeys[tostring(rep.questId) .. ":" .. rep.kind] = true
+            self:NotifySendError(rep.to or target, reason, nil, rep)
+        end
+    else
+        self:NotifySendError(target, reason)
+    end
     self:NotifyListeners("MAIL_SEND_COMPLETE", {
         total = self._sendTotal,
         sent = self._sendSuccessCount,
@@ -799,6 +858,7 @@ function MailTransport:EnqueueResultMail(quest, subjectPrefix, code, resultType)
         to = recipient,
         subject = subjectPrefix .. (quest.title or "RPQuest"),
         body = body,
+        questTitle = quest.title or "RPQuest",
         completionQuestId = (kind == "completed") and quest.id or nil,
         rejectionQuestId = (kind == "rejected") and quest.id or nil,
         acceptanceQuestId = (kind == "accepted") and quest.id or nil,
@@ -914,18 +974,144 @@ function MailTransport:SendWorldProfile(rawRecipient)
     return true
 end
 
+function MailTransport:ClearReportState(questId, kind)
+    if not questId then return end
+    local idStr = tostring(questId)
+    local kinds = kind and { kind } or { "completed", "failed" }
+    self._failedReportKeys = self._failedReportKeys or {}
+    self._autoRetriedReportKeys = self._autoRetriedReportKeys or {}
+    for _, k in ipairs(kinds) do
+        local key = idStr .. ":" .. k
+        self._failedReportKeys[key] = nil
+        self._autoRetriedReportKeys["login:" .. key] = nil
+        self._autoRetriedReportKeys["mailbox:" .. key] = nil
+    end
+end
+
+function MailTransport:GetPendingReportKind(quest)
+    if type(quest) ~= "table" or quest.isTutorial or quest.isCoopCopy then
+        return nil
+    end
+    if Addon.QuestRepository:GetQuestLifecycle(quest) ~= Addon.Constants.QUEST_LIFECYCLE.RECEIVED then
+        return nil
+    end
+    local sender = self:NormalizeDisplayName(quest.senderDisplayName)
+    if sender == "" or self:IsSelfRecipient(sender) then
+        return nil
+    end
+    if quest.completed and not quest.completionReported then
+        return "completed"
+    end
+    if not quest.completed and quest.failed and not quest.failureReported then
+        return "failed"
+    end
+    return nil
+end
+
+function MailTransport:HasFailedReport(quest)
+    local kind = self:GetPendingReportKind(quest)
+    if not kind then
+        return false
+    end
+    local key = tostring(quest.id) .. ":" .. kind
+    return self._failedReportKeys ~= nil and self._failedReportKeys[key] == true
+end
+
+function MailTransport:CanResendPendingReport(quest)
+    return self:HasFailedReport(quest)
+end
+
+function MailTransport:ResendPendingReport(quest)
+    local kind = self:GetPendingReportKind(quest)
+    if not kind then
+        return false, "ERR_INVALID_CODE"
+    end
+    if self._isSending then
+        return false, "ERR_MAIL_SEND_IN_PROGRESS"
+    end
+    local sender = self:NormalizeDisplayName(quest.senderDisplayName)
+    local ok, errKey
+    if kind == "completed" then
+        ok, errKey = self:SendCompletionReport(quest)
+    else
+        ok, errKey = self:SendFailureReport(quest)
+    end
+    if not ok then
+        self._failedReportKeys = self._failedReportKeys or {}
+        self._failedReportKeys[tostring(quest.id) .. ":" .. kind] = true
+        self:NotifySendError(sender, errKey, nil, {
+            questId = quest.id,
+            kind = kind,
+            title = quest.title,
+        })
+    end
+    return ok, errKey
+end
+
+function MailTransport:RetryPendingReports(trigger)
+    if self._isSending then
+        return 0
+    end
+    if not Addon.QuestRepository or not Addon.QuestRepository:GetSetting("autoSendCompletionMail") then
+        return 0
+    end
+    local pending = Addon.QuestRepository.GetPendingReports and Addon.QuestRepository:GetPendingReports() or {}
+    if #pending == 0 then
+        return 0
+    end
+
+    self._failedReportKeys = self._failedReportKeys or {}
+    self._autoRetriedReportKeys = self._autoRetriedReportKeys or {}
+    local tag = tostring(trigger or "auto")
+    local attempted = 0
+
+    for _, entry in ipairs(pending) do
+        local quest = entry.quest
+        local kind = entry.kind
+        local sender = self:NormalizeDisplayName(quest.senderDisplayName)
+        if sender ~= "" and not self:IsSelfRecipient(sender) then
+            local key = tostring(quest.id) .. ":" .. kind
+            local retryKey = tag .. ":" .. key
+            if not self._autoRetriedReportKeys[retryKey] then
+                self._autoRetriedReportKeys[retryKey] = true
+                attempted = attempted + 1
+                local ok, errKey
+                if kind == "completed" then
+                    ok, errKey = self:SendCompletionReport(quest)
+                else
+                    ok, errKey = self:SendFailureReport(quest)
+                end
+                if not ok and errKey then
+                    self._failedReportKeys[key] = true
+                    self:NotifySendError(sender, errKey, nil, {
+                        questId = quest.id,
+                        kind = kind,
+                        title = quest.title,
+                    })
+                end
+            end
+        end
+    end
+
+    return attempted
+end
+
 function MailTransport:OnMailSendSuccess(_playerName)
     if not self._isSending then return end
     if self._currentSendItem and self._currentSendItem.completionQuestId then
-        Addon.QuestRepository:MarkCompletionReported(self._currentSendItem.completionQuestId)
+        local qId = self._currentSendItem.completionQuestId
+        self:ClearReportState(qId, "completed")
+        Addon.QuestRepository:MarkCompletionReported(qId)
         self:NotifyListeners("MAIL_COMPLETION_SENT", {
-            questId = self._currentSendItem.completionQuestId,
+            questId = qId,
             to = self._currentSendItem.to,
         })
     elseif self._currentSendItem and self._currentSendItem.failureQuestId then
-        Addon.QuestRepository:MarkFailureReported(self._currentSendItem.failureQuestId)
+        local qId = self._currentSendItem.failureQuestId
+        self:ClearReportState(qId, "failed")
+        Addon.QuestRepository:MarkFailureReported(qId)
         self:NotifyListeners("MAIL_FAILURE_SENT", {
-            questId = self._currentSendItem.failureQuestId,
+            questId = qId,
             to = self._currentSendItem.to,
         })
     elseif self._currentSendItem and self._currentSendItem.isWorldProfile then
@@ -959,7 +1145,26 @@ function MailTransport:OnMailSendFailed(reason)
     if self._currentSendItem and self._currentSendItem.coopAccountKey and self._coopSendState then
         self._coopSendState.failedAccounts[self._currentSendItem.coopAccountKey] = true
     end
-    local target = (self._currentSendItem and self._currentSendItem.to) or self._currentSendTarget
+    local failedItem = self._currentSendItem
+    local reportInfo = nil
+    if failedItem and failedItem.completionQuestId then
+        self._failedReportKeys = self._failedReportKeys or {}
+        self._failedReportKeys[tostring(failedItem.completionQuestId) .. ":completed"] = true
+        reportInfo = {
+            questId = failedItem.completionQuestId,
+            kind = "completed",
+            title = failedItem.questTitle,
+        }
+    elseif failedItem and failedItem.failureQuestId then
+        self._failedReportKeys = self._failedReportKeys or {}
+        self._failedReportKeys[tostring(failedItem.failureQuestId) .. ":failed"] = true
+        reportInfo = {
+            questId = failedItem.failureQuestId,
+            kind = "failed",
+            title = failedItem.questTitle,
+        }
+    end
+    local target = (failedItem and failedItem.to) or self._currentSendTarget
     local partialInfo = nil
     if (self._sendTotal or 0) > 1 and (self._sendSuccessCount or 0) > 0 then
         partialInfo = {
@@ -971,7 +1176,7 @@ function MailTransport:OnMailSendFailed(reason)
     self._currentSendItem = nil
     self._sendDone = self._sendDone + 1
     self._sendFailCount = self._sendFailCount + 1
-    self:NotifySendError(target, reason, partialInfo)
+    self:NotifySendError(target, reason, partialInfo, reportInfo)
     self:DispatchNextQueuedMail()
 end
 

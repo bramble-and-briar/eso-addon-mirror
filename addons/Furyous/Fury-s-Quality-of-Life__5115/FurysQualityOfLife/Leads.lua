@@ -249,8 +249,22 @@ local ROW_STYLES = { Lead = { "FONT_BODY", false }, Zone = { "FONT_BODY", "SUB" 
 local WINDOW_STYLES = { ObviousLabel = { "FONT_BODY", "SUB" }, LoreLabel = { "FONT_BODY", "SUB" },
     OnceLabel = { "FONT_BODY", "SUB" }, Footer = { "FONT_SMALL", "MUTED" } }
 
+local CELLS = { name = "Lead", zone = "Zone", where = "Where", lore = "Lore", dug = "Dug", type = "Type", expires = "Expires" }
+
+-- A new row gets the theme's fonts and stands under the headings (FitColumns).
+local function StyleRow(row)
+    row.furyStyled = true
+    QOL.Theme.Restyle(row, ROW_STYLES)
+    for _, col in ipairs(COLUMNS) do
+        local cell = row:GetNamedChild(CELLS[col.key])
+        cell:SetWidth(col.w)
+        cell:ClearAnchors()
+        cell:SetAnchor(LEFT, row, LEFT, col.x, 0)
+    end
+end
+
 local function SetupRow(row, lead)
-    if not row.furyStyled then row.furyStyled = true; QOL.Theme.Restyle(row, ROW_STYLES) end
+    if not row.furyStyled then StyleRow(row) end
     local name = row:GetNamedChild("Lead")
     name:SetText(lead.name)
     name:SetColor(GetInterfaceColor(INTERFACE_COLOR_TYPE_ANTIQUITY_QUALITY_COLORS, lead.quality))
@@ -306,27 +320,7 @@ end
 
 -- Show, Zone and Types are Fury drop-downs (LibFury): the button reads "Show: Can still find" with an
 -- arrow, and the menu has a ticked box in front of the pick.
-local function Drop(name)
-    local T = QOL.Theme
-    local button = win:GetNamedChild(name)
-    if not button.furyDropReady then
-        button.furyDropReady = true
-        T.SkinButton(button)
-        button:SetHandler("OnClicked", function(self)
-            local d = self.furyDrop
-            if d then
-                T.HideTip()
-                T.ShowChoices(self, d.choices, d.value, d.onPick, d)
-            end
-        end)
-        T.Tip(button, function()
-            local d = button.furyDrop
-            if not d then return nil end
-            return d.multi and (d.tip .. "\n" .. T.MULTI_HINT) or d.tip
-        end)
-    end
-    return button
-end
+local function Drop(name) return QOL.Theme.DropButton(win:GetNamedChild(name)) end
 
 local function SingleDrop(name, prefix, entries, current, onPick, tip, width)
     local choices = {}
@@ -396,19 +390,43 @@ function QOL.LeadHeadEnter(head)
     QOL.Theme.ShowTip(head, head.furyTip)
 end
 
+-- A number column is as wide as its heading with the sort arrow. The room comes from the text column on its left,
+-- whose cut texts show on hover.
+local ARROW_W, COLUMN_GAP = 18, 6
+local function FitColumns()
+    local after   -- the number column on the right of this one
+    for i = #COLUMNS, 1, -1 do
+        local col = COLUMNS[i]
+        if col.right then
+            heads[col.key]:SetText(col.text)
+            local label = heads[col.key]:GetLabelControl()
+            local right = after and after.x - COLUMN_GAP or col.x + col.w
+            col.w = zo_max(col.w, zo_ceil(QOL.Theme.TextWidth(label, col.text)) + ARROW_W)
+            col.x = right - col.w
+            after = col
+        elseif after then
+            col.w = zo_min(col.w, after.x - COLUMN_GAP - col.x)
+            after = nil
+        end
+    end
+    for _, col in ipairs(COLUMNS) do
+        heads[col.key]:SetWidth(col.w)
+        heads[col.key]:SetAnchor(LEFT, win:GetNamedChild("Heads"), LEFT, col.x, 0)
+    end
+end
+
 local function MakeHeads()
     local T = QOL.Theme
     local parent = win:GetNamedChild("Heads")
     for _, col in ipairs(COLUMNS) do
         local b = WINDOW_MANAGER:CreateControlFromVirtual(parent:GetName() .. col.key, parent, "FurysQualityOfLifeLeadHead")
-        b:SetWidth(col.w)
         if T.ESO then b:SetFont(T.FONT_BOLD) end
-        b:SetAnchor(LEFT, parent, LEFT, col.x, 0)
         b:SetHorizontalAlignment(col.right and TEXT_ALIGN_RIGHT or TEXT_ALIGN_LEFT)
         b.furyKey = col.key
         b.furyTip = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_COLUMN_TIP_CLICK_TO_SORT), col.tip)
         heads[col.key] = b
     end
+    FitColumns()
 end
 
 function QOL.SortLeads(key)

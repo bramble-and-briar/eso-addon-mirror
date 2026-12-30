@@ -2,7 +2,8 @@
 --
 -- Three things: companion gear in your bag that is better than what they wear, an ability slot that
 -- is open but empty, and a quest of theirs you have not done. It says so once, in chat, out of
--- combat and with no menu open, and says nothing when all is well. It only tells: it equips
+-- combat and with no menu open, and a card on screen shows how all three stand: when the companion
+-- first arrives, even if all is well, and when there is something new. It only tells: it equips
 -- nothing, fills no slot and starts no quest.
 --
 -- The game tells add-ons about the companion who is out and no other.
@@ -14,10 +15,13 @@ local NAME = "CompanionCheck"
 C.SETTLE_MS = 3000 -- how long things must be quiet before it looks; the game fills the bar in late
 C.TRIES = 5 -- how often it waits again for the companion's abilities
 C.MOST_NAMES = 3 -- how many it names in a note; /cc look names them all
-C.DEFAULTS = { gear = true, slots = true, quests = true }
+C.CARD_MS = 8000 -- how long the card stays on screen
+C.TOP = 140 -- and how far down it is
+C.COLOURS = { fine = { 0.35, 0.85, 0.4 }, news = { 1, 0.6, 0.15 }, unknown = { 0.5, 0.5, 0.5 } }
+C.DEFAULTS = { gear = true, slots = true, quests = true, show = true }
 
 local HELP = "CompanionCheck: /cc look (everything about the companion with you), "
-	.. "/cc tank, /cc damage or /cc healer (say what they are), /cc auto (work it out from gear and abilities)."
+	.. "/cc tank, /cc damage or /cc healer (say what they are), /cc auto (work it out from gear and abilities), /cc show (the card on screen, on or off)."
 
 -- Their quests in order, the one that brings them in first. From the UESP wiki.
 C.CHAINS = {
@@ -408,6 +412,7 @@ local function readBar()
 		local ability = GetSlotBoundId(slot, HOTBAR_CATEGORY_COMPANION) or 0
 		if ability ~= 0 then
 			used[ability] = true
+			bar.first = bar.first or ability
 		elseif not IsActionSlotLocked(slot, HOTBAR_CATEGORY_COMPANION) then
 			if slot == 8 then
 				bar.ultimate = true
@@ -431,6 +436,7 @@ local function readBar()
 				then
 					local list = IsAbilityUltimate(id) and bar.forUltimate or bar.forSlots
 					list[#list + 1] = plain(GetAbilityName(id))
+					list.first = list.first or id
 				end
 			end
 		end
@@ -504,11 +510,25 @@ function C.Read()
 		return nil
 	end
 	local id = GetActiveCompanionDefId()
-	local report = { id = id, name = plain(GetCompanionName(id)), worn = readWorn() }
-	report.role, report.chosen = roleOf(id, report.worn)
-	report.gear, report.unsure = betterGear(report.worn, report.role)
-	report.bar = readBar()
-	report.quests = readQuests(id, report.name)
+	local report = { id = id, name = plain(GetCompanionName(id)), worn = {}, gear = {}, unsure = 0, quests = { journal = {} }, failed = {} }
+	-- Each by itself, so that one the game will not answer does not take the others with it.
+	local function try(part, act)
+		local ok, err = pcall(act)
+		if not ok then
+			report.failed[part] = (string.gsub(tostring(err), "^.*lua:%d+: ", ""))
+		end
+	end
+	try("gear", function()
+		report.worn = readWorn()
+		report.role, report.chosen = roleOf(id, report.worn)
+		report.gear, report.unsure = betterGear(report.worn, report.role)
+	end)
+	try("slots", function()
+		report.bar = readBar()
+	end)
+	try("quests", function()
+		report.quests = readQuests(id, report.name)
+	end)
 	return report
 end
 
@@ -605,7 +625,141 @@ local function questNote(report)
 	end
 end
 
--- Says what is new, in a line for each of the three at most.
+-- ---- the card on screen ----
+
+local PARTS = { { "gear", "Gear" }, { "slots", "Abilities" }, { "quests", "Quests" } }
+
+local function build()
+	if not (WINDOW_MANAGER and GuiRoot) then
+		return
+	end
+	local card = WINDOW_MANAGER:CreateTopLevelWindow(NAME .. "Card")
+	card:SetDrawTier(DT_HIGH)
+	card:SetDrawLayer(DL_OVERLAY)
+	card:SetMouseEnabled(false)
+	card:SetDimensions(780, 210)
+	card:SetAnchor(TOP, GuiRoot, TOP, 0, C.TOP)
+	card:SetHidden(true)
+	local function make(name, kind, level)
+		local control = WINDOW_MANAGER:CreateControl(NAME .. name, card, kind)
+		control:SetDrawLevel(level)
+		return control
+	end
+	local function letters(name, font)
+		local label = make(name, CT_LABEL, 3)
+		label:SetFont(font)
+		label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+		return label
+	end
+	local back = make("Back", CT_TEXTURE, 0)
+	back:SetAnchorFill(card)
+	back:SetColor(0, 0, 0, 0.75)
+	C.title = letters("Name", "ZoFontGamepadBold34")
+	C.title:SetAnchor(TOP, card, TOP, 0, 10)
+	C.tiles = {}
+	for i, part in ipairs(PARTS) do
+		local key, across = part[1], (i - 2) * 255
+		local tile = { frame = make("Frame" .. key, CT_TEXTURE, 1), icon = make("Icon" .. key, CT_TEXTURE, 2) }
+		tile.frame:SetDimensions(76, 76)
+		tile.frame:SetAnchor(TOP, card, TOP, across, 60)
+		tile.icon:SetDimensions(68, 68)
+		tile.icon:SetAnchor(CENTER, tile.frame, CENTER, 0, 0)
+		local heading = letters("Heading" .. key, "ZoFontGamepadBold22")
+		heading:SetText(part[2])
+		heading:SetAnchor(TOP, tile.frame, BOTTOM, 0, 4)
+		tile.text = letters("Text" .. key, "ZoFontGamepadBold22")
+		tile.text:SetAnchor(TOP, tile.frame, BOTTOM, 0, 32)
+		C.tiles[key] = tile
+	end
+	C.card = card
+end
+
+local function hideCard()
+	EVENT_MANAGER:UnregisterForUpdate(NAME .. "Card")
+	if C.card then
+		C.card:SetHidden(true)
+	end
+end
+
+local function count(n, one, many)
+	return n .. " " .. (n == 1 and one or many)
+end
+
+local function abilityIcon(id)
+	return id and GetAbilityIcon and GetAbilityIcon(id) or nil
+end
+
+-- For each part: how it stands, in what colour, and with whose picture.
+local function gearTile(report)
+	local best, worn = report.gear[1], report.worn.MAIN_HAND or report.worn.CHEST
+	local item = best and best.item or worn
+	local icon = item and GetItemLinkIcon and GetItemLinkIcon(item.link) or nil
+	if best then
+		local sure = 0
+		for _, p in ipairs(report.gear) do
+			sure = sure + (p.sure and 1 or 0)
+		end
+		return sure > 0 and count(sure, "better piece", "better pieces") or #report.gear .. " worth a look", "news", icon
+	elseif report.unsure > 0 then
+		return "Choose a role", "news", icon
+	end
+	return "Nothing better", "fine", icon
+end
+
+local function slotsTile(report)
+	local bar = report.bar
+	if not bar then
+		return "Not known yet", "unknown"
+	end
+	local slots = math.min(bar.slots, #bar.forSlots)
+	local ultimate = bar.ultimate and #bar.forUltimate > 0
+	if slots > 0 then
+		return count(slots + (ultimate and 1 or 0), "empty slot", "empty slots"), "news", abilityIcon(bar.forSlots.first)
+	elseif ultimate then
+		return "No ultimate", "news", abilityIcon(bar.forUltimate.first)
+	end
+	return (bar.slots > 0 or bar.ultimate) and "Nothing to add" or "Bar full", "fine", abilityIcon(bar.first)
+end
+
+local function questsTile(report)
+	local face = GetCompanionCollectibleId and GetCollectibleIcon and GetCollectibleIcon(GetCompanionCollectibleId(report.id)) or nil
+	if #report.quests.journal > 0 then
+		return "Quest in journal", "news", face
+	elseif report.quests.next then
+		return "May have a quest", "news", face
+	end
+	return "No quest", "fine", face
+end
+
+local TILES = { gear = gearTile, slots = slotsTile, quests = questsTile }
+
+function C:ShowCard(report)
+	if not (self.card and self.saved.show) then
+		return
+	end
+	self.title:SetText(report.name)
+	for key, read in pairs(TILES) do
+		local text, how, icon = read(report)
+		if report.failed[key] then
+			text, how = "Could not check", "unknown"
+		elseif not self.saved[key] then
+			text, how = "Off", "unknown"
+		end
+		local tile, colour = self.tiles[key], self.COLOURS[how]
+		tile.text:SetText(text)
+		tile.text:SetColor(colour[1], colour[2], colour[3], 1)
+		tile.frame:SetColor(colour[1], colour[2], colour[3], 1)
+		if icon then
+			tile.icon:SetTexture(icon)
+		end
+		tile.icon:SetHidden(not icon)
+	end
+	self.card:SetHidden(false)
+	EVENT_MANAGER:UnregisterForUpdate(NAME .. "Card")
+	EVENT_MANAGER:RegisterForUpdate(NAME .. "Card", self.CARD_MS, hideCard)
+end
+
+-- Says what is new, in a line for each of the three at most. True if there was anything.
 function C:Tell(report)
 	local lines = {}
 	lines[#lines + 1] = self.saved.gear and gearNote(report) or nil
@@ -614,11 +768,11 @@ function C:Tell(report)
 	for i, line in ipairs(lines) do
 		say((i == 1 and "CompanionCheck: " or "") .. line)
 	end
+	return #lines > 0
 end
 
 -- Everything it sees, in lines for chat, whatever is switched off. It changes nothing.
-function C.Report()
-	local report = C.Read()
+function C.Report(report)
 	if not report then
 		return { "CompanionCheck: No companion is with you. The game only tells add-ons about one who is out." }
 	end
@@ -637,13 +791,17 @@ function C.Report()
 		lines[#lines + 1] = (p.sure and "Better, " or "Worth a look, ") .. PLACE_NAME[p.place] .. ": " .. p.item.link
 			.. (p.old and " instead of " .. p.old.link or "") .. " (" .. why .. ")."
 	end
-	if report.unsure > 0 then
+	if report.failed.gear then
+		lines[#lines + 1] = "Could not check the gear: " .. report.failed.gear .. "."
+	elseif report.unsure > 0 then
 		lines[#lines + 1] = "Depends on the role: " .. report.unsure .. " more in your bag."
 	elseif #report.gear == 0 then
 		lines[#lines + 1] = "Nothing in your bag is better than what they wear."
 	end
 	local bar = report.bar
-	if not bar then
+	if report.failed.slots then
+		lines[#lines + 1] = "Could not check the abilities: " .. report.failed.slots .. "."
+	elseif not bar then
 		lines[#lines + 1] = "The game has not got their abilities yet. Try again in a moment."
 	elseif bar.slots == 0 and not bar.ultimate then
 		lines[#lines + 1] = "No empty slots on their bar."
@@ -657,7 +815,9 @@ function C.Report()
 			end
 		end
 	end
-	if #report.quests.journal > 0 then
+	if report.failed.quests then
+		lines[#lines + 1] = "Could not check the quests: " .. report.failed.quests .. "."
+	elseif #report.quests.journal > 0 then
 		lines[#lines + 1] = "In your journal: " .. listed(report.quests.journal) .. "."
 	elseif report.quests.next then
 		lines[#lines + 1] = maybeText(report)
@@ -710,7 +870,12 @@ function C:Check()
 		return
 	end
 	self.rapport = GetActiveCompanionRapportLevel()
-	self:Tell(self.Read())
+	local report = self.Read()
+	local news = self:Tell(report)
+	if news or not self.carded[report.id] then
+		self.carded[report.id] = true
+		self:ShowCard(report)
+	end
 end
 
 -- The moment became right again (the fight ended, the menu closed).
@@ -731,14 +896,32 @@ function C:SetRole(role)
 	return true
 end
 
+-- The card on or off; switched on, it shows at once.
+function C:SetShow(on)
+	self.saved.show = on
+	if on then
+		self.carded = {}
+		self:Wake()
+	else
+		hideCard()
+	end
+end
+
 -- ---- chat ----
 
 function C.Command(text)
 	local word = string.match(string.lower(text or ""), "^%s*(%a+)")
 	if word == "look" then
-		for _, line in ipairs(C.Report()) do
+		local report = C.Read()
+		for _, line in ipairs(C.Report(report)) do
 			say(line)
 		end
+		if report then
+			C:ShowCard(report)
+		end
+	elseif word == "show" then
+		C:SetShow(not C.saved.show)
+		say("CompanionCheck: the card on screen is " .. (C.saved.show and "on." or "off."))
 	elseif word == "auto" or C.FIT[word] then
 		if not C:SetRole(word ~= "auto" and word or nil) then
 			say("CompanionCheck: No companion is with you. Bring out the one you mean first.")
@@ -770,6 +953,10 @@ local function addSettings()
 				return C.saved[key]
 			end,
 			setFunction = function(value)
+				if key == "show" then
+					C:SetShow(value and true or false)
+					return
+				end
 				C.saved[key] = value and true or false
 				C:Wake()
 			end,
@@ -780,6 +967,7 @@ local function addSettings()
 		tick("Better gear", "Companion gear in your bag that beats what the companion with you is wearing.", "gear"),
 		tick("Empty ability slots", "Slots on the companion's bar that are open and empty, when there is something unlocked to put in them.", "slots"),
 		tick("Quests", "A quest of the companion's in your journal, or one they may have for you.", "quests"),
+		tick("Card on screen", "Shows how the three stand, for a few seconds: green when all is well, orange when there is something to do. It comes when a companion first arrives and when there is something new.", "show"),
 		{
 			type = lib.ST_DROPDOWN,
 			label = "Role of the companion with you",
@@ -825,6 +1013,8 @@ local function OnLoaded(_, loadedName)
 	EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_ADD_ON_LOADED)
 	CompanionCheckSaved = C.Sane(CompanionCheckSaved)
 	C.saved, C.told, C.tries, C.pending = CompanionCheckSaved, {}, 0, false
+	C.carded = {}
+	build()
 
 	local function wake()
 		C:Wake()
@@ -848,7 +1038,9 @@ local function OnLoaded(_, loadedName)
 		end
 	end)
 	EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
-		if not inCombat then
+		if inCombat then
+			hideCard()
+		else
 			C:Resume()
 		end
 	end)

@@ -2,8 +2,8 @@
 ## Description: Ukrainian localization patch for HarvestMap
 ## Author: GoA (Guards of Amber)
 ## APIVersion: 101051 101052
-## Version: 1.1.1ua
-## AddOnVersion: 111
+## Version: 1.1.2ua
+## AddOnVersion: 112
 ## DependsOn: ESO_UA_GoA>=107 HarvestMap>=315999
 
 Localization/ua.lua

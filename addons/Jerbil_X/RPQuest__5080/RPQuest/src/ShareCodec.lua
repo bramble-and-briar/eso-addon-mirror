@@ -29,7 +29,7 @@ local ResolveTargetMapFields = Extensions.ResolveTargetMapFields
 local HasTargetMapOverride = Extensions.HasTargetMapOverride
 
 local function GetClientLanguage()
-    local lang = GetCVar("language.2") or GetCVar("Language.2")
+    local lang = GetCVar("language.2")
     if type(lang) == "string" and lang ~= "" then
         return lang:lower()
     end

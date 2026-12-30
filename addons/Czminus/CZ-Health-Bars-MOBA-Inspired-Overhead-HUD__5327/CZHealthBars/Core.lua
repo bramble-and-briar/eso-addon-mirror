@@ -2,12 +2,12 @@ CZHealthBars={}
 local A=CZHealthBars
 local WM,EM=WINDOW_MANAGER,EVENT_MANAGER
 local NAME,UPDATE="CZHealthBars","CZHealthBarsFrame"
-A.version="1.0.5"
+A.version="1.0.10"
 A.defaults={enabled=true,theme="rift",language="auto",width=190,scale=100,opacity=100,
     headHeight=235,mountExtra=110,offsetX=0,offsetY=0,fallback=false,fixedX=0,fixedY=-210,
     combatOnly=false,hideDead=true,showCP=true,showMana=true,showStamina=true,
-    grid=true,gridStep="1000",damageTrail=true,showShield=true,staminaColor="gold",
-    groupEnabled=true,groupWidth=190,groupScale=100,groupHeadHeight=235,groupRange=30,groupResources=true}
+    grid=true,gridStep="1000",damageTrail=true,showShield=true,showTrauma=true,traumaStyle="grey",showTraumaBorder=true,showTraumaAmount=false,staminaColor="gold",
+    groupEnabled=true,groupWidth=190,groupScale=100,groupHeadHeight=235,groupRange=30,groupResources=true,groupNativeMode="auto"}
 A.themes={
     rift={en="Rift (MOBA inspired)",zh="峡谷（MOBA 致敬）",
        hp={.20,.76,.23},hpBottom={.07,.43,.13},mp={.17,.52,.88},mpBottom={.06,.25,.57},
@@ -15,6 +15,16 @@ A.themes={
     native={en="ESO original (no overlay)",zh="ESO 经典（关闭覆盖）",native=true}
 }
 A.themeOrder={"rift","native"}
+-- Original interface palettes inspired by MOBA grey-health visual language.
+-- These are cosmetic colors, not the recoverable-health mechanic itself.
+A.traumaStyles={
+    grey={en="Grey health (MOBA inspired)",zh="灰色生命值（MOBA 致敬）",
+        top={.52,.53,.53},bottom={.30,.31,.31},edge={.70,.71,.70},text={.84,.85,.84}},
+    blue={en="Blue-gray (ESO inspired)",zh="蓝灰色（上一版）",
+        top={.67,.83,.85},bottom={.34,.48,.53},edge={.85,.94,.95},text={.79,.94,.95}}
+}
+A.traumaStyleOrder={"grey","blue"}
+function A.traumaStyle() return A.traumaStyles[A.sv.traumaStyle] or A.traumaStyles.grey end
 A.types={COMBAT_MECHANIC_FLAGS_HEALTH,COMBAT_MECHANIC_FLAGS_MAGICKA,COMBAT_MECHANIC_FLAGS_STAMINA}
 A.power={}
 local function clamp(v,lo,hi) return math.max(lo,math.min(hi,v)) end
@@ -34,8 +44,9 @@ function A.readPower()
     A.level=lv>=50 and cp>0 and tostring(cp) or tostring(lv)
 end
 function A.updateOwnShield(now)
-    if not A.sv.showShield or IsUnitDead("player") then A.shield=0;return end
-    A.shield=A.Shield.get("player","player",now)
+    if IsUnitDead("player") then A.shield=0;A.trauma=0;return end
+    A.shield=A.sv.showShield and A.Shield.get("player","player",now) or 0
+    A.trauma=A.sv.showTrauma and A.Trauma.get("player","player",now) or 0
 end
 -- Same-row proportional shield. The true maximum HP remains unchanged;
 -- only the visual display scale expands when current HP + shield exceeds
@@ -94,6 +105,22 @@ function A.makeWidget(parent)
     g.shieldFill=rectangle(parent,DL_CONTROLS,4);g.shieldFill:SetHidden(true)
     paint(g.shieldFill,ORIENTATION_VERTICAL,{.98,.99,1},{.72,.76,.80})
     g.shieldEdge=rectangle(parent,DL_CONTROLS,5);g.shieldEdge:SetHidden(true);flat(g.shieldEdge,1,1,1,.8)
+    -- Trauma replaces part of the visible HP color, never adds HP or consumes white shield.
+    g.traumaFill=rectangle(parent,DL_CONTROLS,4);g.traumaFill:SetHidden(true)
+    g.traumaEdge=rectangle(parent,DL_CONTROLS,5);g.traumaEdge:SetHidden(true)
+    -- Pixel-aligned, inward red border. Above the dividers at the outer
+    -- edge only; the original black grid remains visible in the interior.
+    g.traumaBorder={}
+    for i=1,4 do
+        local c=rectangle(parent,DL_CONTROLS,7);c:SetHidden(true)
+        c:SetPixelRoundingEnabled(true);flat(c,.87,.23,.20,.95)
+        g.traumaBorder[i]=c
+    end
+    g.traumaAmount=WM:CreateControl(nil,parent,CT_LABEL)
+    g.traumaAmount:SetDrawLayer(DL_TEXT);g.traumaAmount:SetDrawLevel(6)
+    g.traumaAmount:SetMouseEnabled(false);g.traumaAmount:SetFont("ZoFontGameSmall")
+    g.traumaAmount:SetHorizontalAlignment(TEXT_ALIGN_RIGHT);g.traumaAmount:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    g.traumaAmount:SetHidden(true)
     -- Grow the pool only if fixed-value dividers actually need it.
     return g
 end
@@ -135,6 +162,10 @@ local function tickControl(g,i)
 end
 function A.layout(g,previewWidth)
     local sv,t=A.sv,A.theme()
+    local ts=A.traumaStyle()
+    paint(g.traumaFill,ORIENTATION_VERTICAL,ts.top,ts.bottom)
+    flat(g.traumaEdge,ts.edge[1],ts.edge[2],ts.edge[3],.85)
+    g.traumaAmount:SetColor(ts.text[1],ts.text[2],ts.text[3],1)
     local w=previewWidth or (g.group and sv.groupWidth or sv.width)
     local showBadge=sv.showCP and (not g.group or g.hasLevel)
     local showMana=sv.showMana and (not g.group or g.hasMana)
@@ -142,8 +173,11 @@ function A.layout(g,previewWidth)
     local badgeWidth=showBadge and 42 or 0
     local x=badgeWidth>0 and badgeWidth+3 or 0
     local hHP,hMP,hSP=17,6,6
-    local y=0
-    g.width=w+x;g.height=hHP+(showMana and hMP+2 or 0)+(showStamina and hSP+2 or 0)
+    local labelH=sv.showTrauma and sv.showTraumaAmount and 16 or 0
+    local y=labelH
+    local barHeight=hHP+(showMana and hMP+2 or 0)+(showStamina and hSP+2 or 0)
+    g.width=w+x;g.height=barHeight+labelH
+    place(g.traumaAmount,g.root,x,0,w,labelH>0 and labelH or 1)
     g.root:SetDimensions(g.width,g.height)
     g.root:SetAlpha(sv.opacity/100)
     local colors={{t.hp,t.hpBottom},{t.mp,t.mpBottom},{t.sp,t.spBottom}}
@@ -166,15 +200,17 @@ function A.layout(g,previewWidth)
     end
     for _,bar in ipairs({g.badgeShadow,g.badgeBorder,g.badge,g.badgeGloss,g.badgeLabel}) do bar:SetHidden(not showBadge) end
     if showBadge then
-        local hh=g.height
-        place(g.badgeShadow,g.root,-1,1,badgeWidth+2,hh+2);flat(g.badgeShadow,.008,.012,.014,.9)
-        place(g.badgeBorder,g.root,0,0,badgeWidth,hh);flat(g.badgeBorder,t.metal[1],t.metal[2],t.metal[3],1)
-        place(g.badge,g.root,2,2,badgeWidth-4,hh-4);flat(g.badge,t.badge[1],t.badge[2],t.badge[3],1)
-        place(g.badgeGloss,g.root,3,3,badgeWidth-6,1);flat(g.badgeGloss,.78,.70,.43,.45)
-        place(g.badgeLabel,g.root,0,0,badgeWidth,hh)
+        local hh=barHeight
+        place(g.badgeShadow,g.root,-1,labelH+1,badgeWidth+2,hh+2);flat(g.badgeShadow,.008,.012,.014,.9)
+        place(g.badgeBorder,g.root,0,labelH,badgeWidth,hh);flat(g.badgeBorder,t.metal[1],t.metal[2],t.metal[3],1)
+        place(g.badge,g.root,2,labelH+2,badgeWidth-4,hh-4);flat(g.badge,t.badge[1],t.badge[2],t.badge[3],1)
+        place(g.badgeGloss,g.root,3,labelH+3,badgeWidth-6,1);flat(g.badgeGloss,.78,.70,.43,.45)
+        place(g.badgeLabel,g.root,0,labelH,badgeWidth,hh)
     end
     g.gridMax=nil;g.gridScale=nil;g.lastBadge=nil;g.lastShield=nil;g.lastShieldHealth=nil;g.lastShieldMax=nil
-    for _,c in ipairs({g.shieldFill,g.shieldEdge}) do c:SetHidden(true) end
+    g.lastTrauma=nil;g.lastTraumaHealth=nil;g.lastTraumaText=nil;g.lastTraumaScale=nil;g.lastTraumaBorder=nil
+    for _,c in ipairs({g.shieldFill,g.shieldEdge,g.traumaFill,g.traumaEdge,g.traumaAmount}) do c:SetHidden(true) end
+    for _,c in ipairs(g.traumaBorder) do c:SetHidden(true) end
     for _,c in ipairs(g.ticks) do c:SetHidden(true) end
 end
 local function fill(b,c,ratio)
@@ -182,7 +218,30 @@ local function fill(b,c,ratio)
     c:SetHidden(false)
     place(c,b.parent,b.x,b.y,b.w*ratio,b.h)
 end
-function A.draw(g,powers,badge,now,shield)
+-- Only the right-hand part of the *existing* HP is recolored. The white
+-- shield and the actual HP extent retain their original proportions.
+function A.traumaGeometry(trauma,visualMax,displayHealth,barWidth,pixelScale)
+    if type(trauma)~="number" or trauma~=trauma or trauma<=0 or trauma>=1e12 or visualMax<=0 or displayHealth<=0 then return 0,displayHealth end
+    local width=math.min(displayHealth,math.max(trauma/visualMax,1/(barWidth*pixelScale)))
+    return width,displayHealth-width
+end
+-- Inward pixel rounding: no red pixel can extend into health, white
+-- damage shield or the background. Extremely tiny segments have no room
+-- for a complete physical pixel; preserve their gray fill without a frame.
+function A.traumaBorderGeometry(x,y,w,h,scale)
+    local x0,y0=math.ceil(x*scale-1e-7),math.ceil(y*scale-1e-7)
+    local x1,y1=math.floor((x+w)*scale+1e-7),math.floor((y+h)*scale+1e-7)
+    local bw,bh=x1-x0,y1-y0
+    if bw<1 or bh<1 then return {} end
+    local parts={{x0/scale,y0/scale,bw/scale,1/scale}}
+    if bh>=2 then parts[2]={x0/scale,(y1-1)/scale,bw/scale,1/scale} end
+    if bh>2 then
+        parts[3]={x0/scale,(y0+1)/scale,1/scale,(bh-2)/scale}
+        if bw>=2 then parts[4]={(x1-1)/scale,(y0+1)/scale,1/scale,(bh-2)/scale} end
+    end
+    return parts
+end
+function A.draw(g,powers,badge,now,shield,trauma)
     local sv=A.sv
     if g.lastBadge~=badge then g.badgeLabel:SetText(badge or "");g.lastBadge=badge end
     local hp=powers[1]
@@ -244,6 +303,33 @@ function A.draw(g,powers,badge,now,shield)
         else g.shieldFill:SetHidden(true);g.shieldEdge:SetHidden(true) end
         g.lastShield,g.lastShieldHealth=displayShield,displayHealth
     end
+    local traumaValue=sv.showTrauma and trauma or 0
+    local pixelScale=A.globalPixelScale()*g.root:GetScale()
+    local traumaRatio,traumaStart=A.traumaGeometry(traumaValue,visualMax,displayHealth,b.w,pixelScale)
+    local borderEnabled=sv.showTraumaBorder and traumaRatio>0
+    if g.lastTrauma~=traumaRatio or g.lastTraumaHealth~=traumaStart or g.lastTraumaScale~=pixelScale or g.lastTraumaBorder~=borderEnabled then
+        if traumaRatio>0 then
+            local tx=b.x+b.w*traumaStart
+            local tw=b.w*traumaRatio
+            g.traumaFill:SetHidden(false);place(g.traumaFill,g.root,tx,b.y,tw,b.h)
+            g.traumaEdge:SetHidden(false);place(g.traumaEdge,g.root,tx,b.y,tw,math.min(b.h,1/pixelScale))
+            local parts=borderEnabled and A.traumaBorderGeometry(tx,b.y,tw,b.h,pixelScale) or {}
+            for i,c in ipairs(g.traumaBorder) do
+                local p=parts[i]
+                c:SetHidden(not p)
+                if p then place(c,g.root,p[1],p[2],p[3],p[4]) end
+            end
+        else
+            g.traumaFill:SetHidden(true);g.traumaEdge:SetHidden(true)
+            for _,c in ipairs(g.traumaBorder) do c:SetHidden(true) end
+        end
+        g.lastTrauma,g.lastTraumaHealth,g.lastTraumaScale,g.lastTraumaBorder=traumaRatio,traumaStart,pixelScale,borderEnabled
+    end
+    local amountText=sv.showTraumaAmount and type(traumaValue)=="number" and traumaValue==traumaValue and traumaValue>0 and traumaValue<1e12
+        and A.tr("Trauma ","重创 ")..tostring(math.floor(traumaValue+.5)) or ""
+    if g.lastTraumaText~=amountText then
+        g.traumaAmount:SetText(amountText);g.traumaAmount:SetHidden(amountText=="");g.lastTraumaText=amountText
+    end
     local coloredRatio=math.min(1,healthRatio+shieldRatio)
     if sv.grid and visualMax>0 then
         local step=A.gridUnit(visualMax,b.w,sv.gridStep)
@@ -287,7 +373,13 @@ function A.tick()
     if not valid() then stop();return end
     local sv=A.sv
     local cameraFrame
-    if A.Group then cameraFrame=A.Group.tick() end
+    if A.Group then
+        local ok,frame=pcall(A.Group.tick)
+        if ok then cameraFrame=frame else
+            -- Fail open for the original bars if a group-overlay API fails.
+            A.Group.error=tostring(frame);A.Group.hideAll()
+        end
+    end
     if (sv.combatOnly and not IsUnitInCombat("player")) or (sv.hideDead and IsUnitDead("player")) then
         A.root:SetHidden(true);A.status="visibility filter";return
     end
@@ -309,7 +401,7 @@ function A.tick()
     end
     local now=GetFrameTimeMilliseconds()
     A.updateOwnShield(now)
-    A.draw(A.widget,A.power,A.level,now,A.shield)
+    A.draw(A.widget,A.power,A.level,now,A.shield,A.trauma)
     A.root:SetHidden(false);A.status=reason or "head"
 end
 function A.refresh()
@@ -328,6 +420,10 @@ local function onLoaded(_,addon)
     EM:UnregisterForEvent(NAME,EVENT_ADD_ON_LOADED)
     A.sv=ZO_SavedVars:NewAccountWide("CZHealthBars_Saved",1,nil,A.defaults,GetWorldName())
     if not A.themes[A.sv.theme] then A.sv.theme=A.defaults.theme end
+    if A.sv.groupNativeMode~="auto" and A.sv.groupNativeMode~="complete" and A.sv.groupNativeMode~="off" then
+        A.sv.groupNativeMode=A.defaults.groupNativeMode
+    end
+    if not A.traumaStyles[A.sv.traumaStyle] then A.sv.traumaStyle=A.defaults.traumaStyle end
     A.sv.gridStep=tostring(A.gridUnit(0,0,A.sv.gridStep))
     local lang=A.sv.language
     if lang=="auto" then lang=GetCVar("language.2"):lower() end
@@ -337,8 +433,8 @@ local function onLoaded(_,addon)
     A.widget=A.makeWidget(A.root)
     A.initSettings()
     A.Group.init()
-    EM:RegisterForEvent(NAME,EVENT_PLAYER_ACTIVATED,function() A.activated=true;A.Shield.reset();A.readPower();A.refresh() end)
-    EM:RegisterForEvent(NAME,EVENT_PLAYER_DEACTIVATED,function() A.activated=false;A.shield=0;A.Shield.reset();stop();A.Group.reset() end)
+    EM:RegisterForEvent(NAME,EVENT_PLAYER_ACTIVATED,function() A.activated=true;A.Shield.reset();A.Trauma.reset();A.readPower();A.refresh() end)
+    EM:RegisterForEvent(NAME,EVENT_PLAYER_DEACTIVATED,function() A.activated=false;A.shield=0;A.Shield.reset();A.Trauma.reset();stop();A.Group.reset() end)
     -- Power events are engine-filtered to this player and one pool per registration.
     for i,kind in ipairs(A.types) do
         local key=NAME.."Power"..i
@@ -349,7 +445,7 @@ local function onLoaded(_,addon)
         EM:AddFilterForEvent(key,EVENT_POWER_UPDATE,REGISTER_FILTER_UNIT_TAG,"player")
         EM:AddFilterForEvent(key,EVENT_POWER_UPDATE,REGISTER_FILTER_POWER_TYPE,kind)
     end
-    A.Shield.init()
+    A.Shield.init();A.Trauma.init()
     EM:RegisterForEvent(NAME,EVENT_CHAMPION_POINT_UPDATE,function(_,unitTag) if unitTag=="player" then A.readPower() end end)
     EM:RegisterForEvent(NAME,EVENT_LEVEL_UPDATE,function(_,unitTag) if unitTag=="player" then A.readPower() end end)
     EM:RegisterForEvent(NAME,EVENT_SCREEN_RESIZED,function() if A.running then A.tick() end end)
@@ -361,11 +457,11 @@ local function onLoaded(_,addon)
     SLASH_COMMANDS["/czhealth"]=function(arg)
         if arg=="status" then
             A.Group.status()
-            A.Shield.status()
+            A.Shield.status();A.Trauma.status()
             local g=A.widget
             d("CZ grid | interval="..tostring(A.sv.gridStep).." | ticks="..tostring(g.gridCount or 0)..
                 " | pixelScale="..tostring(g.gridScale or "-"))
-            d("CZ Health Bars "..A.version.." | "..tostring(A.status).." | CP/level="..tostring(A.level).." | HP="..tostring(A.power[1] and A.power[1].current or "-").." / "..tostring(A.power[1] and A.power[1].max or "-").." | shield="..tostring(A.shield or 0))
+            d("CZ Health Bars "..A.version.." | "..tostring(A.status).." | CP/level="..tostring(A.level).." | HP="..tostring(A.power[1] and A.power[1].current or "-").." / "..tostring(A.power[1] and A.power[1].max or "-").." | shield="..tostring(A.shield or 0).." | trauma="..tostring(A.trauma or 0))
         elseif arg=="toggle" then A.sv.enabled=not A.sv.enabled;A.refresh()
         else A.openSettings() end
     end

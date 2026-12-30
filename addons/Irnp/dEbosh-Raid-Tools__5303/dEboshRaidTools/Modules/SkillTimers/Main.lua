@@ -1,7 +1,8 @@
+local L = RaidTools.L
 -- Inspired by RdK Group Tool by Sordrak (@s0rdrak).
 local ZO_SavedVars = RaidTools.SavedVars
 local EVENT_MANAGER = RaidTools.Events("SkillTimers", "SkillTimers")
-local ST = SkillTimers
+local ST = RaidTools.SkillTimers
 
 local function onLoaded(_, addonName)
     if addonName ~= ST.name then return end
@@ -18,7 +19,7 @@ local function onLoaded(_, addonName)
         elseif command == "" or command == "test" then
             ST.UI.Test()
         else
-            d("Skill Timers: /skt (тест), /skt scan")
+            d(L("Skill Timers: /skt (тест), /skt scan"))
         end
     end
 end

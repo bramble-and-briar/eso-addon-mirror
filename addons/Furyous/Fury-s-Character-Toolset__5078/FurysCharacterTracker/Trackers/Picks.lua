@@ -15,7 +15,8 @@ CT.Track({
     id = "picks",
     columns = {
         -- The role as plain text, for the tabs where it is not the point.
-        { key = "role", title = GetString(SI_FURYSCHARACTERTRACKER_ROLE_2), width = 88, value = function(e) return e.m.role or "" end,
+        { key = "role", title = GetString(SI_FURYSCHARACTERTRACKER_ROLE_2), width = 88, fit = true,
+          value = function(e) return e.m.role or "" end,
           display = function(v) return CT.Roster.PickText(v) end,
           head = GetString(SI_FURYSCHARACTERTRACKER_ROLE_YOUR_OWN_PICK_CHANGE_IT),
               tip = function(e) return CT.Roster.PickText(e.m.role) end },

@@ -1,3 +1,6 @@
+local HavocBigPack, BAG_BACKPACK, BAG_WORN, CT_TEXTURE, DL_OVERLAY, GetItemLink, GetItemLinkItemType, GetUIMousePosition = HavocBigPack, BAG_BACKPACK, BAG_WORN, CT_TEXTURE, DL_OVERLAY, GetItemLink, GetItemLinkItemType, GetUIMousePosition
+local IsItemPlayerLocked, LINK_STYLE_DEFAULT, MOUSE_BUTTON_INDEX_LEFT, TEXT_ALIGN_CENTER, TEXT_ALIGN_RIGHT, TOPLEFT, ipairs, math = IsItemPlayerLocked, LINK_STYLE_DEFAULT, MOUSE_BUTTON_INDEX_LEFT, TEXT_ALIGN_CENTER, TEXT_ALIGN_RIGHT, TOPLEFT, ipairs, math
+local string, table, tostring = string, table, tostring
 -- Havoc BigPack: independent inventory module, no external libraries.
 local ADDON = "HavocBigPack"
 local SCENE = "havocBigPackInventory"
@@ -21,7 +24,7 @@ local COLOR = {
     border={.42,.25,.13,.95}, red={.39,.065,.075,.98}, muted={.78,.65,.52,1},
 }
 
-local function tr(de,en) return HavocBigPackLocale.IsGerman() and de or en end
+local function tr(de,en) return HavocBigPack.Locale.IsGerman() and de or en end
 local filters = {
     {ITEM_TYPE_DISPLAY_CATEGORY_ALL,"all",tr("Ausrüstung / alle Gegenstände","Equipment / all items")},
     {ITEM_TYPE_DISPLAY_CATEGORY_ALL,"misc",tr("Alle Gegenstände","All items")},
@@ -154,9 +157,9 @@ local function sortItems(items)
     local mode=settings.sort or 1
     if mode==1 then return end
     for _,item in ipairs(items) do
-        item.equip=GetItemLinkEquipType(item.link) or 999
-        item.level=GetItemLinkRequiredLevel(item.link) or 0
-        item.cp=GetItemLinkRequiredChampionPoints(item.link) or 0
+        item.equip=GetItemLinkEquipType(item.link)
+        item.level=GetItemLinkRequiredLevel(item.link)
+        item.cp=GetItemLinkRequiredChampionPoints(item.link)
         local hasSet,setName=GetItemLinkSetInfo(item.link,false)
         item.set=hasSet and zo_strlower(setName or "") or "~~~~"
         item.keyName=zo_strlower(item.name)
@@ -517,7 +520,99 @@ local function makeStats(equipmentPanel)
     EM:RegisterForEvent(ADDON.."Stats",EVENT_STATS_UPDATED,function(_,unit)
         if unit=="player" and statsOpen then updateStats() end
     end)
+    EM:AddFilterForEvent(ADDON.."Stats",EVENT_STATS_UPDATED,REGISTER_FILTER_UNIT_TAG,"player")
 end
+-- Compact, read-only overview of the currently researching traits below the equipment panel.
+local researchPanel,researchTitle,researchEmpty
+local researchRows,researchEntries={},{}
+local researchOffset,researchScanAt,researchDirty=0,0,true
+local function researchTime(seconds)
+    local s=math.max(0,math.ceil(seconds))
+    local days=math.floor(s/86400)
+    local hours=math.floor(s/3600)%24
+    local minutes=math.floor(s/60)%60
+    if days>0 then return string.format("%d%s %02dh",days,tr("T","d"),hours) end
+    if hours>0 then return string.format("%dh %02dm",hours,minutes) end
+    return string.format("%dm %02ds",minutes,s%60)
+end
+local function scanResearch(now)
+    local out={}
+    for _,craft in ipairs({CRAFTING_TYPE_BLACKSMITHING,CRAFTING_TYPE_CLOTHIER,CRAFTING_TYPE_WOODWORKING,CRAFTING_TYPE_JEWELRYCRAFTING}) do
+        for line=1,GetNumSmithingResearchLines(craft) do
+            local name,icon,numTraits=GetSmithingResearchLineInfo(craft,line)
+            for trait=1,numTraits or 0 do
+                local duration,left=GetSmithingResearchLineTraitTimes(craft,line,trait)
+                if duration and left and left>0 then
+                    local traitType=GetSmithingResearchLineTraitInfo(craft,line,trait)
+                    local traitName=GetString("SI_ITEMTRAITTYPE",traitType)
+                    out[#out+1]={name=zo_strformat("<<C:1>>",name),icon=icon,trait=traitName,craft=GetCraftingSkillName(craft),ends=now+left,craftType=craft,line=line}
+                    break
+                end
+            end
+        end
+    end
+    table.sort(out,function(a,b)
+        if a.ends~=b.ends then return a.ends<b.ends end
+        if a.craftType~=b.craftType then return a.craftType<b.craftType end
+        return a.line<b.line
+    end)
+    researchEntries=out
+    researchScanAt=now
+    researchDirty=false
+end
+local function updateResearch()
+    if not researchPanel or not SCENE_MANAGER:IsShowing(SCENE) then return end
+    local now=GetFrameTimeSeconds()
+    if researchDirty or now-researchScanAt>=15 or (researchEntries[1] and researchEntries[1].ends<=now) then scanResearch(now) end
+    local total=#researchEntries
+    local maxOffset=math.max(0,math.ceil(total/2)*2-#researchRows)
+    researchOffset=math.max(0,math.min(researchOffset,maxOffset))
+    researchTitle:SetText(tr("Analysen","Research").." ("..total..")"..(maxOffset>0 and "  + " or ""))
+    researchEmpty:SetHidden(total>0)
+    for i,row in ipairs(researchRows) do
+        local entry=researchEntries[i+researchOffset]
+        row.entry=entry
+        row.control:SetHidden(not entry)
+        if entry then
+            local remaining=entry.ends-now
+            row.icon:SetTexture(entry.icon or "")
+            row.time:SetText(researchTime(remaining))
+            row.time:SetColor(remaining<3600 and .6 or .91,remaining<3600 and .94 or .73,remaining<3600 and .57 or .36,1)
+        end
+    end
+end
+local function makeResearch(parent,width,height,y)
+    local available=height-y-8
+    if available<54 then return end
+    local panelW=width-12
+    researchPanel=box(parent,6,y,panelW,available,COLOR.bg,COLOR.border)
+    researchTitle=label(researchPanel,4,0,panelW-8,24,"","ZoFontGameBold",COLOR.gold,TEXT_ALIGN_CENTER)
+    researchEmpty=label(researchPanel,3,26,panelW-6,25,tr("Keine laufenden Analysen","No active research"),"ZoFontGameSmall",COLOR.muted,TEXT_ALIGN_CENTER)
+    local rowH=30
+    local colW=math.floor((panelW-12)/2)
+    local visibleRows=math.min(6,math.floor((available-30)/rowH))
+    local function scroll(_,delta)
+        researchOffset=researchOffset+(delta<0 and 2 or -2)
+        updateResearch()
+    end
+    researchPanel:SetMouseEnabled(true)
+    researchPanel:SetHandler("OnMouseWheel",scroll)
+    for i=1,visibleRows*2 do
+        local row=box(researchPanel,4+((i-1)%2)*(colW+4),26+math.floor((i-1)/2)*rowH,colW,rowH-3,COLOR.panel,COLOR.border)
+        local entry={control=row,icon=control(row,CT_TEXTURE,2,2,22,22),time=label(row,26,0,colW-27,rowH-3,"","ZoFontGameSmall",COLOR.gold,TEXT_ALIGN_CENTER)}
+        entry.icon:SetMouseEnabled(false)
+        row:SetMouseEnabled(true)
+        row:SetHandler("OnMouseEnter",function(self)
+            local e=entry.entry
+            if e then tip(self,e.craft.."\n"..e.name.." - "..e.trait.."\n"..tr("Restzeit: ","Remaining: ")..researchTime(e.ends-GetFrameTimeSeconds())) end
+        end)
+        row:SetHandler("OnMouseExit",clearTip)
+        row:SetHandler("OnMouseWheel",scroll)
+        researchRows[i]=entry
+        row:SetHidden(true)
+    end
+end
+
 local function create()
     local h=GuiRoot:GetHeight()
     step=math.max(30,math.min(51,math.floor((h-126)/16)))
@@ -654,11 +749,11 @@ local function create()
     button(currencyWin,cw-34,ch-26,28,22,tr("Nach unten","Down"),function() currencyOffset=currencyOffset+1;dirty=true end,"EsoUI/Art/Buttons/Gamepad/gp_downArrow.dds")
     makeStats(gPanel)
     button(gPanel,math.floor((gearW-6-94)/2),equipmentFooter+60,94,34,tr("Charakterwerte","Character stats"),function() slideStats(not statsOpen) end,"EsoUI/Art/MainMenu/menuBar_character_up.dds")
+    makeResearch(gPanel,gearW-6,height-64,equipmentFooter+120)
     scene=ZO_Scene:New(SCENE,SCENE_MANAGER)
     scene:AddFragment(ZO_SimpleSceneFragment:New(win))
     if FRAGMENT_GROUP and FRAGMENT_GROUP.MOUSE_DRIVEN_UI_WINDOW then scene:AddFragmentGroup(FRAGMENT_GROUP.MOUSE_DRIVEN_UI_WINDOW)
     elseif MOUSE_UI_MODE_FRAGMENT then scene:AddFragment(MOUSE_UI_MODE_FRAGMENT) end
-    if KEYBIND_STRIP_FRAGMENT then scene:AddFragment(KEYBIND_STRIP_FRAGMENT) end
     local main=MAIN_MENU_KEYBOARD
     local cat=main and main.categoryInfo and main.categoryInfo[MENU_CATEGORY_INVENTORY]
     if cat and main.AddRawScene then main:AddRawScene(SCENE,MENU_CATEGORY_INVENTORY,cat) end
@@ -680,7 +775,7 @@ local function create()
                 end
             end
         end)
-        if INVENTORY_MENU_BAR and INVENTORY_MENU_BAR.ToggleQuickslotsTab and ZO_PreHook then
+        if INVENTORY_MENU_BAR and INVENTORY_MENU_BAR.ToggleQuickslotsTab then
             ZO_PreHook(INVENTORY_MENU_BAR,"ToggleQuickslotsTab",function()
                 if returnMode=="quick" and SCENE_MANAGER:IsShowing("inventory") and KEYBOARD_QUICKSLOT_FRAGMENT and KEYBOARD_QUICKSLOT_FRAGMENT:IsShowing() then
                     returnMode=nil;nativeReturn:SetHidden(true);SCENE_MANAGER:Show(SCENE);return true
@@ -693,6 +788,7 @@ local function create()
     scene:RegisterCallback("StateChange",function(_,state)
         if state==SCENE_SHOWING or state==SCENE_SHOWN then
             dirty=true
+            researchDirty=true;researchOffset=0;updateResearch()
             currencyWin:SetHidden(false)
             consumableWin:SetHidden(not settings.split);extraWin:SetHidden(not settings.extraSplit)
             if not quickRegistered and KEYBIND_STRIP then KEYBIND_STRIP:AddKeybindButtonGroup(quickKeys);quickRegistered=true end
@@ -704,6 +800,7 @@ local function create()
             if quickRegistered and KEYBIND_STRIP then KEYBIND_STRIP:RemoveKeybindButtonGroup(quickKeys);quickRegistered=false end
         end
     end)
+    EM:RegisterForUpdate(ADDON.."ResearchClock",1000,updateResearch)
     EM:RegisterForUpdate(ADDON.."VisibleRefresh",100,function()
         if dirty then render();if statsOpen and updateStats then updateStats() end end
     end)
@@ -716,7 +813,7 @@ end
 local function loaded(_,name)
     if name~=ADDON then return end
     EM:UnregisterForEvent(ADDON,EVENT_ADD_ON_LOADED)
-    settings=ZO_SavedVars:NewAccountWide("HavocBigPackSettings",1,nil,{enabled=true,split=true,sort=1,marked={},hideUnsellable=true,extraSplit=false})
+    settings=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,nil,{enabled=true,split=true,sort=1,marked={},hideUnsellable=true,extraSplit=false})
     if settings.split==nil then settings.split=true end
     settings.sort=settings.sort or 1;settings.marked=settings.marked or {}
     setupSaleGuard()
@@ -749,6 +846,7 @@ local function loaded(_,name)
     end
     EM:RegisterForEvent(ADDON.."Full",EVENT_INVENTORY_FULL_UPDATE,queue)
     for _,event in ipairs({EVENT_RECIPE_LEARNED,EVENT_STYLE_LEARNED,EVENT_COLLECTIBLE_UPDATED,EVENT_SMITHING_TRAIT_RESEARCH_STARTED,EVENT_SMITHING_TRAIT_RESEARCH_COMPLETED,EVENT_SMITHING_TRAIT_RESEARCH_CANCELED}) do EM:RegisterForEvent(ADDON.."Knowledge",event,queue) end
+    for _,event in ipairs({EVENT_SMITHING_TRAIT_RESEARCH_STARTED,EVENT_SMITHING_TRAIT_RESEARCH_COMPLETED,EVENT_SMITHING_TRAIT_RESEARCH_CANCELED,EVENT_SMITHING_TRAIT_RESEARCH_TIMES_UPDATED}) do EM:RegisterForEvent(ADDON.."Research",event,function()researchDirty=true end) end
     EM:RegisterForEvent(ADDON.."Money",EVENT_CURRENCY_UPDATE,queue)
     EM:RegisterForEvent(ADDON.."Space",EVENT_INVENTORY_BOUGHT_BAG_SPACE,queue)
     EM:RegisterForEvent(ADDON.."Mount",EVENT_RIDING_SKILL_IMPROVEMENT,queue)

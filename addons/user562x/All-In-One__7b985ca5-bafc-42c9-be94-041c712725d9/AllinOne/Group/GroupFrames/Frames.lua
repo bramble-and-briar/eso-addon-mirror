@@ -35,10 +35,9 @@ function Shared.CreateFrame(index, parent)
     f.shield = Shared.RoundedBar(name .. "Shield", f.control, 4, Shared.SHIELD_COLOR)
     f.trauma = Shared.Solid(name .. "Trauma", f.control, 4, Shared.TRAUMA_COLOR)
 
-    f.magBg = Shared.Solid(name .. "MagBg", f.control, 2, { 0, 0, 0, 1 })
-    f.mag = Shared.Solid(name .. "Mag", f.control, 3, Shared.MAG_COLOR)
-    f.stamBg = Shared.Solid(name .. "StamBg", f.control, 2, { 0, 0, 0, 1 })
-    f.stam = Shared.Solid(name .. "Stam", f.control, 3, Shared.STAM_COLOR)
+    f.lineBack = Shared.ThinLine(name .. "LineBack", f.control, 4, { 0, 0, 0, 1 })
+    f.mag = Shared.ThinLine(name .. "Mag", f.control, 5, Shared.MAG_COLOR)
+    f.stam = Shared.ThinLine(name .. "Stam", f.control, 5, Shared.STAM_COLOR)
 
     f.control:SetHidden(true)
     return f
@@ -78,27 +77,11 @@ function Shared.LayoutFrame(f, size, magStam, tall)
     f.namePad = pad
 
     local line = zo_max(2, zo_floor(Shared.LINE_H * k + 0.5))
-    local lineX = tall and 0 or f.radius
-    local lineW = barW - lineX
-    f.smallW = lineW
     f.smallTotal = line * 2 + 1
-    local bottom = barH
-    local pieces = {
-        { f.stamBg, f.stam, bottom - line * 2 - 1, line + 1 },
-        { f.magBg,  f.mag,  bottom - line,         line },
-    }
-    for i = 1, #pieces do
-        local bg, fill, top, bgHeight = pieces[i][1], pieces[i][2], pieces[i][3], pieces[i][4]
-        bg:ClearAnchors()
-        bg:SetAnchor(TOPLEFT, f.control, TOPLEFT, lineX, top)
-        bg:SetDimensions(lineW, bgHeight)
-        bg:SetDrawLevel(4)
-        fill:ClearAnchors()
-        fill:SetAnchor(BOTTOMLEFT, bg, BOTTOMLEFT, 0, 0)
-        fill:SetHeight(line)
-        fill:SetDrawLevel(5)
-        bg:SetHidden(not magStam)
-    end
+    local cornerTop = barH - f.radius
+    f.lineBack:Place(barH - f.smallTotal, f.smallTotal, barW, f.radius, cornerTop)
+    f.stam:Place(barH - line * 2, line, barW, f.radius, cornerTop)
+    f.mag:Place(barH - line, line, barW, f.radius, cornerTop)
     f.magStam = magStam
     local height = barH
     if tall then
@@ -125,11 +108,6 @@ end
 
 function Shared.HideRainbow(f)
     for i = 1, #f.rainbow do f.rainbow[i]:SetHidden(true) end
-end
-
-local function SetSmall(fill, width, pct, visible)
-    fill:SetHidden(not visible or pct <= 0)
-    fill:SetWidth(zo_max(1, zo_floor(width * zo_clamp(pct, 0, 1))))
 end
 
 function GF:FillFrame(f, d)
@@ -198,8 +176,7 @@ function GF:FillFrame(f, d)
     end
 
     local showSmall = f.magStam and share ~= nil and not d.offline
-    f.magBg:SetHidden(not showSmall)
-    f.stamBg:SetHidden(not showSmall)
+    f.lineBack:Fill(1, showSmall, not f.tall)
     local barH = showSmall and (f.barH - f.smallTotal) or f.barH
     local middle = zo_floor(barH / 2) + f.textDrop
     f.text:ClearAnchors()
@@ -272,8 +249,8 @@ function GF:FillFrame(f, d)
     f.trauma:SetAnchor(TOPRIGHT, f.control, TOPLEFT, healthW, 0)
     f.trauma:SetDimensions(zo_max(1, traumaW), barH)
 
-    SetSmall(f.mag, f.smallW, share and (share.mag or 0) / 100 or 0, showSmall)
-    SetSmall(f.stam, f.smallW, share and (share.stam or 0) / 100 or 0, showSmall)
+    f.mag:Fill(share and (share.mag or 0) / 100 or 0, showSmall, not f.tall)
+    f.stam:Fill(share and (share.stam or 0) / 100 or 0, showSmall, not f.tall)
 
     Shared.FillStrip(f, d)
 

@@ -58,15 +58,53 @@ function S.PageEntries(page)
     return entries
 end
 
-function S.PageHasDefaults()
-    local options = S.PageOptions(S.CurrentPage())
+local MAX_PAGE_DEPTH = 8
+
+local function CanReset(opt)
+    return type(opt) == "table" and opt.default ~= nil and type(opt.setFunc) == "function"
+        and opt.type ~= "submenu" and opt.type ~= "button"
+end
+
+local function InsideOptions(opt)
+    if type(opt) ~= "table" or opt.type ~= "submenu" or type(opt.options) ~= "table" then return nil end
+    return opt.options
+end
+
+local function AnyInside(options, depth)
+    if depth > MAX_PAGE_DEPTH then return false end
     for i = 1, #options do
-        local opt = options[i]
-        if type(opt) == "table" and opt.default ~= nil and opt.type ~= "submenu" and opt.type ~= "button" then
-            return true
+        local inside = InsideOptions(options[i])
+        if inside then
+            for j = 1, #inside do
+                if CanReset(inside[j]) then return true end
+            end
+            if AnyInside(inside, depth + 1) then return true end
         end
     end
     return false
+end
+
+function S.PageHasDefaults()
+    local options = S.PageOptions(S.CurrentPage())
+    for i = 1, #options do
+        if CanReset(options[i]) then return true end
+    end
+    return false
+end
+
+function S.InsideHasDefaults()
+    local page = S.CurrentPage()
+    if not page then return false end
+    local has = S.pageInside[page.option]
+    if has == nil then
+        has = AnyInside(S.PageOptions(page), 1)
+        S.pageInside[page.option] = has
+    end
+    return has
+end
+
+function S.CanResetPage()
+    return S.PageHasDefaults() or S.InsideHasDefaults()
 end
 
 function S.SelectedOption()
@@ -243,11 +281,10 @@ function S.Adjust(delta, steps)
     end
 end
 
-function S.ResetPage()
-    local options = S.PageOptions(S.CurrentPage())
+local function ResetOptions(options)
     for i = 1, #options do
         local opt = options[i]
-        if type(opt) == "table" and opt.default ~= nil and type(opt.setFunc) == "function" then
+        if CanReset(opt) then
             local kind = opt.type
             local d = opt.default
             if kind == "checklist" then
@@ -266,11 +303,28 @@ function S.ResetPage()
                 if type(c) == "table" and type(opt.setColor) == "function" then
                     pcall(opt.setColor, c.r or c[1] or 1, c.g or c[2] or 1, c.b or c[3] or 1, 1)
                 end
-            elseif kind ~= "submenu" and kind ~= "button" then
+            else
                 pcall(opt.setFunc, d)
             end
         end
     end
+end
+
+local function ResetInside(options, depth)
+    if depth > MAX_PAGE_DEPTH then return end
+    for i = 1, #options do
+        local inside = InsideOptions(options[i])
+        if inside then
+            ResetOptions(inside)
+            ResetInside(inside, depth + 1)
+        end
+    end
+end
+
+function S.ResetPage(everything)
+    local options = S.PageOptions(S.CurrentPage())
+    ResetOptions(options)
+    if everything then ResetInside(options, 1) end
     PlaySound(SOUNDS.DEFAULT_CLICK)
     S.InvalidateAll()
     S.RefreshAll()

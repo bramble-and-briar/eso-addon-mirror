@@ -1,0 +1,16 @@
+## Title: Pixel Set Tracker
+## Description: Pixel panels showing who in your group has each group set's buff, plus a small box for your own sets.
+## Author: You
+## Version: 1.2.1
+## AddOnVersion: 121
+## APIVersion: 101051 101052
+## SavedVariables: PixelSetTrackerSV
+## PCDependsOn: LibAddonMenu-2.0
+## ConsoleDependsOn: LibHarvensAddonSettings
+
+Glyphs.lua
+SetData.lua
+Core.lua
+View.lua
+Place.lua
+Settings.lua

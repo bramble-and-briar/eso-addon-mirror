@@ -65,7 +65,6 @@ local ItemWords = GM.ItemWords
 local Relevance = GM.Relevance
 local LeftOut = GM.Filters.LeftOut
 local Cells = GM.Cells
-local ItemAccount = GM.ItemAccount
 local Colours = GM.Colours
 local ShoppingList = GM.ShoppingList
 local Questions = GM.Questions
@@ -380,7 +379,6 @@ local function Read(ask, rows)
   shown.item, shown.now = item, Clock.Seconds()
   shown.guild = ask.given.guild
   shown.trader = shown.guild and Traders.Number(shown.guild) or nil
-  ItemAccount.Open(item)
   local function Changed()
     Hand(rows, ask)
   end

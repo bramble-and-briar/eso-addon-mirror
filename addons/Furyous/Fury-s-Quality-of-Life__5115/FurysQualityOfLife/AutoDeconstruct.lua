@@ -228,7 +228,7 @@ local function NextBatch()
             UncountBatch()
             return false
         end
-        run.batches = (run.batches or 0) + 1
+        if run then run.batches = (run.batches or 0) + 1 end
     end
     return #sent > 0
 end
@@ -241,6 +241,7 @@ local function Step()
     if not run then return end
     local C = QOL.CraftChecks
     local r = NextBatch()
+    if not run then return end   -- the game refused the batch while it was sent: OnCraftFailed ended the run
     if r == "busy" then
         local now = GetGameTimeMilliseconds()
         run.busySince = run.busySince or now
@@ -438,26 +439,8 @@ end
 local function BuildPop()
     local T = QOL.Theme
     local name = "FurysQualityOfLife_DeconPop"
-    local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
-    -- The game's pop-up layer (LibFury), not DT_HIGH, so game pop-ups show over it
-    win:SetDrawTier(T.POPUP_TIER)
-    win:SetDrawLevel(T.POPUP_LEVEL)
-    win:SetDrawLayer(DL_OVERLAY)
-    win:SetMouseEnabled(true)
+    local win = T.PopupWindow(name, POP_W, -40)
     win:SetMovable(true)
-    win:SetClampedToScreen(true)
-    win:SetWidth(POP_W)
-    win:SetAnchor(CENTER, GuiRoot, CENTER, 0, -40)
-    win:SetHidden(true)
-    local edge = T.Rect(name .. "Edge", win, T.EDGE, DL_BACKGROUND, 0)
-    edge:SetAnchorFill(win)
-    local fill = T.Rect(name .. "Fill", win, T.PANEL, DL_BACKGROUND, 1)
-    fill:SetAnchor(TOPLEFT, win, TOPLEFT, 1, 1)
-    fill:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -1, -1)
-    local line = T.Rect(name .. "TopLine", win, T.VIOLET, DL_BACKGROUND, 2)
-    line:SetAnchor(TOPLEFT, win, TOPLEFT, 1, 1)
-    line:SetAnchor(TOPRIGHT, win, TOPRIGHT, -1, 1)
-    line:SetHeight(2)
 
     local title = WINDOW_MANAGER:CreateControl(name .. "Title", win, CT_LABEL)
     title:SetFont(T.FONT_SECTION)
@@ -484,14 +467,7 @@ local function BuildPop()
     no:SetAnchor(RIGHT, yes, LEFT, -10, 0)
 
     -- Esc: an invisible text box holds the keyboard while the pop-up is open
-    local keys = WINDOW_MANAGER:CreateControl(name .. "Keys", win, CT_EDITBOX)
-    keys:SetFont(T.FONT_BODY)
-    keys:SetDimensions(1, 1)
-    keys:SetAlpha(0)
-    keys:SetAnchor(TOPLEFT, win, TOPLEFT, 0, 0)
-    keys:SetHandler("OnEscape", function() ClosePop(false) end)
-    keys:SetHandler("OnTextChanged", function(self) if self:GetText() ~= "" then self:SetText("") end end)
-    win:SetHandler("OnMouseUp", function() keys:TakeFocus() end)
+    local keys = T.KeyCatcher(name .. "Keys", win, nil, function() ClosePop(false) end)
 
     pop = { win = win, summary = summary, scroll = scroll, child = GetControl(scroll, "ScrollChild"),
         yes = yes, keys = keys, rows = {}, list = {} }

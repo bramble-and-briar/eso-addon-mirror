@@ -8,6 +8,7 @@ Addon.JournalWidgets = {}
 local Widgets = Addon.JournalWidgets
 
 Widgets.PANEL_NAME = "RPQuest_JournalPanel"
+Widgets.MULTILINE_EDIT_HEIGHT = 140
 
 Widgets.VIEW_MODE = {
     DETAIL = "DETAIL",

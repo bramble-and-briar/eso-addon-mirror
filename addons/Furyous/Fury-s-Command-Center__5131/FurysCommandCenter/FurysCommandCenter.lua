@@ -5,7 +5,7 @@ local CC = FurysCommandCenter
 
 CC.name = "FurysCommandCenter"
 CC.title = "Fury's Command Center"
-CC.version = "2026.12.26.02"
+CC.version = "2026.12.29.02"
 
 -- What is registered
 local addons = {}      -- name -> { name, glyph, open, settings, about, order }
@@ -464,6 +464,7 @@ local function OnActivated()
     CC.StartStrip()
     -- On a new install the Start here walkthrough opens with the window the first time.
     if CC.saved.welcomed ~= true then CC.saved.walkthroughPending = true end
+    CC.Theme.KeepGuide(CC.saved.welcomed ~= true)
     CC.Theme.Welcome(CC.saved, "welcomed", GetString(SI_FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER) .. HELP)
 end
 

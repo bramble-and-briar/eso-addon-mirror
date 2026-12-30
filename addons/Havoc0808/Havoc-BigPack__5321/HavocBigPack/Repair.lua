@@ -1,3 +1,4 @@
+local HavocBigPack, BAG_BACKPACK, BAG_WORN, math, tonumber = HavocBigPack, BAG_BACKPACK, BAG_WORN, math, tonumber
 local NAME="HavocBigPackRepair"
 local EM=EVENT_MANAGER
 local settings,active,readyAt,pending
@@ -5,7 +6,7 @@ local retry={}
 local armor={EQUIP_SLOT_HEAD,EQUIP_SLOT_CHEST,EQUIP_SLOT_SHOULDERS,EQUIP_SLOT_HAND,EQUIP_SLOT_WAIST,EQUIP_SLOT_LEGS,EQUIP_SLOT_FEET}
 local weapons={EQUIP_SLOT_MAIN_HAND,EQUIP_SLOT_OFF_HAND,EQUIP_SLOT_BACKUP_MAIN,EQUIP_SLOT_BACKUP_OFF}
 
-local function tr(de,english) return HavocBigPackLocale.IsGerman() and de or english end
+local function tr(de,english) return HavocBigPack.Locale.IsGerman() and de or english end
 local function message(s) d("|cEFD08AHavocReparatur|r: "..s) end
 local function safe()
     if not active or not IsPlayerActivated() or IsUnitInCombat("player") or IsUnitDeadOrReincarnating("player") or IsUnitDead("player") then return false end
@@ -13,10 +14,9 @@ local function safe()
 end
 local function available(slot,kind)
     local _,count=GetItemInfo(BAG_BACKPACK,slot)
-    local root=HavocBigPackSettings and HavocBigPackSettings.Default and HavocBigPackSettings.Default[GetDisplayName()]
-    local marks=root and root["$AccountWide"] and root["$AccountWide"].marked
-    if marks and marks[tostring(GetItemId(BAG_BACKPACK,slot))] then return false end
-    return count and count>0 and not IsItemPlayerLocked(BAG_BACKPACK,slot)
+    -- Selling protection does not prevent intended repair-kit or soul-gem use.
+    -- The regular game API decides whether the item can actually be consumed.
+    return count and count>0
         and not IsItemStolen(BAG_BACKPACK,slot)
         and (not IsItemFromCrownStore(BAG_BACKPACK,slot) or (kind=="armor" and settings.allowCrown))
         and (not IsItemFromCrownCrate(BAG_BACKPACK,slot) or (kind=="armor" and settings.allowCrown))
@@ -88,7 +88,7 @@ local function attempt(kind,slots,threshold,now)
                 retry[slot]=now+15000
                 if now>lastWarning then
                     lastWarning=now+120000
-                    message(tr("Kein passendes freies Reparaturkit / kein gefuellter Seelenstein vorhanden.","No suitable unlocked repair kit / filled soul gem available."))
+                    message(tr("Kein passendes Reparaturkit / kein gefuellter Seelenstein vorhanden.","No suitable repair kit / filled soul gem available."))
                 end
             end
         end
@@ -109,7 +109,7 @@ end
 local function init(_,name)
     if name~="HavocBigPack" then return end
     EM:UnregisterForEvent(NAME,EVENT_ADD_ON_LOADED)
-    settings=ZO_SavedVars:NewAccountWide("HavocBigPackSettings",1,"Repair",{repair=true,charge=true,allowCrown=false,repairThreshold=20,chargeThreshold=20})
+    settings=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,"Repair",{repair=true,charge=true,allowCrown=false,repairThreshold=20,chargeThreshold=20})
     active=IsPlayerActivated()
     delay()
     EM:RegisterForEvent(NAME,EVENT_PLAYER_ACTIVATED,function() active=true;delay() end)

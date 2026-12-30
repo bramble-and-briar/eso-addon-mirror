@@ -120,7 +120,7 @@ local function CreateSettingsPanel()
     AddCheckbox(panel, library, "Enable menu styling", "menus", "enabled")
     AddDivider(panel, library)
     AddColor(panel, library, "Standard backgrounds", "menus", "backgroundColor")
-    AddColor(panel, library, "Dialog backgrounds", "menus", "dialogColor")
+    AddColor(panel, library, "NPC dialogue background", "menus", "npcDialogColor")
     AddColor(panel, library, "Tooltip backgrounds", "menus", "tooltipColor")
     AddColor(panel, library, "Map legend", "menus", "mapLegendColor")
     AddColor(panel, library, "Special panels", "menus", "customPanelColor")
@@ -146,6 +146,15 @@ end
 
 local function CopyColor(color)
     return { color[1], color[2], color[3], color[4] or 1 }
+end
+
+local function MigrateMenuSettings()
+    local menus = SETTINGS.saved.menus
+    if not menus then return end
+
+    -- Legacy dialog and Actions background colors are no longer used.
+    menus.dialogColor = nil
+    menus.actionMenuColor = nil
 end
 
 local function MergeDefaults(target, defaults)
@@ -202,6 +211,7 @@ function SETTINGS.Initialize()
     )
 
     MigrateAttributeBarSettings()
+    MigrateMenuSettings()
     MergeDefaults(SETTINGS.saved, DEFAULTS)
     CreateSettingsPanel()
 end

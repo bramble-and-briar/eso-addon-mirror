@@ -10,8 +10,9 @@
 -- down: the item's Listings, given the guild (Nav).
 --
 --   view "guildListings"    columns icon, name, count, age, price, profit, percent, sells; first sorted by Price,
---                           cheapest first; the filters Relevant (ticked: a row stands for the best listing likely
---                           still there, and an item with none is hidden; its count the rows shown of the items
+--                           cheapest first; the filters Relevant (ticked: a row stands for the best relevant
+--                           listing, and an item with none is hidden; engine/Relevance judges this trader's listings
+--                           alone, so a quiet trader's need not beat the busy ones here: he looks at it on purpose; its count the rows shown of the items
 --                           listed), Seen and Age (engine/Relevance, the rule an item's Listings hides a listing by), and
 --                           `words` (the item's name holds every word typed). Read again when a read ends
 --                           and when a listing leaves the trader between reads (below)
@@ -19,7 +20,8 @@
 --                           item, kind, link, name, trader, guild, guildName, stack, total, each, ends, seller,
 --                           level, quality, alike (1: the reading's pick is the first of the listings alike to it
 --                           in the facts' order). The Buy List's star is BuyList.Marked's for that listing
---   the tooltip beside a row  the game's own of the listing's kind, with the tooltip lines under it, then where the
+--   the tooltip beside a row  the game's own of the listing's kind, with the tooltip lines under it, then why the
+--                           listing is not relevant, where it is not, and where the
 --                           listing can be bought (Where): the trader's guild's place this week and its name
 -- A guild no trader of which was ever read (a guild never scanned, his own among them) has no row: the empty text
 -- says so.
@@ -63,8 +65,8 @@ local In, LISTING_S = Evidence.In, Evidence.LISTING_S
 
 -- Whether standing listing i of the item last made passes the filters asked (engine/Relevance, the rule every page
 -- hides a listing by): a row stands for the best listing that passes.
-function held.spec.pass(i, now)
-  return Relevance.Listing(held.filters, In.listingEnds[i] - LISTING_S, Figures.Seen(i), now, held.trader, false)
+function held.spec.pass(i, now, unfit)
+  return Relevance.Listing(held.filters, unfit, In.listingEnds[i] - LISTING_S, Figures.Seen(i), now, held.trader, false)
 end
 
 -- Whether a row is one of the reading on show: what a cell asks first, since the table may still hold the rows of
@@ -206,7 +208,7 @@ local function Empty(ask)
   end
   if held.R and held.R.all > 0 and held.R.n == 0 then
     return "The filters hide every one of the " .. Text.Count(held.R.all) .. " items this guild lists. "
-      .. Relevance.Shown(ask.filters, "the items whose listings have more likely gone than not")
+      .. Relevance.Shown(ask.filters, "those it hides, each with why")
   end
   return "No listing matches."
 end
@@ -216,8 +218,13 @@ local function Seller(slot)
   return seller > 0 and Sellers.Name(seller) or nil
 end
 
--- Under the tooltip beside a row: where the listing can be bought, by the trader's guild.
+-- Under the tooltip beside a row: why its listing is not relevant, where it is not (with Relevant off), then where the listing
+-- can be bought, by the trader's guild.
 local function BesideWords(slot, place, add)
+  local why = Has(slot) and Relevance.Why(Of(slot, "unfit"))
+  if why then
+    add(why)
+  end
   local guildId, guildName = Traders.Guild(held.trader)
   Where.Add(add, guildName, Stands.Place(guildId, Clock.Seconds()))
 end
@@ -271,7 +278,7 @@ Views.Declare({
       about = "About how long the item takes to sell: minutes, hours, a day, a week, two weeks or a month. Gold when it sells within a day." },
   },
   sort = { column = "price", order = "up" },
-  filters = { Relevance.Tick("Shows each item by its best listing likely still there, and hides an item with none: a listing has more likely gone than not once it has gone unseen for longer than it had been seen standing. The count is the items shown, of all this guild lists. Turn it off to see every item kept."),
+  filters = { Relevance.Tick("Shows each item by its best listing that you can likely still buy at a price people pay, and hides an item with none. A deal you can likely still buy always shows. Untick it and a listing it passes over says why."),
     Relevance.FILTERS.seen, Relevance.FILTERS.age, Views.SEARCH },
   read = Read,
   empty = Empty,

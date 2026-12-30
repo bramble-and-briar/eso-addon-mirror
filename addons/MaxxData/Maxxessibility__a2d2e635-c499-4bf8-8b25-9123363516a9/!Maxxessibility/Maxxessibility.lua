@@ -1,5 +1,5 @@
 local ADDON_NAME = "!Maxxessibility"
-local VERSION = "0.4.0"
+local VERSION = "0.5.1"
 
 local function Initialize()
 	local updateMapIcons, diagnoseMapIcons, isSticky, updateReticle

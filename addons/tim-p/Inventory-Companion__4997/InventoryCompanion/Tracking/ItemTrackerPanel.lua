@@ -3,95 +3,15 @@ local this = InventoryCompanion
 
 local trackerRows = {}
 local previousLayout = nil
-local trackerSlotIndex
-local pendingSlotUpdates = {}
-local slotUpdateScheduled = false
-local slotUpdateHandle
-local slicedTrackerJob
-local markerPollPass
-local markerPollRegistered = false
-local markerAvailabilitySignature
-local trackerRefreshGeneration = 0
-local pendingTrackerRender
-local pendingIncrementalRender
-local lastInventoryRenderAt
+local snapshotState = this.TrackingSnapshot.state
 local priorityWatchRevision
 local priorityWatchSignature
 local priorityWatchHadMismatch
-local inventoryTrace
-local inventoryTraceLimit = 1024
-local AdoptTrackerSlotIndex
 local ROW_HEIGHT = 22
 local ROW_WIDTH = 320
 local MAX_GROUP_ITEM_ROWS = 200
 local MIN_COUNT_WIDTH = 36
 local COUNT_WIDTH_PER_CHARACTER = 8
-
-local function DescribeSlotRecord(record)
-    if not record then return "empty" end
-    return string.format("%s x%s", tostring(record.itemData.itemId), tostring(record.itemData.count))
-end
-
-local function IndexedSlot(index, bagId, slot)
-    local bag = index and index.bags[bagId]
-    return bag and bag.slots[slot]
-end
-
-local function TraceTrackerInventory(phase, bagId, slot, before, after, detail)
-    if not this.DiagnosticLog.IsEnabled() then
-        inventoryTrace = nil
-        return
-    end
-    local revision = this.DiagnosticLog.GetEnableRevision()
-    if not inventoryTrace or inventoryTrace.revision ~= revision then
-        inventoryTrace = { revision = revision, sequence = 0, entries = {} }
-    end
-    local trace = inventoryTrace
-    trace.sequence = trace.sequence + 1
-    local itemId, count
-    if bagId ~= nil and slot ~= nil then
-        itemId = GetItemId(bagId, slot)
-        count = GetSlotStackSize(bagId, slot)
-    end
-    local line = string.format(
-        "#%d ms=%s %s bag=%s slot=%s raw=%s x%s before=%s after=%s bankOpen=%s "
-            .. "generation=%d index=%s scanning=%s queued=%s %s",
-        trace.sequence, tostring(GetGameTimeMilliseconds()), phase, tostring(bagId), tostring(slot),
-        tostring(itemId), tostring(count), DescribeSlotRecord(before), DescribeSlotRecord(after),
-        tostring(IsBankOpen()), trackerRefreshGeneration, tostring(trackerSlotIndex),
-        tostring(slicedTrackerJob ~= nil), tostring(slotUpdateScheduled), detail or "")
-    trace.entries[(trace.sequence - 1) % inventoryTraceLimit + 1] = {
-        line = line, bagId = bagId, slot = slot, itemId = itemId,
-        beforeId = before and before.itemData.itemId, afterId = after and after.itemData.itemId,
-    }
-end
-
-function this.NoteTrackerInventoryEvent(phase, bagId, slot, detail)
-    TraceTrackerInventory(phase, bagId, slot, IndexedSlot(trackerSlotIndex, bagId, slot), nil, detail)
-end
-
-local function AppendTrackerInventoryTrace(lines, slots, itemIds)
-    if not this.DiagnosticLog.IsEnabled() then return end
-    local trace = inventoryTrace
-    if not trace or trace.revision ~= this.DiagnosticLog.GetEnableRevision() then
-        lines[#lines + 1] = "inventory trace: no history for this logging session"
-        return
-    end
-    local relevant, matched = {}, 0
-    for sequence = math.max(1, trace.sequence - inventoryTraceLimit + 1), trace.sequence do
-        local entry = trace.entries[(sequence - 1) % inventoryTraceLimit + 1]
-        if entry.bagId == nil or (slots[entry.bagId] and slots[entry.bagId][entry.slot])
-            or itemIds[entry.itemId] or itemIds[entry.beforeId] or itemIds[entry.afterId] then
-            matched = matched + 1
-            relevant[#relevant + 1] = entry.line
-        end
-    end
-    local first = math.max(1, #relevant - 49)
-    lines[#lines + 1] = string.format(
-        "inventory trace: retained=%d/%d total=%d relevant=%d omittedRelevant=%d; newest 50 relevant entries",
-        math.min(trace.sequence, inventoryTraceLimit), inventoryTraceLimit, trace.sequence, matched, first - 1)
-    for index = first, #relevant do lines[#lines + 1] = relevant[index] end
-end
 
 local function WatchFCOGroupPriority()
     if not this.DiagnosticLog.IsEnabled() then return end
@@ -327,6 +247,7 @@ local function PopulateBaseRow(rowIndex, itemData, wrapped)
     local iconControl = GetControl(row, "Icon")
     local expandIcon  = GetControl(row, "ExpandIcon")
     local countCtrl   = GetControl(row, "Count")
+    GetControl(row, "Divider"):SetHidden(not itemData.startsRegularSection)
     
     if itemData.isGroup then
         local iconPath = itemData.isExpanded and "EsoUI/Art/Buttons/minus_up.dds" or "EsoUI/Art/Buttons/plus_up.dds"
@@ -334,7 +255,7 @@ local function PopulateBaseRow(rowIndex, itemData, wrapped)
         expandIcon:SetDrawLayer(DL_CONTROLS)
         expandIcon:SetDrawLevel(3)
         expandIcon:SetAlpha(1.0)
-        expandIcon:SetHidden(false)
+        expandIcon:SetHidden(itemData.isHeadingOnly == true)
 
         iconControl:ClearAnchors()
         iconControl:SetAnchor(TOPLEFT, row, TOPLEFT, 22, 2)
@@ -343,7 +264,7 @@ local function PopulateBaseRow(rowIndex, itemData, wrapped)
         nameControl:SetAnchor(TOPLEFT, row, TOPLEFT, 44, 0)
 
         row:SetHandler("OnMouseDown", function(control, button)
-            if button == MOUSE_BUTTON_INDEX_LEFT and itemData.ruleName then
+            if button == MOUSE_BUTTON_INDEX_LEFT and itemData.ruleName and not itemData.isHeadingOnly then
                 local newState = not itemData.isExpanded
                 this.SetRuleFlag(itemData.ruleName, "isExpanded", newState)
                 this.RefreshItemTrackerPanel(newState and "expand" or "collapse", itemData.ruleName)
@@ -395,6 +316,8 @@ local function PopulateBaseRow(rowIndex, itemData, wrapped)
     iconControl:SetAlpha(1.0)
     if itemData.isOverflowGroup then
         iconControl:SetColor(1, 0.75, 0, 1)
+    elseif itemData.iconColor then
+        iconControl:SetColor(unpack(itemData.iconColor))
     else
         iconControl:SetColor(1, 1, 1, 1)
     end
@@ -622,7 +545,7 @@ local function CreateMiscRow(itemId, itemData, display, sourceRuleName, displayN
 end
 
 local function ProcessGroupsAndMembers(sortedGroupNames, activeRules, snapshot, miscRows,
-    miscHeaderSources, showEmpty, itemsToDisplay)
+    miscHeaderSources, showEmpty, itemsToDisplay, headingOnly)
     for _, ruleName in ipairs(sortedGroupNames) do
         local ruleData = activeRules[ruleName]
         local itemIds = snapshot.ruleIndex[ruleName]
@@ -701,23 +624,26 @@ local function ProcessGroupsAndMembers(sortedGroupNames, activeRules, snapshot, 
             local colorDef = GetItemQualityColor(math.max(0, highestQuality))
             local groupTitle = ruleData.displayName or ruleName
             local displayName = colorDef and colorDef:Colorize(groupTitle) or groupTitle
+            local manualIcon = this.SettingsVersion >= 17 and not ruleData.iconAutomatic and ruleData.icon
 
             local groupHeader = {
                 link = displayName,
-                icon = bestIcon,
+                icon = manualIcon or bestIcon,
+                iconColor = manualIcon and ruleData.iconColor or nil,
                 count = showBackpack and totalGroupCount or 0,
                 showBackpack = showBackpack,
                 showBank = showBank,
                 bankCount = showBank and totalGroupBankCount or 0,
                 sortName = groupTitle,
                 isGroup = true,
+                isHeadingOnly = headingOnly == true,
                 isExpanded = ruleData.display.isExpanded == true,
                 ruleName = ruleName,
                 quality = math.max(0, highestQuality),
             }
             table.insert(itemsToDisplay, groupHeader)
 
-            if ruleName ~= "miscellaneous" and itemIds then
+            if not headingOnly and ruleName ~= "miscellaneous" and itemIds then
                 local group = snapshot.groups[ruleName]
                 for _, itemId in ipairs(itemIds) do
                     local itemData = group.items[itemId]
@@ -936,23 +862,46 @@ local function FoldSingleMemberAndUngroupedIntoMisc(snapshot, activeRules, track
 end
 
 local function BuildDisplayList(snapshot, activeRules, trackedItems, showEmpty)
+    local regularRules, headingNames, headingRows = {}, {}, {}
+    for ruleName, rule in pairs(activeRules) do
+        if ruleName ~= "miscellaneous" and rule.display.displayMode == "headingOnly" then
+            local itemIds = snapshot.ruleIndex[ruleName]
+            if rule.display.show and itemIds and #itemIds > 0 then
+                headingNames[#headingNames + 1] = ruleName
+            end
+        else
+            regularRules[ruleName] = rule
+        end
+    end
+    table.sort(headingNames, function(a, b)
+        local aName, bName = activeRules[a].displayName or a, activeRules[b].displayName or b
+        local aLower, bLower = string.lower(aName), string.lower(bName)
+        if aLower ~= bLower then return aLower < bLower end
+        if aName ~= bName then return aName < bName end
+        return a < b
+    end)
+    ProcessGroupsAndMembers(headingNames, activeRules, snapshot, {}, {}, showEmpty, headingRows, true)
     local seenVisibleIds = {}
     local allVisibleItems, differingItemCount =
-        CollectAllVisibleItems(snapshot, activeRules, trackedItems, showEmpty, seenVisibleIds)
+        CollectAllVisibleItems(snapshot, regularRules, trackedItems, showEmpty, seenVisibleIds)
     local hasDifferingCounts = differingItemCount > 0
 
     local threshold = (this.accountWide and this.GetPanelSettings("Tracker").trackerGroupThreshold) or 8
     if #allVisibleItems < threshold and not hasDifferingCounts then
         table.sort(allVisibleItems, function(a, b) return a.sortName < b.sortName end)
-        return allVisibleItems, differingItemCount
+        if #headingRows > 0 and #allVisibleItems > 0 then allVisibleItems[1].startsRegularSection = true end
+        for _, item in ipairs(allVisibleItems) do headingRows[#headingRows + 1] = item end
+        return headingRows, differingItemCount
     end
 
-    local miscRows, miscHeaderSources = FoldSingleMemberAndUngroupedIntoMisc(snapshot, activeRules, trackedItems)
-    local sortedGroupNames = CollectSortedGroupNames(activeRules, snapshot, miscRows)
+    local miscRows, miscHeaderSources = FoldSingleMemberAndUngroupedIntoMisc(snapshot, regularRules, trackedItems)
+    local sortedGroupNames = CollectSortedGroupNames(regularRules, snapshot, miscRows)
     local itemsToDisplay = {}
-    ProcessGroupsAndMembers(sortedGroupNames, activeRules, snapshot, miscRows,
+    ProcessGroupsAndMembers(sortedGroupNames, regularRules, snapshot, miscRows,
         miscHeaderSources, showEmpty, itemsToDisplay)
-    return itemsToDisplay, differingItemCount
+    if #headingRows > 0 and #itemsToDisplay > 0 then itemsToDisplay[1].startsRegularSection = true end
+    for _, item in ipairs(itemsToDisplay) do headingRows[#headingRows + 1] = item end
+    return headingRows, differingItemCount
 end
 
 function this.BuildTrackerDisplayListForPerformanceTest(snapshot, activeRules, trackedItems, showEmpty)
@@ -971,7 +920,7 @@ end
 local function BuildLayoutModel(items, rules)
     local model = { items = items, groups = {}, order = {}, baseRows = 0 }
     for _, item in ipairs(items) do
-        if item.isGroup then
+        if item.isGroup and not item.isHeadingOnly then
             local group = {
                 expanded = item.isExpanded, preferredExpanded = item.isExpanded,
                 members = {}, memberCount = 0,
@@ -1007,7 +956,7 @@ end
 local function SelectRows(model, expanded)
     local rows = {}
     for _, item in ipairs(model.items) do
-        if item.isGroup then item.isExpanded = expanded[item.ruleName] end
+        if item.isGroup and not item.isHeadingOnly then item.isExpanded = expanded[item.ruleName] end
         if not item.isGroupMember or expanded[item.parentGroup] then
             rows[#rows + 1] = item
         end
@@ -1177,25 +1126,8 @@ local function GetTrackerCoordinates()
 end
 
 function this.GetTrackerDisplayList()
-    local trackedItems = this.GetActiveTrackedItems()
-    local activeRules = this.GetActiveTrackedRules()
+    local snapshot, activeRules, trackedItems = this.TrackingSnapshot.ScanSynchronously()
     local showEmpty = this.GetPanelSettings("Tracker").showEmptyTrackedItems ~= false
-
-    local scanStarted = GetGameTimeMilliseconds()
-    local snapshot, slotIndex = this.GetMasterItemList(trackedItems, activeRules, this.GetTrackerBagIdList())
-    if slotIndex then
-        TraceTrackerInventory("scan-sync-adopt", nil, nil, nil, nil, "newIndex=" .. tostring(slotIndex))
-        if trackerSlotIndex and trackerSlotIndex.fullUpdateSeen then
-            AdoptTrackerSlotIndex(slotIndex, snapshot, trackedItems, activeRules, {
-                dirty = {},
-                metrics = { wallMs = GetGameTimeMilliseconds() - scanStarted, sliceCount = 1 },
-            })
-        else
-            slotIndex.profile, slotIndex.revision = this.GetTrackerContext()
-            slotIndex.runtimeRules, slotIndex.subscriber = this.GetRuntimeRules(), IsESOPlusSubscriber()
-            trackerSlotIndex = slotIndex
-        end
-    end
     local displayList, differingItemCount =
         BuildDisplayList(snapshot, activeRules, trackedItems, showEmpty)
     return displayList, activeRules, snapshot, differingItemCount
@@ -1219,202 +1151,13 @@ local function ApplyBoundedPosition(oldLeft, oldTop)
     this.PanelLayout.UpdateVisibility()
 end
 
-local slicedTrackerBudgetMs = 8
-local slicedTrackerDelayMs = 10
-local inventoryRenderIntervalMs = 333
+local StartSlicedTrackerRefresh = this.TrackingSnapshot.StartSlicedTrackerRefresh
+local CancelPendingIncrementalRender = this.TrackingSnapshot.CancelPendingIncrementalRender
+local CancelPendingTrackerSlotUpdates = this.TrackingSnapshot.CancelPendingTrackerSlotUpdates
 
-local function SameRuleNames(slotIndex, activeRules)
-    for ruleName in pairs(activeRules) do
-        if not slotIndex.ruleNames[ruleName] then return false end
-    end
-    for ruleName in pairs(slotIndex.ruleNames) do
-        if not activeRules[ruleName] then return false end
-    end
-    return true
-end
-
-local function SlotIndexIsCurrent(slotIndex, activeRules)
-    local profile, revision = this.GetTrackerContext()
-    if profile ~= slotIndex.profile or revision ~= slotIndex.revision
-        or this.GetRuntimeRules() ~= slotIndex.runtimeRules or IsESOPlusSubscriber() ~= slotIndex.subscriber
-        or not SameRuleNames(slotIndex, activeRules) then
-        return false
-    end
-    local markerIds = this.FCOItemSaver.GetActiveMarkerIds(activeRules)
-    if #markerIds ~= #slotIndex.markerIds then return false end
-    for index, markerId in ipairs(markerIds) do
-        if slotIndex.markerIds[index] ~= markerId then return false end
-    end
-    return true
-end
-
-local function MarkSlot(set, bagId, slotIndex)
-    local slots = set[bagId]
-    if not slots then slots = {}; set[bagId] = slots end
-    slots[slotIndex] = true
-end
-
-local function ApplySlotsToIndex(slotIndex, changed, rules, phase)
-    local slotCount = 0
-    for bagId, slots in pairs(changed) do
-        local bag = slotIndex.bags[bagId]
-        if bag then
-            for slot in pairs(slots) do
-                slotCount = slotCount + 1
-                if not bag.ordered[slot] then
-                    bag.ordered[slot] = true
-                    bag.order[#bag.order + 1] = slot
-                end
-                local record = this.EvaluateTrackerSlot(bagId, slot, rules)
-                if record then
-                    record.markerKey = this.FCOItemSaver.ReadSlotMarkerKey(bagId, slot, slotIndex.markerIds)
-                end
-                if this.DiagnosticLog.IsEnabled() then
-                    TraceTrackerInventory(phase, bagId, slot, bag.slots[slot], record,
-                        "targetIndex=" .. tostring(slotIndex))
-                end
-                bag.slots[slot] = record
-            end
-        else
-            for slot in pairs(slots) do
-                TraceTrackerInventory("apply-ignored-bag", bagId, slot, nil, nil, phase)
-            end
-        end
-    end
-    return slotCount
-end
-
-local function CompareTrackerSnapshots(left, right)
-    local differences = {}
-    local itemIds = {}
-    for itemId in pairs(left.items) do itemIds[itemId] = true end
-    for itemId in pairs(right.items) do itemIds[itemId] = true end
-    for itemId in pairs(itemIds) do
-        local a, b = left.items[itemId], right.items[itemId]
-        local different = a == nil or b == nil
-        if not different then
-            different = a.bagCount ~= b.bagCount or a.bankCount ~= b.bankCount
-            for key in pairs(a.matchedRules) do if not b.matchedRules[key] then different = true end end
-            for key in pairs(b.matchedRules) do if not a.matchedRules[key] then different = true end end
-        end
-        if different then
-            differences[#differences + 1] = string.format("item %s indexed=%s fresh=%s",
-                tostring(itemId), a and string.format("%d/%d", a.bagCount, a.bankCount) or "missing",
-                b and string.format("%d/%d", b.bagCount, b.bankCount) or "missing")
-            if #differences >= 20 then break end
-        end
-    end
-    return differences
-end
-
-local RenderTrackerDisplayList
-
-local function ScheduleTrackerRender(render)
-    local token = {}
-    render.timerToken = token
-    if render.handle then zo_removeCallLater(render.handle) end
-    render.handle = nil
-    local delay = 0
-    if lastInventoryRenderAt then
-        delay = math.max(0, math.min(inventoryRenderIntervalMs,
-            lastInventoryRenderAt + inventoryRenderIntervalMs - GetGameTimeMilliseconds()))
-    end
-    local started = false
-    local handle = zo_callLater(function()
-        started = true
-        if render.timerToken ~= token then return end
-        render.handle = nil
-        render.callback()
-    end, delay)
-    if not started then render.handle = handle end
-end
-
-local function CancelPendingIncrementalRender()
-    local render = pendingIncrementalRender
-    pendingIncrementalRender = nil
-    if render then
-        render.timerToken = nil
-        if render.handle then zo_removeCallLater(render.handle) end
-    end
-end
-
-local function CountMarkedSlots(set)
-    local count = 0
-    for _, slots in pairs(set) do
-        for _ in pairs(slots) do count = count + 1 end
-    end
-    return count
-end
-
-local function DescribeSlotDifferences(previous, fresh, dirty)
-    local lines, total = {}, 0
-    local slots, itemIds = {}, {}
-    for _, bagId in ipairs(fresh.bagIds) do
-        local previousSlots, freshSlots = previous.bags[bagId].slots, fresh.bags[bagId].slots
-        local candidates = {}
-        for slot in pairs(previousSlots) do candidates[slot] = true end
-        for slot in pairs(freshSlots) do candidates[slot] = true end
-        for slot in pairs(candidates) do
-            local a, b = previousSlots[slot], freshSlots[slot]
-            if not a or not b or a.itemData.itemId ~= b.itemData.itemId or a.itemData.count ~= b.itemData.count then
-                total = total + 1
-                if #lines < 20 then
-                    MarkSlot(slots, bagId, slot)
-                    if a then itemIds[a.itemData.itemId] = true end
-                    if b then itemIds[b.itemData.itemId] = true end
-                    lines[#lines + 1] = string.format("bag %d slot %d previous=%s fresh=%s live=%s replayed=%s",
-                        bagId, slot, DescribeSlotRecord(a), DescribeSlotRecord(b),
-                        DescribeSlotRecord(this.EvaluateTrackerSlot(bagId, slot, {})),
-                        tostring(dirty[bagId] ~= nil and dirty[bagId][slot] == true))
-                end
-            end
-        end
-    end
-    return lines, total, slots, itemIds
-end
-
-AdoptTrackerSlotIndex = function(slotIndex, freshSnapshot, trackedItems, activeRules, job)
-    slotIndex.profile, slotIndex.revision = this.GetTrackerContext()
-    slotIndex.runtimeRules, slotIndex.subscriber = this.GetRuntimeRules(), IsESOPlusSubscriber()
-    local previous = trackerSlotIndex
-    trackerSlotIndex = slotIndex
-    if not previous or not SlotIndexIsCurrent(previous, activeRules) then return end
-    local bulkResync = previous.fullUpdateSeen == true
-    if not previous.incrementallyUpdated and not bulkResync then return end
-    local incremental = this.BuildTrackerSnapshotFromSlotIndex(previous, trackedItems, activeRules)
-    local differences = CompareTrackerSnapshots(incremental, freshSnapshot)
-    local differenceCount = #differences
-    if differenceCount > 0 or (bulkResync and this.DiagnosticLog.IsEnabled()) then
-        differences[#differences + 1] = string.format(
-            "comparison: reason=%s; reported count differences=%d (limit=20)",
-            bulkResync and "EVENT_INVENTORY_FULL_UPDATE invalidated the slot-only baseline"
-                or "slot-only verification without a bulk update", differenceCount)
-        differences[#differences + 1] = string.format(
-            "scan: replayed slots=%d, bankOpen=%s, wallMs=%s, slices=%s, fullUpdateDuringScan=%s, "
-                .. "incremental updates applied to previous index=%s (%s slots)",
-            CountMarkedSlots(job.dirty), tostring(IsBankOpen()), tostring(job.metrics.wallMs),
-            tostring(job.metrics.sliceCount), tostring(job.rerun == true),
-            tostring(previous.updateCount), tostring(previous.updatedSlotCount))
-        local slots, itemIds = {}, {}
-        if differenceCount > 0 then
-            local slotLines, slotTotal
-            slotLines, slotTotal, slots, itemIds = DescribeSlotDifferences(previous, slotIndex, job.dirty)
-            differences[#differences + 1] = string.format("slot differences between previous and fresh index: %d", slotTotal)
-            for _, line in ipairs(slotLines) do differences[#differences + 1] = line end
-        end
-        AppendTrackerInventoryTrace(differences, slots, itemIds)
-        if bulkResync then
-            this.DiagnosticLog.Event("trackerResync", "Tracker resynchronised after a full inventory update", differences)
-        elseif this.DiagnosticLog.Event("trackerMismatch", "Incremental tracker differs from a fresh scan", differences) == true then
-            this.Utils.UserError("Tracker mismatch logged (TODO F16). Reload the UI, then ask Copilot to analyse the diagnostic log.",
-                "Tracker mismatch logged - see TODO F16")
-        end
-    end
-end
-
-local function RenderTrackerDisplayList(items, rules, reason, targetGroup)
+local function RenderTrackerDisplayList(items, rules, reason, targetGroup, layoutActions)
     CancelPendingIncrementalRender()
-    lastInventoryRenderAt = GetGameTimeMilliseconds()
+    snapshotState.lastInventoryRenderAt = GetGameTimeMilliseconds()
     local oldLeft, oldTop = GetTrackerCoordinates()
     HideAllTrackerRows()
     local context, revision = this.GetTrackerContext()
@@ -1430,7 +1173,48 @@ local function RenderTrackerDisplayList(items, rules, reason, targetGroup)
     local budget = math.min(this.GetPanelSettings("Tracker").trackerMaxRows,
         math.max(1, math.floor((GuiRoot:GetHeight() - InventoryCompanion_ItemTrackerFloatTitle:GetHeight() - 12) / 24)))
     local model = BuildLayoutModel(items, rules)
-    local expanded, collapsed = ChooseLayout(model, previousLayout, reason, targetGroup, budget)
+    local expanded, collapsed
+    if layoutActions and previousLayout then
+        -- Reconcile queued user actions in order without rendering a partial snapshot.
+        local finalPreferences, layoutPrevious = {}, previousLayout
+        for _, name in ipairs(model.order) do
+            local group = model.groups[name]
+            finalPreferences[name] = group.preferredExpanded
+            local old = previousLayout.groups[name]
+            if old then group.preferredExpanded = old.preferredExpanded end
+        end
+        local maxBudget = math.max(1, math.floor(
+            (GuiRoot:GetHeight() - InventoryCompanion_ItemTrackerFloatTitle:GetHeight() - 12) / 24))
+        for _, action in ipairs(layoutActions) do
+            local group = model.groups[action.target]
+            if group and (action.reason == "expand" or action.reason == "collapse") then
+                group.preferredExpanded = action.reason == "expand"
+            end
+            local actionBudget = math.min(action.budget, maxBudget)
+            expanded, collapsed = ChooseLayout(model, layoutPrevious, action.reason, action.target, actionBudget)
+            local nextPrevious = { groups = {}, order = model.order, budget = actionBudget }
+            for _, name in ipairs(model.order) do
+                local item = model.groups[name]
+                nextPrevious.groups[name] = {
+                    preferredExpanded = item.preferredExpanded, expanded = expanded[name],
+                    signature = item.signature, ruleSignature = item.ruleSignature,
+                    memberCount = item.memberCount, members = item.members,
+                }
+            end
+            layoutPrevious = nextPrevious
+        end
+        local preferencesChanged = false
+        for _, name in ipairs(model.order) do
+            local group = model.groups[name]
+            if group.preferredExpanded ~= finalPreferences[name] then preferencesChanged = true end
+            group.preferredExpanded = finalPreferences[name]
+        end
+        if preferencesChanged or layoutPrevious.budget ~= budget then
+            expanded, collapsed = ChooseLayout(model, layoutPrevious, "inventory", nil, budget)
+        end
+    else
+        expanded, collapsed = ChooseLayout(model, previousLayout, reason, targetGroup, budget)
+    end
     local selected = SelectRows(model, expanded)
     local wrapped = false
     if this.GetPanelSettings("Tracker").wrapTrackedItemNames == true and not collapsed and #selected <= budget then
@@ -1451,577 +1235,65 @@ local function RenderTrackerDisplayList(items, rules, reason, targetGroup)
     ApplyBoundedPosition(oldLeft, oldTop)
 end
 
-local function StartSlicedTrackerRefresh(reason, targetGroup)
-    CancelPendingIncrementalRender()
-    trackerRefreshGeneration = trackerRefreshGeneration + 1
-    local generation = trackerRefreshGeneration
-    local trackedItems, rules = this.GetActiveTrackedItems(), this.GetActiveTrackedRules()
-    local profile, revision = this.GetTrackerContext()
-    local runtimeRules = this.GetRuntimeRules()
-    local bankOpen, subscriber = IsBankOpen(), IsESOPlusSubscriber()
-    local showEmpty = this.GetPanelSettings("Tracker").showEmptyTrackedItems ~= false
-    local job = {
-        started = GetGameTimeMilliseconds(),
-        dirty = {},
-        work = { entries = 0, markerIds = {} },
-        metrics = { elapsedMs = 0, maxSliceMs = 0, sliceCount = 0,
-            targetSliceMs = slicedTrackerBudgetMs, requestedDelayMs = slicedTrackerDelayMs },
-    }
-    slicedTrackerJob = job
-    TraceTrackerInventory("scan-start", nil, nil, nil, nil, "reason=" .. tostring(reason))
-    local checks = 0
-    job.work.checkpoint = function()
-        checks = checks + 1
-        if checks >= 16 then
-            checks = 0
-            if GetGameTimeMilliseconds() - job.sliceStarted >= slicedTrackerBudgetMs then coroutine.yield() end
-        end
-    end
-    local bagIds = this.GetTrackerBagIdList()
-    local worker = coroutine.create(function()
-        local snapshot, slotIndex = this.PreparedScanning.GetPreparedMasterItemList(
-            trackedItems, rules, bagIds, job.work)
-        job.slotIndex = slotIndex
-        return snapshot
-    end)
-    local function Step()
-        if slicedTrackerJob ~= job then return end
-        local currentProfile, currentRevision = this.GetTrackerContext()
-        if currentProfile ~= profile or currentRevision ~= revision or this.GetRuntimeRules() ~= runtimeRules
-            or IsBankOpen() ~= bankOpen or IsESOPlusSubscriber() ~= subscriber
-            or this.GetPanelSettings("Tracker").showTrackedItemsPanel == false then
-            TraceTrackerInventory("scan-invalidated", nil, nil, nil, nil)
-            slicedTrackerJob = nil
-            this.RefreshItemTrackerPanel("inventory")
-            return
-        end
-        job.sliceStarted = GetGameTimeMilliseconds()
-        local ok, snapshot = coroutine.resume(worker)
-        local sliceMs = GetGameTimeMilliseconds() - job.sliceStarted
-        job.metrics.elapsedMs = job.metrics.elapsedMs + sliceMs
-        job.metrics.maxSliceMs = math.max(job.metrics.maxSliceMs, sliceMs)
-        job.metrics.sliceCount = job.metrics.sliceCount + 1
-        if not ok then
-            slicedTrackerJob = nil
-            error(snapshot, 0)
-        end
-        if coroutine.status(worker) ~= "dead" then
-            local started = false
-            local handle = zo_callLater(function()
-                started = true
-                job.handle = nil
-                Step()
-            end, slicedTrackerDelayMs)
-            if not started then job.handle = handle end
-            return
-        end
-        slicedTrackerJob = nil
-        job.metrics.status = "completed"
-        job.metrics.wallMs = GetGameTimeMilliseconds() - job.started
-        local slotIndex = job.slotIndex
-        job.metrics.dirtySlots = ApplySlotsToIndex(slotIndex, job.dirty, rules, "apply-dirty")
-        if job.metrics.dirtySlots > 0 then
-            snapshot = this.BuildTrackerSnapshotFromSlotIndex(slotIndex, trackedItems, rules)
-        end
-        local previous = trackerSlotIndex
-        if previous and SlotIndexIsCurrent(previous, rules) and pendingSlotUpdates then
-            local pending = pendingSlotUpdates
-            pendingSlotUpdates = {}
-            local flushed = ApplySlotsToIndex(previous, pending, rules, "apply-completion-flush")
-            if flushed > 0 then
-                previous.incrementallyUpdated = true
-                previous.updateCount = (previous.updateCount or 0) + 1
-                previous.updatedSlotCount = (previous.updatedSlotCount or 0) + flushed
-            end
-        end
-        if job.rerun then slotIndex.fullUpdateSeen = true end
-        TraceTrackerInventory("scan-complete", nil, nil, nil, nil,
-            "newIndex=" .. tostring(slotIndex) .. " dirtySlots=" .. job.metrics.dirtySlots)
-        AdoptTrackerSlotIndex(slotIndex, snapshot, trackedItems, rules, job)
-        job.metrics.finishMs = GetGameTimeMilliseconds() - job.started - job.metrics.wallMs
-        local render = { generation = generation }
-        pendingTrackerRender = render
-        render.callback = function()
-            if pendingTrackerRender ~= render then return end
-            pendingTrackerRender = nil
-            local renderStartedAt = GetGameTimeMilliseconds()
-            if generation == trackerRefreshGeneration and slicedTrackerJob == nil
-                and trackerSlotIndex == slotIndex
-                and this.GetPanelSettings("Tracker").showTrackedItemsPanel ~= false then
-                if slotIndex.updateCount then snapshot = this.BuildTrackerSnapshotFromSlotIndex(slotIndex, trackedItems, rules) end
-                RenderTrackerDisplayList(BuildDisplayList(snapshot, rules, trackedItems, showEmpty), rules, reason, targetGroup)
-                WatchFCOGroupPriority()
-            end
-            this.DiagnosticLog.Sample("trackerScan", {
-                algorithm = "sliced", status = "completed", scanMs = job.metrics.elapsedMs,
-                wallMs = job.metrics.wallMs, maxSliceMs = job.metrics.maxSliceMs,
-                sliceCount = job.metrics.sliceCount, targetSliceMs = slicedTrackerBudgetMs,
-                requestedDelayMs = slicedTrackerDelayMs, entries = job.work.entries,
-                markerCount = #job.work.markerIds, finishMs = job.metrics.finishMs,
-            })
-            this.DiagnosticLog.Sample("trackerRefresh", {
-                reason = tostring(reason), scanMs = job.metrics.elapsedMs,
-                renderMs = GetGameTimeMilliseconds() - renderStartedAt,
-                rows = job.work.entries, bankOpen = bankOpen,
-            })
-            if job.rerun then StartSlicedTrackerRefresh("inventory") end
-        end
-        ScheduleTrackerRender(render)
-    end
-    local started = false
-    local handle = zo_callLater(function()
-        started = true
-        job.handle = nil
-        Step()
-    end, 0)
-    if not started then job.handle = handle end
-end
-
-function this.CancelSlicedTrackerRefresh()
-    TraceTrackerInventory("scan-cancel", nil, nil, nil, nil)
-    CancelPendingIncrementalRender()
-    trackerRefreshGeneration = trackerRefreshGeneration + 1
-    if slicedTrackerJob and slicedTrackerJob.handle then
-        zo_removeCallLater(slicedTrackerJob.handle)
-        slicedTrackerJob.handle = nil
-    end
-    if pendingTrackerRender then
-        pendingTrackerRender.timerToken = nil
-        if pendingTrackerRender.handle then zo_removeCallLater(pendingTrackerRender.handle) end
-    end
-    pendingTrackerRender = nil
-    slicedTrackerJob = nil
-end
-
-local function CancelPendingTrackerSlotUpdates()
-    TraceTrackerInventory("pending-cancel", nil, nil, nil, nil)
-    if slotUpdateHandle then
-        zo_removeCallLater(slotUpdateHandle)
-        slotUpdateHandle = nil
-    end
-    pendingSlotUpdates = {}
-    slotUpdateScheduled = false
-end
-
-local function QueueIncrementalTrackerRender(slotIndex, scanMs, count)
-    if slicedTrackerJob or pendingTrackerRender then return end
-    if pendingIncrementalRender and pendingIncrementalRender.slotIndex ~= slotIndex then
-        CancelPendingIncrementalRender()
-    end
-    if pendingIncrementalRender then
-        pendingIncrementalRender.scanMs = pendingIncrementalRender.scanMs + scanMs
-        pendingIncrementalRender.rows = pendingIncrementalRender.rows + count
-        return
-    end
-    local render = {
-        slotIndex = slotIndex, generation = trackerRefreshGeneration,
-        scanMs = scanMs, rows = count,
-    }
-    pendingIncrementalRender = render
-    render.callback = function()
-        if pendingIncrementalRender ~= render then return end
-        pendingIncrementalRender = nil
-        if render.generation ~= trackerRefreshGeneration or trackerSlotIndex ~= slotIndex
-            or slicedTrackerJob or this.GetPanelSettings("Tracker").showTrackedItemsPanel == false then
-            return
-        end
-        local trackedItems, rules = this.GetActiveTrackedItems(), this.GetActiveTrackedRules()
-        if not SlotIndexIsCurrent(slotIndex, rules) then
-            trackerSlotIndex = nil
-            this.RefreshItemTrackerPanel("inventory")
-            return
-        end
-        local renderStarted = GetGameTimeMilliseconds()
-        local snapshot = this.BuildTrackerSnapshotFromSlotIndex(slotIndex, trackedItems, rules)
-        local showEmpty = this.GetPanelSettings("Tracker").showEmptyTrackedItems ~= false
-        RenderTrackerDisplayList(BuildDisplayList(snapshot, rules, trackedItems, showEmpty), rules, "inventory")
-        this.DiagnosticLog.Sample("trackerRefresh", {
-            reason = "incremental", scanMs = render.scanMs,
-            renderMs = GetGameTimeMilliseconds() - renderStarted,
-            rows = render.rows, bankOpen = IsBankOpen(),
-        })
-    end
-    ScheduleTrackerRender(render)
-end
-
-local function ApplyTrackerSlotUpdates()
-    slotUpdateScheduled = false
-    slotUpdateHandle = nil
-    local pending = pendingSlotUpdates
-    pendingSlotUpdates = {}
-    local slotIndex = trackerSlotIndex
-    if not slotIndex or this.GetPanelSettings("Tracker").showTrackedItemsPanel == false then
-        TraceTrackerInventory("pending-discarded", nil, nil, nil, nil, "no index or tracker disabled")
-        return
-    end
-    local started = GetGameTimeMilliseconds()
-    local rules = this.GetActiveTrackedRules()
-    if not SlotIndexIsCurrent(slotIndex, rules) then
-        TraceTrackerInventory("pending-index-invalid", nil, nil, nil, nil)
-        trackerSlotIndex = nil
-        this.RefreshItemTrackerPanel("inventory")
-        return
-    end
-    local count = ApplySlotsToIndex(slotIndex, pending, rules, "apply-pending")
-    if count == 0 then return end
-    slotIndex.incrementallyUpdated = true
-    slotIndex.updateCount = (slotIndex.updateCount or 0) + 1
-    slotIndex.updatedSlotCount = (slotIndex.updatedSlotCount or 0) + count
-    QueueIncrementalTrackerRender(slotIndex, GetGameTimeMilliseconds() - started, count)
-end
-
-function this.QueueTrackerSlotUpdate(bagId, slotIndex)
-    TraceTrackerInventory("queue-slot", bagId, slotIndex, IndexedSlot(trackerSlotIndex, bagId, slotIndex), nil)
-    if slicedTrackerJob then MarkSlot(slicedTrackerJob.dirty, bagId, slotIndex) end
-    if not trackerSlotIndex then
-        if not slicedTrackerJob then this.RefreshItemTrackerPanel("inventory") end
-        return
-    end
-    MarkSlot(pendingSlotUpdates, bagId, slotIndex)
-    if not slotUpdateScheduled then
-        slotUpdateScheduled = true
-        local started = false
-        local handle = zo_callLater(function()
-            started = true
-            slotUpdateHandle = nil
-            ApplyTrackerSlotUpdates()
-        end, 0)
-        if not started then slotUpdateHandle = handle end
-    end
-end
-
-function this.NoteTrackerFullInventoryUpdate()
-    TraceTrackerInventory("full-update", nil, nil, nil, nil)
-    if trackerSlotIndex then trackerSlotIndex.fullUpdateSeen = true end
-    if slicedTrackerJob then slicedTrackerJob.rerun = true
-    else this.RefreshItemTrackerPanel("inventory") end
-end
-
-local function MarkerPollAllowed()
-    if InventoryCompanion_ItemTrackerFloat:IsHidden() then return false end
-    local scene = SCENE_MANAGER:GetCurrentScene()
-    return scene ~= nil and scene:GetName() ~= "hud"
-end
-
-function this.PollTrackerMarkers()
-    if this.accountWide.fcoIntegrationState ~= "enabled" then
-        this.StopTrackerMarkerPolling()
-        return
-    end
-    local signature = this.FCOItemSaver.GetAvailabilitySignature(this.GetRuntimeRules())
-    if signature ~= markerAvailabilitySignature then
-        markerAvailabilitySignature = signature
-        if markerPollPass and markerPollPass.handle then zo_removeCallLater(markerPollPass.handle) end
-        markerPollPass = nil
-        this.InvalidateRuleCache()
-        this.CancelSlicedTrackerRefresh()
-        this.AutoCategoryIntegration.OnFCOAvailabilityChanged()
-        this.RefreshGroupsEditor()
-        this.RefreshAutoCategoryEditor()
-        this.RefreshItemTrackerPanel()
-    end
-    if not this.FCOItemSaver.IsReady() then return end
-    if markerPollPass or not trackerSlotIndex or not MarkerPollAllowed() then return end
-    local rules = this.GetActiveTrackedRules()
-    if not SlotIndexIsCurrent(trackerSlotIndex, rules) then
-        this.RefreshItemTrackerPanel("inventory")
-        return
-    end
-    local slotIndex = trackerSlotIndex
-    if #slotIndex.markerIds == 0 then return end
-    local pass = {}
-    markerPollPass = pass
-    local worker = coroutine.create(function()
-        local checks = 0
-        for _, bagId in ipairs(slotIndex.bagIds) do
-            local bag = slotIndex.bags[bagId]
-            local position = 1
-            while bag.order[position] do
-                local slot = bag.order[position]
-                local record = bag.slots[slot]
-                if record and this.FCOItemSaver.ReadSlotMarkerKey(bagId, slot, slotIndex.markerIds) ~= record.markerKey then
-                    this.QueueTrackerSlotUpdate(bagId, slot)
-                end
-                position = position + 1
-                checks = checks + 1
-                if checks >= 8 then
-                    checks = 0
-                    if GetGameTimeMilliseconds() - pass.sliceStarted >= 2 then coroutine.yield() end
-                end
-            end
-        end
-    end)
-    local function Step()
-        if markerPollPass ~= pass then return end
-        if trackerSlotIndex ~= slotIndex or not MarkerPollAllowed()
-            or this.accountWide.fcoIntegrationState ~= "enabled" then
-            markerPollPass = nil
-            return
-        end
-        pass.sliceStarted = GetGameTimeMilliseconds()
-        local ok, failure = coroutine.resume(worker)
-        if not ok then markerPollPass = nil; error(failure, 0) end
-        if coroutine.status(worker) ~= "dead" then
-            local started = false
-            local handle = zo_callLater(function()
-                started = true
-                pass.handle = nil
-                Step()
-            end, slicedTrackerDelayMs)
-            if not started then pass.handle = handle end
-        else markerPollPass = nil end
-    end
-    Step()
-end
-
-function this.StartTrackerMarkerPolling()
-    local updateName = this.Name .. "_FCOItemSaverMarkerPoll"
-    if this.accountWide.fcoIntegrationState ~= "enabled" then
-        this.StopTrackerMarkerPolling()
-        return
-    end
-    local signature = this.FCOItemSaver.GetAvailabilitySignature(this.GetRuntimeRules())
-    if not MarkerPollAllowed() and markerPollPass then
-        if markerPollPass.handle then zo_removeCallLater(markerPollPass.handle) end
-        markerPollPass = nil
-    end
-    if markerPollRegistered then return end
-    markerAvailabilitySignature = signature
-    EVENT_MANAGER:RegisterForUpdate(updateName, 1000, this.PollTrackerMarkers)
-    markerPollRegistered = true
-end
-
-function this.StopTrackerMarkerPolling()
-    if markerPollRegistered then
-        EVENT_MANAGER:UnregisterForUpdate(this.Name .. "_FCOItemSaverMarkerPoll")
-        markerPollRegistered = false
-    end
-    if markerPollPass and markerPollPass.handle then
-        zo_removeCallLater(markerPollPass.handle)
-        markerPollPass.handle = nil
-    end
-    markerPollPass = nil
-    markerAvailabilitySignature = nil
+function this.RenderTrackerSnapshot(snapshot, rules, trackedItems, showEmpty, reason, targetGroup, watchPriority, layoutActions)
+    RenderTrackerDisplayList(BuildDisplayList(snapshot, rules, trackedItems, showEmpty), rules, reason, targetGroup,
+        layoutActions)
+    if watchPriority then WatchFCOGroupPriority() end
 end
 
 function this.SetItemTrackerPanelVisible(visible)
     assert(type(visible) == "boolean", "Tracker visibility must be a boolean")
     this.GetPanelSettings("Tracker").showTrackedItemsPanel = visible
-    this.UpdateEventRegistry()
     this.RefreshItemTrackerPanel()
-    this.StartTrackerMarkerPolling()
+    if this.SettingsVersion >= 17 then this.TrackingSnapshot.UpdateConsumers()
+    else this.StartTrackerMarkerPolling() end
+    this.UpdateEventRegistry()
 end
 
 function this.ToggleItemTrackerPanel()
     this.SetItemTrackerPanelVisible(this.GetPanelSettings("Tracker").showTrackedItemsPanel == false)
 end
 
-function this.RunTrackerAcceptanceTests()
-        local savedIndex, savedPending, savedScheduled, savedHandle =
-            trackerSlotIndex, pendingSlotUpdates, slotUpdateScheduled, slotUpdateHandle
-        local savedJob, savedGeneration, savedRender, savedIncremental =
-            slicedTrackerJob, trackerRefreshGeneration, pendingTrackerRender, pendingIncrementalRender
-        local savedLayout, savedLastRender, savedTrace = previousLayout, lastInventoryRenderAt, inventoryTrace
-        local savedWatchRevision, savedWatchSignature, savedWatchMismatch =
-            priorityWatchRevision, priorityWatchSignature, priorityWatchHadMismatch
-        local oldClock, oldLater, oldRemove = GetGameTimeMilliseconds, zo_callLater, zo_removeCallLater
-        local oldBank, oldSubscriber, oldItemId, oldStack, oldName =
-            IsBankOpen, IsESOPlusSubscriber, GetItemId, GetSlotStackSize, GetItemLinkName
-        local oldLog, oldAlert, oldRender, oldAccount =
-            this.DiagnosticLog, this.Utils.UserError, RenderTrackerDisplayList, this.accountWide
-        local oldContents, oldRead = this.Scanning.GetBagContents, this.Scanning.ReadSlot
-        local oldContext, oldRuntime, oldItems, oldRules, oldSettings, oldBags, oldMaster, oldRefresh, oldDisplay =
-            this.GetTrackerContext, this.GetRuntimeRules, this.GetActiveTrackedItems, this.GetActiveTrackedRules,
-            this.GetPanelSettings, this.GetTrackerBagIdList, this.GetMasterItemList,
-            this.RefreshItemTrackerPanel, this.ResolveItemDisplay
-        local oldMarkerIds, oldMarkerKey = this.FCOItemSaver.GetActiveMarkerIds, this.FCOItemSaver.ReadSlotMarkerKey
-        local results = {}
-        local ok, failure = pcall(function()
-            local clock, serial, queue, count, enabled, events, alerts, yieldNext, yielded
-            local profile, runtime, rules = {}, {}, {}
-            local tracked = { [12345] = { link = "acceptance", icon = "acceptance" } }
-            local settings = { showTrackedItemsPanel = true, showEmptyTrackedItems = false }
-            local function read(bag, slot)
-                if bag ~= BAG_BACKPACK or slot ~= 0 or count <= 0 then return nil end
-                return { bagId = bag, slotIndex = slot, itemId = 12345, link = "acceptance",
-                    icon = "acceptance", count = count, maxCount = 200 }
-            end
-            GetGameTimeMilliseconds = function() return clock end
-            IsBankOpen, IsESOPlusSubscriber = function() return false end, function() return false end
-            GetItemId = function(bag, slot) local item = read(bag, slot); return item and item.itemId or 0 end
-            GetSlotStackSize = function(bag, slot) local item = read(bag, slot); return item and item.count or 0 end
-            GetItemLinkName = function() return "acceptance" end
-            zo_callLater = function(callback, delay)
-                serial = serial + 1
-                queue[serial] = { callback = callback, due = clock + delay }
-                return serial
-            end
-            zo_removeCallLater = function(handle) queue[handle] = nil end
-            this.GetTrackerContext = function() return profile, 1 end
-            this.GetRuntimeRules = function() return runtime end
-            this.GetActiveTrackedItems, this.GetActiveTrackedRules = function() return tracked end, function() return rules end
-            this.GetPanelSettings = function() return settings end
-            this.GetTrackerBagIdList = function() return { BAG_BACKPACK } end
-            this.ResolveItemDisplay = function() return { show = false } end
-            this.FCOItemSaver.GetActiveMarkerIds = function() return {}, {} end
-            this.FCOItemSaver.ReadSlotMarkerKey = function() return "" end
-            this.Scanning.ReadSlot = read
-            this.Scanning.GetBagContents = function(bags, _, checkpoint)
-                if yieldNext and checkpoint then
-                    yieldNext, yielded = false, true
-                    coroutine.yield()
-                end
-                local item = read(bags[1], 0)
-                return item and { item } or {}
-            end
-            this.GetMasterItemList = function(items, active, bags)
-                return this.PreparedScanning.GetPreparedMasterItemList(items, active, bags)
-            end
-            this.DiagnosticLog = {
-                IsEnabled = function() return enabled end,
-                GetEnableRevision = function() return 1 end,
-                Sample = function() end,
-                Event = function(kind, _, details)
-                    if not enabled then return false end
-                    events[#events + 1] = { kind = kind, details = details }
-                    return true
-                end,
-            }
-            this.accountWide = { fcoIntegrationState = "off" }
-            this.Utils.UserError = function() alerts = alerts + 1 end
-            RenderTrackerDisplayList = function() end
-            this.RefreshItemTrackerPanel = function(reason)
-                assert(reason == "inventory")
-                if slicedTrackerJob then return end
-                this.CancelSlicedTrackerRefresh()
-                StartSlicedTrackerRefresh(reason)
-            end
-            local function drain(limit)
-                local steps = 0
-                while next(queue) do
-                    steps = steps + 1
-                    assert(steps < 1000, "Synthetic tracker timer queue did not drain")
-                    local key
-                    for candidate, work in pairs(queue) do
-                        if not key or work.due < queue[key].due
-                            or work.due == queue[key].due and candidate < key then key = candidate end
-                    end
-                    local work = queue[key]
-                    queue[key], clock = nil, work.due
-                    work.callback()
-                    if limit and steps == limit then break end
-                end
-            end
-            local function reset()
-                clock, serial, queue, count, enabled, events, alerts, yieldNext, yielded =
-                    0, 0, {}, 1, true, {}, 0, false, false
-                trackerSlotIndex, pendingSlotUpdates, slotUpdateScheduled, slotUpdateHandle = nil, {}, false, nil
-                slicedTrackerJob, pendingTrackerRender, pendingIncrementalRender = nil, nil, nil
-                trackerRefreshGeneration, lastInventoryRenderAt, previousLayout, inventoryTrace = 0, nil, nil, nil
-                priorityWatchRevision, priorityWatchSignature, priorityWatchHadMismatch = nil, nil, nil
-                this.GetTrackerDisplayList()
-            end
-            local function update(value)
-                count = value
-                this.QueueTrackerSlotUpdate(BAG_BACKPACK, 0)
-                drain()
-            end
-            local function drift()
-                update(3)
-                count = 4
-                this.RefreshItemTrackerPanel("inventory")
-                drain()
-                assert(events[#events].kind == "trackerMismatch" and alerts == 1, "Genuine drift did not alert")
-                assert(trackerSlotIndex.bags[BAG_BACKPACK].slots[0].itemData.count == 4)
-            end
-            local function check(name, run)
-                local passed, err = pcall(function() reset(); run() end)
-                results[#results + 1] = (passed and "PASS" or "FAIL") .. " Acceptance F16: " .. name
-                    .. (passed and "" or " - " .. tostring(err))
-            end
-            check("bulk differences quiet then drift alerts", function()
-                update(2)
-                count = 1
-                this.NoteTrackerFullInventoryUpdate()
-                drain()
-                assert(#events == 1 and events[1].kind == "trackerResync" and alerts == 0)
-                assert(table.concat(events[1].details, "\n"):find("count differences=1", 1, true))
-                drift()
-            end)
-            check("zero difference bulk resync", function()
-                this.NoteTrackerFullInventoryUpdate()
-                drain()
-                assert(#events == 1 and events[1].kind == "trackerResync" and alerts == 0)
-                assert(table.concat(events[1].details, "\n"):find("count differences=0", 1, true))
-            end)
-            check("cancel and synchronous replacement", function()
-                update(2)
-                count = 1
-                this.NoteTrackerFullInventoryUpdate()
-                this.CancelSlicedTrackerRefresh()
-                this.GetTrackerDisplayList()
-                drain()
-                assert(#events == 1 and events[1].kind == "trackerResync" and alerts == 0)
-                assert(trackerSlotIndex.bags[BAG_BACKPACK].slots[0].itemData.count == 1)
-                drift()
-            end)
-            check("yielded bulk rerun rearms canary", function()
-                update(2)
-                yieldNext = true
-                this.RefreshItemTrackerPanel("inventory")
-                drain(1)
-                assert(yielded and slicedTrackerJob and slicedTrackerJob.handle, "Scan did not yield")
-                count = 1
-                this.NoteTrackerFullInventoryUpdate()
-                drain()
-                assert(#events == 2 and events[1].kind == "trackerResync"
-                    and events[2].kind == "trackerResync" and alerts == 0)
-                drift()
-            end)
-            check("disabled logging still corrects baseline", function()
-                update(2)
-                enabled, count = false, 1
-                this.NoteTrackerFullInventoryUpdate()
-                drain()
-                assert(#events == 0 and alerts == 0)
-                assert(trackerSlotIndex.bags[BAG_BACKPACK].slots[0].itemData.count == 1)
-            end)
-        end)
-        trackerSlotIndex, pendingSlotUpdates, slotUpdateScheduled, slotUpdateHandle =
-            savedIndex, savedPending, savedScheduled, savedHandle
-        slicedTrackerJob, trackerRefreshGeneration, pendingTrackerRender, pendingIncrementalRender =
-            savedJob, savedGeneration, savedRender, savedIncremental
-        previousLayout, lastInventoryRenderAt, inventoryTrace = savedLayout, savedLastRender, savedTrace
-        priorityWatchRevision, priorityWatchSignature, priorityWatchHadMismatch =
-            savedWatchRevision, savedWatchSignature, savedWatchMismatch
-        GetGameTimeMilliseconds, zo_callLater, zo_removeCallLater = oldClock, oldLater, oldRemove
-        IsBankOpen, IsESOPlusSubscriber, GetItemId, GetSlotStackSize, GetItemLinkName =
-            oldBank, oldSubscriber, oldItemId, oldStack, oldName
-        this.DiagnosticLog, this.Utils.UserError, RenderTrackerDisplayList, this.accountWide =
-            oldLog, oldAlert, oldRender, oldAccount
-        this.Scanning.GetBagContents, this.Scanning.ReadSlot = oldContents, oldRead
-        this.GetTrackerContext, this.GetRuntimeRules, this.GetActiveTrackedItems, this.GetActiveTrackedRules,
-            this.GetPanelSettings, this.GetTrackerBagIdList, this.GetMasterItemList,
-            this.RefreshItemTrackerPanel, this.ResolveItemDisplay =
-            oldContext, oldRuntime, oldItems, oldRules, oldSettings, oldBags, oldMaster, oldRefresh, oldDisplay
-        this.FCOItemSaver.GetActiveMarkerIds, this.FCOItemSaver.ReadSlotMarkerKey = oldMarkerIds, oldMarkerKey
-        if not ok then results[#results + 1] = "FAIL Acceptance F16: setup - " .. tostring(failure) end
-        return results
-end
-
 function this.RefreshItemTrackerPanel(reason, targetGroup)
-    if reason == "inventory" and slicedTrackerJob then return end
-    if reason ~= "inventory" then lastInventoryRenderAt = nil end
+    if reason == "inventory" and snapshotState.slicedTrackerJob then return end
+    if reason ~= "inventory" then snapshotState.lastInventoryRenderAt = nil end
     local titleSize = this.GetPanelSettings("Tracker").trackerTitleSize
     InventoryCompanion_ItemTrackerFloatTitle:SetFont(string.format("%s|%d|soft-shadow-thin",
         ZoFontGame:GetFontInfo(), titleSize))
     InventoryCompanion_ItemTrackerFloatEditIcon:SetDimensions(titleSize, titleSize)
     InventoryCompanion_ItemTrackerFloatSettingsIcon:SetDimensions(titleSize, titleSize)
     if this.GetPanelSettings("Tracker").showTrackedItemsPanel == false then
-        this.CancelSlicedTrackerRefresh()
-        CancelPendingTrackerSlotUpdates()
+        if this.SettingsVersion < 17 then
+            this.CancelSlicedTrackerRefresh()
+            CancelPendingTrackerSlotUpdates()
+        end
         InventoryCompanion_ItemTrackerFloat:SetHidden(true)
         this.PanelLayout.UpdateVisibility()
+        if this.SettingsVersion >= 17 then
+            this.TrackingSnapshot.UpdateConsumers()
+            this.RefreshCurrencyPanel()
+        end
+        return
+    end
+
+    if this.SettingsVersion >= 17 then
+        if reason == "inventory" then
+            this.TrackingSnapshot.RequestRefresh()
+            return
+        end
+        local snapshot = this.TrackingSnapshot.GetSnapshot()
+        if not snapshot then
+            if (reason == "expand" or reason == "collapse" or reason == "settings")
+                and not this.TrackingSnapshot.DeferTrackerLayout(reason, targetGroup) then
+                this.TrackingSnapshot.RequestRefresh(reason, targetGroup)
+            elseif reason ~= "expand" and reason ~= "collapse" and reason ~= "settings" then
+                this.TrackingSnapshot.UpdateConsumers(reason, targetGroup)
+            end
+            this.RefreshCurrencyPanel()
+            return
+        end
+        this.RenderTrackerSnapshot(snapshot, this.GetActiveTrackedRules(), this.GetActiveTrackedItems(),
+            this.GetPanelSettings("Tracker").showEmptyTrackedItems ~= false, reason, targetGroup)
         return
     end
 

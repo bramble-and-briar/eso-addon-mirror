@@ -1,3 +1,4 @@
+local HavocBigPack, SETTING_TYPE_UI, TEXT_ALIGN_CENTER, ipairs, math, tonumber, tostring, unpack = HavocBigPack, SETTING_TYPE_UI, TEXT_ALIGN_CENTER, ipairs, math, tonumber, tostring, unpack
 -- Havoc BigPack: one self-contained settings screen, no external library.
 local ADDON="HavocBigPack"
 local SCENE="havocBigPackSettings"
@@ -6,7 +7,7 @@ local settingsWindow,scene,views,refreshers,tabButtons
 
 local gold={.94,.76,.39,1}
 local border={.42,.25,.13,.95}
-local function tr(de,en) return HavocBigPackLocale.IsGerman() and de or en end
+local function tr(de,en) return HavocBigPack.Locale.IsGerman() and de or en end
 local function rect(c,p,x,y,w,h)
     c:ClearAnchors();c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y);c:SetDimensions(w,h)
 end
@@ -36,7 +37,7 @@ local function command(name,arg)
     if fn then fn(tostring(arg or "")) end
 end
 local function ref(var,defaults)
-    return ZO_SavedVars:NewAccountWide(var,1,nil,defaults or {})
+    return HavocBigPack.NewWorldSavedVars(var,1,nil,defaults or {})
 end
 local function addToggle(p,y,title,getter,setter)
     label(p,10,y,380,30,title)
@@ -67,8 +68,8 @@ local function create()
     local group=ref("HavocBigPackGroupSettings",{enabled=true,scale=100})
     local companion=ref("HavocBigPackCompanionSettings",{enabled=true,scale=100})
     local compass=ref("HavocBigPackCompassSettings",{enabled=true,scale=100})
-    local map=ZO_SavedVars:NewAccountWide("HavocBigPackSettings",1,"Map",{visible=true,size=410,zoom=3,zoomCity=2,zoomDungeon=1.5,pinScale=135,markers=true,explore=true})
-    local skin=ZO_SavedVars:NewAccountWide("HavocBigPackSettings",1,"Skin",{enabled=true,keepChat=true,lockpick=true,opacity=40})
+    local map=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,"Map",{visible=true,size=410,zoom=3,zoomCity=2,zoomDungeon=1.5,pinScale=135,markers=true,explore=true})
+    local skin=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,"Skin",{enabled=true,keepChat=true,lockpick=true,opacity=40})
     local kill=ref("HavocBigPackKillSettings",{profiles={}})
     local function killProfile()
         return kill.profiles[tostring(GetCurrentCharacterId())] or {visible=true,size=100}
@@ -122,7 +123,7 @@ local function create()
     button(h,582,y,44,31,"R",function() command("/havockill","position") end)
     refreshers[#refreshers+1]=function() local cfg=killProfile();txt:SetText(cfg.visible and tr("AN","ON") or tr("AUS","OFF"));toggle:SetCenterColor(cfg.visible and .25 or .095,cfg.visible and .05 or .018,.03,1);val:SetText(tostring(cfg.size or 100).."%") end
     label(h,10,y+45,620,26,tr("Punkt-Taste: verschieben  |  R: Position zurücksetzen","Period key: move  |  R: reset position"),"ZoFontGameSmall",{.78,.65,.52,1})
-    addToggle(h,y+73,tr("HUD-Positionen sperren (Punkt-Taste)","Lock HUD positions (period key)"),function()return not HavocBigPackLocale.CanEditHUD() end,function(value)command("/havocbigpackhudlock",value and "an" or "aus")end)
+    addToggle(h,y+73,tr("HUD-Positionen sperren (Punkt-Taste)","Lock HUD positions (period key)"),function()return not HavocBigPack.Locale.CanEditHUD() end,function(value)command("/havocbigpackhudlock",value and "an" or "aus")end)
     local m=views[2]
     addToggle(m,0,tr("Minimap anzeigen","Show minimap"),function()return map.visible end,function(v) command("/havocmap",v and "show" or "hide") end)
     addToggle(m,34,tr("Kartenmarker anzeigen","Show map markers"),function()return map.markers end,function()command("/havocmap","pins")end)
@@ -146,7 +147,7 @@ local function create()
     label(v,10,120,615,70,tr("Der native ESO-Gegenstandsschutz bleibt bestehen. Havoc-Markierungen filtern die sichtbaren Verkaufslisten, ersetzen aber keine vollständige ESO-Sperre.","Native ESO item locks remain. Havoc marks filter visible sales lists, but do not replace a real ESO lock."),"ZoFontGameSmall",{.78,.65,.52,1})
     addToggle(v,204,tr("Unverkaeufliche Gegenstaende beim Haendler ausblenden","Hide unsellable items at merchants"),function()return inv.hideUnsellable~=false end,function(value)command("/havocbigpackverkauf",value and "an" or "aus")end)
     addToggle(v,240,tr("Einrichtungen / Unverkaeufliches getrennt anzeigen","Separate furnishings and unsellables"),function()return inv.extraSplit end,function(value)command("/havocbigpackextras",value and "an" or "aus")end)
-    local repair=ZO_SavedVars:NewAccountWide("HavocBigPackSettings",1,"Repair",{repair=true,charge=true,allowCrown=false,repairThreshold=20,chargeThreshold=20})
+    local repair=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,"Repair",{repair=true,charge=true,allowCrown=false,repairThreshold=20,chargeThreshold=20})
     addToggle(v,274,tr("Automatische Ruestungsreparatur","Automatic armor repair"),function()return repair.repair end,function(value)command("/havocbigpackrepair",value and "repairon" or "repairoff")end)
     addToggle(v,308,tr("Waffen automatisch aufladen","Automatically recharge weapons"),function()return repair.charge end,function(value)command("/havocbigpackrepair",value and "chargeon" or "chargeoff")end)
     addToggle(v,342,tr("Kronen-Reparaturkisten erlauben","Allow Crown repair kits"),function()return repair.allowCrown end,function(value)command("/havocbigpackrepair",value and "crownon" or "crownoff")end)
@@ -160,11 +161,11 @@ local function create()
     addToggle(q,206,tr("Schlossknacken: optische Hilfe","Lockpicking: visual assistance"),function()return skin.lockpick~=false end,function(v)command("/havocbigpacklockpick",v and "an" or "aus")end)
     addNumber(q,246,tr("Menü-Deckkraft","Menu opacity"),function()return skin.opacity or 40 end,function(v)command("/havocbigpackopacity",v)end,5,10,90,"%")
     addToggle(q,286,tr("Fremde Ranglistenmeldungen","Other players leaderboard notices"),function()return GetSetting_Bool(SETTING_TYPE_UI,UI_SETTING_SHOW_LEADERBOARD_NOTIFICATIONS)end,function(v)command("/havocbigpackmeldungen",v and "an" or "aus")end)
-    local tracker=ZO_SavedVars:NewAccountWide("HavocBigPackSettings",1,"Tracker",{enabled=true,scale=100,characters={}})
+    local tracker=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,"Tracker",{enabled=true,scale=100,characters={},fastDialogue=false})
     addToggle(q,324,tr("Havoc QuestTracker","Havoc quest tracker"),function()return tracker.enabled end,function(value)command("/havocbigpacktracker",value and "an" or "aus")end)
     addNumber(q,362,tr("QuestTracker Groesse","Quest tracker size"),function()return tracker.scale end,function(v)command("/havocbigpacktracker",v)end,5,60,250,"%")
-    label(q,10,405,616,22,tr("Questmarker: Gebiet, Ort und aktuelle Aufgabe beim Mauszeiger. Noch nicht angenommene Aufgaben zeigen nur Informationen, die ESO bereitstellt.","Quest markers: zone, location and current objective on hover. Unaccepted quests show only information provided by ESO."),"ZoFontGameSmall",{.78,.65,.52,1})
-    local feed=ZO_SavedVars:NewAccountWide("HavocBigPackSettings",1,"Loot",{enabled=true,items=true,playerXP=true,skillXP=false,companionXP=true,currency=true,scale=100,duration=7})
+    addToggle(q,400,tr("Questdialoge und Buecher beschleunigen","Skip simple quest dialogue and books"),function()return tracker.fastDialogue==true end,function(v)tracker.fastDialogue=v end)
+    local feed=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,"Loot",{enabled=true,items=true,playerXP=true,skillXP=false,companionXP=true,currency=true,scale=100,duration=7})
     local f=views[5]
     addToggle(f,0,tr("Havoc Beuteanzeige","Havoc loot feed"),function()return feed.enabled end,function(value)command("/havocbigpackbeute",value and "an" or "aus")end)
     local opts={{"items",tr("Gegenstaende und Tasche","Items and bag")},{"playerXP",tr("Eigene Erfahrung","Character XP")},{"skillXP",tr("Fertigkeitslinien-Erfahrung","Skill line XP")},{"companionXP",tr("Begleiter-Erfahrung","Companion XP")},{"currency",tr("Waehrungen","Currencies")}}
@@ -178,17 +179,23 @@ local function create()
     local langs={{"auto",tr("Automatisch (ESO)","Automatic (ESO)")},{"de","Deutsch"},{"en","English"}}
     for i,entry in ipairs(langs) do
         local key,title=entry[1],entry[2]
-        local shade,caption=button(l,10,(i-1)*46+48,260,38,title,function()HavocBigPackLocale.Set(key)end)
-        refreshers[#refreshers+1]=function()caption:SetText((HavocBigPackLocale.Get()==key and "[x] " or "[ ] ")..title);shade:SetCenterColor(HavocBigPackLocale.Get()==key and .25 or .095,.025,.032,1)end
+        local shade,caption=button(l,10,(i-1)*46+48,260,38,title,function()HavocBigPack.Locale.Set(key)end)
+        refreshers[#refreshers+1]=function()caption:SetText((HavocBigPack.Locale.Get()==key and "[x] " or "[ ] ")..title);shade:SetCenterColor(HavocBigPack.Locale.Get()==key and .25 or .095,.025,.032,1)end
     end
     label(l,10,210,615,45,tr("Nach der Auswahl /reloadui eingeben. Die ESO-Sprache selbst bleibt unveraendert.","After selecting a language, enter /reloadui. ESO's own language remains unchanged."),"ZoFontGameSmall",{.78,.65,.52,1})
-    local timer=ZO_SavedVars:NewAccountWide("HavocBigPackSettings",1,"SkillTimer",{skills=true,skillScale=100,vertical=true})
+    local timer=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,"SkillTimer",{skills=true,skillScale=100,vertical=true})
     local timers=views[7]
     addToggle(timers,0,tr("Skill-Timer anzeigen","Show skill timers"),function()return timer.skills end,function(value)command("/havocbigpacktimer",value and "an" or "aus")end)
     addToggle(timers,38,tr("Senkrechte Ausrichtung","Vertical orientation"),function()return timer.vertical end,function(value)command("/havocbigpacktimer",value and "vertical" or "horizontal")end)
     addNumber(timers,78,tr("Groesse","Size"),function()return timer.skillScale end,function(v)command("/havocbigpacktimer",v)end,5,60,250,"%")
     button(timers,10,120,240,32,tr("Position zuruecksetzen","Reset position"),function()command("/havocbigpacktimer","reset")end)
     label(timers,10,164,615,78,tr("Nur laenger anhaltende Skill-Effekte. Keine Kanalisierungs- oder normalen Abklingzeiten. Punkt-Taste: verschieben / skalieren.","Only longer lasting skill effects; no channeled effects or ordinary cooldowns. Period: move / scale."),"ZoFontGameSmall",{.78,.65,.52,1})
+    local buffs=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,"BuffTimer",{enabled=true,mundus=true,vertical=false,scale=100})
+    addToggle(timers,238,tr("Buff-Anzeige (Essen, Traenke, Effekte)","Buff display (food, drinks, effects)"),function()return buffs.enabled end,function(value)command("/havocbigpackbuffs",value and "an" or "aus")end)
+    addToggle(timers,276,tr("Mundusstein anzeigen","Show Mundus stone"),function()return buffs.mundus end,function(value)command("/havocbigpackbuffs",value and "mundusan" or "mundusaus")end)
+    addToggle(timers,314,tr("Buffs senkrecht","Vertical buffs"),function()return buffs.vertical end,function(value)command("/havocbigpackbuffs",value and "vertical" or "horizontal")end)
+    addNumber(timers,352,tr("Buff-Groesse","Buff size"),function()return buffs.scale end,function(v)command("/havocbigpackbuffs",v)end,5,60,250,"%")
+    button(timers,10,390,240,32,tr("Buff-Position zuruecksetzen","Reset buff position"),function()command("/havocbigpackbuffs","reset")end)
     label(settingsWindow,16,532,628,22,tr("Alle Einstellungen werden automatisch gespeichert.","All preferences are saved automatically."),"ZoFontGameSmall",{.78,.65,.52,1})
     scene=ZO_Scene:New(SCENE,SCENE_MANAGER)
     scene:AddFragment(ZO_SimpleSceneFragment:New(settingsWindow))
@@ -201,8 +208,8 @@ local optionalPanel
 local function optionalEntry()
     local LAM=LibAddonMenu2
     if optionalPanel or not LAM or not LAM.RegisterAddonPanel then return end
-    optionalPanel=LAM:RegisterAddonPanel(ADDON.."UnifiedLAM",{type="panel",name="Havoc BigPack",displayName="|cE8BF62Havoc BigPack|r",author="Havoc",version="0.1.40",registerForRefresh=true})
-    local feed=ZO_SavedVars:NewAccountWide("HavocBigPackSettings",1,"Loot",{duration=7})
+    optionalPanel=LAM:RegisterAddonPanel(ADDON.."UnifiedLAM",{type="panel",name="Havoc BigPack",displayName="|cE8BF62Havoc BigPack|r",author="Havoc",version="0.1.75",registerForRefresh=true})
+    local feed=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,"Loot",{duration=7})
     LAM:RegisterOptionControls(ADDON.."UnifiedLAM",{
         {type="description",text=tr("Alle Module findest du in den eigenen Havoc BigPack Einstellungen.","All modules are available in the Havoc BigPack settings.")},
         {type="button",name=tr("BigPack Einstellungen oeffnen","Open BigPack settings"),func=function()command("/havocbigpacksettings","")end,width="full"},

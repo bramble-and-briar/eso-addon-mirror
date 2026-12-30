@@ -1,3 +1,4 @@
+local L = RaidTools.L
 local ZO_SavedVars = RaidTools.SavedVars
 local LibAddonMenu2 = LibAddonMenu2 and RaidTools.LAM("APShop")
 local EVENT_MANAGER = RaidTools.Events("APShop", "APShop")
@@ -126,21 +127,21 @@ local function BuildPlan()
           left = left - count * cost
           plan.ap = plan.ap + count * cost
           table.insert(plan.buys, { index = index, count = count })
-          table.insert(plan.lines, string.format("%s: %d шт. = %d AP", name, count, count * cost))
+          table.insert(plan.lines, string.format(L("%s: %d шт. = %d AP"), name, count, count * cost))
         end
         if count < need then
-          table.insert(plan.lines, string.format("|cFF5555%s: не хватает AP на %d шт.|r", name, need - count))
+          table.insert(plan.lines, string.format(L("|cFF5555%s: не хватает AP на %d шт.|r"), name, need - count))
         end
       end
     elseif sv[item.key] > Owned(item) and plan.isSiege then
-      table.insert(plan.lines, string.format("|c999999%s: нет в этой лавке за AP|r", item.name))
+      table.insert(plan.lines, string.format(L("|c999999%s: нет в этой лавке за AP|r"), L(item.name)))
     end
   end
   plan.apLeft = money - plan.ap
 
   if sv.repair == "gold" and CanStoreRepair() and GetRepairAllCost() > 0 then
     plan.goldRepair = true
-    table.insert(plan.lines, string.format("|cFFD700Починка всего у торговца: %d золота|r", GetRepairAllCost()))
+    table.insert(plan.lines, string.format(L("|cFFD700Починка всего у торговца: %d золота|r"), GetRepairAllCost()))
   end
   return plan
 end
@@ -156,14 +157,14 @@ local function Execute()
       if storeOpen then BuyStoreItem(buy.index, buy.count) end
     end, n * 400)
   end
-  if plan.ap > 0 then d(string.format("AP Shop: заказ отправлен на %d AP", plan.ap)) end
+  if plan.ap > 0 then d(string.format(L("AP Shop: заказ отправлен на %d AP"), plan.ap)) end
 end
 
 local function Offer()
   if not (storeOpen and sv.enabled) then return end
   local plan = BuildPlan()
   if not plan.isSiege or #plan.lines == 0 then return end
-  local body = string.format("%s\n\nИтого: %d AP\nОстанется: %d AP",
+  local body = string.format(L("%s\n\nИтого: %d AP\nОстанется: %d AP"),
     table.concat(plan.lines, "\n"), plan.ap, plan.apLeft)
   ZO_Dialogs_ShowPlatformDialog(DIALOG, nil, { mainTextParams = { body } })
 end
@@ -200,7 +201,7 @@ local function Scan()
   for i = 1, GetNumStoreItems() do
     local _, name, _, price, _, _, _, _, _, currency, cost = GetStoreEntryInfo(i)
     local link = GetStoreItemLink(i)
-    d(string.format("%s | id %d | тип %d | золото %d | валюта %d: %d",
+    d(string.format(L("%s | id %d | тип %d | золото %d | валюта %d: %d"),
       name, GetItemLinkItemId(link), GetItemLinkItemType(link), price, currency, cost))
   end
 end
@@ -218,7 +219,7 @@ local function OnLoaded(_, addon)
 
   ZO_Dialogs_RegisterCustomDialog(DIALOG, {
     gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
-    title = { text = "Купить расходники?" },
+    title = { text = L("Купить расходники?") },
     mainText = { text = "<<1>>" },
     buttons = {
       { text = SI_DIALOG_CONFIRM, callback = Execute },

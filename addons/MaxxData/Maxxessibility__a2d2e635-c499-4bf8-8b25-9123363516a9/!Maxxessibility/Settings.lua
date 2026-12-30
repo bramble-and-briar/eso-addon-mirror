@@ -3,10 +3,23 @@ local reticle = Maxxessibility.Reticle
 local MAX_PROFILES, MAX_NAME_BYTES = 10, 48
 local FIRST_PROFILE = "Maxx Defaults"
 local STYLE_FIELDS = { "enabled", "native", "size", "red", "green", "blue", "alpha" }
--- Each Map Profile stores a style for every category and every member, and its reticle settings; the rest is shared by all profiles.
+-- Each Map Profile stores a style for every category and every member; the rest, including the reticle, is shared by all profiles.
 local profileDefaults = mapIcons.Defaults()
-for key, value in pairs(reticle.Defaults) do profileDefaults[key] = value end
 local rootDefaults = { enabled = true, mapIconDiagnostics = false, activeProfile = 1 }
+for key, value in pairs(reticle.Defaults) do rootDefaults[key] = value end
+
+-- Menu heading colors, and the label color of a row that cannot be used right now.
+local HEADING_COLORS = { quick = "00FF00", features = "FFFF00", help = "FF00FF", debug = "FF8000", profile = "0000FF", edit = "00FF00", reticle = "00FFFF", reset = "FF0000" }
+local DISABLED_COLOR = "FF0000"
+local function Colored(hex, text) return "|c" .. hex .. text .. "|r" end
+
+-- Named colors. Light is the pastel (largest channel 255, smallest 153); Medium and Dark take 64 and 128 off each channel.
+local NAMED_COLORS = {
+	{ name = "Red", light = { 255, 153, 153 } }, { name = "Orange", light = { 255, 204, 153 } }, { name = "Yellow", light = { 255, 255, 153 } },
+	{ name = "Green", light = { 153, 255, 153 } }, { name = "Cyan", light = { 153, 255, 255 } }, { name = "Blue", light = { 153, 153, 255 } },
+	{ name = "Indigo", light = { 204, 153, 255 } }, { name = "Violet", light = { 255, 153, 255 } },
+}
+local SHADES = { { name = "Light", step = 0 }, { name = "Medium", step = 64 }, { name = "Dark", step = 128 } }
 
 local fields = {}
 for _, category in ipairs(mapIcons.Categories) do
@@ -30,6 +43,8 @@ local function Validate(key, value)
 		if type(value) ~= "boolean" then Fail("invalid " .. key .. ": " .. tostring(value)) end
 	elseif key == "activeProfile" then
 		if type(value) ~= "number" or value ~= math.floor(value) or value < 1 or value > MAX_PROFILES then Fail("invalid " .. key .. ": " .. tostring(value)) end
+	elseif key == "stickyMode" then
+		if value ~= "default" and value ~= "profile" and value ~= "disabled" then Fail("invalid " .. key .. ": " .. tostring(value)) end
 	elseif key == "reticleSpeed" then
 		if type(value) ~= "number" or value ~= value or value < 25 or value > 200 or value % 25 ~= 0 then Fail("invalid " .. key .. ": " .. tostring(value)) end
 	elseif field == "sticky" then
@@ -48,9 +63,10 @@ local function ValidateProfiles(root)
 		local lowered = profile.name:lower()
 		if names[lowered] then Fail("duplicate profile name: " .. profile.name) end
 		names[lowered] = true
-		-- Profiles saved by earlier versions have no reticle or sticky values; they start at the defaults.
+		-- Profiles saved by earlier versions have no sticky values and may hold a reticle speed, which every profile now shares.
+		profile.values.reticleSpeed = nil
 		for key, value in pairs(profileDefaults) do
-			if profile.values[key] == nil and (reticle.Defaults[key] ~= nil or fields[key] == "sticky") then profile.values[key] = value end
+			if profile.values[key] == nil and fields[key] == "sticky" then profile.values[key] = value end
 		end
 		for key in pairs(profileDefaults) do Validate(key, profile.values[key]) end
 	end
@@ -71,13 +87,16 @@ local function Description(label, help)
 	return heading .. "\n\n" .. help
 end
 
-local RELEASE_NOTES = "!Maxxessibility 0.4.0 adds Maxx Defaults and map reticle controls. Everything else is as in 0.3.2.\n\n"
-	.. "Maxx Defaults: new installs start on a profile named Maxx Defaults, with every category styled at 150% in a soft pastel color from red through violet. To see ESO's own icons, turn !Maxxessibility off. Reset this profile and Defaults return a profile to Maxx Defaults. Saved profiles keep their own styles and names.\n\n"
-	.. "MAP RETICLE... in the Map Profiler is saved in each Map Profile.\n\n"
-	.. "Reticle speed: how fast the left stick moves the reticle on the world map, 25% to 200%. 100% is ESO's normal speed.\n\n"
-	.. "Sticky icons: which icons the reticle snaps to, set for the category chosen in Category to edit. Styled, the default, snaps only to icons the profile styles. All snaps to every icon in the category. None never snaps, so a waypoint lands exactly where you aim. Icons that belong to no category never snap.\n\n"
+local RELEASE_NOTES = "!Maxxessibility 0.5.1 removes the Set color to row. Color and Shade replace it. Everything else is as in 0.5.0.\n\n"
+	.. "Color and Shade: pick Red, Orange, Yellow, Green, Cyan, Blue, Indigo or Violet, then Light, Medium or Dark. Light is the pastel, Medium is darker and Dark is darkest. Custom means a color not on that list, such as one set with Icon color or Icon color code. Icon color and Icon color code still work.\n\n"
+	.. "Removed: Set color to, with its ESO's original color, Starting color and Color of a category choices. Icons you styled keep their saved colors. Maxx Defaults still starts every category in its own pastel color.\n\n"
+	.. "Fixed: the Defaults button no longer shows an invalid nil error. It resets only the selected Map Profile, as before.\n\n"
+	.. "Maxx Defaults: every category starts off, so you turn on only what a profile needs. Each is ready with a size of 150%, its own pastel color and sticky icons set to Styled. Reset this profile and Defaults return a profile to that.\n\n"
+	.. "Menu: QUICK FLIPS (green) holds the !Maxxessibility switch, Active Map Profile, Sticky Map Icons and Reticle Speed. FEATURE SETTINGS (yellow) holds the Map Profiler. HELP / SUPPORT (magenta) holds Version. DEBUG (orange) holds Map icon diagnostics. Inside the Map Profiler the headings are blue, green, cyan and red. A control that cannot be used right now has a red name.\n\n"
+	.. "Sticky Map Icons: Default is ESO's own pull. Profile lets each category's Sticky icons setting decide. Disabled means no icon pulls the reticle.\n\n"
+	.. "Reticle Speed: one setting for every Map Profile, 25% to 200%.\n\n"
 	.. "Not included: a map button for these settings, PvP icons, pings, and icons drawn by other add-ons.\n\n"
-	.. "Not yet verified on PS5: reticle speed, Styled and None, the new colors, and how the controls feel."
+	.. "Not yet verified on PS5: the red names, whether headings can be selected, Sticky Map Icons Disabled, and how Medium and Dark look."
 
 function MaxxessibilityInitializeSettings(onChange, version, diagnose)
 	if type(version) ~= "string" or version == "" then Fail("add-on version is unavailable") end
@@ -108,11 +127,11 @@ function MaxxessibilityInitializeSettings(onChange, version, diagnose)
 	})
 
 	-- What the menu is editing: a category, and either the whole category (0) or one icon type in it.
-	local categoryIndex, memberIndex, colorChoice = 1, 0, 1
+	local categoryIndex, memberIndex = 1, 0
 	local RefreshPalettes, SyncMemberItems
 	local function ResetSelected()
 		for key, value in pairs(profileDefaults) do Active().values[key] = value end
-		categoryIndex, memberIndex, colorChoice = 1, 0, 1
+		categoryIndex, memberIndex = 1, 0
 		SyncMemberItems()
 	end
 	-- Defaults runs in the Map Profiler (the main list has no rows that offer it) and resets the selected profile only.
@@ -143,12 +162,34 @@ function MaxxessibilityInitializeSettings(onChange, version, diagnose)
 		local item = extra or {}
 		if item.unit == " UI units" then item.unit = "" end
 		item.type, item.label, item.tooltip = kind, label, Description(label, help)
+		-- The library's Defaults button calls setFunction(default) on every row not marked ignoreDefault, so these shared switches opt out.
+		item.ignoreDefault = true
 		item.getFunction = function() return saved[key] end
 		item.setFunction = function(value) Set(key, value) end
 		panel:AddSetting(item)
 	end
 
-	-- Main list: the master switch, then the Map Profile in use, then the submenu used to configure profiles.
+	-- A row that cannot be used right now shows its name in red. The plain name stays in title; label is what the library draws.
+	local function Shown(item)
+		if item.disable == nil then return item end
+		item.title = item.label
+		item.label = function()
+			local off = item.disable
+			if type(off) == "function" then off = off() end
+			if off then return Colored(DISABLED_COLOR, item.title) end
+			return item.title
+		end
+		return item
+	end
+	-- The library has no divider row and cannot nest submenus, so each part of the menu starts with a colored heading label.
+	local function Heading(title, gap, color)
+		local space = gap and "\n" or ""
+		panel:AddSetting({ type = lib.ST_LABEL, title = space .. title .. "...", label = space .. Colored(color, title .. "..."), canSelect = false })
+	end
+
+	-- Main list: QUICK FLIPS (used often, and the same for every Map Profile), then the Map Profiler, then help and debug rows.
+	-- These rows have no default, so the Defaults button appears only in the Map Profiler.
+	Heading("QUICK FLIPS", false, HEADING_COLORS.quick)
 	Add(lib.ST_CHECKBOX, "!Maxxessibility", "Turn all !Maxxessibility effects on or off for every Map Profile.\n\nDefault: On.", "enabled")
 
 	-- One shared table so the dropdown always lists the current profile names; SyncProfileItems keeps it up to date.
@@ -163,10 +204,10 @@ function MaxxessibilityInitializeSettings(onChange, version, diagnose)
 	local actionIndex = 1
 	local function Select(index)
 		root.activeProfile = index
-		categoryIndex, memberIndex, colorChoice, actionIndex = 1, 0, 1, 1
+		categoryIndex, memberIndex, actionIndex = 1, 0, 1
 		SyncMemberItems()
 	end
-	panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Map Profile", tooltip = Description("Map Profile", "Choose which set of icon styles is in use.\n\nEach profile keeps its own styles for every icon type. It changes only when you change it.\n\nCreate, rename, copy, reset and delete profiles in Map Profiler below."),
+	panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Active Map Profile", tooltip = Description("Active Map Profile", "Choose which set of icon styles is in use.\n\nEach profile keeps its own styles for every icon type. It changes only when you change it.\n\nCreate, rename, copy, reset and delete profiles in Map Profiler below."),
 		items = profileItems, ignoreDefault = true,
 		getFunction = function() return profileItems[root.activeProfile] end,
 		setFunction = function(_, name)
@@ -179,16 +220,22 @@ function MaxxessibilityInitializeSettings(onChange, version, diagnose)
 			end
 		end })
 
+	local stickyModeItems = { { name = "Default" }, { name = "Profile" }, { name = "Disabled" } }
+	local stickyModeValues, stickyModeIndexes = { Default = "default", Profile = "profile", Disabled = "disabled" }, { default = 1, profile = 2, disabled = 3 }
+	panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Sticky Map Icons", items = stickyModeItems, ignoreDefault = true,
+		tooltip = Description("Sticky Map Icons", "Choose what pulls the map reticle onto an icon when you let go of the left stick on the world map.\n\nDefault: ESO's own behavior. Every icon pulls, as in the unmodded game.\n\nProfile: the Sticky icons setting of each category in the Map Profiler decides.\n\nDisabled: no icon pulls, so a waypoint lands exactly where you aim.\n\nThe same for every Map Profile. Works with a controller.\n\nDefault: Profile."),
+		getFunction = function() return stickyModeItems[stickyModeIndexes[saved.stickyMode]] end,
+		setFunction = function(_, name) Set("stickyMode", stickyModeValues[name]) end })
+	Add(lib.ST_SLIDER, "Reticle Speed", "How fast the reticle moves across the world map when you push the left stick.\n\n100% is ESO's normal speed. Lower is slower and more precise.\n\nThe same for every Map Profile.\n\nDefault: 100%.", "reticleSpeed",
+		{ min = 25, max = 200, step = 25, format = "%.0f", unit = "%", ignoreDefault = true })
+
+	Heading("FEATURE SETTINGS", true, HEADING_COLORS.features)
 	local profilerHelp = "Create, rename, copy, reset and delete Map Profiles.\n\nAlso edit the icon types of the selected profile.\n\nUp to " .. MAX_PROFILES .. " profiles."
 	panel:AddSetting({ type = lib.ST_SECTION, label = "Map Profiler", tooltip = Description("Map Profiler", profilerHelp) })
-	-- The library has no divider row and cannot nest submenus, so each part of the Map Profiler starts with a heading label.
-	local function Heading(title, gap)
-		panel:AddSetting({ type = lib.ST_LABEL, label = (gap and "\n" or "") .. title .. "...", canSelect = false })
-	end
-	Heading("PROFILE")
+	Heading("PROFILE", false, HEADING_COLORS.profile)
 	panel:AddSetting({ type = lib.ST_LABEL, canSelect = true,
 		label = function() return "Selected Profile (" .. root.activeProfile .. " of " .. #Profiles() .. "):\n" .. Active().name end,
-		tooltip = Description("Selected profile", "The profile every control in Map Profiler changes.\n\nChoose another with Map Profile on the main list.") })
+		tooltip = Description("Selected profile", "The profile every control in Map Profiler changes.\n\nChoose another with Active Map Profile on the main list.") })
 
 	local function NameTaken(name, except)
 		for index, profile in ipairs(Profiles()) do
@@ -220,7 +267,7 @@ function MaxxessibilityInitializeSettings(onChange, version, diagnose)
 			SyncProfileItems()
 			Refresh()
 		end })
-	panel:AddSetting({ type = lib.ST_BUTTON, label = "New profile", buttonText = "Create", ignoreDefault = true,
+	panel:AddSetting(Shown({ type = lib.ST_BUTTON, label = "New profile", buttonText = "Create", ignoreDefault = true,
 		tooltip = Description("New profile", "Make a copy of the selected profile and switch to it.\n\nRename it afterwards.\n\nAt most " .. MAX_PROFILES .. " profiles."),
 		disable = function() return #Profiles() >= MAX_PROFILES end,
 		clickHandler = function()
@@ -232,7 +279,7 @@ function MaxxessibilityInitializeSettings(onChange, version, diagnose)
 			SyncProfileItems()
 			Select(#profiles)
 			Changed()
-		end })
+		end }))
 
 	local categories, categoryOf = mapIcons.Categories, {}
 	for _, category in ipairs(categories) do categoryOf[category.key] = category end
@@ -299,7 +346,7 @@ function MaxxessibilityInitializeSettings(onChange, version, diagnose)
 	local function AddWithPalette(item, help, showCodes)
 		local entry = { label = item.label, help = help, showCodes = showCodes }
 		item.tooltip = PaletteTooltip(entry)
-		local setting = panel:AddSetting(item)
+		local setting = panel:AddSetting(Shown(item))
 		if type(setting) ~= "table" then setting = item end
 		entry.setting = setting
 		paletteSettings[#paletteSettings + 1] = entry
@@ -328,12 +375,12 @@ function MaxxessibilityInitializeSettings(onChange, version, diagnose)
 	end
 	SyncMemberItems()
 
-	Heading("EDIT ICONS", true)
+	Heading("EDIT ICONS", true, HEADING_COLORS.edit)
 	panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Category to edit", tooltip = Description("Category to edit", "Choose a group of related icons.\n\nIcon to edit then lists only the icons in this group.\n\nDefault: Travel."),
 		items = categoryItems, ignoreDefault = true,
 		getFunction = function() return categoryItems[categoryIndex] end,
 		setFunction = function(_, name)
-			categoryIndex, memberIndex, colorChoice = IndexOf(categoryItems, name), 0, 1
+			categoryIndex, memberIndex = IndexOf(categoryItems, name), 0
 			SyncMemberItems()
 			RefreshPalettes()
 			Refresh()
@@ -342,7 +389,7 @@ function MaxxessibilityInitializeSettings(onChange, version, diagnose)
 		items = memberItems, ignoreDefault = true,
 		getFunction = function() return memberItems[memberIndex + 1] end,
 		setFunction = function(_, name)
-			memberIndex, colorChoice = IndexOf(memberItems, name) - 1, 1
+			memberIndex = IndexOf(memberItems, name) - 1
 			RefreshPalettes()
 			Refresh()
 		end })
@@ -356,7 +403,7 @@ function MaxxessibilityInitializeSettings(onChange, version, diagnose)
 		tooltip = EditingTooltip() }
 	editingSetting = panel:AddSetting(editing)
 	if type(editingSetting) ~= "table" then editingSetting = editing end
-	panel:AddSetting({ type = lib.ST_CHECKBOX, label = "Use category style", tooltip = Description("Use category style", "On: this icon type looks like its category.\n\nOff: it has its own switch, size and color, starting as a copy of the category's style. Turn it back on to follow the category again.\n\nNot used for Whole category.\n\nDefault: On."),
+	panel:AddSetting(Shown({ type = lib.ST_CHECKBOX, label = "Use category style", tooltip = Description("Use category style", "On: this icon type looks like its category.\n\nOff: it has its own switch, size and color, starting as a copy of the category's style. Turn it back on to follow the category again.\n\nNot used for Whole category.\n\nDefault: On."),
 		default = true, ignoreDefault = true,
 		disable = function() return memberIndex == 0 end,
 		getFunction = function()
@@ -371,47 +418,58 @@ function MaxxessibilityInitializeSettings(onChange, version, diagnose)
 				for _, field in ipairs(STYLE_FIELDS) do saved[own .. field] = saved[from .. field] end
 			end
 			saved[OwnPrefix(member) .. "inherit"] = value == true
-			colorChoice = 1
 			Changed()
-		end })
-	panel:AddSetting({ type = lib.ST_CHECKBOX, label = "Style this icon type", tooltip = Description("Style this icon type", "Enlarge and tint the chosen icon type, or the whole category.\n\nOff shows ESO's original icon.\n\nDefault: On."),
+		end }))
+	panel:AddSetting(Shown({ type = lib.ST_CHECKBOX, label = "Style this icon type", tooltip = Description("Style this icon type", "Enlarge and tint the chosen icon type, or the whole category.\n\nOff shows ESO's original icon.\n\nDefault: On."),
 		default = false, ignoreDefault = true,
 		disable = function() return Inherits(EditedMember()) end,
 		getFunction = function() return saved[EditPrefix() .. "enabled"] end,
-		setFunction = function(value) Set(EditPrefix() .. "enabled", value) end })
-	panel:AddSetting({ type = lib.ST_SLIDER, label = "Icon size", tooltip = Description("Icon size", "Size relative to ESO's size for that icon.\n\n100% is unchanged.\n\nDefault: 150%."),
+		setFunction = function(value) Set(EditPrefix() .. "enabled", value) end }))
+	panel:AddSetting(Shown({ type = lib.ST_SLIDER, label = "Icon size", tooltip = Description("Icon size", "Size relative to ESO's size for that icon.\n\n100% is unchanged.\n\nDefault: 150%."),
 		min = 100, max = 300, step = 25, format = "%.0f", unit = "%", default = mapIcons.DefaultSize, ignoreDefault = true, disable = EditedOff,
 		getFunction = function() return saved[EditPrefix() .. "size"] end,
-		setFunction = function(value) Set(EditPrefix() .. "size", value) end })
-	-- Set color to comes first so the picker and the hex row sit together at the end, with room around the hex entry.
-	-- The choice moves the color at once and stays shown; Restore defaults returns it to the resting choice.
-	local colorPlaceholder = "Choose a color..."
-	local colorItems = { { name = colorPlaceholder }, { name = "ESO's original color" }, { name = "Starting color" } }
-	local firstCategoryChoice = #colorItems
-	for _, category in ipairs(categories) do colorItems[#colorItems + 1] = { name = "Color of " .. category.title } end
-	AddWithPalette({ type = lib.ST_DROPDOWN, label = "Set color to",
-		items = colorItems, default = colorPlaceholder, ignoreDefault = true, disable = EditedOff,
-		getFunction = function() return colorItems[colorChoice] end,
+		setFunction = function(value) Set(EditPrefix() .. "size", value) end }))
+
+	-- Named colors: a Color row and a Shade row. Light is the pastel; Medium and Dark take 64 and 128 off every channel.
+	local function Channel(value) return math.floor(value * 255 + 0.5) end
+	local function NamedMatch()
+		local prefix = EditPrefix()
+		if saved[prefix .. "native"] then return nil end
+		local r, g, b = Channel(saved[prefix .. "red"]), Channel(saved[prefix .. "green"]), Channel(saved[prefix .. "blue"])
+		for colorIndex, named in ipairs(NAMED_COLORS) do
+			for shadeIndex, shade in ipairs(SHADES) do
+				if named.light[1] - shade.step == r and named.light[2] - shade.step == g and named.light[3] - shade.step == b then return colorIndex, shadeIndex end
+			end
+		end
+		return nil
+	end
+	local function ApplyNamed(colorIndex, shadeIndex)
+		local prefix, light, step = EditPrefix(), NAMED_COLORS[colorIndex].light, SHADES[shadeIndex].step
+		saved[prefix .. "red"], saved[prefix .. "green"], saved[prefix .. "blue"] = (light[1] - step) / 255, (light[2] - step) / 255, (light[3] - step) / 255
+		saved[prefix .. "native"] = false
+		Changed()
+	end
+	local namedItems, shadeItems = { { name = "Custom" } }, {}
+	for index, named in ipairs(NAMED_COLORS) do namedItems[index + 1] = { name = named.name } end
+	for index, shade in ipairs(SHADES) do shadeItems[index] = { name = shade.name } end
+	AddWithPalette({ type = lib.ST_DROPDOWN, label = "Color",
+		items = namedItems, ignoreDefault = true, disable = EditedOff,
+		getFunction = function() return namedItems[(NamedMatch() or 0) + 1] end,
 		setFunction = function(_, name)
-			local choice = IndexOf(colorItems, name)
-			if choice == 1 then
-				colorChoice = 1
-				return
-			end
-			local prefix = EditPrefix()
-			if choice == 2 then
-				saved[prefix .. "native"] = true
-			elseif choice == 3 then
-				saved[prefix .. "native"] = false
-				saved[prefix .. "red"], saved[prefix .. "green"], saved[prefix .. "blue"], saved[prefix .. "alpha"] = mapIcons.StartingColor(EditedMember() or EditedCategory())
-			else
-				local from = OwnPrefix(categories[choice - firstCategoryChoice])
-				for _, field in ipairs({ "native", "red", "green", "blue", "alpha" }) do saved[prefix .. field] = saved[from .. field] end
-			end
-			colorChoice = choice
-			Changed()
+			local choice = IndexOf(namedItems, name) - 1
+			if choice == 0 then return end
+			local _, shadeIndex = NamedMatch()
+			ApplyNamed(choice, shadeIndex or 1)
 		end },
-		"Pick ESO's own color, the starting color, or the color of a category.\n\nApplies as you move to each choice.\n\nTo make your own, use Icon color or Icon color code below.")
+		"Pick Red, Orange, Yellow, Green, Cyan, Blue, Indigo or Violet.\n\nApplies at the shade chosen in Shade below, Light if the color is not one of these.\n\nCustom means ESO's color, a color copied from another category or one you made yourself.")
+	AddWithPalette({ type = lib.ST_DROPDOWN, label = "Shade",
+		items = shadeItems, ignoreDefault = true, disable = function() return EditedOff() or NamedMatch() == nil end,
+		getFunction = function() local _, shadeIndex = NamedMatch() return shadeItems[shadeIndex or 1] end,
+		setFunction = function(_, name)
+			local colorIndex = NamedMatch()
+			if colorIndex then ApplyNamed(colorIndex, IndexOf(shadeItems, name)) end
+		end },
+		"Light is the soft pastel, Medium is darker and Dark is darkest.\n\nChanges the color shown in Color above.\n\nGreyed out until Color is one of the eight names. Pick a Color first.")
 
 	AddWithPalette({ type = lib.ST_COLOR, label = "Icon color",
 		ignoreDefault = true, disable = EditedOff,
@@ -421,7 +479,6 @@ function MaxxessibilityInitializeSettings(onChange, version, diagnose)
 			Validate(prefix .. "red", r) Validate(prefix .. "green", g) Validate(prefix .. "blue", b) Validate(prefix .. "alpha", a)
 			saved[prefix .. "red"], saved[prefix .. "green"], saved[prefix .. "blue"], saved[prefix .. "alpha"] = r, g, b, a
 			saved[prefix .. "native"] = false
-			colorChoice = 1
 			Changed()
 		end,
 		default = { mapIcons.DefaultColor[1], mapIcons.DefaultColor[2], mapIcons.DefaultColor[3], mapIcons.DefaultColor[4] } },
@@ -441,22 +498,19 @@ function MaxxessibilityInitializeSettings(onChange, version, diagnose)
 				local prefix = EditPrefix()
 				saved[prefix .. "red"], saved[prefix .. "green"], saved[prefix .. "blue"] = tonumber(digits:sub(1, 2), 16) / 255, tonumber(digits:sub(3, 4), 16) / 255, tonumber(digits:sub(5, 6), 16) / 255
 				saved[prefix .. "native"] = false
-				colorChoice = 1
 				Changed()
 			end },
 		"Type 6 hex digits, such as 00BF00, for an exact color.\n\nOpacity is kept.\n\nThe list above shows each color's code.", true)
 	end
 
-	-- Reticle settings are saved in each Map Profile, so a profile can carry the reticle it needs.
-	Heading("MAP RETICLE", true)
-	Add(lib.ST_SLIDER, "Reticle speed", "How fast the reticle moves across the world map when you push the left stick.\n\n100% is ESO's normal speed. Lower is slower and more precise.\n\nDefault: 100%.", "reticleSpeed",
-		{ min = 25, max = 200, step = 25, format = "%.0f", unit = "%", default = reticle.Defaults.reticleSpeed, ignoreDefault = true })
+	-- Sticky icons are saved in each Map Profile, so a profile can carry the sticking it needs. Reticle Speed is on the main list.
+	Heading("MAP RETICLE", true, HEADING_COLORS.reticle)
 	-- Sticky icons belong to a category, so the row follows Category to edit and its description names the category.
 	local stickyItems = { { name = "All" }, { name = "None" }, { name = "Styled" } }
 	local stickyValues, stickyIndexes = { All = "all", None = "none", Styled = "styled" }, { all = 1, none = 2, styled = 3 }
 	local function StickyKey() return OwnPrefix(EditedCategory()) .. "sticky" end
 	function StickyTooltip()
-		return Description("Sticky icons", "Category: " .. EditedCategory().title .. "\n\nWhen you let go of the left stick on the world map, ESO slides the reticle onto a nearby icon. This chooses which icons in the category chosen in Category to edit it slides onto.\n\nAll: every icon in the category, as in ESO.\n\nNone: no icon in the category, so you can place a waypoint exactly where you aim.\n\nStyled: only the icons this profile styles.\n\nWorks on the world map with a controller.\n\nDefault: Styled.")
+		return Description("Sticky icons", "Category: " .. EditedCategory().title .. "\n\nUsed only when Sticky Map Icons on the main list is Profile.\n\nWhen you let go of the left stick on the world map, ESO slides the reticle onto a nearby icon. This chooses which icons in the category chosen in Category to edit it slides onto.\n\nAll: every icon in the category, as in ESO.\n\nNone: no icon in the category, so you can place a waypoint exactly where you aim.\n\nStyled: only the icons this profile styles.\n\nWorks on the world map with a controller.\n\nDefault: Styled.")
 	end
 	stickySetting = panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Sticky icons", tooltip = StickyTooltip(), items = stickyItems, ignoreDefault = true,
 		getFunction = function() return stickyItems[stickyIndexes[saved[StickyKey()]]] end,
@@ -464,7 +518,7 @@ function MaxxessibilityInitializeSettings(onChange, version, diagnose)
 	if type(stickySetting) ~= "table" then stickySetting = nil end
 
 	-- The rarely used, destructive controls come last in the Map Profiler, after the icon controls.
-	Heading("DELETE AND RESET", true)
+	Heading("DELETE AND RESET", true, HEADING_COLORS.reset)
 	-- Choosing an action only sets this value; nothing runs until Apply is pressed.
 	local ACTION_NONE, ACTION_DELETE, ACTION_RESET, ACTION_RESET_ALL = 1, 2, 3, 4
 	local actionItems = { { name = "No action selected" }, { name = "Delete this profile" }, { name = "Reset this profile" }, { name = "Reset all profiles" } }
@@ -472,13 +526,13 @@ function MaxxessibilityInitializeSettings(onChange, version, diagnose)
 		return actionIndex == ACTION_NONE or (actionIndex == ACTION_DELETE and #Profiles() <= 1)
 	end
 	panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Action", ignoreDefault = true, items = actionItems,
-		tooltip = Description("Action", "Choose what to do, then use Apply below. Choosing does not change anything by itself.\n\nDelete this profile: removes the selected profile. The last profile cannot be deleted.\n\nReset this profile: returns the selected profile to the Maxx Defaults: every category styled in its own pastel color, sticky icons set to Styled and the reticle speed at 100%. Other profiles are not changed.\n\nReset all profiles: deletes every profile and starts again with one profile named Maxx Defaults. The !Maxxessibility switch and Map icon diagnostics are not changed.\n\nIt returns to No action selected after each use, when you change profile and when the game loads."),
+		tooltip = Description("Action", "Choose what to do, then use Apply below. Choosing does not change anything by itself.\n\nDelete this profile: removes the selected profile. The last profile cannot be deleted.\n\nReset this profile: returns the selected profile to the Maxx Defaults: every category off, each ready with its own pastel color at 150% and sticky icons set to Styled. Other profiles, Sticky Map Icons and Reticle Speed are not changed.\n\nReset all profiles: deletes every profile and starts again with one profile named Maxx Defaults. The !Maxxessibility switch, Sticky Map Icons, Reticle Speed and Map icon diagnostics are not changed.\n\nIt returns to No action selected after each use, when you change profile and when the game loads."),
 		getFunction = function() return actionItems[actionIndex] end,
 		setFunction = function(_, name)
 			actionIndex = IndexOf(actionItems, name)
 			Refresh()
 		end })
-	panel:AddSetting({ type = lib.ST_BUTTON, label = "Apply", ignoreDefault = true,
+	panel:AddSetting(Shown({ type = lib.ST_BUTTON, label = "Apply", ignoreDefault = true,
 		buttonText = function() return actionIndex == ACTION_NONE and "Apply" or "Apply: " .. actionItems[actionIndex].name end,
 		tooltip = Description("Apply", "Carry out the action chosen in Action above.\n\nGreyed out until an action is chosen, and Delete this profile is greyed out when only one profile is left.\n\nThe action cannot be undone."),
 		disable = ActionUnavailable,
@@ -502,12 +556,15 @@ function MaxxessibilityInitializeSettings(onChange, version, diagnose)
 				Select(1)
 			end
 			Changed()
-		end })
+		end }))
 
-	local aboutLabel = "About: " .. version .. "..."
-	panel:AddSetting({ type = lib.ST_SECTION, label = aboutLabel, tooltip = aboutLabel .. "\n\nVersion, release notes and support." })
+	-- HELP / SUPPORT and DEBUG are headings (sections that open no submenu), so the rows after them are on the main list.
+	panel:AddSetting({ type = lib.ST_SECTION, subMenu = false, title = "\nHELP / SUPPORT...", label = "\n" .. Colored(HEADING_COLORS.help, "HELP / SUPPORT..."), tooltip = "HELP / SUPPORT\n\nThe installed version and the release notes." })
+	local versionLabel = "Version " .. version
+	panel:AddSetting({ type = lib.ST_SECTION, label = versionLabel, tooltip = versionLabel .. "\n\nRelease notes for this version." })
 	panel:AddSetting({ type = lib.ST_LABEL, label = "Version: " .. version, canSelect = true,
 		tooltip = "Version: " .. version .. "\n\nInstalled !Maxxessibility version.\n\nRelease notes\n\n" .. RELEASE_NOTES })
+	panel:AddSetting({ type = lib.ST_SECTION, subMenu = false, title = "\nDEBUG...", label = "\n" .. Colored(HEADING_COLORS.debug, "DEBUG..."), tooltip = "DEBUG\n\nSwitches for finding problems. Leave them off unless asked." })
 	Add(lib.ST_CHECKBOX, "Map icon diagnostics", "When turned on, prints how many icons of each type are on the current map.\n\nThen prints one Detail line per kind of icon, with ESO's own type, icon and an example name.\n\nTurn it off and on again to repeat.\n\nDefault: Off.", "mapIconDiagnostics")
 	return saved
 end

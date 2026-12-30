@@ -120,4 +120,4 @@ local function AddSite(steps, T)
 end
 
 S.Value, S.Plain, S.Entries, S.Suggested, S.TipOf, S.Off, S.AddVideo = Value, Plain, Entries, Suggested, TipOf, Off, AddVideo
-S.AddSite = AddSite
+S.AddSite, S.Words = AddSite, Words

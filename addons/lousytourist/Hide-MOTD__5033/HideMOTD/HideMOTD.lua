@@ -1,51 +1,91 @@
-local HideMOTD = {
-    name = "HideMOTD"
+HideMOTD = HideMOTD or {
+    name = "HideMOTD",
+    debug = false,
+}
+local HideMOTD = HideMOTD
+
+local EVENT_MANAGER = EVENT_MANAGER
+local ZO_PreHook = ZO_PreHook
+local ZO_ChatSystem_GetEventHandlers = ZO_ChatSystem_GetEventHandlers
+local EVENT_ADD_ON_LOADED = EVENT_ADD_ON_LOADED
+local EVENT_PLAYER_ACTIVATED = EVENT_PLAYER_ACTIVATED
+
+local ALLOWED_NOTIFICATION_TYPES = {
+    [NOTIFICATION_TYPE_RESURRECT] = true,
+    [NOTIFICATION_TYPE_PLEDGE_OF_MARA] = true,
+    [NOTIFICATION_TYPE_CUSTOMER_SERVICE] = true,
 }
 
-function HideMOTD.SuppressMOTD()
+local SUPPRESSED_CHAT_EVENTS = {
+    EVENT_GUILD_MOTD_CHANGED,
+    EVENT_GUILD_DATA_LOADED,
+    EVENT_GUILD_SELF_JOINED_GUILD,
+}
+
+local function SwallowEvent()
+    return true
+end
+
+function HideMOTD.SuppressChatHandlers()
     local handlers = ZO_ChatSystem_GetEventHandlers()
-    if not handlers then return end
-
-    -- Suppress live Guild MOTD updates in chat
-    if handlers[EVENT_GUILD_MOTD_CHANGED] then
-        handlers[EVENT_GUILD_MOTD_CHANGED] = function() return true end
+    if not handlers then
+        return
     end
 
-    -- Suppress initial Guild MOTDs on login
-    if handlers[EVENT_GUILD_DATA_LOADED] then
-        handlers[EVENT_GUILD_DATA_LOADED] = function() return true end
+    for _, eventId in ipairs(SUPPRESSED_CHAT_EVENTS) do
+        if handlers[eventId] then
+            handlers[eventId] = SwallowEvent
+        end
     end
 end
 
-local allowedTypes = {}
-for _, name in ipairs({
-    "NOTIFICATION_TYPE_GROUP_INVITE",
-    "NOTIFICATION_TYPE_FRIEND_REQUEST",
-    "NOTIFICATION_TYPE_TRADE_INVITE",
-    "NOTIFICATION_TYPE_RESURRECT",
-    "NOTIFICATION_TYPE_READY_CHECK",
-    "NOTIFICATION_TYPE_GUILD_INVITE",
-    "NOTIFICATION_TYPE_PLEDGE_OF_MARA",
-    "NOTIFICATION_TYPE_DUEL_INVITE",
-    "NOTIFICATION_TYPE_CUSTOMER_SERVICE",
-}) do
-    local val = _G[name]
-    if val ~= nil then
-        allowedTypes[val] = true
+function HideMOTD.HookNotifications()
+    ZO_PreHook(NOTIFICATIONS, "AddData", function(_, data)
+        if not data then
+            return
+        end
+
+        local nType = data.notificationType
+        if nType and not ALLOWED_NOTIFICATION_TYPES[nType] then
+            if HideMOTD.debug then
+                d(string.format("[HideMOTD] Blocked notificationType=%s", tostring(nType)))
+            end
+            return true
+        end
+    end)
+end
+
+function HideMOTD.RegisterSlashCommands()
+    SLASH_COMMANDS["/hidemotd"] = function(args)
+        local cmd = (args or ""):lower():match("^%s*(.-)%s*$")
+        if cmd == "debug" then
+            HideMOTD.debug = not HideMOTD.debug
+            d("[HideMOTD] Debug logging: " .. (HideMOTD.debug and "ON" or "OFF"))
+        else
+            d("[HideMOTD] Usage: /hidemotd debug (currently " .. (HideMOTD.debug and "ON" or "OFF") .. ")")
+        end
     end
 end
 
-ZO_PreHook(NOTIFICATIONS, "AddData", function(self, data)
-    if not data or not data.notificationType then return end
-    if not allowedTypes[data.notificationType] then
-        return true
-    end
-end)
+function HideMOTD.OnPlayerActivated()
+    HideMOTD.SuppressChatHandlers()
+end
 
 function HideMOTD.OnAddOnLoaded(_, addonName)
-    if addonName ~= HideMOTD.name then return end
+    if addonName ~= HideMOTD.name then
+        return
+    end
+
     EVENT_MANAGER:UnregisterForEvent(HideMOTD.name, EVENT_ADD_ON_LOADED)
-    HideMOTD.SuppressMOTD()
+    HideMOTD.SuppressChatHandlers()
+    HideMOTD.HookNotifications()
+    HideMOTD.RegisterSlashCommands()
+
+    EVENT_MANAGER:RegisterForEvent(
+        HideMOTD.name .. "_Activated",
+        EVENT_PLAYER_ACTIVATED,
+        HideMOTD.OnPlayerActivated
+    )
 end
 
 EVENT_MANAGER:RegisterForEvent(HideMOTD.name, EVENT_ADD_ON_LOADED, HideMOTD.OnAddOnLoaded)

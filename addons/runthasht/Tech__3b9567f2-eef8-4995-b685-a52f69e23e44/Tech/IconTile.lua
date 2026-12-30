@@ -1,19 +1,22 @@
 --[[
     Tech - IconTile.lua
     ------------------------------------------------------------------
-    The square icon tile used by the gear set, Major debuff and siege
-    trackers. Since 1.3.0 these trackers have no progress bars: each item
+    The square icon tile used by the gear set, Major debuff, siege and
+    Riposte trackers. Since 1.3.0 these trackers have no progress bars: each item
     is its real game icon with the countdown drawn over it.
 
     One tile
-      * icon      the game's own icon (set gear piece, debuff, siege)
+      * icon      the game's own icon (set buff, debuff, siege, Riposte)
       * border    thin coloured frame (set / debuff / siege colour)
       * bg        dark square behind the icon
       * time      big countdown centred over the icon ("18", "4.2")
       * corner    small number in the bottom-right corner (a set's
                   cooldown while its buff is still running)
-      * stacks    small "x3" in the top-left corner (Mechanical Acuity)
-      * glow      pulsing outline around the tile: the re-proc cue
+      * stacks    small "x3" or "7/10" in the top-left corner
+      * caption   small word along the bottom ("BASH", "HIT", "READY").
+                  Its label is only created on tiles that ever show one.
+      * glow      pulsing outline around the tile: the re-proc cue, full
+                  stacks, an armed Riposte
       * dimmed    grey, darker icon: the item is on cooldown
 
     Every setter remembers the last value it applied, so calling them on
@@ -238,8 +241,12 @@ function Tile.Layout(tile, size, fontSize)
     tile.stacks:SetAnchor(TOPLEFT, tile.control, TOPLEFT, inset + 1, 0)
 
     tile.time:SetFont(string.format(FONT_TIME, math.max(8, fontSize)))
-    tile.corner:SetFont(string.format(FONT_SMALL, small))
-    tile.stacks:SetFont(string.format(FONT_SMALL, small))
+    tile.smallFont = string.format(FONT_SMALL, small)
+    tile.corner:SetFont(tile.smallFont)
+    tile.stacks:SetFont(tile.smallFont)
+    if tile.caption then
+        tile.caption:SetFont(tile.smallFont)
+    end
 end
 
 function Tile.SetIcon(tile, path, r, g, b)
@@ -306,6 +313,26 @@ function Tile.SetStacks(tile, text)
         tile.lastStacks = text
         tile.stacks:SetText(text)
     end
+end
+
+-- A short word along the bottom edge ("" for none).
+function Tile.SetCaption(tile, text, r, g, b)
+    text = text or ""
+    if (tile.lastCaption or "") == text then
+        return
+    end
+    tile.lastCaption = text
+    local caption = tile.caption
+    if not caption then
+        caption = WM:CreateControl("$(parent)Caption", tile.control, CT_LABEL)
+        caption:SetAnchor(BOTTOM, tile.control, BOTTOM, 0, 0)
+        caption:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+        caption:SetDrawLevel(4)
+        caption:SetFont(tile.smallFont)
+        tile.caption = caption
+    end
+    caption:SetText(text)
+    caption:SetColor(r or 1, g or 1, b or 1, 1)
 end
 
 -- alpha nil hides the glow; otherwise it shows at that alpha (pulse it by

@@ -1,0 +1,50 @@
+CZ MiniMap — Copyright, Credits & Disclaimer
+Author: @CZminus. AI-assisted add-on.
+Independent, free, non-commercial fan project for entertainment and homage
+to MOBA-style interface design. Original artwork (including the author's
+CZ Combat HUD illustrated portraits, reused with the same author's
+permission for this separate project), and native ESO icons/map textures
+accessed through public game UI APIs. No extracted Riot or ESO assets are
+bundled, no official game logo, champion portrait, music or source code.
+League of Legends and Riot Games are referenced solely as visual inspiration
+and descriptive attribution, not as project branding. This is not endorsed
+by Riot Games. All third-party rights and marks belong to their owners.
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+LibAddonMenu-2.0 and optional LibGroupCombatStats are independently
+distributed dependencies, not bundled. Credits: LibAddonMenu-2.0 by sirinsidiator and Seerah;
+LibGroupCombatStats by @m00nyONE (Artistic License 2.0), its dependencies
+and contributors, including LibGroupBroadcast by sirinsidiator.
+Optional HarvestMap integration references the independently distributed
+HarvestMap 3.16.13 by Shinni and contributors (CC BY-NC-ND 4.0;
+not bundled or modified); no HarvestMap
+source or textures are included.
+https://www.esoui.com/downloads/info57-HarvestMapEsoheadMarkers.html
+Public API / native interface reference:
+https://github.com/esoui/esoui
+https://github.com/m00nyONE/LibGroupCombatStats
+https://www.esoui.com/downloads/info7-LibAddonMenu-2.0.html
+https://www.esoui.com/downloads/info4024-LibGroupCombatStats.html
+https://www.esoui.com/forums/showthread.php?t=10790
+https://www.esoui.com/forums/showthread.php?t=9865
+https://www.esoui.com/forums/showthread.php?t=11
+https://account.elderscrollsonline.com/add-on-terms
+https://www.riotgames.com/en/legal
+
+No external network calls or filesystem access. Optional opt-in group-only
+Ultimate sharing is performed through the separately installed library using
+its documented game mechanism. No automatic movement, targeting, skill casts,
+game currency exchanges or login restrictions bypassed.
+
+As-is, without warranty of accuracy, fitness, compatibility or uninterrupted
+operation to the extent allowed by law. Not responsible for loss or damage
+to the extent permitted by law, including game/API changes or addon conflicts.
+Nothing excludes liability that cannot legally be excluded. Disable the
+addon before seeking official game support. No official endorsement,
+approval or certification is asserted.
+
+中文：免费、非商业、娱乐与致敬用途；AI辅助创作，原创贴图及作者已有
+原创头像，调用游戏原生公开接口，不提取官方角色原画或第三方素材。
+不代表ZOS、Bethesda、Riot Games等权利人的授权或赞助。插件按现状提供，
+不保证无BUG或与其他插件/未来版本兼容；不排除依法不得排除的责任。

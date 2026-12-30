@@ -1,3 +1,4 @@
+local HavocBigPack, DL_OVERLAY, TOPLEFT, math, unpack = HavocBigPack, DL_OVERLAY, TOPLEFT, math, unpack
 -- Havoc BigPack: read-only group health frames, preserving native group menus.
 local ADDON="HavocBigPack"
 local EM,WM=EVENT_MANAGER,WINDOW_MANAGER
@@ -7,7 +8,7 @@ local WIDTH,ROW,GAP=278,52,5
 local layoutWidth,layoutHeight=WIDTH,ROW
 local gold={.94,.76,.39,1}
 
-local function tr(de,en) return HavocBigPackLocale.IsGerman() and de or en end
+local function tr(de,en) return HavocBigPack.Locale.IsGerman() and de or en end
 local function rect(c,p,x,y,w,h)
     c:ClearAnchors();c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y);c:SetDimensions(w,h)
 end
@@ -90,7 +91,7 @@ local function stop(_,key)
 end
 local function update()
     local hud=SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")
-    local editing=settings.enabled and HavocBigPackLocale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
+    local editing=settings.enabled and HavocBigPack.Locale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
     local tags,allTags={},{}
     if settings.enabled and hud then
         for i=1,GetGroupSize() do
@@ -125,7 +126,7 @@ end
 local function loaded(_,name)
     if name~=ADDON then return end
     EM:UnregisterForEvent(ADDON.."Group",EVENT_ADD_ON_LOADED)
-    settings=ZO_SavedVars:NewAccountWide("HavocBigPackGroupSettings",1,nil,{enabled=true,scale=100})
+    settings=HavocBigPack.NewWorldSavedVars("HavocBigPackGroupSettings",1,nil,{enabled=true,scale=100})
     root=WM:CreateTopLevelWindow(ADDON.."Group")
     root:SetMouseEnabled(false);root:SetHidden(true);root:SetDrawLayer(DL_OVERLAY)
     grip=box(root,0,-24,WIDTH,22,{.14,.026,.032,.97})

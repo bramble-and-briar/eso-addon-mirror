@@ -205,9 +205,9 @@ function QuestExchange:ExportQuestToCode(repo, questId)
 end
 
 local function ReadPlayerExportContext()
-    local rawName = GetUnitName("player") or ""
+    local rawName = GetUnitName("player")
     local charName = rawName ~= "" and zo_strformat("<<C:1>>", rawName) or rawName
-    return charName, GetTimeStamp() or 0
+    return charName, GetTimeStamp()
 end
 
 function QuestExchange:ExportCompletionCode(repo, questId)
@@ -507,7 +507,7 @@ function QuestExchange:SaveWorldProfile(repo, accountName, profile)
         entry.characters = {}
     end
 
-    local now = GetTimeStamp() or 0
+    local now = GetTimeStamp()
     if type(profile.dlcMask) == "string" and profile.dlcMask ~= "" then
         entry.dlcMask = profile.dlcMask
     end

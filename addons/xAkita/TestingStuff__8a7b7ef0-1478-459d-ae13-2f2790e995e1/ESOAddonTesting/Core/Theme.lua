@@ -40,7 +40,7 @@ ESOAddonTesting.Theme.DEFAULTS =
     {
         enabled = true,
         backgroundColor = { 0.22, 0.22, 0.22, 0.78 },
-        dialogColor = { 0.22, 0.22, 0.22, 0.78 },
+        npcDialogColor = { 0.22, 0.22, 0.22, 0.78 },
         tooltipColor = { 0.22, 0.22, 0.22, 0.78 },
         mapLegendColor = { 0.22, 0.22, 0.22, 0.78 },
         customPanelColor = { 0.22, 0.22, 0.22, 0.78 },

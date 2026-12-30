@@ -4,11 +4,11 @@ local ZO_SavedVars = RaidTools.SavedVars
 local LibAddonMenu2 = LibAddonMenu2 and RaidTools.LAM("AltGroupFrames")
 -- Общая часть модулей: настройки, единое меню и помощники для его элементов.
 -- Загружается раньше остальных модулей.
-ALTGF_MODULES = {
+RaidTools.ALTGF_MODULES = {
 	defaults = {},
 	options = {}, -- разделы единого меню в порядке добавления
 }
-local M = ALTGF_MODULES
+local M = RaidTools.ALTGF_MODULES
 
 function M.AddDefaults(defaults)
 	for key, value in pairs(defaults) do
@@ -17,8 +17,8 @@ function M.AddDefaults(defaults)
 end
 
 function M.Refresh()
-	ALT_GROUP_FRAMES:RefreshData()
-	ALT_GROUP_FRAMES:RefreshView(true)
+	RaidTools.ALT_GROUP_FRAMES:RefreshData()
+	RaidTools.ALT_GROUP_FRAMES:RefreshView(true)
 end
 
 function M.AddSection(name, controls)
@@ -63,7 +63,7 @@ function M.Option(onChange, kind, key, name, extra)
 	return M.Bind(function() return M.sv end, M.defaults, onChange, kind, key, name, extra)
 end
 
-CALLBACK_MANAGER:RegisterCallback(ALT_GROUP_FRAMES.EVENT.MANAGER_CREATED, function()
+CALLBACK_MANAGER:RegisterCallback(RaidTools.ALT_GROUP_FRAMES.EVENT.MANAGER_CREATED, function()
 	M.sv = ZO_SavedVars:NewAccountWide("AltGroupFramesSavedVariables", 1, "Modules", M.defaults)
 
 	local LAM = LibAddonMenu2
@@ -72,7 +72,7 @@ CALLBACK_MANAGER:RegisterCallback(ALT_GROUP_FRAMES.EVENT.MANAGER_CREATED, functi
 		name = "Alternative Group Frames",
 		displayName = "Alternative Group Frames",
 		author = "|c943810BulDeZir|r, Glande-Pas, @Irnp",
-		version = string.format("|c00FF00%s|r", ALT_GROUP_FRAMES.VERSION),
+		version = string.format("|c00FF00%s|r", RaidTools.ALT_GROUP_FRAMES.VERSION),
 		slashCommand = "/altgf",
 		registerForRefresh = true,
 		registerForDefaults = true,

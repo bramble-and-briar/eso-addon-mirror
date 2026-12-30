@@ -92,11 +92,11 @@ function Events:ReadPaste(text)
     local readIn = people == 1
         and (#ev.sections == 1 and SI_FURYSGUILDTOOLSET_READ_IN_1_SIGN_UP_1_ROLE or SI_FURYSGUILDTOOLSET_READ_IN_1_SIGN_UP_N_ROLES)
         or (#ev.sections == 1 and SI_FURYSGUILDTOOLSET_READ_IN_N_SIGN_UPS_1_ROLE or SI_FURYSGUILDTOOLSET_READ_IN_N_SIGN_UPS_N_ROLES)
-    U.Print(GetString(readIn), ev.title, people, #ev.sections, (ev.minCP or 0) > 0
+    U.Print(GetString(readIn), Events.ShownName(ev.title), people, #ev.sections, (ev.minCP or 0) > 0
         and string.format(GetString(SI_FURYSGUILDTOOLSET_CP_4), ev.minCP) or "")
     local start = Events.StartTime(ev.time)
     if start then
-        U.Print(GetString(SI_FURYSGUILDTOOLSET_STARTS_YOUR_TIME), GT.Theme.OsDate("%a %b %d, %I:%M %p", start):gsub(" 0", " "))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_STARTS_YOUR_TIME), Events.DateTime(start))
     elseif ev.time then
         U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_READ_THE_TIME_WRITE), ev.time)
     else
@@ -242,7 +242,7 @@ function Events:ShowDiscordTime(text)
         U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_READ_AS_A_DATE), Trimmed(text))
         return false
     end
-    local yours = os.date("%a %b %d, %Y %I:%M %p", ts):gsub(" 0", " ")
+    local yours = GT.Theme.OsDate("%a %b %d, %Y ", ts):gsub(" 0", " ") .. GT.Theme.Time(ts)
     local Report = GT.Report
     Report.exportParts = { table.concat({
         string.format("Time: <t:%d:F> (<t:%d:R>)", ts, ts),
@@ -271,7 +271,7 @@ function Events:ClearEvent()
     self.cache = nil
     self.adQueue = nil
     EVENT_MANAGER:UnregisterForEvent(CHAT_EVENT_NAME, EVENT_CHAT_MESSAGE_CHANNEL)
-    U.Print(GetString(SI_FURYSGUILDTOOLSET_CLEARED_YOUR_MATCHED_ACCOUNTS_ARE_KEPT), ev.title)
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_CLEARED_YOUR_MATCHED_ACCOUNTS_ARE_KEPT), Events.ShownName(ev.title))
     GT.Report:RefreshIfShown()
 end
 

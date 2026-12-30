@@ -53,6 +53,7 @@ end
 
 -- Settings kept in a saved field. `refresh` runs after a change.
 function P.Saved(field, option, refresh)
+    option.field = field   -- how SettingsKinds.lua finds it
     option.getFunc = function() return QOL.SV()[field] end
     option.setFunc = function(value)
         QOL.SV()[field] = value
@@ -116,7 +117,8 @@ end
 
 function P.SoundDrop(field, name, tip, default)
     local names, keys = P.SoundList(QOL.ALERT_SOUNDS)
-    return P.Saved(field, { type = "dropdown", name = name, tooltip = tip, choices = names, choicesValues = keys, default = default })
+    return P.Saved(field, { type = "dropdown", name = name, tooltip = tip, choices = names, choicesValues = keys, default = default,
+        offValue = "NONE" })
 end
 
 -- "Fine (green)" and so on, one text per color.

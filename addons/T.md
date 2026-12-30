@@ -13,7 +13,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [t](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/t__6cea717c-ec68-4abc-a492-75981179e543) | user562x | Console | — |
 | [t](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/t__bbe159f8-5b9f-4b54-aa51-36d94bab4683) | user562x | Console | — |
 | [t](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/t__eb9e1258-2704-4f27-ae8a-ac3d34541fb9) | user562x | Console | — |
-| [TAB — Tiny Address Book](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alinayan/TAB-Tiny-Address-Book__5299) | alinayan | PC / Mac | 1.0.0 |
+| [TAB — Tiny Address Book](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alinayan/TAB-Tiny-Address-Book__5299) | alinayan | PC / Mac | 1.0.1 |
 | [TABEPHA BOPOH CEBEPA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BOPOH-CEBEPA/TABEPHA-BOPOH-CEBEPA__4076) | BOPOH CEBEPA | PC / Mac | 1.0 |
 | [Tactical Display (WIP)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/moo_2021/Tactical-Display-WIP__5048) | moo_2021 | PC / Mac | 0.6.0 |
 | [Tagarn's Hard Mode Reminders (In Development)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tagarn/Tagarn-s-Hard-Mode-Reminders-In-Development__4310) | Tagarn | PC / Mac | 0.51 |
@@ -179,7 +179,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [TitleFlex - Updated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wicked_prophet/TitleFlex---Updated__4027) | wicked_prophet | PC / Mac | 1.9.1 |
 | [TME UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m1lkst3ak/TME-UI__f481dfac-4530-40b0-a73d-8f25cf55ac78) | m1lkst3ak | Console | — |
 | [TodoList](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/blazeofmoon/TodoList__5051) | blazeofmoon | PC / Mac | 1.3.0 |
-| [Toffee Addon Profiles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toffee/Toffee-Addon-Profiles__5297) | Toffee | PC / Mac | 1.4.1 |
+| [Toffee Addon Profiles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toffee/Toffee-Addon-Profiles__5297) | Toffee | PC / Mac | 1.4.2 |
 | [Toggle FPS and Ping](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tnrsn/Toggle-FPS-and-Ping__3812) | Tnrsn | PC / Mac | 1.001 |
 | [ToggleGroupFrame (and Companion Unit Frame)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saint-Ange/ToggleGroupFrame-and-Companion-Unit-Frame__3698) | Saint-Ange | PC / Mac | 1.5.1 |
 | [ToggleQuestTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saint-Ange/ToggleQuestTracker__3809) | Saint-Ange | PC / Mac | 1.2.2 |

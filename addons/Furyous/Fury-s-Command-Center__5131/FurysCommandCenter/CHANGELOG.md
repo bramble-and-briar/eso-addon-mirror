@@ -1,7 +1,29 @@
 # Changelog
 
-## 2026.12.26.02
+## 2026.12.29.02
+- **New players notice Start here.** On a new install the Start here button is bright until the guide is finished, says "Continue: step 2 of 7" when you stopped on the way, and the settings window asks "New here?" on top. Skip closes the guide. Nothing changes if you already had the addon.
+- Needs LibFury 2026.12.29.08. A reload of the UI is enough.
+
+## 2026.12.29.01
+- **New settings window.** Settings > Addons > Fury's Command Center now starts with a big button, "Open the settings window". The window holds the same settings as short rows: the small buttons at the end of a row turn it on or off, a click on a row shows the rest of its settings on the right, and there is a search box and "Only what is on". The strip and each addon's tiles are pages of their own there, one row per switch. The gear on the addon's window opens it, and the gear on the settings window opens the page under Settings > Addons. No setting changed. Needs LibFury 2026.12.29.02. A reload of the UI is enough.
+
+## 2026.12.28.02
+- The card of an addon that has no alerts says so in plain words. Before, it read as if the addon still needed an update.
+
+## 2026.12.28.01
 - Fixed an error at login (FurysCommandCenter.lua:103, "function expected instead of nil") that came up when another Fury addon loaded before the Command Center. Addons that loaded early could also be missing from the Command Center.
+
+## 2026.12.27.03
+- **Restart the game once after this update** (a reload of the UI is not enough): the addon has new files, and the game only finds new files at a start.
+- Tidied up the code: long files and functions are split by job. Nothing you see or do changes.
+
+## 2026.12.27.02
+- Code shared with other Fury addons (the glow around an icon) comes from LibFury now. Nothing looks or works differently.
+- Needs LibFury 2026.12.27.07.
+
+## 2026.12.27.01
+- A status line too long for its card ends in "..." and shows in full when you point at it. The same for the small line under an "Up next" entry.
+- The labels above the numbers at the top stay inside their cell in every language.
 
 ## 2026.12.26.01
 - **Watch the intro video** is on the first and the last step of Start here. It opens the video in your browser, and the game asks first.

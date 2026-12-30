@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Czminus/CZ-Combat-HUD-Animated-MOBA-Style-HUD__5333",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Czminus",
+  "canonical_id": "esoui:5333",
+  "category_id": "17",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5333",
+  "deleted": false,
+  "directories": [
+    "CZCombatHUD"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5333/",
+  "fingerprint": "f6842f8c4c089e341275678f633b755babbd29615390748615ac10e4fbdee025",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19927.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5333",
+  "source_url": "https://www.esoui.com/downloads/info5333-CZCombatHUDAnimatedMOBA-StyleHUD.html",
+  "stats": {
+    "downloads": 7,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "CZ Combat HUD \u2013 Animated MOBA-Style HUD",
+  "updated_at": 1798590029000,
+  "version": "1.2.4"
+}

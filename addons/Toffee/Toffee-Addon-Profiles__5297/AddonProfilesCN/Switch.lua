@@ -135,24 +135,22 @@ end
 function A.message(text)
     d("|c60E5D1"..T("插件分类","Addon Profiles").."|r  "..text)
 end
-local function apply(index,leaving)
-    local p=A.db.profiles[index]
+local function apply(index,leaving,scope)
+    local p=scope.profiles[index]
     if not p then return false,T("没有指定配置。","No profile assigned.") end
     if IsUnitInCombat("player") then return false,T("战斗中无法切换。","Cannot switch in combat.") end
-    local plan=A.plan(A.read(),p)
+    local plan=A.plan(A.read(),p,nil,scope)
     if #plan.issues>0 then return false,plan.issues[1] end
-    local old=A.db.selected
-    A.db.selected=index
     if #plan.changes==0 then
-        A.db.applied=p.uid
+        scope.selected=index
+        scope.applied=p.uid
         if not leaving then
             if A.panel.win and not A.panel.win:IsControlHidden() then A.open(index) end
             A.message(A.profileName(p)..T(" 已生效，无需重载。"," is already active."))
         end
         return true
     end
-    local ok,reason=A.commit(plan,leaving)
-    if not ok then A.db.selected=old end
+    local ok,reason=A.commit(plan,leaving,scope,index)
     return ok,reason,plan
 end
 local requested
@@ -168,7 +166,7 @@ function A.quickSwitch(n)
         return
     end
     if A.dismissZone then A.dismissZone() end
-    local ok,err=apply(index,false)
+    local ok,err=apply(index,false,A.db)
     if not ok then A.message(err) end
 end
 
@@ -178,19 +176,15 @@ local function arm()
     if requested or IsUnitInCombat("player") then return end
     local p,account=A.logoutInfo()
     if not p then return end
-    local previous=A.db
     local scope=account and shared or personal
     local _,index=locate(scope.profiles,p.uid)
     local saved={scope=scope,selected=scope.selected,applied=character.applied,
         lastShared=character.lastShared,previous=character.previous}
-    -- Always restore the active view, even if the logout profile belongs to
-    -- another scope and a game API raises an error during the switch.
-    A.db=scope
-    local success,done,message,plan=pcall(apply,index,true)
-    A.db=previous
-    if not success or not done then
-        scope.selected=saved.selected
-        character.logoutIssue=success and message or T("退出配置未能生效。","Unable to apply your logout profile.")
+    -- The logout profile can belong to a different view. Do not replace A.db.
+    character.logoutIssue=T("退出配置未能生效。","Unable to apply your logout profile.")
+    local done,message,plan=apply(index,true,scope)
+    if not done then
+        character.logoutIssue=message or character.logoutIssue
     else
         saved.plan=plan
         requested=saved

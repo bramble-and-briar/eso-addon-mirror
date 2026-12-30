@@ -13,15 +13,10 @@ local Cal = GT:RegisterModule("calendar", {
         motdBlock = {},       -- [tostring(guildId)] = the "Coming up" block this addon last put in the MOTD
     },
 })
-GT.Calendar = Cal
+Cal.inner = {}   -- what the two Calendar files share
+local I = Cal.inner
 
-local HELPER_URL = "https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolsetCalendarHelper.zip"
-local DETAIL_W = 330
-local GAP = 3
-local HEAD_H = 34          -- month name row
-local DOW_H = 22           -- weekday names row
-local SLOT_H = 19          -- one event line in a day box
-local MAX_SLOTS = 4
+GT.Calendar = Cal
 local STALE_HOURS = 2      -- the helper runs every 15 minutes; older than this = it isn't running
 local MOTD_DAYS = 7
 local MOTD_MAX_EVENTS = 4
@@ -43,6 +38,7 @@ local KINDS = {
       words = { "party", "parties", "raffle*", "social*", "meeting*", "fashion", "housing", "fishing", "game", "games",
                 "auction*", "lottery", "giveaway*", "tour", "tours", "hangout*", "celebration*", "contest*" } },
 }
+
 -- The order the words are looked for in: Trial, Dungeon, PvP, Social.
 local KIND_CHECK = { KINDS[2], KINDS[3], KINDS[1], KINDS[4] }
 local OTHER = { id = "other", hex = "B4B0D8", label = GetString(SI_FURYSGUILDTOOLSET_CAL_KIND_OTHER) }
@@ -64,19 +60,16 @@ local function KindOf(ev)
     return OTHER
 end
 
-local MONTH_DAYS = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
-local function DaysIn(y, m)
-    if m == 2 and ((y % 4 == 0 and y % 100 ~= 0) or y % 400 == 0) then return 29 end
-    return MONTH_DAYS[m]
-end
-
 local function DayKey(ts) return os.date("%Y%m%d", ts) end
 
--- "8 PM", "8:30 PM"
-local function ClockText(ts)
+-- "8 PM", "8:30 PM": for text other people read, always with AM or PM.
+local function ChatClock(ts)
     local text = GT.Theme.OsDate("%I:%M %p", ts):gsub("^0", ""):gsub(":00 ", " ")
     return text
 end
+
+-- The same on your own screen, or 20:00 with the 24-hour clock picked for all Fury addons.
+local function ClockText(ts) return GT.Theme.Clock24() and GT.Theme.Time(ts) or ChatClock(ts) end
 
 -- "Wed Dec 23"
 local function DayText(ts)
@@ -123,8 +116,8 @@ function Cal:Feed(guildId)
 end
 
 -- Every event for a guild: the helper's, plus pasted ones it doesn't already have. Sorted by start.
--- Each: { s = start, e = end or nil, t = title, d = description, w = where (channel), u = link,
---         allDay = true or nil, kind = KINDS entry, key = unique }
+-- Each: { s = start, e = end or nil, t = title, raw = title as sesh has it, d = description,
+--         w = where (channel), u = link, allDay = true or nil, kind = KINDS entry, key = unique }
 function Cal:EventsFor(guildId)
     if not guildId then return {} end
     self.cache = self.cache or {}
@@ -136,7 +129,9 @@ function Cal:EventsFor(guildId)
         local key = ev.s .. "|" .. zo_strlower(ev.t)
         if seen[key] then return end
         seen[key] = true
-        list[#list + 1] = { s = ev.s, e = ev.e, t = ev.t, d = ev.d, w = ev.w, u = ev.u, allDay = ev.allDay, pasted = pasted, id = ev.id,
+        local E = GT.Events
+        list[#list + 1] = { s = ev.s, e = ev.e, t = E.ShownName(ev.t), raw = ev.t, d = E.Shown(ev.d), w = ev.w and E.Shown(ev.w),
+            u = ev.u, allDay = ev.allDay, pasted = pasted, id = ev.id,
             r = ev.r,
             key = key, kind = KindOf(ev) }
     end
@@ -172,9 +167,11 @@ function Cal:ZoneWord(guildId)
     return zone ~= "" and (" " .. zone) or ""
 end
 
-function Cal:WhenText(ev, guildId, withZone)
+-- forOthers: the time zone word goes behind it (guild chat, message of the day).
+function Cal:WhenText(ev, guildId, forOthers)
     if ev.allDay then return DayText(ev.s) .. ", " .. GetString(SI_FURYSGUILDTOOLSET_CAL_ALL_DAY) end
-    return DayText(ev.s) .. ", " .. ClockText(ev.s) .. (withZone and self:ZoneWord(guildId) or "")
+    if forOthers then return DayText(ev.s) .. ", " .. ChatClock(ev.s) .. self:ZoneWord(guildId) end
+    return DayText(ev.s) .. ", " .. ClockText(ev.s)
 end
 
 -- Month being looked at (this session only; opens on this month).
@@ -199,354 +196,6 @@ end
 function Cal:GoToday()
     self.month = nil
     self:UpdatePanel()
-end
-
--- The panel (Month view)
-
--- own: mouse handlers for LibFury.Make, for labels made in a loop.
-local function Label(name, parent, font, color, own)
-    local T = GT.Theme
-    local label = own and LibFury.Make(name, parent, "Label", own) or WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
-    label:SetFont(font or T.FONT_BODY)
-    T.Paint(label, color or T.TEXT)
-    return label
-end
-
-local function Box(name, parent)
-    local back = WINDOW_MANAGER:CreateControl(name, parent, CT_BACKDROP)
-    back:SetEdgeTexture("", 1, 1, 1, 0)
-    back:SetCenterColor(0, 0, 0, 0)   -- a game backdrop starts solid white
-    return back
-end
-
-local function HexColor(hex, a)
-    local c = ZO_ColorDef:New(hex)
-    local r, g, b = c:UnpackRGB()
-    return r, g, b, a or 1
-end
-
-function Cal:BuildPanel(parent)
-    local T = GT.Theme
-    local root = WINDOW_MANAGER:CreateControl("FurysGuildToolset_CalendarPanel", parent, CT_CONTROL)
-    local ui = { root = root, cells = {}, dows = {} }
-    self.ui = ui
-
-    -- Month row: < December 2026 > Today ... legend
-    ui.prev = T.Button("$(parent)Prev", root, "<", function() self:StepMonth(-1) end, GetString(SI_FURYSGUILDTOOLSET_CAL_PREV_TIP))
-    ui.prev:SetDimensions(36, 28)
-    ui.prev:SetAnchor(TOPLEFT, root, TOPLEFT, 0, 2)
-    ui.title = Label("$(parent)Month", root, T.FONT_SECTION, T.VIOLET)
-    ui.title:SetDimensions(220, 30)
-    ui.title:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    ui.title:SetAnchor(LEFT, ui.prev, RIGHT, 6, 0)
-    ui.next = T.Button("$(parent)Next", root, ">", function() self:StepMonth(1) end, GetString(SI_FURYSGUILDTOOLSET_CAL_NEXT_TIP))
-    ui.next:SetDimensions(36, 28)
-    ui.next:SetAnchor(LEFT, ui.title, RIGHT, 6, 0)
-    ui.today = T.Button("$(parent)Today", root, GetString(SI_FURYSGUILDTOOLSET_CAL_TODAY), function() self:GoToday() end,
-        GetString(SI_FURYSGUILDTOOLSET_CAL_TODAY_TIP))
-    ui.today:SetDimensions(90, 28)
-    ui.today:SetAnchor(LEFT, ui.next, RIGHT, 10, 0)
-    -- Legend, right to left so it ends at the grid's right edge.
-    ui.legend = Label("$(parent)Legend", root, T.FONT_SMALL, T.SUB)
-    local parts = {}
-    for _, k in ipairs(KINDS) do parts[#parts + 1] = "|c" .. k.hex .. k.label .. "|r" end
-    parts[#parts + 1] = "|c" .. OTHER.hex .. OTHER.label .. "|r"
-    ui.legend:SetText(table.concat(parts, "   "))
-
-    -- Weekday names, starting on Sunday like sesh. (The game's own weekday names exist only at
-    -- character select, so they come from GT's language files.)
-    local dowNames = { GetString(SI_FURYSGUILDTOOLSET_SUNDAY), GetString(SI_FURYSGUILDTOOLSET_MONDAY),
-        GetString(SI_FURYSGUILDTOOLSET_TUESDAY),
-        GetString(SI_FURYSGUILDTOOLSET_WEDNESDAY), GetString(SI_FURYSGUILDTOOLSET_THURSDAY), GetString(SI_FURYSGUILDTOOLSET_FRIDAY),
-            GetString(SI_FURYSGUILDTOOLSET_SATURDAY) }
-    for i = 1, 7 do
-        local d = Label("$(parent)Dow" .. i, root, T.FONT_SMALL, T.BLUE)
-        d:SetText(dowNames[i])
-        ui.dows[i] = d
-    end
-
-    -- 42 day boxes (6 weeks), each with a day number and up to MAX_SLOTS event lines.
-    ui.mark = T.Rect("$(parent)Mark", root, T.SELECT, DL_CONTROLS, 2)   -- under the chosen event line
-    ui.mark:SetHidden(true)
-    local function SlotEnter(control)
-        local ev = control.furySlot.ev
-        if not ev then return end
-        self.hover = ev
-        self:UpdateDetails()
-    end
-    local function SlotExit()
-        self.hover = nil
-        self:UpdateDetails()
-    end
-    local function SlotUp(control, button, upInside)
-        local ev = control.furySlot.ev
-        if upInside and button == MOUSE_BUTTON_INDEX_LEFT and ev then
-            self.selected = ev.key
-            self:UpdatePanel()
-        end
-    end
-    for i = 1, 42 do
-        local cell = { slots = {} }
-        cell.back = Box("$(parent)Cell" .. i, root)
-        cell.num = Label("$(parent)Cell" .. i .. "Num", cell.back, T.FONT_SMALL, T.SUB)
-        cell.num:SetAnchor(TOPLEFT, cell.back, TOPLEFT, 5, 2)
-        cell.more = Label("$(parent)Cell" .. i .. "More", cell.back, T.FONT_SMALL, T.MUTED)
-        cell.more:SetAnchor(TOPRIGHT, cell.back, TOPRIGHT, -5, 2)
-        for s = 1, MAX_SLOTS do
-            local slot = {}
-            slot.bar = T.Rect("$(parent)Cell" .. i .. "Bar" .. s, cell.back, T.VIOLET, DL_CONTROLS, 3)
-            slot.label = Label("$(parent)Cell" .. i .. "Ev" .. s, cell.back, T.FONT_SMALL, T.TEXT,
-                { OnMouseEnter = SlotEnter, OnMouseExit = SlotExit, OnMouseUp = SlotUp })
-            slot.label.furySlot = slot
-            slot.label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-            slot.label:SetMaxLineCount(1)
-            slot.label:SetMouseEnabled(true)
-            cell.slots[s] = slot
-        end
-        ui.cells[i] = cell
-    end
-
-    -- Details on the right.
-    local d = Box("$(parent)Details", root)
-    ui.details = d
-    d:SetAnchor(TOPRIGHT, root, TOPRIGHT, 0, 2)
-    d:SetAnchor(BOTTOMRIGHT, root, BOTTOMRIGHT, 0, 0)
-    d:SetWidth(DETAIL_W)
-    d:SetCenterColor(0, 0, 0, 0.35)   -- a dark shade over the window's worn texture, like the day boxes
-    ui.dTitle = Label("$(parent)Title", d, T.FONT_HEADER, T.VIOLET)
-    ui.dTitle:SetAnchor(TOPLEFT, d, TOPLEFT, 12, 10)
-    ui.dTitle:SetWidth(DETAIL_W - 24)
-    ui.dWhen = Label("$(parent)When", d, T.FONT_BODY, T.TEXT)
-    ui.dWhen:SetAnchor(TOPLEFT, ui.dTitle, BOTTOMLEFT, 0, 6)
-    ui.dWhen:SetWidth(DETAIL_W - 24)
-    ui.dWhere = Label("$(parent)Where", d, T.FONT_SMALL, T.MUTED)
-    ui.dWhere:SetAnchor(TOPLEFT, ui.dWhen, BOTTOMLEFT, 0, 4)
-    ui.dWhere:SetWidth(DETAIL_W - 24)
-    ui.dDesc = Label("$(parent)Desc", d, T.FONT_SMALL, T.SUB)
-    ui.dDesc:SetAnchor(TOPLEFT, ui.dWhere, BOTTOMLEFT, 0, 8)
-    ui.dDesc:SetWidth(DETAIL_W - 24)
-    ui.dDesc:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    ui.dDesc:SetMaxLineCount(10)
-    ui.dSign = Label("$(parent)Sign", d, T.FONT_SMALL, T.SUB)
-    ui.dSign:SetAnchor(TOPLEFT, ui.dDesc, BOTTOMLEFT, 0, 10)
-    ui.dSign:SetWidth(DETAIL_W - 24)
-
-    local function Btn(id, text, tip, fn, kind)
-        local b = T.Button("$(parent)" .. id, d, text, fn, tip, kind)
-        b:SetDimensions((DETAIL_W - 30) / 2, 30)
-        return b
-    end
-    ui.bOpen = Btn("Open", GetString(SI_FURYSGUILDTOOLSET_CAL_OPEN_IN_EVENTS), GetString(SI_FURYSGUILDTOOLSET_CAL_OPEN_IN_EVENTS_TIP),
-        function() self:OpenInEvents() end, "main")
-    ui.bChat = Btn("Chat", GetString(SI_FURYSGUILDTOOLSET_CAL_POST_IN_GUILD_CHAT),
-        GetString(SI_FURYSGUILDTOOLSET_CAL_POST_IN_GUILD_CHAT_TIP), function() self:PostEvent() end)
-    ui.bDiscord = Btn("Discord", GetString(SI_LIBFURY_W_COPY_FOR_DISCORD), GetString(SI_FURYSGUILDTOOLSET_CAL_COPY_FOR_DISCORD_TIP),
-        function() self:CopyEventForDiscord() end)
-    ui.bInvite = Btn("Invite", GetString(SI_FURYSGUILDTOOLSET_CAL_INVITE_SIGNED_UP),
-        GetString(SI_FURYSGUILDTOOLSET_CAL_INVITE_SIGNED_UP_TIP), function() self:InviteSignedUp() end)
-    ui.bDiscord:SetAnchor(BOTTOMLEFT, d, BOTTOMLEFT, 10, -10)
-    ui.bInvite:SetAnchor(LEFT, ui.bDiscord, RIGHT, 10, 0)
-    ui.bOpen:SetAnchor(BOTTOMLEFT, ui.bDiscord, TOPLEFT, 0, -8)
-    ui.bChat:SetAnchor(LEFT, ui.bOpen, RIGHT, 10, 0)
-    -- With no events yet: how to set it up.
-    ui.bLink = Btn("Link", GetString(SI_FURYSGUILDTOOLSET_CAL_SESH_LINK), GetString(SI_FURYSGUILDTOOLSET_CAL_SESH_LINK_TIP),
-        function() self:AskLink() end, "main")
-    ui.bHelper = Btn("Helper", GetString(SI_FURYSGUILDTOOLSET_CAL_GET_HELPER), GetString(SI_FURYSGUILDTOOLSET_CAL_GET_HELPER_TIP),
-        function() RequestOpenUnsafeURL(HELPER_URL) end)
-    ui.bLink:SetAnchor(BOTTOMLEFT, d, BOTTOMLEFT, 10, -10)
-    ui.bHelper:SetAnchor(LEFT, ui.bLink, RIGHT, 10, 0)
-
-    root:SetHandler("OnRectChanged", function() if not root:IsHidden() then self:Layout() end end)
-    ui.done = true
-end
-
--- Places the day boxes for the panel's size: 5 or 6 weeks, as many event lines as fit.
-function Cal:Layout()
-    local ui = self.ui
-    if not (ui and ui.done) then return end
-    local w, h = ui.root:GetWidth(), ui.root:GetHeight()
-    if w < 200 or h < 200 then return end
-    local gridW = w - DETAIL_W - 14
-    local cellW = math.floor((gridW - 6 * GAP) / 7)
-    local weeks = self.weeks or 5
-    local top = HEAD_H + DOW_H
-    local cellH = math.floor((h - top - (weeks - 1) * GAP) / weeks)
-    ui.legend:ClearAnchors()
-    ui.legend:SetAnchor(RIGHT, ui.root, TOPLEFT, cellW * 7 + 6 * GAP, 17)
-    for i = 1, 7 do
-        local dow = ui.dows[i]
-        dow:ClearAnchors()
-        dow:SetAnchor(TOPLEFT, ui.root, TOPLEFT, (i - 1) * (cellW + GAP) + 5, HEAD_H)
-        dow:SetDimensions(cellW - 8, DOW_H)
-        dow:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    end
-    local slots = zo_clamp(math.floor((cellH - 22) / SLOT_H), 0, MAX_SLOTS)
-    self.slotsShown = slots
-    for i, cell in ipairs(ui.cells) do
-        local row, col = math.floor((i - 1) / 7), (i - 1) % 7
-        cell.back:ClearAnchors()
-        cell.back:SetAnchor(TOPLEFT, ui.root, TOPLEFT, col * (cellW + GAP), top + row * (cellH + GAP))
-        cell.back:SetDimensions(cellW, cellH)
-        cell.back:SetHidden(row >= weeks)
-        for s, slot in ipairs(cell.slots) do
-            slot.bar:ClearAnchors()
-            slot.bar:SetAnchor(TOPLEFT, cell.back, TOPLEFT, 4, 21 + (s - 1) * SLOT_H)
-            slot.bar:SetDimensions(3, SLOT_H - 3)
-            slot.label:ClearAnchors()
-            slot.label:SetAnchor(TOPLEFT, cell.back, TOPLEFT, 10, 20 + (s - 1) * SLOT_H)
-            slot.label:SetDimensions(cellW - 14, SLOT_H)
-        end
-    end
-    self:FillGrid()
-end
-
-function Cal:FillGrid()
-    local ui = self.ui
-    local T = GT.Theme
-    local guildId = self:Guild()
-    local mo = self:Month()
-    local first = os.date("*t", os.time({ year = mo.y, month = mo.m, day = 1, hour = 12 })).wday   -- 1 = Sunday
-    local days = DaysIn(mo.y, mo.m)
-    local weeks = math.ceil((first - 1 + days) / 7)
-    if weeks ~= self.weeks then self.weeks = weeks; self:Layout(); return end
-    ui.title:SetText(GT.Theme.OsDate("%B %Y", os.time({ year = mo.y, month = mo.m, day = 1, hour = 12 })))
-    local todayKey = DayKey(GetTimeStamp())
-    local byDay = {}
-    for _, ev in ipairs(self:EventsFor(guildId)) do
-        if self:Shown(ev) then
-            local k = DayKey(ev.s)
-            byDay[k] = byDay[k] or {}
-            table.insert(byDay[k], ev)
-        end
-    end
-    local chosen = self.selected
-    ui.mark:SetHidden(true)
-    local slotsShown = self.slotsShown or 0
-    for i, cell in ipairs(ui.cells) do
-        local n = i - first + 1
-        local inMonth = n >= 1 and n <= days
-        local key = inMonth and string.format("%04d%02d%02d", mo.y, mo.m, n) or nil
-        local isToday = key == todayKey
-        local past = key and key < todayKey
-        if inMonth then
-            local cr, cg, cb = T.SELECT:UnpackRGB()
-            cell.back:SetCenterColor(cr, cg, cb, past and 0.35 or 0.6)
-            local er, eg, eb = (isToday and T.VIOLET or T.EDGE):UnpackRGB()
-            cell.back:SetEdgeColor(er, eg, eb, isToday and 1 or 0.5)
-            cell.back:SetEdgeTexture("", 1, 1, isToday and 2 or 1, 0)
-        else
-            cell.back:SetCenterColor(0, 0, 0, 0)
-            cell.back:SetEdgeColor(0, 0, 0, 0)
-        end
-        cell.num:SetText(inMonth and tostring(n) or "")
-        T.Paint(cell.num, isToday and T.VIOLET or (past and T.MUTED or T.SUB))
-        local list = key and byDay[key] or {}
-        for s, slot in ipairs(cell.slots) do
-            local ev = s <= slotsShown and list[s] or nil
-            -- The last line says "+N more" when more events than lines.
-            if ev and s == slotsShown and #list > slotsShown then ev = nil end
-            slot.ev = ev
-            slot.bar:SetHidden(ev == nil)
-            slot.label:SetHidden(ev == nil)
-            if ev then
-                slot.bar:SetColor(HexColor(ev.kind.hex))
-                local time = ev.allDay and "" or (ClockText(ev.s) .. " ")
-                slot.label:SetText(time .. ev.t)
-                T.Paint(slot.label, past and T.MUTED or T.TEXT)
-            end
-            if ev and ev.key == chosen then
-                ui.mark:ClearAnchors()
-                ui.mark:SetAnchor(TOPLEFT, slot.label, TOPLEFT, -8, 0)
-                ui.mark:SetAnchor(BOTTOMRIGHT, slot.label, BOTTOMRIGHT, 2, 0)
-                ui.mark:SetParent(cell.back)
-                ui.mark:SetHidden(false)
-            end
-        end
-        local more = #list - (slotsShown > 0 and (#list > slotsShown and slotsShown - 1 or #list) or 0)
-        cell.more:SetText(more > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_MORE), more) or "")
-        if more > 0 then
-            -- Hover on the day number shows the whole day.
-            cell.more:SetMouseEnabled(true)
-            local dayList = list
-            GT.Report.SetTip(cell.more, function()
-                local lines = {}
-                for _, ev in ipairs(dayList) do lines[#lines + 1] = (ev.allDay and "" or (ClockText(ev.s) .. "  ")) .. ev.t end
-                return table.concat(lines, "\n")
-            end)
-        end
-    end
-    self:UpdateDetails()
-end
-
-function Cal:UpdateDetails()
-    local ui = self.ui
-    if not (ui and ui.done) then return end
-    local T = GT.Theme
-    local guildId = self:Guild()
-    local ev = self.hover or self:Find(guildId, self.selected)
-    local hasAny = #self:EventsFor(guildId) > 0
-    local link = guildId and self.sv.seshLinks[guildId]
-    for _, b in ipairs({ ui.bOpen, ui.bChat, ui.bDiscord, ui.bInvite }) do b:SetHidden(not ev) end
-    ui.bLink:SetHidden(ev ~= nil)
-    ui.bHelper:SetHidden(ev ~= nil)
-    if not ev then
-        ui.dTitle:SetText(GetString(hasAny and SI_FURYSGUILDTOOLSET_CAL_PICK_AN_EVENT or SI_FURYSGUILDTOOLSET_CAL_NO_EVENTS_YET))
-        ui.dWhen:SetText("")
-        ui.dWhere:SetText("")
-        ui.dDesc:SetText(hasAny and GetString(SI_FURYSGUILDTOOLSET_CAL_PICK_AN_EVENT_HINT)
-            or GetString(link and SI_FURYSGUILDTOOLSET_CAL_SETUP_WAITING or SI_FURYSGUILDTOOLSET_CAL_SETUP_STEPS))
-        ui.dSign:SetText("")
-        return
-    end
-    ui.dTitle:SetText(ev.t)
-    local when = self:WhenText(ev, guildId, false)
-    if ev.e and not ev.allDay and ev.e > ev.s then
-        when = when .. " - " .. ClockText(ev.e)
-    end
-    ui.dWhen:SetText(string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_WHEN_YOUR_TIME), when, Relative(ev.s, GetTimeStamp())))
-    local where = {}
-    where[#where + 1] = "|c" .. ev.kind.hex .. ev.kind.label .. "|r"
-    if ev.w and ev.w ~= "" then where[#where + 1] = ev.w end
-    where[#where + 1] = GetString(ev.pasted and SI_FURYSGUILDTOOLSET_CAL_FROM_PASTE or SI_FURYSGUILDTOOLSET_CAL_FROM_SESH)
-    ui.dWhere:SetText(table.concat(where, "  ·  "))
-    ui.dDesc:SetText(ev.d or "")
-    local sign = {}
-    for _, role in ipairs(type(ev.r) == "table" and ev.r or {}) do
-        local names = table.concat(role.p or {}, ", ")
-        if (role.l or 0) > 0 then
-            sign[#sign + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS_ROLE), role.n or "", #(role.p or {}), role.l, names)
-        else
-            sign[#sign + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS_ROLE_NO_LIMIT), role.n or "", #(role.p or {}),
-                names)
-        end
-    end
-    if #sign == 0 then sign[1] = GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS_HOW) end
-    ui.dSign:SetText("|c" .. T.HEX.VIOLET .. GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS) .. "|r\n" .. table.concat(sign, "\n"))
-end
-
--- A click redraws the window at once (the panel is filled again from PanelShown).
-function Cal:UpdatePanel()
-    GT.Report:Refresh()
-end
-
-function Cal:PanelShown(shown, area)
-    if not shown or not self:On() or self.sv.view == "list" then
-        if self.ui then self.ui.root:SetHidden(true) end
-        self.hover = nil
-        return false
-    end
-    if not self.ui then self:BuildPanel(area:GetParent()) end
-    local root = self.ui.root
-    root:ClearAnchors()
-    root:SetAnchor(TOPLEFT, area, TOPLEFT, 0, 4)
-    root:SetAnchor(BOTTOMRIGHT, area, BOTTOMRIGHT, 0, 0)
-    root:SetHidden(false)
-    if not self.selected then
-        local nextEv = self:NextEvent(self:Guild())
-        self.selected = nextEv and nextEv.key
-    end
-    self:Layout()
-    return true
 end
 
 -- The tab
@@ -806,7 +455,7 @@ function Cal:PostTonight()
     for _, ev in ipairs(self:EventsFor(guildId)) do
         if DayKey(ev.s) == todayKey and ev.s >= now - TONIGHT_BEFORE_H * 3600 then
             parts[#parts + 1] = ev.allDay and ev.t
-                or string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_TONIGHT_ITEM), ev.t, ClockText(ev.s) .. self:ZoneWord(guildId))
+                or string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_TONIGHT_ITEM), ev.t, ChatClock(ev.s) .. self:ZoneWord(guildId))
         end
     end
     if #parts == 0 then
@@ -821,7 +470,7 @@ end
 function Cal:CopyEventForDiscord()
     local ev = self:Chosen()
     if not ev then return end
-    local lines = { "**" .. ev.t .. "**" }
+    local lines = { "**" .. ev.raw .. "**" }
     if ev.allDay then
         lines[#lines + 1] = string.format("<t:%d:D>", ev.s)
     else
@@ -854,7 +503,7 @@ function Cal:OpenInEvents()
     -- a sesh-style sheet and read by the Events tab's own paste reader, so the tab works exactly as
     -- after a paste (matching names to @accounts, Invite, Fill).
     if type(ev.r) == "table" and #ev.r > 0 then
-        local lines = { ev.t, "Time", "<t:" .. ev.s .. ":F>", "" }
+        local lines = { ev.raw, "Time", "<t:" .. ev.s .. ":F>", "" }
         for _, role in ipairs(ev.r) do
             local count = #(role.p or {})
             lines[#lines + 1] = (role.l or 0) > 0 and string.format("%s (%d/%d)", role.n or "", count, role.l)
@@ -862,7 +511,7 @@ function Cal:OpenInEvents()
             for _, name in ipairs(role.p or {}) do lines[#lines + 1] = name end
         end
         E:ReadPaste(table.concat(lines, "\n"))
-        if E.sv.event and E.sv.event.title == ev.t then
+        if E.sv.event and E.ShownName(E.sv.event.title) == ev.t then
             E.sv.event.desc = desc
             E.sv.event.calendarStart = ev.s
             E.sv.event.zone = self:ZoneWord(self:Guild())
@@ -871,7 +520,7 @@ function Cal:OpenInEvents()
         end
         return
     end
-    E.sv.event = { title = ev.t, time = "<t:" .. ev.s .. ":F>", sections = {}, desc = desc, requirements = {},
+    E.sv.event = { title = ev.raw, time = "<t:" .. ev.s .. ":F>", sections = {}, desc = desc, requirements = {},
         pastedAt = GetTimeStamp(), sesh = true, calendarStart = ev.s, zone = self:ZoneWord(self:Guild()) }
     E.cache = nil
     U.Print(GetString(SI_FURYSGUILDTOOLSET_CAL_PASTE_SIGN_UPS_FOR), ev.t)
@@ -882,7 +531,7 @@ function Cal:InviteSignedUp()
     local ev = self:Chosen()
     if not ev then return end
     local loaded = GT.Events.sv.event
-    if loaded and loaded.title and zo_strlower(Trimmed(loaded.title)) == zo_strlower(Trimmed(ev.t)) then
+    if loaded and loaded.title and zo_strlower(Trimmed(GT.Events.ShownName(loaded.title))) == zo_strlower(Trimmed(ev.t)) then
         GT.Report:Show("events")
         GT.Events:InviteOnline()
     else
@@ -980,3 +629,5 @@ function Cal:AskMotd()
             U.Print(GetString(SI_FURYSGUILDTOOLSET_SAVED_FOR), GetString(SI_FURYSGUILDTOOLSET_MESSAGE_OF_THE_DAY), U.GuildName(guildId))
         end)
 end
+
+I.KINDS, I.OTHER, I.DayKey, I.ClockText, I.Relative = KINDS, OTHER, DayKey, ClockText, Relative

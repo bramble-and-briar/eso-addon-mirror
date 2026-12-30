@@ -1,0 +1,21 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="QuestBlocker">
+            <Action name="QuestBlocker_PreviousQuest">
+                <Down>QuestBlocker.PreviousQuest()</Down>
+            </Action>
+            <Action name="QuestBlocker_NextQuest">
+                <Down>QuestBlocker.NextQuest()</Down>
+            </Action>
+            <Action name="QuestBlocker_ToggleEnabled">
+                <Down>QuestBlocker.ToggleEnabled()</Down>
+            </Action>
+            <Action name="QuestBlocker_OpenSettings">
+                <Down>QuestBlocker.OpenSettings()</Down>
+            </Action>
+            <Action name="QuestBlocker_Debug">
+                <Down>QuestBlocker.Debug()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

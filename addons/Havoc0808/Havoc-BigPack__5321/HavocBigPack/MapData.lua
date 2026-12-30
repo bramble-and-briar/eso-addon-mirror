@@ -1,6 +1,6 @@
 -- MapPins data by Hoft, art1ink, gamersa22 and contributors; see LICENSE-MapPins.txt.
-HavocMapData={}
-local mapData=HavocMapData
+HavocBigPack.MapData={}
+local mapData=HavocBigPack.MapData
 mapData.Bosses={
 u48_base_calindvalegardenspd={
 {.557,.575,4471},--Brooding Infernium (Group Event)

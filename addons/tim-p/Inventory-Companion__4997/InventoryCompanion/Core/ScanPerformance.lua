@@ -416,7 +416,7 @@ local function RunFilterPerformanceComparison(onComplete)
             local bag = { size = GetBagSize(bagId), slots = {} }
             assert(type(bag.size) == "number", "Bag capacity is unavailable")
             context.bags[bagId] = bag
-            for _, item in ipairs(this.Scanning.GetBagContents({ bagId })) do
+            for _, item in ipairs(this.InventoryScanner.GetBagContents({ bagId })) do
                 assert(item.bagId == bagId and bag.slots[item.slotIndex] == nil,
                     "Invalid or duplicate inventory slot in performance context")
                 local slot = {

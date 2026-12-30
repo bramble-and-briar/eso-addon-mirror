@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/j3ss/PixelSetTracker__280d8b74-128c-4db3-8bed-f67555455629",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "j3ss.",
+  "canonical_id": "bethesda:280d8b74-128c-4db3-8bed-f67555455629",
+  "content_id": "280d8b74-128c-4db3-8bed-f67555455629",
+  "deleted": false,
+  "fingerprint": "290c44fce3f87ce5e062f6084b3ebf2815bdaa5c31dfd77890cf6c2096ddab8b",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "280d8b74-128c-4db3-8bed-f67555455629",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/280d8b74-128c-4db3-8bed-f67555455629",
+  "title": "PixelSetTracker"
+}

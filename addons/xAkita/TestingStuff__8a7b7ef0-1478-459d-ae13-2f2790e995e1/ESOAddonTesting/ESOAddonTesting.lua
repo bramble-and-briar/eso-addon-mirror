@@ -6,7 +6,7 @@
 ESOAddonTesting = ESOAddonTesting or {}
 
 ESOAddonTesting.name = "ESOAddonTesting"
-ESOAddonTesting.version = "0.1.24"
+ESOAddonTesting.version = "2026.12.30.34.1"
 
 local ADDON_NAME = ESOAddonTesting.name
 

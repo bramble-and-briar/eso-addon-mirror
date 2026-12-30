@@ -1,3 +1,31 @@
+--[[
+===============================================================================
+REUSABLE ESO ADDON UTILITY LIBRARY - KEEP THIS FILE ADDON-AGNOSTIC
+===============================================================================
+Purpose:
+    Shared ESO helpers for messaging, announcements, formatting and interaction
+    checks. This is a drop-in library, not a home for InventoryCompanion features.
+
+How to port:
+    1. Copy this file into the other ESO addon and add it to that addon's manifest.
+    2. Change ONLY the namespace identifier in the binding line below this header.
+    3. Load the addon's namespace table before this file. Supply Name and/or
+       DisplayName for message prefixes, and accountWide.debugEnabled for the
+       shared debug-mode contract. Load saved settings before using debug output.
+
+Portability boundary:
+    Access the consuming addon through the bound addon table, not hardcoded
+    namespace references. The shared accountWide.debugEnabled flag is intentional.
+    ESO APIs are expected dependencies; addon-specific panels, rules, integrations,
+    diagnostics stores and other feature state are not.
+
+    Do not add direct dependencies on InventoryCompanion features here.
+    Any future custom output routing must use a generic callback supplied by the
+    consuming addon; feature-specific wiring belongs outside this library.
+    Preserve the one-line namespace change as the complete porting operation.
+===============================================================================
+]]
+
 local addon = InventoryCompanion or {}
 addon.Utils = addon.Utils or {}
 addon.Utils.addon = addon

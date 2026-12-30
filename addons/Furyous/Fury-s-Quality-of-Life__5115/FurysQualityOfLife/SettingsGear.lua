@@ -357,6 +357,7 @@ local function LootLines()
             G(SI_FURYSQUALITYOFLIFE_OUT_IN_THE_WORLD) }, choicesValues = { "always", "world" },
             default = "always" }, QOL.RefreshLootHistory)),
         { type = "checkbox", name = G(SI_FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_OWN_LOOT), default = false,
+            field = "lootHideGame",
             tooltip = G(SI_FURYSQUALITYOFLIFE_TURNS_OFF_THE_GAME_S_LOOT),
             getFunc = function() return QOL.GameLootListHidden() end,
             setFunc = function(value) QOL.HideGameLootList(value) end },

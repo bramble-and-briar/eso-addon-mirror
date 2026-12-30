@@ -38,6 +38,12 @@
                 </Down>
             </Action>
 
+            <Action name="InventoryCompanion_Toggle_TTCView">
+                <Down>
+                    InventoryCompanion.TTCViewKeybind.Toggle()
+                </Down>
+            </Action>
+
         </Category>
     </Layer>
 </Bindings>

@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/Melancholy/LeftAlignedTargetBar__a21e302f-730d-4f6d-8ca7-95549ae1b262",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Melancholy",
+  "canonical_id": "bethesda:a21e302f-730d-4f6d-8ca7-95549ae1b262",
+  "content_id": "a21e302f-730d-4f6d-8ca7-95549ae1b262",
+  "deleted": false,
+  "fingerprint": "8b49ee7a27493f68cb4b9ba919a9d6c5ca2ec5e2453d53aee1d5f358d95dcb70",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "a21e302f-730d-4f6d-8ca7-95549ae1b262",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/a21e302f-730d-4f6d-8ca7-95549ae1b262",
+  "title": "LeftAlignedTargetBar"
+}

@@ -45,7 +45,7 @@ function Events:InviteOnline()
         string.format(GetString(#sent == 1 and SI_FURYSGUILDTOOLSET_SEND_A_GROUP_INVITE_TO_1_SIGN_UP
                 or SI_FURYSGUILDTOOLSET_SEND_A_GROUP_INVITE_TO_N_SIGN_UPS),
             #sent,
-        state.ev.title or GetString(SI_FURYSGUILDTOOLSET_THE_PASTED_SHEET), table.concat(sent, ", ")),
+        Events.ShownName(state.ev.title) or GetString(SI_FURYSGUILDTOOLSET_THE_PASTED_SHEET), table.concat(sent, ", ")),
             GetString(SI_FURYSGUILDTOOLSET_INVITE_2), function()
         if not CanInvite() then return end
         for _, account in ipairs(sent) do GroupInviteByName(account) end
@@ -92,7 +92,7 @@ function Events:InitInvite()
         if not self.sv.enabled then return nil end
         local kind, state = self:CodeWindow()
         if kind ~= "event" then return nil end
-        return { title = state.ev.title, size = GroupLimit(state.ev), minCP = state.ev.minCP or 0 }
+        return { title = Events.ShownName(state.ev.title), size = GroupLimit(state.ev), minCP = state.ev.minCP or 0 }
     end)
     Invite:OnChange(function() GT.Report:RefreshIfShown() end)
 end

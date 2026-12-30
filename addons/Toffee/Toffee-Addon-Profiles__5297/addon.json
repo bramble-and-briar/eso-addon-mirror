@@ -18,7 +18,7 @@
     "AddonProfilesCN"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5297/",
-  "fingerprint": "310a8566c223b0418f8730242b4b3baf925114902df6e515a8e8ddc8130078a4",
+  "fingerprint": "cb9992cf3588776faf5daace661493709968648cdc5c37982ad5c8603e6c7ac9",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19805.png",
     "https://cdn-eso.mmoui.com/preview/pvw19804.png",
@@ -34,11 +34,11 @@
   "source_id": "5297",
   "source_url": "https://www.esoui.com/downloads/info5297-ToffeeAddonProfiles.html",
   "stats": {
-    "downloads": 67,
+    "downloads": 77,
     "favorites": 2,
-    "monthly_downloads": 63
+    "monthly_downloads": 73
   },
   "title": "Toffee Addon Profiles",
-  "updated_at": 1798518564000,
-  "version": "1.4.1"
+  "updated_at": 1798612406000,
+  "version": "1.4.2"
 }

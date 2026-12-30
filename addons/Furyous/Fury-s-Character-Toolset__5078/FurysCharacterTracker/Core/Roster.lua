@@ -400,8 +400,8 @@ function Roster:ExportRows(data, view)
     return rows
 end
 
--- Game only: "FCT|" lines, tab separated, saved for ExportToExcel.ps1 and AutoExport.ps1 (Windows
--- Tools). Your own account's rows, written on the way out (logout, /reloadui) and when you export.
+-- Game only: "FCT|" lines, tab separated, saved for the Excel exports in Fury's
+-- Tools. Your own account's rows, written on the way out (logout, /reloadui) and when you export.
 function Roster:BuildExportRows()
     local rows = {}
     for i, row in ipairs(self:ExportRows(CT.sv, CT.home)) do

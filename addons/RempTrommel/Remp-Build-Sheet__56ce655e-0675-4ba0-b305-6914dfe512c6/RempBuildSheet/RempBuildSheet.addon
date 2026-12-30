@@ -1,0 +1,9 @@
+## Title: Remp Build Sheet 0.1.26
+## Author: RempTrommel
+## Version: 0.1.26
+## APIVersion: 101051
+## AddOnVersion: 126
+## Description: 現在のビルドを一覧表示します。
+
+RempBuildSheet.lua
+Bindings.xml

@@ -1,13 +1,15 @@
+local L = RaidTools.L
 local ZO_SavedVars = RaidTools.SavedVars
 local LibAddonMenu2 = LibAddonMenu2 and RaidTools.LAM("DarkMark")
 local EVENT_MANAGER = RaidTools.Events("DarkMark", "DarkMark")
 local NAME = "DarkMark"
 local RADIUS = 10      -- ring radius, metres
 local DEBOUNCE = 8     -- one proc fires several events; the set cooldown is longer than this
--- LibGroupBroadcast protocol id. Reserve your own in the library's wiki before publishing. 481-489 
-local PROTOCOL_ID = 482
-local STREAK_PROTOCOL_ID = 483
-local NEGATE_PROTOCOL_ID = 484
+-- LibGroupBroadcast protocol ids: the block 380-389 belongs to .Ebosh Raid Tools
+-- https://wiki.esoui.com/LibGroupBroadcast_IDs
+local PROTOCOL_ID = 382
+local STREAK_PROTOCOL_ID = 383
+local NEGATE_PROTOCOL_ID = 384
 -- Negate Magic and both morphs; names in the client language are added on load
 local NEGATE_NAMES = { "negate magic", "suppression field", "absorption field" }
 local NEGATE_IDS = { 27706, 28341, 28348 }
@@ -15,6 +17,74 @@ local SILENCE_IDS = { 47158, 51894 } -- silence from an enemy negate (ids as in 
 local COMBO_DISTANCE = 500 -- cm: Convergence this close to the owner's negate is a combo
 local LANE_WIDTH, LANE_LENGTH = 4, 15 -- Streak corridor, metres
 local NAMES = { "dark convergence", "темное слияние", "тёмное слияние" }
+local CONVERGENCE_SET, CONVERGENCE_PIECES = 616, 5
+local BODY_SLOTS = { EQUIP_SLOT_HEAD, EQUIP_SLOT_NECK, EQUIP_SLOT_CHEST, EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_WAIST,
+    EQUIP_SLOT_LEGS, EQUIP_SLOT_FEET, EQUIP_SLOT_HAND, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2 }
+
+-- Look of the Convergence mark. scale: how much the picture is enlarged so that its circle is RADIUS wide.
+local OWN, PILLAR = "dEboshRaidTools/Modules/DarkMark/", "dEboshRaidTools/Modules/CrownPillar/"
+local BORDERS = {
+    { "ring", "Тонкое кольцо с точкой (как раньше)", OWN .. "ring.dds", 1 },
+    { "bold", "Толстое чёткое кольцо", OWN .. "ring_bold.dds", 1 },
+    { "double", "Двойное кольцо", OWN .. "ring_double.dds", 1 },
+    { "dash", "Пунктирное кольцо", OWN .. "ring_dash.dds", 1 },
+    { "dots", "Кольцо с точками", PILLAR .. "aura_ring.dds", 1.11 },
+    { "rune", "Руна", PILLAR .. "rune.dds", 1.25 },
+    { "target", "Прицел", PILLAR .. "target.dds", 1.65 },
+}
+local FILLS = {
+    { "solid", "Сплошная", OWN .. "fill_solid.dds", 1 },
+    { "edge", "Ярче к краю", OWN .. "fill_edge.dds", 1 },
+    { "stripes", "Полосы", OWN .. "fill_stripes.dds", 1 },
+    { "waves", "Круги", OWN .. "fill_waves.dds", 1 },
+}
+-- the third value is the height of one tile in metres; without it one picture is stretched over the beam
+local BEAMS = {
+    { "classic", "Мягкий столбик (как раньше)", OWN .. "beam.dds" },
+    { "laser", "Лазер", PILLAR .. "laser.dds", 2.5 },
+    { "neon", "Неон", PILLAR .. "neon.dds", 2.5 },
+    { "soft", "Мягкое свечение", PILLAR .. "soft.dds", 2.5 },
+    { "arrows", "Стрелки", PILLAR .. "arrows.dds", 2 },
+    { "rings", "Кольца", PILLAR .. "rings.dds", 2 },
+    { "bolt", "Молния", PILLAR .. "bolt.dds", 4 },
+    { "fire", "Пламя", PILLAR .. "fire.dds", 3 },
+}
+local LOOK = { -- the mark as it was before styles appeared
+    border = true, borderStyle = "ring", borderOpacity = 1, borderOwn = false, borderColor = { 1, 0.1, 0.1 },
+    fill = false, fillStyle = "solid", fillOpacity = 0.3, fillOwn = false, fillColor = { 1, 0.1, 0.1 },
+    beam = true, beamStyle = "classic", beamOpacity = 1, beamOwn = false, beamColor = { 1, 0.1, 0.1 },
+    beamHeight = 5, beamWidth = 1, pulse = 0, spin = 0,
+}
+local RED = { 1, 0.1, 0.1 }
+local LOOKS = {
+    { "Классика", {} },
+    { "Красный лазер", { borderStyle = "bold", borderOwn = true, borderColor = RED, fill = true, fillOpacity = 0.25,
+        fillOwn = true, fillColor = RED, beamStyle = "laser", beamOwn = true, beamColor = RED,
+        beamHeight = 30, beamWidth = 1, pulse = 0.2 } },
+    { "Лазер в цвет метки", { borderStyle = "bold", fill = true, fillOpacity = 0.25, beamStyle = "laser", beamHeight = 30 } },
+    { "Чёткая зона", { borderStyle = "bold", fill = true, fillOpacity = 0.4, beam = false } },
+    { "Только граница", { borderStyle = "bold", beam = false } },
+    { "Опасная зона", { borderStyle = "bold", fill = true, fillStyle = "stripes", fillOpacity = 0.45, beamStyle = "arrows",
+        beamHeight = 10, beamWidth = 1.6 } },
+    { "Воронка", { borderStyle = "double", fill = true, fillStyle = "waves", fillOpacity = 0.4, beamStyle = "rings",
+        beamHeight = 12, beamWidth = 2 } },
+    { "Неоновый маяк", { borderStyle = "dash", spin = 0.3, fill = true, fillStyle = "edge", fillOpacity = 0.35,
+        beamStyle = "neon", beamHeight = 25, beamWidth = 1.4 } },
+    { "Руна", { borderStyle = "rune", spin = 0.3, fill = true, fillStyle = "edge", fillOpacity = 0.3, beamStyle = "soft",
+        beamHeight = 15, beamWidth = 1.6 } },
+}
+local CUSTOM_LOOK = "Своя настройка"
+
+local function copyValue(v)
+    if type(v) ~= "table" then return v end
+    return { v[1], v[2], v[3] }
+end
+local function byKey(list, key)
+    for _, entry in ipairs(list) do if entry[1] == key then return entry end end
+    return list[1]
+end
+local ringLook = { preset = "Классика" }
+for k, v in pairs(LOOK) do ringLook[k] = copyValue(v) end
 
 local warnWindow, warnLabel, warnFragment, warnUntil = nil, nil, nil, 0
 local unlocked = false -- the warning can be dragged with the mouse; not saved
@@ -43,6 +113,8 @@ local defaults = {
     showGroupStreak = true, combo = true,
     enemy = true, enemyText = "NEGATE", enemySize = 80, enemyColor = { 1, 0.05, 0.05 },
     enemyX = 0, enemyY = -200, enemyBlink = true, enemySound = true,
+    ringFlicker = true, negateFlicker = true, -- groupNegateFlicker is added in onLoaded
+    ringLook = ringLook,
 }
 local markers = {} -- owner -> marker
 local free = { ring = {}, lane = {}, negate = {}, preview = {} }
@@ -126,8 +198,70 @@ local function texture(file, width, height)
 end
 
 local function setHidden(m, hidden)
+    if m.kind == "ring" then
+        local look = sv.ringLook
+        m.ground:SetHidden(hidden or not look.border)
+        m.fill:SetHidden(hidden or not look.fill)
+        for i, tile in ipairs(m.tiles) do
+            tile:SetHidden(hidden or i > m.tileCount or not (sv.beam and look.beam))
+        end
+        return
+    end
     m.ground:SetHidden(hidden)
     if m.beam then m.beam:SetHidden(hidden or not sv.beam) end
+end
+
+-- textures, sizes and colours of a Convergence mark
+local function styleRing(m)
+    local look = sv.ringLook
+    local color = m.mine and sv.own or sv.group
+    local border, fill, beam = byKey(BORDERS, look.borderStyle), byKey(FILLS, look.fillStyle), byKey(BEAMS, look.beamStyle)
+
+    local c = look.borderOwn and look.borderColor or color
+    m.ground:SetTexture(border[3])
+    m.ground:Set3DLocalDimensions(RADIUS * 2 * border[4], RADIUS * 2 * border[4])
+    m.ground:SetColor(c[1], c[2], c[3], 1)
+    c = look.fillOwn and look.fillColor or color
+    m.fill:SetTexture(fill[3])
+    m.fill:SetColor(c[1], c[2], c[3], 1)
+
+    c = look.beamOwn and look.beamColor or color
+    local height = math.max(1, look.beamHeight)
+    m.tileCount = beam[4] and math.max(1, math.min(30, math.ceil(height / beam[4]))) or 1
+    m.tileHeight = height / m.tileCount
+    m.fading = beam[4] ~= nil -- the old picture already fades upwards by itself
+    for i = 1, m.tileCount do
+        local tile = m.tiles[i]
+        if not tile then
+            tile = texture("beam.dds", 1, 1)
+            m.tiles[i] = tile
+        end
+        tile:SetTexture(beam[3])
+        tile:Set3DLocalDimensions(look.beamWidth, m.tileHeight)
+        tile:SetColor(c[1], c[2], c[3], 1)
+    end
+end
+
+local function drawRing(m, x, y, z, heading, time, alpha, combo)
+    local look = sv.ringLook
+    if look.pulse > 0 then alpha = alpha * (1 - look.pulse * (0.5 + 0.5 * math.sin(time * 4))) end
+    m.ground:Set3DRenderSpaceOrigin(x, y + 0.2, z)
+    m.ground:Set3DRenderSpaceOrientation(math.pi / 2, time * look.spin, 0)
+    m.ground:SetAlpha(alpha * look.borderOpacity)
+    m.fill:Set3DRenderSpaceOrigin(x, y + 0.15, z)
+    m.fill:SetAlpha(alpha * look.fillOpacity)
+    -- inside the owner's negate only the negate beam stays
+    local hidden = combo or not (sv.beam and look.beam)
+    for i = 1, m.tileCount do
+        local tile = m.tiles[i]
+        tile:SetHidden(hidden)
+        if not hidden then
+            local share = m.fading and (i - 0.5) / m.tileCount or 0
+            tile:Set3DRenderSpaceOrigin(x, y + (i - 0.5) * m.tileHeight, z)
+            tile:Set3DRenderSpaceOrientation(0, heading, 0)
+            tile:SetAlpha(alpha * look.beamOpacity * math.min(1, (1 - share) * 2.5))
+        end
+    end
 end
 
 local function release(key)
@@ -149,7 +283,7 @@ local function update()
             local x, y, z = RaidTools.ToRender(m.x, m.y, m.z)
             local alpha = math.min(1, left * 2) * sv.opacity
             if m.kind == "preview" then alpha = sv.previewOpacity end
-            if m.kind == "negate" and left < 3 then -- blinks before it ends
+            if m.kind == "negate" and left < 3 and sv[m.mine and "negateFlicker" or "groupNegateFlicker"] then -- blinks before it ends
                 alpha = alpha * (0.6 + 0.4 * math.sin(time * 12))
             end
             -- Convergence inside the same owner's negate: fast pulse, only the negate beam stays
@@ -157,10 +291,14 @@ local function update()
             if sv.combo and m.kind == "ring" then
                 local n = markers["negate" .. m.owner]
                 combo = n ~= nil and math.sqrt((n.x - m.x) ^ 2 + (n.z - m.z) ^ 2) < COMBO_DISTANCE
-                if combo then alpha = alpha * (0.55 + 0.45 * math.sin(time * 16)) end
+                if combo and sv.ringFlicker then alpha = alpha * (0.55 + 0.45 * math.sin(time * 16)) end
             end
-            m.ground:Set3DRenderSpaceOrigin(x, y + 0.2, z)
-            m.ground:SetAlpha(alpha)
+            if m.kind == "ring" then
+                drawRing(m, x, y, z, heading, time, alpha, combo)
+            else
+                m.ground:Set3DRenderSpaceOrigin(x, y + 0.2, z)
+                m.ground:SetAlpha(alpha)
+            end
             if m.beam then
                 m.beam:SetHidden(combo or not sv.beam)
                 m.beam:Set3DRenderSpaceOrigin(x, y + m.height / 2, z)
@@ -182,11 +320,19 @@ local function create(kind)
     if kind == "preview" then
         return { kind = kind, ground = texture("preview.dds", LANE_WIDTH, LANE_LENGTH) }
     end
-    local height = kind == "negate" and 20 or 5 -- the negate beam is seen from afar
-    local m = { kind = kind, height = height, ground = texture("ring.dds", RADIUS * 2, RADIUS * 2),
-        beam = texture("beam.dds", kind == "negate" and 1.5 or 1, height) }
+    local m = { kind = kind, ground = texture("ring.dds", RADIUS * 2, RADIUS * 2) }
     m.ground:Set3DRenderSpaceOrientation(math.pi / 2, 0, 0)
-    m.ground:SetDrawLevel(kind == "ring" and 2 or 1)
+    if kind == "ring" then
+        m.ground:SetDrawLevel(3)
+        m.fill = texture("fill_solid.dds", RADIUS * 2, RADIUS * 2)
+        m.fill:Set3DRenderSpaceOrientation(math.pi / 2, 0, 0)
+        m.fill:SetDrawLevel(2)
+        m.tiles, m.tileCount = {}, 0
+    else
+        m.height = 20 -- the negate beam is seen from afar
+        m.beam = texture("beam.dds", 1.5, m.height)
+        m.ground:SetDrawLevel(1)
+    end
     return m
 end
 
@@ -206,7 +352,7 @@ local function show(owner, kind, point, mine, yaw)
     local key = kind .. owner
     local m = markers[key] or table.remove(free[kind]) or create(kind)
     markers[key] = m
-    m.owner = owner
+    m.owner, m.mine = owner, mine
     local duration, color = sv.duration, mine and sv.own or sv.group
     if kind == "lane" then
         duration, color = sv.streakDuration, sv.streakColor
@@ -224,6 +370,7 @@ local function show(owner, kind, point, mine, yaw)
     local r, g, b = unpack(color)
     m.ground:SetColor(r, g, b, 1)
     if m.beam then m.beam:SetColor(r, g, b, 1) end
+    if kind == "ring" then styleRing(m) end
     setHidden(m, false)
     if not running then
         running = true
@@ -232,16 +379,53 @@ local function show(owner, kind, point, mine, yaw)
     update()
 end
 
+-- a changed setting is seen at once on the marks that are already drawn
+local function restyle()
+    for _, m in pairs(markers) do
+        if m.kind == "ring" then
+            styleRing(m)
+            setHidden(m, false)
+        end
+    end
+end
+
+local function applyLook(name)
+    for _, entry in ipairs(LOOKS) do
+        if entry[1] == name then
+            local look = sv.ringLook
+            for k, v in pairs(LOOK) do look[k] = copyValue(v) end
+            for k, v in pairs(entry[2]) do look[k] = copyValue(v) end
+            look.preset = name
+        end
+    end
+    restyle()
+end
+
+-- an example 15 m ahead, only for me; nothing is sent
+local function example()
+    local x, y, z = ownPosition()
+    local heading = GetPlayerCameraHeading()
+    local point = { x = x - math.sin(heading) * 1500, y = y, z = z - math.cos(heading) * 1500 }
+    show("example", "ring", point, true)
+    local m = markers["ringexample"]
+    if m then
+        m.finish = now() + 30
+        d(L("Dark Mark: закройте меню, пример слияния стоит в 15 м перед вами 30 секунд"))
+    else
+        d(L("Dark Mark: включите «Мои метки» во вкладке «Слияние»"))
+    end
+end
+
 ---------------------------------------------------------------- proc and sharing
 local function say(text)
     if sv.chat then d("Dark Mark: " .. text) end
 end
 
 local function share(proto, point, yaw)
-    if not IsUnitGrouped("player") then say("вы не в группе, метка не отправлена") return end
-    if not proto then say("не отправлено: " .. shareError) return end
+    if not IsUnitGrouped("player") then say(L("вы не в группе, метка не отправлена")) return end
+    if not proto then say(L("не отправлено: ") .. L(shareError)) return end
     -- Send() returns true even for a disabled protocol and drops the message later
-    if not proto:IsEnabled() then say("не отправлено: протокол выключен в настройках LibGroupBroadcast") return end
+    if not proto:IsEnabled() then say(L("не отправлено: протокол выключен в настройках LibGroupBroadcast")) return end
     local data = { x = zo_round(point.x / 10), y = zo_round(point.y / 10), z = zo_round(point.z / 10) }
     if yaw then data.yaw = zo_round(math.deg(yaw)) % 360 end
     if point.radius then
@@ -249,9 +433,9 @@ local function share(proto, point, yaw)
     end
     if proto:Send(data) ~= false then
         sent = sent + 1
-        say("метка поставлена в очередь на отправку")
+        say(L("метка поставлена в очередь на отправку"))
     else
-        say("библиотека не приняла метку, проверьте /dm status и настройки LibGroupBroadcast")
+        say(L("библиотека не приняла метку, проверьте /dm status и настройки LibGroupBroadcast"))
     end
 end
 
@@ -394,7 +578,7 @@ local function onEnemyEffect(...)
     -- debuffs only: allies standing in a friendly field get buffs with the same name
     if effectType ~= BUFF_EFFECT_TYPE_DEBUFF then return end
     local name = zo_strlower(effectName)
-    if scanning and change == EFFECT_RESULT_GAINED then d(string.format("дебафф: %d %s", abilityId, name)) end
+    if scanning and change == EFFECT_RESULT_GAINED then d(string.format(L("дебафф: %d %s"), abilityId, name)) end
     if not isNegate(abilityId, name) then return end
     if change == EFFECT_RESULT_FADED then
         hideWarning()
@@ -438,13 +622,36 @@ local function initWarning()
     EVENT_MANAGER:RegisterForEvent(NAME .. "Dead", EVENT_PLAYER_DEAD, hideWarning)
 end
 
+-- Pieces of Dark Convergence that work right now: body, jewellery and the weapons of the active bar.
+-- The set may be complete on one bar only, then a cast from the other bar does not proc it.
+local function convergencePieces()
+    local slots = { unpack(BODY_SLOTS) }
+    if GetActiveWeaponPairInfo() == ACTIVE_WEAPON_PAIR_BACKUP then
+        slots[#slots + 1], slots[#slots + 2] = EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF
+    else
+        slots[#slots + 1], slots[#slots + 2] = EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND
+    end
+    local count = 0
+    for _, slot in ipairs(slots) do
+        local link = GetItemLink(BAG_WORN, slot)
+        if link ~= "" then
+            local hasSet, _, _, _, _, setId = GetItemLinkSetInfo(link, false)
+            if hasSet and setId == CONVERGENCE_SET then
+                -- a two-handed weapon counts as two pieces
+                count = count + (GetItemLinkEquipType(link) == EQUIP_TYPE_TWO_HAND and 2 or 1)
+            end
+        end
+    end
+    return count
+end
+
 local function earlyRing(id, name)
     if not sv.early or not IsUnitGrouped("player") or not hasCrown() or now() < earlyReady then return end
     local match = sv.procIds[id] or isNegate(id, name)
     for _, wanted in ipairs(TRIGGER_NAMES) do
         if string.find(name, wanted, 1, true) then match = true end
     end
-    if not match then return end
+    if not match or convergencePieces() < CONVERGENCE_PIECES then return end
     local _, maxRange = GetAbilityRange(id)
     local point
     if maxRange and maxRange > 0 then
@@ -463,10 +670,10 @@ local function onStreakKey(_, slot)
     local name = zo_strlower(GetAbilityName(id))
     if binding then
         if binding == "proc" then sv.procIds[id] = true else sv[binding .. "Id"] = id end
-        d(string.format("Dark Mark: привязано (%s): %s (%d)", binding, name, id))
+        d(string.format(L("Dark Mark: привязано (%s): %s (%d)"), binding, name, id))
         binding = nil
     end
-    if scanning then d(string.format("нажато: %d %s", id, name)) end
+    if scanning then d(string.format(L("нажато: %d %s"), id, name)) end
     if sv.streak and (id == sv.streakId or string.find(name, "streak", 1, true)) then streak() end
     if sv.negate and isNegate(id, name) then negate(id) end
     earlyRing(id, name)
@@ -480,7 +687,7 @@ local anchor, last                       -- leader positions
 local BEETLE_ID = 86015                  -- first phase of Deep Fissure, as in SkillTimers
 local BEETLE_TO = 9                      -- the second hit, seconds after the cast
 local STREAK_EARLY = 2                   -- s: a streak this long before the corridor opens still spends it
-local LEAD_PROTOCOL_ID = 485
+local LEAD_PROTOCOL_ID = 385
 local leadProtocol
 local leads = {}                         -- display name -> settings sent by that player
 local leadSent = 0                       -- 0 sends as soon as possible
@@ -598,16 +805,16 @@ end
 
 function toggleHeading()
     headingTest = not headingTest
-    d("Dark Mark: тест направления по шагу лидера " .. (headingTest and "вкл" or "выкл"))
+    d(L("Dark Mark: тест направления по шагу лидера ") .. (headingTest and L("вкл") or L("выкл")))
     if headingTest and not sv.beetleLane then
-        d("Dark Mark: включите предпросмотр РЛа, иначе коридор не виден")
+        d(L("Dark Mark: включите предпросмотр РЛа, иначе коридор не виден"))
     end
 end
 
 local function setupSharing()
     local LGB = LibGroupBroadcast
     if not LGB then
-        d("Dark Mark: без LibGroupBroadcast метки видны только вам")
+        d(L("Dark Mark: без LibGroupBroadcast метки видны только вам"))
         return
     end
     local handler = LGB:RegisterHandler(NAME)
@@ -633,7 +840,7 @@ local function setupSharing()
             received = received + 1
             local x, _, z = ownPosition()
             -- the chat line stays after the marker is gone (handy when testing two clients)
-            say(string.format("%s от %s, %.0f м от вас", kind == "lane" and "стрик" or kind == "negate" and "нигейт" or "метка", sender,
+            say(string.format(L("%s от %s, %.0f м от вас"), kind == "lane" and L("стрик") or kind == "negate" and L("нигейт") or L("метка"), sender,
                 math.sqrt((point.x - x) ^ 2 + (point.z - z) ^ 2) / 100))
             if kind == "negate" then
                 point.radius, point.duration = data.radius / 10, data.duration
@@ -648,7 +855,7 @@ local function setupSharing()
     local function try(id, name, kind)
         local ok, result = pcall(declare, id, name, kind)
         if ok and result then return result end
-        errors[#errors + 1] = ok and (name .. " не зарегистрирован") or tostring(result):match("[^\r\n]*") -- without the traceback
+        errors[#errors + 1] = ok and (name .. L(" не зарегистрирован")) or tostring(result):match("[^\r\n]*") -- without the traceback
     end
     local ok, err = pcall(function()
         local p = handler:DeclareProtocol(LEAD_PROTOCOL_ID, "DarkMarkLead")
@@ -668,7 +875,7 @@ local function setupSharing()
     negateProtocol = try(NEGATE_PROTOCOL_ID, "DarkMarkNegate", "negate")
     if #errors > 0 then
         shareError = table.concat(errors, "; ")
-        d("Dark Mark: " .. shareError)
+        d("Dark Mark: " .. L(shareError))
     end
 end
 
@@ -691,7 +898,7 @@ local HELP = [[
 
 local function startBind(kind)
     binding = kind
-    d("Dark Mark: нажмите " .. (kind == "streak" and "стрик" or kind == "proc" and "умение для прока" or "нигейт") .. " на панели")
+    d(L("Dark Mark: нажмите ") .. (kind == "streak" and L("стрик") or kind == "proc" and L("умение для прока") or L("нигейт")) .. L(" на панели"))
 end
 
 ---------------------------------------------------------------- settings
@@ -746,6 +953,37 @@ local function initSettings()
                 text = "Пример: убрать через 1 секунду после первого игрока: «После удара первого игрока» и задержка 1." }
         end
     end
+    -- options of the Convergence look: any manual change turns the style name into "own"
+    local function look(kind, name, key, extra)
+        local o = { type = kind, name = name, getFunc = function() return sv.ringLook[key] end,
+            setFunc = function(v)
+                sv.ringLook[key], sv.ringLook.preset = v, CUSTOM_LOOK
+                restyle()
+            end }
+        if kind == "colorpicker" then
+            o.getFunc = function() return unpack(sv.ringLook[key]) end
+            o.setFunc = function(r, g, b)
+                sv.ringLook[key], sv.ringLook.preset = { r, g, b }, CUSTOM_LOOK
+                restyle()
+            end
+        end
+        for k, v in pairs(extra or {}) do o[k] = v end
+        return o
+    end
+    local function lookList(name, key, list, off)
+        local names, values = {}, {}
+        for i, entry in ipairs(list) do names[i], values[i] = entry[2], entry[1] end
+        return look("dropdown", name, key, { choices = names, choicesValues = values, disabled = off })
+    end
+    local function share01(name, key, min, off)
+        return look("slider", name, key, { min = min, max = 1, step = 0.05, decimals = 2, disabled = off })
+    end
+    local function without(key) return function() return not sv.ringLook[key] end end
+    local function withoutOwn(key) return function() return not (sv.ringLook[key] and sv.ringLook[key .. "Own"]) end end
+    local lookNames = {}
+    for i, entry in ipairs(LOOKS) do lookNames[i] = entry[1] end
+    lookNames[#lookNames + 1] = CUSTOM_LOOK
+
     LAM:RegisterAddonPanel(NAME .. "Panel", { type = "panel", name = "Dark Mark", registerForRefresh = true })
     LAM:RegisterOptionControls(NAME .. "Panel", {
         category("Инструкция и команды", { { type = "description", text = HELP } }),
@@ -756,16 +994,56 @@ local function initSettings()
             color("Цвет моих меток", "own"),
             color("Цвет меток группы", "group"),
             option("checkbox", "Выделять слияние внутри нигейта", "combo"),
+            option("checkbox", "Мерцание слияния внутри нигейта", "ringFlicker",
+                { disabled = function() return not sv.combo end }),
+            option("checkbox", "Ставить метку сразу при касте", "early",
+                { tooltip = "Метка появляется в момент каста, не дожидаясь прока. Только если на активной панели собраны все 5 частей «Тёмного слияния»." }),
+        }),
+        category("Вид слияния", {
+            { type = "description", text = "Выберите готовый стиль или меняйте части метки по отдельности. "
+                .. "Действует на ваши метки и метки группы, но видите это только вы." },
+            { type = "dropdown", name = "Готовый стиль", choices = lookNames,
+                getFunc = function() return sv.ringLook.preset end,
+                setFunc = function(name) if name ~= CUSTOM_LOOK then applyLook(name) end end },
+            { type = "button", name = "Показать пример", func = example,
+                tooltip = "Ставит метку в 15 м перед вами на 30 секунд. Группе не отправляется." },
+            { type = "header", name = "Граница" },
+            look("checkbox", "Показывать границу", "border"),
+            lookList("Рисунок границы", "borderStyle", BORDERS, without("border")),
+            share01("Непрозрачность границы", "borderOpacity", 0.1, without("border")),
+            look("checkbox", "Свой цвет границы (иначе цвет метки)", "borderOwn", { disabled = without("border") }),
+            look("colorpicker", "Цвет границы", "borderColor", { disabled = withoutOwn("border") }),
+            { type = "header", name = "Заливка" },
+            look("checkbox", "Закрашивать зону", "fill"),
+            lookList("Рисунок заливки", "fillStyle", FILLS, without("fill")),
+            share01("Непрозрачность заливки", "fillOpacity", 0.05, without("fill")),
+            look("checkbox", "Свой цвет заливки (иначе цвет метки)", "fillOwn", { disabled = without("fill") }),
+            look("colorpicker", "Цвет заливки", "fillColor", { disabled = withoutOwn("fill") }),
+            { type = "header", name = "Луч" },
+            look("checkbox", "Показывать луч", "beam",
+                { tooltip = "«Вертикальный луч» во вкладке «Общее» выключает лучи у всех меток сразу." }),
+            lookList("Рисунок луча", "beamStyle", BEAMS, without("beam")),
+            look("slider", "Высота луча, м", "beamHeight", { min = 2, max = 50, step = 1, disabled = without("beam") }),
+            look("slider", "Ширина луча, м", "beamWidth",
+                { min = 0.3, max = 4, step = 0.1, decimals = 1, disabled = without("beam") }),
+            share01("Непрозрачность луча", "beamOpacity", 0.1, without("beam")),
+            look("checkbox", "Свой цвет луча (иначе цвет метки)", "beamOwn", { disabled = without("beam") }),
+            look("colorpicker", "Цвет луча", "beamColor", { disabled = withoutOwn("beam") }),
+            { type = "header", name = "Эффекты" },
+            look("slider", "Плавная пульсация (0 = нет)", "pulse", { min = 0, max = 0.8, step = 0.05, decimals = 2 }),
+            look("slider", "Вращение границы (0 = нет)", "spin", { min = -2, max = 2, step = 0.1, decimals = 1 }),
         }),
         category("Мой нигейт", {
             option("checkbox", "Отмечать и отправлять группе", "negate"),
             { type = "button", name = "Привязать нигейт", func = function() startBind("negate") end },
             option("slider", "Сколько секунд рисовать 3D-маркер", "negateSeconds", { min = 1, max = 20, step = 1 }),
+            option("checkbox", "Мерцание перед окончанием", "negateFlicker"),
             color("Цвет", "negateColor"),
         }),
         category("Союзный нигейт", {
             option("checkbox", "Показывать", "groupNegate"),
             option("slider", "Сколько секунд рисовать 3D-маркер", "groupNegateSeconds", { min = 1, max = 20, step = 1 }),
+            option("checkbox", "Мерцание перед окончанием", "groupNegateFlicker"),
             color("Цвет", "groupNegateColor"),
         }),
         category("Вражеский нигейт (надпись на экране)", {
@@ -818,12 +1096,15 @@ local function onLoaded(_, addon)
     HUD_UI_SCENE:AddFragment(fragment)
 
     sv = ZO_SavedVars:NewAccountWide("DarkMarkSaved", 1, nil, defaults)
+    -- one switch used to serve both, so whoever turned it off keeps both off
+    if sv.groupNegateFlicker == nil then sv.groupNegateFlicker = sv.negateFlicker end
     -- a taken protocol id raises an error: keep the addon working and report it
     local ok, err = pcall(setupSharing)
     if not ok then shareError = tostring(err) end
     register(window) -- here, because the saved settings are loaded by now
     initWarning()
     initSettings()
+    RaidTools.AddMover(setUnlocked, function() return sv.enemy end)
 
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ACTION_SLOT_ABILITY_USED, onAbilityUsed)
     EVENT_MANAGER:RegisterForEvent(NAME .. "Streak", EVENT_ACTION_SLOT_ABILITY_USED, onStreakKey)
@@ -834,15 +1115,15 @@ local function onLoaded(_, addon)
     EVENT_MANAGER:AddFilterForEvent(NAME .. "Beetles", EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, BEETLE_ID)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_COMBAT_EVENT, function(...)
         local result, target = select(2, ...), select(10, ...)
-        check(select(17, ...), "бой " .. result .. "/" .. target,
+        check(select(17, ...), L("бой ") .. result .. "/" .. target,
             result == ACTION_RESULT_EFFECT_FADED or target == COMBAT_UNIT_TYPE_PLAYER)
     end)
     EVENT_MANAGER:AddFilterForEvent(NAME, EVENT_COMBAT_EVENT,
-        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_EFFECT_CHANGED, function(...)
         local unitTag = select(5, ...)
         if select(2, ...) == EFFECT_RESULT_GAINED then
-            check(select(16, ...), "эффект " .. unitTag, unitTag ~= "" and AreUnitsEqual(unitTag, "player"))
+            check(select(16, ...), L("эффект ") .. unitTag, unitTag ~= "" and AreUnitsEqual(unitTag, "player"))
         end
     end)
     EVENT_MANAGER:AddFilterForEvent(NAME, EVENT_EFFECT_CHANGED,
@@ -857,14 +1138,14 @@ local function onLoaded(_, addon)
             toggleHeading()
         elseif args == "beetles" then
             sv.beetleLane = not sv.beetleLane
-            d("Dark Mark: коридор лидера по жукам " .. (sv.beetleLane and "вкл" or "выкл"))
+            d(L("Dark Mark: коридор лидера по жукам ") .. (sv.beetleLane and L("вкл") or L("выкл")))
         elseif args == "bind proc" then
             startBind("proc")
         elseif args == "bind negate" then
             startBind("negate")
         elseif args == "unlock" then
             setUnlocked(not unlocked)
-            d("Dark Mark: надпись " .. (unlocked and "разблокирована, перетащите её; /dm unlock чтобы закрепить" or "закреплена"))
+            d(L("Dark Mark: надпись ") .. (unlocked and L("разблокирована, перетащите её; /dm unlock чтобы закрепить") or L("закреплена")))
         elseif args == "warn" then
             showWarning(5)
         elseif args == "combo" then -- local preview, nothing is sent
@@ -875,25 +1156,26 @@ local function onLoaded(_, addon)
         elseif args == "streak" then
             streak()
         elseif args == "status" then
-            d("Dark Mark: в группе: " .. (IsUnitGrouped("player") and "да" or "нет"))
+            d(L("Dark Mark: в группе: ") .. (IsUnitGrouped("player") and L("да") or L("нет")))
             local function state(proto)
-                if not proto then return "не зарегистрирован" end
-                return proto:IsEnabled() and "готов" or "выключен в настройках"
+                if not proto then return L("не зарегистрирован") end
+                return proto:IsEnabled() and L("готов") or L("выключен в настройках")
             end
-            d(string.format("метка %d: %s", PROTOCOL_ID, state(protocol)))
-            d(string.format("стрик %d: %s", STREAK_PROTOCOL_ID, state(streakProtocol)))
-            d(string.format("нигейт %d: %s", NEGATE_PROTOCOL_ID, state(negateProtocol)))
-            if not (protocol and streakProtocol and negateProtocol) then d(shareError) end
-            d(string.format("в очередь %d, получено %d", sent, received))
+            d(string.format(L("метка %d: %s"), PROTOCOL_ID, state(protocol)))
+            d(string.format(L("стрик %d: %s"), STREAK_PROTOCOL_ID, state(streakProtocol)))
+            d(string.format(L("нигейт %d: %s"), NEGATE_PROTOCOL_ID, state(negateProtocol)))
+            if not (protocol and streakProtocol and negateProtocol) then d(L(shareError)) end
+            d(string.format(L("в очередь %d, получено %d"), sent, received))
+            d(string.format(L("частей «Тёмного слияния» на активной панели: %d из %d"), convergencePieces(), CONVERGENCE_PIECES))
         elseif args == "scan" then
             scanning, seen = not scanning, {}
-            d("Dark Mark scan: " .. (scanning and "вкл" or "выкл"))
+            d("Dark Mark scan: " .. (scanning and L("вкл") or L("выкл")))
         elseif args == "" then
             local point = aimPoint(28)
             show("me", "ring", point, true)
             share(protocol, point)
         else -- help, and anything mistyped: never send a marker by accident
-            d("Dark Mark:\n" .. HELP)
+            d("Dark Mark:\n" .. L(HELP))
         end
     end
 end

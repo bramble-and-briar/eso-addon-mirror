@@ -158,20 +158,20 @@ local function Row(root, bottom, buttons)
 end
 
 function Editor:BuildText(root)
-    local T, GM = GT.Theme, GT.GuildMail
-    self.title = GM.Label("$(parent)Title", root, "", T.FONT_HEADER, T.VIOLET)
+    local T = GT.Theme
+    self.title = GT.Label("$(parent)Title", root, "", T.FONT_HEADER, T.VIOLET)
     self.title:SetAnchor(TOPLEFT, root, TOPLEFT, 10, 6)
-    self.count = GM.Label("$(parent)Count", root, "", T.FONT_SMALL, T.SUB)
+    self.count = GT.Label("$(parent)Count", root, "", T.FONT_SMALL, T.SUB)
     self.count:SetAnchor(TOPRIGHT, root, TOPRIGHT, -10, 9)
     local back
-    back, self.text = GM.EditBox("$(parent)Text", root, true, TEXT_BOX_CHARS)
+    back, self.text = GT.EditBox("$(parent)Text", root, true, TEXT_BOX_CHARS)
     back:SetAnchor(TOPLEFT, root, TOPLEFT, 10, 34)
     back:SetAnchor(BOTTOMRIGHT, root, BOTTOMRIGHT, -10, -208)
     self.text:SetHandler("OnTextChanged", function(edit)
         self.draft.text = edit:GetText()
         self:Update()
     end)
-    self.nameBack, self.newName = GM.EditBox("$(parent)NewName", root, false, SECTION_NAME_CHARS,
+    self.nameBack, self.newName = GT.EditBox("$(parent)NewName", root, false, SECTION_NAME_CHARS,
         GetString(SI_FURYSGUILDTOOLSET_CR_NEW_SECTION_TIP))
     self.nameBack:SetHeight(28)
     self.newName:SetHandler("OnTextChanged", function(edit)
@@ -219,7 +219,7 @@ function Editor:Build(parent)
     self.channel:SetAnchor(BOTTOMLEFT, root, BOTTOMLEFT, 10, -106)
     self.weight = T.DropDown("$(parent)Weight", root)
     self.weight:SetAnchor(LEFT, self.channel, RIGHT, 6, 0)
-    self.often = GT.GuildMail.Label("$(parent)Often", root, "", T.FONT_SMALL, T.SUB)
+    self.often = GT.Label("$(parent)Often", root, "", T.FONT_SMALL, T.SUB)
     self.often:SetAnchor(BOTTOMLEFT, root, BOTTOMLEFT, 10, -80)
     return root
 end

@@ -148,6 +148,27 @@ local function Have(kind)
     return 0, 0
 end
 
+-- For the rotation bar: the charges a skill spends ({ key, full, most }), or the ones it builds ({ key, most }), or nil.
+-- In a language whose texts don't say "spends", the damage named per charge tells the two apart.
+local function SpendsOf(kind, id)
+    return Spends(kind, id) or string.find(TextOf(id), GAIN_TEXT) ~= nil
+end
+function Ch.SpendBy(id)
+    for _, kind in ipairs(KINDS) do
+        if Relates(kind, id) and SpendsOf(kind, id) then
+            return { key = kind.key, full = kind.skills and kind.skills[id] or kind.full, most = kind.most }
+        end
+    end
+end
+function Ch.BuildBy(id)
+    for _, kind in ipairs(KINDS) do
+        if not kind.skills and Relates(kind, id) and not SpendsOf(kind, id) then
+            return { key = kind.key, most = kind.most }
+        end
+    end
+end
+function Ch.Held(key) return (Have(byKey[key])) end
+
 -- What cuts the damage you take for each charge you hold: { { kind, name, rate } }, read again when the bars change.
 local TakenList = L.Loadout.Cached(function()
     local list = {}

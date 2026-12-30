@@ -179,8 +179,8 @@ end
 
 function A.profile() return A.db.profiles[A.db.selected] or A.db.original end
 
-function A.pinned(p,id)
-    return not p.original and A.db.pins[id] and not (p.pinExceptions and p.pinExceptions[id])
+function A.pinned(p,id,scope)
+    return not p.original and (scope or A.db).pins[id] and not (p.pinExceptions and p.pinExceptions[id])
 end
 
 -- Walk the declared required edges in reverse. The display also lists optional
@@ -326,7 +326,7 @@ local function diff(g,r)
     return r
 end
 
-function A.plan(g,p,restore)
+function A.plan(g,p,restore,scope)
     restore=restore or p.original
     local r={want={},why={},used={},candidate={},issues={},restore=restore,original=p.original,base=snapshot(g)}
     local want,used=r.want,r.used
@@ -338,7 +338,7 @@ function A.plan(g,p,restore)
     for _,e in ipairs(g.all) do want[e.id]=false end
     local function target(e)
         local id=e.id
-        if id==A.key or (not restore and not p.current and (A.pinned(p,id) or (p.enables and p.enables[id]))) then return true end
+        if id==A.key or (not restore and not p.current and (A.pinned(p,id,scope) or (p.enables and p.enables[id]))) then return true end
         local on=p.states[id]
         if on==nil then return e.on end -- never silently drop newly installed entries
         return on
@@ -552,7 +552,7 @@ end
 
 -- Derive a dependency-first order from the freshly scanned game indices. Disable
 -- consumers before providers; enable providers before consumers. Verify each pass.
-local function writeFlags(g,flags,expected)
+local function writeFlags(g,flags,expected,progress)
     g=g or A.read()
     if g.error or (expected and not same(g,expected,snapshot(g))) then return false end
     local am=GetAddOnManager()
@@ -570,7 +570,14 @@ local function writeFlags(g,flags,expected)
     local function set(e)
         local name,_,_,_,actual=am:GetAddOnInfo(e.index)
         if not name or name:lower()~=e.id then return false end
-        if actual~=flags[e.id] then am:SetAddOnEnabled(e.index,flags[e.id]) end
+        if actual~=flags[e.id] then
+            if progress then progress.pending=e.id end
+            am:SetAddOnEnabled(e.index,flags[e.id])
+            if progress then
+                progress.flags[e.id]=flags[e.id]
+                progress.pending=nil
+            end
+        end
         return true
     end
     for _,e in ipairs(order) do if flags[e.id] and not set(e) then return false end end
@@ -582,41 +589,59 @@ local function writeFlags(g,flags,expected)
     return not after.error and same(after,flags,snapshot(after))
 end
 
--- SetAddOnEnabled can fail after earlier writes succeeded. Both an exception
--- and a rejected flag must return control to the caller for rollback.
-local function tryWriteFlags(g,flags,expected)
-    local ok,applied=pcall(writeFlags,g,flags,expected)
-    return ok and applied
-end
-
 -- A cancelled logout must undo just our writes. If the user or another
 -- add-on changed the list in the meantime, leave the undo snapshot intact.
 function A.revertLogout(after,before)
-    return tryWriteFlags(nil,before,after)
+    return writeFlags(nil,before,after)
 end
 
-function A.commit(review,leaving)
+-- If a game API interrupts the write, check the partial result on the next
+-- frame. A later edit or a new inventory must never be overwritten.
+local recoveryId=A.name.."RecoverSwitch"
+local function applyFlags(g,flags,scope)
+    local previous,backup=scope.previous,A.backup(g)
+    local progress={flags=snapshot(g)}
+    local function recover()
+        if scope.previous~=backup or IsUnitInCombat("player") then return end
+        local now=A.read()
+        if not now.enabled or now.error then return end
+        -- The call that stopped the switch may have written its own flag.
+        local pending=progress.pending
+        if pending and now.by[pending] then progress.flags[pending]=now.by[pending].on end
+        if writeFlags(now,backup.states,progress.flags) then scope.previous=previous end
+    end
+    if not EVENT_MANAGER:RegisterForUpdate(recoveryId,0,recover,true) then
+        return false,T("请稍后重试切换。","Please try switching again in a moment.")
+    end
+    scope.previous=backup
+    local applied=writeFlags(g,flags,nil,progress)
+    EVENT_MANAGER:UnregisterForUpdate(recoveryId)
+    if applied then return true end
+    if not writeFlags(nil,backup.states) then
+        return false,T("回退未完成，请检查游戏插件列表或使用还原","Rollback incomplete. Check the add-on list or use Undo.")
+    end
+    scope.previous=previous
+    return false,T("游戏未接受切换，已恢复原来的开关","The game rejected the switch. Previous settings restored.")
+end
+
+function A.commit(review,leaving,scope,index)
     if IsUnitInCombat("player") then return false,T("战斗中不能切换，脱战后再试","Wait until combat ends to switch profiles.") end
+    scope=scope or A.db
     local g=A.read()
-    local p=A.profile()
-    if review.restore then p=review.original and A.db.original or A.db.previous end
+    local p=scope.profiles[index or scope.selected]
+    if not index and not p then p=scope.original end
+    if review.restore then p=review.original and scope.original or scope.previous end
     if not p then return false,T("没有可还原的记录","No previous state to restore.") end
-    local r=review.current and A.planCurrent(g,review.current) or A.plan(g,p,review.restore)
+    local r=review.current and A.planCurrent(g,review.current) or A.plan(g,p,review.restore,scope)
     if #r.issues>0 then return false,r.issues[1] end
     if not same(g,review.base,r.base) or not same(g,review.want,r.want) then
         return false,T("插件状态已改变，请重新预览","Add-ons changed. Preview again before applying.")
     end
     if #r.changes==0 then return false,T("已经是这套配置","This profile is already active.") end
-    local backup=A.backup(g)
-    if not tryWriteFlags(g,r.want) then
-        if not tryWriteFlags(nil,r.base) then
-            A.db.previous=backup
-            return false,T("回退未完成，请检查游戏插件列表或使用还原","Rollback incomplete. Check the add-on list or use Undo.")
-        end
-        return false,T("游戏未接受切换，已恢复原来的开关","The game rejected the switch. Previous settings restored.")
-    end
-    A.db.previous=backup
-    A.db.applied=not review.restore and p.uid or nil
+    local ok,reason=applyFlags(g,r.want,scope)
+    if not ok then return false,reason end
+    if index then scope.selected=index end
+    scope.applied=not review.restore and p.uid or nil
     if not leaving then ReloadUI("ingame") end
     return true
 end

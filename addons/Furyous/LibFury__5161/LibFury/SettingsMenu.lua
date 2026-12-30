@@ -78,10 +78,12 @@ local function MenuRow(W, entry, index)
     local function Entered()
         hover = true
         row.Refresh()
+        if entry.tip then T.ShowTip(row, entry.tip) end
     end
     local function Left()
         hover = false
         row.Refresh()
+        T.HideTip()
     end
     local function Clicked(_, button, upInside)
         if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT then return end
@@ -122,7 +124,12 @@ local function MenuRow(W, entry, index)
         Paint(label, (chosen or hover) and T.TEXT or T.SUB)
         local on
         if entry.state then on = entry.state() end
-        if on == nil then
+        if entry.count then
+            -- A kind of help says how many of its rows have something on.
+            local count = entry.count()
+            word:SetText(string.format("%d", count))
+            Paint(word, count > 0 and T.GOOD or T.MUTED)
+        elseif on == nil then
             word:SetText("")
         else
             word:SetText(on and (GetString(SI_CHECK_BUTTON_ON)) or GetString(SI_CHECK_BUTTON_OFF))
@@ -170,6 +177,8 @@ local function Filter(W)
     -- The page you are on stays unless the search hides it; then the first one found opens.
     if first and sw.selected and words ~= "" and not zo_plainstrfind(sw.selected.words, words) then
         Select(W, first.entry)
+    elseif sw.current and sw.current.furyDraw then
+        sw.current.furyDraw()   -- a kind of help keeps only its rows with the word
     end
 end
 
@@ -178,7 +187,7 @@ local function AddSearch(W, top)
     local T, win, name = W.T, W.win, W.name
     local searchBack = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Search", win, "ZO_EditBackdrop")
     searchBack:SetDimensions(MENU_W, 30)
-    searchBack:SetAnchor(TOPLEFT, win, TOPLEFT, PAD, top)
+    searchBack:SetAnchor(TOPLEFT, W.frame, TOPLEFT, PAD, top)
     W.search = WINDOW_MANAGER:CreateControlFromVirtual(name .. "SearchEdit", searchBack, "ZO_DefaultEditForBackdrop")
     T.SkinEdit(searchBack, W.search)
     local hint = Label(W, searchBack, T.FONT_BODY, T.MUTED, MENU_W - 20)
@@ -229,7 +238,7 @@ local function AddMenu(W, menuTop)
     local T, sw, win, name = W.T, W.sw, W.win, W.name
     W.menu = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Menu", win, "ZO_ScrollContainer")
     W.menu:SetAnchor(TOPLEFT, menuTop, BOTTOMLEFT, 0, 10)
-    W.menu:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, PAD, -PAD)
+    W.menu:SetAnchor(BOTTOMLEFT, W.frame, BOTTOMLEFT, PAD, -PAD)
     W.menu:SetWidth(MENU_W)
     W.menuChild = W.menu:GetNamedChild("ScrollChild")
     -- The menu rows you see first are made at once, the rest (below the fold) a few per frame.

@@ -44,7 +44,8 @@ local function Same(a, b, depth)
 end
 
 -- Kept parts as a tree keep is nil (nothing kept), or a table where keep[k] == true keeps part k as
--- each account has it and keep[k] == { ... } keeps some of the parts inside k.
+-- each account has it and keep[k] == { ... } keeps some of the parts inside k. keep["+"] == true
+-- keeps the parts the main doesn't have.
 local function SubKeep(keep, k)
     if type(keep) ~= "table" then return nil end
     local own, any = keep[k], keep["*"]
@@ -73,7 +74,7 @@ local function SameExcept(a, b, keep, depth)
         local sub = SubKeep(keep, k)
         if sub ~= true and not SameExcept(v, b[k], sub, depth + 1) then return false end
     end
-    for k, v in pairs(b) do
+    for k, v in pairs(keep["+"] and EMPTY or b) do
         local sub = SubKeep(keep, k)
         if sub ~= true and a[k] == nil and not SameExcept(nil, v, sub, depth + 1) then return false end
     end
@@ -101,7 +102,7 @@ local function Merge(main, mine, keep, depth)
     if type(mine) == "table" then
         for k, v in pairs(mine) do
             local sub = SubKeep(keep, k)
-            if sub == true then
+            if sub == true or (keep["+"] and out[k] == nil) then
                 out[k] = v
             elseif type(sub) == "table" and type(v) == "table" and out[k] == nil and depth < 60 then
                 out[k] = Merge(nil, v, sub, depth + 1)

@@ -1,7 +1,6 @@
 InventoryCompanion = InventoryCompanion or {}
 local this = InventoryCompanion
 
-local CONTEXT_MENU_DELAY_MS = 50
 local PARTIAL_STOW_GEMMIFIABLE_DIALOG = "INVENTORYCOMPANION_PARTIAL_STOW_GEMMIFIABLE"
 
 ZO_Dialogs_RegisterCustomDialog(PARTIAL_STOW_GEMMIFIABLE_DIALOG, {
@@ -159,16 +158,8 @@ local function AddContextMenuItems(rowControl)
             AddCraftBagStowOptions(slotIndex, currentCount, itemLink)
         end
     end
-
-    ShowMenu()
-end
-
-local function AddContextMenuItemsWithDelay(rowControl)
-    zo_callLater(function()
-        AddContextMenuItems(rowControl)
-    end, CONTEXT_MENU_DELAY_MS)
 end
 
 function this.InitContextMenus()
-    ZO_PreHook("ZO_InventorySlot_ShowContextMenu", AddContextMenuItemsWithDelay)
+    LibCustomMenu:RegisterContextMenu(AddContextMenuItems, LibCustomMenu.CATEGORY_LATE)
 end

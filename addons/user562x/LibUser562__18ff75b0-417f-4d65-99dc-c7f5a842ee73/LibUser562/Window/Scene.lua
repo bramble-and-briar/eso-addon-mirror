@@ -190,6 +190,7 @@ function S.ReleaseData()
     S.bodyScrollOption = nil
     for i = #S.stack, 1, -1 do S.stack[i] = nil end
     ZO_ClearTable(S.pageEntries)
+    ZO_ClearTable(S.pageInside)
     ZO_ClearTable(S.rootPages)
     ZO_ClearTable(S.keybindState)
 end
@@ -388,6 +389,7 @@ end
 function Panel:RefreshPages()
     if S.panel ~= self or not S.IsShowing() then return end
     ZO_ClearTable(S.pageEntries)
+    ZO_ClearTable(S.pageInside)
     local top = S.CurrentPage()
     if top and S.settingsList then top.index = S.settingsList:GetSelectedIndex() end
     S.InvalidateAll()

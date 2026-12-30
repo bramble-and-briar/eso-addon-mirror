@@ -47,7 +47,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Vigor Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/Vigor-Tracker__2aa54bfe-011a-4602-830c-7304cc48ba5d) | codeWarrior82 | Console | — |
 | [VisiblePickpocketPing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/VisiblePickpocketPing__1895) | manavortex | PC / Mac | 1.4 |
 | [VisitHouse](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheNickm2/VisitHouse__2933) | TheNickm2 | PC / Mac | 2.0.0 |
-| [Visual Keybinds](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mystara/Visual-Keybinds__5302) | Mystara | PC / Mac | 1.0.1 |
+| [Visual Keybinds](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mystara/Visual-Keybinds__5302) | Mystara | PC / Mac | 1.1.2 |
 | [Visual Swap - Lightweight & Clean Swap Indicator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lahabria/Visual-Swap---Lightweight-Clean-Swap-Indicator__2670) | Lahabria | PC / Mac | 1.0 |
 | [Vixen's Combat Text](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Vixen-s-Combat-Text__06c46d53-3301-44b3-92fe-8d19165f5d93) | Vixen_Hunny | Console | — |
 | [Vixen's Effect Viewer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Vixen-s-Effect-Viewer__7a48fb7e-4903-4ff4-8d74-c6050c85363a) | Vixen_Hunny | Console | — |

@@ -16,6 +16,8 @@ local patternDraftProfile
 local patternDraftRules
 local ruleSections = {}
 local selectedGroupName = nil
+local iconPickerGroup, iconPickerProfile
+local iconDraftGroup, iconDraftProfile
 local searchQuery = ""
 local filterTransferEnabled, filterTransferDisabled = true, true
 local filteredSelectionCleared = false
@@ -501,53 +503,6 @@ local function SaveMarkerChange(groupName, oldId, oldKind, newId, newKind)
     this.StartTrackerMarkerPolling()
 end
 
--- Called only inside the acceptance runner's isolated profile/side-effect scope.
-function this.RunGroupMarkerAcceptanceTests()
-    local originalDrafts, originalGroup, originalProfile = draftMarkers, draftGroupName, draftProfile
-    local results = {}
-    local function Run(name, callback)
-        local ok, err = pcall(callback)
-        results[#results + 1] = (ok and "PASS " or "FAIL ") .. "Acceptance editor: " .. name
-            .. (ok and "" or ": " .. tostring(err))
-    end
-    ClearMarkerDrafts()
-    Run("add, replace, deduplicate, move and delete markers", function()
-        local key = "acceptance"
-        SaveMarkerChange(key, nil, nil, 1, "include")
-        SaveMarkerChange(key, nil, nil, 2, "include")
-        SaveMarkerChange(key, 1, "include", 2, "exclude")
-        local conditions = this.GetRuntimeRules()[key].markerConditions
-        assert(#conditions.include == 0 and #conditions.exclude == 1 and conditions.exclude[1] == 2)
-        SaveMarkerChange(key, 2, "exclude", 2, "include")
-        conditions = this.GetRuntimeRules()[key].markerConditions
-        assert(#conditions.include == 1 and conditions.include[1] == 2 and #conditions.exclude == 0)
-        SaveMarkerChange(key, 2, "include", nil, nil)
-        assert(this.GetRuntimeRules()[key].markerConditions == nil)
-    end)
-    Run("drafts stay unsaved and clear on group/profile departure and close", function()
-        local before = this.CopySavedValue(this.GetSettingsProfile())
-        local profile = this.GetSettingsProfile()
-        local draft = AddMarkerDraft("acceptance", profile)
-        assert(#draftMarkers == 1 and draft.isExclusion == false)
-        ClearDepartedMarkerDrafts("acceptance", profile)
-        assert(#draftMarkers == 1)
-        RemoveMarkerDraft(draft)
-        assert(#draftMarkers == 0)
-        AddMarkerDraft("acceptance", profile)
-        ClearDepartedMarkerDrafts("another", profile)
-        assert(#draftMarkers == 0)
-        AddMarkerDraft("acceptance", profile)
-        ClearDepartedMarkerDrafts("acceptance", {})
-        assert(#draftMarkers == 0)
-        AddMarkerDraft("acceptance", profile)
-        ClearMarkerDrafts()
-        assert(#draftMarkers == 0 and draftGroupName == nil and draftProfile == nil)
-        assert(this.SavedValuesEqual(before, profile), "Draft changed saved profile")
-    end)
-    draftMarkers, draftGroupName, draftProfile = originalDrafts, originalGroup, originalProfile
-    return results
-end
-
 local function GetOrCreateMarkerRow(scrollChild, index)
     local row = markerRows[index]
     if not row then
@@ -704,6 +659,16 @@ local function PopulateFilterRow(row, filter, definitions, groupName, groupFilte
     local isEditing = original and editingFilter and editingFilter.kind == kind
         and SameFilter(editingFilter.original, original)
     local selectedId = draft and draft.id or isEditing and editingFilter.id or original and original.id
+    local icon = GetControl(row, "Icon")
+    local function IsTTCFilter(id)
+        return id == "ttcTrash" or id == "ttcTreasure" or id == "ttcJackpot" or id == "ttcUnknown"
+    end
+    local ttcReason = this.TamrielTradeCentre.GetConditionsInactiveReason({
+        include = { { id = "ttcTrash" } }, exclude = {},
+    })
+    local isTTC = IsTTCFilter(selectedId)
+    icon:SetTexture(isTTC and "EsoUI/Art/TradingHouse/tradinghouse_sell_tabicon_disabled.dds"
+        or "EsoUI/Art/WorldMap/map_indexIcon_filters_up.dds")
     local usedIds, usedCharacters = {}, {}
     for _, section in ipairs({ "include", "exclude" }) do
         for _, other in ipairs(groupFilters[section]) do
@@ -746,8 +711,11 @@ local function PopulateFilterRow(row, filter, definitions, groupName, groupFilte
     for _, definition in ipairs(definitions) do
         if definition.id ~= selectedId and not usedIds[definition.id]
             and (not definition.characterParameter or #availableCharacters > 0) then
-            local entry = combo:CreateItemEntry(definition.name, function(_, _, itemData, selectionChanged)
+            local reason = IsTTCFilter(definition.id) and ttcReason or nil
+            local entry = combo:CreateItemEntry(definition.name .. (reason and " (" .. reason .. ")" or ""),
+                function(_, _, itemData, selectionChanged)
                 if not selectionChanged then return end
+                if reason then return end
                 if not IsCurrentRow() then return end
                 assert(itemData and itemData.filterId, "Filter selection is missing its ID")
                 if itemData.characterParameter then
@@ -762,12 +730,13 @@ local function PopulateFilterRow(row, filter, definitions, groupName, groupFilte
                     if draft then RemoveFilterDraft(draft) end
                     SaveFilterChange(groupName, original, kind, { id = itemData.filterId }, kind)
                 end
-            end)
+            end, reason == nil)
             entry.filterId, entry.characterParameter = definition.id, definition.characterParameter
             combo:AddItem(entry)
         end
     end
-    combo:SetSelectedItem(selectedDefinition and selectedDefinition.label or "Select a filter")
+    local selectedLabel = selectedDefinition and selectedDefinition.label or "Select a filter"
+    combo:SetSelectedItem(selectedLabel .. (isTTC and ttcReason and " (" .. ttcReason .. ")" or ""))
 
     if isCharacter or showSummary then
         local available = false
@@ -986,6 +955,76 @@ local function PopulateSingleGroupPane(activeRules)
 
     local ruleData = activeRules[selectedGroupName]
     local displayName = ruleData.displayName
+    local iconSettings = GetControl(rightPane, "IconSettings")
+    iconSettings:SetHidden(this.SettingsVersion < 17)
+    if this.SettingsVersion >= 17 then
+        local automatic, choose, preview = GetControl(iconSettings, "Automatic"),
+            GetControl(iconSettings, "Choose"), GetControl(iconSettings, "Preview")
+        local automaticLabel = GetControl(iconSettings, "AutomaticLabel")
+        this.ConfigureFlatEditorButton(choose)
+        local checked = ruleData.iconAutomatic and iconDraftGroup ~= selectedGroupName
+        ZO_CheckButton_SetCheckState(automatic, checked)
+        choose:SetEnabled(not checked)
+        this.SetFlatEditorButtonCurrent(choose, not checked and ruleData.icon ~= nil)
+        preview:SetHidden(checked or ruleData.icon == nil)
+        if not checked and ruleData.icon then
+            preview:SetTexture(ruleData.icon)
+            if ruleData.iconColor then preview:SetColor(unpack(ruleData.iconColor))
+            else preview:SetColor(1, 1, 1, 1) end
+        end
+        local groupKey, profile = selectedGroupName, this.GetSettingsProfile()
+        local function RefreshIcon()
+            if not this.TrackingSnapshot.GetSnapshot() then
+                this.TrackingSnapshot.RequestRefresh()
+            end
+            this.RefreshItemTrackerPanel()
+            this.TrackingSnapshot.UpdateConsumers()
+            this.RefreshCurrencyPanel()
+            this.UpdateEventRegistry()
+            this.RefreshGroupsEditor()
+        end
+        local function SetAutomatic(enabled)
+            assert(selectedGroupName == groupKey and this.GetSettingsProfile() == profile,
+                "Group icon action targets a previous selection")
+            local current = assert(this.GetRuntimeRules()[groupKey], "Group icon target disappeared")
+            iconDraftGroup, iconDraftProfile = nil, nil
+            if not enabled and current.icon == nil then
+                iconDraftGroup, iconDraftProfile = groupKey, profile
+                this.RefreshGroupsEditor()
+            elseif current.iconAutomatic == enabled then
+                this.RefreshGroupsEditor()
+            else
+                this.SetRuleIconAutomatic(groupKey, enabled)
+                RefreshIcon()
+            end
+        end
+        ZO_CheckButton_SetToggleFunction(automatic, function(_, enabled) SetAutomatic(enabled) end)
+        automaticLabel:SetHandler("OnMouseDown", function() SetAutomatic(not checked) end)
+        choose:SetHandler("OnClicked", function()
+            assert(selectedGroupName == groupKey and this.GetSettingsProfile() == profile,
+                "Group icon action targets a previous selection")
+            local current = assert(this.GetRuntimeRules()[groupKey], "Group icon target disappeared")
+            assert(not current.iconAutomatic or iconDraftGroup == groupKey and iconDraftProfile == profile,
+                "Choose icon is disabled in automatic mode")
+            iconPickerGroup, iconPickerProfile = groupKey, profile
+            this.IconPicker.Open(current.icon, current.iconColor, function(icon, color)
+                assert(selectedGroupName == groupKey and this.GetSettingsProfile() == profile,
+                    "Group icon selection targets a previous selection")
+                iconPickerGroup, iconPickerProfile = nil, nil
+                iconDraftGroup, iconDraftProfile = nil, nil
+                this.SetRuleIcon(groupKey, icon, color)
+                RefreshIcon()
+            end, function()
+                iconPickerGroup, iconPickerProfile = nil, nil
+                if iconDraftGroup == groupKey and iconDraftProfile == profile then
+                    iconDraftGroup, iconDraftProfile = nil, nil
+                    if selectedGroupName == groupKey and this.GetSettingsProfile() == profile then
+                        this.RefreshGroupsEditor()
+                    end
+                end
+            end)
+        end)
+    end
 
     if selectedGroupName == "miscellaneous" then
         titleLabel:SetText(string.format("Group Name: %s (Special Group)", displayName))
@@ -1289,6 +1328,15 @@ function this.RefreshGroupsEditor()
     local groupNames, activeRules = GetSortedGroupNames()
 
     PopulateGroupListPane(groupNames, activeRules)
+    if iconDraftGroup and (iconDraftGroup ~= selectedGroupName
+        or iconDraftProfile ~= this.GetSettingsProfile()) then
+        iconDraftGroup, iconDraftProfile = nil, nil
+    end
+    if iconPickerGroup and (iconPickerGroup ~= selectedGroupName
+        or iconPickerProfile ~= this.GetSettingsProfile()) then
+        this.IconPicker.Cancel()
+        iconPickerGroup, iconPickerProfile = nil, nil
+    end
     ClearDepartedMarkerDrafts(selectedGroupName, this.GetSettingsProfile())
     if filterDraftGroup and (filterDraftGroup ~= selectedGroupName
         or filterDraftProfile ~= this.GetSettingsProfile()
@@ -1337,6 +1385,11 @@ InventoryCompanion_GroupsWindow:SetHandler("OnEffectivelyShown", function()
 end)
 
 InventoryCompanion_GroupsWindow:SetHandler("OnEffectivelyHidden", function()
+    iconDraftGroup, iconDraftProfile = nil, nil
+    if this.SettingsVersion >= 17 then
+        this.IconPicker.Cancel()
+        iconPickerGroup, iconPickerProfile = nil, nil
+    end
     ClearMarkerDrafts()
     ClearFilterDrafts()
     ClearPatternDrafts()

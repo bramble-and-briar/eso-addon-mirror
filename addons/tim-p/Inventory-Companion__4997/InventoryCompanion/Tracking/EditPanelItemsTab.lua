@@ -181,7 +181,7 @@ local function CollectUntrackedItems(trackedRules, seenItemIds, sortedEntries)
     
     local untrackedSeen = {}
     
-    local untrackedItems = this.Scanning.GetBagContents(bagList, function(item)
+    local untrackedItems = this.InventoryScanner.GetBagContents(bagList, function(item)
         if seenItemIds[item.itemId] or untrackedSeen[item.itemId] then return false end
         
         for _, ruleData in pairs(trackedRules) do
@@ -325,13 +325,16 @@ local function ConfigureRowStateStyles(row, entry)
     local grouping = GetControl(row, "Grouping")
     grouping:SetHidden(not entry.isRule)
     if entry.isRule then
-        ApplyStyle("Grouping", true, display.group and "Grouped" or "Not grouped")
+        local label = display.displayMode == "headingOnly" and "Heading only"
+            or (display.group and "Grouped" or "Not grouped")
+        ApplyStyle("Grouping", true, label)
     end
 end
 
 local OpenRowOptions
 OpenRowOptions = function(row, entry, kind, refreshCallback)
-    assert(kind == "Show" or kind == "Notify", "Unknown tracking option column: " .. tostring(kind))
+    assert(kind == "Show" or kind == "Notify" or kind == "Grouping",
+        "Unknown tracking option column: " .. tostring(kind))
     if optionsTarget and optionsTarget.entry == entry and optionsTarget.kind == kind then
         this.CloseItemRowOptions()
         return
@@ -349,12 +352,19 @@ OpenRowOptions = function(row, entry, kind, refreshCallback)
             { "Both", { { "showBackpack", true }, { "showBank", true } } },
             { "None", { { "showBackpack", false }, { "showBank", false } } },
         }
-    else
+    elseif kind == "Notify" then
         fields = {
             { "HUD", { { "notifyChat", false }, { "notifyHud", true } } },
             { "Chat", { { "notifyChat", true }, { "notifyHud", false } } },
             { "Both", { { "notifyChat", true }, { "notifyHud", true } } },
             { "None", { { "notifyChat", false }, { "notifyHud", false } } },
+        }
+    else
+        assert(entry.isRule and this.SettingsVersion >= 17, "Grouping choices require a schema-17 group")
+        fields = {
+            { "Grouped", "grouped" },
+            { "Not grouped", "ungrouped" },
+            { "Heading only", "headingOnly" },
         }
     end
     for index = 1, 4 do
@@ -366,7 +376,14 @@ OpenRowOptions = function(row, entry, kind, refreshCallback)
             option:SetHandler("OnClicked", function()
                 assert(optionsTarget == target, "Item row options action targets an obsolete popup")
                 this.CloseItemRowOptions()
-                SetEntryFlags(entry, field[2], refreshCallback)
+                if kind == "Grouping" then
+                    ResolveEntryData(entry)
+                    this.SetRuleDisplayMode(entry.key, field[2])
+                    refreshCallback()
+                    this.UpdateEventRegistry()
+                else
+                    SetEntryFlags(entry, field[2], refreshCallback)
+                end
             end)
         end
     end
@@ -398,6 +415,10 @@ local function ConfigureRowClickHandlers(row, entry, refreshCallback)
     GetControl(row, "Notify"):SetHandler("OnClicked", function() OpenRowOptions(row, entry, "Notify", refreshCallback) end)
     GetControl(row, "Grouping"):SetHandler("OnClicked", function()
         assert(entry.isRule, "Grouping is only editable on group rows")
+        if this.SettingsVersion >= 17 then
+            OpenRowOptions(row, entry, "Grouping", refreshCallback)
+            return
+        end
         local display = this.ResolveItemDisplay(ResolveEntryData(entry).display)
         this.CloseItemRowOptions()
         SetEntryFlags(entry, { { "group", not display.group } }, refreshCallback)

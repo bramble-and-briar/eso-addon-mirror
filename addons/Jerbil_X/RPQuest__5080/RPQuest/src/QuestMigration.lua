@@ -9,6 +9,7 @@
 -- Ref: docs/adr/0023-alternativa-vampirica-dialogos-feed-rastro-y-esquema-v10.md
 -- Ref: docs/adr/0024-pergaminos-desbloqueables-en-puntos-de-descubrimiento.md
 -- Ref: docs/adr/0026-flujo-ordenado-multi-mapa-y-resolucion-de-mapa-por-paso.md
+-- Ref: docs/adr/0027-savedvars-account-wide-aisladas-por-megaservidor.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -418,6 +419,49 @@ local function IsCharacterBucket(charData)
         or type(charData.ingestedMailIds) == "table"
         or type(charData.draft) == "table"
         or type(charData.settings) == "table"
+end
+
+-- Raw fields defined directly on the ZO_SavedVars proxy table bypass __newindex if assigned.
+local SAVED_VARS_RESERVED_KEYS = {
+    version = true,
+    default = true,
+    GetInterfaceForCharacter = true,
+    ResetToDefaults = true,
+}
+
+-- Pre-#541 builds stored account-wide data under the shared "Default" profile; copy it once into the active
+-- megaserver profile and leave the original untouched as a backup.
+function QuestMigration:MigrateLegacyDefaultProfile(rawRoot, displayName, worldName, savedVars, svVersion)
+    if type(displayName) ~= "string" or displayName == "" then
+        error(string.format("RPQuest: MigrateLegacyDefaultProfile requires a non-empty displayName string, got %q", tostring(displayName)))
+    end
+    if type(worldName) ~= "string" or worldName == "" or worldName == "Default" then
+        error(string.format("RPQuest: MigrateLegacyDefaultProfile requires a megaserver profile name, got %q", tostring(worldName)))
+    end
+    if type(savedVars) ~= "table" or type(svVersion) ~= "number" then
+        error(string.format("RPQuest: MigrateLegacyDefaultProfile requires savedVars table and numeric svVersion, got %s / %s", type(savedVars), type(svVersion)))
+    end
+    if savedVars.migratedLegacyDefaultProfile then
+        return false
+    end
+
+    local legacy = type(rawRoot) == "table"
+        and type(rawRoot["Default"]) == "table"
+        and type(rawRoot["Default"][displayName]) == "table"
+        and rawRoot["Default"][displayName]["$AccountWide"]
+    -- Mirrors ZO_SavedVars: data with a missing or older version would have been wiped on load.
+    if type(legacy) ~= "table" or type(legacy.version) ~= "number" or legacy.version < svVersion then
+        savedVars.migratedLegacyDefaultProfile = true
+        return false
+    end
+
+    for key, value in pairs(legacy) do
+        if not SAVED_VARS_RESERVED_KEYS[key] then
+            savedVars[key] = DeepCopyValue(value)
+        end
+    end
+    savedVars.migratedLegacyDefaultProfile = true
+    return true
 end
 
 function QuestMigration:MigrateCharacterSavedVars(rawRoot, displayName, savedVars, currentCharId)

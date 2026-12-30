@@ -63,6 +63,7 @@ Inner.AddPart(function(T)
                 header = option
                 box = { type = "submenu", name = option.name, controls = {}, fixed = option.fixed,
                         furyPlain = option.name, state = option.state,   -- for the settings window
+                        furyRows = option.furyRows, furyRest = option.furyRest,
                         tooltip = string.format(GetString(SI_LIBFURY_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS), option.name)
                             .. (option.tip and (" " .. option.tip) or "") }
                 if option.state then box.name = StateName(option.name, option.state) end
@@ -92,7 +93,8 @@ end)
 local function NamePicks(option, text, drop)
     function drop:RefreshSelectedItemText()
         local picked, names = {}, {}
-        for _, item in ipairs(self:GetSelectedItemData()) do picked[item.name] = true end
+        -- Nothing is picked while the list is being made (the game refreshes the text before it has its picks).
+        for _, item in ipairs(self:GetSelectedItemData() or {}) do picked[item.name] = true end
         for _, choice in ipairs(option.choices) do
             if picked[choice] then names[#names + 1] = choice end
         end

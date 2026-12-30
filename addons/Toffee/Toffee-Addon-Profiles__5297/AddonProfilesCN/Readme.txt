@@ -1,5 +1,5 @@
 Toffee Addon Profiles · 插件分类
-1.4.1  /  Toffee  /  ESO PC, keyboard and mouse
+1.4.2  /  Toffee  /  ESO PC, keyboard and mouse
 
 Install
 Extract the AddonProfilesCN folder into Documents\Elder Scrolls Online\live\AddOns.
@@ -19,6 +19,10 @@ In Enable, check add-ons to turn on. In Disable, check add-ons to turn off.
 In All Add-ons, a check means enabled. Click a name for details or a category to edit it.
 Click Preview changes, then Apply & Reload when you are out of combat and ready.
 Undo last switch restores the last set of switches after you review it.
+
+1.4.2 · Switching profiles
+
+Before applying changes, the add-on saves your current selection for Undo. Loading a profile on logout leaves your Personal or Shared view unchanged.
 
 1.4.1 · Separate settings for each server
 
@@ -85,6 +89,10 @@ Install missing dependencies separately. This add-on does not download or delete
 在「全部插件」里打勾表示启用，点名称查看依赖。点击「预览变更」核对，脱战后「确认并重载」。
 关闭必需库会先列出受影响的项目，确认后一起取消勾选。可选依赖信息不全时会保留可能共用的库。
 目录随版本更新，无需额外程序。LibAddonMenu-2.0 仅作为备用设置入口。
+
+1.4.2 · 配置切换
+
+切换前会先记录当前插件开关，方便还原。登出时加载配置会保留你选定的「当前角色」或「账号共享」视图。
 
 1.4.1 · 配置按服务器独立保存
 

@@ -1,3 +1,4 @@
+local HavocBigPack = HavocBigPack
 -- Havoc BigPack: visual in-game lockpicking indicators, never automates input.
 local ADDON="HavocBigPack"
 local EM,WM=EVENT_MANAGER,WINDOW_MANAGER
@@ -32,7 +33,7 @@ end
 local function loaded(_,name)
     if name~=ADDON then return end
     EM:UnregisterForEvent(ADDON.."Lockpick",EVENT_ADD_ON_LOADED)
-    cfg=ZO_SavedVars:NewAccountWide("HavocBigPackSettings",1,"Skin",{lockpick=true})
+    cfg=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,"Skin",{lockpick=true})
     SLASH_COMMANDS["/havocbigpacklockpick"]=function(arg)cfg.lockpick=arg=="an" or (arg~="aus" and not cfg.lockpick);update()end
     EM:RegisterForEvent(ADDON.."Lockpick",EVENT_PLAYER_ACTIVATED,initialize)
 end

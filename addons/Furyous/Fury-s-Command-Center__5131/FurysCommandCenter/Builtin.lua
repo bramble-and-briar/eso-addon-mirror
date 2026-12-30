@@ -121,10 +121,7 @@ local function CapLine(item)
     return zo_strformat(GetString(SI_FURYSCOMMANDCENTER_CAP_LINE), item.name, LibFury.Num(item.have), LibFury.Num(item.most))
 end
 
--- The tiles
-local function Tiles()
-    local list = {}
-
+local function BagTile(list)
     if not FurysInventoryLedger then
         list[#list + 1] = {
             id = "FurysCommandCenter.bag", name = GetString(SI_FURYSCOMMANDCENTER_BAG_ALMOST_FULL), order = 10,
@@ -145,7 +142,9 @@ local function Tiles()
             open = OpenScene("inventory"),
         }
     end
+end
 
+local function RepairTile(list)
     list[#list + 1] = {
         id = "FurysCommandCenter.repair", name = GetString(SI_FURYSCOMMANDCENTER_GEAR_NEEDS_REPAIR), order = 20,
         glyph = "EsoUI/Art/Vendor/vendor_tabIcon_repair_up.dds",
@@ -172,7 +171,9 @@ local function Tiles()
         end,
         open = OpenScene("inventory"),
     }
+end
 
+local function ChargeTile(list)
     list[#list + 1] = {
         id = "FurysCommandCenter.charge", name = GetString(SI_FURYSCOMMANDCENTER_WEAPON_CHARGE_LOW), order = 30,
         glyph = "EsoUI/Art/Inventory/inventory_tabIcon_weapons_up.dds",
@@ -200,7 +201,9 @@ local function Tiles()
         end,
         open = OpenScene("inventory"),
     }
+end
 
+local function MailTile(list)
     list[#list + 1] = {
         id = "FurysCommandCenter.mail", name = GetString(SI_FURYSCOMMANDCENTER_UNREAD_MAIL), order = 40,
         glyph = "EsoUI/Art/MainMenu/menuBar_mail_up.dds",
@@ -214,7 +217,10 @@ local function Tiles()
         tip = GetString(SI_FURYSCOMMANDCENTER_MAIL_YOU_HAVEN_T_OPENED_YET),
         open = OpenScene("mailInbox"),
     }
+end
 
+-- A currency close to the most you can hold.
+local function CapTile(list)
     list[#list + 1] = {
         id = "FurysCommandCenter.currencyCap", name = GetString(SI_FURYSCOMMANDCENTER_CAP_NAME), order = 50,
         glyph = GetCurrencyKeyboardIcon(CURT_TRANSMUTE_CRYSTALS),
@@ -238,7 +244,10 @@ local function Tiles()
         end,
         open = OpenScene("inventory"),
     }
+end
 
+-- Riding and skill points; the Character Toolset has tiles of its own for these.
+local function CharacterTiles(list)
     if not FurysCharacterTracker then
         list[#list + 1] = {
             id = "FurysCommandCenter.riding", name = GetString(SI_FURYSCOMMANDCENTER_RIDING_LESSON_READY), order = 60,
@@ -263,6 +272,17 @@ local function Tiles()
             open = OpenScene("skills"),
         }
     end
+end
+
+-- The tiles
+local function Tiles()
+    local list = {}
+    BagTile(list)
+    RepairTile(list)
+    ChargeTile(list)
+    MailTile(list)
+    CapTile(list)
+    CharacterTiles(list)
     return list
 end
 

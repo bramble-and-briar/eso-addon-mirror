@@ -1,3 +1,5 @@
+local HavocBigPack, DL_OVERLAY, MOUSE_BUTTON_INDEX_LEFT, TOPLEFT, math, string, tostring, type = HavocBigPack, DL_OVERLAY, MOUSE_BUTTON_INDEX_LEFT, TOPLEFT, math, string, tostring, type
+local unpack = unpack
 -- Havoc BigPack: health, magicka, stamina display and real health shield.
 local ADDON="HavocBigPack"
 local EM,WM=EVENT_MANAGER,WINDOW_MANAGER
@@ -8,7 +10,7 @@ local bars,nativeAlpha={},{}
 local WIDTH,HEIGHT,STEP=286,28,31
 local gold={.94,.76,.39,1}
 
-local function tr(de,en) return HavocBigPackLocale.IsGerman() and de or en end
+local function tr(de,en) return HavocBigPack.Locale.IsGerman() and de or en end
 local function clamp(n,a,b) return math.max(a,math.min(b,n)) end
 local function rect(c,p,x,y,w,h)
     c:ClearAnchors();c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y);c:SetDimensions(w,h)
@@ -103,7 +105,7 @@ local function update()
     local managed=sceneActive("hud") or sceneActive("hudui") or sceneActive("havocBigPackInventory")
     local valid=settings.enabled and not IsUnitDead("player")
     local visible=valid and hud
-    local editing=visible and HavocBigPackLocale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
+    local editing=visible and HavocBigPack.Locale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
     if visible then
         for _,bar in ipairs(bars) do
             local current,maximum=GetUnitPower("player",bar.power)
@@ -153,7 +155,7 @@ end
 local function loaded(_,name)
     if name~=ADDON then return end
     EM:UnregisterForEvent(ADDON.."Resources",EVENT_ADD_ON_LOADED)
-    settings=ZO_SavedVars:NewAccountWide("HavocBigPackResourcesSettings",1,nil,{enabled=true,scale=100})
+    settings=HavocBigPack.NewWorldSavedVars("HavocBigPackResourcesSettings",1,nil,{enabled=true,scale=100})
     root=WM:CreateTopLevelWindow(ADDON.."Resources")
     root:SetMouseEnabled(false);root:SetHidden(true);root:SetDrawLayer(DL_OVERLAY)
     bars[1]=makeBar(1,COMBAT_MECHANIC_FLAGS_HEALTH,tr("Leben","Health"),{.62,.075,.09,.96})
@@ -197,6 +199,7 @@ local function loaded(_,name)
     end
     EM:RegisterForUpdate(ADDON.."ResourcesUpdate",100,update)
     EM:RegisterForEvent(ADDON.."ResourcePower",EVENT_POWER_UPDATE,function(_,unitTag) if unitTag=="player" then update() end end)
+    EM:AddFilterForEvent(ADDON.."ResourcePower",EVENT_POWER_UPDATE,REGISTER_FILTER_UNIT_TAG,"player")
     update()
 end
 EM:RegisterForEvent(ADDON.."Resources",EVENT_ADD_ON_LOADED,loaded)

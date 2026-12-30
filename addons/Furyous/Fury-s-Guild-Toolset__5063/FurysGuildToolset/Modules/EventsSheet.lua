@@ -354,8 +354,9 @@ function Events:Values(state, name, open)
     local ev = state.ev
     local need = self:NeedText(state, open)
     local tag = TrialTag(ev)
+    local title = Events.ShownName(ev.title)
     return {
-        event = tag and string.format("%s (%s)", ev.title, tag) or ev.title, time = state.startTs and Relative(state.startTs)
+        event = tag and string.format("%s (%s)", title, tag) or title, time = state.startTs and Relative(state.startTs)
             or Events.ChatTime(ev) or "now", date = Events.ChatTime(ev) or "", me = GetDisplayName(), name = name or "",
         need = need ~= "" and need or GetString(SI_FURYSGUILDTOOLSET_MORE_PEOPLE),
         cp = (ev.minCP or 0) > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_CP_2), ev.minCP) or "",

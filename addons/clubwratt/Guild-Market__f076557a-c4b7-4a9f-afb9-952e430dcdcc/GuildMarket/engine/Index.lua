@@ -3,7 +3,7 @@
 --
 --   Index.Due(item, now) -> why or nil   why the record is to be made anew, 1 to 5: it was never made; a fact of
 --                          the item moved since; another recipe stands; a listing of it ended; it was made a day ago or
---                          more. What ages in a record until then, on purpose: how much its traders sell, their ranks
+--                          more. What ages in a record until then, on purpose: how much its traders sell, their reach
 --                          but for a far move (engine/IndexReach), the hours they were watched, the medians all items
 --                          share, a district at the weekly change, the age of every listing. The order of a list may
 --                          so miss a row for a day; a figure shown never rests on a record (Figures.Rests)

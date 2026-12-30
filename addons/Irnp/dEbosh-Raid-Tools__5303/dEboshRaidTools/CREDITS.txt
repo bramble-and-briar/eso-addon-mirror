@@ -13,7 +13,7 @@ INSPIRED BY / ИДЕИ ВЗЯТЫ ИЗ
 RdK Group Tool by Sordrak (@s0rdrak).
   https://www.esoui.com/downloads/info2475-RdKGroupTool.html
   Cyrodiil Status and Skill Timers are inspired by it.
-  Ultimate sharing is compatible with its data format.
+  If it is installed, the group ultimates it has received are shown on the group frames.
 
 Am I Blocking+ by Lykeion, based on Am I Blocking? by Qcell.
   https://www.esoui.com/downloads/info3929.html

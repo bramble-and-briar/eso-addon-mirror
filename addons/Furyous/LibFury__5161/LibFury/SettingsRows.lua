@@ -10,6 +10,7 @@ local Value, Plain, Suggested, TipOf, Off = S.Value, S.Plain, S.Suggested, S.Tip
 local ROW_H = 30
 local WIDGET_W = 230   -- room on the right of a row for its check box, slider or list
 local CHECK_W = 76     -- the same for a check box alone, in a row with a hint under its name
+local STACK_H = 34     -- room under the name for the widget, on a narrow page
 
 local function NewName(W)
     W.count = W.count + 1
@@ -42,7 +43,11 @@ local function Row(P, option, widgetHeight)
     local row = WINDOW_MANAGER:CreateControl(NewName(W), page, CT_CONTROL)
     row:SetMouseEnabled(true)
     local hint = W.walk and Value(option.hint)
-    local textWidth = width - (hint and option.type == "checkbox" and CHECK_W or WIDGET_W) - 16
+    -- On a narrow page (a card, P.stack) the widget sits under the name, and a check box beside it.
+    local isCheck = option.type == "checkbox"
+    local stack = P.stack and not isCheck
+    local textWidth = width - ((hint or P.stack) and isCheck and CHECK_W or WIDGET_W) - 16
+    if stack then textWidth = width end
     local label = Label(W, row, T.FONT_BODY, T.TEXT, textWidth)
     -- "suggested" after the name, in a walkthrough only. A word, not a color alone. Set
     -- before the row is measured, so a name that wraps gets its full height.
@@ -52,7 +57,9 @@ local function Row(P, option, widgetHeight)
         label:SetText(Plain(Value(option.name)))
     end
     local textHeight = label:GetTextHeight()
-    if hint then
+    if stack then
+        label:SetAnchor(TOPLEFT, row, TOPLEFT, 0, 4)
+    elseif hint then
         label:SetAnchor(TOPLEFT, row, TOPLEFT, 0, 4)
         local line = Label(W, row, T.Font(L.FONT_16), T.SUB, textWidth)
         line:SetText(hint)
@@ -62,6 +69,8 @@ local function Row(P, option, widgetHeight)
         label:SetAnchor(LEFT, row, LEFT, 0, 0)
     end
     local h = zo_max(ROW_H, textHeight + 8, widgetHeight or 0)
+    if stack then h = textHeight + 8 + STACK_H end
+    row.side, row.dy = stack and BOTTOMRIGHT or RIGHT, stack and -4 or 0   -- where its widget goes
     row:SetDimensions(width, h)
     local light = T.Rect(NewName(W), row, T.VIOLET, DL_BACKGROUND, 2)
     light:SetAnchor(TOPLEFT, row, TOPLEFT, -6, 0)
@@ -124,7 +133,7 @@ local function AddSlider(P, option)
     local row = Row(P, option)
     local value = Label(W, row, T.FONT_BOLD, T.TEXT, 48)
     value:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-    value:SetAnchor(RIGHT, row, RIGHT, -4, 0)
+    value:SetAnchor(row.side, row, row.side, -4, row.dy * 2)
     -- The game's own slider (ZO_Slider) in both themes; Fury's theme tints its track
     -- violet, the ESO theme leaves it as the game draws it.
     local slider = WINDOW_MANAGER:CreateControlFromVirtual(NewName(W), row, "ZO_Slider")
@@ -223,7 +232,7 @@ local function AddDropdown(P, option)
     -- The game's own dropdown, with the game's own list.
     local combo = WINDOW_MANAGER:CreateControlFromVirtual(NewName(W), row, "ZO_ComboBox")
     combo:SetDimensions(WIDGET_W, 28)
-    combo:SetAnchor(RIGHT, row, RIGHT, 0, 0)
+    combo:SetAnchor(row.side, row, row.side, 0, row.dy)
     local drop = ZO_ComboBox_ObjectFromContainer(combo)
     drop:SetSortsItems(false)
     drop:SetFont(T.FONT_BODY)
@@ -268,7 +277,7 @@ local function AddEditbox(P, option)
     local row = Row(P, option)
     local back = WINDOW_MANAGER:CreateControlFromVirtual(NewName(W), row, "ZO_EditBackdrop")
     back:SetDimensions(WIDGET_W, 28)
-    back:SetAnchor(RIGHT, row, RIGHT, 0, 0)
+    back:SetAnchor(row.side, row, row.side, 0, row.dy)
     local edit = WINDOW_MANAGER:CreateControlFromVirtual(back:GetName() .. "Edit", back, "ZO_DefaultEditForBackdrop")
     edit:SetMaxInputChars(option.maxChars or 200)
     T.SkinEdit(back, edit)

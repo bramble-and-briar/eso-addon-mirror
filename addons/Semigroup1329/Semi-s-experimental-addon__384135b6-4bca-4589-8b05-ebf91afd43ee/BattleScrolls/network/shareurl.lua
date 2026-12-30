@@ -92,7 +92,7 @@ end
 ---@alias SharePhase "idle"|"building"|"choosing"|"sending"|"done"|"failed"
 
 ---@class ShareChain
----@field parts string[] Base64 data parts
+---@field parts string[] What each part's URL carries after the session and language
 ---@field session string Upload session id
 ---@field lang string Game client language (drives the upload page's texts)
 ---@field nextSeq number Next unfired part (1-based; total+1 once every part has been fired)
@@ -282,8 +282,7 @@ end
 ---@param seq number
 ---@return string
 local function partUrl(seq)
-    return string.format("%s#s=%s&i=%d&n=%d&l=%s&d=%s",
-        BASE_URL, chain.session, seq, chain.total, chain.lang, chain.parts[seq])
+    return string.format("%s#s=%s&l=%s&%s", BASE_URL, chain.session, chain.lang, chain.parts[seq])
 end
 
 ---Counts the in-flight part as sent (or leaves it pending if declined) and
@@ -398,25 +397,58 @@ EVENT_MANAGER:RegisterForEvent("BattleScrollsShareUrlDecline", EVENT_REMOTE_SCEN
         end
     end)
 
----URL parts a byte stream will need once base64-coded (4 chars per 3 bytes,
----padded) and split at the selected size. Used to compare archive variants
----without materializing their base64.
----@param byteCount number
+---URL parts an export will need once base64-coded (4 chars per 3 bytes, padded) and split at the selected
+---size. Used to compare archive variants without materializing their base64.
+---@param exportResult ExportResult
 ---@param chunkDataChars number
----@return number
-local function partsForBytes(byteCount, chunkDataChars)
-    local b64Len = math.ceil(byteCount / 3) * 4
-    return math.max(1, math.ceil(b64Len / chunkDataChars))
+---@return number total
+---@return number shareParts Parts with a piece of the share. When the total is higher, the rest is for the debug block
+local function countParts(exportResult, chunkDataChars)
+    local shareChars = math.ceil(#exportResult.bytes / 3) * 4
+    local debugChars = math.ceil(#(exportResult.debugBytes or "") / 3) * 4
+    local shareParts = math.max(1, math.ceil(shareChars / chunkDataChars))
+    if shareChars + debugChars <= shareParts * chunkDataChars then return shareParts, shareParts end
+    return shareParts + math.ceil(debugChars / chunkDataChars), shareParts
+end
+
+---Splits an export into what the URL of each part carries. The last part always completes the share, so that its
+---tab is the one that shows the link. A debug block goes into that part if it fits, else into parts before it:
+---those before keep the numbers under which the upload page reports missing ones.
+---@param exportResult ExportResult
+---@param chunkDataChars number
+---@return string[]
+local function buildParts(exportResult, chunkDataChars)
+    local bytesToBase64 = BattleScrolls.export.bytesToBase64
+    local share, debugBlock = bytesToBase64(exportResult.bytes), bytesToBase64(exportResult.debugBytes or "")
+    local total, shareParts = countParts(exportResult, chunkDataChars)
+    local debugParts = math.max(total - shareParts, #debugBlock > 0 and 1 or 0)
+
+    ---@param index number
+    ---@return string
+    local function debugFields(index)
+        return string.format("xi=%d&xn=%d&x=%s", index, debugParts,
+            debugBlock:sub((index - 1) * chunkDataChars + 1, index * chunkDataChars))
+    end
+
+    local parts = {}
+    for i = 1, shareParts do
+        local fields = string.format("i=%d&n=%d&d=%s", i, shareParts,
+            share:sub((i - 1) * chunkDataChars + 1, i * chunkDataChars))
+        if i == shareParts then
+            for j = 1, total - shareParts do
+                parts[#parts + 1] = string.format("i=%d&n=%d&%s", #parts + 1, total, debugFields(j))
+            end
+            if total == shareParts and debugParts > 0 then fields = debugFields(1) .. "&" .. fields end
+        end
+        parts[#parts + 1] = fields
+    end
+    return parts
 end
 
 ---@param exportResult ExportResult
 ---@param chunkDataChars number
 local function startChain(exportResult, chunkDataChars)
-    local b64 = BattleScrolls.export.bytesToBase64(exportResult.bytes)
-    local parts = {}
-    for start = 1, #b64, chunkDataChars do
-        parts[#parts + 1] = b64:sub(start, start + chunkDataChars - 1)
-    end
+    local parts = buildParts(exportResult, chunkDataChars)
     chain = {
         parts = parts,
         session = newSessionId(),
@@ -490,8 +522,8 @@ function shareUrl.uploadInstance(instance)
             return
         end
         local bosses = export.buildInstanceArchiveAsync(instance, true):Await()
-        local fullParts = partsForBytes(#full.bytes, chunkDataChars)
-        local bossParts = partsForBytes(#bosses.bytes, chunkDataChars)
+        local fullParts = countParts(full, chunkDataChars)
+        local bossParts = countParts(bosses, chunkDataChars)
         if bossParts == fullParts then
             startChain(full, chunkDataChars)
             return

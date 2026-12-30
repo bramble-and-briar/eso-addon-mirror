@@ -342,6 +342,12 @@ local function BuildDetailActionButtons(tab, contentParent, panelName)
     end)
     tab.btnReadParchment:SetAnchor(TOPLEFT, tab.btnReset, BOTTOMLEFT, 0, 10)
     tab.btnReadParchment:SetHidden(true)
+
+    tab.btnResendReport = CreateStyledButton(panelName .. "_BtnResendReport", contentParent, 180, 32, Addon.Locale:Get("BTN_RESEND_REPORT"), function()
+        tab:ResendSelectedQuestReport()
+    end)
+    tab.btnResendReport:SetAnchor(TOPLEFT, tab.btnReset, BOTTOMLEFT, 0, 10)
+    tab.btnResendReport:SetHidden(true)
 end
 
 local function BuildEditorShowOnMapOptions(tab)
@@ -662,6 +668,27 @@ local function UpdatePlayerActionButtons(tab, selectedQuest, canCopy, canReadPar
             tab.btnReadParchment:SetAnchor(TOPLEFT, tab.btnActivate, BOTTOMLEFT, 0, 10)
         end
     end
+    local showResendReport = Addon.MailTransport ~= nil
+        and Addon.MailTransport.CanResendPendingReport ~= nil
+        and Addon.MailTransport:CanResendPendingReport(selectedQuest)
+    if tab.btnResendReport then
+        if showResendReport then
+            tab.btnResendReport:ClearAnchors()
+            if showReset then
+                tab.btnResendReport:SetAnchor(TOPLEFT, tab.btnReset, BOTTOMLEFT, 0, 10)
+            elseif tab.btnCopy and canCopy then
+                tab.btnResendReport:SetAnchor(TOPLEFT, tab.btnCopy, BOTTOMLEFT, 0, 10)
+            elseif tab.btnReadParchment and canReadParchment then
+                tab.btnResendReport:SetAnchor(TOPLEFT, tab.btnReadParchment, BOTTOMLEFT, 0, 10)
+            else
+                tab.btnResendReport:SetAnchor(TOPLEFT, anchorControl, BOTTOMLEFT, offsetX, offsetY)
+            end
+            tab.btnResendReport:SetHidden(false)
+        else
+            tab.btnResendReport:SetHidden(true)
+        end
+    end
+    return showResendReport and 42 or 0
 end
 
 local function UpdateDetailActionButtons(tab, selectedQuest, isOffered, isPrepared, anchorControl, offsetX, offsetY)
@@ -689,7 +716,9 @@ local function UpdateDetailActionButtons(tab, selectedQuest, isOffered, isPrepar
     if tab.btnShareCoop then tab.btnShareCoop:SetHidden(true) end
     if tab.btnShareCoopAccounts then tab.btnShareCoopAccounts:SetHidden(true) end
     if tab.btnReadParchment then tab.btnReadParchment:SetHidden(not canReadParchment) end
+    if tab.btnResendReport then tab.btnResendReport:SetHidden(true) end
 
+    local extraActionHeight = 0
     if isOffered then
         UpdateOfferedActionButtons(tab, canCopy)
     elseif needsMigration then
@@ -697,12 +726,13 @@ local function UpdateDetailActionButtons(tab, selectedQuest, isOffered, isPrepar
     elseif isPrepared then
         UpdatePreparedActionButtons(tab, selectedQuest, canCopy, canReadParchment)
     else
-        UpdatePlayerActionButtons(tab, selectedQuest, canCopy, canReadParchment, isTutorial, anchorControl, offsetX, offsetY)
+        extraActionHeight = UpdatePlayerActionButtons(tab, selectedQuest, canCopy, canReadParchment, isTutorial, anchorControl, offsetX, offsetY)
     end
 
     if tab.keybindStripDescriptor then
         KEYBIND_STRIP:UpdateKeybindButtonGroup(tab.keybindStripDescriptor)
     end
+    return extraActionHeight
 end
 
 local function RenderEmptyDetailPane(tab)
@@ -749,6 +779,7 @@ local function RenderEmptyDetailPane(tab)
     if tab.btnSendDirect then tab.btnSendDirect:SetHidden(true) end
     if tab.btnCopy then tab.btnCopy:SetHidden(true) end
     if tab.btnMigrate then tab.btnMigrate:SetHidden(true) end
+    if tab.btnResendReport then tab.btnResendReport:SetHidden(true) end
     if tab.keybindStripDescriptor then
         KEYBIND_STRIP:UpdateKeybindButtonGroup(tab.keybindStripDescriptor)
     end
@@ -919,7 +950,7 @@ function DetailPane.Refresh(tab, selectedQuest, activeQuest)
         tab, selectedQuest, isOffered, isPrepared, isCurrentActive,
         completionAnchor, completionOffsetX, completionOffsetY
     )
-    UpdateDetailActionButtons(tab, selectedQuest, isOffered, isPrepared, anchorControl, offsetX, offsetY)
+    local extraActionHeight = UpdateDetailActionButtons(tab, selectedQuest, isOffered, isPrepared, anchorControl, offsetX, offsetY)
 
     if tab.detailScrollChild and tab.detailScrollChild.SetDimensions then
         local totalHeight = 715
@@ -932,6 +963,7 @@ function DetailPane.Refresh(tab, selectedQuest, activeQuest)
             + completionHeight
             + math.max(0, statusHeight - 24)
             + extraMapHeight
+            + extraActionHeight
         tab.detailScrollChild:SetDimensions(526, math.max(650, totalHeight))
     end
 end

@@ -1,7 +1,5 @@
 # Fury's Inventory Toolset
 
-**Website:** guides, videos and what's new. [toolset.furyous.me](https://toolset.furyous.me/addons/inventory.html)
-
 Formerly Fury's Inventory Ledger. Its folder in AddOns is still `FurysInventoryLedger`.
 
 **AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game on my own characters before it goes up, and I maintain it.
@@ -151,12 +149,12 @@ Big lists are split into pages. Paste each page under the last one. The copy win
 **The full file (Windows):**
 
 1. In game, click **Prepare the Excel file** on the summary or in the settings, or type `/fledger export`. It builds the list and asks before it reloads the UI, because the game only saves when it reloads or you log out.
-2. Get the free **Windows tools** once: click **Get the Windows tools** in the settings, or type `/fledger tools`. The game asks before it opens your browser. The link is also on the ESOUI page. Unzip it anywhere, for example Documents\Elder Scrolls Online. It's a separate download because ESOUI addon zips may only hold addon files.
-3. Double-click `ExportToExcel.cmd`. It writes `ESO Inventory <date time>.csv` to your Desktop and opens it.
+2. Get [Fury's Tools](https://toolset.furyous.me/windows-tools/) once, one free Windows program for all of Fury's addons: click **Get Fury's Tools** in the settings, or type `/fledger tools`. The game asks before it opens your browser. Start it and turn on **Inventory Toolset**. It's a separate download because ESOUI addon zips may only hold addon files.
+3. Click **Export to Excel** under Inventory Toolset. It writes `ESO Inventory <date time>.csv` to your Desktop and opens it.
 
 Do step 1 each time you want a fresh file. The list only stays in the saved file for a day, so the file stays small.
 
-The .cmd and .ps1 files are plain text. You can open them in Notepad to see what they do. They only read the addon's own saved file and write one CSV file to your Desktop. They never go online, never touch the game's files, and only run when you start them.
+For this file, Fury's Tools only reads the addon's own saved file and writes one CSV file to your Desktop. It doesn't touch the game's files. [Its source code](https://github.com/AlbertHoffpauir/FurysAddonTestBench/tree/main/FurysTools) is on GitHub.
 
 **Columns:** Account, Character, Location, Container, Item, Qty, Quality, Item Type, Sub Type, Equip Slot, Armor/Weapon, Trait, Set, Style, Level, CP, Bound, Stolen, Crafted, Vendor Value (each), Vendor Value (total), Item ID, Scanned, Item Link.
 
@@ -190,7 +188,7 @@ The old names (`/ledger`, `/ledgersettings`) still work.
 - `/fledger forget <name>` remove a deleted character
 - `/fledger sep tab` or `comma` what goes between columns in the copy window
 - `/fledger settings` the settings page
-- `/fledger tools` the Windows tools download page
+- `/fledger tools` the Fury's Tools download page
 
 ## Questions
 

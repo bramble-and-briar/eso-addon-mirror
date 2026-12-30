@@ -90,6 +90,15 @@ function PPT.CreateSettings()
         })
     end
 
+    Section("Character")
+    panel:AddSetting({
+        type = LIB.ST_CHECKBOX, label = "Use on this character",
+        tooltip = "Turn this on only for the characters that wear the set. The bar stays off on all your others.",
+        default = false,
+        getFunction = PPT.IsOnForCharacter,
+        setFunction = PPT.SetOnForCharacter,
+    })
+
     Section("Set")
     panel:AddSetting({
         type = LIB.ST_DROPDOWN, label = "Set you are using",

@@ -8,6 +8,7 @@ local T = CC.Theme
 
 local PANEL = "FurysCommandCenter_Settings"
 local panel
+local window   -- the settings window (LibFury, T.BoxDoor)
 
 -- One check box bound to a strip option.
 local function Option(field, name, tooltip)
@@ -56,7 +57,7 @@ local function Options()
           tooltip = GetString(SI_FURYSCOMMANDCENTER_OPENS_THE_COMMAND_CENTER_WINDOW_FURY),
           func = function() CC.OpenView("addons") end },
 
-        { type = "submenu", name = GetString(SI_FURYSCOMMANDCENTER_THE_STRIP), fixed = true,
+        { type = "submenu", name = GetString(SI_FURYSCOMMANDCENTER_THE_STRIP), fixed = true, furyRows = true,
             state = function() return CC.saved.shown == true end,
           tooltip = GetString(SI_FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE),
           controls = {
@@ -94,7 +95,7 @@ local function Options()
           controls = {
             { type = "description",
               text = GetString(SI_FURYSCOMMANDCENTER_ONE_SETTING_FOR_ALL_OF_FURY) },
-            { type = "checkbox", name = GetString(SI_FURYSCOMMANDCENTER_N24_HOUR_CLOCK),
+            { type = "checkbox", name = GetString(SI_FURYSCOMMANDCENTER_N24_HOUR_CLOCK), furyOn = true,
               tooltip = GetString(SI_FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON),
               getFunc = function() return CC.saved.clock24 == true end,
               setFunc = function(on) CC.saved.clock24 = on; CC.Rebuild() end,
@@ -175,7 +176,7 @@ local function Options()
         end
         for _, tile in ipairs(CC.TileList(entry.name)) do controls[#controls + 1] = TileBox(tile) end
         local name = entry.builtin and (GetString(SI_FURYSCOMMANDCENTER_BUILT_IN_TILES_NO_OTHER_ADDON)) or entry.name
-        options[#options + 1] = { type = "submenu", name = name, controls = controls,
+        options[#options + 1] = { type = "submenu", name = name, controls = controls, furyRows = true,
             tooltip = entry.builtin and GetString(SI_FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF_THE_COMMAND_CENTER)
                 or zo_strformat(GetString(SI_FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF), entry.name) }
     end
@@ -201,7 +202,11 @@ function CC.InitSettings()
         registerForRefresh = true,
         registerForDefaults = true,
     })
-    LAM:RegisterOptionControls(PANEL, Options())
+    -- The settings window: the same boxes as short rows (LibFury). The big button that opens it comes first.
+    local options = Options()
+    window = T.BoxDoor(options, { panel = panel, title = CC.title, version = CC.version,
+        start = function() CC.ShowWalkthrough() end })
+    LAM:RegisterOptionControls(PANEL, options)
     T.StylePanel(panel)   -- glyph and Prose Antique title
     -- the strip's menu (lock, column...) may have changed something since: show it as it is now
     CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(opened)
@@ -209,10 +214,10 @@ function CC.InitSettings()
     end)
 end
 
--- Opens Settings > Addons > Fury's Command Center.
+-- Opens the settings window.
 function CC.OpenSettings()
     CC.HideView()
-    LibAddonMenu2:OpenToPanel(panel)
+    if window then window:Show() end
 end
 
 -- Start here: a short guide in LibFury's guide window, with the real switches in it. It opens with the

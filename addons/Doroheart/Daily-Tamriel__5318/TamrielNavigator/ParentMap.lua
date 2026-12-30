@@ -3,13 +3,10 @@
 local TN=TamrielNavigator
 local P={}
 TN.ParentMap=P
-local cached,pending,attempt={},nil,nil
-local listener=false
-local function read(fn,...)
-    if type(fn)~="function" then return end
-    local ok,a,b,c,d,e,f,g,h=pcall(fn,...)
-    if ok then return a,b,c,d,e,f,g,h end
-    TN.NoteFailure("parent.read")
+local cached,attempt={},nil
+local function read(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    return fn(...)
 end
 local function finite(n)return type(n)=="number" and n==n and math.abs(n)<math.huge end
 local function id(n)return finite(n) and n>0 and n%1==0 end
@@ -76,76 +73,51 @@ local function validQuest(q)
     return read(IsValidQuestIndex,q.slot)==true and read(GetJournalQuestId,q.slot)==q.questId
         and read(GetTrackedIsAssisted,TRACK_TYPE_QUEST,q.slot)==true
 end
-local function receive(_,task,pin,x,y,radius,inside,breadcrumb,npc,waypoint,symbolic)
-    local q=pending
-    if not q or q.task~=task then return end
-    pending=nil
-    local t=read(GetGameTimeMilliseconds)
-    if not finite(t) or t<q.time or t-q.time>5000 or not validQuest(q)
-        or not id(pin) or not point(x,y) or type(inside)~="boolean"
-        or (symbolic~=nil and symbolic~=QUEST_PIN_STATE_NONE) then return end
-    local zoneIndex=read(GetUnitZoneIndex,"player")
-    if read(GetZoneId,zoneIndex)~=q.zoneId then return end
-    cached[q.slot]={questId=q.questId,state=q.state,mapId=q.parent,zoneId=q.zoneId,x=x,y=y,time=t}
-    if TN.RequestRefresh then read(TN.RequestRefresh) end
-end
-local function register()
-    if listener then return true end
-    if not EVENT_MANAGER or type(EVENT_MANAGER.RegisterForEvent)~="function" or not EVENT_QUEST_POSITION_REQUEST_COMPLETE then return false end
-    listener=TN.TryRegister(EVENT_MANAGER.RegisterForEvent,"DailyTamrielParent",
-        EVENT_QUEST_POSITION_REQUEST_COMPLETE,receive,"parent.event")
-    return listener
-end
-local function probe(o,g,parent,candidates,state,time)
+-- The asynchronous position reply contains no map ID. Never issue a
+-- request on a temporary map. Read only a visible journal POI synchronously.
+local function probe(o,g,parent,state,time)
     if not gameplay() or read(DoesCurrentMapMatchMapForPlayerLocation)~=true
         or read(GetCurrentMapId)~=o.mapId
         or type(SetMapToMapId)~="function" or type(SetMapToPlayerLocation)~="function"
-        or not register() then return false end
+        or type(GetPOIMapInfo)~="function" then return false end
     local q={slot=g.journalIndex,questId=g.questId,state=state,zoneId=o.zoneId,parent=parent,time=time}
     if not validQuest(q) then return false end
-    if pending and time>=pending.time and time-pending.time<5000 then return true end
-    pending=nil
+    local _,_,zoneIndex,poi=read(GetJournalQuestLocationInfo,q.slot)
+    if not id(zoneIndex) or not id(poi) or read(GetZoneId,zoneIndex)~=q.zoneId then return false end
     if attempt and time>=attempt.time and time-attempt.time<2500 then return false end
-    local same=attempt and attempt.questId==q.questId and attempt.state==state and attempt.parent==parent
-    q.index=same and (attempt.index or 1)%math.max(1,#candidates)+1 or 1
     attempt=q
-    local candidate=candidates[q.index]
     local start=o.mapId
-    local task,poiX,poiY
-    -- World map is hidden. Always restore the actual player map in the same
-    -- call, even if a game function errors. No manually fired map callbacks.
-    local ok=pcall(function()
-        SetMapToMapId(parent)
-        if GetCurrentMapId()~=parent then return end
-        local _,_,zoneIndex,poi=read(GetJournalQuestLocationInfo,q.slot)
-        if id(zoneIndex) and id(poi) and read(GetZoneId,zoneIndex)==q.zoneId then
-            local x,y,_,_,shown,locked=read(GetPOIMapInfo,zoneIndex,poi)
-            if shown==true and locked~=true and point(x,y) then poiX,poiY=x,y end
+    local poiX,poiY
+    -- Restore in the same call on success; a one-shot recovery is armed
+    -- before switching maps so a Lua error is visible yet cannot strand the
+    -- hidden map. The recovery never overwrites a user's open world map.
+    local restored=false
+    local function restore()
+        if GetCurrentMapId()==parent and gameplay() then
+            SetMapToPlayerLocation()
+            if GetCurrentMapId()==parent then SetMapToMapId(start) end
         end
-        if candidate and type(RequestJournalQuestConditionAssistance)=="function" then
-            task=read(RequestJournalQuestConditionAssistance,q.slot,candidate.step,candidate.condition)
-        end
-    end)
-    if read(GetCurrentMapId)~=start then
-        read(SetMapToPlayerLocation)
-        if read(GetCurrentMapId)~=start then read(SetMapToMapId,start) end
+        restored=GetCurrentMapId()==start and DoesCurrentMapMatchMapForPlayerLocation()==true
+        return restored
     end
-    if not ok then TN.NoteFailure("parent.probe") end
-    if read(GetCurrentMapId)~=start or read(DoesCurrentMapMatchMapForPlayerLocation)~=true then
+    zo_callLater(function() if not restored then restore() end end,0)
+    SetMapToMapId(parent)
+    if GetCurrentMapId()==parent then
+        local x,y,_,_,shown,locked=GetPOIMapInfo(zoneIndex,poi)
+        if shown==true and locked==false and point(x,y) and GetCurrentMapId()==parent then poiX,poiY=x,y end
+    end
+    if not restore() then
         TN.NoteFailure("parent.restore")
         return false
     end
-    if not ok then return false end
     if poiX then cached[q.slot]={questId=q.questId,state=state,mapId=parent,zoneId=q.zoneId,x=poiX,y=poiY,time=time} end
-    if id(task) then q.task=task;pending=q end
-    return pending~=nil or poiX~=nil
+    return poiX~=nil
 end
 function P.GetHint(o,g,zoneHint,signature,state,candidates)
     if not o or not o.mapId or not o.x or not g or g.dailySource~="journal" or zoneHint~=o.zoneId then return end
     if not state then
         if not g.turnIn then return end
         state="turnin:"..tostring(signature)
-        candidates={{step=QUEST_MAIN_STEP_INDEX or 1,condition=1}}
     end
     local q={slot=g.journalIndex,questId=g.questId}
     if not validQuest(q) then return end
@@ -163,7 +135,7 @@ function P.GetHint(o,g,zoneHint,signature,state,candidates)
         cached[q.slot]=nil;c=nil
     end
     if c then return P.Bearing(o,c),true end
-    local issued=probe(o,g,parent,candidates or {},state,now)
+    local issued=probe(o,g,parent,state,now)
     c=cached[q.slot]
     if c then return P.Bearing(o,c),true end
     return nil,issued

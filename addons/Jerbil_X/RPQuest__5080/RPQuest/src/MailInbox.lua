@@ -464,8 +464,8 @@ function MailInbox:ProcessMailItem(mailId, senderDisplayName, senderCharacterNam
     local isProfile = (not isQuest) and (not isCompletion) and self:IsProfileMailSubject(subject)
     if not (isQuest or isCompletion or isProfile) then return end
 
-    local body = ReadMail(mailId) or ""
-    if type(body) == "string" and body ~= "" then
+    local body = ReadMail(mailId)
+    if body ~= "" then
         if isQuest then
             local ok, errKey, errorKey = self:UpsertReceivedMail(mailId, senderDisplayName, senderCharacterName, subject, body, secsSinceReceived)
             if not ok and errKey then

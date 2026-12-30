@@ -7,6 +7,7 @@ local TAU = math.pi * 2
 local SIDE = 1024
 local SCALE_HANDLER = "CZMapStylesFXScale"
 local UPDATE = "CZMapStylesTamrielMotion"
+local DRAGON_UPDATE = "CZMapStylesDragonMotion"
 local function clamp(x) return math.max(0, math.min(1, x)) end
 local function smooth(x) x = clamp(x); return x*x*(3-2*x) end
 local function pulse(x) return .5 + .5*math.sin(x) end
@@ -140,6 +141,191 @@ local function renderClouds(t)
     end
     E.cloudU,E.cloudV,E.cloudMorph=u,v,phase%16
 end
+-- Single bronze dragon. Restore the original rendered silhouette and
+-- avoid the exaggerated asymmetric deformation in the experimental build.
+-- Three broad patrol paths share the same endpoint tangent and curvature.
+local BASE_SPEED=.0066
+local LEGACY_POSES=120 -- 40 original poses, 2 new complete in-betweens each
+local CALM_POSES=192 -- 48 original poses, 3 new complete in-betweens each
+local routes={
+    {{0.525,0.604},{0.559,0.614},{0.580,0.638},{0.578,0.669},{0.559,0.696},{0.570,0.727},{0.580,0.765},{0.556,0.792},{0.528,0.775},{0.510,0.748},{0.499,0.711},{0.470,0.683},{0.458,0.653},{0.478,0.626}},
+    {{0.525,0.604},{0.559,0.614},{0.580,0.638},{0.584,0.670},{0.576,0.704},{0.589,0.737},{0.593,0.769},{0.569,0.799},{0.538,0.782},{0.516,0.752},{0.508,0.713},{0.485,0.686},{0.462,0.655},{0.478,0.626}},
+    {{0.525,0.604},{0.559,0.614},{0.580,0.638},{0.570,0.667},{0.547,0.694},{0.554,0.727},{0.565,0.765},{0.543,0.785},{0.515,0.767},{0.500,0.737},{0.489,0.708},{0.462,0.684},{0.451,0.653},{0.478,0.626}},
+}
+local routeSequence={1,2,1,3,2,3}
+
+local function spline(points,u)
+    local n=#points
+    u=u%n
+    local k=math.floor(u)
+    local t=u-k
+    local tt,ttt=t*t,t*t*t
+    local p0,p1,p2,p3=points[(k-1)%n+1],points[k+1],points[(k+1)%n+1],points[(k+2)%n+1]
+    local function axis(i)
+        local v0,v1,v2,v3=p0[i],p1[i],p2[i],p3[i]
+        local x=((1-t)^3*v0+(3*ttt-6*tt+4)*v1+(-3*ttt+3*tt+3*t+1)*v2+ttt*v3)/6
+        local dx=(-3*(1-t)^2*v0+(9*tt-12*t)*v1+(-9*tt+6*t+3)*v2+3*tt*v3)/6
+        local ddx=(6*(1-t)*v0+(18*t-12)*v1+(-18*t+6)*v2+6*t*v3)/6
+        return x,dx,ddx
+    end
+    local x,dx,ddx=axis(1)
+    local y,dy,ddy=axis(2)
+    return x,y,dx,dy,ddx,ddy
+end
+local function buildTrack(points)
+    local n=#points*48
+    local arc={0}
+    local prevX,prevY=spline(points,0)
+    local length=0
+    for i=1,n do
+        local x,y=spline(points,i/48)
+        length=length+math.sqrt((x-prevX)^2+(y-prevY)^2)
+        arc[i+1]=length
+        prevX,prevY=x,y
+    end
+    return {points=points,arc=arc,length=length,n=n}
+end
+local function initTracks(d)
+    d.tracks={}
+    for i,route in ipairs(routes) do d.tracks[i]=buildTrack(route) end
+    d.totalLength=0
+    for _,i in ipairs(routeSequence) do d.totalLength=d.totalLength+d.tracks[i].length end
+    d.offset=0
+end
+local function distanceAt(t)
+    return BASE_SPEED*(t+.05*(1-math.cos(t*.16))/.16)
+end
+local function sampleTrack(d,s)
+    local target=(s+d.offset)%d.totalLength
+    local routeId,track
+    for _,i in ipairs(routeSequence) do
+        track=d.tracks[i];routeId=i
+        if target<track.length then break end
+        target=target-track.length
+    end
+    local lo,hi=1,track.n+1
+    while hi-lo>1 do
+        local mid=math.floor((lo+hi)/2)
+        if track.arc[mid]<=target then lo=mid else hi=mid end
+    end
+    local mix=(target-track.arc[lo])/math.max(1e-9,track.arc[hi]-track.arc[lo])
+    local x,y,dx,dy,ddx,ddy=spline(track.points,(lo-1+mix)/48)
+    return x,y,dx,dy,ddx,ddy,routeId
+end
+-- Keep the exact individual 256px textures from the accepted 1.3.8.
+-- The 1.3.9 full-size atlas may select an excessively coarse mip in ESO.
+-- Instead, all pose controls are resident with zero alpha when inactive.
+-- Never hide/show or swap a DDS for a wingbeat; update opacity only.
+local function showDragonFrame(c,alpha)
+    alpha=clamp(alpha)
+    if c.czAlpha~=alpha then c:SetAlpha(alpha);c.czAlpha=alpha end
+end
+local function hideDragon()
+    if E.dragon then
+        local d=E.dragon
+        for i in pairs(d.active) do
+            local pair=d.pairs[i];showDragonFrame(pair[1],0);showDragonFrame(pair[2],0)
+        end
+        d.active={};d.activeNow=false;d.heading=nil
+    end
+    E.dragonActiveIndices={};E.dragonActive=false
+end
+local function orientDragon(c,cs,sn,width,shear)
+    local a=.64/width
+    local b=.64
+    local function vertex(id,px,py)
+        local right=cs*px+sn*py
+        local down=-sn*px+cs*py
+        c:SetVertexUV(id,.5+a*right,.5+b*(down+shear*right))
+    end
+    vertex(VERTEX_POINTS_TOPLEFT,-.5,-.5)
+    vertex(VERTEX_POINTS_TOPRIGHT,.5,-.5)
+    vertex(VERTEX_POINTS_BOTTOMLEFT,-.5,.5)
+    vertex(VERTEX_POINTS_BOTTOMRIGHT,.5,.5)
+end
+local function ensureDragonBank(d,legacy)
+    local prefix=legacy and "dragon" or "calm"
+    if d.banks[prefix] then return end
+    local count=legacy and LEGACY_POSES or CALM_POSES
+    local factor=legacy and 3 or 4
+    local base=legacy and 0 or LEGACY_POSES
+    local function name(kind,i)
+        local original=math.floor(i/factor)
+        local mid=i%factor
+        local stem=string.format("%s_%s_%02d",prefix,kind,original)
+        return mid==0 and stem or (stem.."_mid"..mid)
+    end
+    for i=1,count do
+        local c=texture(name("shadow",i-1))
+        c:SetAddressMode(TEX_MODE_CLAMP);c:SetColor(.24,.24,.24,1)
+        c:SetAlpha(0);c.czAlpha=0;c:SetHidden(false);c.czHidden=false
+        d.pairs[base+i]={c}
+    end
+    for i=1,count do
+        local c=texture(name("pose",i-1))
+        c:SetAddressMode(TEX_MODE_CLAMP);c:SetColor(1,.77,.60,1)
+        c:SetAlpha(0);c.czAlpha=0;c:SetHidden(false);c.czHidden=false
+        d.pairs[base+i][2]=c
+    end
+    d.banks[prefix]=true
+end
+local function renderDragon(t)
+    if not A.saved.dragon then hideDragon();return end
+    local d=E.dragon
+    local x,y,dx,dy,ddx,ddy,routeId=sampleTrack(d,distanceAt(t))
+    local h=math.atan2(dx,-dy)
+    if d.heading then h=d.heading+((h-d.heading+math.pi)%TAU-math.pi) end
+    d.heading=h
+    local cs,sn=math.cos(h),math.sin(h)
+    local legacy=A.saved.dragonMotion~="calm"
+    ensureDragonBank(d,legacy)
+    local count=legacy and LEGACY_POSES or CALM_POSES
+    local base=legacy and 0 or LEGACY_POSES
+    -- Heavy, even wingbeats; small natural trim but no erratic speed
+    -- oscillation, rapid folding, abrupt bank switching or frozen pose.
+    local phase
+    if legacy then phase=(t/1.61+.035*math.sin(t*.71))%1
+    else phase=(t/2.75+.013*math.sin(t*.31))%1 end
+    local f=phase*count
+    local i=base+math.floor(f)%count+1
+    local curvature=(dx*ddy-dy*ddx)/math.max(1e-9,(dx*dx+dy*dy)^1.5)
+    local signed=curvature/math.sqrt(curvature*curvature+32*32)
+    local altitude=clamp(.5+.30*math.sin(t*TAU/33)+.025*math.cos(phase*TAU))
+    local side=.0425+.004*altitude
+    local width=math.max(.96,.995-.030*math.abs(signed))
+    local shear=.045*signed
+    local gain=.98
+    local shadowGain=.11+.035*(1-altitude)
+    -- One complete original dragon pose at a time. Blending translucent
+    -- wings from two differently shaped adjacent poses causes ghosting and
+    -- periodic opacity pumping, even if opaque core pixels are normalized.
+    -- Position, heading and altitude still update at the full UI tick rate.
+    local current={[i]=true}
+    for old in pairs(d.active) do
+        if not current[old] then
+            local pair=d.pairs[old];showDragonFrame(pair[1],0);showDragonFrame(pair[2],0)
+        end
+    end
+    local function draw(index,bodyAlpha,shadowAlpha)
+        local pair=d.pairs[index];local shadow,body=pair[1],pair[2]
+        local offset=.002+.0017*altitude
+        local shadowSide=side*(1.10+.06*altitude)
+        if place(shadow,x+offset,y+.003+offset*.45,shadowSide,shadowSide) then
+            orientDragon(shadow,cs,sn,width,shear);showDragonFrame(shadow,shadowAlpha)
+        end
+        if place(body,x,y,side,side) then
+            orientDragon(body,cs,sn,width,shear);showDragonFrame(body,bodyAlpha)
+        end
+    end
+    draw(i,gain,shadowGain)
+    d.active=current;d.activeNow=true
+    d.x,d.y,d.route,d.pose,d.phase,d.side,d.bank=x,y,routeId,i-base-1,phase,side,signed
+    E.dragonActiveIndices=current;E.dragonActive=true
+    E.dragonPhase,E.dragonPose=d.phase,d.pose
+    E.dragonX,E.dragonY,E.dragonHeading=d.x,d.y,d.heading
+    E.dragonGliding,E.dragonScale,E.dragonBank=false,side,math.abs(signed)
+    E.dragonRoute=routeId
+end
 local function init()
     if E.root then return true end
     local parent = ZO_WorldMapContainer
@@ -161,6 +347,13 @@ local function init()
     for i=1,2 do local c=texture("ocean_atlas");full(c);E.ocean[i]=c end
     E.light=texture("solid"); full(E.light);E.light:SetColor(.06,.14,.28,1)
     E.glow=texture("lava_glow"); E.core=texture("lava_core")
+    -- Build only the selected pose bank on entry. The other style is
+    -- initialized once if selected, avoiding unnecessary texture residency.
+    local d={pairs={},active={},banks={}}
+    E.dragon=d
+    initTracks(d)
+    ensureDragonBank(d,A.saved.dragonMotion~="calm")
+    E.dragonPairs=d.pairs;E.dragonActiveIndices={}
     -- Realistic, seamless cloud field. One coherent east-southeast flow,
     -- not separate sprites that reverse or oscillate across the continent.
     E.cloudBanks={{},{}}
@@ -233,7 +426,11 @@ function E.stop()
         ZO_WorldMapContainer:SetHandler("OnRectWidthChanged",nil,SCALE_HANDLER)
     end
     EVENT_MANAGER:UnregisterForUpdate(UPDATE)
+    EVENT_MANAGER:UnregisterForUpdate(DRAGON_UPDATE)
+    E.lastDragonTick=nil
     E.running=false
+    if E.dragonPairs then hideDragon() end
+    E.dragonAngle=nil
     E.reason="idle"
     if E.root then E.root:SetHidden(true) end
 end
@@ -260,6 +457,19 @@ function E.refresh()
     end
     -- Independent event-manager clock: does not depend on a UI control
     -- receiving OnUpdate inside ESO's native map container.
+    local function tickDragon()
+        if not eligible() then E.stop();return end
+        local now=GetFrameTimeMilliseconds()
+        -- A zero-interval update follows client frames rather than a 16 ms
+        -- scheduled timer rounding up to every other frame at some FPS.
+        -- Cap overhead above 125 Hz, never skip a normal 60 Hz tick.
+        if E.lastDragonTick and now-E.lastDragonTick<8 then return end
+        E.lastDragonTick=now
+        E.epoch=E.epoch or now/1000
+        renderDragon(now/1000-E.epoch)
+    end
     tick()
+    tickDragon()
     EVENT_MANAGER:RegisterForUpdate(UPDATE,16,tick)
+    EVENT_MANAGER:RegisterForUpdate(DRAGON_UPDATE,0,tickDragon)
 end

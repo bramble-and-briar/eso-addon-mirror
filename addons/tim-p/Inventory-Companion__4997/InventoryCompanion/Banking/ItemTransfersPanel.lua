@@ -9,6 +9,11 @@ local cachedRows, cachedProfile, cachedRules
 local generation, pendingRefresh = 0, nil
 local stripAdded, initialized, wasRunning = false, false, false
 local eventName = "InventoryCompanion_ItemTransfersPanel"
+local TRANSFER_BAGS = {
+    BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK,
+    BAG_HOUSE_BANK_ONE, BAG_HOUSE_BANK_TWO, BAG_HOUSE_BANK_THREE, BAG_HOUSE_BANK_FOUR, BAG_HOUSE_BANK_FIVE,
+    BAG_HOUSE_BANK_SIX, BAG_HOUSE_BANK_SEVEN, BAG_HOUSE_BANK_EIGHT, BAG_HOUSE_BANK_NINE, BAG_HOUSE_BANK_TEN,
+}
 local lastIconWarning
 local ROW_HEIGHT = 38
 local SECTION_GAP = 12
@@ -530,10 +535,16 @@ function this.InitializeItemTransfersPanel()
         end
     end
     EVENT_MANAGER:RegisterForEvent(eventName, EVENT_CLOSE_BANK, StorageClosed)
-    EVENT_MANAGER:RegisterForEvent(eventName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, bagId)
+    local function OnSlotUpdated(_, bagId)
         this.NoteItemTransferInventoryUpdate(bagId)
         ScheduleRefresh()
-    end)
+    end
+    for _, bagId in ipairs(TRANSFER_BAGS) do
+        local bagEventName = eventName .. "_Bag" .. bagId
+        EVENT_MANAGER:RegisterForEvent(bagEventName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnSlotUpdated)
+        EVENT_MANAGER:AddFilterForEvent(bagEventName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
+            REGISTER_FILTER_BAG_ID, bagId)
+    end
     EVENT_MANAGER:RegisterForEvent(eventName, EVENT_INVENTORY_FULL_UPDATE, function()
         this.NoteItemTransferInventoryUpdate(nil)
         ScheduleRefresh()

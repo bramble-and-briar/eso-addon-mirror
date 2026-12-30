@@ -115,6 +115,28 @@ local function Printable(text)
     return (tostring(text or ""):gsub("[\240-\244][\128-\191][\128-\191][\128-\191]", ""))
 end
 
+-- Symbols of three bytes that the game font draws as an empty box: crossed swords, warning sign, star,
+-- check mark, clock and the like, and the invisible marks that come with emoji.
+local NO_GLYPH = { "\226[\140-\143][\128-\191]", "\226[\152-\158][\128-\191]", "\226[\172-\175][\128-\191]",
+    "\226\128[\139-\141]", "\226\131\163", "\239\184[\128-\143]" }
+
+-- Text from Discord as the game can draw it. Only for the screen, chat and mail in the game: what goes
+-- back to Discord keeps its symbols.
+function Events.Shown(text)
+    local before = tostring(text or "")
+    local shown = Printable(before):gsub("\226\128\145", "-")   -- a hyphen that forbids a line break
+    for _, symbol in ipairs(NO_GLYPH) do shown = shown:gsub(symbol, "") end
+    if shown == before then return before end
+    -- The spaces that stood around a symbol.
+    return (shown:gsub("  +", " "):gsub("\n ", "\n"):gsub(" \n", "\n"):gsub("^ ", ""):gsub(" $", ""))
+end
+
+-- A title or a name the same way. One made of symbols only stays as it is.
+function Events.ShownName(text)
+    local shown = Events.Shown(text)
+    return shown ~= "" and shown or text
+end
+
 local function Fill(template, values)
     return (tostring(template or ""):gsub("{(%w+)}", function(key)
         local value = values[key]

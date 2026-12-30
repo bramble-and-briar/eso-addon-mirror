@@ -222,6 +222,16 @@ function RoleBox.Place(Saved, keys, rule)
         return x - w / 2, y - h / 2
     end
 
+    local function Put(spot, x, y)
+        if not spot then
+            local sv = Saved()
+            sv[keys[1]], sv[keys[2]] = x, y
+            return
+        end
+        spot.x, spot.y = x, y
+        rule.Moved()
+    end
+
     -- After a drag.
     function p.Save(win)
         local spot, sv = Spot(), Saved()
@@ -229,13 +239,16 @@ function RoleBox.Place(Saved, keys, rule)
         local x, y = win:GetCenter()
         if p.Corner() then x, y = win:GetLeft(), win:GetTop() end
         local cx, cy = GuiRoot:GetCenter()
-        x, y = zo_round(x - cx), zo_round(y - cy)
-        if not spot then
-            sv[keys[1]], sv[keys[2]] = x, y
-            return
-        end
-        spot.x, spot.y = x, y
-        rule.Moved()
+        Put(spot, zo_round(x - cx), zo_round(y - cy))
+    end
+
+    -- A move made away from the box itself: its top left corner goes to x, y from the middle of the screen. w, h =
+    -- how big the box is.
+    function p.MoveTo(x, y, w, h)
+        local spot = Spot()
+        if keys[4] and not spot then Saved()[keys[4]] = not rule.middle end
+        if not p.Corner() then x, y = x + w / 2, y + h / 2 end
+        Put(spot, zo_round(x), zo_round(y))
     end
 
     -- Its own place as a shared one: always the top left corner, because the boxes differ in size.

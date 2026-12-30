@@ -185,11 +185,11 @@ function Raffle:BuildSettings(options)
     self.panel = GT.Settings:AddPage("Raffle", GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2), self:SettingsControls(), false)
     GT.Settings:AddPointer(options, GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2),
         GetString(SI_FURYSGUILDTOOLSET_TURNING_THE_RAFFLE_ON_PRIZES_TICKET),
-        function() self:OpenSettings() end, function() return self.sv.enabled end)
+        function() LibAddonMenu2:OpenToPanel(self.panel) end, function() return self.sv.enabled end)
 end
 
 function Raffle:OpenSettings()
-    LibAddonMenu2:OpenToPanel(self.panel)
+    GT.Settings:ShowWindow(GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2))
 end
 
 function Raffle:GeneralOptions()

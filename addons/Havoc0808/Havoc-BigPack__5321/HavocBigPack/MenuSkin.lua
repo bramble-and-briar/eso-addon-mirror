@@ -1,3 +1,4 @@
+local HavocBigPack, ORIENTATION_VERTICAL, ipairs = HavocBigPack, ORIENTATION_VERTICAL, ipairs
 -- Havoc BigPack: fixed native menu background skin; no input or layout changes.
 local ADDON="HavocBigPack"
 local EM,WM=EVENT_MANAGER,WINDOW_MANAGER
@@ -67,12 +68,24 @@ local function initialize()
         end
     end
     if ZO_ChatWindow and ZO_ChatWindowBg then overlay(ZO_ChatWindow,{ZO_ChatWindowBg},ZO_ChatWindowBg,false,false,true) end
+    if ZO_InteractWindow then
+        for _,name in ipairs({"TopBG","BottomBG"}) do
+            local original=ZO_InteractWindow:GetNamedChild(name)
+            if original then
+                local layer=WM:CreateControl(nil,ZO_InteractWindow,CT_TEXTURE)
+                layer:SetAnchorFill(original);layer:SetMouseEnabled(false);layer:SetDrawLayer(DL_BACKGROUND);layer:SetDrawLevel(2)
+                if name=="TopBG" then layer:SetGradientColors(ORIENTATION_VERTICAL,.28,.035,.055,0,.28,.035,.055,.85)
+                else layer:SetGradientColors(ORIENTATION_VERTICAL,.28,.035,.055,.85,.28,.035,.055,0) end
+                patches[#patches+1]={layer=layer,old={{original,original:GetAlpha()}}}
+            end
+        end
+    end
     apply();applyChat()
 end
 local function loaded(_,name)
     if name~=ADDON then return end
     EM:UnregisterForEvent(ADDON.."Skin",EVENT_ADD_ON_LOADED)
-    cfg=ZO_SavedVars:NewAccountWide("HavocBigPackSettings",1,"Skin",{enabled=true,keepChat=true,lockpick=true,opacity=40})
+    cfg=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,"Skin",{enabled=true,keepChat=true,lockpick=true,opacity=40})
     SLASH_COMMANDS["/havocbigpackskin"]=function(arg) cfg.enabled=arg=="an" or (arg~="aus" and not cfg.enabled);apply() end
     SLASH_COMMANDS["/havocbigpackopacity"]=function(arg)local n=tonumber(arg);if n then cfg.opacity=math.max(10,math.min(90,n));apply()end end
     SLASH_COMMANDS["/havocbigpackchat"]=function(arg)cfg.keepChat=arg=="an" or (arg~="aus" and not cfg.keepChat);applyChat()end

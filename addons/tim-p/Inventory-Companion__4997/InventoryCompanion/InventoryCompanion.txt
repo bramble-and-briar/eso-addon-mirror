@@ -2,27 +2,25 @@
 ## Title: InventoryCompanion - Auto Bank, Item Tracker & Set Manager
 ## Description: All-in-one inventory automation, item tracking, stack restocking, and gear set management.
 ## Author: @Tim-P
-## Version: 1.10.0
-## AddOnVersion: 11000
+## Version: 1.11.1
+## AddOnVersion: 11101
 ## SavedVariables: InventoryCompanion_SavedVariables InventoryCompanion_Diagnostics
-## DependsOn: LibAddonMenu-2.0>=43
-## OptionalDependsOn: AutoCategory
+## DependsOn: LibAddonMenu-2.0>=43 LibCustomMenu>=730
+## OptionalDependsOn: AutoCategory FCOItemSaver TamrielTradeCentre
 
-Core/LoadCheck.lua
 Bindings.xml
 
 -- 1. Core Framework, Utilities & Settings
 Core/Init.lua
 Core/Utils.lua
 Core/DiagnosticLog.lua
-Core/AutoCategoryInvestigation.lua
 
 Core/Constants.lua
 Core/ContextMenus.lua
 Core/Settings.lua
-Core/Scanning.lua
+Core/InventoryScanner.lua
 Core/FCOItemSaver.lua
-Core/AcceptanceTests.lua
+Core/TamrielTradeCentre.lua
 
 -- 2. Banking & Inventory Progress Modules
 Banking/CurrencyHelper.lua
@@ -38,15 +36,20 @@ Tracking/EditPanelCurrenciesTab.xml
 Tracking/EditPanelGroupsTab.xml
 Tracking/EditPanelAutoCategoryTab.xml
 Tracking/CurrencyPanel.xml
+Tracking/IconPicker.xml
 
 Tracking/ItemFilters.lua
 Tracking/ItemDatabase.lua
-Tracking/PreparedScanning.lua
+Tracking/TrackingSnapshot.lua
 Tracking/PanelLayout.lua
 Tracking/AutoCategoryIntegration.lua
+Tracking/TTCViewKeybind.lua
 Tracking/EditPanelTabManager.lua
 Tracking/EditPanelCurrenciesTab.lua
 Tracking/EditPanelItemsTab.lua
+Tracking/IconPickerCatalog.lua
+Tracking/IconTextureBounds.lua
+Tracking/IconPicker.lua
 Tracking/EditPanelGroupsTab.lua
 Tracking/EditPanelAutoCategoryTab.lua
 
@@ -59,6 +62,5 @@ Banking/ItemTransfersPanel.lua
 
 -- 4. Event handler
 Core/Events.lua
-Core/RuleTests.lua
 Core/Tests.lua
 Core/ScanPerformance.lua

@@ -10,19 +10,10 @@ local Restack = GT:RegisterModule("restack", {})
 GT.Restack = Restack
 
 local NAME = "FurysGuildToolset_Restack"
-local TICK_MS = 200         -- how often a running restack looks whether the last move went through
-local STEP_MS = 150         -- pause between two moves
-local WAIT_MS = 6000        -- no change after this long: the move is tried again
-local BUSY_MS = 2500        -- the bank said it was busy: wait this long, then try again
-local MAX_TRIES = 5
-local SCAN_DELAY_MS = 1500  -- a big guild bank says "ready" a few times while it loads
-local FREE_SLOTS = 2
-
--- one, many: ids of the whole count phrase ("%d stack", "%d stacks").
-local function Plural(n, one, many)
-    return string.format(GetString(n == 1 and one or many), n)
-end
-
+local Job = GT.GuildBankJob
+local FREE_SLOTS, Plural, ItemName = Job.FREE_SLOTS, Job.Plural, Job.ItemName
+local BagStacks, CraftStack, Have, Move = Job.BagStacks, Job.CraftStack, Job.Have, Job.Move
+Job.Mix(Restack, NAME)
 
 Restack.defaults = {
     enabled = false,   -- every feature starts turned off on a new install
@@ -45,58 +36,6 @@ function Restack:Listen()
         EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_CLOSE_GUILD_BANK)
         if IsGuildBankOpen() then self:OnClose() end
     end
-end
-
--- Guild bank open / close
-
-function Restack:OnOpen()
-    self.list, self.allowed = nil, nil
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_ITEMS_READY, function() self:ScanSoon() end)
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_SELECTED, function() self:OnSelected() end)
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_ITEM_REMOVED, function() self:ScanSoon() end)
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_ITEM_ADDED, function() self:ScanSoon() end)
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_TRANSFER_ERROR, function() self:OnBusy() end)
-    if not self.keys then self:BuildKeys() end
-    if not KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then
-        KEYBIND_STRIP:AddKeybindButtonGroup(self.keys)
-    end
-end
-
-function Restack:OnClose()
-    if self.run then self:Abort(GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_BANK_CLOSED)) end
-    EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_ITEMS_READY)
-    EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_SELECTED)
-    EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_ITEM_REMOVED)
-    EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_ITEM_ADDED)
-    EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_TRANSFER_ERROR)
-    EVENT_MANAGER:UnregisterForUpdate(NAME .. "Scan")
-    if self.keys and KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then
-        KEYBIND_STRIP:RemoveKeybindButtonGroup(self.keys)
-    end
-    if self.win then self.win:SetHidden(true) end
-    self.list = nil
-end
-
--- Another guild picked at the bank: what was found belongs to the old one.
-function Restack:OnSelected()
-    if self.run then self:Abort(GetString(SI_FURYSGUILDTOOLSET_YOU_SWITCHED_TO_ANOTHER_GUILD_S)) end
-    self.list, self.allowed = nil, nil
-    self:UpdateKeys()
-end
-
-function Restack:ScanSoon()
-    if self.run then return end
-    EVENT_MANAGER:UnregisterForUpdate(NAME .. "Scan")
-    EVENT_MANAGER:RegisterForUpdate(NAME .. "Scan", SCAN_DELAY_MS, function()
-        EVENT_MANAGER:UnregisterForUpdate(NAME .. "Scan")
-        if IsGuildBankOpen() and not self.run then
-            if self.keys and not KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then
-                KEYBIND_STRIP:AddKeybindButtonGroup(self.keys)
-            end
-            self:Scan()
-            self:UpdateKeys()
-        end
-    end)
 end
 
 -- Finding part stacks
@@ -175,20 +114,9 @@ function Restack:KeyText()
         Plural(n, SI_FURYSGUILDTOOLSET_N_ITEM_ONE, SI_FURYSGUILDTOOLSET_N_ITEMS_MANY), self.stacks or 0)
 end
 
-function Restack:UpdateKeys()
-    if self.keys and KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then
-        KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keys)
-    end
-end
-
--- The key strip and Bindings.xml can both pass on one key press: only the first counts.
-local lastPress = 0
 function Restack.KeyPressed()
     local self = Restack
-    local now = GetGameTimeMilliseconds()
-    if now - lastPress < 400 then return end
-    lastPress = now
-    if not (self.sv and self.sv.enabled) or not IsGuildBankOpen() then return end
+    if not self:FirstPress() or not (self.sv and self.sv.enabled) or not IsGuildBankOpen() then return end
     if GT.BankJunk and GT.BankJunk.run then return end   -- one bank job at a time
     if self.run then
         self:Stop()
@@ -216,11 +144,7 @@ end
 
 function Restack:Ask()
     if not self.list or #self.list == 0 then return end
-    if GetNumBagFreeSlots(BAG_BACKPACK) < FREE_SLOTS then
-        GT.Theme.Alert(GetString(SI_FURYSGUILDTOOLSET_MAKE_ROOM_IN_YOUR_BAG), "warn", 2500,
-            string.format(GetString(SI_FURYSGUILDTOOLSET_RESTACKING_NEEDS_FREE_BAG_SLOTS), FREE_SLOTS))
-        return
-    end
+    if not self:HasRoom(SI_FURYSGUILDTOOLSET_RESTACKING_NEEDS_FREE_BAG_SLOTS) then return end
     local list, guildId = self.list, self.guildId
     if not self.sv.ask then
         self:Start(list, guildId)
@@ -230,60 +154,13 @@ function Restack:Ask()
     local body = string.format(GetString(SI_FURYSGUILDTOOLSET_ITEMS_SIT_IN_PART_STACKS),
         Plural(n, SI_FURYSGUILDTOOLSET_N_ITEM_ONE, SI_FURYSGUILDTOOLSET_N_ITEMS_MANY), self.stacks, self.stacks, self.after,
             self.stacks - self.after)
-    GT.Theme.Confirm(string.format(GetString(SI_FURYSGUILDTOOLSET_RESTACK_THE_GUILD_BANK), U.GuildName(guildId)), body,
-        GetString(SI_FURYSGUILDTOOLSET_RESTACK), function()
-        if IsGuildBankOpen() and not self.run and GetSelectedGuildBankId() == guildId then
-            self:Start(list, guildId)
-        end
-    end)
-end
-
--- Counting an item in your bag and craft bag
-
--- Your bag's stacks of this item: { { slot =, count = }, ... }
-local function BagStacks(id)
-    local out = {}
-    for _, data in pairs(SHARED_INVENTORY:GenerateFullSlotData(nil, BAG_BACKPACK)) do
-        if data.itemInstanceId == id then
-            out[#out + 1] = { slot = data.slotIndex, count = GetSlotStackSize(BAG_BACKPACK, data.slotIndex) }
-        end
-    end
-    return out
-end
-
--- How many of this item are in your craft bag (ESO Plus), and its slot there.
-local function CraftStack(link, id)
-    local slot = GetItemLinkItemId(link)
-    if slot and slot > 0 and GetItemInstanceId(BAG_VIRTUAL, slot) == id then
-        return GetSlotStackSize(BAG_VIRTUAL, slot), slot
-    end
-    return 0, nil
-end
-
-local function ItemName(group)
-    return zo_strformat("<<1>>", GetItemLinkName(group.link))
+    self:AskStart(SI_FURYSGUILDTOOLSET_RESTACK_THE_GUILD_BANK, body, SI_FURYSGUILDTOOLSET_RESTACK, list, guildId)
 end
 
 -- Free slots in the open guild bank, and its size (for the summary).
 local function BankFree()
     local size = GetBagSize(BAG_GUILDBANK)
     return size - GetNumBagUsedSlots(BAG_GUILDBANK), size
-end
-
--- How many of this item you have in your bag and craft bag together.
-local function Have(group)
-    local n = CraftStack(group.link, group.id)
-    for _, s in ipairs(BagStacks(group.id)) do n = n + s.count end
-    return n
-end
-
--- Moves count items from one slot to another inside your own bags.
-local function Move(fromBag, fromSlot, toBag, toSlot, count)
-    if IsProtectedFunction("RequestMoveItem") then
-        CallSecureProtected("RequestMoveItem", fromBag, fromSlot, toBag, toSlot, count)
-    else
-        RequestMoveItem(fromBag, fromSlot, toBag, toSlot, count)
-    end
 end
 
 -- Running a restack: one item at a time, one move at a time. The fields of `run` are listed in
@@ -296,8 +173,7 @@ function Restack:Start(list, guildId)
         freeBefore = BankFree(),
     }
     self:ShowWindow()
-    self:UpdateKeys()
-    EVENT_MANAGER:RegisterForUpdate(NAME .. "Tick", TICK_MS, function() self:Tick() end)
+    self:StartTicking()
     self:NextItem()
 end
 
@@ -368,7 +244,7 @@ function Restack:NextMove()
     -- Put back exactly what came out of the bank, in full stacks. Never more: the rest is yours.
     local toPut = run.takenQty - run.putQty
     if toPut > 0 and Have(group) - run.own < toPut then
-        self:Abort(string.format(GetString(SI_FURYSGUILDTOOLSET_X_CAME_OUT_OF_THE_BANK), toPut, ItemName(group)))
+        self:Abort(string.format(GetString(SI_FURYSGUILDTOOLSET_X_CAME_OUT_OF_THE_BANK), toPut, ItemName(group.link)))
         return
     end
     if toPut <= 0 then
@@ -482,15 +358,15 @@ function Restack:Tick()
             run.put, run.putQty = run.put + 1, run.putQty + run.want
         end
         run.waiting, run.check, run.counter, run.pauseUntil, run.tries = nil, nil, nil, nil, 0
-        zo_callLater(function() if self.run == run then self:NextMove() end end, STEP_MS)
+        zo_callLater(function() if self.run == run then self:NextMove() end end, Job.STEP_MS)
         return
     end
-    if run.pauseUntil or now - run.since > WAIT_MS then
+    if run.pauseUntil or now - run.since > Job.WAIT_MS then
         -- The bank was busy, or nothing happened: look again from where things stand now.
         local phase, counter = run.phase, run.counter
         run.waiting, run.check, run.counter, run.pauseUntil = nil, nil, nil, nil
         run.tries = run.tries + 1
-        if run.tries > MAX_TRIES then
+        if run.tries > Job.MAX_TRIES then
             self:Abort(GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_BANK_DIDN_T_ANSWER))
             return
         end
@@ -501,7 +377,7 @@ function Restack:Tick()
                 -- Gone from the bank, but not in your bags: someone else may have taken it, or it
                 -- went where the toolset can't see. Stop rather than guess.
                 self:Abort(string.format(GetString(SI_FURYSGUILDTOOLSET_X_LEFT_THE_BANK_BUT_DIDN),
-                    run.takeCount, ItemName(run.group)))
+                    run.takeCount, ItemName(run.group.link)))
                 return
             end
         end
@@ -509,20 +385,9 @@ function Restack:Tick()
     end
 end
 
--- "The guild bank is busy": wait a little, then look again.
-function Restack:OnBusy()
-    local run = self.run
-    if run and run.waiting then run.pauseUntil = GetGameTimeMilliseconds() + BUSY_MS end
-end
-
 -- Stop: the item in hand is put back first, then it ends.
 function Restack:Stop()
-    local run = self.run
-    if not run or run.stopping then return end
-    run.stopping = true
-    run.reason = GetString(SI_FURYSGUILDTOOLSET_YOU_STOPPED_IT)
-    self:UpdateKeys()
-    self:UpdateWindow()
+    if self:StopSoon() then self:UpdateWindow() end
 end
 
 -- The Bank tab shows each guild's last restack.
@@ -579,16 +444,13 @@ function Restack:Abort(reason)
         if held <= 0 then return end
         U.Print(GetString(SI_FURYSGUILDTOOLSET_STILL_IN_YOUR_BAG_FROM_THE_2), U.GuildName(run.guildId), held, group.link)
         GT.Theme.Alert(GetString(SI_FURYSGUILDTOOLSET_RESTACK_STOPPED_3), "warn", 4000,
-            string.format(GetString(SI_FURYSGUILDTOOLSET_X_FROM_THE_GUILD_BANK_IS), held, ItemName(group)))
+            string.format(GetString(SI_FURYSGUILDTOOLSET_X_FROM_THE_GUILD_BANK_IS), held, ItemName(group.link)))
     end, 1500)
 end
 
 function Restack:End()
-    EVENT_MANAGER:UnregisterForUpdate(NAME .. "Tick")
-    self.run = nil
+    self:EndRun()
     if self.win then self.win:SetHidden(true) end
-    if IsGuildBankOpen() then self:ScanSoon() end
-    self:UpdateKeys()
 end
 
 -- The progress window (made the first time a restack runs)
@@ -691,7 +553,7 @@ function Restack:UpdateWindow()
     local group = run.list[index]
     if group then
         self.winText:SetText(string.format(GetString(SI_FURYSGUILDTOOLSET_ITEM_OF_STACKS_TO), index, total,
-            zo_strformat("<<1>>", GetItemLinkName(group.link)), #group.slots, math.ceil(group.total / group.max)))
+            ItemName(group.link), #group.slots, math.ceil(group.total / group.max)))
     end
     local share = total > 0 and (index - 1) / total or 0
     self.winFill:SetWidth(math.floor(444 * share + 0.5))

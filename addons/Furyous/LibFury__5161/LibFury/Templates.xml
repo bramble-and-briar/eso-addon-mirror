@@ -41,5 +41,12 @@
             <OnMouseUp>LibFury.Own(self, "OnMouseUp", button, upInside)</OnMouseUp>
             <OnMouseWheel>LibFury.Own(self, "OnMouseWheel", delta)</OnMouseWheel>
         </Control>
+        <Control name="LibFuryOnDragControl" virtual="true">
+            <OnMouseEnter>LibFury.Own(self, "OnMouseEnter")</OnMouseEnter>
+            <OnMouseExit>LibFury.Own(self, "OnMouseExit")</OnMouseExit>
+            <OnMouseDown>LibFury.Own(self, "OnMouseDown", button)</OnMouseDown>
+            <OnMouseUp>LibFury.Own(self, "OnMouseUp", button, upInside)</OnMouseUp>
+            <OnEffectivelyHidden>LibFury.Own(self, "OnEffectivelyHidden")</OnEffectivelyHidden>
+        </Control>
     </Controls>
 </GuiXml>

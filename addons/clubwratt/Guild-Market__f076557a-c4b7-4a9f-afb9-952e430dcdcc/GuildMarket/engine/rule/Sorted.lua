@@ -58,10 +58,15 @@ local function Seed(budget)
       while to >= at do
         local q = order[to]
         local aq = first[q]
-        if aq < a or aq == a and second[q] <= b then
+        if aq == a then
+          if second[q] <= b then
+            break
+          end
+        elseif aq < a then
           break
         end
-        order[to + 1], to = q, to - 1
+        order[to + 1] = q
+        to = to - 1
       end
       order[to + 1] = p
     end
@@ -72,24 +77,37 @@ end
 
 -- The two runs under merge joined up to place `to`.
 local function Join(to)
-  while k <= to do
-    if i > iEnd or j > jEnd then
-      local from = i > iEnd and j or i
-      for place = k, to do
-        dst[place], from = src[from], from + 1
+  local x, y, place = i, j, k
+  if x <= iEnd and y <= jEnd and place <= to then
+    local p, q = src[x], src[y]
+    local ap, bp, aq, bq = first[p], second[p], first[q], second[q]
+    while place <= to do                            -- (only the run that gave a position is read again)
+      if ap < aq or ap == aq and bp <= bq then
+        dst[place], x, place = p, x + 1, place + 1
+        if x > iEnd then
+          break
+        end
+        p = src[x]
+        ap, bp = first[p], second[p]
+      else
+        dst[place], y, place = q, y + 1, place + 1
+        if y > jEnd then
+          break
+        end
+        q = src[y]
+        aq, bq = first[q], second[q]
       end
-      i, j, k = i > iEnd and i or from, i > iEnd and from or j, to + 1
-      return
     end
-    local p, q = src[i], src[j]
-    local ap, aq = first[p], first[q]
-    if ap < aq or ap == aq and second[p] <= second[q] then
-      dst[k], i = p, i + 1
-    else
-      dst[k], j = q, j + 1
-    end
-    k = k + 1
   end
+  if place <= to then                               -- (one run is out: the other's rest as it stands)
+    local isLeft = x <= iEnd
+    local from = isLeft and x or y
+    for slot = place, to do
+      dst[slot], from = src[from], from + 1
+    end
+    x, y = isLeft and from or x, isLeft and y or from
+  end
+  i, j, k = x, y, to + 1
 end
 
 function Sorted.Piece(budget)

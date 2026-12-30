@@ -67,18 +67,30 @@ L.inner.AddPart(function(T)
 end)
 
 L.inner.AddPart(function(T)
+    -- A frame of light `out` around a button, `thick` wide.
+    local function Ring(parent, button, out, thick, color)
+        local ring = WINDOW_MANAGER:CreateControl("$(parent)Glow", parent, CT_BACKDROP)
+        ring:SetAnchor(TOPLEFT, button, TOPLEFT, -out, -out)
+        ring:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, out, out)
+        ring:SetEdgeTexture("", 1, 1, thick, 0)
+        ring:SetCenterColor(0, 0, 0, 0)
+        ring:SetEdgeColor(color:UnpackRGBA())
+        return ring
+    end
+
     -- A soft light that slowly fades in and out around a button. Made the first time it is turned on.
+    -- wide: two paler rings more around it.
     local GLOW_MS = 1300
-    function T.Glow(button, on, color)
+    function T.Glow(button, on, color, wide)
         local glow = button.furyGlow
         if not glow then
             if not on then return end
-            glow = WINDOW_MANAGER:CreateControl("$(parent)Glow", button, CT_BACKDROP)
-            glow:SetAnchor(TOPLEFT, button, TOPLEFT, -3, -3)
-            glow:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, 3, 3)
-            glow:SetEdgeTexture("", 1, 1, 2, 0)
-            glow:SetCenterColor(0, 0, 0, 0)
-            glow:SetEdgeColor(color:UnpackRGBA())
+            glow = Ring(button, button, 3, 2, color)
+            if wide then
+                local middle = Ring(glow, button, 5, 2, color)
+                middle:SetAlpha(0.5)
+                Ring(middle, button, 7, 2, color):SetAlpha(0.4)
+            end
             local timeline = ANIMATION_MANAGER:CreateTimeline()
             local fade = timeline:InsertAnimation(ANIMATION_ALPHA, glow, 0)
             fade:SetAlphaValues(0.1, 0.9)

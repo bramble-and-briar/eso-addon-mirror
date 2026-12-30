@@ -6,4 +6,8 @@ RidingTrainer = {
     slash = "/ridetrain",
     savedVariables = "RidingTrainer_SV",
 }
+
+-- A text of Localization/ with its values filled in.
+function RidingTrainer.Say(key, ...) return zo_strformat(RidingTrainer.Text[key], ...) end
+
 TrainerCore_Target = RidingTrainer

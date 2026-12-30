@@ -1,3 +1,8 @@
+TAB - Tiny Address Book 1.0.1 | alinayan
+- Filter by ID or note from the magnifier in the title bar.
+- Preserve new drafts on duplicate IDs and allow manual merging up to 160 characters.
+- Simplify client language detection. English fallback retained.
+
 TAB - Tiny Address Book 1.0.0 | alinayan
 First public release
 
@@ -6,4 +11,3 @@ First public release
 - Confirm before replacing a different recipient or deleting a contact.
 - Contacts are shared across your characters on the same account and server.
 - English, Russian, German, French, Spanish, Japanese and Simplified Chinese with English fallback. No dependencies. All sending stays manual.
-

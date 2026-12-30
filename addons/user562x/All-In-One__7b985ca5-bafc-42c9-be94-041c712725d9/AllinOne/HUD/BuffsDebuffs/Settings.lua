@@ -124,7 +124,7 @@ function VerticalBuffsDebuffs:GetOptions()
     return {
         {
             type    = "submenu",
-            name    = "Buffs & Debuffs",
+            name    = "Vertical Buffs & Debuffs",
             tooltip = function()
                 return "Lists your buffs and debuffs with a minute or less left, each with a timer.\n\n"
                     .. Shared.OLD_ADDON_TIP .. "\n\n" .. LayoutTip()

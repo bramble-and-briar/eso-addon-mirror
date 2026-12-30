@@ -23,7 +23,7 @@
 -- last read; no Buy List star; its words "Your listing" and when his list was read
 -- and by which (ItemWords.Read) where a scanned row has its seller and "Scanned".
 -- A scanned row that is not relevant (the reading's `unfit`: engine/Relevance) says why first of its own words, so with the
--- Relevant tick off he sees what it would hide. The tick on, one line of the log an opening says what it hid and by what.
+-- Relevant tick off he sees what it would hide.
 -- Row mark: the Market's gold frame of a deal on the listing the Market's row stands for, where the Market frames
 -- it (Figures.Of's frame); no other row, and none of his, carries one.
 -- Empty: the no-scan text where no trader was read, else "None of the scans kept lists this item."
@@ -69,7 +69,6 @@ local ItemWords = GM.ItemWords
 local Cells = GM.Cells
 local Still = GM.Still
 local Relevance = GM.Relevance
-local ItemAccount = GM.ItemAccount
 local Colours = GM.Colours
 local ShoppingList = GM.ShoppingList
 local Questions = GM.Questions
@@ -97,7 +96,7 @@ local CALLERS = { ItemListings.VIEW, ItemListings.VIEW .. ", asked again" }
 -- The item on show, the reading's sort and its way, and the listing the Market's row of the item stands for
 -- (Figures.Of's rep: its trader, kind, stack, price, end and seller; trader 0 where none stands), and 1 where the Market frames
 -- that row in gold (Figures.Of's frame).
-local shown = { item = 0, told = false, by = "each", down = false, repTrader = 0, repKind = 0, repStack = 0, repTotal = 0,
+local shown = { item = 0, by = "each", down = false, repTrader = 0, repKind = 0, repStack = 0, repTotal = 0,
   repEnds = 0, repSeller = 0, framed = 0, seen = 0, seenEach = 0,    -- (seen: the guilds' sales in the days counted, and
   guild = nil, trader = nil,       -- their price for one). guild, trader: those given; nil for every guild's
   filters = nil, shown = 0, of = 0 }    -- the filters' values asked; how many rows the filters show, of how many
@@ -335,25 +334,6 @@ local function NextHis(after)
   return best
 end
 
--- What the Relevant tick hides of the scans' listings on show, by each part of its rule, and the bounds it hid by: written
--- once an opening of the page with the tick on (come back to within a minute it is the same opening: ui/Left).
-local function Tell(holder)
-  if shown.told or shown.filters.relevant ~= true or not Log.On() then
-    return
-  end
-  shown.told = true
-  local tally, of, J = {}, 0, holder.judged
-  for slot = 1, holder.slots do
-    if not shown.guild or holder.trader[slot] == shown.trader then
-      local unfit = holder.unfit[slot]
-      tally[unfit], of = (tally[unfit] or 0) + 1, of + 1
-    end
-  end
-  Log.Add("item I02", "%s%s: Relevant shows %s of %s listing(s); hidden: %s. At the level shown one is too dear over %s, the Fair Price is %s and the cheapest at a busy trader %s",
-    Items.Name(shown.item) or "", shown.guild and " at " .. ItemWords.Guild(shown.trader) or "", Text.Whole(tally[0] or 0), Text.Whole(of),
-    Relevance.Tallied(tally), Text.Whole(J.bound), Text.Whole(J.fair), Text.Whole(J.low))
-end
-
 -- Hands the reading's rows over, his own woven in by the sort's value. Where `first`, the listing the Market's row
 -- stands for leads the rows the order does not put before it (the scanned listings that leave as much: the Market's
 -- pick among equals), and stands in the order like any other: one of his own that leaves more comes above it. Given
@@ -493,14 +473,12 @@ local function Read(ask, rows)
     rows:Final()
     return nil
   end
-  shown.told = shown.told and item == shown.item and shown.guild == ask.given.guild
   if item ~= shown.item then
     shown.repTrader, shown.framed, shown.seen = 0, 0, 0      -- (none of the item before is this one's)
   end
   shown.item, shown.filters = item, ask.filters
   shown.guild = ask.given.guild
   shown.trader = shown.guild and Traders.Number(shown.guild) or nil
-  ItemAccount.Open(item)
   local first
   local function Made(F)
     Took(F)
@@ -523,7 +501,6 @@ local function Read(ask, rows)
       spare(SPARE_MS)                -- (also after a sort, which called off the wait begun by the re-reading before it)
       KeepHis(into)
       Hand(holder, rows, ask, first)
-      Tell(holder)
     end
   end)
   if not stands then
@@ -535,7 +512,6 @@ local function Read(ask, rows)
 end
 
 local function Left()
-  shown.told = false
   spareOff()
   ItemReadings.Let(CALLERS[3 - side])
   if ItemReadings.Let(CALLERS[side]) then

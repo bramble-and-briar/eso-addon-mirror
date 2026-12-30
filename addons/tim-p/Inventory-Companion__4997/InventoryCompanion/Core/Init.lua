@@ -2,8 +2,8 @@ InventoryCompanion = {
     Name = "InventoryCompanion",
 	DisplayName = "Inventory Companion",
     Author = "@Tim-P",
-    Version = "1.10.0",
-    SettingsVersion = 16,
+    Version = "1.11.1",
+    SettingsVersion = 17,
     SettingsName = "InventoryCompanion_SavedVariables",
 }
 local this = InventoryCompanion
@@ -77,6 +77,7 @@ local function Initialize()
     ZO_CreateStringId("SI_BINDING_NAME_InventoryCompanion_Debug_Key", "Debug Key")
     ZO_CreateStringId("SI_BINDING_NAME_InventoryCompanion_Toggle_ItemTracker", "Show/Hide Item Tracking Panel")
     ZO_CreateStringId("SI_BINDING_NAME_InventoryCompanion_Toggle_AllPanels", "Show/Hide All Panels")
+    ZO_CreateStringId("SI_BINDING_NAME_InventoryCompanion_Toggle_TTCView", "Toggle TTC View")
 	
     -- Load Saved Variables
     this.accountWide = ZO_SavedVars:NewAccountWide(this.SettingsName, this.SettingsVersion, nil, this.defaultsAccount)
@@ -89,6 +90,7 @@ local function Initialize()
     this.ValidateSavedRuleProfiles()
     this.PanelLayout.Initialize()
     this.AutoCategoryIntegration.Initialize()
+    this.TTCViewKeybind.Initialize()
     this.state.isCurrencySettingsOpen = false
 
     -- Initialize modules
@@ -104,9 +106,11 @@ local function Initialize()
     this.InitializeItemTransfersPanel()
     this.CreateSettingsPanel()
     this.PanelLayout.CompleteInitialization()
+    if this.SettingsVersion >= 17 then this.TrackingSnapshot.UpdateConsumers() end
     this.UpdateEventRegistry()
 
     this.state.isLoaded = true
+    this.TamrielTradeCentre.UpdateAvailabilityPolling()
 end
 
 local function OnAddOnLoaded(eventCode, name)
@@ -142,6 +146,12 @@ end
 ------------------------------------------------------------------
 SLASH_COMMANDS["/icclearoverrides"] = function()
     local modeText = ""
+    local profile, customGroups = this.GetAutoCategoryProfile(), {}
+    for ruleName in pairs(profile.trackedRules) do
+        if not this.preLoadedRulesets[ruleName] then customGroups[ruleName] = true end
+    end
+    -- Also removes them from the AutoCategory and Summary orders, even if the AutoCategory order is damaged.
+    this.FCOItemSaver.RemoveProfileGroupData(profile, customGroups, false)
     if this.character.useCharacterItemList then
         this.character.trackedRules = {}
         modeText = "Character-specific"
@@ -150,6 +160,7 @@ SLASH_COMMANDS["/icclearoverrides"] = function()
         modeText = "Account-wide"
     end
     this.InvalidateRuleCache()
+    this.AutoCategoryIntegration.OnRuleMutation("delete")
     
     d(string.format("[InventoryCompanion] Cleared all rule overrides for current mode (%s). All rules restored to baseline defaults.", modeText))
     
@@ -171,19 +182,6 @@ SLASH_COMMANDS["/iccleanautocategory"] = function()
 
     local profiles, assignments = this.CleanAutoCategorySavedData(accountName)
     d(string.format("[InventoryCompanion] Cleared AutoCategory integration data from %d @Tim-P IC profile(s) and removed %d IC-owned AutoCategory assignment(s). Other accounts and unrelated settings were preserved. Run /reloadui to finish.", profiles, assignments))
-end
-
-SLASH_COMMANDS["/iclistbackup"] = function(arguments)
-    local action = type(arguments) == "string" and arguments:lower():match("^%s*(.-)%s*$") or ""
-    if action == "save" then
-        this.SaveAccountWideListBackup()
-        d("[InventoryCompanion] Saved the account-wide tracked lists and AutoCategory choices. Character-specific lists and other settings were not changed.")
-    elseif action == "recover" then
-        this.RestoreAccountWideListBackup()
-        d("[InventoryCompanion] Restored the account-wide tracked lists and AutoCategory choices. Run /reloadui to resynchronize AutoCategory.")
-    else
-        d("Usage: /iclistbackup save | /iclistbackup recover")
-    end
 end
 
 SLASH_COMMANDS["/icactest"] = function(arguments)
@@ -216,7 +214,7 @@ function this.RunWritInvestigation()
     if context and context.key == "houseBank" then
         bags[#bags + 1] = context.bagId
     end
-    local contents = this.Scanning.GetBagContents(bags)
+    local contents = this.InventoryScanner.GetBagContents(bags)
     local byItemId, writs = {}, {}
     for _, item in ipairs(contents) do
         if GetItemLinkItemType(item.link) == ITEMTYPE_MASTER_WRIT then
@@ -256,7 +254,7 @@ function this.RunWritInvestigation()
     lines[#lines + 1] = "[InventoryCompanion investigation] Same-ID candidates are not proof of a match or readiness."
     local report, reason = this.DiagnosticLog.RecordTestReport(lines)
     if not report then
-        this.Utils.UserError("Writ investigation report could not be saved: " .. tostring(reason), "Temporary Investigations")
+        this.Utils.UserError("Writ investigation report could not be saved: " .. tostring(reason), "Writ investigation")
         return
     end
     d(string.format("[InventoryCompanion investigation] Report #%d recorded. /reloadui or log out to save it to disk.",
@@ -264,6 +262,5 @@ function this.RunWritInvestigation()
 end
 
 function this.Debug()
-    -- Ephemeral control: temporarily repurpose for investigations, then restore this test path.
     this.RunTests("copy autocategory")
 end

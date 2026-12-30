@@ -36,7 +36,7 @@
                 <Label name="$(parent)Icon" inherits="ALTGF_UnitResourceNumbers" hidden="true">
                     <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" offsetX="4" offsetY="-2" />
                 </Label>
-                <Label name="$(parent)Level" font="ZoFontGamepad22" wrapMode="TRUNCATE" maxLineCount="1" verticalAlignment="BOTTOM" horizontalAlighment="CENTER">
+                <Label name="$(parent)Level" font="ZoFontGamepad22" wrapMode="TRUNCATE" maxLineCount="1" verticalAlignment="BOTTOM" horizontalAlignment="CENTER">
                     <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Icon" relativePoint="BOTTOMRIGHT" offsetX="0" />
                     <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)ResourceNumbers" relativePoint="BOTTOMLEFT" offsetX="-4" offsetY="0" />
                 </Label>
@@ -77,10 +77,10 @@
             </Controls>
 
             <OnInitialized>
-                ALTGF_UnitFrames_Initialize(self)
+                RaidTools.ALTGF_UnitFrames_Initialize(self)
             </OnInitialized>
             <OnUpdate>
-                ALTGF_UnitFrames_OnUpdate()
+                RaidTools.ALTGF_UnitFrames_OnUpdate()
             </OnUpdate>
         </TopLevelControl>
     </Controls>

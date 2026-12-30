@@ -240,9 +240,10 @@ local function Select(W, entry)
     end
     local page = sw.pages[entry]
     if not page then
-        page = BuildPage(W, entry)
+        page = entry.kind and S.BuildKindPage(W, entry) or BuildPage(W, entry)
         sw.pages[entry] = page
     end
+    S.FitBody(W, entry)   -- a kind of help has its card beside it (SettingsKinds.lua)
     sw.selected = entry
     sw.current = page
     page:SetParent(W.bodyChild)
@@ -254,4 +255,4 @@ local function Select(W, entry)
     if T.saved and not W.walk then T.saved.furySettingsPage = entry.title end
 end
 
-S.Select = Select
+S.Select, S.Add, S.AddTitle = Select, Add, AddTitle

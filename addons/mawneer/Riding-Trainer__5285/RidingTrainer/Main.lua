@@ -10,6 +10,7 @@ local function onLoaded(_, name)
     NS.Panel.Init()
     NS.Game.Init()
     SLASH_COMMANDS[NS.slash] = NS.Game.PrintCharacters
+    NS.Gamepad.Init() -- last: the least tested, so an error here breaks nothing else
 end
 
 EVENT_MANAGER:RegisterForEvent(NS.name, EVENT_ADD_ON_LOADED, onLoaded)

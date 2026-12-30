@@ -1,8 +1,9 @@
+local L = RaidTools.L
 local ZO_SavedVars = RaidTools.SavedVars
 local LibAddonMenu2 = LibAddonMenu2 and RaidTools.LAM("PVPBannerTracker")
 local EVENT_MANAGER = RaidTools.Events("PVPBannerTracker", "PVPBannerTracker")
-PVPBannerTracker = PVPBannerTracker or {}
-local PBT = PVPBannerTracker
+RaidTools.PVPBannerTracker = {}
+local PBT = RaidTools.PVPBannerTracker
 
 PBT.name = "PVPBannerTracker"
 PBT.version = "1.1.2"
@@ -74,7 +75,7 @@ function PBT.Refresh()
     local active = IsBannerActive()
 
     if logEnabled and active ~= wasActive then
-        d(string.format("PBT %d: active=%s, после смены панели %d мс",
+        d(string.format(L("PBT %d: active=%s, после смены панели %d мс"),
             now, tostring(active), now - lastSwapMs))
     end
     wasActive = active
@@ -185,6 +186,9 @@ local function OnAddonLoaded(_, addonName)
         d("PBT log: " .. tostring(logEnabled))
     end
     SLASH_COMMANDS["/pbtdebug"] = Debug
+    RaidTools.AddMover(function(value)
+        if PBT.isUIUnlocked ~= value then PBT.ToggleUiLock() end
+    end)
     StartPolling()
 end
 

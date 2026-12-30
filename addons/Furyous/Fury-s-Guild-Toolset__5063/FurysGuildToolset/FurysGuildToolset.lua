@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "2026.12.26.05"
+GT.version = "2026.12.29.04"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -103,6 +103,7 @@ local function ReadOldInstall()
     return missing
 end
 
+-- Returns true on a new install.
 local function SetUpDefaults(oldMissing)
     local sv = GT.sv
     if sv.defaultsOff ~= nil then return end
@@ -114,6 +115,7 @@ local function SetUpDefaults(oldMissing)
         sv.alertGuildsOptIn = true
         sv.walkthroughPending = true   -- the Start here walkthrough opens with the window, once
     end
+    return oldMissing == nil
 end
 
 -- Per-guild settings. A module lists the settings that can differ between guilds in module.guildKeys;
@@ -185,7 +187,7 @@ local function OnAddOnLoaded(_, addonName)
     local oldMissing = ReadOldInstall()
     GT.sv = ZO_SavedVars:NewAccountWide("FuryGMT_SV", GT.savedVarsVersion, nil, BuildDefaults(), GetWorldName())
     GT.Theme.UseSaved(GT.sv)   -- keeps the "Command Center isn't installed" panel's choice (LibFury)
-    SetUpDefaults(oldMissing)
+    GT.Theme.KeepGuide(SetUpDefaults(oldMissing))
 
     for _, id in ipairs(GT.moduleOrder) do
         local module = GT.modules[id]

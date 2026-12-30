@@ -1,3 +1,4 @@
+local L = RaidTools.L
 local ZO_SavedVars = RaidTools.SavedVars
 local LibAddonMenu2 = LibAddonMenu2 and RaidTools.LAM("DeathBeacon")
 local EVENT_MANAGER = RaidTools.Events("DeathBeacon", "DeathBeacon")
@@ -190,10 +191,10 @@ local function onLoaded(_, addon)
     EVENT_MANAGER:RegisterForUpdate(NAME, 0, update)
     SLASH_COMMANDS["/beacon"] = function(args)
         if args == "test" then
-            d("Death Beacon: предпросмотр " .. (togglePreview() and "включён" or "выключен"))
+            d(L("Death Beacon: предпросмотр ") .. (togglePreview() and L("включён") or L("выключен")))
         else
             sv.enabled = not sv.enabled
-            d("Death Beacon: " .. (sv.enabled and "включён" or "выключен"))
+            d("Death Beacon: " .. (sv.enabled and L("включён") or L("выключен")))
         end
     end
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, function() preview = nil end)

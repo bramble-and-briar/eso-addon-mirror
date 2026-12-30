@@ -1,0 +1,16 @@
+<GuiXml>
+    <Controls>
+        <!-- Angled left end: a real target bar, so it renders exactly like the stock one -->
+        <StatusBar name="RightToLeftTargetBar_Tip" inherits="ZO_TargetAttributeStatusBar" barAlignment="REVERSE" virtual="true">
+            <Controls>
+                <StatusBar name="$(parent)Gloss" inherits="ZO_TargetAttributeStatusBarGloss" barAlignment="REVERSE"/>
+            </Controls>
+        </StatusBar>
+        <!-- The same angled left end for the boss bar -->
+        <StatusBar name="RightToLeftTargetBar_BossTip" inherits="ZO_PlayerAttributeStatusBar" barAlignment="REVERSE" virtual="true">
+            <Controls>
+                <StatusBar name="$(parent)Gloss" inherits="ZO_PlayerAttributeStatusBarGloss" barAlignment="REVERSE"/>
+            </Controls>
+        </StatusBar>
+    </Controls>
+</GuiXml>

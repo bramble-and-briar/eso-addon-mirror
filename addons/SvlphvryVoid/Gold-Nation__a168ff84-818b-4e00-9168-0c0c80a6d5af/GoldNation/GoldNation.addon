@@ -9,6 +9,7 @@
 
 Core/Initialization.lua
 Modules/Automation.lua
+Modules/AutoRecharge.lua
 Modules/RS_Trader.lua
 Modules/MoneyMaking.lua
 Modules/Guild.lua

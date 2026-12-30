@@ -7,6 +7,13 @@
 --                                        source (one population): the share of them it is at or above, in
 --                                        twentieths (the busiest 1); 0.5 with no estimate (never read whole, and
 --                                        no stopped scan found anything gone there)
+--   TraderTable.Reach(trader) -> 0 to 1  its traffic itself as a share of a busy trader's (below), 1 at one: how many of the
+--                                        market's shoppers see what is asked there. 0.5 with no estimate. As little as a
+--                                        fifth of that where its guild may hold no trader this week (below)
+--   TraderTable.Placed(trader) -> true or false   whether its guild's place this week is known (Stands)
+--   TraderTable.Placeless(trader) -> true or false   whether its guild more likely holds no trader this week than one: its place
+--                                        is not known, its trader was not read since the weekly change, and enough of
+--                                        the week is told (its chance of one, below, is under a half)
 --   TraderTable.Near(traderA, traderB)   true where the two stand in the same place, so a shopper at one sees
 --                                        the other's prices
 --   TraderTable.Traffic(trader)          its traffic: listings likely sold a day, over its newest whole reads
@@ -69,11 +76,12 @@
 --                                        Make ends, and as the guilds' sales Known reads were made anew; where
 --                                        those moved the cut of a guild he has left (Newest), or a guild was
 --                                        named his or another's since, it makes the table anew instead
---   TraderTable.Arrays() -> rank, turn, place, watch3, watch28, own
+--   TraderTable.Arrays() -> rank, turn, place, watch3, watch28, own, reach
 --                                        the arrays by trader number that Evidence's `In` names traderRank,
---                                        traderTurn, traderPlace, traderWatch3, traderWatch28 and traderOwn.
---                                        They stay the same six tables for good. rank and turn hold nil for a
---                                        trader with no figure; the two watch arrays are good for a trader once
+--                                        traderTurn, traderPlace, traderWatch3, traderWatch28, traderOwn and
+--                                        traderReach. They stay the same seven tables for good. rank, turn and
+--                                        reach hold nil for a trader with no figure (reach a number where its guild
+--                                        may hold no trader); the two watch arrays are good for a trader once
 --                                        TraderTable.Watch(trader) was called at the hour set
 --   TraderTable.Shared() -> turnMid, watched, recent, ownGuilds
 --                                        what Evidence's `In` names so: the median trader's turnover a day (0.08
@@ -177,6 +185,15 @@
 --   rank      the traders with an estimate at or under its own, as a share of those with one, rounded up
 --             to a twentieth: a trader that passes another, or a new trader among them, then moves the rank of
 --             the few that cross a twentieth and not of every trader between
+--   reach     its estimate over the busy trader's, 1 at the most, rounded up to a twentieth (0.05 at the least: an ask
+--             counts for something wherever it stands). The busy trader is the one at which half of all the market's
+--             traffic has been passed, counted from the busiest down: where the shopper in the middle shops. So quiet
+--             traders scanned, however many, hardly move it, where they would lift every rank.
+--             A guild whose place this week is not known and whose trader was not read since the weekly change may
+--             have won no stall, and then nobody can buy what it lists: its reach is that x the chance that it holds one,
+--             1 - (1 - HELD) x how much of the week is told: the traders placed this week over those placed last week (over
+--             all, where none was), 1 at the most. So with no place told yet (Smart Trader absent, or its week not noted)
+--             no reach is lowered, with a few places told hardly any, and by HELD once as many are known as the week before
 --   district  the number of the first trader whose place text is the same, where two or more share it; else 0
 --   scale     Sold, the votes and the busy line: facts/TraderScale says how
 --   watch3    over its lines, the hours of [at - window, at] inside the last 72, x share, each hour weighed
@@ -217,9 +234,14 @@ local COVER = 0.9             -- the share of the store the oldest flagged line 
 local TAU_H, HORIZON_H, FLAT_H = 48, 72, 28 * 24
 TraderTable.FLAT_H = FLAT_H
 local UNKNOWN_RANK = 0.5
+-- The chance that a guild with no known place holds a trader all the same, a rough figure. In three weeks of the owner's log
+-- (to 2026-12-26) he opened 226 traders, each once a week, and 4 stood at no place known, 2 of 36 in the newest week; of 213
+-- traders kept 29 to 45 had no place. So between a fourteenth and a fifth of those did hold a stall. The upper end, since
+-- he mostly walks to traders whose place is shown.
+local HELD = 0.2
 local TURN_STEP = math.log(1.5)   -- a town's turnover, taken by a trader with none of its own, is held to steps of
                                   -- x1.5 (below)
-local RANK_STEPS = 20         -- a rank is a whole number of these parts
+local RANK_STEPS = 20         -- a rank and a reach are whole numbers of these parts
 local OLD_PARTIAL, SPLIT = Traders.OLD_PARTIAL, Traders.SPLIT
 local WEEK_S = 7 * 86400
 local FAR = 5                -- the weeks before this one a going's district is looked up in: goings count 28 days
@@ -227,7 +249,7 @@ local FAR = 5                -- the weeks before this one a going's district is 
 
 local floor, ceil, exp, sort, sub = math.floor, math.ceil, math.exp, table.sort, string.sub
 
-local rank, turn, place, watch3, watch28, own = {}, {}, {}, {}, {}, {}
+local rank, turn, place, watch3, watch28, own, reach = {}, {}, {}, {}, {}, {}, {}
 local traffic, newest, lines, watchHour = {}, {}, {}, {}
 local source, measured = {}, {}       -- by trader: where its traffic came from; its lines' figure alone (Rescale)
 local openFrom, openAt, openShare = {}, {}, {}  -- by trader: its open window (TraderOpen), for its watch hours
@@ -238,6 +260,8 @@ local ownTurn, newTraffic, newSource = {}, {}, {}   -- scratch, by trader: a mak
 local prevFrom, prevTown = {}, {}     -- scratch, by trader: from when its lines speak for the place it stood in
                                       -- the week before `since`, and that place's district this week
 local placed = {}                     -- scratch, by trader: its place this week is known (Stands): its town
+local placedBefore = {}               -- scratch, by trader: its place last week is known
+local placeless = {}                  -- by trader: true where its guild likely holds no trader this week
 local ranks = {}                      -- scratch: the estimates, sorted
 local perListing, turns = TraderGuess.New(), TraderGuess.New()  -- the towns' measured traffic a listing; turnovers
 local madeAt, soonest = 0, math.huge  -- the making's time; when its oldest line taken turns 28 days old
@@ -253,7 +277,7 @@ local hour = nil              -- the hour the clock figures are for
 local made = false
 local began = nil             -- when the trader week the figures are of began (Stands.Began); nil: none known
 local byPlace, ranges = {}, {}
-local newPlace, newRank = {}, {}
+local newPlace, newRank, newReach = {}, {}, {}
 local since = {}                      -- by trader: from when its lines are taken; nil: every line (no week known)
 local past = {}                       -- (trader - 1) x FAR + k: its district k weeks before this one; -1 not known
 local weeks = {}                      -- scratch: Stands.Weeks
@@ -261,6 +285,18 @@ local kinds, shifted = {}, {}         -- scratch, by trader: Stood's kind, and w
 
 function TraderTable.Rank(trader)
   return rank[trader] or UNKNOWN_RANK
+end
+
+function TraderTable.Reach(trader)
+  return reach[trader] or UNKNOWN_RANK
+end
+
+function TraderTable.Placed(trader)
+  return placed[trader] == true
+end
+
+function TraderTable.Placeless(trader)
+  return placeless[trader] == true
 end
 
 function TraderTable.Near(traderA, traderB)
@@ -297,7 +333,7 @@ function TraderTable.WeekAt(time)
 end
 
 function TraderTable.Arrays()
-  return rank, turn, place, watch3, watch28, own
+  return rank, turn, place, watch3, watch28, own, reach
 end
 
 function TraderTable.Shared()
@@ -525,12 +561,25 @@ local function Districts(districtOf)
   end
 end
 
+-- The estimate of the busy trader (the header's reach) among ranks[1..ranked], sorted; nil with none.
+local function BusyAt(ranked)
+  local whole, run, at = 0, 0, ranked
+  for i = 1, ranked do
+    whole = whole + ranks[i]
+  end
+  while at > 1 and run + ranks[at] < whole / 2 do
+    run, at = run + ranks[at], at - 1
+  end
+  return ranks[at]
+end
+
 -- Each trader's rank: the traders with an estimate of any kind at or under its own, as a share of those with one:
 -- one population, the measured, the at-least, the guessed and those ranked by their size alone, so the median of
--- the market ranks 0.5 (engine/rule/Price: "the busiest trader 1, the median 0.5").
-local function Ranks(rankOf)
-  local ranked = 0
+-- the market ranks 0.5. And each one's reach, of the same estimates.
+local function Ranks(rankOf, reachOf)
+  local ranked, here, before = 0, 0, 0
   for t = 1, count do
+    here, before = here + (placed[t] and 1 or 0), before + (placedBefore[t] and 1 or 0)
     if estimate[t] then
       ranked = ranked + 1
       ranks[ranked] = estimate[t]
@@ -540,8 +589,14 @@ local function Ranks(rankOf)
     ranks[i] = nil
   end
   sort(ranks)
+  local busy = BusyAt(ranked)
+  local told = count > 0 and here / (before > 0 and before or count) or 0
+  local held = 1 - (1 - HELD) * (told < 1 and told or 1)
   for t = 1, count do
     local at, e = nil, estimate[t]
+    local mayHoldNone = here > 0 and not placed[t] and select(2, Traders.Info(t)) < began
+    reachOf[t] = mayHoldNone and UNKNOWN_RANK * held or nil
+    placeless[t] = mayHoldNone and held < 0.5 or nil
     if e then
       local low, high = 1, ranked            -- the last place holding an estimate at or under e: how many are
       while low < high do
@@ -553,6 +608,8 @@ local function Ranks(rankOf)
         end
       end
       at = ceil(low / ranked * RANK_STEPS - 1e-9) / RANK_STEPS
+      local steps = e < busy and ceil(e / busy * RANK_STEPS - 1e-9) or RANK_STEPS
+      reachOf[t] = (steps > 1 and steps or 1) / RANK_STEPS * (mayHoldNone and held or 1)
     end
     rankOf[t] = at
   end
@@ -597,6 +654,7 @@ local function Stood(t, out)
   end
   prevFrom[t], prevTown[t] = was and from - (more + 1) * WEEK_S or nil, was and DistrictOf(was) or nil
   kinds[t], shifted[t], placed[t] = kind, moves, out and out[1] and true or nil
+  placedBefore[t] = out and out[2] and true or nil
 end
 
 -- Stands.Weeks' call for one guild: its trader's weeks, where it has one.
@@ -728,10 +786,10 @@ function TraderTable.Make(now)
   for t = 1, count do
     any = Guessed(t) or any
   end
-  Ranks(newRank)
+  Ranks(newRank, newReach)
   for t = 1, count do
-    if newRank[t] ~= rank[t] then
-      rank[t], any = newRank[t], true
+    if newRank[t] ~= rank[t] or newReach[t] ~= reach[t] then
+      rank[t], reach[t], any = newRank[t], newReach[t], true
     end
   end
   if any then
@@ -813,14 +871,14 @@ Saved.Part("traderTable", function()
   return true
 end, function()
   for t = 1, count do
-    rank[t], turn[t], place[t], watch3[t], watch28[t], own[t] = nil, nil, nil, nil, nil, nil
+    rank[t], reach[t], turn[t], place[t], watch3[t], watch28[t], own[t] = nil, nil, nil, nil, nil, nil, nil
     traffic[t], newest[t], lines[t], watchHour[t] = nil, nil, nil, nil
     since[t], kinds[t], shifted[t] = nil, nil, nil
     source[t], measured[t], openFrom[t], openAt[t], openShare[t] = nil, nil, nil, nil, nil
     lines3[t], lines28[t], cutAt[t] = nil, nil, nil
     estimate[t], ownTurn[t], newTraffic[t], newSource[t], prevFrom[t], prevTown[t] = nil, nil, nil, nil, nil, nil
     other[t] = nil
-    placed[t] = nil
+    placed[t], placedBefore[t], placeless[t] = nil, nil, nil
   end
   for k = 1, #past do
     past[k] = nil
@@ -852,6 +910,8 @@ Signal.On("read ended", function(guildId, whole, _, _, _, _, covered)
   if whole or covered then
     local trader = Traders.Number(guildId)
     TraderTable.Make(trader and select(2, Traders.Info(trader)) or 0)
+  elseif made and not TraderTable.Placed(Traders.Number(guildId)) then
+    TraderTable.Stale()               -- (any read of it says that it holds a trader: its reach)
   end
 end)
 

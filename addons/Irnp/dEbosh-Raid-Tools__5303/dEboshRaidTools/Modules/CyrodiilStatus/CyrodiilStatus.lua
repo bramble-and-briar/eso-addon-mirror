@@ -1,3 +1,4 @@
+local L = RaidTools.L
 -- Inspired by RdK Group Tool by Sordrak (@s0rdrak).
 -- Cyrodiil Status module for .Ebosh Raid Tools
 local ZO_SavedVars = RaidTools.SavedVars
@@ -5,7 +6,7 @@ local LibAddonMenu2 = LibAddonMenu2 and RaidTools.LAM("RTCyrodiil")
 local EVENT_MANAGER = RaidTools.Events("RTCyrodiil", "RTCyrodiil")
 
 local NAME = "RTCyrodiil"
-local CS = RTCyro
+local CS = RaidTools.Cyro
 local CTX = BGQUERY_LOCAL
 local AD, EP, DC = ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT
 
@@ -368,7 +369,7 @@ local function update(row, data)
     time:SetText(data.seconds and string.format("%d:%02d", zo_floor(data.seconds / 60), data.seconds % 60) or "")
     local c = data.captured and sv.colors.captured or sv.colors.time
     if data.left then -- обратный отсчёт вместо времени с начала атаки
-        time:SetText(string.format("%dс", data.left))
+        time:SetText(string.format(L("%dс"), data.left))
         c = sv.colors.attack
     end
     time:SetColor(c.r, c.g, c.b, 1)
@@ -395,8 +396,8 @@ end
 local function acquire()
     local row = pool:AcquireObject()
     if not row.glowAnim then
-        row.glowAnim = ANIMATION_MANAGER:CreateTimelineFromVirtual("RTCS_Pulse", child(row, "Glow"))
-        row.flashAnim = ANIMATION_MANAGER:CreateTimelineFromVirtual("RTCS_Flash", child(row, "Flash"))
+        row.glowAnim = ANIMATION_MANAGER:CreateTimelineFromVirtual("dEboshRaidTools_CyrodiilPulse", child(row, "Glow"))
+        row.flashAnim = ANIMATION_MANAGER:CreateTimelineFromVirtual("dEboshRaidTools_CyrodiilFlash", child(row, "Flash"))
     end
     return row
 end
@@ -488,7 +489,7 @@ local function refresh()
     header:SetDimensions(width, headerH)
     local title = child(header, "Title")
     title:SetFont(font(sv.fontSize + 1))
-    title:SetText(sv.title)
+    title:SetText(L(sv.title))
     title:SetColor(sv.colors.text.r, sv.colors.text.g, sv.colors.text.b, 1)
     local scoreLabel = child(header, "Score")
     scoreLabel:SetFont(font(sv.fontSize))
@@ -510,12 +511,13 @@ local function anchorWindow()
     window:SetAnchor(sv.growUp and BOTTOMLEFT or TOPLEFT, GuiRoot, TOPLEFT, sv.x, sv.y)
 end
 
+local moving, previewBefore = false, false -- unlocked together with the whole interface, not saved
 local function applyStyle()
     window:SetScale(sv.scale / 100)
     child(window, "Header"):SetAlpha(sv.alpha / 100)
     rowsParent:SetAlpha(sv.alpha / 100)
-    window:SetMovable(not sv.locked)
-    window:SetMouseEnabled(not sv.locked)
+    window:SetMovable(moving or not sv.locked)
+    window:SetMouseEnabled(moving or not sv.locked)
     local back = child(window, "Back")
     back:SetCenterColor(0.03, 0.03, 0.04, sv.bgAlpha / 100)
     back:SetEdgeColor(0.85, 0.7, 0.35, sv.edgeAlpha / 100)
@@ -700,9 +702,9 @@ local function onLoaded(_, addon)
     EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_ADD_ON_LOADED)
     sv = ZO_SavedVars:NewAccountWide("RTCyrodiilSV", 1, nil, defaults)
 
-    window = RTCS_Window
+    window = dEboshRaidTools_CyrodiilWindow
     rowsParent = child(window, "Rows")
-    pool = ZO_ControlPool:New("RTCS_Row", rowsParent, "Row")
+    pool = ZO_ControlPool:New("dEboshRaidTools_CyrodiilRow", rowsParent, "dEboshRaidTools_CyrodiilRow")
     local acquireObject = pool.AcquireObject
     pool.AcquireObject = function(self)
         local row, key = acquireObject(self)
@@ -728,6 +730,12 @@ local function onLoaded(_, addon)
     applyStyle()
     buildMenu()
     SLASH_COMMANDS["/rtcs"] = command
+    RaidTools.AddMover(function(value)
+        moving = value
+        if value then previewBefore = preview end
+        setPreview(value or previewBefore) -- the test rows show the size of the window
+        applyStyle()
+    end)
 
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, onActivated)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_COMBAT_STATE, function() setActive() end)

@@ -58,9 +58,7 @@ local function CleanLabel(label)
     for _, word in ipairs(LabelWords(label)) do
         if not SIDE_WORDS[zo_strlower(word)] and not word:match("^%d+$") then words[#words + 1] = word end
     end
-    local text = table.concat(words, " ")
-    if #text > 30 then text = text:sub(1, 30) end
-    return text
+    return LibFury.Cut(table.concat(words, " "), 30)
 end
 
 -- The kind of a role name: "tank", "heal", "dps", "standby", "out", or nil for the sheet's own

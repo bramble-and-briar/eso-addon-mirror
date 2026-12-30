@@ -46,14 +46,14 @@ local function fromCraftStore(name)
     return { stats = stats, readyAt = tonumber(node.time) or 0 }
 end
 
--- { { name, lessons, ready, stats } }, in the character screen's order; no stats: never seen.
+-- { { name, current, lessons, ready, stats } }, in the character screen's order; no stats: never seen.
 function Characters.List()
     local list = {}
     for i = 1, GetNumCharacters() do
         local rawName, _, _, _, _, _, id = GetCharacterInfo(i)
         local name = zo_strformat("<<C:1>>", rawName)
         local data = saved()[id] or fromCraftStore(name)
-        local entry = { name = name }
+        local entry = { name = name, current = id == GetCurrentCharacterId() }
         if data then
             entry.stats = data.stats
             entry.lessons = Logic.Lessons(data.stats, GetNumUpgradesPerStablemasterTraining())

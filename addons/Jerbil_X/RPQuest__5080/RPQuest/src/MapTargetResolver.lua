@@ -336,7 +336,7 @@ function MapTargetResolver:ResolveFlowEntryPan(quest, entry, mapId)
             zoneId = tonumber(quest.zoneId) or 0
         end
         if zoneId > 0 then
-            local currentMapId = tonumber(GetCurrentMapId()) or 0
+            local currentMapId = GetCurrentMapId()
             if currentMapId == mapId then
                 local px, py = GetNormalizedWorldPosition(zoneId, tonumber(entry.worldX), tonumber(entry.worldY) or 0, tonumber(entry.worldZ))
                 if px and py and px > 0 and px < 1 and py > 0 and py < 1 then

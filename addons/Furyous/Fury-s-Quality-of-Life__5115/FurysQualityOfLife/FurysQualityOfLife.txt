@@ -1,12 +1,12 @@
-## Title: |cA08CFFFury's Quality of Life|r |c8A86B0v2026.12.27.01|r
+## Title: |cA08CFFFury's Quality of Life|r |c8A86B0v2026.12.29.04|r
 ## Description: Comforts: select all, fishing, queue alert, gear lock, dungeons, combat log, @names, callouts, who pulled, both bars, stacks, armory, binding, auto eat, repair, charge, pop-ups, leads, chats, frames, bars, side panel, auto invite, house lights + editor, scorecard, gear sets. All off.
 ## Author: Furyous
-## Version: 2026.12.27.01
-## AddOnVersion: 2026122701
+## Version: 2026.12.29.04
+## AddOnVersion: 2026122904
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysQualityOfLife_SV
-## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026122505 LibFoodDrinkBuff>=19
-## OptionalDependsOn: FurysCommandCenter LibGroupCombatStats LibCustomMenu FurysQualityOfLifeChecker
+## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026122908 LibFoodDrinkBuff>=19
+## OptionalDependsOn: FurysCommandCenter LibGroupCombatStats LibCustomMenu
 
 lang/strings.lua
 lang/$(language).lua
@@ -25,10 +25,14 @@ GroupNames.lua
 Callouts.lua
 WhoPulled.lua
 RunSummary.lua
+RunSummaryPage.lua
 ActionBars.lua
 Crux.lua
 Stacks.lua
 Armory.lua
+ArmoryList.lua
+ArmoryNames.lua
+ArmoryScreen.lua
 Bind.lua
 GameSettings.lua
 Food.lua
@@ -38,6 +42,9 @@ Pets.lua
 Automation.lua
 HouseLights.lua
 HouseEditor.lua
+HouseEditorSaves.lua
+HouseEditorMoves.lua
+HouseEditorShapes.lua
 HouseEditorLinks.lua
 HouseEditorArrange.lua
 Fly.lua
@@ -56,6 +63,8 @@ Reminders.lua
 Stickerbook.lua
 CloudrestSwap.lua
 Surveys.lua
+CraftOrderCOD.lua
+CraftOrderGlyphs.lua
 CraftOrder.lua
 GearSets.lua
 ChatWindows.xml
@@ -89,6 +98,7 @@ SettingsGroups.lua
 SettingsPopups.lua
 SettingsUpkeep.lua
 SettingsWorld.lua
+SettingsKinds.lua
 Settings.lua
 Walkthrough.lua
 CommandCenter.lua

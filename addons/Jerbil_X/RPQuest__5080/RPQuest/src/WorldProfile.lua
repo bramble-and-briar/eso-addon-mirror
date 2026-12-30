@@ -42,7 +42,7 @@ function WorldProfile:CaptureLocalSnapshot()
         totalPois = totalPois,
         poiBits = poiBits,
         poiMask = poiMask,
-        updatedAt = GetTimeStamp() or 0,
+        updatedAt = GetTimeStamp(),
     }
 end
 

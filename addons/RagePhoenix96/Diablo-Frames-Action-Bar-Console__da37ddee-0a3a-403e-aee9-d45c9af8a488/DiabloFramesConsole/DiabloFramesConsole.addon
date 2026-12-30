@@ -6,8 +6,8 @@
 ## APIVersion: 101051 101052
 ## Title: Diablo Frames Console
 ## Author: BulDeZir, Forsion; Console Adaptation Contributors
-## Version: 0.1.7
-## AddOnVersion: 8
+## Version: 0.1.8
+## AddOnVersion: 9
 ## DependsOn: LibHarvensAddonSettings>=20008
 ## SavedVariables: DiabloFramesConsoleSavedVariables
 DiabloFramesConsole.lua

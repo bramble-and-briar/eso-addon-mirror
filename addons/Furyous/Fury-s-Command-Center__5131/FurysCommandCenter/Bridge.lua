@@ -313,6 +313,9 @@ local function Vital(i)
     cell:SetMouseEnabled(true)
     cell.furyLabel = Label("$(parent)Label", cell, T.FONT_SMALL, T.MUTED)
     cell.furyLabel:SetAnchor(TOPLEFT, cell, TOPLEFT, 0, 0)
+    -- stays in its cell: a long label ends in "..." and the cell's hover says it in full
+    cell.furyLabel:SetMaxLineCount(1)
+    cell.furyLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     cell.furyValue = Label("$(parent)Value", cell, T.FONT_HEADER, T.TEXT)
     cell.furyValue:SetAnchor(TOPLEFT, cell, TOPLEFT, 0, 20)
     cell:SetHandler("OnMouseEnter", function(self) T.ShowTip(self, self.furyTip) end)
@@ -399,7 +402,9 @@ local function UpClicked(self)
 end
 
 local function UpEntered(self)
-    T.ShowTip(self, self.furyLine .. "\n" .. T.DateTime(self.furyAt)
+    -- the smaller line under it, when it is cut off, shows in full
+    local sub = self.furySub:WasTruncated() and ("\n" .. self.furySub:GetText()) or ""
+    T.ShowTip(self, self.furyLine .. sub .. "\n" .. T.DateTime(self.furyAt)
         .. (self.furyOpen and (GetString(SI_FURYSCOMMANDCENTER_CLICK_TO_OPEN)) or ""))
 end
 
@@ -442,17 +447,14 @@ end
 -- and reused, and a label is only sent to the screen when its words changed.
 local roomW, roomH = 780, 540
 
-local function Paint()
-    local leftW = zo_floor(roomW * 0.56)
-    local rightX = leftW + 24
-    local rightW = roomW - rightX
-
+local function PaintVitals()
     -- vitals
     local list = CC.BridgeVitals()
     local cellW = zo_floor(roomW / #list)
     for i, vital in ipairs(list) do
         local cell = Vital(i)
         cell:SetDimensions(cellW - 12, VITAL_H)
+        cell.furyLabel:SetWidth(cellW - 12)
         cell:ClearAnchors()
         cell:SetAnchor(TOPLEFT, body, TOPLEFT, (i - 1) * cellW + (i > 1 and 10 or 0), 0)
         Set(cell.furyLabel, vital[1])
@@ -462,11 +464,9 @@ local function Paint()
     rule:ClearAnchors()
     rule:SetAnchor(TOPLEFT, body, TOPLEFT, 0, VITAL_H + 6)
     rule:SetWidth(roomW)
+end
 
-    local top = VITAL_H + 18
-    local listTop = top + 34
-    local room = roomH - listTop - 46   -- 46: the line at the bottom
-
+local function PaintNeeds(leftW, top, listTop, room)
     -- needs you
     needHead:ClearAnchors()
     needHead:SetAnchor(TOPLEFT, body, TOPLEFT, 0, top)
@@ -539,7 +539,9 @@ local function Paint()
                 tostring(#notes - noteShown)))
     end
     for i = shown + noteShown + 1, #needRows do needRows[i]:SetHidden(true) end
+end
 
+local function PaintComing(rightX, rightW, top, listTop, room)
     -- coming up
     upHead:ClearAnchors()
     upHead:SetAnchor(TOPLEFT, body, TOPLEFT, rightX, top)
@@ -572,6 +574,19 @@ local function Paint()
     since:SetAnchor(BOTTOMLEFT, body, TOPLEFT, 0, roomH)
     since:SetWidth(roomW)
     Set(since, CC.BridgeSince())
+end
+
+local function Paint()
+    local leftW = zo_floor(roomW * 0.56)
+    local rightX = leftW + 24
+    local rightW = roomW - rightX
+    PaintVitals()
+
+    local top = VITAL_H + 18
+    local listTop = top + 34
+    local room = roomH - listTop - 46   -- 46: the line at the bottom
+    PaintNeeds(leftW, top, listTop, room)
+    PaintComing(rightX, rightW, top, listTop, room)
 end
 
 -- The window makes the tab once: `parent` is the window, `hide` puts the window away.

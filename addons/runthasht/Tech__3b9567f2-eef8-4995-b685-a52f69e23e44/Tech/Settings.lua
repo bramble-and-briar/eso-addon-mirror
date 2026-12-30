@@ -13,7 +13,7 @@
       "Tech: Synergy Priority"  the order synergies are offered in
 
     Two ways to place the six frames (danger alert, burst timers, set
-    icons, Major debuffs, siege icons, FPS / ping). Both write the same SavedVariables values
+    icons, Major debuffs, siege icons, Riposte, FPS / ping). Both write the same SavedVariables values
     (TechSavedVars: <frame>.offsetX / offsetY / scale), so they always agree:
       * "Reposition with controller": move the frames with the left stick
         (push lightly for fine moves), scale with the right stick, then Done.
@@ -205,7 +205,7 @@ local function BuildMainPanel(LHAS)
     Add({
         type = LHAS.ST_CHECKBOX,
         label = "Test Bars & Alerts (preview)",
-        tooltip = "Shows a looping sample alert, one sample bar per skill and sample set, debuff and siege icons, on top of this menu, so you can position and scale every frame with the sliders below. Turns itself off when you enter combat or change zone.",
+        tooltip = "Shows a looping sample alert, one sample bar per skill and sample set, debuff, siege and Riposte icons, on top of this menu, so you can position and scale every frame with the sliders below. Turns itself off when you enter combat or change zone.",
         default = false,
         getFunction = function() return Tech.state.preview end,
         setFunction = function(value) Tech.SetPreview(value) end,
@@ -471,6 +471,9 @@ local function BuildMainPanel(LHAS)
         local tip
         if set.cooldown > 0 then
             tip = string.format("%.0f s window, %.0f s cooldown.", set.duration, set.cooldown)
+        elseif set.fullText then
+            tip = string.format("Your stacks (up to %d) and the %.0f s timer. At %d stacks the icon pulses gold and says %s.",
+                set.maxStacks, set.duration, set.maxStacks, set.fullText)
         else
             tip = string.format("%.0f s window, no cooldown (refreshes on every proc).", set.duration)
         end
@@ -677,6 +680,56 @@ local function BuildMainPanel(LHAS)
         sv.siege, def.siege, "iconSize", 20, 80, 1, "%.0f", nil, Refresh)
     AddSlider("Siege timer text size", "Size of the countdown on the icons, before scale (default 20).",
         sv.siege, def.siege, "fontSize", 8, 40, 1, "%.0f", nil, Refresh)
+
+    --------------------------------------------------------------------
+    Add({ type = LHAS.ST_SECTION, label = "Riposte (Champion star)" })
+
+    Add({
+        type = LHAS.ST_CHECKBOX,
+        label = "Show Riposte",
+        tooltip = "Only while Riposte is slotted on your Champion bar. A block arms it: the icon pulses gold and says HIT until your next direct damage uses it. Then it turns grey and counts the rest of the 5 s cooldown down.",
+        default = def.riposte.enabled,
+        getFunction = function() return sv.riposte.enabled end,
+        setFunction = function(value)
+            sv.riposte.enabled = value
+            Tech.RefreshActivation()
+        end,
+    })
+
+    Add({
+        type = LHAS.ST_CHECKBOX,
+        label = "Show Riposte while ready",
+        tooltip = "On: the icon stays up and says READY while Riposte is off cooldown. Off: it only shows during the 5 s after a block.",
+        default = def.riposte.showReady,
+        getFunction = function() return sv.riposte.showReady end,
+        setFunction = function(value)
+            sv.riposte.showReady = value
+            Tech.UI.RequestUpdate()
+        end,
+    })
+
+    Add({
+        type = LHAS.ST_CHECKBOX,
+        label = "Riposte border shows time left",
+        tooltip = "On: while your hit is armed the border fades from green to orange to red. Off: the border stays gold.",
+        default = def.riposte.timeColors,
+        getFunction = function() return sv.riposte.timeColors end,
+        setFunction = function(value)
+            sv.riposte.timeColors = value
+            Tech.UI.RequestUpdate()
+        end,
+    })
+
+    AddSlider("Riposte position X", "Left / right offset from the screen centre.",
+        sv.riposte, def.riposte, "offsetX", -halfW, halfW, POSITION_STEP, "%.0f", nil, Refresh)
+    AddSlider("Riposte position Y", "Up / down offset from the screen centre (negative is up).",
+        sv.riposte, def.riposte, "offsetY", -halfH, halfH, POSITION_STEP, "%.0f", nil, Refresh)
+    AddSlider("Riposte scale", nil,
+        sv.riposte, def.riposte, "scale", 0.5, 2, 0.05, "%.2f", "x", Refresh)
+    AddSlider("Riposte icon size", "Base icon size before scale (default 40).",
+        sv.riposte, def.riposte, "iconSize", 20, 80, 1, "%.0f", nil, Refresh)
+    AddSlider("Riposte timer text size", "Size of the countdown on the icon, before scale (default 18).",
+        sv.riposte, def.riposte, "fontSize", 8, 40, 1, "%.0f", nil, Refresh)
 
     --------------------------------------------------------------------
     Add({ type = LHAS.ST_SECTION, label = "FPS & Ping" })

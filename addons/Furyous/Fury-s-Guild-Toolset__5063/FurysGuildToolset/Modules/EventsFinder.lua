@@ -149,7 +149,7 @@ function Events:ListingDescription(state)
     local ev = state.ev
     local paragraphs, current = {}, {}
     for _, line in ipairs(ev.desc) do
-        line = Trimmed(Printable(line))
+        line = Trimmed(Events.Shown(line))
         if line == "" then
             if #current > 0 then paragraphs[#paragraphs + 1] = current; current = {} end
         else
@@ -182,12 +182,12 @@ function Events:ListingDescription(state)
     local max = GROUP_FINDER_GROUP_LISTING_DESCRIPTION_MAX_LENGTH
     local voice = NeedsVoice(ev) and (VOICE .. ". ") or ""
     max = max - #voice
-    if #description > max then
+    local head = LibFury.Cut(description, max)
+    if head ~= description then
         -- Cut after the last sentence or list item that fits; at a word if that leaves too little.
-        local head = description:sub(1, max)
         local cut = head:match("^(.*[%.!%?,])%s")
-            or ((#description == max + 1 or description:sub(max + 1, max + 1) == " ") and head:match("^(.*[%.!%?,])$"))
-        if not cut or #cut < max / 2 then cut = description:sub(1, max + 1):match("^(.*)%s") or head end
+            or ((#description == #head + 1 or description:sub(#head + 1, #head + 1) == " ") and head:match("^(.*[%.!%?,])$"))
+        if not cut or #cut < #head / 2 then cut = description:sub(1, #head + 1):match("^(.*)%s") or head end
         description = Trimmed(cut):gsub("[,:;]$", "")
     end
     return voice .. description
@@ -227,8 +227,9 @@ end
 
 -- Text cut at a word to max characters.
 local function CutAtWord(text, max)
-    if #text <= max then return text end
-    return Trimmed(text:sub(1, max + 1):match("^(.*)%s") or text:sub(1, max))
+    local head = LibFury.Cut(text, max)
+    if head == text then return text end
+    return Trimmed(text:sub(1, #head + 1):match("^(.*)%s") or head)
 end
 
 local function TitleOK(title)
@@ -252,7 +253,7 @@ function Events:AskListing()
     if not trial then SetGroupFinderUserTypeGroupListingCategory(DRAFT, GROUP_FINDER_CATEGORY_CUSTOM) end
     local description = self:ListingDescription(state)
     local maxDesc = GROUP_FINDER_GROUP_LISTING_DESCRIPTION_MAX_LENGTH
-    if #description > maxDesc then description = description:sub(1, maxDesc) end
+    description = LibFury.Cut(description, maxDesc)
     local roles = self:ListingRoles(state, trial ~= nil)
     local _, playstyle = self:PickPlaystyle(ev)
     if trial and playstyle then trial = trial .. ", " .. playstyle end
@@ -417,7 +418,7 @@ function Events:CreateListing(text, switched)
     end
     local typed, description = text:match("^([^\n]*)\n?(.*)$")
     typed = Trimmed(typed)
-    description = Trimmed(description):sub(1, GROUP_FINDER_GROUP_LISTING_DESCRIPTION_MAX_LENGTH)
+    description = LibFury.Cut(Trimmed(description), GROUP_FINDER_GROUP_LISTING_DESCRIPTION_MAX_LENGTH)
     local voice = NeedsVoice(ev)
     local pickedTrial = self:PickTrial(ev)
     local title, refused = ListingTitle(ev, typed, voice, pickedTrial)

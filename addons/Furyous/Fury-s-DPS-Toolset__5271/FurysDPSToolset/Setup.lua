@@ -5,7 +5,7 @@ local DT = FurysDPSToolset
 local SU = {}
 DT.Setup = SU
 
-local CRIT_CAP = 125
+local CRIT_CAP = LibFury.Roles.CRIT_CAP
 local STATS = { STAT_POWER, STAT_SPELL_POWER, STAT_CRITICAL_STRIKE, STAT_SPELL_CRITICAL, STAT_MAGICKA_MAX, STAT_STAMINA_MAX }
 
 local function Numbers(L, line)
@@ -16,7 +16,8 @@ local function Numbers(L, line)
     L.Add(string.format(GetString(SI_FURYSDPSTOOLSET_SETUP_PEN), T.Num(pen), T.Num(armor)), pen > armor and "warn" or nil)
     L.Add(GetString(SI_FURYSDPSTOOLSET_SETUP_PEN_NOTE), "sub", 2)
     local _, _, crit = GetAdvancedStatValue(ADVANCED_STAT_DISPLAY_TYPE_CRITICAL_DAMAGE)
-    if crit and crit > 0 then
+    if crit then
+        crit = LibFury.Roles.CritWithBase(crit)
         L.Add(string.format(GetString(SI_FURYSDPSTOOLSET_SETUP_CRIT), zo_round(crit), CRIT_CAP), crit > CRIT_CAP and "warn" or nil)
     end
     for _, stat in ipairs(STATS) do

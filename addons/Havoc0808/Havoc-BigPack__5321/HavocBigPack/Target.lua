@@ -1,3 +1,4 @@
+local HavocBigPack, TOPLEFT, math, unpack = HavocBigPack, TOPLEFT, math, unpack
 -- Havoc BigPack: reticle target display. All information comes from ESO.
 local ADDON="HavocBigPack"
 local EM,WM=EVENT_MANAGER,WINDOW_MANAGER
@@ -7,7 +8,7 @@ local suppressed,parts=false,{}
 local TAG="reticleover"
 local gold={.94,.76,.39,1}
 
-local function tr(de,en) return HavocBigPackLocale.IsGerman() and de or en end
+local function tr(de,en) return HavocBigPack.Locale.IsGerman() and de or en end
 local function rect(c,p,x,y,w,h)
     c:ClearAnchors();c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y);c:SetDimensions(w,h)
 end
@@ -79,7 +80,7 @@ local function render(name,info,current,maximum,classIcon)
 end
 local function update()
     local hud=SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")
-    local editing=settings.enabled and HavocBigPackLocale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
+    local editing=settings.enabled and HavocBigPack.Locale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
     local visible=false
     if settings.enabled and hud and DoesUnitExist(TAG) and not IsUnitDead(TAG) then
         local current,maximum=GetUnitPower(TAG,COMBAT_MECHANIC_FLAGS_HEALTH)
@@ -108,7 +109,7 @@ end
 local function loaded(_,name)
     if name~=ADDON then return end
     EM:UnregisterForEvent(ADDON.."Target",EVENT_ADD_ON_LOADED)
-    settings=ZO_SavedVars:NewAccountWide("HavocBigPackTargetSettings",1,nil,{enabled=true,scale=100})
+    settings=HavocBigPack.NewWorldSavedVars("HavocBigPackTargetSettings",1,nil,{enabled=true,scale=100})
     root=WM:CreateTopLevelWindow(ADDON.."Target")
     root:SetDimensions(W,H+20);root:SetMouseEnabled(false);root:SetHidden(true);root:SetDrawLayer(DL_OVERLAY)
     nameLabel=label(root,0,0,W,24,"ZoFontWinH4",gold)
@@ -133,6 +134,7 @@ local function loaded(_,name)
     position()
     EM:RegisterForEvent(ADDON.."TargetChanged",EVENT_RETICLE_TARGET_CHANGED,update)
     EM:RegisterForEvent(ADDON.."TargetPower",EVENT_POWER_UPDATE,function(_,unitTag) if unitTag==TAG then update() end end)
+    EM:AddFilterForEvent(ADDON.."TargetPower",EVENT_POWER_UPDATE,REGISTER_FILTER_UNIT_TAG,TAG)
     EM:RegisterForUpdate(ADDON.."TargetUpdate",100,update)
     EM:RegisterForUpdate(ADDON.."TargetVisibility",0,function() if suppressed then original(true) end end)
     SLASH_COMMANDS["/havocziel"]=function(arg)

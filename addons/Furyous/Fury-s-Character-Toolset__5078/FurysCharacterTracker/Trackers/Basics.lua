@@ -56,7 +56,8 @@ CT.Track({
               end
               return text .. GetString(SI_FURYSCHARACTERTRACKER_CLICK_FOR_DETAILS_RIGHT_CLICK_FOR)
           end },
-        { key = "class", title = GetString(SI_LIBFURY_W_CLASS), width = 120, align = "left", value = function(e) return e.c.class or "" end,
+        { key = "class", title = GetString(SI_LIBFURY_W_CLASS), width = 120, align = "left", fit = true,
+            value = function(e) return e.c.class or "" end,
             icon = ClassIcon,
           head = GetString(SI_FURYSCHARACTERTRACKER_THE_CHARACTER_S_CLASS) },
         { key = "race", title = GetString(SI_FURYSCHARACTERTRACKER_RACE), width = 96, align = "left",

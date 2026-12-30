@@ -1,3 +1,5 @@
+local HavocBigPack, DL_OVERLAY, DT_HIGH, GetAbilityCastInfo, GetActiveHotbarCategory, HOTBAR_CATEGORY_BACKUP, MOUSE_BUTTON_INDEX_LEFT, TOPLEFT = HavocBigPack, DL_OVERLAY, DT_HIGH, GetAbilityCastInfo, GetActiveHotbarCategory, HOTBAR_CATEGORY_BACKUP, MOUSE_BUTTON_INDEX_LEFT, TOPLEFT
+local ipairs, math, string, tonumber, type, unpack = ipairs, math, string, tonumber, type, unpack
 local NAME="HavocBigPackSkillTimer"
 local em,wm=EVENT_MANAGER,WINDOW_MANAGER
 local settings,panels,editing,drag,update
@@ -266,7 +268,7 @@ end
 
 update=function()
     if not panels then return end
-    local nextEdit=settings.skills and HavocBigPackLocale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
+    local nextEdit=settings.skills and HavocBigPack.Locale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
     if editing and not nextEdit then stopDrag() end
     editing=nextEdit
     if not settings.skills or not hud() then panels.skills.win:SetHidden(true);return end
@@ -280,7 +282,7 @@ end
 em:RegisterForEvent(NAME,EVENT_ADD_ON_LOADED,function(_,addon)
     if addon~="HavocBigPack" then return end
     em:UnregisterForEvent(NAME,EVENT_ADD_ON_LOADED)
-    settings=ZO_SavedVars:NewAccountWide("HavocBigPackSettings",1,"SkillTimer",defaults)
+    settings=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,"SkillTimer",defaults)
     local function init()
         if panels then return end
         panels={skills=newPanel("skill","SKILL-TIMER")}

@@ -1,18 +1,27 @@
 ## Title: Riding Trainer
 ## Author: mawneer
-## Version: 1.0.0
-## AddOnVersion: 10000
+## Version: 1.1.0
+## AddOnVersion: 10100
 ## APIVersion: 101051
 ## Description: Trains riding skills for you at the stablemaster, shows a banner until today's lesson is done, and brings the gold for it from the bank.
 ## SavedVariables: RidingTrainer_SV
-## DependsOn: LibAddonMenu-2.0>=41
+## DependsOn: LibAddonMenu-2.0>=43
 ## OptionalDependsOn: CraftStoreFixedAndImproved
 
 Namespace.lua
+# English first; a translation does nothing in another language.
+Localization/en.lua
+Localization/fr.lua
+Localization/es.lua
+Localization/ru.lua
+Localization/zh.lua
+Localization/de.lua
+Localization/jp.lua
 core/Core.lua
 Logic.lua
 Characters.lua
 Banner.lua
 Game.lua
 Panel.lua
+Gamepad.lua
 Main.lua

@@ -11,6 +11,7 @@ local hookedCompassFrame
 local hookedSceneManager
 local originalTextureColors = setmetatable({}, { __mode = "k" })
 local originalNineSliceColors = setmetatable({}, { __mode = "k" })
+local originalNpcDialogBackgrounds = setmetatable({}, { __mode = "k" })
 
 local BACKGROUND_NAMES =
 {
@@ -26,15 +27,8 @@ local BACKGROUND_NAMES =
     "ZO_SharedGamepadNavQuadrant_1_2_3_4_Background",
 }
 
-local DIALOG_NAMES =
-{
-    "ZO_GamepadDialogBase",
-    "ZO_GamepadDialogPara",
-    "ZO_GamepadDialogCool",
-    "ZO_GamepadDialogCentered",
-    "ZO_GamepadDialogStaticList",
-    "ZO_GamepadDialogItemSlider",
-}
+-- Dialog instances are pooled and created from virtual templates. Hooking the
+-- shared show function is more reliable than guessing global instance names.
 
 local TOOLTIP_BACKGROUND_NAMES =
 {
@@ -79,6 +73,38 @@ local function SetTint(texture, color)
         texture:SetColor(unpack(color))
     else
         texture:SetColor(unpack(original))
+    end
+end
+
+-- Fixed Charcoal border at 78% opacity; the Actions background stays native.
+local ACTION_MENU_BORDER_COLOR = { 0.22, 0.22, 0.22, 0.78 }
+
+local function SetNpcDialogTint(texture, color)
+    if not IsTexture(texture) then
+        return
+    end
+
+    local original = originalNpcDialogBackgrounds[texture]
+    if not original then
+        local r, g, b, a = texture:GetColor()
+        original =
+        {
+            color = { r or 1, g or 1, b or 1, a or 1 },
+            alpha = texture.GetAlpha and texture:GetAlpha() or 1,
+        }
+        originalNpcDialogBackgrounds[texture] = original
+    end
+
+    if color then
+        texture:SetColor(color[1], color[2], color[3], 1)
+        if texture.SetAlpha then
+            texture:SetAlpha(color[4] or 1)
+        end
+    else
+        texture:SetColor(unpack(original.color))
+        if texture.SetAlpha then
+            texture:SetAlpha(original.alpha)
+        end
     end
 end
 
@@ -160,13 +186,64 @@ local function ApplySharedBackgrounds(settings)
     end
 end
 
-local function ApplyDialogs(settings)
-    for _, name in ipairs(DIALOG_NAMES) do
-        local dialog = _G[name]
-        local background = GetChild(dialog, "Bg")
-        ApplyPanel(background, settings.dialogColor, settings.enabled, settings.dividerColor)
-        SetTint(GetChild(background, "BgDialog"), settings.enabled and settings.dialogColor or nil)
-        ApplyDivider(GetChild(background, "RightDivider"), settings.enabled and settings.dividerColor or nil)
+local function ApplyActionsMenu(dialog, settings)
+    if not dialog or not ZO_GAMEPAD_INVENTORY_ACTION_DIALOG
+        or not ESO_Dialogs
+        or dialog.info ~= ESO_Dialogs[ZO_GAMEPAD_INVENTORY_ACTION_DIALOG] then
+        return
+    end
+
+    local backgroundControl = GetChild(dialog, "Bg")
+    local dividerParent = IsTexture(backgroundControl) and dialog or backgroundControl
+
+    -- Some dialog templates place dividers beside a texture Bg; others place
+    -- them inside a background container. Resolve each border independently.
+    local leftDivider = GetChild(dividerParent, "LeftDivider")
+    local rightDivider = GetChild(dividerParent, "RightDivider")
+
+    if dividerParent ~= dialog then
+        leftDivider = leftDivider or GetChild(dialog, "LeftDivider")
+        rightDivider = rightDivider or GetChild(dialog, "RightDivider")
+    end
+
+    -- Never tint the Actions background itself; only its borders use charcoal.
+    local borderColor = settings.enabled and ACTION_MENU_BORDER_COLOR or nil
+    ApplyDivider(leftDivider, borderColor)
+    ApplyDivider(rightDivider, borderColor)
+end
+
+local function ApplyActionsMenuSettings(settings)
+    if ZO_GAMEPAD_INVENTORY_ACTION_DIALOG and ZO_Dialogs_FindDialog then
+        ApplyActionsMenu(
+            ZO_Dialogs_FindDialog(ZO_GAMEPAD_INVENTORY_ACTION_DIALOG),
+            settings
+        )
+    end
+end
+
+local function ApplyNpcDialog(settings)
+    -- The global BG control is only a container. Its inherited template
+    -- creates the actual background texture as the child named "Bg".
+    local backgroundContainer = _G["ZO_InteractWindow_GamepadBG"]
+    local backgroundTexture = GetChild(backgroundContainer, "Bg")
+
+    local color = settings.enabled and settings.npcDialogColor or nil
+    SetNpcDialogTint(backgroundTexture, color)
+
+    ApplyDivider(GetChild(backgroundContainer, "LeftDivider"), color)
+    ApplyDivider(GetChild(backgroundContainer, "RightDivider"), color)
+end
+
+local function OnGenericDialogShown(dialog)
+    if not dialog or not ESO_Dialogs or not ZO_GAMEPAD_INVENTORY_ACTION_DIALOG then
+        return
+    end
+
+    -- ZO_GenericGamepadDialog_Show runs after dialog.info is assigned but
+    -- before dialog.name is set, so identify the pooled Actions dialog by
+    -- its registered dialog definition instead of looking it up by name.
+    if dialog.info == ESO_Dialogs[ZO_GAMEPAD_INVENTORY_ACTION_DIALOG] then
+        ApplyActionsMenu(dialog, GetSettings())
     end
 end
 
@@ -250,7 +327,8 @@ local function ApplyStyles()
     local settings = GetSettings()
 
     ApplySharedBackgrounds(settings)
-    ApplyDialogs(settings)
+    ApplyActionsMenuSettings(settings)
+    ApplyNpcDialog(settings)
     ApplyTooltips(settings)
     ApplyMapLegend(settings)
     ApplyCustomPanels(settings)
@@ -292,6 +370,14 @@ function ESOAddonTesting.GamepadMenus.Initialize()
     if SCENE_MANAGER and SecurePostHook and hookedSceneManager ~= SCENE_MANAGER then
         SecurePostHook(SCENE_MANAGER, "AddFragment", OnFragmentAdded)
         hookedSceneManager = SCENE_MANAGER
+    end
+
+    -- Hook the generic dialog renderer after it applies the dialog info.
+    -- The Actions dialog can then be identified before the manager assigns its name.
+    if SecurePostHook and ZO_GenericGamepadDialog_Show
+        and not ESOAddonTesting.GamepadMenus.genericDialogShowHooked then
+        SecurePostHook("ZO_GenericGamepadDialog_Show", OnGenericDialogShown)
+        ESOAddonTesting.GamepadMenus.genericDialogShowHooked = true
     end
 
     CALLBACK_MANAGER:RegisterCallback(

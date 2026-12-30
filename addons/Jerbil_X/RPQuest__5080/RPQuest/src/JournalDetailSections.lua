@@ -129,6 +129,10 @@ function DetailSections.ApplyDetailStatusAndActivateLabel(tab, selectedQuest, is
         end
     end
 
+    if not isPrepared and not isShowcase and Addon.MailTransport and Addon.MailTransport.HasFailedReport and Addon.MailTransport:HasFailedReport(selectedQuest) then
+        tab.detailStatus:SetText((tab.detailStatus:GetText() or "") .. "\n|cFF5555" .. Addon.Locale:Get("DETAIL_REPORT_SEND_FAILED_WARNING") .. "|r")
+    end
+
     if not isPrepared and not isShowcase and Addon.WorldProfile and Addon.WorldProfile.ValidateQuestForLocalPlayer then
         local resolution = Addon.QuestRepository:GetQuestResolution(selectedQuest)
         local isPendingOrActive = isOffered or isCurrentActive or (not selectedQuest.completed and not selectedQuest.failed and resolution ~= "completed" and resolution ~= "failed")

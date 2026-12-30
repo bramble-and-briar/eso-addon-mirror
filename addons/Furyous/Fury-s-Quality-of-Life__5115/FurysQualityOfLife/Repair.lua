@@ -8,6 +8,7 @@ local QOL = FurysQualityOfLife
 local EVENT_NAME = QOL.name .. "Repair"
 local LATER_NAME = QOL.name .. "RepairLater"
 local BUSY_MS = 2000           -- after a repair, let the game catch up before looking again
+local ANSWER_MS = 1000         -- the server has answered by then: chat says what was really repaired
 
 local busyUntil = 0
 local warnedOut = false
@@ -84,10 +85,39 @@ local function WarnOut(lowest, ordinary)
 end
 
 local function UseCrown(crown, first)
+    local before = GetItemCondition(BAG_WORN, first)
     RepairItemWithRepairKit(BAG_WORN, first, BAG_BACKPACK, crown[1].slot)
     busyUntil = GetGameTimeMilliseconds() + BUSY_MS
-    QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_USED_A_CROWN_REPAIR_KIT_N_LEFT), tostring(CountKits(crown) - 1)), "repair",
-        "minor")
+    zo_callLater(function()
+        if GetItemCondition(BAG_WORN, first) <= before then return end
+        QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_USED_A_CROWN_REPAIR_KIT_N_LEFT), tostring(CountKits((Kits())))), "repair",
+            "minor")
+    end, ANSWER_MS)
+end
+
+-- Says which of the pieces a kit was used on are repaired now. done = list of { bag, slot, before = durability }.
+local function SayRepaired(done)
+    local worn, bagged = 0, 0
+    for _, piece in ipairs(done) do
+        if GetItemCondition(piece.bag, piece.slot) > piece.before then
+            if piece.bag == BAG_WORN then worn = worn + 1 else bagged = bagged + 1 end
+        end
+    end
+    local parts = {}
+    if worn == 1 then
+        parts[#parts + 1] = GetString(SI_FURYSQUALITYOFLIFE_N1_PIECE_YOU_HAVE_ON)
+    elseif worn > 1 then
+        parts[#parts + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_N_PIECES_YOU_HAVE_ON), tostring(worn))
+    end
+    if bagged == 1 then
+        parts[#parts + 1] = GetString(SI_FURYSQUALITYOFLIFE_N1_PIECE_IN_YOUR_BAG)
+    elseif bagged > 1 then
+        parts[#parts + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_N_PIECES_IN_YOUR_BAG), tostring(bagged))
+    end
+    if #parts == 0 then return end
+    local _, plain = Kits()
+    QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_REPAIRED_WITH_REPAIR_KITS_N_KITS_LEFT),
+        table.concat(parts, GetString(SI_LIST_AND_SEPARATOR)), tostring(CountKits(plain))), "repair", "minor")
 end
 
 local function Run()
@@ -114,35 +144,26 @@ local function Run()
     local todo = {}
     for _, piece in ipairs(worn) do todo[#todo + 1] = piece end
     for _, piece in ipairs(bagged) do todo[#todo + 1] = piece end
-    local repairedWorn, repairedBag = 0, 0
+    local done, usedWorn = {}, 0
     for _, piece in ipairs(todo) do
         local kit = PickKit(plain, piece.bag, piece.slot)
         if not kit then break end
+        piece.before = GetItemCondition(piece.bag, piece.slot)
         RepairItemWithRepairKit(piece.bag, piece.slot, BAG_BACKPACK, kit.slot)
         kit.count = kit.count - 1
-        if piece.bag == BAG_WORN then repairedWorn = repairedWorn + 1 else repairedBag = repairedBag + 1 end
+        done[#done + 1] = piece
+        if piece.bag == BAG_WORN then usedWorn = usedWorn + 1 end
     end
     busyUntil = GetGameTimeMilliseconds() + BUSY_MS
-    local parts = {}
-    if repairedWorn == 1 then parts[#parts + 1] = GetString(SI_FURYSQUALITYOFLIFE_N1_PIECE_YOU_HAVE_ON)
-    elseif repairedWorn > 1 then parts[#parts + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_N_PIECES_YOU_HAVE_ON),
-            tostring(repairedWorn)) end
-    if repairedBag == 1 then parts[#parts + 1] = GetString(SI_FURYSQUALITYOFLIFE_N1_PIECE_IN_YOUR_BAG)
-    elseif repairedBag > 1 then parts[#parts + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_N_PIECES_IN_YOUR_BAG),
-            tostring(repairedBag)) end
-    if #parts > 0 then
-        QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_REPAIRED_WITH_REPAIR_KITS_N_KITS_LEFT),
-                table.concat(parts, GetString(SI_LIST_AND_SEPARATOR)), tostring(CountKits(plain))),
-            "repair", "minor")
-    end
-    if repairedWorn < #worn then
+    if #done > 0 then zo_callLater(function() SayRepaired(done) end, ANSWER_MS) end
+    if usedWorn < #worn then
         -- ran out of ordinary kits part way: a Crown Repair Kit does the rest of what you wear, else say so
         if #crown > 0 then
             zo_callLater(function() busyUntil = 0; Run() end, BUSY_MS + 100)
         else
             WarnOut(lowest)
         end
-    elseif repairedWorn + repairedBag < #todo then
+    elseif #done < #todo then
         WarnOut(lowest, #crown > 0)
     end
 end

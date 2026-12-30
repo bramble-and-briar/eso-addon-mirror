@@ -150,6 +150,8 @@ local function OverTime(low)
     return HasWord(low, SI_LIBFURY_MATCH_OVER_TIME)
 end
 
+S.OverTime = OverTime
+
 local function ReadRows(sk, id, info, text)
     local low = zo_strlower(text)
     local dur = info.dur

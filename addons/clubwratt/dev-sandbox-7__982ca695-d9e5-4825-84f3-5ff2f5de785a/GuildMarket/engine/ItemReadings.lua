@@ -19,8 +19,7 @@
 --       listings of the item stand there. spec.sort: margin (where none is named, the most first unless spec.down
 --       is false), percent, each, ends, stack, count or item. spec.pass(i, now, unfit), where given: whether standing
 --       listing i of the item last made, `unfit` what engine/Relevance judged it, passes the page's filters; the row stands
---       for the best that passes, and an item with none has no row. R.all: the items with any listing there; R.tally[unfit]:
---       how many of the listings there were judged so.
+--       for the best that passes, and an item with none has no row. R.all: the items with any listing there.
 --       The same trader asked again fills the holder in place (THE ROWS ON SHOW, below): until it ends, each row of the reading
 --       before stands for the listing it stood for, so a page goes on showing them, and no second holder is needed
 --   ItemReadings.Slot(R, item) -> slot or nothing     of a reading by trader that has ended: the item's row
@@ -373,7 +372,6 @@ local function FillTrader(M, R, deadline)
       for i = 1, F.listings do
         if In.listingTrader[i] == trader then
           count = count + 1
-          R.tally[M.unfit[i]] = R.tally[M.unfit[i]] + 1
         end
         if In.listingTrader[i] == trader and (not M.pass or M.pass(i, M.now, M.unfit[i])) then
           if low == 0 or In.listingEach[i] < In.listingEach[low] then
@@ -412,14 +410,10 @@ function ItemReadings.Trader(caller, trader, spec, changed)
   local before = held.trader[caller]
   local slots = before and before.trader == trader and before.R.slots or 0
   local M = Begin("trader", caller, FillTrader, nil, spec.down == true or (sort == "margin" and spec.down ~= false), changed)
-  M.by, M.trader, M.run, M.pass, M.R.all, M.R.tally = sort, trader, M.run + 1, spec.pass, 0, M.tally or {}
+  M.by, M.trader, M.run, M.pass, M.R.all = sort, trader, M.run + 1, spec.pass, 0
   M.free, M.land, M.R.slots, M.moves, M.moved, M.landed = 1, Land, slots, M.moves or {}, 0, M.landed or 0
   if not M.R[M.by] then
     error("ItemReadings.Trader: no sort \"" .. tostring(spec.sort) .. "\"", 2)
-  end
-  M.tally = M.R.tally
-  for unfit = 0, Relevance.ELSEWHERE do
-    M.tally[unfit] = 0
   end
   M.count = Traders.Items(trader, M.list)
   return M.R

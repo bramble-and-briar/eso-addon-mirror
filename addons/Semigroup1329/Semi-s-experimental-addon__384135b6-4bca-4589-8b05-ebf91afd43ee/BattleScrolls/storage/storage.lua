@@ -117,7 +117,7 @@ BattleScrolls = BattleScrolls or {}
 ---@field playerUnitId number|nil The player's own source unit id in this encounter's damage maps (nil on encounters recorded before it was captured)
 ---@field customName string|nil User-set name override (plain field on the compact encounter)
 ---@field infiniteArchive InfiniteArchiveRecord|nil Infinite Archive run state and boons the fight began with (storage section 20; the web export frames it per encounter, outside the wire blob)
----@field groupMembers SeenMember[]|nil What the player's own client saw of group members who had not sent their data by the end of the fight (storage section 21, not in the web export)
+---@field groupMembers SeenMember[]|nil What the player's own client saw of group members who had not sent their data by the end of the fight, or of all in a build with debugUploads (storage section 21; the web export has it only in the debug block)
 ---@field ultimate UltimateData|nil Ultimate generation/usage data (v19+)
 ---@field crux CruxData|nil Arcanist Crux economy data (v19+)
 ---@field resurrections number|nil Successful resurrection casts by the player (v19+)

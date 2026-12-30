@@ -1,0 +1,15 @@
+## APIVersion: 101051
+## Title: QuestBlocker - Auto-Abandon Unwanted Quests
+## Description: Quest management utilities.
+## Author: @Tim-P
+## Version: 1.1.0
+## AddOnVersion: 10100
+## SavedVariables: QuestBlocker_SavedVariables QuestBlocker_Diagnostics
+## DependsOn: LibAddonMenu-2.0>=43 LibTimsUtilities>=10100
+
+Bindings.xml
+main.lua
+QuestBlocker_Conversations.lua
+QuestBlocker_Books.lua
+QuestBlocker_Settings.lua
+QuestBlocker_UnitTests.lua

@@ -1,9 +1,10 @@
+local HavocBigPack, HasCompletedQuest, type = HavocBigPack, HasCompletedQuest, type
 -- Havoc BigPack: native quest information and an optional map filter.
 local ADDON="HavocBigPack"
 local EM,WM=EVENT_MANAGER,WINDOW_MANAGER
 local cfg,button,caption,manager
 local refresh
-local function tr(de,en) return HavocBigPackLocale.IsGerman() and de or en end
+local function tr(de,en) return HavocBigPack.Locale.IsGerman() and de or en end
 local function text(s) return type(s)=="string" and s~="" and zo_strformat("<<1>>",s) or "" end
 local function updateButton()
     if caption then caption:SetText(cfg.questMarkers~=false and tr("Offene Quests: AN","Open quests: ON") or tr("Offene Quests: AUS","Open quests: OFF")) end
@@ -40,6 +41,12 @@ local function mapKey()
     local t=GetMapTileTexture(1)
     if type(t)=="string" then return t:lower():gsub("\\","/"):gsub("^.*/maps/",""):gsub("%.dds$","") end
 end
+local function availableOffer(id)
+    -- Other known quest prerequisites are checked by LibQuestData:get_quest_list().
+    if id==4998 then return HasCompletedQuest(4847) end
+    if id==5000 then return HasCompletedQuest(4998) end
+    return true
+end
 local function layoutOffers(pm)
     local lib=questLibrary();if not cfg.questMarkers or not lib or not ZO_WorldMap_IsWorldMapShowing() then return end
     local key=mapKey()
@@ -49,7 +56,7 @@ local function layoutOffers(pm)
     local seen={}
     for _,r in pairs(rows) do
         local x,y,id=r[idx.local_x],r[idx.local_y],r[idx.quest_id]
-        if type(id)=="number" and id>0 and type(x)=="number" and type(y)=="number" and x>0 and x<1 and y>0 and y<1 and not HasQuest(id) and not HasCompletedQuest(id) then
+        if type(id)=="number" and id>0 and type(x)=="number" and type(y)=="number" and x>0 and x<1 and y>0 and y<1 and not HasQuest(id) and not HasCompletedQuest(id) and availableOffer(id) then
             local unique=string.format("%d:%.5f:%.5f",id,x,y)
             if not seen[unique] then
                 seen[unique]=true
@@ -61,7 +68,7 @@ local function layoutOffers(pm)
                 local name=text(GetQuestName(id))
                 if name~="" then
                     local giver
-                    if lib.get_quest_giver and idx.quest_giver then local good,value=pcall(lib.get_quest_giver,lib,r[idx.quest_giver],HavocBigPackLocale.IsGerman() and "de" or "en");if good then giver=value end end
+                    if lib.get_quest_giver and idx.quest_giver then local good,value=pcall(lib.get_quest_giver,lib,r[idx.quest_giver],HavocBigPack.Locale.IsGerman() and "de" or "en");if good then giver=value end end
                     pm:CreatePin(_G[PIN],{id=id,name=name,giver=giver,kind=kind,icon=icon},x,y)
                 end
             end
@@ -89,7 +96,7 @@ local function setupOffers()
                 if zone~="" then tip:AddLine(tr("Gebiet: ","Zone: ")..zone,"",.94,.76,.39) end
             end
             if text(tag.giver)~="" then tip:AddLine(tr("Questgeber: ","Quest giver: ")..text(tag.giver),"",.94,.90,.80) end
-            tip:AddLine(tr("Noch nicht angenommen. Questtext nach Annahme im Tagebuch.","Not accepted. Quest description becomes available in the journal."),"",.75,.72,.65)
+            tip:AddLine(tr("Noch nicht angenommen. Unbekannte Voraussetzungen sind moeglich.","Not accepted. Unknown requirements may apply."),"",.75,.72,.65)
         end
     })
     local queued=false
@@ -137,7 +144,7 @@ end
 local function loaded(_,name)
     if name~=ADDON then return end
     EM:UnregisterForEvent(ADDON.."Quest",EVENT_ADD_ON_LOADED)
-    cfg=ZO_SavedVars:NewAccountWide("HavocBigPackSettings",1,"Map",{questMarkers=true,questFocusOnly=true})
+    cfg=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,"Map",{questMarkers=true,questFocusOnly=true})
     SLASH_COMMANDS["/havocbigpackquest"]=function(arg)
         if arg=="focus" then cfg.questFocusOnly=not cfg.questFocusOnly
         elseif arg=="an" then cfg.questMarkers=true;refresh()

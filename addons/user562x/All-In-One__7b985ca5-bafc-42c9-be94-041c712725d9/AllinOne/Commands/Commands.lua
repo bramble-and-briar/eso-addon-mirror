@@ -83,6 +83,16 @@ local function TravelHome()
     RequestJumpToHouse(houseId, false)
 end
 
+local function LoadBuild(text, command)
+    if ME.Builds and ME.Builds.LoadByName then ME.Builds:LoadByName(text, command) end
+end
+
+local function WheelAction(id)
+    return function()
+        if ME.Wheel and ME.Wheel.RunAction then ME.Wheel:RunAction(id, FEATURE) end
+    end
+end
+
 --------------------------------------------------
 -- List
 --------------------------------------------------
@@ -90,29 +100,39 @@ local LIST = {
     {
         group = "General",
         { short = "/ru",  long = "/reloadui",  name = "Reload UI",               run = ReloadNow,
-          tip = "Reloads your UI, a short loading screen that restarts your add-ons. Handy when something looks stuck." },
+          tip = "Reloads your UI." },
         { short = "/aio", long = "/allinone",  name = "Open All In One",         run = OpenMenu, noButton = true,
           tip = "Opens this menu." },
+        { short = "/home",                     name = "Travel Home",             run = TravelHome,
+          tip = "Travels to your primary residence." },
+        { short = "/pets", long = "/despawnpets", name = "Despawn Pets",         run = WheelAction("pets"),
+          tip = "Despawns your combat pets." },
     },
     {
         group = "Gear",
         { short = "/rg",  long = "/repairgear",      name = "Repair Gear",        run = RepairGear,
           tip = function()
-              return "Repairs every piece of gear you're wearing that isn't at 100%, using your " .. ME:GameIcon("repairkit") .. "repair kits.\n\n"
-                  .. "Works even if " .. ME:TipName("Auto Repair") .. " is off, and doesn't wait for " .. ME:TipName("Repair Below") .. "."
+              return "Repairs all the gear you're wearing, using your " .. ME:GameIcon("repairkit") .. "repair kits."
           end },
         { short = "/rcw", long = "/rechargeweapons", name = "Recharge Weapons",   run = RechargeWeapons,
           tip = function()
-              return "Recharges every weapon you're wearing that isn't full, using your " .. ME:GameIcon("soulgem") .. "filled soul gems.\n\n"
-                  .. "Works even if " .. ME:TipName("Auto Charge") .. " is off, and doesn't wait for " .. ME:TipName("Charge Below") .. "."
+              return "Recharges the weapons you're wearing, using your " .. ME:GameIcon("soulgem") .. "filled soul gems."
+          end },
+    },
+    {
+        group = "Builds",
+        { short = "/build", long = "/loadbuild",   name = "Load a Build",         run = LoadBuild, noButton = true, after = "a build's name",
+          tip = function()
+              return "Loads one of your saved builds, like " .. ME:TipName("/build Trial DPS") .. ". Capital letters don't matter.\n\n"
+                  .. "Without a name, it lists your builds in chat."
           end },
     },
     {
         group = "Loot",
         { short = "/tuw", long = "/tradeunwanted", name = "Trade Unwanted",       run = TradeUnwanted,
-          tip = "Links your tradeable set pieces from this trial or dungeon in group chat, so your group can ask for them. Use it again for more." },
+          tip = "Links your tradeable set pieces from this trial or dungeon in group chat. Use it again for more." },
         { short = "/bindall",                      name = "Bind All",             run = BindAll,
-          tip = "Binds the set pieces in your bags that you haven't collected yet, so they're added to your Set Collection (sticker book)." },
+          tip = "Binds the set pieces in your bags that you haven't collected yet." },
     },
     {
         group = "Group",
@@ -120,11 +140,21 @@ local LIST = {
           tip = "Starts a ready check for your group." },
         { short = "/lg",  long = "/leavegroup",    name = "Leave Group",          run = LeaveGroup,
           tip = "Leaves your group." },
-    },
-    {
-        group = "Travel",
-        { short = "/home",                         name = "Travel Home",          run = TravelHome,
-          tip = "Travels to your primary residence, your main house." },
+        { short = "/reform", long = "/reformgroup", name = "Reform Group",        run = WheelAction("reform"),
+          tip = "Breaks up your group and invites everyone back. Asks first.\n\nOnly works if you're the group leader." },
+        { short = "/leader", long = "/traveltoleader", name = "Travel to Group Leader", run = WheelAction("leader"),
+          tip = "Travels to your group leader." },
+        { short = "/li",  long = "/leaveinstance", name = "Leave Instance",       run = WheelAction("leaveInstance"),
+          tip = "Takes you out of the dungeon, trial or arena you're in." },
+        { short = "/ri",  long = "/resetinstance", name = "Reset Instance",       run = WheelAction("resetInstance"),
+          tip = function()
+              return "Resets the dungeon so it starts over next time you go in.\n\n"
+                  .. ME:TipWarn("You need to be outside the dungeon, and be the group leader if you're in a group.")
+          end },
+        { short = "/normal", long = "/dungeonnormal", name = "Dungeon Mode: Normal", run = WheelAction("normal"),
+          tip = "Sets your dungeon mode to Normal." },
+        { short = "/vet", long = "/dungeonvet",    name = "Dungeon Mode: Vet",    run = WheelAction("veteran"),
+          tip = "Sets your dungeon mode to Veteran." },
     },
 }
 
@@ -136,7 +166,7 @@ local function Claim(name, run)
     local current = SLASH_COMMANDS[name]
     if current ~= nil and current == owned[name] then return end
     if current == nil then
-        owned[name] = function() run() end
+        owned[name] = function(text) run(text, name) end
         SLASH_COMMANDS[name] = owned[name]
         taken[name] = nil
     else
@@ -174,7 +204,8 @@ local function Tooltip(entry)
         local text = type(entry.tip) == "function" and entry.tip() or entry.tip
         local names = Typed(entry)
         if #names > 0 then
-            text = text .. "\n\nType " .. table.concat(names, " or ") .. " in chat."
+            local after = entry.after and (", then " .. entry.after .. ",") or ""
+            text = text .. "\n\nType " .. table.concat(names, " or ") .. after .. " in chat."
         end
         if taken[entry.short] then
             text = text .. "\n\n" .. ME:TipWarn(entry.short .. " is already used by another add-on, so use the longer one.")
@@ -221,9 +252,9 @@ function Commands:GetOptions()
             tooltip = "Chat commands you can type in text chat, like /ru to reload your UI:\n" .. ME:Bullets({
                 "General",
                 "Gear",
+                "Builds",
                 "Loot",
                 "Group",
-                "Travel",
             }) .. "\n\nYou can also run each one from here.",
             options = options,
         },

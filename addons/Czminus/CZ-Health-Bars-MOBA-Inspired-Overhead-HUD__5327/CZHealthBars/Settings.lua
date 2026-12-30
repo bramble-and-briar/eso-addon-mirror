@@ -11,11 +11,11 @@ function A.refreshPreview()
     if partyPreview then partyPreview.root:SetHidden(not enabled or not A.sv.groupEnabled) end
     if not enabled then return end
     A.layout(preview,math.min(260,A.sv.width))
-    A.draw(preview,demo,"1280",GetFrameTimeMilliseconds(),5500)
+    A.draw(preview,demo,"1280",GetFrameTimeMilliseconds(),5500,10000)
     if partyPreview and A.sv.groupEnabled then
         partyPreview.hasMana=A.sv.groupResources;partyPreview.hasStamina=A.sv.groupResources;partyPreview.hasLevel=true
         A.layout(partyPreview,math.min(260,A.sv.groupWidth))
-        A.draw(partyPreview,demo,"1780",GetFrameTimeMilliseconds(),38007)
+        A.draw(partyPreview,demo,"1780",GetFrameTimeMilliseconds(),38007,12500)
     end
 end
 local function createPreview(control)
@@ -24,7 +24,7 @@ local function createPreview(control)
     pane:SetMouseEnabled(false)
     preview=A.makeWidget(pane)
     local other=WM:CreateControl(nil,control,CT_CONTROL)
-    other:SetDimensions(300,60);other:SetAnchor(TOP,control,TOP,0,57)
+    other:SetDimensions(300,60);other:SetAnchor(TOP,control,TOP,0,67)
     other:SetMouseEnabled(false)
     partyPreview=A.makeWidget(other);partyPreview.group=true
     A.refreshPreview()
@@ -49,16 +49,16 @@ function A.initSettings()
         add({type="dropdown",name=tr(en,zh),choices=choices,choicesValues=values,requiresReload=reload,default=A.defaults[key],
              getFunc=function()return A.sv[key] end,setFunc=function(v) A.sv[key]=v;if not reload then A.refresh() end end})
     end
-    desc("Original MOBA-inspired overhead bars for you and grouped PvE allies. No opponent markers; native UI stays unchanged.",
-         "原创 MOBA 风格的自身与 PvE 同队成员头顶血条，不读取敌人信息，不替换 ESO 原生属性条。")
+    desc("Original MOBA-inspired overhead bars for you and grouped PvE allies. No opponent markers. Only the native group-healthbar visibility setting may be temporarily changed.",
+         "原创 MOBA 风格的自身与 PvE 同队成员头顶血条，不读取敌人信息；仅临时切换原生队友头顶血条显示选项。")
     checkbox("enabled","Enable overhead bars","启用头顶属性条")
     local choices={}
     for i,id in ipairs(A.themeOrder) do local t=A.themes[id];choices[i]=tr(t.en,t.zh) end
     dropdown("theme","Style","血条风格",choices,A.themeOrder)
     dropdown("language","Language (reload UI)","语言（重载界面生效）",{tr("Automatic","自动"),"English","简体中文"},{"auto","en","zh"},true)
     header("Live settings preview","实时设置预览")
-    add({type="custom",width="full",reference="CZHealthBarsPreview",minHeight=115,maxHeight=115,createFunc=createPreview,refreshFunc=A.refreshPreview})
-    desc("Example resources and CP: player above, group ally below. In-game values use actual available data.","演示属性与 CP：上方自己、下方队友；游戏内显示可用的真实数据。")
+    add({type="custom",width="full",reference="CZHealthBarsPreview",minHeight=135,maxHeight=135,createFunc=createPreview,refreshFunc=A.refreshPreview})
+    desc("Example CP and resources (player above, ally below). White = damage shield; gray or blue-gray = healing absorption. In-game values use native data.","演示属性与 CP：上方自己、下方队友。白色为普通护盾，灰色或蓝灰色为重创盾（治疗吸收）。实战读取原生数据。")
     header("Appearance","外观")
     slider("width","Resource bar width","属性条宽度",120,320,5)
     slider("scale","Overall scale (%)","整体缩放（%）",60,160,5)
@@ -72,8 +72,23 @@ function A.initSettings()
     checkbox("damageTrail","Damage loss trail","受伤时消失的尾迹")
     checkbox("showShield","White damage shield overlay","白色护盾叠层",
         "Displays reported absorption in the same row, after health. Health is proportionally compressed when combined HP and shield exceed normal maximum HP. Actual HP is unchanged.","护盾直接显示为右侧同排白色区域。生命与白盾合计超过最大生命时按真实数值比例缩放，不改变实际生命值。")
+    checkbox("showTrauma","Trauma overlay","显示重创盾",
+        "Healing absorption recolors the right side of actual HP. It does not add health or alter the white damage shield. Disappears as healing absorbs it.","原生治疗吸收覆盖在实际生命值右侧，治疗消耗吸收量后逐步缩短，不改变真实血量或白色护盾。")
+    local traumaChoices={}
+    for i,id in ipairs(A.traumaStyleOrder) do local ts=A.traumaStyles[id];traumaChoices[i]=tr(ts.en,ts.zh) end
+    dropdown("traumaStyle","Trauma appearance","重创盾样式",traumaChoices,A.traumaStyleOrder)
+    checkbox("showTraumaBorder","Thin red Trauma outline","重创盾细红框",
+        "Adds a thin, physical-pixel-aligned red outline around Trauma only, without altering the white damage shield. Enabled by default.","只在重创盾外缘绘制细红框，按物理像素对齐，不影响白色伤害护盾；默认开启。")
+    checkbox("showTraumaAmount","Show remaining Trauma amount","显示重创盾剩余数值",
+        "Optional number above the health bar, including amounts beyond the visible HP. Hidden without Trauma.","可选在血条上方显示真实剩余治疗吸收量，包括超过可见生命值的部分；无重创盾时隐藏。")
     header("PvE party members","PvE 队友血条")
     checkbox("groupEnabled","Show party overhead bars","显示队友头顶血条")
+    dropdown("groupNativeMode","Hide duplicate native party health bars","自动隐藏重复的原生队友蓝条",
+        {tr("Automatic (while any custom party bar is visible)","自动（有美化队友血条时）"),
+         tr("Only when all local allies have custom bars","仅当同场队友全部显示美化血条时"),
+         tr("Off (keep native bars)","关闭（保留原生蓝条）")},{"auto","complete","off"})
+    desc("Automatic temporarily hides the game's entire party health-bar category, including allies outside custom display range. Complete coverage mode retains native bars if any local ally lacks an overlay. Restores the previous native setting when overlays stop; no permanent settings save.",
+        "自动模式在有美化队友血条时临时隐藏整组原生头顶蓝条，可能包含超出美化距离的队友。完整覆盖模式在同场队友未全部显示美化时保留原生蓝条。覆盖停止时恢复原设置，不永久保存改动。")
     checkbox("groupResources","Show shared Magicka and Stamina","显示队友共享魔力及耐力",
         "Requires optional LibGroupBroadcast and LibGroupResources on participating clients. Unknown or stale rows are hidden.","需要参与共享的玩家安装可选库 LibGroupBroadcast 和 LibGroupResources；无数据或过期时隐藏对应资源条。")
     slider("groupWidth","Party health bar width","队友血条宽度",100,260,5)
@@ -93,8 +108,8 @@ function A.initSettings()
         "Off by default: hides if the estimated head cannot be projected.","默认关闭：无法投影到头顶时隐藏。")
     slider("fixedX","Fallback horizontal offset","备用水平偏移",-600,600,5)
     slider("fixedY","Fallback vertical offset","备用垂直偏移",-450,450,5)
-    desc("Third-person head position is an estimate, not a skeleton attachment. Adjust the height for your character and mount. Original game settings and nameplates remain untouched. AI-assisted development; no extracted Riot assets.",
-         "第三人称角色头顶是坐标估计，不是骨骼挂点。可按种族和坐骑调高度。不会改动游戏设置或原生姓名板。AI 辅助开发；没有提取 Riot 素材。")
+    desc("Third-person head position is an estimate, not a skeleton attachment. Adjust the height for your character and mount. The native name text, enemy health bars, player and group frames remain untouched. AI-assisted development; no extracted Riot assets.",
+         "第三人称角色头顶是坐标估计，不是骨骼挂点。可按种族和坐骑调高度。不改动原生姓名文字、敌人血条、自身原生血条或队伍框。AI 辅助开发；没有提取 Riot 素材。")
     LAM:RegisterOptionControls(panelId,options)
 end
 function A.openSettings() LAM:OpenToPanel(A.panel) end

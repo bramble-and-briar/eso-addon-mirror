@@ -66,7 +66,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Persona](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/Persona__a3bda6e6-a854-4387-825a-dccb05d706d8) | SugaComa | Console | — |
 | [Personal Assistant + Companions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ayantir/Personal-Assistant-Companions__1296) | Ayantir | PC / Mac | 19 |
 | [Personal Dps Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shienar/Personal-Dps-Tracker__c9b85989-bab6-4000-a3fc-80ed49e25e87) | Shienar | Console | — |
-| [PersonalAssistant (Banking, Consume, Junk, Loot, Repair, Worker) \[Masteroshi430's branch\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/PersonalAssistant-Banking-Consume-Junk-Loot-Repair-Worker-Masteroshi430-s-branch__3512) | Masteroshi430 | PC / Mac | 2026.12.29 |
+| [PersonalAssistant (Banking, Consume, Junk, Loot, Repair, Worker) \[Masteroshi430's branch\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/PersonalAssistant-Banking-Consume-Junk-Loot-Repair-Worker-Masteroshi430-s-branch__3512) | Masteroshi430 | PC / Mac | 2026.12.29-2 |
 | [Personality Designer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Atronyx/Personality-Designer__2695) | Atronyx | PC / Mac | 2.1.1 |
 | [Personality Designer - Updated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beacze/Personality-Designer---Updated__5014) | Beacze | PC / Mac | 3.1.0 |
 | [pet](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/satuve/pet__25a0aeff-e8df-4458-bc72-f5a8319dbade) | satuve | Console | — |
@@ -198,7 +198,9 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [PixelGroup](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelGroup__0e69ab82-2aa3-470a-8ea7-c0dcb4ec93b1) | j3ss. | Console | — |
 | [PixelKD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelKD__7a5bf3fe-08e2-40a0-9e52-f9951708d44d) | j3ss. | Console | — |
 | [PixelKillFeed](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelKillFeed__93d373d0-4c20-41d3-b820-fc9f99d6f969) | j3ss. | Console | — |
+| [PixelMiniMap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelMiniMap__105a278f-cb21-4494-8338-1db68c994b77) | j3ss. | Console | — |
 | [PixelPullTimer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelPullTimer__2b255e4b-2bed-465d-bcd1-91da3df638d7) | j3ss. | Console | — |
+| [PixelSetTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelSetTracker__280d8b74-128c-4db3-8bed-f67555455629) | j3ss. | Console | — |
 | [PixelSkillBar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelSkillBar__d3f1275d-0be6-41ef-829b-1a663a97e036) | j3ss. | Console | — |
 | [PixelStats](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelStats__301fd788-21a4-4ffe-af02-6e895bbe1537) | j3ss. | Console | — |
 | [PixelVitalBars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelVitalBars__b95bab80-47d6-4716-9399-02b9f206e7d9) | j3ss. | Console | — |

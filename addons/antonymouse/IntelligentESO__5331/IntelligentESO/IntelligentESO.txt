@@ -1,0 +1,27 @@
+## Title: IntelligentESO
+## Author: IntelligentESO
+## Version: 0.8.1
+## AddOnVersion: 17
+## APIVersion: 101051
+## Description: Extra English companion subtitles. Open IntelligentESO settings, enable dialogue, select companions and /reloadui. Bastian is loaded by default.
+## OptionalDependsOn: LibAddonMenu-2.0
+## SavedVariables: IntelligentESOSaved
+
+RuleData.lua
+Quests.lua
+World.lua
+Rules.lua
+Settings.lua
+DialogueData.lua
+Selector.lua
+SpeechHistory.lua
+Situations.lua
+Places.lua
+Dialogue.lua
+Recorder.lua
+Deaths.lua
+Probes.lua
+DialogueOutput.lua
+DialogueStats.lua
+Live.lua
+IntelligentESO.lua

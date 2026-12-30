@@ -239,14 +239,11 @@ end
 -- Week boundaries
 
 function TraderWeek:GetFlipAnchor()
-    local _, endTime = GetGuildKioskCycleTimes()
-    if endTime ~= 0 then self.sv.flipAnchor = endTime end
-    return self.sv.flipAnchor or KNOWN_FLIP
+    return LibFury.TraderWeeks.Anchor(self.sv, KNOWN_FLIP)
 end
 
 function TraderWeek:WeekStart(ts)
-    local anchor = self:GetFlipAnchor()
-    return anchor + math.floor((ts - anchor) / WEEK) * WEEK
+    return LibFury.TraderWeeks.StartOf(self:GetFlipAnchor(), ts)
 end
 
 function TraderWeek:CurrentWeekStart()
@@ -348,26 +345,10 @@ function TraderWeek:OnHistoryEvent(guildId, category, info)
         -- A bid buys next week's trader, so it counts toward next week. Its refund (if the
         -- bid lost) arrives at the trader change, which is the start of that same week.
         local w = self:GetWeek(guildId, (t == GUILD_HISTORY_BANKED_CURRENCY_EVENT_KIOSK_BID) and (start + WEEK) or start, true)
-        local amount = info.amount
-        if t == GUILD_HISTORY_BANKED_CURRENCY_EVENT_DEPOSITED then
-            w.goldIn, w.goldInN = w.goldIn + amount, w.goldInN + 1
-            local m = Member(w, info.displayName)
-            m.gi = m.gi + amount
-        elseif t == GUILD_HISTORY_BANKED_CURRENCY_EVENT_WITHDRAWN then
-            w.goldOut, w.goldOutN = w.goldOut + amount, w.goldOutN + 1
-            local m = Member(w, info.displayName)
-            m.go = m.go + amount
-        elseif t == GUILD_HISTORY_BANKED_CURRENCY_EVENT_KIOSK_BID then
-            w.bids = w.bids + amount
-            table.insert(w.bidList, { k = info.kioskName, a = amount, who = info.displayName, ts = info.timestampS })
-        elseif t == GUILD_HISTORY_BANKED_CURRENCY_EVENT_KIOSK_BID_REFUND then
-            w.refunds = w.refunds + amount
-            table.insert(w.refundList, { k = info.kioskName, a = amount, ts = info.timestampS })
-        elseif t == GUILD_HISTORY_BANKED_CURRENCY_EVENT_KIOSK_PURCHASED then
-            w.hires = w.hires + amount
-            table.insert(w.hireList, { k = info.kioskName, a = amount, who = info.displayName, ts = info.timestampS })
-        elseif t == GUILD_HISTORY_BANKED_CURRENCY_EVENT_HERALDRY_EDITED then
-            w.heraldry = w.heraldry + amount
+        local way = LibFury.TraderWeeks.CountGold(w, info)
+        if way then
+            local m, field = Member(w, info.displayName), way == "in" and "gi" or "go"
+            m[field] = m[field] + info.amount
         end
 
     elseif category == GUILD_HISTORY_EVENT_CATEGORY_BANKED_ITEM then

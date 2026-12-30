@@ -66,11 +66,11 @@ local LINES = {
             local color = now - miss.lastMs < MISS_RED and "BAD" or "WARN"
             return string.format(GetString(SI_LIBFURY_MISSED_LAST), miss.count, T.Short(miss.last)), color
         end },
-    { key = "health", role = "tank", name = SI_ATTRIBUTES1, tip = SI_LIBFURY_LINE_HEALTH_TIP, needs = { "levels" },
+    { key = "health", late = true, name = SI_ATTRIBUTES1, tip = SI_LIBFURY_LINE_HEALTH_TIP, needs = { "levels" },
         value = Level("health") },
-    { key = "stamina", role = "tank", name = SI_ATTRIBUTES3, tip = SI_LIBFURY_LINE_STAMINA_TIP, needs = { "levels" },
+    { key = "stamina", late = true, name = SI_ATTRIBUTES3, tip = SI_LIBFURY_LINE_STAMINA_TIP, needs = { "levels" },
         value = Level("stamina") },
-    { key = "magicka", role = "tank", name = SI_ATTRIBUTES2, tip = SI_LIBFURY_LINE_MAGICKA_TIP, needs = { "levels" },
+    { key = "magicka", late = true, name = SI_ATTRIBUTES2, tip = SI_LIBFURY_LINE_MAGICKA_TIP, needs = { "levels" },
         value = Level("magicka") },
     { key = "base", role = "tank", name = SI_LIBFURY_LINE_BASE, tip = SI_LIBFURY_LINE_BASE_TIP, needs = { "taken" },
         value = function(c, _, T)
@@ -80,13 +80,13 @@ local LINES = {
         end },
     { key = "shield", role = "tank", name = SI_LIBFURY_SHIELDED, tip = SI_LIBFURY_LINE_SHIELD_TIP, needs = { "taken" },
         value = function(c, _, T) return T.Short(c.shield), "TEXT" end },
-    { key = "majorBreach", role = "tank", name = Roles.Effect("Major Breach"), tip = SI_LIBFURY_LINE_MAJOR_BREACH_TIP,
+    { key = "majorBreach", late = true, name = Roles.Effect("Major Breach"), tip = SI_LIBFURY_LINE_MAJOR_BREACH_TIP,
         needs = { "debuffs" }, value = Debuff("Major Breach") },
-    { key = "minorBreach", role = "tank", name = Roles.Effect("Minor Breach"), tip = SI_LIBFURY_LINE_MINOR_BREACH_TIP,
+    { key = "minorBreach", late = true, name = Roles.Effect("Minor Breach"), tip = SI_LIBFURY_LINE_MINOR_BREACH_TIP,
         needs = { "debuffs" }, value = Debuff("Minor Breach") },
-    { key = "minorVuln", role = "tank", name = Roles.Effect("Minor Vulnerability"), tip = SI_LIBFURY_LINE_MINOR_VULN_TIP,
+    { key = "minorVuln", late = true, name = Roles.Effect("Minor Vulnerability"), tip = SI_LIBFURY_LINE_MINOR_VULN_TIP,
         needs = { "debuffs" }, value = Debuff("Minor Vulnerability") },
-    { key = "offBalance", role = "tank", name = SI_LIBFURY_OFF_BALANCE, tip = SI_LIBFURY_LINE_OFF_BALANCE_TIP, needs = { "debuffs" },
+    { key = "offBalance", late = true, name = SI_LIBFURY_OFF_BALANCE, tip = SI_LIBFURY_LINE_OFF_BALANCE_TIP, needs = { "debuffs" },
         value = Debuff("Off Balance") },
     { key = "hps", role = "healer", name = SI_LIBFURY_HEALING, tip = SI_LIBFURY_LINE_HPS_TIP, needs = { "healing" },
         value = function(c, now, T) return T.Short(N.Hps(c, now)) end },
@@ -108,6 +108,20 @@ local LINES = {
             if not c.boss then return "-", "MUTED" end
             return T.Short(N.Dps(c, now, true))
         end },
+    { key = "onBoss", role = "dps", name = SI_LIBFURY_LINE_ON_BOSS, tip = SI_LIBFURY_LINE_ON_BOSS_TIP, needs = { "damage" },
+        value = function(c)
+            if not c.boss or c.all.dmg == 0 then return "-", "MUTED" end
+            return Pct(c.onBoss.dmg / c.all.dmg), "TEXT"
+        end },
+    { key = "crits", role = "dps", name = SI_LIBFURY_LINE_CRITS, tip = SI_LIBFURY_LINE_CRITS_TIP, needs = { "damage" },
+        value = function(c)
+            if c.hitsOut == 0 then return "-", "MUTED" end
+            return Pct(c.critsOut / c.hitsOut), "TEXT"
+        end },
+    { key = "best", role = "dps", name = SI_LIBFURY_LINE_BEST, tip = SI_LIBFURY_LINE_BEST_TIP, needs = { "damage" },
+        value = function(c, _, T) return T.Short(c.best), "TEXT" end },
+    { key = "deaths", role = "healer", name = SI_LIBFURY_LINE_DEATHS, tip = SI_LIBFURY_LINE_DEATHS_TIP, needs = { "deaths" },
+        value = function(c) return tostring(c.deaths), c.deaths == 0 and "GOOD" or "BAD" end },
 }
 
 for _, line in ipairs(Roles.Share.LINES) do LINES[#LINES + 1] = line end
@@ -134,6 +148,8 @@ function liveBox.Make(A, piece)
                 R.Add(Hud.Text(line.name), text, { color = T[color or "GOOD"], tip = line.tip })
             end
         end
+        local rhythm = Hud.byKey.rhythm
+        if rhythm.Inside(A) and A.RoleOk("rhythm" .. A.about.only) then rhythm.Rows(R, A, now) end
         return R.Count() > 0
     end)
 end

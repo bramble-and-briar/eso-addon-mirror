@@ -64,6 +64,7 @@ end
 local customDisplayDefaults = {
     show = true, notify = false, bank = false, group = true, isExpanded = true, isHidden = false,
 }
+local displayModes = { grouped = true, ungrouped = true, headingOnly = true }
 local extendedDisplayFlags = { showBackpack = true, showBank = true, notifyChat = true, notifyHud = true }
 local autoCategoryContexts = {
     backpack = true,
@@ -99,9 +100,15 @@ end
 
 local function CheckDisplay(display, context, rule)
     assert(type(display) == "table", context .. " must be a table")
+    if rule and display.displayMode ~= nil then
+        assert(this.SettingsVersion >= 17 and displayModes[display.displayMode],
+            context .. ".displayMode must be grouped, ungrouped, or headingOnly")
+        assert(display.group == nil, context .. " cannot combine group and displayMode")
+    end
     for key, value in pairs(display) do
         if rule then
-            assert(customDisplayDefaults[key] ~= nil or extendedDisplayFlags[key],
+            assert(customDisplayDefaults[key] ~= nil or extendedDisplayFlags[key]
+                or key == "displayMode" and this.SettingsVersion >= 17,
                 context .. " has an unknown flag: " .. tostring(key))
         end
         if customDisplayDefaults[key] ~= nil or extendedDisplayFlags[key] then
@@ -378,12 +385,44 @@ local function ValidateItemTransferPanelState(profile, context)
     end
 end
 
-local function ValidateSavedRules(rules, context)
+local function ValidateGroupPresentation(saved, context)
+    assert(saved.iconAutomatic == nil or type(saved.iconAutomatic) == "boolean",
+        context .. ".iconAutomatic must be boolean")
+    if saved.icon ~= nil then
+        assert(type(saved.icon) == "string" and saved.icon:lower():match(".+%.dds$")
+            and not saved.icon:find("[%z\1-\31|]"),
+            context .. ".icon must be a usable DDS texture path")
+    end
+    if saved.iconColor ~= nil then
+        assert(type(saved.iconColor) == "table", context .. ".iconColor must be an RGBA array")
+        for key in pairs(saved.iconColor) do
+            assert(type(key) == "number" and key >= 1 and key <= 4 and key % 1 == 0,
+                context .. ".iconColor must contain exactly four components")
+        end
+        for index = 1, 4 do
+            local component = saved.iconColor[index]
+            assert(type(component) == "number" and component == component and component >= 0 and component <= 1,
+                context .. ".iconColor must contain four components between 0 and 1")
+        end
+    end
+    if saved.summary ~= nil then
+        assert(type(saved.summary) == "table", context .. ".summary must be a table")
+        for key in pairs(saved.summary) do
+            assert(key == "show", context .. ".summary has an unknown field: " .. tostring(key))
+        end
+        local show = saved.summary.show
+        assert(show == "bag" or show == "bank" or show == "both",
+            context .. ".summary.show must be bag, bank, or both")
+    end
+end
+
+local function ValidateSavedRules(rules, context, requireDisplayMode, sourceVersion)
     assert(type(rules) == "table", context .. " must be a table; saved data was not changed")
     for ruleName, saved in pairs(rules) do
         assert(type(ruleName) == "string" and ruleName ~= "", context .. " has an invalid rule key")
         local path = context .. "[" .. ruleName .. "]"
         assert(type(saved) == "table", path .. " must be a table")
+        if this.SettingsVersion >= 17 then ValidateGroupPresentation(saved, path) end
         assert(saved.transferEnabled == nil or type(saved.transferEnabled) == "boolean",
             path .. ".transferEnabled must be boolean")
         local base = this.preLoadedRulesets[ruleName]
@@ -413,6 +452,12 @@ local function ValidateSavedRules(rules, context)
         if saved.display ~= nil then
             assert(type(saved.display) == "table", path .. ".display must be a table")
             CheckDisplay(saved.display, path .. ".display", true)
+            if requireDisplayMode then
+                assert(saved.display.group == nil, path .. ".display.group is obsolete in schema 17")
+            end
+            if sourceVersion and sourceVersion < 17 then
+                assert(saved.display.displayMode == nil, path .. ".display.displayMode requires schema 17")
+            end
         end
     end
 end
@@ -501,6 +546,9 @@ function this.ValidateSavedRuleProfiles()
             if item.display == nil then item.display = {} end
         end
         this.PrepareProfilePreferences(profile)
+        if this.SettingsVersion >= 17 and profile.PanelSettings.Currency.summaryOrder == nil then
+            profile.PanelSettings.Currency.summaryOrder = {}
+        end
         if profile.itemListInitialized == nil and (next(profile.trackedRules) ~= nil
             or next(profile.trackedItems) ~= nil or profile.autoCategorySetupComplete ~= nil
             or profile.autoCategoryIntegrationEnabled ~= nil) then
@@ -852,6 +900,10 @@ local function PromoteBuiltInNameCollisions(profile, context)
         promoted.display = {}
         for flag in pairs(customDisplayDefaults) do promoted.display[flag] = display[flag] end
         for flag in pairs(extendedDisplayFlags) do promoted.display[flag] = display[flag] end
+        if this.SettingsVersion >= 17 and profile.version >= 17 then
+            promoted.display.group = nil
+            promoted.display.displayMode = display.displayMode or (display.group and "grouped" or "ungrouped")
+        end
 
         profile.trackedRules[collision.targetKey] = nil
         profile.trackedRules[collision.sourceKey] = nil
@@ -859,6 +911,21 @@ local function PromoteBuiltInNameCollisions(profile, context)
         profile.trackedRules[collision.targetKey] = promoted
         NormalizeRule(profile.trackedRules, collision.targetKey)
         RemapAutoCategoryOrder(profile.autoCategoryOrder, collision.sourceKey, collision.targetKey, context)
+        local panel = profile.PanelSettings and profile.PanelSettings.Currency
+        if this.SettingsVersion >= 17 and panel and panel.summaryOrder then
+            local sourceReference, targetReference = "group:" .. collision.sourceKey, "group:" .. collision.targetKey
+            local hasSource = false
+            for _, reference in ipairs(panel.summaryOrder) do
+                if reference == sourceReference then hasSource = true; break end
+            end
+            local remapped = {}
+            for _, reference in ipairs(panel.summaryOrder) do
+                if reference ~= targetReference or not hasSource then
+                    remapped[#remapped + 1] = reference == sourceReference and targetReference or reference
+                end
+            end
+            panel.summaryOrder = remapped
+        end
     end
     ValidateSavedRules(profile.trackedRules, context .. ".trackedRules")
     CheckAutoCategoryOrder(profile.autoCategoryOrder, context .. ".autoCategoryOrder", profile.trackedRules)
@@ -1098,6 +1165,152 @@ local function ValidatePanelResourcePreference(settings, panelKey, context)
     end
 end
 
+local function ValidateSummaryOrder(order, context)
+    assert(type(order) == "table", context .. " must be a dense array")
+    local count, seen = 0, {}
+    for index, reference in pairs(order) do
+        assert(type(index) == "number" and index >= 1 and index < math.huge and index % 1 == 0,
+            context .. " has an invalid index")
+        assert(type(reference) == "string", context .. " has a non-string reference")
+        local currency = reference:match("^currency:(%d+)$")
+        local group = reference:match("^group:(.+)$")
+        assert(currency and tonumber(currency) and tonumber(currency) >= 0
+                and tonumber(currency) < math.huge and tostring(tonumber(currency)) == currency
+            or reference == "capacity:bag" or reference == "capacity:bank" or group,
+            context .. " has an invalid reference: " .. reference)
+        assert(not seen[reference], context .. " repeats reference: " .. reference)
+        seen[reference] = true
+        count = count + 1
+    end
+    for index = 1, count do
+        assert(rawget(order, index) ~= nil, context .. " must not contain holes")
+    end
+end
+
+local function MigrateSummaryOrder(panel, currencyTypes, context)
+    assert(panel.summaryOrder == nil, context .. ".summaryOrder collides with schema 17")
+    local preferences = panel.currencyPreferences or {}
+    local capacities = panel.capacityPreferences or {}
+    local discovered, currencyKeys = {}, {}
+    for _, currencyType in ipairs(currencyTypes) do
+        discovered[currencyType] = true
+        currencyKeys[currencyType] = true
+    end
+    for currencyType in pairs(preferences) do
+        assert(type(currencyType) == "number" and currencyType >= 0
+            and currencyType < math.huge and currencyType % 1 == 0,
+            context .. ".currencyPreferences has an invalid currency ID")
+        currencyKeys[currencyType] = true
+    end
+    local entries = {}
+    for currencyType in pairs(currencyKeys) do
+        local preference = preferences[currencyType]
+        local order = preference and preference.order
+        if order == nil and preference and preference.locations then
+            local locations = {}
+            if discovered[currencyType] then
+                local current = GetCurrencyPlayerStoredLocation(currencyType)
+                assert(current == CURRENCY_LOCATION_ACCOUNT or current == CURRENCY_LOCATION_CHARACTER
+                    or current == CURRENCY_LOCATION_BANK,
+                    context .. " could not determine currency location for " .. tostring(currencyType))
+                if current == CURRENCY_LOCATION_ACCOUNT then
+                    locations[1] = CURRENCY_LOCATION_ACCOUNT
+                else
+                    locations[1] = CURRENCY_LOCATION_CHARACTER
+                    local canStoreInBank = CanCurrencyBeStoredInLocation(currencyType, CURRENCY_LOCATION_BANK)
+                    assert(type(canStoreInBank) == "boolean",
+                        context .. " could not determine bank availability for currency " .. tostring(currencyType))
+                    if canStoreInBank then
+                        locations[2] = CURRENCY_LOCATION_BANK
+                    end
+                end
+            else
+                for location in pairs(preference.locations) do locations[#locations + 1] = location end
+            end
+            for _, location in ipairs(locations) do
+                local locationPreference = preference.locations[location]
+                local locationOrder = locationPreference and locationPreference.order
+                if locationOrder and (order == nil or locationOrder < order) then order = locationOrder end
+            end
+        end
+        entries[#entries + 1] = { key = "currency:" .. tostring(currencyType),
+            currencyType = currencyType, order = order }
+    end
+    for index, key in ipairs({ "bag", "bank" }) do
+        local preference = capacities[key]
+        entries[#entries + 1] = { key = "capacity:" .. key, capacityIndex = index,
+            order = preference and preference.order }
+    end
+    table.sort(entries, function(left, right)
+        if left.order ~= right.order then
+            if left.order == nil then return false end
+            if right.order == nil then return true end
+            return left.order < right.order
+        end
+        if left.currencyType and right.currencyType then return left.currencyType < right.currencyType end
+        if left.currencyType then return true end
+        if right.currencyType then return false end
+        return left.capacityIndex < right.capacityIndex
+    end)
+    panel.summaryOrder = {}
+    for _, entry in ipairs(entries) do panel.summaryOrder[#panel.summaryOrder + 1] = entry.key end
+    for _, preference in pairs(preferences) do
+        preference.order = nil
+        if preference.locations then
+            for _, location in pairs(preference.locations) do location.order = nil end
+        end
+    end
+    for _, key in ipairs({ "bag", "bank" }) do
+        if capacities[key] then capacities[key].order = nil end
+    end
+    ValidateSummaryOrder(panel.summaryOrder, context .. ".summaryOrder")
+end
+
+local function IsSummaryGroupKnown(profile, groupKey)
+    local saved = profile.trackedRules and profile.trackedRules[groupKey]
+    return (saved ~= nil or this.preLoadedRulesets[groupKey] ~= nil) and not (saved and saved.deletedBuiltIn)
+end
+
+-- A leftover reference to a deleted group must not stop the addon loading.
+local function RemoveUnknownSummaryGroups(profile, context)
+    local panel = profile.PanelSettings and profile.PanelSettings.Currency
+    if not panel or not panel.summaryOrder then return end
+    ValidateSummaryOrder(panel.summaryOrder, context .. ".PanelSettings.Currency.summaryOrder")
+    for index = #panel.summaryOrder, 1, -1 do
+        local groupKey = panel.summaryOrder[index]:match("^group:(.+)$")
+        if groupKey and not IsSummaryGroupKnown(profile, groupKey) then
+            table.remove(panel.summaryOrder, index)
+            d("[InventoryCompanion] Removed a deleted group from the Summary Panel order: " .. groupKey)
+        end
+    end
+end
+
+local function ValidateSummaryProfile(profile, context)
+    if not profile.PanelSettings or not profile.PanelSettings.Currency then return end
+    local panel = profile.PanelSettings.Currency
+    if panel.summaryOrder then
+        ValidateSummaryOrder(panel.summaryOrder, context .. ".PanelSettings.Currency.summaryOrder")
+        for _, reference in ipairs(panel.summaryOrder) do
+            local groupKey = reference:match("^group:(.+)$")
+            if groupKey then
+                assert(IsSummaryGroupKnown(profile, groupKey),
+                    context .. ".PanelSettings.Currency.summaryOrder references an unknown group: " .. groupKey)
+            end
+        end
+    end
+    for _, preference in pairs(panel.currencyPreferences or {}) do
+        assert(preference.order == nil, context .. ".PanelSettings.Currency has obsolete currency order")
+        for _, location in pairs(preference.locations or {}) do
+            assert(location.order == nil, context .. ".PanelSettings.Currency has obsolete currency location order")
+        end
+    end
+    for _, key in ipairs({ "bag", "bank" }) do
+        local preference = (panel.capacityPreferences or {})[key]
+        assert(not preference or preference.order == nil,
+            context .. ".PanelSettings.Currency has obsolete capacity order")
+    end
+end
+
 local function ValidatePanelSettings(settings, context, prepareDefaults)
     assert(type(settings) == "table", context .. " must be a table")
     CopySavedValue(settings)
@@ -1145,6 +1358,9 @@ local function ValidatePanelSettings(settings, context, prepareDefaults)
             end
             local panelContext = context .. "." .. panelKey
             if panelKey == "Currency" then
+                if this.SettingsVersion >= 17 and panel.summaryOrder ~= nil then
+                    ValidateSummaryOrder(panel.summaryOrder, panelContext .. ".summaryOrder")
+                end
                 assert(panel.showCurrencyPanel == nil or type(panel.showCurrencyPanel) == "boolean",
                     panelContext .. ".showCurrencyPanel must be boolean")
                 for key, preference in pairs(panel.currencyPreferences or {}) do
@@ -1292,50 +1508,10 @@ local function CopyOptionalValues(values)
     return CopyValues(values)
 end
 
-local function ValidateAccountWideListBackup(backup, context)
-    assert(type(backup) == "table", context .. " must be a table")
-    for key in pairs(backup) do
-        assert(key == "formatVersion" or key == "trackedRules" or key == "trackedItems"
-            or key == "autoCategoryIntegrationEnabled" or key == "autoCategorySetupComplete"
-            or key == "autoCategoryOrder" or key == "fcoTestGroupsCreated",
-            context .. " has an unknown field: " .. tostring(key))
-    end
-    assert(backup.formatVersion == 1, context .. " has an unsupported format version")
-    assert(backup.fcoTestGroupsCreated == nil or type(backup.fcoTestGroupsCreated) == "boolean",
-        context .. ".fcoTestGroupsCreated must be boolean")
-    ValidateSavedRules(backup.trackedRules, context .. ".trackedRules")
-    CheckTrackedItems(backup.trackedItems, context .. ".trackedItems")
-    assert(type(backup.autoCategoryOrder) == "table", context .. ".autoCategoryOrder must be a table")
-    ValidateAutoCategoryProfile({
-        version = this.SettingsVersion,
-        trackedRules = backup.trackedRules,
-        autoCategoryIntegrationEnabled = backup.autoCategoryIntegrationEnabled,
-        autoCategorySetupComplete = backup.autoCategorySetupComplete,
-        fcoTestGroupsCreated = backup.fcoTestGroupsCreated == true,
-        autoCategoryOrder = backup.autoCategoryOrder,
-    }, context)
-end
-
 function this.ValidateFCOCleanupProfile(profile, context)
     if profile.trackedRules ~= nil then ValidateSavedRules(profile.trackedRules, context .. ".trackedRules") end
     if profile.trackedItems ~= nil then CheckTrackedItems(profile.trackedItems, context .. ".trackedItems") end
     ValidateAutoCategoryProfile(profile, context)
-end
-
-this.ValidateAccountWideListBackup = ValidateAccountWideListBackup
-
-local function BuildAccountWideListBackup(profile)
-    local backup = {
-        formatVersion = 1,
-        trackedRules = CopySavedValue(profile.trackedRules),
-        trackedItems = CopySavedValue(profile.trackedItems),
-        autoCategoryIntegrationEnabled = profile.autoCategoryIntegrationEnabled,
-        autoCategorySetupComplete = profile.autoCategorySetupComplete,
-        fcoTestGroupsCreated = profile.fcoTestGroupsCreated == true,
-        autoCategoryOrder = CopySavedValue(profile.autoCategoryOrder),
-    }
-    ValidateAccountWideListBackup(backup, "Account-wide list backup")
-    return backup
 end
 
 local function HasLegacyPanelSettings(profile)
@@ -1429,28 +1605,6 @@ local function BuildMigratedPanelSettings(profile, sourceSettings, context, prep
     return settings
 end
 
-function this.SaveAccountWideListBackup()
-    assert(type(this.accountWide) == "table", "Account-wide saved profile is unavailable")
-    local backup = BuildAccountWideListBackup(this.accountWide)
-    this.accountWide.accountWideListBackup = backup
-end
-
-function this.RestoreAccountWideListBackup()
-    assert(type(this.accountWide) == "table", "Account-wide saved profile is unavailable")
-    local backup = this.accountWide.accountWideListBackup
-    ValidateAccountWideListBackup(backup, "Account-wide list backup")
-    local restored = BuildAccountWideListBackup(backup)
-    this.accountWide.trackedRules = restored.trackedRules
-    this.accountWide.trackedItems = restored.trackedItems
-    this.accountWide.autoCategoryIntegrationEnabled = restored.autoCategoryIntegrationEnabled
-    this.accountWide.autoCategorySetupComplete = restored.autoCategorySetupComplete
-    this.accountWide.fcoTestGroupsCreated = restored.fcoTestGroupsCreated
-    this.accountWide.autoCategoryOrder = restored.autoCategoryOrder
-    this.accountWide.itemListInitialized = true
-    this.InvalidateRuleCache()
-    trackerContextRevision = trackerContextRevision + 1
-end
-
 local function HasFCOGroupReferences(value, keys, visited)
     if type(value) ~= "table" then return false end
     visited = visited or {}
@@ -1487,17 +1641,6 @@ local function ValidateFCOProfileData(profile, keys, context, integrationState)
     if integrationState == "off" then
         assert(not created and not hasReferences,
             context .. " contains FCO test-group data while FCO integration is off")
-    end
-    if profile.accountWideListBackup ~= nil then
-        local backup = profile.accountWideListBackup
-        assert(type(backup) == "table", context .. ".accountWideListBackup must be a table")
-        local backupHasData = HasFCOProfileData(backup, keys, context .. ".accountWideListBackup")
-        assert(backup.fcoTestGroupsCreated == true or not backupHasData,
-            context .. ".accountWideListBackup contains FCO data while its creation flag is false")
-        if integrationState == "off" then
-            assert(backup.fcoTestGroupsCreated ~= true and not backupHasData,
-                context .. ".accountWideListBackup contains FCO data while FCO integration is off")
-        end
     end
 end
 
@@ -1541,11 +1684,14 @@ function this.PrepareSavedVariables()
                 assert(profile.fcoIntegrationState == nil or profile.fcoIntegrationState == "off"
                     or profile.fcoIntegrationState == "enabled" or profile.fcoIntegrationState == "suspended",
                     context .. ".fcoIntegrationState must be off, enabled or suspended")
+                this.TamrielTradeCentre.PrepareSettings(profile.ttcIntegration, context .. ".ttcIntegration")
             else
                 assert(profile.hideAllPanels == nil,
                     context .. ".hideAllPanels is account-wide and cannot appear in a character profile")
                 assert(profile.fcoIntegrationState == nil,
                     context .. ".fcoIntegrationState is account-wide and cannot appear in a character profile")
+                assert(profile.ttcIntegration == nil,
+                    context .. ".ttcIntegration is account-wide and cannot appear in a character profile")
             end
             assert(profile.fcoTestGroupsCreated == nil or type(profile.fcoTestGroupsCreated) == "boolean",
                 context .. ".fcoTestGroupsCreated must be boolean")
@@ -1556,7 +1702,8 @@ function this.PrepareSavedVariables()
                 string.format("[InventoryCompanion] %s uses saved-variable version %s, but this addon supports version %s. "
                     .. "Initialization stopped without changing saved data. Install a compatible newer addon or restore a compatible backup.",
                     context, tostring(version), tostring(this.SettingsVersion)))
-            assert(this.SettingsVersion == 16 and (version == 16 or version == 15 or version == 14 or version <= 11),
+            assert((this.SettingsVersion == 16 or this.SettingsVersion == 17)
+                and (version == this.SettingsVersion or version == 16 or version == 15 or version == 14 or version <= 11),
                 context .. " has no supported migration from version " .. tostring(version)
                     .. " to version " .. tostring(this.SettingsVersion))
             local fcoState = accountFCOState
@@ -1588,12 +1735,18 @@ function this.PrepareSavedVariables()
         end
     end
 
+    local requiresSchema17Migration = false
+    if this.SettingsVersion >= 17 then
+        for _, entry in ipairs(profiles) do
+            if entry.data.version < 17 then requiresSchema17Migration = true; break end
+        end
+    end
     for ruleName in pairs(this.preLoadedRulesets) do GetBaseline(ruleName) end
     local migrations = {}
     for _, entry in ipairs(profiles) do
         local profile, context = entry.data, entry.context
         if profile.trackedRules ~= nil then
-            ValidateSavedRules(profile.trackedRules, context .. ".trackedRules")
+            ValidateSavedRules(profile.trackedRules, context .. ".trackedRules", profile.version >= 17, profile.version)
         end
         ValidateAutoCategoryBoundary(profile, context)
         ValidateFCOProfileData(profile, fcoGroupKeys, context, entry.fcoState)
@@ -1636,18 +1789,12 @@ function this.PrepareSavedVariables()
                 migration.order = MigrateContextInclusion(profile, migration.order)
             end
         end
-        if profile.accountWideListBackup ~= nil then
-            ValidateAccountWideListBackup(profile.accountWideListBackup, context .. ".accountWideListBackup")
-            if profile.version < 9 and this.SettingsVersion >= 9 then
-                migration.backup = CopySavedValue(profile.accountWideListBackup)
-                migration.backup.autoCategoryOrder = MigrateContextInclusion(migration.backup,
-                    NormalizeAutoCategoryOrder(migration.backup.autoCategoryOrder))
-            end
-        end
     end
 
     if this.SettingsVersion >= 10 then
         local candidates = {}
+        local migrationCurrencyTypes
+        if requiresSchema17Migration then migrationCurrencyTypes = this.GetDiscoverableCurrencyTypes() end
         for index, entry in ipairs(profiles) do
             local migration, candidate = migrations[index], CopyValues(entry.data)
             if migration.rules then candidate.trackedRules = migration.rules end
@@ -1661,6 +1808,8 @@ function this.PrepareSavedVariables()
                     candidate.diagnosticLoggingEnabled = this.defaultsAccount.diagnosticLoggingEnabled
                 end
                 candidate.fcoIntegrationState = entry.data.fcoIntegrationState or "off"
+                candidate.ttcIntegration = this.TamrielTradeCentre.PrepareSettings(
+                    entry.data.ttcIntegration, entry.context .. ".ttcIntegration")
             end
             candidates[entry.data] = candidate
             migration.candidate = candidate
@@ -1755,22 +1904,28 @@ function this.PrepareSavedVariables()
                 if migration.initialized then
                     PromoteBuiltInNameCollisions(candidate, entry.context)
                 end
-                local backup = migration.backup
-                if backup == nil and entry.data.accountWideListBackup ~= nil then
-                    backup = CopySavedValue(entry.data.accountWideListBackup)
+                if this.SettingsVersion >= 17 and candidate.trackedRules ~= nil then
+                    candidate.trackedRules = CopySavedValue(candidate.trackedRules)
+                    for _, saved in pairs(candidate.trackedRules) do
+                        if saved.display and saved.display.group ~= nil then
+                            saved.display.displayMode = saved.display.group and "grouped" or "ungrouped"
+                            saved.display.group = nil
+                        end
+                    end
+                    ValidateSavedRules(candidate.trackedRules, entry.context .. ".trackedRules", true)
                 end
-                if backup ~= nil and entry.data.version == 14 and backup.fcoTestGroupsCreated == true then
-                    ConvertLegacyGroups(backup, entry.context .. ".accountWideListBackup")
-                    migration.backup = backup
+                if entry.data.version < 17 and this.SettingsVersion >= 17
+                    and candidate.PanelSettings and candidate.PanelSettings.Currency then
+                    MigrateSummaryOrder(candidate.PanelSettings.Currency, migrationCurrencyTypes,
+                        entry.context .. ".PanelSettings.Currency")
                 end
-                if backup ~= nil and backup.fcoTestGroupsCreated == nil then
-                    backup.fcoTestGroupsCreated = false
-                    migration.backup = backup
+                if this.SettingsVersion >= 17 and candidate.PanelSettings and candidate.PanelSettings.Currency
+                    and candidate.PanelSettings.Currency.summaryOrder == nil then
+                    candidate.PanelSettings.Currency.summaryOrder = {}
                 end
-                if backup ~= nil and PromoteBuiltInNameCollisions(backup,
-                    entry.context .. ".accountWideListBackup") then
-                    ValidateAccountWideListBackup(backup, entry.context .. ".accountWideListBackup")
-                    migration.backup = backup
+                if this.SettingsVersion >= 17 then
+                    RemoveUnknownSummaryGroups(candidate, entry.context)
+                    ValidateSummaryProfile(candidate, entry.context)
                 end
             end
         end
@@ -1783,12 +1938,13 @@ function this.PrepareSavedVariables()
             migration.profile.autoCategoryOrder = migration.order
             if migration.setupComplete then migration.profile.autoCategorySetupComplete = true end
         end
-        if migration.backup then migration.profile.accountWideListBackup = migration.backup end
+        if this.SettingsVersion >= 17 then migration.profile.accountWideListBackup = nil end
         if migration.candidate then
             for _, key in ipairs(preferenceFields) do migration.profile[key] = migration.candidate[key] end
             for _, key in ipairs({ "trackedItems", "trackedRules", "autoCategoryOrder",
                 "autoCategorySetupComplete", "autoCategoryIntegrationEnabled", "useCharacterItemList",
-                "fcoTestGroupsCreated", "diagnosticLoggingEnabled", "fcoIntegrationState", "hideAllPanels" }) do
+                "fcoTestGroupsCreated", "diagnosticLoggingEnabled", "fcoIntegrationState", "hideAllPanels",
+                "ttcIntegration" }) do
                 migration.profile[key] = migration.candidate[key]
             end
             if migration.removeLegacyPanelFields then
@@ -1855,6 +2011,10 @@ function this.GetRuntimeRules(candidateSavedRules, candidateFCOCreated)
         if saved.display ~= nil then
             for key, value in pairs(saved.display) do display[key] = value end
         end
+        if this.SettingsVersion >= 17 then
+            display.displayMode = display.displayMode or (display.group and "grouped" or "ungrouped")
+            display.group = display.displayMode == "grouped"
+        end
         local patterns = GetPatternList(base, saved)
         local includePatterns, excludePatterns = SplitStoredPatterns(patterns)
         local displayName = saved.displayName
@@ -1875,6 +2035,10 @@ function this.GetRuntimeRules(candidateSavedRules, candidateFCOCreated)
             slotMatcher = base and base.slotMatcher or nil,
             markerConditions = saved.markerConditions,
             itemFilters = saved.itemFilters,
+            icon = saved.icon,
+            iconColor = saved.iconColor,
+            iconAutomatic = saved.icon == nil or saved.iconAutomatic == true,
+            summary = saved.summary,
         }
         if base and base.isFCOGroup then
             assert(fcoGroupsCreated == true,
@@ -1884,6 +2048,14 @@ function this.GetRuntimeRules(candidateSavedRules, candidateFCOCreated)
         elseif saved.markerConditions then
             resolvedRules[ruleName].inactiveReason = this.FCOItemSaver.GetConditionsInactiveReason(saved.markerConditions)
             resolvedRules[ruleName].isInactive = resolvedRules[ruleName].inactiveReason ~= nil
+        end
+        if saved.itemFilters then
+            local reason = this.TamrielTradeCentre.GetConditionsInactiveReason(saved.itemFilters)
+            if reason then
+                local previous = resolvedRules[ruleName].inactiveReason
+                resolvedRules[ruleName].inactiveReason = previous and (previous .. "; " .. reason) or reason
+                resolvedRules[ruleName].isInactive = true
+            end
         end
     end
     for ruleName, base in pairs(this.preLoadedRulesets) do
@@ -1968,6 +2140,10 @@ function this.GetActiveTrackedRules(includeHidden)
                 slotMatcher = rule.slotMatcher,
                 markerConditions = rule.markerConditions,
                 itemFilters = rule.itemFilters,
+                icon = rule.icon,
+                iconColor = rule.iconColor and CopyValues(rule.iconColor),
+                iconAutomatic = rule.iconAutomatic,
+                summary = rule.summary and CopyValues(rule.summary),
                 isInactive = rule.isInactive,
                 inactiveReason = rule.inactiveReason,
             }
@@ -2059,6 +2235,7 @@ function this.SetAutoCategoryIntegrationEnabled(enabled)
     if enabled and profile.autoCategorySetupComplete ~= true then
         return this.AutoCategoryIntegration.ShowInitialSetup()
     end
+    if not enabled then this.AutoCategoryIntegration.SetTTCViewEnabled(false) end
     this.accountWide.autoCategoryIntegrationEnabled = enabled and true or nil
     this.AutoCategoryIntegration.OnEnablementChanged(enabled)
     return true
@@ -2138,7 +2315,9 @@ function this.CleanAutoCategorySavedData(accountName)
 end
 
 local function CopyItemListProfile(source, destination)
-    if source.trackedRules ~= nil then ValidateSavedRules(source.trackedRules, "Source profile.trackedRules") end
+    if source.trackedRules ~= nil then
+        ValidateSavedRules(source.trackedRules, "Source profile.trackedRules", this.SettingsVersion >= 17)
+    end
     if source.trackedItems ~= nil then CheckTrackedItems(source.trackedItems, "Source profile.trackedItems") end
     ValidateAutoCategoryProfile(source, "Source profile")
     local rules = source.trackedRules == nil and {} or CopySavedValue(source.trackedRules)
@@ -2157,6 +2336,12 @@ local function CopyItemListProfile(source, destination)
     local preferences = {}
     for _, key in ipairs(preferenceFields) do preferences[key] = CopySavedValue(source[key]) end
     PrepareProfilePreferences(preferences)
+    if this.SettingsVersion >= 17 then
+        if preferences.PanelSettings.Currency.summaryOrder == nil then
+            preferences.PanelSettings.Currency.summaryOrder = {}
+        end
+        ValidateSummaryProfile({ trackedRules = rules, PanelSettings = preferences.PanelSettings }, "Copied profile")
+    end
     destination.trackedRules = rules
     destination.trackedItems = items
     destination.fcoTestGroupsCreated = source.fcoTestGroupsCreated == true
@@ -2170,6 +2355,7 @@ function this.SetUseCharacterItemList(value)
     assert(type(value) == "boolean", "Character list preference must be boolean")
     local source = this.GetAutoCategoryProfile()
     local destination = value and this.character or this.accountWide
+    if destination ~= source then this.AutoCategoryIntegration.SetTTCViewEnabled(false) end
     if value and destination ~= source and destination.itemListInitialized ~= true then
         CopyItemListProfile(this.accountWide, destination)
     end
@@ -2180,10 +2366,82 @@ function this.SetUseCharacterItemList(value)
     this.StartTrackerMarkerPolling()
 end
 
+function this.SetRuleDisplayMode(ruleName, mode)
+    assert(this.SettingsVersion >= 17, "Display modes require schema 17")
+    assert(displayModes[mode], "Unknown rule display mode: " .. tostring(mode))
+    local base = GetBaseline(ruleName)
+    local savedRules = GetRawSavedRules()
+    local rule = this.GetRuntimeRules()[ruleName]
+    assert(rule ~= nil, "Unknown group: " .. ruleName)
+    if rule.display.displayMode == mode then return end
+    if savedRules[ruleName] == nil then savedRules[ruleName] = {} end
+    local saved = savedRules[ruleName]
+    if saved.display == nil then saved.display = {} end
+    local defaultMode = GetDisplayDefaults(base).group and "grouped" or "ungrouped"
+    saved.display.displayMode = mode ~= defaultMode and mode or nil
+    PruneRule(savedRules, ruleName)
+    this.InvalidateRuleCache()
+    this.AutoCategoryIntegration.OnRuleMutation("rename", ruleName)
+end
+
+function this.SetRuleSummaryShow(ruleName, show)
+    assert(this.SettingsVersion >= 17, "Group summaries require schema 17")
+    assert(show == nil or show == "bag" or show == "bank" or show == "both",
+        "Group summary Show must be bag, bank, both, or nil")
+    local rule = this.GetRuntimeRules()[ruleName]
+    assert(rule ~= nil, "Unknown group: " .. tostring(ruleName))
+    if (rule.summary and rule.summary.show or nil) == show then return end
+    local savedRules = GetRawSavedRules()
+    if savedRules[ruleName] == nil then savedRules[ruleName] = {} end
+    savedRules[ruleName].summary = show and { show = show } or nil
+    PruneRule(savedRules, ruleName)
+    this.InvalidateRuleCache()
+end
+
+function this.SetRuleIcon(ruleName, icon, color)
+    assert(this.SettingsVersion >= 17, "Group icons require schema 17")
+    ValidateGroupPresentation({ icon = icon, iconColor = color }, "Group icon")
+    local rule = this.GetRuntimeRules()[ruleName]
+    assert(rule ~= nil, "Unknown group: " .. tostring(ruleName))
+    if rule.icon == icon and this.SavedValuesEqual(rule.iconColor, color)
+        and (icon == nil or not rule.iconAutomatic) then return end
+    local savedRules = GetRawSavedRules()
+    if savedRules[ruleName] == nil then savedRules[ruleName] = {} end
+    savedRules[ruleName].icon = icon
+    savedRules[ruleName].iconColor = color and CopySavedValue(color) or nil
+    savedRules[ruleName].iconAutomatic = nil
+    PruneRule(savedRules, ruleName)
+    this.InvalidateRuleCache()
+end
+
+function this.SetRuleIconAutomatic(ruleName, automatic)
+    assert(this.SettingsVersion >= 17, "Group icons require schema 17")
+    assert(type(automatic) == "boolean", "Group icon automatic mode must be boolean")
+    local rule = assert(this.GetRuntimeRules()[ruleName], "Unknown group: " .. tostring(ruleName))
+    assert(automatic or rule.icon ~= nil, "Manual mode requires a group icon")
+    if rule.iconAutomatic == automatic then return end
+    local savedRules = GetRawSavedRules()
+    if savedRules[ruleName] == nil then savedRules[ruleName] = {} end
+    savedRules[ruleName].iconAutomatic = automatic and true or nil
+    PruneRule(savedRules, ruleName)
+    this.InvalidateRuleCache()
+end
+
 function this.UpdateRuleFlag(ruleName, flagKey, value)
     assert(customDisplayDefaults[flagKey] ~= nil or extendedDisplayFlags[flagKey],
         "Unknown rule display flag: " .. tostring(flagKey))
     assert(value == nil or type(value) == "boolean", "Rule display flags must be boolean or nil")
+    if this.SettingsVersion >= 17 and flagKey == "group" then
+        local defaults = GetDisplayDefaults(GetBaseline(ruleName))
+        local grouped = value
+        if grouped == nil then grouped = defaults.group end
+        this.SetRuleDisplayMode(ruleName, grouped and "grouped" or "ungrouped")
+        return
+    end
+    local layoutRule
+    if this.SettingsVersion >= 17 and flagKey == "isExpanded" then
+        layoutRule = assert(this.GetRuntimeRules()[ruleName], "Unknown group: " .. ruleName)
+    end
     local base = GetBaseline(ruleName)
     local savedRules = GetRawSavedRules()
     if savedRules[ruleName] == nil then savedRules[ruleName] = {} end
@@ -2195,7 +2453,12 @@ function this.UpdateRuleFlag(ruleName, flagKey, value)
     if value == default then value = nil end
     saved.display[flagKey] = value
     PruneRule(savedRules, ruleName)
-    this.InvalidateRuleCache()
+    if layoutRule then
+        if value == nil then layoutRule.display.isExpanded = default
+        else layoutRule.display.isExpanded = value end
+    else
+        this.InvalidateRuleCache()
+    end
     this.AutoCategoryIntegration.OnRuleMutation("rename", ruleName)
 end
 
@@ -2292,6 +2555,12 @@ function this.DeleteCustomRule(ruleName)
         orders.displayPositions["ic:" .. ruleName] = nil
         orders.hidden["ic:" .. ruleName] = nil
     end
+    if this.SettingsVersion >= 17 then
+        local order = this.GetPanelSettings("Currency").summaryOrder
+        for index = #order, 1, -1 do
+            if order[index] == "group:" .. ruleName then table.remove(order, index) end
+        end
+    end
     this.InvalidateRuleCache()
     this.AutoCategoryIntegration.OnRuleMutation("delete", ruleName)
 end
@@ -2338,12 +2607,13 @@ function this.CopyProfile(sourceKey)
         "Cannot copy a profile onto itself")
     assert(sourceBlock.itemListInitialized ~= false, "Cannot copy an uninitialized character profile")
     if sourceBlock.trackedRules ~= nil then
-        ValidateSavedRules(sourceBlock.trackedRules, context .. ".trackedRules")
+        ValidateSavedRules(sourceBlock.trackedRules, context .. ".trackedRules", this.SettingsVersion >= 17)
     end
     if not ValidateAutoCategoryBoundary(sourceBlock, context) then return false end
     if sourceBlock.trackedItems ~= nil then
         CheckTrackedItems(sourceBlock.trackedItems, context .. ".trackedItems")
     end
+    this.AutoCategoryIntegration.SetTTCViewEnabled(false)
     CopyItemListProfile(sourceBlock, destination)
     this.InvalidateRuleCache()
     trackerContextRevision = trackerContextRevision + 1
@@ -2382,6 +2652,13 @@ function this.CaptureEditorState(panel, contextKey, mode)
                 snapshot[name][key] = saved
             end
         end
+        if this.SettingsVersion >= 17 then
+            snapshot.summaryOrder = CopySavedValue(settings.summaryOrder)
+            snapshot.groupSummaries = {}
+            for key, rule in pairs(profile.trackedRules) do
+                if rule.summary then snapshot.groupSummaries[key] = CopySavedValue(rule.summary) end
+            end
+        end
         return snapshot
     end
     if panel == "autocategory" then
@@ -2395,6 +2672,14 @@ function this.CaptureEditorState(panel, contextKey, mode)
         autoCategoryOrder = CopySavedValue(profile.autoCategoryOrder),
         autoCategorySetupComplete = profile.autoCategorySetupComplete,
     }
+    if panel == "groups" and this.SettingsVersion >= 17 then
+        snapshot.summaryGroups = {}
+        for index, reference in ipairs(profile.PanelSettings.Currency.summaryOrder) do
+            if reference:sub(1, 6) == "group:" then
+                snapshot.summaryGroups[#snapshot.summaryGroups + 1] = { index = index, reference = reference }
+            end
+        end
+    end
     if panel == "items" then
         snapshot.trackedItems = CopySavedValue(profile.trackedItems)
         for _, key in ipairs({ "filterShow", "filterNotify", "filterMute", "filterUntracked", "filterCraftbag" }) do
@@ -2437,9 +2722,36 @@ function this.RestoreEditorState(panel, snapshot, contextKey, mode)
                 preferences[key] = next(preference) and preference or nil
             end
         end
+        local candidateRules
+        if this.SettingsVersion >= 17 then
+            settings.summaryOrder = CopySavedValue(snapshot.summaryOrder)
+            candidateRules = CopySavedValue(profile.trackedRules)
+            for key, rule in pairs(candidateRules) do
+                rule.summary = nil
+                PruneRule(candidateRules, key)
+            end
+            for key, summary in pairs(snapshot.groupSummaries) do
+                assert(candidateRules[key] or this.preLoadedRulesets[key],
+                    "Undo summary references an unknown group: " .. key)
+                if candidateRules[key] == nil then candidateRules[key] = {} end
+                candidateRules[key].summary = CopySavedValue(summary)
+            end
+            ValidateSavedRules(candidateRules, "Undo candidate.trackedRules", true)
+            local candidateProfile = CopyValues(profile)
+            candidateProfile.PanelSettings = candidate
+            candidateProfile.trackedRules = candidateRules
+            ValidateSummaryProfile(candidateProfile, "Undo candidate")
+        end
         ValidatePanelSettings(candidate, "Undo candidate.PanelSettings", true)
         profile.PanelSettings.Currency.currencyPreferences = settings.currencyPreferences
         profile.PanelSettings.Currency.capacityPreferences = settings.capacityPreferences
+        if this.SettingsVersion >= 17 then
+            profile.PanelSettings.Currency.summaryOrder = settings.summaryOrder
+            profile.trackedRules = candidateRules
+            this.InvalidateRuleCache()
+            this.TrackingSnapshot.UpdateConsumers()
+            this.InitializeCurrencyGridColumns()
+        end
         this.SeedCurrencyNotificationBaselines()
         this.RefreshCurrencyPanel()
         this.UpdateEventRegistry()
@@ -2455,7 +2767,21 @@ function this.RestoreEditorState(panel, snapshot, contextKey, mode)
         restored.displayPositions = CopySavedValue(snapshot.displayPositions)
         overrides = { [contextKey] = restored }
     else
-        for key, value in pairs(snapshot) do candidate[key] = CopySavedValue(value) end
+        for key, value in pairs(snapshot) do
+            if key ~= "summaryGroups" then candidate[key] = CopySavedValue(value) end
+        end
+        if panel == "groups" and this.SettingsVersion >= 17 then
+            candidate.PanelSettings = CopySavedValue(profile.PanelSettings)
+            local order = {}
+            for _, reference in ipairs(candidate.PanelSettings.Currency.summaryOrder) do
+                if reference:sub(1, 6) ~= "group:" then order[#order + 1] = reference end
+            end
+            for _, entry in ipairs(snapshot.summaryGroups) do
+                table.insert(order, math.min(entry.index, #order + 1), entry.reference)
+            end
+            candidate.PanelSettings.Currency.summaryOrder = order
+            ValidateSummaryProfile(candidate, "Undo candidate")
+        end
         candidate.autoCategorySetupComplete = snapshot.autoCategorySetupComplete
         overrides = candidate.autoCategoryOrder.contexts
     end
@@ -2487,6 +2813,9 @@ function this.RestoreEditorState(panel, snapshot, contextKey, mode)
     if panel ~= "autocategory" then
         profile.trackedRules = candidate.trackedRules
         profile.autoCategorySetupComplete = candidate.autoCategorySetupComplete
+        if panel == "groups" and this.SettingsVersion >= 17 then
+            profile.PanelSettings.Currency.summaryOrder = candidate.PanelSettings.Currency.summaryOrder
+        end
         if panel == "items" then
             profile.trackedItems = candidate.trackedItems
             for _, key in ipairs({ "filterShow", "filterNotify", "filterMute", "filterUntracked", "filterCraftbag" }) do
@@ -2497,8 +2826,13 @@ function this.RestoreEditorState(panel, snapshot, contextKey, mode)
     profile.autoCategoryOrder = candidate.autoCategoryOrder
     this.InvalidateRuleCache()
     trackerContextRevision = trackerContextRevision + 1
+    if this.SettingsVersion >= 17 then
+        this.TrackingSnapshot.UpdateConsumers()
+        this.InitializeCurrencyGridColumns()
+    end
     this.UpdateEventRegistry()
     this.RefreshItemTrackerPanel()
+    if panel == "groups" and this.SettingsVersion >= 17 then this.RefreshCurrencyPanel() end
     return true
 end
 
@@ -2631,7 +2965,7 @@ function this.GetTrackedItemCount(itemId)
         table.insert(bagList, BAG_VIRTUAL)
     end
 
-    local contents = this.Scanning.GetBagContents(bagList, function(item)
+    local contents = this.InventoryScanner.GetBagContents(bagList, function(item)
         return item.itemId == itemId
     end)
 
@@ -2890,7 +3224,7 @@ local function BuildMasterItemList(trackedItems, activeRules, bagIdList, collect
     local capturedBags = indexed and {}
     for _, bagId in ipairs(bagIdList) do
         local isBank = (bagId ~= BAG_BACKPACK)
-        local contents = this.Scanning.GetBagContents({ bagId }, nil, diagnostic and diagnostic.Checkpoint)
+        local contents = this.InventoryScanner.GetBagContents({ bagId }, nil, diagnostic and diagnostic.Checkpoint)
         if diagnostic then diagnostic.OnBagRead(bagId, contents) end
         if indexed then
             capturedBags[bagId] = contents
@@ -2925,7 +3259,7 @@ local function BuildMasterItemList(trackedItems, activeRules, bagIdList, collect
 end
 
 function this.GetMasterItemList(trackedItems, activeRules, bagIdList)
-    return this.PreparedScanning.GetPreparedMasterItemList(trackedItems, activeRules, bagIdList)
+    return this.TrackingSnapshot.GetPreparedMasterItemList(trackedItems, activeRules, bagIdList)
 end
 
 function this.GetMasterItemListForPreparedMatchingDiagnostics(trackedItems, activeRules, bagIdList, diagnostic)
@@ -2952,7 +3286,7 @@ function this.GetMasterItemListWithoutGroupBookkeepingForPerformanceTest(tracked
 end
 
 function this.EvaluateTrackerSlot(bagId, slotIndex, activeRules)
-    local itemData = this.Scanning.ReadSlot(bagId, slotIndex)
+    local itemData = this.InventoryScanner.ReadSlot(bagId, slotIndex)
     if not itemData then return nil end
     local itemName = GetItemLinkName(itemData.link)
     local lowerName = itemName and itemName:lower()

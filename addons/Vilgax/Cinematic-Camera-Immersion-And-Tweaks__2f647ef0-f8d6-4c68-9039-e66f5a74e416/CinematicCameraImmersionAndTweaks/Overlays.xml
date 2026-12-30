@@ -15,22 +15,22 @@
                     <AnchorFill />
                 </Texture>
 
-                <!-- Depth of Field Blur Left/Right/Top/Bottom Panels (Simulated Focus Mask) -->
-                <Texture name="$(parent)DoFLeft" textureFile="EsoUI/Art/ScreenEffects/vignette.dds" color="050508" alpha="0.0">
+                <!-- Depth of Field Blur Left & Right Panels -->
+                <Texture name="$(parent)DoFLeft" textureFile="EsoUI/Art/ScreenEffects/vignette.dds" color="040407" alpha="0.0">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
                     <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" />
                 </Texture>
-                <Texture name="$(parent)DoFRight" textureFile="EsoUI/Art/ScreenEffects/vignette.dds" color="050508" alpha="0.0">
+                <Texture name="$(parent)DoFRight" textureFile="EsoUI/Art/ScreenEffects/vignette.dds" color="040407" alpha="0.0">
                     <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" />
                     <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" />
                 </Texture>
 
-                <!-- 2.39:1 Letterbox Bars (Sits below Lorebooks/Menus on DL_BACKGROUND) -->
-                <Texture name="$(parent)LetterboxTop" color="000000" alpha="1.0">
+                <!-- 2.39:1 Letterbox Bars (Fades smoothly in/out) -->
+                <Texture name="$(parent)LetterboxTop" color="000000" alpha="0.0">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
                     <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" />
                 </Texture>
-                <Texture name="$(parent)LetterboxBottom" color="000000" alpha="1.0">
+                <Texture name="$(parent)LetterboxBottom" color="000000" alpha="0.0">
                     <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" />
                     <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" />
                 </Texture>

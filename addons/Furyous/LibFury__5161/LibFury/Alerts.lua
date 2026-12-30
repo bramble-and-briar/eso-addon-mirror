@@ -243,6 +243,8 @@ local LINES = {
     end },
 }
 
+for _, line in ipairs(Hud.ALERTS_MORE) do LINES[#LINES + 1] = line end
+
 -- What the lines of a box find now, most urgent first: { id, text, level, order } each. A line that two boxes
 -- have is looked up once.
 local function Finder(A)

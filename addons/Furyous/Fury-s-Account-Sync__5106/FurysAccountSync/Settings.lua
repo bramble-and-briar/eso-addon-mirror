@@ -3,11 +3,16 @@
 local AS = FurysAccountSync
 
 local panel
+local window   -- the settings window (LibFury, T.BoxDoor)
 
 local function ModeChoices()
     return { GetString(SI_FURYSACCOUNTSYNC_OFF), GetString(SI_FURYSACCOUNTSYNC_ASK_ME_WHEN_I_LOG_IN),
             GetString(SI_FURYSACCOUNTSYNC_AUTOMATICALLY_WHEN_I_LOG_IN) },
         { "off", "ask", "auto" }
+end
+
+local function AddAll(controls, list)
+    for _, control in ipairs(list) do controls[#controls + 1] = control end
 end
 
 -- Every feature sits in its own box that opens and closes. Done by the shared file (LibFury, T.Boxes).
@@ -17,23 +22,9 @@ local function Boxes(options)
     return AS.Theme.Boxes(options)
 end
 
-function AS.InitSettings()
-    local LAM = LibAddonMenu2
-    local sv = AS.SV()
-    local names, values = ModeChoices()
-
-    panel = LAM:RegisterAddonPanel("FurysAccountSync_Settings", {
-        type = "panel",
-        name = AS.title,
-        displayName = "|c" .. AS.Theme.HEX.VIOLET .. AS.title .. "|r",
-        author = "Furyous",
-        version = AS.version,
-        website = "https://www.esoui.com/downloads/info5106.html",
-        slashCommand = "/fassettings",
-        registerForRefresh = true,
-    })
-
-    local controls = {
+-- The top of the page: what the addon does, Start here and the window.
+local function AddIntro(controls)
+    AddAll(controls, {
         { type = "description",
           text = GetString(SI_FURYSACCOUNTSYNC_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS_PC_MATCH) },
         { type = "button", name = GetString(SI_FURYSACCOUNTSYNC_START_HERE), width = "half",
@@ -49,7 +40,11 @@ function AS.InitSettings()
               end
               return ""
           end },
+    })
+end
 
+local function AddMainAccount(controls, sv)
+    AddAll(controls, {
         { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_IN_THIS_ORDER), group = true },
         { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_N1_MAIN_ACCOUNT),
             tip = GetString(SI_FURYSACCOUNTSYNC_WHICH_ACCOUNT_THE_OTHERS_COPY_ITS) },
@@ -114,7 +109,11 @@ function AS.InitSettings()
           tooltip = GetString(SI_FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON_3),
           disabled = function() return not AS.IsMain() or AS.IsMainChar() or not AS.MainCharName() end,
           func = function() AS.CopyLayoutHere() end },
+    })
+end
 
+local function AddThisAccount(controls, sv, names, values)
+    AddAll(controls, {
         { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_N2_THIS_ACCOUNT),
             tip = GetString(SI_FURYSACCOUNTSYNC_WHETHER_THIS_ACCOUNT_COPIES_THE_MAIN) },
         { type = "description",
@@ -132,12 +131,16 @@ function AS.InitSettings()
               AS.AccountRecord().mode = v
               AS.RefreshWindow()
           end },
+    })
+end
 
-        { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_N3_WHAT_TO_COPY),
+local function AddWhatToCopy(controls, sv)
+    AddAll(controls, {
+        { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_N3_WHAT_TO_COPY), furyRows = true,
             tip = GetString(SI_FURYSACCOUNTSYNC_GAME_SETTINGS_PAGES_KEYBINDS_CHAT_LOOK) },
         { type = "description",
           text = GetString(SI_FURYSACCOUNTSYNC_GRAPHICS_AND_SOUND_ARE_ALREADY_THE) },
-    }
+    })
 
     for _, p in ipairs(AS.PANELS) do
         controls[#controls + 1] = {
@@ -176,6 +179,9 @@ function AS.InitSettings()
         getFunc = function() return sv.what.layout end,
         setFunc = function(v) sv.what.layout = v; AS.RefreshWindow() end,
     }
+end
+
+local function AddWhichAddons(controls, sv)
     -- One tickbox per listed addon, in a fold-out, so addon settings can be copied a few at a time.
     local pickBoxes = {
         { type = "description",
@@ -197,11 +203,13 @@ function AS.InitSettings()
         }
     end
     controls[#controls + 1] = {
-        type = "submenu", name = GetString(SI_FURYSACCOUNTSYNC_N4_WHICH_ADDONS),
+        type = "submenu", name = GetString(SI_FURYSACCOUNTSYNC_N4_WHICH_ADDONS), furyRows = true,
         tooltip = GetString(SI_FURYSACCOUNTSYNC_CLICK_TO_SHOW_OR_HIDE_THE),
         controls = pickBoxes,
     }
-    controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_EXTRAS), group = true }
+end
+
+local function AddUndo(controls)
     controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_UNDO_ADDON_COPIES),
         tip = GetString(SI_FURYSACCOUNTSYNC_PUT_BACK_THE_ADDON_SETTINGS_THIS) }
     controls[#controls + 1] = {
@@ -225,6 +233,9 @@ function AS.InitSettings()
         disabled = function() return AS.UndoInfo() == nil end,
         func = function() AS.Undo() end,
     }
+end
+
+local function AddOtherAddons(controls, sv)
     controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_ADDONS_THAT_AREN_T_ON_THE_2),
         tip = GetString(SI_FURYSACCOUNTSYNC_COPY_AN_ADDON_THIS_ADDON_DOESN) }
     controls[#controls + 1] = {
@@ -273,7 +284,9 @@ function AS.InitSettings()
         func = function() ZO_ClearTable(sv.extra); AS.Msg(GetString(
             SI_FURYSACCOUNTSYNC_YOUR_ADDED_ADDONS_ARE_REMOVED_FROM)); AS.RefreshWindow() end,
     }
+end
 
+local function AddBuilds(controls, sv)
     controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_CHARACTER_BUILDS),
         tip = GetString(SI_FURYSACCOUNTSYNC_SAVE_A_CHARACTER_S_SKILL_BARS),
         state = function() return AS.BuildsShown() end }
@@ -320,7 +333,10 @@ function AS.InitSettings()
         getFunc = function() return sv.buildParts.gear end,
         setFunc = function(v) sv.buildParts.gear = v; AS.RefreshWindow() end,
     }
+end
 
+-- The report line and the Windows tools.
+local function AddHelp(controls)
     controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_IF_SOMETHING_GOES_WRONG),
         tip = GetString(SI_FURYSACCOUNTSYNC_A_REPORT_LINE_TO_PASTE_INTO) }
     controls[#controls + 1] = {
@@ -339,15 +355,47 @@ function AS.InitSettings()
         tooltip = GetString(SI_LIBFURY_W_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB),
         func = function() RequestOpenUnsafeURL(AS.toolUrl) end,
     }
+end
+
+function AS.InitSettings()
+    local LAM = LibAddonMenu2
+    local sv = AS.SV()
+    local names, values = ModeChoices()
+
+    panel = LAM:RegisterAddonPanel("FurysAccountSync_Settings", {
+        type = "panel",
+        name = AS.title,
+        displayName = "|c" .. AS.Theme.HEX.VIOLET .. AS.title .. "|r",
+        author = "Furyous",
+        version = AS.version,
+        website = "https://www.esoui.com/downloads/info5106.html",
+        slashCommand = "/fassettings",
+        registerForRefresh = true,
+    })
+
+    local controls = {}
+    AddIntro(controls)
+    AddMainAccount(controls, sv)
+    AddThisAccount(controls, sv, names, values)
+    AddWhatToCopy(controls, sv)
+    AddWhichAddons(controls, sv)
+    controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_EXTRAS), group = true }
+    AddUndo(controls)
+    AddOtherAddons(controls, sv)
+    AddBuilds(controls, sv)
+    AddHelp(controls)
 
     for _, o in ipairs(AS.Theme.ChatOptions()) do controls[#controls + 1] = o end   -- Chat messages
     for _, o in ipairs(AS.Theme.ThemeOptions()) do controls[#controls + 1] = o end   -- Theme (Fury's theme / ESO theme)
     controls = Boxes(controls)   -- each part in its own box
     AS.Theme.MoreOptions(controls)   -- the other Fury addons, at the very end (open)
+    -- The settings window: the same boxes as short rows (LibFury). The big button that opens it comes first.
+    window = AS.Theme.BoxDoor(controls, { panel = panel, title = AS.title, version = AS.version,
+        start = function() AS.ShowWalkthrough() end })
     LAM:RegisterOptionControls("FurysAccountSync_Settings", controls)
     AS.Theme.StylePanel(panel)   -- glyph and Prose Antique title
 end
 
 function AS.OpenSettings()
-    LibAddonMenu2:OpenToPanel(panel)
+    window:Show()
 end

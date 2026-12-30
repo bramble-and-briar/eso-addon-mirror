@@ -1,3 +1,9 @@
+4.0.0
+  - Fixed issues with profiles not saving properly
+  - Added guild crests to the settings menu
+  - Changed the behavior of creating a new pofile to making a blank numbered profile
+  - Changed the 'new profile name' edit box to the 'edit current profile name' box
+
 3.0.3
  - Added Solstice and Night Market
  - Updated game version to Update 49

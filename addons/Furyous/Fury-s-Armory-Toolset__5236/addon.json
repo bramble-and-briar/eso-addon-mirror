@@ -22,7 +22,7 @@
     "FurysArmory"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5236/",
-  "fingerprint": "7f285fbfe6ed91230c8ac5b19a1ee6725ee5aab1a2cb04fbaa6c8e7169a9bf30",
+  "fingerprint": "0e409bd7872a2d57888e6099f271c5fc9e3a70bbb1951da0c05348b8efac2c6d",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19602.png",
     "https://cdn-eso.mmoui.com/preview/pvw19603.png",
@@ -41,11 +41,11 @@
   "source_id": "5236",
   "source_url": "https://www.esoui.com/downloads/info5236-FurysArmoryToolset.html",
   "stats": {
-    "downloads": 280,
+    "downloads": 300,
     "favorites": 2,
-    "monthly_downloads": 263
+    "monthly_downloads": 281
   },
   "title": "Fury's Armory Toolset",
-  "updated_at": 1798479351000,
-  "version": "2026.12.28.02"
+  "updated_at": 1798589851000,
+  "version": "2026.12.29.02"
 }

@@ -1,5 +1,35 @@
 # Changelog
 
+## 2026.12.29.04
+- **Start here shows three more switches** on its Inventory window step: Show beside the guild bank, Show beside house storage, and Read guild banks. They were only in settings, so new players missed them. No setting changed. A reload of the UI is enough.
+
+## 2026.12.29.03
+- **New players notice Start here.** On a new install the Start here button is bright until the guide is finished, says "Continue: step 2 of 7" when you stopped on the way, and the settings window asks "New here?" on top. Skip closes the guide. Nothing changes if you already had the addon.
+- Needs LibFury 2026.12.29.08. A reload of the UI is enough.
+
+## 2026.12.29.02
+- **The Excel export is now in Fury's Tools**, one free Windows program for all of Fury's addons. The settings, the export messages and the README say how it works there. Get it with the button in the settings or `/fledger tools`. The older separate tools still work, but they get no more updates. A reload of the UI is enough.
+
+## 2026.12.29.01
+- **New settings window.** Settings > Addons > Fury's Inventory Toolset now starts with a big button, "Open the settings window". The window holds the same settings as short rows: the small buttons at the end of a row turn it on or off, a click on a row shows the rest of its settings on the right, and there is a search box and "Only what is on". The Inventory window row has a small button for each place it can show beside: Bag, Bank, Guild banks, House storage. The gear on the addon's window opens it, and the gear on the settings window opens the page under Settings > Addons. No setting changed. Needs LibFury 2026.12.29.02. A reload of the UI is enough.
+
+## 2026.12.27.04
+- Summary: the change since yesterday under each total shows in full, on two lines when it needs them.
+- Export / Copy: the top line shows its whole sentence again. The part about the | marks was missing.
+
+## 2026.12.27.03
+- **Restart the game once after this update** (a reload of the UI is not enough): the addon has new files, and the game only finds new files at a start.
+- Tidied up the code: long files and functions are split by job. Nothing you see or do changes.
+
+## 2026.12.27.02
+- Code shared with other Fury addons (the drop-down buttons) comes from LibFury now. Nothing looks or works differently.
+- Needs LibFury 2026.12.27.07.
+
+## 2026.12.27.01
+- Summary: the note under the Characters table takes a second line in languages where it is long.
+- Export window: the line above the text shows in full when you point at it, if it is cut off.
+- Russian: the hint beside the item type buttons stays inside the window.
+
 ## 2026.12.26.04
 - **Watch the intro video** is on the first and the last step of Start here. It opens the video in your browser, and the game asks first.
 

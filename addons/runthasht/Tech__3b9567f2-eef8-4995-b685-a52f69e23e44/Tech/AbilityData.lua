@@ -645,15 +645,14 @@ Data.BURST = {
 -- label        : settings menu label
 -- short        : short name (kept for older saved settings)
 -- color        : icon border colour (hex)
+-- fixedIcon    : always show this game icon (no lookup by ability ID)
 -- iconIds      : the ability whose game icon is the set's icon (its buff,
 --                as shown on your buff bar). Checked first, then buffIds,
 --                then procIds; placeholder icons are skipped.
 -- icon         : the same icon as a file path, used if the game returns
 --                no real icon for those abilities
--- setId        : the game's item set ID, last resort: a set with no icon of
---                its own (Dark Convergence) shows one of its gear pieces
---                (helmet first) from the set collection. IDs checked
---                against LibSets data (December 2026).
+-- setId        : the game's item set ID (LibSets data, December 2026), used
+--                by findByName
 -- duration     : seconds the buff / effect lasts after a proc
 -- cooldown     : seconds before the set can proc again (0 = none)
 -- procIds      : combat events YOU cause when the set procs
@@ -662,7 +661,11 @@ Data.BURST = {
 -- cooldownOnFade: the cooldown starts when the buff ends, not at the proc
 -- maxStacks    : with cooldownOnFade, the cooldown also starts here
 -- showStacks   : show the buff's stack count
+-- fullText     : at maxStacks the icon pulses gold with this word on it,
+--                and stacks show as "7/10"
 -- selfOnly     : the buff can only come from you (skip the source check)
+-- findByName   : if the game's name for buffIds is not the set's name, look
+--                for the buff by the set's own (localised) name instead
 --
 -- RE-PROC CUE: when a set's cooldown ends while its buff is still running
 -- (Rallying Cry: 15 s cooldown, 20 s buff = a 5 s window), the icon glows
@@ -674,6 +677,7 @@ Data.SET_ORDER = {
     "POWERFUL_ASSAULT",
     "ROAR_OF_ALKOSH",
     "MECHANICAL_ACUITY",
+    "GORETHIEF",
 }
 
 Data.SETS = {
@@ -704,6 +708,10 @@ Data.SETS = {
         short    = "DC",
         color    = "#8B5CF6",
         setId    = 616,    -- Cyrodiil PvP set
+        -- The purple explosion: the game's picture for the detonation
+        -- (159387). Set by path, because looking the icon up by ID on PS5
+        -- found nothing and 1.3.x showed one of the set's staves instead.
+        fixedIcon = "/esoui/art/icons/death_recap_magic_aoe.dds",
         -- "... pulls enemies after a 1 second delay ... After 4 seconds,
         -- the area deals ... This effect can occur once every 25 seconds."
         -- The bar counts down to the detonation.
@@ -787,6 +795,50 @@ Data.SETS = {
             [164087] = true, -- Mechanical Acuity (25 s cooldown marker on you)
         },
     },
+
+    GORETHIEF = {
+        label    = "Gorethief",
+        short    = "Gore",
+        color    = "#DC2626",
+        setId    = 855,    -- PvP set (Rewards for the Worthy)
+        -- Only used if the game has no icon of its own for the buff.
+        icon     = "/esoui/art/icons/achievement_u23_qualifiedblooddonor.dds",
+        -- "Dealing direct damage generates a stack of Gorethief for 30
+        -- seconds, up to 10 stacks. ... Roll Dodge consumes 1 stack and
+        -- heals you ... At max stacks ... bash an enemy to consume all
+        -- stacks and deal ... Bleed Damage"
+        duration = 30.0,
+        cooldown = 0,
+        maxStacks  = 10,
+        showStacks = true,
+        fullText   = "BASH",
+        selfOnly   = true,  -- only you can give yourself this buff
+        findByName = true,
+        buffIds = {
+            [260047] = true, -- Gorethief (30 s stacking buff)
+        },
+    },
+}
+
+----------------------------------------------------------------------
+-- RIPOSTE (Champion star, Warfare, slottable; RiposteTracker.lua)
+-- starAbilityId : GetChampionAbilityId of the star, to see if it is slotted
+--                 (live game, API 101051)
+-- buffIds       : the "next direct damage attack" effect on you
+-- duration      : seconds the empowered hit waits to be used
+-- cooldown      : "This effect can occur once every 5 seconds"
+-- icon          : the effect's game icon by path (used if the lookup by ID
+--                 returns no real icon)
+----------------------------------------------------------------------
+Data.RIPOSTE = {
+    label         = "Riposte",
+    starAbilityId = 60229,
+    buffIds = {
+        [60230] = true, -- Riposte (next hit deals 33% more)
+    },
+    duration = 5.0,
+    cooldown = 5.0,
+    icon     = "/esoui/art/icons/achievement_102.dds",
 }
 
 ----------------------------------------------------------------------

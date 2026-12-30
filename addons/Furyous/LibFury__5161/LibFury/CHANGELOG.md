@@ -1,5 +1,168 @@
 # LibFury changelog
 
+## 2026.12.29.08
+- **Start here gets noticed by new players.** On a new install the Start here button is bright, with a soft light around it, until the guide is finished. Close the guide on the way and the button says "Continue: step 2 of 7" and goes on there.
+- **"New here? Take the 2 minute tour"** is a row on top of the settings window until the guide is finished. "I know my way around" takes the row and the bright button away for good.
+- **Skip closes the guide.** It used to jump to the last step.
+- Nothing changes for anyone who already had the addon. A reload of the UI is enough.
+
+## 2026.12.29.07
+- **Rotation bar: light attacks no longer go missing because the bar comes too early.** It brought a skill to the line 0.2 seconds early. The game drops a light attack that is pressed more than about 0.1 seconds early, so weaving in time with the bar lost some. The skill now comes 0.05 seconds early (Press early, 50 ms; the old first value is set back once), and the light attack mark stands on the skill's front edge.
+- The gold end of the countdown under the bar is gone: when the line has run down, it is time for the light attack.
+
+## 2026.12.29.06
+- **Settings window: the small buttons no longer lie over a row's name.** When a page had more kinds of small buttons than fit beside the names (Inventory Toolset: On, Bag, Bank, Guild banks, House storage), a lone On button was drawn at the left over the name and the first of four covered its last word. Such a page now puts each row's own buttons at the end of the row, a little narrower when four of them would crowd the name, and the name always keeps its room. A button's word stays on one line. Pages where every button fits (Quality of Life, Guild Toolset) keep their columns. A reload of the UI is enough.
+
+## 2026.12.29.05
+- **Rotation bar: SWAP waits for the end of a beam.** After a channel or a skill with a cast time, SWAP comes to the line and flashes only when that is over. It came up to a second and a half early, and a swap then cuts the beam off.
+- **Rotation bar: the potion is at the line when you can drink it, not before,** and stays dim until then. The potion line of the Resources box no longer says ready while the potion still has a moment to wait.
+
+## 2026.12.29.04
+- **Tank, Healer and DPS Toolset have the same settings window as every Fury addon.** Their page under Settings > Addons starts with the big button "Open the settings window". The window lists the page's boxes as short rows with their switch at the end, and the boxes of the Battle HUD as a page of their own: a click on a row shows all of that box's options on the right. The gear on a role window opens it; the gear on the settings window opens the page under Settings > Addons. Battle HUD is unchanged. No setting changed. A reload of the UI is enough.
+
+## 2026.12.29.03
+- **Rotation bar: the skill it asks for stays put until you cast it.** When you were a moment late, another skill could come due and take its place while you were already reaching for the first one. If you wait more than 4 seconds it looks again.
+- Two skills that have both run out: the one that ran out first comes first.
+
+## 2026.12.29.02
+- **Every Fury addon can now have the same settings window** from the boxes it already has on its page under Settings > Addons: T.BoxDoor(options, opts) makes the window the first time it opens and puts the big button that opens it first on the page. Each box is one short row with small buttons (On, Chat, and the addon's own); a box marked furyRows is a page of its own with a row for each tick box. Nothing changes for an addon that doesn't call it. A reload of the UI is enough.
+- The settings window can tell its addon when it closes (opts.onHide), and Fury's Command Center can have one too.
+
+## 2026.12.29.01
+- Settings window with kinds of help, for an addon with several settings pages (Guild Toolset is the first): each page can have its own big button (T.DoorOption takes a second value, the page's key), the window can open on a named page (Show takes the page's name), and a column can have a short word on its small button and its whole name in the hover text (column.long).
+
+## 2026.12.28.32
+- Rotation bar: **no more heavy attack prompt out of nowhere**. After a swap the game locks your bar for a moment. The bar took that for a one-bar build, found nothing to cast there and asked for a heavy attack. It now asks for one only when a skill you cast all the time can't be paid; an ultimate that is not full yet no longer counts
+
+## 2026.12.28.31
+- **Restart the game once after this update** (a reload of the UI is not enough): the library has one new file, and the game only finds new files at a start.
+- Settings window, for addons with many features (Quality of Life is the first): the features are sorted by **what they do for you**, one kind per menu line. A kind is one page of short rows. The few choices that repeat are **small buttons at the end of every row** (lit with a tick when on, one click turns them on or off), and the rest of the picked row's settings are on a **card** on the right. **Only what is on** at the top right keeps only the rows with something on. The search box keeps only the rows with your word. The menu says how many rows of each kind are on.
+- The game's settings page of such an addon starts with one **big button** that opens this window. Every setting is still on the page, under the same kinds.
+- Size: 15 texts added.
+
+## 2026.12.28.30
+- Rotation bar: **fewer bar swaps**. Before it asks for a swap, the bar first shows a timed skill on the bar you are on that runs out within 3 seconds, but never one with more than a third of its time left. New slider **Refresh before a swap** (0 to 8 seconds, 0 = as before)
+- Size: 2 new texts.
+
+## 2026.12.28.29
+- Your trackers box: a tracker with a trigger shows its **own** bar and seconds again, like any other tracker. The trigger is now a small icon with its seconds at the end of the row (the box is a little wider for it). Before, the only bar and the last number on the row were the trigger's, which read as the tracker's timer
+- Trackers tab: the **Trigger** drop-down is a tick list, for an effect that several skills or effects bring up. The box shows the trigger with the most time left; the red x comes only when all have run out. Trackers you already set keep their trigger
+- Size: 1 text changed.
+
+## 2026.12.28.28
+- Rotation bar: a charge builder counts from the cast. The game shows a new Crux about half a second late, so after Cephaliarch's Flail the bar asked for Flail again and then jumped to Fatecarver. Now Fatecarver stands there at once. The same goes for a skill that spends charges.
+
+## 2026.12.28.27
+- Trackers tab of Tank, Healer and DPS Toolset: a tracker with "Sound when it drops" ticked now has a **Sound** drop-down beside its trigger, so each tracker can have its own sound. Ticking the box and picking a sound both play it, so you hear what you chose. Trackers you already had keep the sound they had
+- Size: 1 text.
+
+## 2026.12.28.26
+- Tank, Healer and DPS Toolset window: the buttons at the bottom of Overview fit the window again ("Reset places" ran past the right edge). "Reset places" is now in Battle HUD and in the settings only.
+
+## 2026.12.28.25
+- Rotation bar: when you are too low for a skill, the big mouse for a heavy attack now has **HEAVY** over its top and **ATTACK** over its bottom. Without words it looked like a light attack. The line above names what you are short of, and no time counts as lost while it is up.
+- Size: 2 texts.
+
+## 2026.12.28.23
+- Rotation bar: new slider **Press early**. A skill now comes to the line 0.2 seconds before you can cast it, because the game holds a press that comes a little early and casts it the moment it can. Before, the bar asked for the press at the moment the skill was ready, so every skill came a little late. 0 brings the old timing back.
+- Group buffs: the Major Sorcery and Major Prophecy columns are gone. The game removed both buffs in Update 51.
+- Size: 2 texts more, 3 fewer.
+
+## 2026.12.28.22
+- Battle HUD: every line and every row now says what it is when the mouse is on it. New: each buff in Group buffs and each debuff in Enemy debuffs (what it does and how much), Rhythm, Resources and horn, max magicka, max stamina, health regen, "Show it in", "Only in combat", "Size" and all of "Rules for every box". The column heads of Group buffs on your screen say it too.
+- Meter: health regen now stands next to stamina and magicka regen.
+- Size: 34 texts in 7 languages.
+
+## 2026.12.28.21
+- **Restart the game once after this update** (a reload of the UI is not enough): there are new files.
+- Battle HUD: many new lines under "What it shows", each with the three role icons, so any role can pick any of them. All are off until you turn them on.
+- **Meter**: penetration, penetration on your target, crit chance, crit damage with how many times a normal hit it is, crit damage on your target, weapon or spell damage, healing done, crit healing, healing taken, max magicka, max stamina, health regen, and what a roll dodge and a break free cost.
+- **Battle Box**: how much of your damage went into the boss, how many of your hits were critical, your biggest hit, and deaths in your group.
+- **Resources and horn**: your health, how long until your ultimate is ready at the pace it fills, and the seconds until your potion.
+- **Group buffs**: Major Berserk, Minor Force, Minor Slayer, Minor Resolve, Major and Minor Protection, Minor Heroism and Major Evasion.
+- **Enemy debuffs**: pick which ones it lists. All are ticked at first, as before.
+- **Alerts** (also Combat warning and Target warning): a burst window (Major Force, Major Slayer or Major Berserk just landed on you), and a boss that lost Major Breach.
+- The lines of your own role stand first. Health, magicka, stamina, Breach, Minor Vulnerability and Off Balance in the Battle Box are no longer listed as tank lines.
+- A new install starts the Meter with the numbers of its role. What you have ticked stays as it is.
+- Size: 50 texts in 7 languages, four small files, and about a sixth more work for each role toolset at login, for the longer lists. In a fight nothing new is read while the lines are off.
+
+## 2026.12.28.20
+- Start here of the Tank, Healer and DPS Toolset has five steps instead of seven. Step two now does the work of three: pick where you play, say yes to turn its boxes on, and open Battle HUD to see and place them.
+- Battle HUD: the row you picked keeps its role icons (the highlight covered them).
+
+## 2026.12.28.19
+- The Tank, Healer and DPS windows act as one window: click another role on the row above the window and its window opens in the same place, as tall, on the same tab and pinned the same way.
+
+## 2026.12.28.18
+- Rhythm: new choice "Inside the Battle Box" (off at first), per role, on its Battle HUD card and in its options. With it on, the Rhythm lines show under the numbers of the Battle Box instead of in a box of their own.
+
+## 2026.12.28.17
+- Battle HUD: Alerts, Combat warning and Target warning are one row now. Its card shows the three ways an alert can reach you (lines, a big word, an icon by the crosshair), each with its own role icons, lines, size and options. The three boxes on your screen stay as they are.
+
+## 2026.12.28.16
+- Fixed: the rotation bar asked twice for a skill that lands late, such as Trap Beast and its morphs, which take 1.5 seconds to arm. The time of every skill now counts from your key press. Once the game shows the timer of that cast, the bar follows it, so an effect that ends early still comes up again.
+
+## 2026.12.28.15
+- Fixed: Shocking Banner and other scribed banners could not be a **Toggle** in the rotation bar, because the game does not mark them as one. Any skill except an ultimate can be a Toggle now, in the drop-down and by dragging. The bar sees that it is on by its effect on you.
+- Rotation bar: a toggle is only asked for on the bar it is on. A banner that sits on one bar goes off when you swap, so it comes up again when you are back on that bar.
+
+## 2026.12.28.14
+- Battle HUD: drag any edge of the window to make it wider or taller. The picture of your screen grows with it, and the size is remembered.
+
+## 2026.12.28.13
+- Rotation bar: two new switches, both off until you turn them on. **Show the synergy** puts a synergy you are offered first in the line, with its key. **Show the potion** puts the potion in your quickslot in the line, with its key, at the moment you can drink it in a fight. Both come to the line at once, even while a skill or a channel still runs: you can drink at any time, and a synergy waits and goes off when the skill ends. The light attack mark comes after them: synergy, light attack, skill.
+- Size: 4 texts and two cards. Nothing new is read while both are off.
+
+## 2026.12.28.11
+- Battle HUD: the card of **Your trackers** names the effects you picked and has a button that opens the Trackers tab to pick them.
+
+## 2026.12.28.10
+- The settings pages of Tank, Healer and DPS Toolset are much shorter: the sections of the HUD boxes are gone from them. Every box is set up in **Battle HUD** now, and nothing you had set is changed.
+- **Open Battle HUD** is the first button on each settings page and the first, highlighted button on the Overview tab.
+- Battle HUD: **More options** on a box's card opens a window with every option of that box (sounds, colors, when it shows) and brings you back to Battle HUD when you close it.
+- Fixed: a list to tick in a Fury settings window could give an error while the window was being made.
+
+## 2026.12.28.09
+- Rotation bar: the light attack mark stands between the swap and the skill: swap, light attack, skill.
+
+## 2026.12.28.08
+- Rotation bar: a swap and its skill are one block now, with nothing between them, because a swap takes no time. The light attack mark stands before the swap. Once you swap, the skill moves to the line at once.
+
+## 2026.12.28.07
+- Rotation bar: the key now fills the whole skill it is on, as large as its name fits.
+- Rotation bar: a bar swap is now a step of its own in the line: a **SWAP** tile with its key, before the skill on your other bar. It flashes while it is next and goes away once you have swapped. A switch turns the flashing off.
+- Size: 3 texts and one animation, which only runs while a swap is next.
+
+## 2026.12.28.06
+- Rotation bar: a new job, **Charge builder**, for a skill that builds what another one spends (Crux). It comes up until you have as many charges as your spender waits for. Without a spammable on your bars it fills the gaps too. A skill that already has a job keeps it: pick the new one in My skills.
+- Rotation bar: a new job, **Resource builder**. It goes first when your Magicka or Stamina is low; only a heal goes before it. You choose which of the two it is for, and under how many percent.
+- Rotation bar: a new job, **Toggle**, for a skill you switch on and off. It comes up while the skill is off, in or out of a fight, and its key is never held back.
+- Fixed: the drop-downs in My skills showed no text until you opened them.
+
+## 2026.12.28.05
+- **Restart the game once after this update** (a reload of the UI is not enough): LibFury has a new file.
+- Battle HUD: a **Starter kit** on top of the boxes. Pick Starting out, Dungeons or Trials for the role you are looking at, see the list, and say yes to turn those boxes on. Nothing is turned off, and nothing turns on before you say yes.
+- Battle HUD: **Rules for every box**. Only in combat, same places, outline, dark background, keep fights, bosses only, open the page after a fight and share with your group, each with the three role icons; also Follow my group role, After a fight and Show players as. These are the same settings as in the "All role toolsets" box of the settings page.
+- Size: one new file with 9 texts. Nothing new runs while the window is closed.
+
+## 2026.12.28.04
+- **Restart the game once after this update** (a reload of the UI is not enough): LibFury has new files, and the game only finds new files at a start.
+- New for Tank, Healer and DPS Toolset: the **Rotation bar**. Your own skills slide past a line that stands for now: on the left what you cast, at the line what is due with its key on it, on the right what comes next. It is off until you turn it on.
+- **My skills** (/ftank rotation, /fheal rotation or /fdps rotation) sorts the skills on your bars into jobs: keep up, spam, execute, buff, charges, ultimate, heal, or never show. The first guess is made for you; change it with a drop-down or by dragging. A small pop-up tells you when a new skill is on your bars.
+- During the execute only your execute skill is shown, unless you add others to it. You can also write your own opener, and a preview plays the bar without a fight.
+- The bar marks where the light attack belongs, a light attack that was missed, the wait all skills share, and the time you lost. It can also show bash marks and a sign while the enemy is immune.
+- Three switches, each off at first, hold a key back for a moment: until the light attack is out, a second cast of a ground skill, and a skill that is not due yet. Two quick presses cast the skill anyway, except for the ground skill.
+- Size: one more box with its settings, in twelve new files with 129 texts. Its window is made the first time you open it, and nothing is drawn or listened to while the box is off.
+
+## 2026.12.28.03
+- **Restart the game once after this update** (a reload of the UI is not enough): LibFury has new files, and the game only finds new files at a start.
+- New for Tank, Healer and DPS Toolset: **Battle HUD**, one window to set up every box on your screen for each role you play. Open it with the Battle HUD button on the Overview tab, or type /ftank hud, /fheal hud or /fdps hud.
+- The boxes are sorted by what they are for: what tells you what to do now, timers to watch, and your numbers. Each box and each of its lines has an icon for every role you have a toolset for. A lit icon means on in that role, and a click turns it on or off there.
+- A picture of your screen shows the boxes of the role you look at, each in its place and at its size. Drag a box in the picture and it moves on your screen.
+- Click a box to see its card: the roles it shows in, only in combat or not, its size and its lines. Find shows only the boxes and lines that have the word you type.
+- The settings pages are unchanged and say the same as Battle HUD: a change in one shows in the other.
+- Size: three new files and 24 new texts for Battle HUD. Its window is made the first time you open it, never at login.
+
 ## 2026.12.28.02
 - The welcome of a newly installed Fury addon is now a small pop-up at the top right with a button that opens the addon, in place of a line in chat. It shows once, waits until you are out of combat and out of menus, and closes by itself after 30 seconds. Several new addons share one pop-up.
 - Size: the pop-up's 13 window parts are made only on the one login where a new addon says hello, never after.

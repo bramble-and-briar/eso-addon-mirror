@@ -63,11 +63,9 @@ function Access.Kind(id) return rules[id] and rules[id].kind or "unknown" end
 -- Never consult historic completion of the daily itself or a weekly coffer.
 local cache,owner,stamp={},nil,nil
 function Access.Invalidate() cache,owner,stamp={},nil,nil end
-local function read(fn,...)
-    if type(fn)~="function" then return nil end
-    local ok,v=pcall(fn,...)
-    if ok then return v end
-    TN.NoteFailure("access.read")
+local function read(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    return fn(...)
 end
 local function identity()
     local who=read(GetCurrentCharacterId)
@@ -152,7 +150,8 @@ function Access.VisiblePreferences(rows,snapshot)
     for _,g in ipairs(snapshot and snapshot.goals or {}) do
         if g.dailySource=="journal" and g.questId then preserve[g.questId]=true end
         if g.dailySource=="giver" and g.availability=="confirmed" then
-            for _,id in ipairs(g.questIds or {}) do preserve[id]=true end
+            local offered=g.questId or (g.questIds and #g.questIds==1 and g.questIds[1])
+            if offered then preserve[offered]=true end
         end
     end
     local result={}

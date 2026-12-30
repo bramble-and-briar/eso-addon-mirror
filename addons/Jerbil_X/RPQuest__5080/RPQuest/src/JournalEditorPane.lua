@@ -15,6 +15,23 @@ Addon.JournalEditorPane = {}
 local EditorPane = Addon.JournalEditorPane
 
 local EDITOR_SCROLL_HEIGHT = 410
+local SIZE_COUNTER_DEBOUNCE_NAME = "RPQuest_EditorSizeDebounce"
+local SIZE_COUNTER_DEBOUNCE_MS = 250
+local SIZE_COUNTER_WARN_RATIO = 0.85
+
+local function HookSizeCounterOnEdits(tab, edits)
+    for _, edit in ipairs(edits) do
+        if edit and edit.GetHandler and edit.SetHandler then
+            local prev = edit:GetHandler("OnTextChanged")
+            edit:SetHandler("OnTextChanged", function(ctrl)
+                if prev then
+                    prev(ctrl)
+                end
+                EditorPane.ScheduleSizeCounterRefresh(tab)
+            end)
+        end
+    end
+end
 
 local function BuildTabBar(tab, pane, panelName)
     local activeTabLabel = WINDOW_MANAGER:CreateControl(panelName .. "_EditorActiveTabLabel", pane, CT_LABEL)
@@ -129,11 +146,11 @@ function EditorPane.Build(tab, parent)
     EditorSections.BuildTargetAreaControls(tab, targetSec.body, panelName)
     EditorSections.BuildTargetConfigControls(tab, targetSec.body, panelName)
 
-    local discoverySec = EditorSections.CreateTabSection(tab, formParent, panelName, tabDefsByKey.discovery, 216)
+    local discoverySec = EditorSections.CreateTabSection(tab, formParent, panelName, tabDefsByKey.discovery, 304)
     EditorSections.BuildDiscoveryControls(tab, discoverySec.body, panelName)
     EditorSections.BuildDiscoveryInputs(tab, discoverySec.body, panelName)
 
-    local dialogueSec = EditorSections.CreateTabSection(tab, formParent, panelName, tabDefsByKey.dialogue, 420)
+    local dialogueSec = EditorSections.CreateTabSection(tab, formParent, panelName, tabDefsByKey.dialogue, 508)
     EditorSections.BuildDialogueControls(tab, dialogueSec.body, panelName)
     EditorSections.BuildDialogueInputs(tab, dialogueSec.body, panelName)
 
@@ -148,6 +165,24 @@ function EditorPane.Build(tab, parent)
 
     EditorPane.LayoutSections(tab)
     EditorSections.BuildFooterButtons(tab, pane, panelName)
+
+    HookSizeCounterOnEdits(tab, {
+        tab.titleEdit,
+        tab.descEdit,
+        tab.recipientCharEdit,
+        tab.targetCustomEdit,
+        tab.targetInLocEdit,
+        tab.discoveryMsgEdit,
+        tab.discParchmentTitleEdit,
+        tab.discParchmentBodyEdit,
+        tab.clueEdit,
+        tab.dlgResponseEdit,
+        tab.dlgAnnouncementEdit,
+        tab.dlgVampireAltTextEdit,
+        tab.dlgParchmentTitleEdit,
+        tab.dlgParchmentBodyEdit,
+        tab.completionEdit,
+    })
 
     Addon.JournalWidgets.RegisterTabChain({
         tab.titleEdit,
@@ -900,7 +935,7 @@ function EditorPane.RefreshDialogueDropdown(tab, draft)
     end
 end
 
-local DISCOVERY_BASE_COLLAPSED_HEIGHT = 216
+local DISCOVERY_BASE_COLLAPSED_HEIGHT = 304
 
 local DISCOVERY_ACCORDIONS = {
     parchment = {
@@ -920,7 +955,7 @@ local DIALOGUE_BASE_COLLAPSED_HEIGHT = 180
 
 local DIALOGUE_ACCORDIONS = {
     main = {
-        fullHeight = 240,
+        fullHeight = 328,
         pctKey = "dlgMainOpenPercentage",
         openKey = "dlgMainIsOpen",
         containerKey = "dlgMainBodyContainer",
@@ -931,7 +966,7 @@ local DIALOGUE_ACCORDIONS = {
         defaultOpen = true,
     },
     vampire = {
-        fullHeight = 116,
+        fullHeight = 204,
         pctKey = "dlgVampireOpenPercentage",
         openKey = "dlgVampireIsOpen",
         containerKey = "dlgVampireBodyContainer",
@@ -1263,6 +1298,42 @@ function EditorPane.RefreshWorldProfileStatus(tab, draft)
     tab.lblWorldProfileStatus:SetHidden(false)
 end
 
+function EditorPane.RefreshSizeCounter(tab)
+    if not tab or not tab.editorSizeLabel then return end
+    EVENT_MANAGER:UnregisterForUpdate(SIZE_COUNTER_DEBOUNCE_NAME)
+    if not Addon.MailTransport or not Addon.ShareCodec then return end
+    local draft = Addon.QuestRepository and Addon.QuestRepository:GetDraft()
+    if type(draft) ~= "table" then
+        tab.editorSizeLabel:SetText("")
+        return
+    end
+    local code = Addon.ShareCodec:EncodeQuest(draft)
+    if type(code) ~= "string" then
+        tab.editorSizeLabel:SetText("")
+        return
+    end
+    local plan = Addon.MailTransport:BuildQuestMailPackets("", code, draft.title)
+    local maxBudget = Addon.MailTransport:GetMaxTotalBodyChars()
+    local ratio = maxBudget > 0 and (plan.totalLen / maxBudget) or 0
+    local text
+    if not plan.fits then
+        text = Addon.Locale:Get("EDITOR_SIZE_COUNTER_OVER", plan.totalLen, maxBudget)
+    elseif ratio >= SIZE_COUNTER_WARN_RATIO then
+        text = Addon.Locale:Get("EDITOR_SIZE_COUNTER_WARN", plan.totalLen, maxBudget)
+    else
+        text = Addon.Locale:Get("EDITOR_SIZE_COUNTER_OK", plan.totalLen, maxBudget)
+    end
+    tab.editorSizeLabel:SetText(text)
+end
+
+function EditorPane.ScheduleSizeCounterRefresh(tab)
+    if not tab or not tab.editorSizeLabel then return end
+    EVENT_MANAGER:UnregisterForUpdate(SIZE_COUNTER_DEBOUNCE_NAME)
+    EVENT_MANAGER:RegisterForUpdate(SIZE_COUNTER_DEBOUNCE_NAME, SIZE_COUNTER_DEBOUNCE_MS, function()
+        EditorPane.RefreshSizeCounter(tab)
+    end)
+end
+
 function EditorPane.Refresh(tab)
     local draft = Addon.QuestRepository:GetDraft()
     RefreshEditorBaseAndArea(tab, draft)
@@ -1272,4 +1343,5 @@ function EditorPane.Refresh(tab)
     RefreshEditorDialoguesAndOptions(tab, draft)
     EditorPane.RefreshFlowList(tab, draft)
     EditorPane.LayoutSections(tab)
+    EditorPane.RefreshSizeCounter(tab)
 end

@@ -1,8 +1,8 @@
 ## Title: PixelPullTimer
 ## Description: A customizable pixel cooldown bar for Dark Convergence and Rush of Agony.
 ## Author: YourName
-## Version: 1.0.0
-## AddOnVersion: 10000
+## Version: 1.1.0
+## AddOnVersion: 10100
 ## APIVersion: 101051 101052
 ## SavedVariables: PixelPullTimer_SavedVars
 ## OptionalDependsOn: LibVotans LibHarvensAddonSettings

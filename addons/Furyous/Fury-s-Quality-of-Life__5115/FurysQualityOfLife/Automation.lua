@@ -344,6 +344,20 @@ local function Stop(reason)
     QOL.RefreshAutoBonus()
 end
 
+local function KeyOf(slot)
+    local id = GetItemUniqueId(BAG_BACKPACK, slot)   -- nil for an empty slot
+    return id and Id64ToString(id)
+end
+
+-- Where the item we used is now and how many are left (nil, 0 when it is gone).
+local function FindUsed()
+    if KeyOf(run.slot) == run.key then return run.slot, GetSlotStackSize(BAG_BACKPACK, run.slot) end
+    for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
+        if KeyOf(slot) == run.key then return slot, GetSlotStackSize(BAG_BACKPACK, slot) end
+    end
+    return nil, 0
+end
+
 local function Step()
     if not run then return end
     -- waiting for the item we used
@@ -361,10 +375,10 @@ local function Step()
             LootAll(true)
             return
         end
-        local left = 0   -- plain if (checker)
-        if Wanted(run.kind, run.slot) then left = GetSlotStackSize(BAG_BACKPACK, run.slot) end
-        if left < run.count then
-            run.done = run.done + run.count - left
+        local at, left = FindUsed()
+        if left < run.count or at ~= run.slot or IsItemPlayerLocked(BAG_BACKPACK, at) then
+            -- opened, or you moved or locked it: only what is really gone counts
+            run.done = run.done + zo_max(run.count - left, 0)
             run.slot = nil
             run.readyAt = GetGameTimeMilliseconds() + SETTLE_MS   -- let the game catch up
         elseif waited > GIVE_UP_MS then
@@ -391,7 +405,7 @@ local function Step()
     local slot = NextSlot(run.kind)
     if not slot then Stop() return end
     run.slot, run.count, run.startedAt = slot, GetSlotStackSize(BAG_BACKPACK, slot), GetGameTimeMilliseconds()
-    run.usedAt = run.startedAt
+    run.usedAt, run.key = run.startedAt, KeyOf(slot)
     if not CallSecureProtected("UseItem", BAG_BACKPACK, slot) then
         Stop(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_THE_GAME_DIDN_T_LET_ME), GetItemName(BAG_BACKPACK, slot)))
     end
@@ -514,7 +528,7 @@ local EVENT_WRIT_IDS = {
 }
 local DESTROY_NAME = EVENT_NAME .. "DestroyWrits"
 local DESTROY_STEP_MS = 150
-local destroying   -- { done, tried }
+local destroying   -- { had, tried }
 
 local function IsEventWrit(slot)
     if IsItemPlayerLocked(BAG_BACKPACK, slot) then return false end
@@ -538,12 +552,13 @@ local function WritText(n, oneId, manyId)
 end
 
 local function DestroyDone()
-    local done = destroying.done
+    local had = destroying.had
     destroying = nil
     -- a moment for the server to answer, then say what went and anything that stayed
     zo_callLater(function()
         local left = CountEventWrits()
-        local text = WritText(done, SI_FURYSQUALITYOFLIFE_DESTROYED_1_EVENT_WRIT, SI_FURYSQUALITYOFLIFE_DESTROYED_N_EVENT_WRITS)
+        local text = WritText(zo_max(had - left, 0), SI_FURYSQUALITYOFLIFE_DESTROYED_1_EVENT_WRIT,
+            SI_FURYSQUALITYOFLIFE_DESTROYED_N_EVENT_WRITS)
         if left > 0 then
             text = text .. " "
                 .. WritText(left, SI_FURYSQUALITYOFLIFE_STILL_IN_YOUR_BAG_1_EVENT_WRIT,
@@ -559,7 +574,6 @@ local function DestroyStep()
     for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
         if not destroying.tried[slot] and IsEventWrit(slot) then
             destroying.tried[slot] = true
-            destroying.done = destroying.done + GetSlotStackSize(BAG_BACKPACK, slot)
             DestroyItem(BAG_BACKPACK, slot)
             return
         end
@@ -570,11 +584,12 @@ end
 
 function QOL.DestroyEventWrits()
     if destroying then return end
-    if CountEventWrits() == 0 then
+    local had = CountEventWrits()
+    if had == 0 then
         QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_NO_EVENT_WRITS_IN_YOUR_BAG))
         return
     end
-    destroying = { done = 0, tried = {} }
+    destroying = { had = had, tried = {} }
     EVENT_MANAGER:RegisterForUpdate(DESTROY_NAME, DESTROY_STEP_MS, DestroyStep)
     DestroyStep()
 end

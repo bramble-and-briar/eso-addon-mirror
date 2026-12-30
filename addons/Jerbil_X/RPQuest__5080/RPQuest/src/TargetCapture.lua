@@ -18,9 +18,9 @@ function TargetCapture:GetPlayerMapContext(forceSync, includeMapName)
         end
     end
 
-    local mapId = GetCurrentMapId() or 0
+    local mapId = GetCurrentMapId()
     local mapType = GetMapType()
-    local zoneIndex = GetUnitZoneIndex("player") or GetCurrentMapZoneIndex() or 0
+    local zoneIndex = GetUnitZoneIndex("player") or GetCurrentMapZoneIndex()
     local zoneId = (zoneIndex and zoneIndex > 0 and GetZoneId(zoneIndex)) or 0
     local mapName = (includeMapName ~= false and GetMapName()) or ""
     local normX, normY = 0.5, 0.5
@@ -73,7 +73,7 @@ function TargetCapture:ValidateReticleTarget()
         end
     end
 
-    local rawName = GetUnitName("reticleover") or ""
+    local rawName = GetUnitName("reticleover")
     local cleanName = Addon.QuestRepository:NormalizeName(rawName)
     if cleanName == "" then
         return false, Addon.Locale:Get("ALERT_NO_RETICLE_TARGET")

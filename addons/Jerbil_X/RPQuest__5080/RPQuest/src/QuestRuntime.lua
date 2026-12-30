@@ -408,6 +408,9 @@ function QuestRuntime:FindDialogueForActiveQuest(repo, rawNpcName, zoneId)
                     executed = (entry.executed == true),
                     vampireAltEnabled = (entry.vampireAltEnabled == true),
                     vampireAltText = type(entry.vampireAltText) == "string" and entry.vampireAltText or "",
+                    parchmentEnabled = (entry.parchmentEnabled == true),
+                    parchmentUnlocked = (entry.parchmentUnlocked == true),
+                    parchmentTitle = type(entry.parchmentTitle) == "string" and entry.parchmentTitle or "",
                 }
             end
         end

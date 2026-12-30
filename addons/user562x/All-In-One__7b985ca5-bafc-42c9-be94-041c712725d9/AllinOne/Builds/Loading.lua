@@ -1151,6 +1151,32 @@ function Builds:Load(build)
     Begin(build)
 end
 
+local function BuildNames()
+    local names = {}
+    for _, build in ipairs(Shared.List()) do names[#names + 1] = "|c" .. Shared.NAME_COLOR .. build.name .. "|r" end
+    names[#names + 1] = "|c" .. Shared.NAME_COLOR .. Shared.CLEAN_NAME .. "|r"
+    return table.concat(names, ", ")
+end
+
+function Builds:LoadByName(name, command)
+    if not Shared.IsOn() then
+        Shared.Say("Builds is off on this character. Turn it on in the Builds page first.")
+        return
+    end
+    name = Shared.Trim(name)
+    if name == "" then
+        Shared.Say("Your builds: " .. BuildNames() .. ". Type " .. command .. " and a name to load one.")
+        return
+    end
+    local build = Shared.FindByName(name)
+    if not build and name:lower() == Shared.CLEAN_NAME:lower() then build = Builds.clean end
+    if not build then
+        Shared.Say("You don't have a build called |c" .. Shared.NAME_COLOR .. name .. "|r. Your builds: " .. BuildNames() .. ".")
+        return
+    end
+    self:Load(build)
+end
+
 --------------------------------------------------
 -- Saving
 --------------------------------------------------

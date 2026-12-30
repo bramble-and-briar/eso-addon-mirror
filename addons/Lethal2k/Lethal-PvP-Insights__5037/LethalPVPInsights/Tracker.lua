@@ -363,6 +363,7 @@ local function OnIncoming(_, result, isError, abilityName, _, _, sourceName, sou
     if isError or not PDI.Collecting() then return end
     local ty = INCOMING[result]
     if not ty then return end
+    if sourceType ~= COMBAT_UNIT_TYPE_OTHER then return end -- ignore self, group, pets of ours
     local attacker = PDI.CleanName(sourceName)
     if not attacker or attacker == myChar then return end
     if not (PDI.LooksLikePlayerRaw(sourceName) or isKnownPlayer(attacker)) then return end
@@ -522,8 +523,9 @@ function Tracker:Init()
     EM:AddFilterForEvent(NS .. "Out", EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
 
     EM:RegisterForEvent(NS .. "In", EVENT_COMBAT_EVENT, OnIncoming)
-    EM:AddFilterForEvent(NS .. "In", EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER,
-        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_OTHER)      -- hits on you from others (not self / group / pets)
+    EM:AddFilterForEvent(NS .. "In", EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    -- (the source type is checked in OnIncoming: an extra REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE = OTHER filter
+    -- here stopped every hit from arriving in 1.14.0/1.14.1)
 
     for i, r in ipairs({ ACTION_RESULT_DIED, ACTION_RESULT_DIED_XP }) do
         EM:RegisterForEvent(NS .. "Died" .. i, EVENT_COMBAT_EVENT, OnDied)

@@ -213,6 +213,7 @@ local function NormalVisible(key)
     if key == "Tracker" then return this.GetPanelSettings(key).showTrackedItemsPanel end
     if key == "Currency" then
         return this.HasVisibleCurrencyResources() or this.HasVisibleCapacityResources()
+            or this.SettingsVersion >= 17 and this.HasVisibleSummaryGroups()
     end
     if not this.GetProgressBarSettings(key).showBar then return false end
     for _, resource in ipairs(this.GetProgressBarResources()) do
@@ -543,7 +544,8 @@ function layout.UpdateVisibility()
             or not (visible and not otherSettings and (not inCutscene or exception)))
     end
     this.SetVisibilityTickerNeeded(needsTicker)
-    this.StartTrackerMarkerPolling()
+    if this.SettingsVersion >= 17 then this.TrackingSnapshot.UpdateConsumers()
+    else this.StartTrackerMarkerPolling() end
 end
 
 function layout.UpdateContext()

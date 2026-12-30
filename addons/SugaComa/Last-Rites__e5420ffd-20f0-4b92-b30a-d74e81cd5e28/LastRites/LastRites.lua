@@ -1,5 +1,5 @@
--- Last Rites 1.1.17
-local NAME, TITLE, VERSION = "LastRites", "Last Rites", "1.1.17"
+-- Last Rites 1.2.2
+local NAME, TITLE, VERSION = "LastRites", "Last Rites", "1.2.2"
 local HISTORY_LIMIT = 10
 local SHIELD_MATCH_MS, DEBUG_SHIELD_MATCH_MS, ZERO_HIT_LIMIT = 5, 100, 32
 local TRACE_LIMIT, TRACE_NAMESPACE = 120, NAME .. "ShieldTrace"
@@ -17,7 +17,7 @@ local JOURNAL_ICON = "EsoUI/Art/TreeIcons/Gamepad/gp_tutorial_idexIcon_combat.dd
 local saved, scene, recap, rowPool, liveKeys, journalKeys, livePrompt
 local latestDeath, latestSaved, refreshLive
 local latestDiagnosticSkipped
-local view, restoreNative, reviewLatest
+local view, nativeWasHidden, reviewLatest
 local journalSortIndex = 1
 local JOURNAL_SORTS = {
     {sources = "One timeline", order = "Chronological", label = "Timeline / Time"},
@@ -948,41 +948,61 @@ end
 local pageCount = 1
 local liveLayer = GetString(SI_KEYBINDINGS_LAYER_USER_INTERFACE_SHORTCUTS)
 local liveLayerOwned = false
-local liveStripScene
+local liveStripScene, comparePrompt, liveActive, nativeDeath
 local FALLBACK_ICON = "EsoUI/Art/Icons/icon_missing.dds"
 
+-- ESO owns its attack rows, anchors, animations and scroll extents. Keep
+-- our timeline in a sibling scroller, including when viewing the journal.
+local renderGeneration = 0
 local function RestoreRecap()
-    if not restoreNative then return end
-    rowPool:ReleaseAllObjects()
-    restoreNative()
-    restoreNative = nil
+    if not view then return end
+    renderGeneration = renderGeneration + 1
     view = nil
+    recap.scrollContainer:SetHidden(true)
+    rowPool:ReleaseAllObjects()
+    recap.native:SetHidden(nativeWasHidden)
+    nativeWasHidden = nil
 end
 
 local function StartRecap(mode)
     RestoreRecap()
-    local scroll = recap.scrollControl
-    local title = scroll:GetNamedChild("Title")
-    local status = scroll:GetNamedChild("AttacksHeader")
-    local titleText, statusText = title:GetText(), status:GetText()
-    local hiddenStates = {}
-    local function Hide(control)
-        hiddenStates[control] = control:IsHidden()
-        control:SetHidden(true)
-    end
-    Hide(recap.difficultyLabel)
-    Hide(recap.killingBlowIcon)
-    if mode ~= "live" then
-        Hide(scroll:GetNamedChild("HintsContainer"))
-        Hide(recap.telvarStoneLossControl)
-    end
-    for _, row in pairs(recap.attackPool:GetActiveObjects()) do Hide(row) end
-    restoreNative = function()
-        title:SetText(titleText)
-        status:SetText(statusText)
-        for control, hidden in pairs(hiddenStates) do control:SetHidden(hidden) end
-    end
+    -- IsHidden also reflects hidden parents during a scene transition.
+    nativeWasHidden = recap.native:IsControlHidden()
+    recap.native:SetHidden(true)
     view = mode
+    recap.scrollContainer:SetHidden(false)
+end
+
+local function CreateTimelinePanel(native)
+    local container = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "Timeline", native.control, "ZO_ScrollContainer_Gamepad")
+    container:SetHidden(true)
+    container:SetAnchorFill(native.scrollContainer)
+    ZO_Scroll_Gamepad_SetScrollIndicatorSide(container.scrollIndicator, native.control, RIGHT, 793, 366, true)
+    local child = container.scroll:GetNamedChild("Child")
+    child:SetResizeToFitDescendents(false)
+    child:SetDimensions(740, 112)
+
+    local function Header(suffix, y, font, align)
+        local label = WINDOW_MANAGER:CreateControl(NAME .. suffix, child, CT_LABEL)
+        label:SetAnchor(TOPLEFT, child, TOPLEFT, 18, y)
+        label:SetWidth(704)
+        label:SetFont(font)
+        label:SetHorizontalAlignment(align)
+        label:SetMaxLineCount(1)
+        label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        return label
+    end
+    local title = Header("TimelineTitle", 0, "ZoFontGamepadBold48", TEXT_ALIGN_CENTER)
+    local status = Header("TimelineStatus", 72, "ZoFontGamepad27", TEXT_ALIGN_RIGHT)
+    local line = WINDOW_MANAGER:CreateControl(NAME .. "TimelineDivider", child, CT_TEXTURE)
+    line:SetAnchor(TOPLEFT, child, TOPLEFT, 18, 63)
+    line:SetDimensions(704, 2)
+    line:SetColor(0.88, 0.81, 0.63, 1)
+    local attacks = WINDOW_MANAGER:CreateControl(NAME .. "TimelineCards", child, CT_CONTROL)
+    attacks:SetAnchor(TOPLEFT, child, TOPLEFT, 18, 112)
+    attacks:SetDimensions(704, 1)
+    return {control = native.control, native = native.scrollContainer, scrollContainer = container,
+        child = child, title = title, status = status, attacks = attacks}
 end
 
 local function RecapAmountColor(kind)
@@ -1647,7 +1667,6 @@ local function CreateInspectorKeys()
     return keys
 end
 
-local renderGeneration = 0
 local function Refresh()
     if not view then return end
     local death
@@ -1660,8 +1679,7 @@ local function Refresh()
     pageCount = math.max(1, math.ceil(#rows / pageSize))
     pageIndex = math.min(pageIndex, pageCount)
 
-    local scroll = recap.scrollControl
-    scroll:GetNamedChild("Title"):SetText(view == "live" and GetString(SI_DEATH_RECAP_TITLE) or TITLE)
+    recap.title:SetText(TITLE)
     local status = view == "journal" and "No deaths saved yet" or "No captured death"
     if death then
         local context
@@ -1679,10 +1697,10 @@ local function Refresh()
         if view ~= "journal" and latestDiagnosticSkipped then status = status .. "  |  Diagnostic storage full" end
         if #rows == 0 then status = status .. "  |  No matching hits" end
     end
-    scroll:GetNamedChild("AttacksHeader"):SetText(status)
+    recap.status:SetText(status)
 
     rowPool:ReleaseAllObjects()
-    local parent = scroll:GetNamedChild("Attacks")
+    local parent, contentHeight = recap.attacks, 0
     local previous
     local function RenderRow(index)
         local hit = rows[(pageIndex - 1) * pageSize + index]
@@ -1698,7 +1716,9 @@ local function Refresh()
         local heading = hit.heading ~= nil
         local trace = hit.trace
         local snapshot = (heading or trace) and "" or FormatHitSnapshot(hit)
-        row:SetHeight(heading and 42 or (snapshot == "" and 96 or 124))
+        local height = heading and 42 or (snapshot == "" and 96 or 124)
+        contentHeight = contentHeight + (previous and 10 or 0) + height
+        row:SetHeight(height)
         card.source:SetText(heading and hit.heading or trace and "Debug trace" or SourceLabel(hit))
         card.time:SetHidden(heading)
         card.amount:SetHidden(heading or trace ~= nil)
@@ -1744,12 +1764,14 @@ local function Refresh()
         if generation ~= renderGeneration or not view then return end
         local lastRow = math.min(pageSize, firstRow + 15)
         for index = firstRow, lastRow do RenderRow(index) end
+        parent:SetHeight(math.max(1, contentHeight))
+        recap.child:SetHeight(112 + contentHeight + 16)
         if lastRow < pageSize then
             zo_callLater(function() RenderBatch(lastRow + 1) end, 0)
         end
     end
     RenderBatch(1)
-    ZO_Scroll_ResetToTop(recap.scrollContainer)
+    recap.scrollContainer:ResetToTop()
 end
 
 local function NavigateDeath(offset)
@@ -1804,7 +1826,10 @@ local function SaveDeath()
 end
 
 local function StopLive()
-    if view ~= "live" then return end
+    nativeDeath = nil
+    if not liveActive then return end
+    liveActive = false
+    comparePrompt:SetHidden(true)
     KEYBIND_STRIP:RemoveKeybindButtonGroup(liveKeys)
     livePrompt:SetHidden(true)
     if liveStripScene then
@@ -1819,9 +1844,9 @@ local function StopLive()
 end
 
 local function CreateViewer()
-    recap = DEATH_RECAP
+    recap = CreateTimelinePanel(DEATH_RECAP)
     ZO_PostHookHandler(recap.scrollContainer.scroll, "OnScrollOffsetChanged", FollowJournalScroll)
-    local parent = recap.scrollControl:GetNamedChild("Attacks")
+    local parent = recap.attacks
     local function CreateCard(prefix, parent)
         local row = WINDOW_MANAGER:CreateControl(prefix, parent, CT_BACKDROP)
         row:SetWidth(704)
@@ -1875,17 +1900,48 @@ local function CreateViewer()
     livePrompt:SetCallback(SaveDeath)
     livePrompt:SetHidden(true)
 
+    -- This binding belongs to the live recap, independent of which rows
+    -- are visible. Never call SetupDeathRecap or start a new capture here.
+    local compareBinding = "UI_SHORTCUT_LEFT_SHOULDER"
+    local function CompareLabel()
+        return nativeDeath and "Last Rites" or "ESO Recap"
+    end
+    local function ToggleRecap()
+        if not liveActive or not latestDeath or not IsUnitDead("player")
+            or not DEATH_RECAP_FRAGMENT:IsShowing() then return end
+        if view == "live" then
+            nativeDeath = latestDeath
+            RestoreRecap()
+        else
+            nativeDeath = nil
+        end
+        refreshLive()
+    end
+    comparePrompt = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "ComparePrompt", recap.control, "ZO_KeybindButton")
+    ApplyTemplateToControl(comparePrompt, ZO_GetPlatformTemplate("ZO_KeybindButton"))
+    comparePrompt:SetAnchor(TOPLEFT, recap.control, TOPLEFT, 20, -46)
+    comparePrompt:SetKeybind(compareBinding)
+    comparePrompt:SetCallback(ToggleRecap)
+    comparePrompt:SetHidden(true)
     liveKeys = {
         {name = "Save to Journal", keybind = saveBinding, ethereal = true,
             visible = CanSaveDeath, callback = SaveDeath},
+        {name = CompareLabel, keybind = compareBinding, ethereal = true, callback = ToggleRecap},
     }
 
     refreshLive = function()
         if not latestDeath or not IsUnitDead("player") or not DEATH_RECAP_FRAGMENT:IsShowing()
             or view == "journal" or view == "latest" then return end
-        if view ~= "live" then
-            pageIndex = 1
-            StartRecap("live")
+        if nativeDeath ~= latestDeath then
+            nativeDeath = nil
+            if view ~= "live" then
+                pageIndex = 1
+                StartRecap("live")
+            end
+            Refresh()
+        end
+        if not liveActive then
+            liveActive = true
             if not IsActionLayerActiveByName(liveLayer) then
                 PushActionLayerByName(liveLayer)
                 liveLayerOwned = true
@@ -1897,15 +1953,16 @@ local function CreateViewer()
                 hud:AddTemporaryFragment(KEYBIND_STRIP_GAMEPAD_FRAGMENT)
             end
             KEYBIND_STRIP:AddKeybindButtonGroup(liveKeys)
+        else
+            KEYBIND_STRIP:UpdateKeybindButtonGroup(liveKeys)
         end
-        Refresh()
-        livePrompt:SetHidden(latestSaved)
+        comparePrompt:SetText(CompareLabel())
+        comparePrompt:SetHidden(false)
+        livePrompt:SetHidden(not CanSaveDeath())
     end
 
-    ZO_PreHook(recap, "SetupAttacks", function()
-        StopLive()
-    end)
-    SecurePostHook(recap, "SetupDeathRecap", function()
+    -- ESO can populate its own list at any time, even while ours is shown.
+    SecurePostHook(DEATH_RECAP, "SetupDeathRecap", function()
         refreshLive()
     end)
 
@@ -2222,7 +2279,7 @@ local function RegisterSettings()
     })
     panel:AddSetting({
         type = library.ST_SECTION, subMenu = false,
-        label = "|cFFD700Built on tea, toast and ADHD - tested live on PS5.|r\n|cB427D3Su|c546D6Aga|c889764Co|cDA34CDma|r",
+        label = "|cFFD700Built on tea, toast and ADHD – tested live on PS5.|r\n|cB427D3Su|c546D6Aga|c889764Co|cDA34CDma|r",
     })
     panel:AddSetting({
         type = library.ST_LABEL, label = "Contact",

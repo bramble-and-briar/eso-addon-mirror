@@ -28,7 +28,6 @@
 local GM = GuildMarket
 local Text = GM.Text
 local Guard = GM.Guard
-local Log = GM.Log
 local Colours = GM.Colours
 local Cells = GM.Cells
 local Relevance = GM.Relevance
@@ -61,7 +60,7 @@ local SAME_WAY = { price = true, profit = true, percent = true, age = false, cou
 
 -- held.trader is the trader of the guild on show, 0 where none was ever read;
 -- held.standing how many listings the facts held there as its rows were last asked.
-local held = { told = false, R = nil, trader = 0, guild = 0, standing = 0, spec = {}, matched = {}, names = {}, filters = nil }
+local held = { R = nil, trader = 0, guild = 0, standing = 0, spec = {}, matched = {}, names = {}, filters = nil }
 local In, LISTING_S = Evidence.In, Evidence.LISTING_S
 
 -- Whether standing listing i of the item last made passes the filters asked (engine/Relevance, the rule every page
@@ -152,7 +151,6 @@ end
 local function Read(ask, rows)
   local guild = ask.given and ask.given.guild
   local trader = guild and Traders.Number(guild)
-  held.told = held.told and held.guild == guild
   held.guild, held.trader = guild or 0, trader or 0
   held.standing = trader and select(3, Traders.Info(trader)) or 0
   if not trader then
@@ -179,12 +177,6 @@ local function Read(ask, rows)
       end
     end
     rows:Counted("relevant", Relevance.Counted(shown, R.all))
-    if held.filters.relevant == true and not held.told and Log.On() then      -- (once an opening of the page)
-      held.told = true
-      Log.Add("item I02", "%s: with Relevant and the other filters %s of %s item(s) show; of all its listings %s relevant, hidden: %s",
-        select(2, Traders.Guild(held.trader)) or "", Text.Whole(shown), Text.Whole(R.all), Text.Whole(R.tally[0] or 0),
-        Relevance.Tallied(R.tally))
-    end
   end
   held.R = ItemReadings.Trader(CALLER, trader, spec, function(R)
     if R.pending or not rows:Live() then
@@ -204,7 +196,6 @@ local function Read(ask, rows)
 end
 
 local function Left()
-  held.told = false
   if ItemReadings.Let(CALLER) then
     held.R, held.names, held.matched = nil, {}, {}
   end

@@ -18,6 +18,7 @@ local MAX_BUFFS = 7
 local MAX_STATUS = 5        -- status effects listed under "Fired by themselves"
 local SET_SLACK_MS = 300    -- a set that fires this much before its cooldown is over still fired anew
 local HIT_GAP_MS, TICK_GAP_MS = 500, 2500   -- a set with no cooldown in its text fired anew after a pause this long
+local MAX_LINE = 600         -- casts kept one by one with a fight
 local LONG_BUFF_S = 300     -- a buff longer than this (food, a long passive) is left out of the lists
 FI.ENEMY_ARMOR = ENEMY_ARMOR
 
@@ -63,7 +64,7 @@ local function NewFight(startMs)
         dmg = 0, bossSum = 0, normal = 0, crit = 0, blocked = 0, shielded = 0, hitsN = 0, hitsC = 0,
         series = {}, seriesN = 0,   -- damage per 2 seconds from your first hit, for the graph on Fights
         abil = {}, targets = {}, enchN = {}, setN = {}, statusN = {},
-        keep = {}, early = 0,
+        keep = {}, early = 0, line = {},
         finCasts = 0, ultCasts = 0, ultLong = 0,
         main = magMax >= stamMax and COMBAT_MECHANIC_FLAGS_MAGICKA or COMBAT_MECHANIC_FLAGS_STAMINA,
         low = 1, res = { magicka = { g = 0, s = 0 }, stamina = { g = 0, s = 0 }, ultimate = { g = 0, s = 0 } },
@@ -99,6 +100,15 @@ local function OnSlotUsed(slot)
     end
 end
 
+-- Every cast is kept as a line of its own, to see later where the time went: ms since the first cast, bar, skill, ms
+-- lost before it, ms since the light attack before it, and what the rotation bar asked for ("-" = none).
+local function KeepLine(now, bar, name, light)
+    if #F.line >= MAX_LINE then return end
+    local lost = F.readyAt and math.max(0, now - F.readyAt) or 0
+    local asked = DT.Rotation and DT.Rotation.Asked()
+    F.line[#F.line + 1] = table.concat({ now - (F.firstCast or now), bar, name, lost, light, asked or "-" }, "|")
+end
+
 -- A skill of yours that went off. pressedAt = set for the cast that started the fight (LibFury tells it right after
 -- the fight's start): it went off back then, and no light attack could come before it.
 local function OnCast(slot, bar, id, _, pressedAt)
@@ -106,6 +116,7 @@ local function OnCast(slot, bar, id, _, pressedAt)
     local now = GetFrameTimeMilliseconds()
     local sk = F.sk
     local info = DT.Skills.Info(sk, id, slot)
+    KeepLine(now, bar, info.name, F.weaponSince and F.lightAt and now - F.lightAt or "-")
     -- the dead time since the skill before this one
     if F.readyAt then
         local gap = math.max(0, now - F.readyAt)
@@ -176,6 +187,7 @@ local function OnCastStopped(slot, bar, id)
     local e = F.by[bar .. ":" .. info.name]
     if not e or e.n == 0 then return end
     e.n, e.stopped = e.n - 1, (e.stopped or 0) + 1
+    if #F.line < MAX_LINE then F.line[#F.line] = F.line[#F.line] .. "|stopped" end
     F.casts, F.stopped = F.casts - 1, F.stopped + 1
     if info.line then F.finCasts = F.finCasts - 1 end
     if info.ult then F.ultCasts = F.ultCasts - 1 end
@@ -316,6 +328,7 @@ local function OnPower(key, value)
 end
 
 -- Samples
+-- The game's number, without the 50% everyone has: it is saved like that and shown with it (Roles.CritWithBase).
 local function CritDamage()
     local _, _, percent = GetAdvancedStatValue(ADVANCED_STAT_DISPLAY_TYPE_CRITICAL_DAMAGE)
     return percent or 0
@@ -529,7 +542,7 @@ function FI.Record(endMs)
         casts = F.casts, stopped = Stopped(), lights = F.lights, heavies = F.heavies, misses = F.misses, swapMisses = F.swapMisses,
         weave = Avg(F.weaveMs, F.weaveN), longGap = F.longGap, breaks = F.breaks, lostMs = F.lostMs,
         bossDmg = F.bosses and DT.SV().bossDmgOnly or nil, heavyBuild = DT.SV().heavyBuild or nil, tgtMax = F.tgtMax,
-        version = DT.version,
+        version = DT.version, line = F.line, ping = GetLatency(), pressEarly = DT.SV().rotOn and DT.SV().rotEarly or nil,
         setup = DT.Report.Snapshot(),
         series = F.series, seriesMs = SERIES_MS,
         trk = DT.Trk.Report(),
@@ -623,6 +636,7 @@ function FI.Record(endMs)
         local could = math.floor(rec.ms * rec.bars[barIndex].time / e.cd)
         rec.ench[#rec.ench + 1] = { name = e.name, bar = barIndex, n = n, could = math.max(could, n), poison = e.poison or nil }
     end
+    DT.Did.Collect(F, rec, lastHit)
     rec.procs = ProcRows(sk, rec.ms, rec.bars)
     return rec
 end

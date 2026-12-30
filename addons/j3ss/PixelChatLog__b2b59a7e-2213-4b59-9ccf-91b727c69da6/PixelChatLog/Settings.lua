@@ -15,8 +15,8 @@ local function Options()
     local function drop(key, label, items, tip) add { kind = "drop", key = key, label = label, items = items, tip = tip, after = layout } end
 
     section("Pixel Chat Log")
-    check("enabled", "Show the pixel chat", nil, standard)
-    check("hideStandard", "Hide the standard chat", "Tucks the game's own chat window away. When you type, the typing line appears next to the pixel box. The mail, friends and notification buttons on the standard window are hidden with it.", standard)
+    check("enabled", "Show the pixel chat", "Turning this off does not bring the standard chat back. The typing bar still appears when you type.", standard)
+    check("hideStandard", "Hide the standard chat", "Keeps ESO's own chat window away for good, also while you type. It only returns if you turn this off. Its mail, friends and notification buttons are hidden with it.", standard)
     check("showInMenus", "Keep it on screen in menus", nil, layout)
     add { kind = "button", label = "Add test messages", button = "Test", run = P.TestLines }
 
@@ -24,15 +24,51 @@ local function Options()
 
     check("smallLetters", "Small letters", "Shows messages as they were typed. Off makes everything capitals.", layout)
 
+    drop("shape", "Box shape", P.SHAPE_NAMES, "The typing bar and hovering messages match it. Colours are under Look.")
+
+    section("Player names")
+    add { kind = "drop", key = "nameColor", label = "Name colour", after = layout,
+        items = { "Alliance", "My own colour", "Each player", "Channel", "White" },
+        names = { "Faction", "My own colour", "Different for each player", "Same as the chat tag", "Same as the message" },
+        tip = "Faction only works for players whose alliance the game shares: you, your group, guilds and friends, and players you have looked at or seen in the kill feed. Everyone else gets the chat's colour." }
+    color("nameCustom", "My own colour", "Used when Name colour is set to My own colour.")
+    check("myNameOn", "Separate colour for my name", "Makes your own messages easy to spot.", layout)
+    color("myNameColor", "My name's colour")
+    drop("nameStyle", "Names shown", { "Game setting", "Character", "@Name" })
+
+    section("Hovering messages")
+    check("pins", "Keep important messages hovering", "A copy shows in a box above the title for a while. The message itself always stays in the chat log. On PC, click the X to clear one, or its name to reply. Answering a whisper clears it too.", layout)
+    check("pinWhispers", "Whispers to me")
+    check("pinInvites", "Group invites", "Goes away when you answer the invite.")
+    check("pinLFG", "LFG messages", "LFG, LFM, LF1M and looking for, in any chat.")
+    check("pinName", "Messages with my name")
+    check("pinOfficer", "Officer chat")
+    add { kind = "edit", key = "pinWords", label = "My own words", tip = "Any words or phrases, with commas between them. For example: scroll, need heals, trebs" }
+    add { kind = "slider", key = "pinSeconds", label = "Hover for", min = 0, max = 300, step = 5, unit = "s", tip = "How long a message stays, in seconds. 0 keeps it until you clear it or answer.", after = layout }
+    check("pinTimer", "Show time left", "A thin line under the message that shrinks as its time runs out.", layout)
+    drop("pinStyle", "Boxes", { "One box", "Separate boxes" }, "One box holds every hovering message together. Separate boxes gives each its own, outlined in its chat's colour.")
+    slider("pinMax", "Most at once", 1, 5, 1)
+    drop("pinPlace", "Where", { "Above the chat", "Below the chat", "Top of the screen", "Upper middle" })
+    add { kind = "button", label = "Clear hovering messages", button = "Clear", run = function() P.Unpin() end }
+
     section("Position and size")
-    slider("size", "Size", P.MIN_SIZE, P.MAX_SIZE, 5, "Makes the whole box and its letters bigger or smaller together. 100 suits most screens. With a mouse you can also hold Ctrl and scroll over the box.", "%")
+    slider("textScale", "Text size", P.MIN_TEXT, P.MAX_TEXT, 5, "Makes only the messages and what you type bigger or smaller. The box stays the same size, so bigger words mean fewer lines fit. With a mouse you can also hold Shift and scroll over the box.", "%")
+    slider("size", "Box size", P.MIN_SIZE, P.MAX_SIZE, 5, "Makes the whole box and its letters bigger or smaller together. 100 suits most screens. With a mouse you can also hold Ctrl and scroll over the box.", "%")
     check("unlocked", "Unlock (mouse)", "Drag the box to move it, or drag an edge to resize it. With a controller, use the sliders below.", layout)
     slider("x", "Left / right", 0, 100, 0.5, nil, "%")
     slider("y", "Up / down", 0, 100, 0.5, nil, "%")
-    slider("letters", "Width", 26, 90, 1, "How many letters fit on a line.")
-    slider("rows", "Height", 3, 25, 1, "How many lines are shown.")
+    slider("letters", "Width", 26, 90, 1, "How many letters fit on a line at 100% text size.")
+    slider("rows", "Height", 3, 25, 1, "How many lines are shown at 100% text size.")
     slider("lineHeight", "Line spacing", 10, 20, 1)
     slider("fadeAfter", "Fade when quiet", 0, 120, 5, "Seconds without a message before the box fades out. 0 keeps it on screen.", "s")
+
+    section("Split chat")
+    check("split", "Split the box in two", "One chat gets the top part to itself, and all your other chats go below it. The tabs change the bottom part.", layout)
+    add { kind = "drop", key = "splitTop", label = "Chat on top", after = layout,
+        items = { "group", "whisper", "zone", "guild1", "guild2", "guild3", "guild4", "guild5" },
+        names = { "Group", "Whispers", "Zone", "Guild 1", "Guild 2", "Guild 3", "Guild 4", "Guild 5" } }
+    slider("splitShare", "Size of the top part", 20, 80, 5, "50 is half and half. Raise Height to fit more lines in both parts.", "%")
+    check("splitGrouped", "Only split while in a group", "The box goes back to one chat when you leave your group.", layout)
 
     section("Tabs and typing")
     check("showTabs", "Show the tabs", "All, zone, group, whispers and one for each of your guilds. A tab lights up when it has something new.", layout)
@@ -66,14 +102,20 @@ local function Options()
     color("textBackColor", "Strip colour")
     opacity("textBackColor", "Strip strength")
     check("whisperTint", "Glow behind whispers to you", nil, layout)
-    color("glowColor", "Glow colour")
-    opacity("glowColor", "Glow strength")
+    color("glowColor", "Whisper glow colour")
+    opacity("glowColor", "Whisper glow strength")
 
-    section("Newest message")
-    drop("newEffect", "Effect", { "Glow and slide", "Glow", "Slide", "Off" }, "What a new message does when it arrives.")
-    color("newColor", "Glow colour")
-    opacity("newColor", "Glow strength")
-    slider("newSeconds", "Glow lasts", 0.5, 6, 0.5, nil, "s")
+    color("pinBack", "Hovering message background")
+    opacity("pinBack", "Hovering message strength")
+
+    section("New message flash")
+    local function replay() P.Layout(); P.ReplayFlash() end
+    add { kind = "drop", key = "newEffect", label = "Flash style", items = { "Glow and slide", "Glow", "Slide", "Off" }, tip = "What a new message does when it arrives.", after = replay }
+    add { kind = "drop", key = "newColorFrom", label = "Flash colour", items = { "My own colour", "Match the chat", "Rainbow" }, tip = "Match the chat uses the zone, group, guild or whisper colour of the message.", after = replay }
+    add { kind = "color", key = "newColor", label = "My own flash colour", after = replay }
+    opacity("newColor", "Flash strength")
+    slider("newSeconds", "Flash lasts", 0.5, 6, 0.5, nil, "s")
+    add { kind = "button", label = "Show the flash", button = "Play", run = P.ReplayFlash }
 
     section("Look")
     color("border", "Border")
@@ -90,13 +132,11 @@ local function Options()
         add { kind = "color", key = "guildColor" .. i, label = "Guild " .. i .. " colour", tip = "Starts with the colour you picked in the game's social settings. If you never picked one, the guild gets its own colour.",
             read = function() return P.GuildColor(i) end, after = layout }
     end
-    drop("nameColor", "Name colour", { "Alliance", "Channel", "White" }, "Alliance colours need the game to tell the add-on which alliance a player is on. It knows for you, your group, guilds and friends, and for players you have looked at or seen in the kill feed. Everyone else gets the channel colour.")
     add { kind = "drop", key = "tags", label = "Chat tags", items = { "Names", "Full", "Short", "Off" },
         names = { "Guild names", "Guild numbers", "Short", "Off" }, after = layout,
         tip = "Guild names looks like [Zerglings R Us] and [Zerglings R Us Officer Chat]." }
     check("guildTags", "Guild tags", "The guild name or number in front of guild messages.", layout)
     check("guildTabs", "Guild tabs", "G1 to G5 at the top of the box.", layout)
-    drop("nameStyle", "Player names", { "Game setting", "Character", "@Name" })
     check("timestamps", "Show the time", nil, layout)
 
     section("What to show")
@@ -104,11 +144,14 @@ local function Options()
     check("yell", "Yell")
     check("zone", "Zone")
     check("group", "Group")
+    check("groupNotes", "Group invites, joins and leaves", "For example: Luna has invited you to a group. They show in the All and Group tabs.")
     check("whisper", "Whispers")
     check("emote", "Emotes")
     for i = 1, 5 do check("guild" .. i, "Guild " .. i, "Includes officer chat.") end
     check("npc", "NPC talk")
     check("system", "Game and add-on messages")
+    check("systemTags", "Say who printed a message", "Puts [Game] or the add-on's name in front of messages that no player wrote.", layout)
+    check("hideNumbers", "Hide number-only add-on messages", "Some add-ons print bare numbers while they work. Messages from players are never hidden by this.")
     check("kills", "PvP kill feed", "Off by default when Kill Feed Separator is running, so kills stay in their own box.")
     return list
 end
@@ -160,7 +203,7 @@ function P.BuildSettings()
         end
     elseif LAM then
         LAM:RegisterAddonPanel("PixelChatLogPanel", {
-            type = "panel", name = "Pixel Chat Log", version = "1.4.0", registerForRefresh = true,
+            type = "panel", name = "Pixel Chat Log", version = "2.4.2", registerForRefresh = true,
         })
         local data = {}
         for _, o in ipairs(Options()) do

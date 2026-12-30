@@ -13,6 +13,7 @@ local LISTENER_NAME = "RPQuest_DialogueInjector"
 local VAMPIRE_WARNING_COOLDOWN_SEC = 5
 local VAMPIRE_MESMERIZE_WINDOW_SEC = 120
 local seenDialogues = {}
+local sessionUnlockedParchments = {}
 local vampireWarningCooldowns = {}
 local vampireMesmerizePending = {}
 
@@ -20,7 +21,7 @@ local function IsUnitMesmerized(unitTag)
     if not DoesUnitExist(unitTag) then
         return false
     end
-    local numBuffs = GetNumBuffs(unitTag) or 0
+    local numBuffs = GetNumBuffs(unitTag)
     for i = 1, numBuffs do
         local _, _, _, _, _, iconFilename, _, _, _, statusEffectType = GetUnitBuffInfo(unitTag, i)
         if statusEffectType == STATUS_EFFECT_TYPE_MESMERIZE then
@@ -37,7 +38,7 @@ local function HasRecentMesmerizeRefusal(seenKey)
     if not seenKey then return false end
     local warnedAt = vampireMesmerizePending[seenKey]
     if not warnedAt then return false end
-    local now = GetTimeStamp() or 0
+    local now = GetTimeStamp()
     if (now - warnedAt) <= VAMPIRE_MESMERIZE_WINDOW_SEC then
         return true
     end
@@ -66,7 +67,7 @@ local function GetCurrentPlayerZoneId()
     end
     local zoneIndex = GetUnitZoneIndex("player")
     if zoneIndex and zoneIndex > 0 then
-        return GetZoneId(zoneIndex) or 0
+        return GetZoneId(zoneIndex)
     end
     return 0
 end
@@ -80,6 +81,61 @@ local function DisplayDialogueResponse(interaction, responseText)
         local bodyLabel = interaction.control:GetNamedChild("TargetAreaBodyText")
         if bodyLabel and bodyLabel.SetText then
             bodyLabel:SetText(text)
+        end
+    end
+end
+
+local function GetReadParchmentOptionText(readInfo)
+    local title = (type(readInfo.title) == "string" and readInfo.title ~= "") and readInfo.title or nil
+    if not title then
+        local quest = (readInfo.questId and Addon.QuestRepository and Addon.QuestRepository.GetQuestById)
+            and Addon.QuestRepository:GetQuestById(readInfo.questId)
+            or nil
+        if type(readInfo.npcName) == "string" and readInfo.npcName ~= "" then
+            title = readInfo.npcName
+        elseif quest and type(quest.title) == "string" and quest.title ~= "" then
+            title = quest.title
+        else
+            title = ""
+        end
+    end
+    return Addon.Locale:Get("DIALOGUE_READ_PARCHMENT_OPTION", title)
+end
+
+local function ResolveReadParchment(npcName, match)
+    if match and match.parchmentEnabled == true and match.parchmentUnlocked == true then
+        return {
+            questId = match.questId,
+            dialogueIndex = match.dialogueIndex,
+            npcName = match.npcName,
+            title = match.parchmentTitle,
+        }
+    end
+    local cleanNpc = Addon.QuestRepository:NormalizeName(npcName or ""):lower()
+    if cleanNpc == "" then
+        return nil
+    end
+    local entry = sessionUnlockedParchments[cleanNpc]
+    if not entry then
+        return nil
+    end
+    local quest = Addon.QuestRepository:GetQuestById(entry.questId)
+    local dialogue = quest and type(quest.dialogues) == "table" and quest.dialogues[entry.dialogueIndex] or nil
+    if not quest or quest.failed or not dialogue or dialogue.parchmentEnabled ~= true or dialogue.parchmentUnlocked ~= true then
+        sessionUnlockedParchments[cleanNpc] = nil
+        return nil
+    end
+    return entry
+end
+
+local function BuildReadParchmentCallback(readInfo)
+    local questId = readInfo.questId
+    local dialogueIndex = readInfo.dialogueIndex
+    return function()
+        local quest = Addon.QuestRepository:GetQuestById(questId)
+        local dialogue = quest and type(quest.dialogues) == "table" and quest.dialogues[dialogueIndex] or nil
+        if quest and dialogue and not quest.failed and dialogue.parchmentEnabled == true and dialogue.parchmentUnlocked == true and Addon.Announcements.ShowDialogueParchment then
+            Addon.Announcements:ShowDialogueParchment(quest, dialogue, { autoOpen = true, allowDuringInteraction = true })
         end
     end
 end
@@ -102,15 +158,20 @@ local function HookInteractionClass(cls)
     local state = {
         active = false,
         injected = false,
+        readInjected = false,
         offset = 0,
         match = nil,
+        readParchment = nil,
         isMesmerized = false,
+        lastOptionCount = 0,
+        lastBackToTOCOption = nil,
     }
 
-    local function BuildDialogueOptionCallback(interactionSelf, controlID, match, seenKey, method)
+    local function BuildDialogueOptionCallback(interactionSelf, controlID, match, seenKey, method, optionCount, backToTOCOption)
         local responseText = match.response
         local questId = match.questId
         local dialogueIndex = match.dialogueIndex
+        local npcKey = Addon.QuestRepository:NormalizeName(match.npcName or ""):lower()
         return function()
             if seenKey then
                 seenDialogues[seenKey] = true
@@ -132,8 +193,18 @@ local function HookInteractionClass(cls)
                     else
                         Addon.Announcements:AnnounceDialogueProgress(quest, triggeredDialogue)
                     end
-                    if not questFailed and triggeredDialogue and triggeredDialogue.parchmentEnabled == true and Addon.Announcements.ShowDialogueParchment then
-                        Addon.Announcements:ShowDialogueParchment(quest, triggeredDialogue, { autoOpen = true, allowDuringInteraction = true })
+                    if not questFailed and triggeredDialogue and triggeredDialogue.parchmentEnabled == true and triggeredDialogue.parchmentUnlocked == true then
+                        if npcKey ~= "" then
+                            sessionUnlockedParchments[npcKey] = {
+                                questId = questId,
+                                dialogueIndex = dialogueIndex,
+                                npcName = match.npcName,
+                                title = triggeredDialogue.parchmentTitle,
+                            }
+                        end
+                        if type(interactionSelf.UpdateChatterOptions) == "function" and interactionSelf.itemList == nil then
+                            interactionSelf:UpdateChatterOptions(optionCount, backToTOCOption)
+                        end
                     end
                 end
             end
@@ -141,22 +212,28 @@ local function HookInteractionClass(cls)
     end
 
     cls.PopulateChatterOptions = function(interactionSelf, optionCount, backToTOCOption)
-        local npcName = GetUnitName("interact") or ""
+        local npcName = GetUnitName("interact")
         local zoneId = GetCurrentPlayerZoneId()
         local match = Addon.QuestRepository:FindDialogueForActiveQuest(npcName, zoneId)
+        local readParchment = ResolveReadParchment(npcName, match)
 
-        state.active = (match ~= nil)
+        state.active = (match ~= nil) or (readParchment ~= nil)
         state.injected = false
+        state.readInjected = false
         state.offset = 0
         state.match = match
+        state.readParchment = readParchment
         state.isMesmerized = (match ~= nil) and (IsUnitMesmerized("interact") or IsUnitMesmerized("reticleover") or HasRecentMesmerizeRefusal(GetSeenDialogueKey(match)))
         state.importantOptions = nil
+        state.lastOptionCount = optionCount or 0
+        state.lastBackToTOCOption = backToTOCOption
 
         local finalCount, importantOptions = origPopulateOptions(interactionSelf, optionCount, backToTOCOption)
         local totalOffset = state.offset
 
         state.active = false
         state.match = nil
+        state.readParchment = nil
         state.isMesmerized = false
         state.importantOptions = nil
 
@@ -179,28 +256,57 @@ local function HookInteractionClass(cls)
     )
         local maxOptions = MAX_CHATTER_OPTIONS or 10
         state.importantOptions = state.importantOptions or importantOptions
-        if state.active and not state.injected and optionType == CHATTER_GOODBYE then
-            state.injected = true
-            if controlID and controlID < maxOptions then
-                local match = state.match
-                local injectedText = match.clue
-                local seenKey = GetSeenDialogueKey(match)
-                local wasChosenBefore = (match.executed == true) or ((seenKey and seenDialogues[seenKey]) == true)
-                local injectedControlID = controlID
-                local method = state.isMesmerized and "mesmerize" or "dialogue"
-                local callback = BuildDialogueOptionCallback(interactionSelf, injectedControlID, match, seenKey, method)
-                origPopulateOption(
-                    interactionSelf,
-                    injectedControlID,
-                    callback,
-                    injectedText,
-                    CHATTER_TALK_CHOICE,
-                    nil,
-                    false,
-                    wasChosenBefore,
-                    importantOptions
-                )
-                state.offset = 1
+        if state.active and optionType == CHATTER_GOODBYE then
+            if state.match and not state.injected then
+                state.injected = true
+                local injectedControlID = (controlID or 1) + state.offset
+                if injectedControlID < maxOptions then
+                    local match = state.match
+                    local injectedText = match.clue
+                    local seenKey = GetSeenDialogueKey(match)
+                    local wasChosenBefore = (match.executed == true) or ((seenKey and seenDialogues[seenKey]) == true)
+                    local method = state.isMesmerized and "mesmerize" or "dialogue"
+                    local callback = BuildDialogueOptionCallback(
+                        interactionSelf,
+                        injectedControlID,
+                        match,
+                        seenKey,
+                        method,
+                        state.lastOptionCount,
+                        state.lastBackToTOCOption
+                    )
+                    origPopulateOption(
+                        interactionSelf,
+                        injectedControlID,
+                        callback,
+                        injectedText,
+                        CHATTER_TALK_CHOICE,
+                        nil,
+                        false,
+                        wasChosenBefore,
+                        importantOptions
+                    )
+                    state.offset = state.offset + 1
+                end
+            end
+            if state.readParchment and not state.readInjected then
+                state.readInjected = true
+                local readControlID = (controlID or 1) + state.offset
+                if readControlID < maxOptions then
+                    local readCallback = BuildReadParchmentCallback(state.readParchment)
+                    origPopulateOption(
+                        interactionSelf,
+                        readControlID,
+                        readCallback,
+                        GetReadParchmentOptionText(state.readParchment),
+                        CHATTER_TALK_CHOICE,
+                        nil,
+                        false,
+                        false,
+                        importantOptions
+                    )
+                    state.offset = state.offset + 1
+                end
             end
         end
 
@@ -227,27 +333,56 @@ local function HookInteractionClass(cls)
 
     cls.FinalizeChatterOptions = function(interactionSelf, optionCount)
         local maxOptions = MAX_CHATTER_OPTIONS or 10
-        if state.active and not state.injected and state.match then
-            local nextID = (optionCount or 0) + 1
-            if nextID <= maxOptions then
+        if state.active then
+            if state.match and not state.injected then
                 state.injected = true
-                local match = state.match
-                local seenKey = GetSeenDialogueKey(match)
-                local wasChosenBefore = (match.executed == true) or ((seenKey and seenDialogues[seenKey]) == true)
-                local method = state.isMesmerized and "mesmerize" or "dialogue"
-                local callback = BuildDialogueOptionCallback(interactionSelf, nextID, match, seenKey, method)
-                origPopulateOption(
-                    interactionSelf,
-                    nextID,
-                    callback,
-                    match.clue,
-                    CHATTER_TALK_CHOICE,
-                    nil,
-                    false,
-                    wasChosenBefore,
-                    state.importantOptions
-                )
-                state.offset = state.offset + 1
+                local nextID = (optionCount or 0) + state.offset + 1
+                if nextID <= maxOptions then
+                    local match = state.match
+                    local seenKey = GetSeenDialogueKey(match)
+                    local wasChosenBefore = (match.executed == true) or ((seenKey and seenDialogues[seenKey]) == true)
+                    local method = state.isMesmerized and "mesmerize" or "dialogue"
+                    local callback = BuildDialogueOptionCallback(
+                        interactionSelf,
+                        nextID,
+                        match,
+                        seenKey,
+                        method,
+                        state.lastOptionCount,
+                        state.lastBackToTOCOption
+                    )
+                    origPopulateOption(
+                        interactionSelf,
+                        nextID,
+                        callback,
+                        match.clue,
+                        CHATTER_TALK_CHOICE,
+                        nil,
+                        false,
+                        wasChosenBefore,
+                        state.importantOptions
+                    )
+                    state.offset = state.offset + 1
+                end
+            end
+            if state.readParchment and not state.readInjected then
+                state.readInjected = true
+                local nextID = (optionCount or 0) + state.offset + 1
+                if nextID <= maxOptions then
+                    local readCallback = BuildReadParchmentCallback(state.readParchment)
+                    origPopulateOption(
+                        interactionSelf,
+                        nextID,
+                        readCallback,
+                        GetReadParchmentOptionText(state.readParchment),
+                        CHATTER_TALK_CHOICE,
+                        nil,
+                        false,
+                        false,
+                        state.importantOptions
+                    )
+                    state.offset = state.offset + 1
+                end
             end
         end
         return origFinalize(interactionSelf, (optionCount or 0) + state.offset)
@@ -258,7 +393,7 @@ end
 
 function DialogueInjector:OnChatterBegin()
     local npcName = GetUnitName("interact")
-    if type(npcName) ~= "string" or npcName == "" then
+    if npcName == "" then
         return nil
     end
     local zoneId = GetCurrentPlayerZoneId()
@@ -274,7 +409,7 @@ function DialogueInjector:OnChatterBegin()
     local mapName = nil
     local poiIndex, masterPoiCompleted = nil, nil
     if mapMatchesPlayer then
-        mapId = GetCurrentMapId() or 0
+        mapId = GetCurrentMapId()
         px, py = GetMapPlayerPosition("player")
         mapName = GetMapName()
         if px and py then
@@ -307,6 +442,11 @@ function DialogueInjector:ClearSeenDialoguesForQuest(questId)
             vampireMesmerizePending[key] = nil
         end
     end
+    for npcKey, entry in pairs(sessionUnlockedParchments) do
+        if entry.questId == questId then
+            sessionUnlockedParchments[npcKey] = nil
+        end
+    end
 end
 
 local function ClassifyRefusedReticleNpc(interactTargetName)
@@ -314,7 +454,7 @@ local function ClassifyRefusedReticleNpc(interactTargetName)
         return false, false
     end
     local repo = Addon.QuestRepository
-    local reticleName = repo:NormalizeName(GetUnitName("reticleover") or ""):lower()
+    local reticleName = repo:NormalizeName(GetUnitName("reticleover")):lower()
     local targetName = repo:NormalizeName(interactTargetName or ""):lower()
     if reticleName == "" or reticleName ~= targetName then
         return false, false
@@ -322,7 +462,7 @@ local function ClassifyRefusedReticleNpc(interactTargetName)
 
     local isAttackable = IsUnitAttackable("reticleover")
     local isInvulnGuard = IsUnitInvulnerableGuard("reticleover")
-    local rawCaption = GetUnitCaption("reticleover") or ""
+    local rawCaption = GetUnitCaption("reticleover")
     local hasOccupation = (rawCaption:gsub("^%s+", ""):gsub("%s+$", "") ~= "")
     local canMesmerize = (not isAttackable) and hasOccupation and (not isInvulnGuard)
 
@@ -358,7 +498,7 @@ function DialogueInjector:OnClientInteractResult(result, interactTargetName)
     end
 
     local cooldownKey = GetSeenDialogueKey(match)
-    local now = GetTimeStamp() or 0
+    local now = GetTimeStamp()
     local lastWarnedAt = cooldownKey and vampireWarningCooldowns[cooldownKey] or nil
     if lastWarnedAt and (now - lastWarnedAt) < VAMPIRE_WARNING_COOLDOWN_SEC then
         return false
@@ -392,6 +532,10 @@ function DialogueInjector:Initialize()
 
     EVENT_MANAGER:RegisterForEvent(LISTENER_NAME, EVENT_CHATTER_BEGIN, function()
         self:OnChatterBegin()
+    end)
+
+    EVENT_MANAGER:RegisterForEvent(LISTENER_NAME, EVENT_CHATTER_END, function()
+        sessionUnlockedParchments = {}
     end)
 
     EVENT_MANAGER:RegisterForEvent(LISTENER_NAME, EVENT_CLIENT_INTERACT_RESULT, function(_eventCode, result, interactTargetName)

@@ -72,7 +72,7 @@ layouts.AutoFeast = function()
 end
 
 layouts.BlockWatch = function()
-    local ru = GetCVar("language.2") == "ru"
+    local ru = RT.lang == "ru"
     local function T(russian, english) return ru and russian or english end
     return {
         tab("Панель", T("Закрепить панель", "Lock panel"), T("Только в роли танка", "Tank role only"),
@@ -128,6 +128,11 @@ layouts.DarkMark = function()
         tab("Общее", "Общее/*", tab("Инструкция и команды", "Инструкция и команды/*")),
         tab("Слияние и стрик",
             tab("Слияние", "Слияние/*"),
+            tab("Вид слияния", "Вид слияния/§", "Вид слияния/Готовый стиль", "Вид слияния/Показать пример",
+                tab("Граница", "Граница/*"),
+                tab("Заливка", "Заливка/*"),
+                tab("Луч", "Луч/*"),
+                tab("Эффекты", "Эффекты/*")),
             tab("Стрик", "Стрик/*")),
         tab("Предпросмотр РЛа", "Предпросмотр РЛа/*"),
         tab("Нигейт",
@@ -190,10 +195,21 @@ layouts.SkillTimers = function()
     }
 end
 
+layouts.AcuityTracker = function()
+    return {
+        tab("Окно", "Окно/*"),
+        tab("Что показывать", "Что показывать/*"),
+        tab("Внешний вид",
+            tab("Размеры и текст", "Размеры и текст/*"),
+            tab("Цвета", "Цвета/*")),
+        tab("Набор", "Набор/*"),
+    }
+end
+
 layouts.SynergyBlock = function()
     local result = { tab("Как работает", "§") }
     local classes = tab("Синергии")
-    for _, group in ipairs({ "Классы", "Неустрашимые", "Триалы и арены", "Прочее", "Найденные в игре" }) do
+    for _, group in ipairs({ "Классы", "Неустрашимые", "Триалы и арены", "Прочее" }) do
         classes[#classes + 1] = tab(group, group .. "/*")
     end
     result[#result + 1] = classes

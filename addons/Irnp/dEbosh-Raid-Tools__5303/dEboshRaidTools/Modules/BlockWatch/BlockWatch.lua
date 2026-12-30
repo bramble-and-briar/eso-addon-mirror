@@ -6,8 +6,8 @@ local EVENT_MANAGER = RaidTools.Events("BlockWatch", "BlockWatch")
 local NAME = "BlockWatch"
 local DODGE_EFFECT_ID, DODGE_TIME, GRACE = 28549, 600, 150
 
-local ru = GetCVar("language.2") == "ru"
-local function T(russian, english) return ru and russian or english end
+local moving = false -- unlocked together with the whole interface, not saved
+local function T(russian, english) return RaidTools.lang == "ru" and russian or english end
 
 local DEFAULTS = {
 	x = 0, y = 180, size = 34, locked = true, tankOnly = false,
@@ -80,7 +80,7 @@ local function Update()
 		lostAt = nil
 	end
 
-	local preview = not sv.locked
+	local preview = moving or not sv.locked
 	status:SetHidden(not (pressed or preview))
 	if lost then
 		status:SetText(Phrase(sv.badText, T("БЛОК СОРВАН!", "BLOCK LOST!")))
@@ -102,8 +102,8 @@ end
 local function ApplyLayout()
 	window:ClearAnchors()
 	window:SetAnchor(CENTER, GuiRoot, CENTER, sv.x, sv.y)
-	window:SetMouseEnabled(not sv.locked)
-	window:SetMovable(not sv.locked)
+	window:SetMouseEnabled(moving or not sv.locked)
+	window:SetMovable(moving or not sv.locked)
 	status:SetFont("$(BOLD_FONT)|" .. sv.size .. "|soft-shadow-thick")
 	counters:SetFont("$(MEDIUM_FONT)|" .. zo_floor(sv.size * 0.55) .. "|soft-shadow-thin")
 end
@@ -135,6 +135,11 @@ local function CreateUI()
 	local fragment = ZO_SimpleSceneFragment:New(window)
 	HUD_SCENE:AddFragment(fragment)
 	HUD_UI_SCENE:AddFragment(fragment)
+	RaidTools.AddMover(function(value)
+		moving = value
+		RaidTools.Detach(window, fragment, value)
+		ApplyLayout()
+	end)
 end
 
 local function Settings()

@@ -18,7 +18,7 @@
     "TAB"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5299/",
-  "fingerprint": "ed97a0c99ad2f41effa97897b286556d58f4a43044c113b724a0490272ed4221",
+  "fingerprint": "6e00d130fa4f36eec5cbd46a12e41c3dab5accf4868b3290bae35e28c58bcca2",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19820.png",
     "https://cdn-eso.mmoui.com/preview/pvw19821.png"
@@ -29,11 +29,11 @@
   "source_id": "5299",
   "source_url": "https://www.esoui.com/downloads/info5299-TABTinyAddressBook.html",
   "stats": {
-    "downloads": 10,
+    "downloads": 29,
     "favorites": 0,
-    "monthly_downloads": 2
+    "monthly_downloads": 26
   },
   "title": "TAB \u2014 Tiny Address Book",
-  "updated_at": 1798306279000,
-  "version": "1.0.0"
+  "updated_at": 1798579304000,
+  "version": "1.0.1"
 }

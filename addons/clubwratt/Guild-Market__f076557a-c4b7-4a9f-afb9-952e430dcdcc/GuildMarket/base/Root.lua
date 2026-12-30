@@ -3,7 +3,7 @@
 -- function changes what it takes or gives. A caller tests it before use.
 GuildMarket = {
   name = "GuildMarket",
-  version = "1.0.106",
+  version = "1.0.112",
   savedName = "GuildMarketSavedVars",
   API = 1,
 }

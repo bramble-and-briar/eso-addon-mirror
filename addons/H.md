@@ -48,7 +48,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [HarvestPins](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hatory/HarvestPins__2435) | Hatory | PC / Mac | 1.9 |
 | [HarvestPins - Hidden Stash Addon (Khajiit Paw)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Craziux/HarvestPins---Hidden-Stash-Addon-Khajiit-Paw__2803) | Craziux | PC / Mac | 1.0 |
 | [HarvestRoute for HarvestMap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/generic/HarvestRoute-for-HarvestMap__3356) | generic | PC / Mac | 1.1.0 |
-| [Havoc BigPack](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/Havoc-BigPack__5321) | Havoc0808 | PC / Mac | 0.1.55 |
+| [Havoc BigPack](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/Havoc-BigPack__5321) | Havoc0808 | PC / Mac | 0.1.76 |
 | [HavocCombat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocCombat__5282) | Havoc0808 | PC / Mac | 0.2.6 |
 | [HavocHUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocHUD__5274) | Havoc0808 | PC / Mac | 0.2.12 |
 | [HavocInventar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocInventar__5273) | Havoc0808 | PC / Mac | 1.0.5 |
@@ -77,7 +77,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Hedning Quotes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Parietic/Hedning-Quotes__2622) | Parietic | PC / Mac | 1.0.1 |
 | [HeistMute](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DavidJCobb/HeistMute__2438) | DavidJCobb | PC / Mac | 3 |
 | [Helix Rotations](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/helixanon/Helix-Rotations__3181) | helixanon | PC / Mac | v0.6.1 |
-| [Helix Rotations Remaster (Multiclass)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/magikyr/Helix-Rotations-Remaster-Multiclass__5294) | magikyr | PC / Mac | v2.8.1 |
+| [Helix Rotations Remaster (Multiclass)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/magikyr/Helix-Rotations-Remaster-Multiclass__5294) | magikyr | PC / Mac | v2.8.3 |
 | [Hello Tamriel - Travel Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dharan-Empire/Hello-Tamriel---Travel-Tools__4229) | Dharan-Empire | PC / Mac | 1.0 |
 | [Hello Tamriel! - Chat Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dharan-Empire/Hello-Tamriel---Chat-Assistant__4180) | Dharan-Empire | PC / Mac | 5.0 |
 | [Hello, goodbye](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/murphyx/Hello-goodbye__80a0dbcb-9e84-4f98-8d1d-d2fd78129f82) | murphyx | Console | — |
@@ -99,7 +99,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Hide Friend Status](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Hide-Friend-Status__5105) | lousytourist | PC / Mac | 26.11.24 |
 | [Hide Friend Status messages](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Hide-Friend-Status-messages__5034) | lousytourist | PC / Mac | 2026.11.08 |
 | [Hide Group Frames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/init3/Hide-Group-Frames__2159) | init3 | PC / Mac | 1.0 |
-| [Hide MOTD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Hide-MOTD__5033) | lousytourist | PC / Mac | 26.12.20 |
+| [Hide MOTD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Hide-MOTD__5033) | lousytourist | PC / Mac | 26.12.29 |
 | [Hide Performance Meter Background](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Zinival/Hide-Performance-Meter-Background__1567) | Zinival | PC / Mac | 1.1 |
 | [Hide Scrying Tooltips](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beacze/Hide-Scrying-Tooltips__4782) | Beacze | PC / Mac | 1.0.1 |
 | [Hide Smugger Fee](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/Hide-Smugger-Fee__3000) | kawamonkey | PC / Mac | 1.0 |

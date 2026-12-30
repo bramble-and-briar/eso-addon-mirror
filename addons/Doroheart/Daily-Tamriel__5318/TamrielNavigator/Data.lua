@@ -5,14 +5,8 @@ local Data = {}
 TN.Data = Data
 
 -- Keep all return values, including holes and explicit false flags.
-local function results(ok, ...)
-    if ok then return ... end
-    TN.NoteFailure("data.read")
-    return nil
-end
-
 local function read(fn, ...)
-    if type(fn) == "function" then return results(pcall(fn, ...)) end
+    if type(fn) == "function" then return fn(...) end
     return nil
 end
 
@@ -315,27 +309,27 @@ local function nativeLocation(o, slot, ending, zoneHint)
     if loading then return end
     local steps=read(cache.GetSteps,cache,slot)
     if type(steps)~="table" then return end
-    local best,rank,distance,sole,validPins=nil,nil,nil,nil,0
+    local best,rank,distance
     local approximate,approxDistance
-    local objectives=0
-    for step=1,read(GetJournalQuestNumSteps,slot) or 0 do
-        local _,vis,_,_,num=read(GetJournalQuestStepInfo,slot,step)
-        if QUEST_STEP_VISIBILITY_HIDDEN==nil or vis~=QUEST_STEP_VISIBILITY_HIDDEN then
-            for cond=1,read(GetJournalQuestNumConditions,slot,step) or num or 0 do
-                local text,_,_,fail,done,_,visible=read(GetJournalQuestConditionInfo,slot,step,cond,false)
-                if nonempty(text) and fail==false and done==false and visible~=false then objectives=objectives+1 end
-            end
-        end
-    end
+    local stepCount=read(GetJournalQuestNumSteps,slot) or 0
     for step,conditions in pairs(steps) do
-        if type(conditions)=="table" and positive(step) then
+        if type(conditions)=="table" and positive(step) and (ending or step<=stepCount) then
+            local count=not ending and read(GetJournalQuestNumConditions,slot,step) or 0
             for cond,pin in pairs(conditions) do
-                if type(pin)=="table" and positive(cond) then
-                    local ct,_,_,fail,done,_,visible=read(GetJournalQuestConditionInfo,slot,step,cond,false)
-                    local _,visibility,stepType=read(GetJournalQuestStepInfo,slot,step)
+                if type(pin)=="table" and positive(cond) and (ending or cond<=count) then
+                    local ct,fail,done,visible
+                    if not ending then
+                        local text,_,_,failed,completed,_,shown=read(GetJournalQuestConditionInfo,slot,step,cond,false)
+                        ct,fail,done,visible=text,failed,completed,shown
+                    end
+                    local visibility,stepType
+                    if step<=stepCount then
+                        local _,vis,kind=read(GetJournalQuestStepInfo,slot,step)
+                        visibility,stepType=vis,kind
+                    end
                     local eligible=ending and ((step==(QUEST_MAIN_STEP_INDEX or 1) and cond==1)
                         or (QUEST_STEP_TYPE_END~=nil and stepType==QUEST_STEP_TYPE_END))
-                        or (not ending and visible~=false and fail==false and done==false and nonempty(ct)
+                        or (not ending and visible==true and fail==false and done==false and nonempty(ct)
                             and (visibility==nil or visibility~=QUEST_STEP_VISIBILITY_HIDDEN))
                     local radius=pin.areaRadius==nil and 0 or tonumber(pin.areaRadius)
                     if pin.insideCurrentMapWorld==true and point(pin.xLoc,pin.yLoc)
@@ -343,7 +337,6 @@ local function nativeLocation(o, slot, ending, zoneHint)
                         and radius and radius>=0 and radius<math.huge then
                         local transition=pin.isBreadcrumb==true or (tonumber(pin.teleportNPCId) or 0)>0 or (tonumber(pin.waypointId) or 0)>0
                         local candidate={x=pin.xLoc,y=pin.yLoc,radius=radius,transition=transition,step=step,condition=cond}
-                        sole=candidate;validPins=validPins+1
                         if eligible then
                             local r=transition and 3 or radius>0 and 2 or 1
                             local d=(pin.xLoc-o.x)^2+(pin.yLoc-o.y)^2
@@ -361,7 +354,6 @@ local function nativeLocation(o, slot, ending, zoneHint)
             end
         end
     end
-    if not best and validPins==1 and (ending or objectives==1) then best=sole end
     return best or approximate
 end
 
@@ -431,13 +423,13 @@ local function rememberNative(o,slot,id,signature,state,p)
     local now=read(GetGameTimeMilliseconds)
     if type(now)~="number" or not state or not p or p.transition or p.approximate or not point(p.x,p.y) then return end
     local _,floorCount=read(GetMapFloorInfo)
-    recentPins[slot]={quest=id,signature=signature,state=state,map=o.mapId,zone=o.zoneId,floor=o.floor,floorCount=floorCount,x=p.x,y=p.y,time=now}
+    recentPins[slot]={quest=id,signature=signature,state=state,map=o.mapId,zone=o.zoneId,floor=o.floor,floorCount=floorCount,x=p.x,y=p.y,radius=p.radius or 0,time=now}
 end
 local function recentLocation(o,slot,id,signature,state)
     local p=recentPins[slot];local now=read(GetGameTimeMilliseconds)
     if not p or not state or type(now)~="number" or now<p.time or now-p.time>600000
         or p.quest~=id or p.signature~=signature or p.state~=state or p.zone~=o.zoneId then return end
-    if p.map==o.mapId and p.floor==o.floor then return p.x,p.y end
+    if p.map==o.mapId and p.floor==o.floor then return p.x,p.y,nil,p.radius end
     -- Different city map, same zone: compare coordinates only using genuine
     -- contained child rects under that zone's canonical map.
     local parent=read(GetMapIdByZoneId,o.zoneId)
@@ -565,6 +557,18 @@ end
 
 -- Capture journal identity independently of whether the route window is open.
 local completionJournal={}
+-- Removal has a stable ID, completion only a localized title. A late
+-- completion must not be credited to another active quest of the same name.
+local recentRemovals={}
+local function pruneRemovals()
+    local now=read(GetGameTimeMilliseconds)
+    if type(now)~="number" then return end
+    for id,r in pairs(recentRemovals) do
+        if not r.at or now<r.at then r.at=now
+        elseif now-r.at>3000 then recentRemovals[id]=nil end
+    end
+    return now
+end
 local function completionPeriod(id)
     local p=periodOf(nil,id)
     if p then return p end
@@ -575,35 +579,57 @@ local function completionPeriod(id)
         if r[1]==id then return TN.WeeklyQuestIds and TN.WeeklyQuestIds[id] and "weekly" or "daily" end
     end
 end
+local journalReady=false
 function Data.CacheCompletionJournal()
-    if not MAX_JOURNAL_QUESTS then return end
+    journalReady=false
+    if not MAX_JOURNAL_QUESTS then return false end
+    local live,seen={},{}
     for slot=1,MAX_JOURNAL_QUESTS do
-        if read(IsValidQuestIndex,slot)==true then
+        local occupied=read(IsValidQuestIndex,slot)
+        if occupied==true then
             local id=positive(read(GetJournalQuestId,slot))
             local name=nonempty(read(GetJournalQuestInfo,slot))
-            local period=id and (periodOf(slot,id) or completionPeriod(id))
-            if id and name then
-                completionJournal[slot]={id=id,name=name,period=period}
-                if period and TN.RememberRepeatable then TN.RememberRepeatable(id,period) end
-            end
+            if not id or not name or seen[id] then return false end
+            local period=periodOf(slot,id) or completionPeriod(id)
+            live[slot]={id=id,name=name,period=period}
+            seen[id]=true
+        elseif occupied~=false then
+            -- An incomplete scan cannot establish absence or name uniqueness.
+            return false
         end
     end
+    -- LIST_UPDATED can precede both COMPLETE and REMOVED. Keep a short
+    -- ambiguity guard for vanished IDs, independent of slot renumbering.
+    local now=pruneRemovals()
+    for _,old in pairs(completionJournal) do
+        if not seen[old.id] then recentRemovals[old.id]={at=now,name=old.name} end
+    end
+    completionJournal=live
+    journalReady=true
+    if TN.RememberRepeatable then
+        for _,r in pairs(live) do
+            if r.period then TN.RememberRepeatable(r.id,r.period) end
+        end
+    end
+    return true
 end
 local function sameName(a,b)
     if not nonempty(a) or not nonempty(b) then return false end
     if TN.DisplayName then return TN.DisplayName(a)==TN.DisplayName(b) end
     return a==b
 end
-local function resolveName(name,slot)
-    if not nonempty(name) then return end
-    local cached=slot and completionJournal[slot]
-    if cached and sameName(cached.name,name) then return cached end
+local function resolveName(name)
+    if not journalReady or not nonempty(name) or not pruneRemovals() then return end
     local found
     for _,r in pairs(completionJournal) do
         if sameName(r.name,name) then
             if found and found.id~=r.id then return end
             found=r
         end
+    end
+    if not found then return end
+    for id,r in pairs(recentRemovals) do
+        if id~=found.id and sameName(name,r.name) then return end
     end
     return found
 end
@@ -618,13 +644,21 @@ local function recordCompletion(id,period)
 end
 function Data.MarkCompleted(completed,slot,questId,name)
     local id=positive(questId)
-    local cached=resolveName(name,slot)
-    if completed~=true then
-        if slot then completionJournal[slot]=nil end
-        return false
+    local entry=slot and completionJournal[slot]
+    -- An exact ID always wins, including after an incomplete refresh. A
+    -- title alone cannot identify a different slot or a recently reused one.
+    local cached
+    if id then
+        if entry and entry.id==id then cached=entry end
+    elseif entry and entry==resolveName(name) then
+        cached=entry
+        id=entry.id
     end
-    id=id or (cached and cached.id)
     if not id then return false end
+    if cached then completionJournal[slot]=nil end
+    local title=nonempty(name) or (cached and cached.name)
+    if title then recentRemovals[id]={at=pruneRemovals(),name=title} end
+    if completed~=true then return false end
     local period=completionPeriod(id)
     if not period and cached and cached.id==id then period=cached.period end
     if not period then
@@ -635,11 +669,11 @@ function Data.MarkCompleted(completed,slot,questId,name)
         end
     end
     if not recordCompletion(id,period) then return false end
-    if slot then completionJournal[slot]=nil end
     invalidate(slot)
     return true,id
 end
 function Data.CompleteByName(name)
+    if not Data.CacheCompletionJournal() then return false end
     local cached=resolveName(name)
     if not cached then return false end
     return recordCompletion(cached.id,cached.period or completionPeriod(cached.id))
@@ -730,7 +764,7 @@ local function quests(s, completed)
                         else
                             g.x,g.y,g.areaRadius=x,y,radius
                             g.approximateLocation=approximate and "mapHint" or nil
-                            if x and not approximate then rememberNative(s.origin,i,id,detail,state,{x=x,y=y}) end
+                            if x and not approximate then rememberNative(s.origin,i,id,detail,state,{x=x,y=y,radius=radius}) end
                         end
                     end
                 else
@@ -745,8 +779,8 @@ local function quests(s, completed)
                         g.x,g.y,g.areaRadius=compass.x,compass.y,0
                         g.approximateLocation="compass";g.compassLevel=compass.level
                     elseif not g.x then
-                        local x,y,cross=recentLocation(s.origin,i,id,detail,state)
-                        if x then g.x,g.y,g.areaRadius=x,y,0;g.approximateLocation="remembered" end
+                        local x,y,cross,rememberedRadius=recentLocation(s.origin,i,id,detail,state)
+                        if x then g.x,g.y,g.areaRadius=x,y,rememberedRadius;g.approximateLocation="remembered" end
                         if cross then g.crossMapHint=cross end
                     end
                 end
@@ -818,9 +852,8 @@ function Data.Snapshot()
     sharedOffers(s,done)
     if not o.mapId then s.unavailable[#s.unavailable + 1] = "playerMap" end
     if catalogReady then
-        local ok, pickups=pcall(TN.Catalog.Collect,s)
-        if not ok then TN.NoteFailure("data.catalog") end
-        if ok and type(pickups)=="table" then
+        local pickups=TN.Catalog.Collect(s)
+        if type(pickups)=="table" then
             for _,g in ipairs(pickups) do
                 if type(g)=="table" and g.kind=="daily" and g.dailySource=="giver" then s.goals[#s.goals+1]=g end
             end
@@ -913,7 +946,7 @@ function Data.BuildDiagnosticReport()
     local handle=read(GetDisplayName)
     -- Only the public ESO @handle. No account login, character name or ID.
     if type(handle)~="string" or #handle>64 or not handle:match("^@[%w%._%- ]+$") then handle="unknown" end
-    local language=enum(read(GetCVar,"language.2"),{en=true,ru=true,de=true,fr=true,es=true,ja=true,jp=true,zh=true})
+    local language=TN.language
     local server=serverOf(read(GetWorldName)) or "unknown"
     local g=TN.Guide and read(TN.Guide.Current)
     local lines={"report_format=DT1","addon_version="..TN.version,"public_eso_handle="..handle,

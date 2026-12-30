@@ -86,9 +86,12 @@ end
 function MailSendPane.OnTransportEvent(tab, evType, payload)
     if evType == "MAIL_SEND_PROGRESS" and tab.mailSendStatusLabel and type(payload) == "table" then
         tab.mailSendStatusLabel:SetText(Addon.Locale:Get("MAIL_SENDING_PROGRESS", payload.current, payload.total, payload.to or ""))
-    elseif evType == "MAIL_SEND_ERROR" and tab.mailSendStatusLabel and type(payload) == "table" then
-        if type(payload.message) == "string" and payload.message ~= "" then
+    elseif evType == "MAIL_SEND_ERROR" and type(payload) == "table" then
+        if tab.mailSendStatusLabel and type(payload.message) == "string" and payload.message ~= "" then
             tab.mailSendStatusLabel:SetText(payload.message)
+        end
+        if payload.reportKind and tab.viewMode == tab.VIEW_MODE.DETAIL then
+            tab:RefreshDetailPane()
         end
     elseif evType == "MAIL_SEND_COMPLETE" and type(payload) == "table" then
         local msg = (payload.failed and payload.failed > 0)

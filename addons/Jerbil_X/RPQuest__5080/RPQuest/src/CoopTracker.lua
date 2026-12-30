@@ -55,7 +55,7 @@ function CoopTracker:GetRemainingGraceSeconds()
     end
     local coopCfg = Addon.Constants.COOP or {}
     local graceSeconds = coopCfg.GRACE_SECONDS or 15
-    local now = GetTimeStamp() or 0
+    local now = GetTimeStamp()
     local minRemaining, minKey
     for trackKey, since in pairs(self._outOfRangeSince) do
         local remaining = math.max(0, math.ceil(graceSeconds - (now - since)))
@@ -348,7 +348,7 @@ function CoopTracker:OnUpdateTick()
     local maxDist = coopCfg.MAX_DISTANCE_UNITS or 6000
     local maxDistSq = maxDist * maxDist
     local graceSeconds = coopCfg.GRACE_SECONDS or 15
-    local now = GetTimeStamp() or 0
+    local now = GetTimeStamp()
     local pZone, pX, _, pZ = GetUnitWorldPosition("player")
     local lookup = self:BuildGroupAccountLookup()
 

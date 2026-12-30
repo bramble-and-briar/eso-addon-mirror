@@ -46,7 +46,7 @@ UI.sort = {
     my      = { key = "tot",  desc = true },
     feed    = { key = "k",    desc = true },
     opp     = { key = "last", desc = true },
-    saved   = { key = "savedAt", desc = true },
+    saved   = { key = "date", desc = true },     -- latest day first
     group   = { key = "last", desc = true },
     builds  = { key = "savedAt", desc = true },
     detail  = { key = "h",    desc = true },
@@ -102,16 +102,17 @@ local COLUMNS = {
         { t = "Kills",     w = 80,  key = "k", num = true, fmt = num("k"), align = R },
     },
     opp = {
-        { t = "Account",    w = 170, key = "who" },
-        { t = "Character",  w = 140, key = "char" },
-        { t = "Fac.",       w = 45,  key = "al", fmt = factionCell },
-        { t = "Class",      w = 95,  key = "clsName" },
-        { t = "Health",     w = 75,  key = "hp", num = true, align = R,
+        { t = "Account",    w = 175, key = "who", tip = "The player's @account" },
+        { t = "Character",  w = 130, key = "char", tip = "Their characters of this class you met" },
+        { t = "Fac.",       w = 45,  key = "al", fmt = factionCell, tip = "Faction (alliance)" },
+        { t = "Class",      w = 85,  key = "clsName" },
+        { t = "Health",     w = 70,  key = "hp", num = true, align = R, tip = "Max health when you last targeted them",
           fmt = function(r) return (r.hp or 0) > 0 and r.hp <= PDI.MAX_PLAUSIBLE_HP and PDI.Num(r.hp) or "-" end },
-        { t = "Mundus",     w = 120, key = "mundusText" },
-        { t = "Skills",     w = 55,  key = "nSkills", num = true, align = R },
-        { t = "Days",       w = 45,  key = "nDays", num = true, align = R },
-        { t = "Killed you", w = 75,  key = "killedYou", num = true, align = R },
+        { t = "Mundus",     w = 105, key = "mundusText", tip = "Their mundus stone" },
+        { t = "Skills",     w = 55,  key = "nSkills", num = true, align = R,
+          tip = "How many of their skills, sets and passives were seen (hits on you, and buffs when you targeted them)" },
+        { t = "Days",       w = 50,  key = "nDays", num = true, align = R, tip = "On how many days you met them (kept 7 days)" },
+        { t = "Killed you", w = 80,  key = "killedYou", num = true, align = R, tip = "How many times they killed you" },
     },
     saved = {
         { t = "Account",    w = 190, key = "who" },
@@ -260,6 +261,18 @@ function Grid.New(prefix, parent, width, numRows, onSort, onScroll, rowH, font, 
         l:SetHandler("OnMouseUp", function(_, button, upInside)
             if upInside and button == MOUSE_BUTTON_INDEX_LEFT then onSort(c) end
         end)
+        -- what the column shows (and how to sort), when hovering its title
+        l:SetHandler("OnMouseEnter", function(self)
+            local col = g.cols and g.cols[c]
+            if not col then return end
+            InitializeTooltip(InformationTooltip, self, BOTTOM, 0, -4, TOP)
+            SetTooltipText(InformationTooltip, col.tip or col.t)
+            if not col.nosort then
+                InformationTooltip:AddLine("Click to sort, click again to reverse, a third time for the default order.",
+                    "ZoFontGameSmall", 0.6, 0.6, 0.6)
+            end
+        end)
+        l:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
         g.headerCells[c] = l
     end
     local divider = WM:CreateControl(prefix .. "HeaderDivider", header, CT_TEXTURE)
@@ -342,8 +355,31 @@ function Grid.New(prefix, parent, width, numRows, onSort, onScroll, rowH, font, 
             if not r.data then return end
             r.hl:SetHidden(false)
             showTooltip(r)
+            -- a name or word cut off ("@Mindfreak...") shows in full when the cursor is on it
+            if not (r.data.tooltipId or r.data.tooltipLink) then
+                r.tipCell = nil
+                r:SetHandler("OnUpdate", function(rr)
+                    local mx = GetUIMousePosition()
+                    local over
+                    for _, cell in ipairs(rr.cells) do
+                        if not cell:IsHidden() and mx >= cell:GetLeft() and mx <= cell:GetRight() then over = cell; break end
+                    end
+                    if over == rr.tipCell then return end
+                    rr.tipCell = over
+                    if over and over:WasTruncated() then
+                        InitializeTooltip(InformationTooltip, over, BOTTOM, 0, -2, TOP)
+                        SetTooltipText(InformationTooltip, over:GetText())
+                    else
+                        ClearTooltip(InformationTooltip)
+                    end
+                end)
+            end
         end)
-        row:SetHandler("OnMouseExit", function(r) r.hl:SetHidden(true); hideTooltip() end)
+        row:SetHandler("OnMouseExit", function(r)
+            r.hl:SetHidden(true); hideTooltip()
+            r:SetHandler("OnUpdate", nil)
+            if r.tipCell then r.tipCell = nil; ClearTooltip(InformationTooltip) end
+        end)
         row:SetHandler("OnMouseUp", function(r, button, upInside)
             if not (upInside and r.data) then return end
             if button == MOUSE_BUTTON_INDEX_LEFT and r.data.onClick then r.data.onClick()
@@ -361,10 +397,33 @@ function Grid:Layout(cols, sortState)
     local total = 0
     for _, col in ipairs(cols) do total = total + col.w end
     local scale = (self.width - 14) / math.max(total, 1)
+    -- widths: scaled to the grid, but never narrower than the column's title (+ sort arrow); what a short
+    -- column needs is taken from the columns with room to spare
+    local widths, need, spare = {}, {}, 0
+    for c, col in ipairs(cols) do
+        local h = self.headerCells[c]
+        if h then
+            h:SetText(col.t .. " v")
+            need[c] = h:GetTextWidth() + 12
+            widths[c] = math.floor(col.w * scale)
+            if widths[c] > need[c] then spare = spare + (widths[c] - need[c]) end
+        end
+    end
+    local short = 0
+    for c in ipairs(cols) do if need[c] and widths[c] < need[c] then short = short + (need[c] - widths[c]) end end
+    if short > 0 and spare > 0 then
+        local take = math.min(1, short / spare)
+        for c in ipairs(cols) do
+            if need[c] then
+                if widths[c] < need[c] then widths[c] = need[c]
+                else widths[c] = math.floor(widths[c] - (widths[c] - need[c]) * take) end
+            end
+        end
+    end
     local x = 6
     for c = 1, MAX_COLS do
         local col = cols[c]
-        local w = col and math.floor(col.w * scale) or 0
+        local w = col and widths[c] or 0
         local h = self.headerCells[c]
         h:ClearAnchors()
         h:SetHidden(col == nil)
@@ -708,6 +767,9 @@ function UI:Init()
         ZO_Dialogs_ShowDialog("PVPDI_CLEAR_GROUP")
     end)
     self.clearGroupBtn:SetAnchor(BOTTOMRIGHT, win, BOTTOMLEFT, PAD + LIST_W, -12)
+    -- back to the tab's own order: the latest encounters first (Opponents, Following, Group)
+    self.latestBtn = Button("PVPDataInsightLatest", win, "Sort by Latest", 150, function() UI:SortLatest() end)
+    self.latestBtn:SetAnchor(RIGHT, self.clearGroupBtn, LEFT, -8, 0)
     if ESO_Dialogs then
         ESO_Dialogs["PVPDI_CLEAR_GROUP"] = {
             title = { text = "Clear Group History" },
@@ -813,11 +875,36 @@ function UI:CycleDate(step)
     self:Refresh()
 end
 
+-- the order each tab starts with (latest first where it has dates)
+UI.DEFAULT_SORT = {}
+for tab, s in pairs(UI.sort) do UI.DEFAULT_SORT[tab] = { key = s.key, desc = s.desc } end
+
+UI.LATEST_TABS = { opp = true, saved = true, group = true }
+function UI:SortLatest()
+    local def = self.DEFAULT_SORT[self.tab]
+    if not def then return end
+    local s = self.sort[self.tab]
+    s.key, s.desc = def.key, def.desc
+    self.list.offset = 0
+    self:Refresh()
+end
+
+-- a column: first click sorts it, second click reverses, third click goes back to the tab's default order
 function UI:SortBy(colIdx)
     local col = self:Cols()[colIdx]
     if not col or col.nosort then return end
     local s = self.sort[self.tab]
-    if s.key == col.key then s.desc = not s.desc else s.key = col.key; s.desc = col.num and true or false end
+    local first = col.num and true or false
+    local def = self.DEFAULT_SORT[self.tab]
+    if s.key == col.key and s.desc == first and not (def and def.key == col.key) then
+        s.desc = not first
+    elseif s.key == col.key and def and def.key ~= col.key then
+        s.key, s.desc = def.key, def.desc
+    elseif s.key == col.key then
+        s.desc = not s.desc
+    else
+        s.key, s.desc = col.key, first
+    end
     self:Refresh()
 end
 
@@ -1590,6 +1677,7 @@ function UI:UpdateToolbar()
     self.resetBtn:SetHidden(not showPeriods or fromServer ~= nil)     -- esopvp.com's leaderboard can't be reset here
     if showPeriods then self.resetBtn:SetText("Reset " .. self:PeriodLabel(self.period)) end
     self.clearGroupBtn:SetHidden(self.tab ~= "group")
+    self.latestBtn:SetHidden(not self.LATEST_TABS[self.tab])
 end
 
 function UI:UpdatePaneMore()

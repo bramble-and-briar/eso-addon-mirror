@@ -1,7 +1,7 @@
-local A = { name = "CZMapStyles", version = "1.2.6" }
+local A = { name = "CZMapStyles", version = "1.3.12" }
 CZMapStyles = A
 local TAMRIEL_ID = 27
-local defaults = { enabled=true, style="satellite", aurbisStyle="celestial", fx=true, ocean=true, clouds=true, volcano=true, lighting=true, stars=true, meteors=true, tamrielClouds=true, aurbisClouds=true, cloudOpacity=38, language="auto" }
+local defaults = { enabled=true, style="satellite", aurbisStyle="celestial", fx=true, dragon=true, dragonMotion="legacy", ocean=true, clouds=true, volcano=true, lighting=true, stars=true, meteors=true, tamrielClouds=true, aurbisClouds=true, cloudOpacity=38, language="auto" }
 local styleList, styleById = {}, {}
 -- Extend this registry with additional packaged, aligned 4x4 art themes.
 -- A classic style has no texture prefix; only approved local paths are used.
@@ -64,6 +64,7 @@ local function collectNative()
 end
 local function hideTamriel()
     A.skinActive=false
+    A.hover.stop()
     if A.skinRoot then A.skinRoot:SetHidden(true) end
 end
 local function buildSkin(tiles,style)
@@ -221,6 +222,7 @@ function A.refresh()
             else hideTamriel();A.reason=reason end
         end
         A.effects.refresh()
+        A.hover.refresh()
     end
     updateSelector(kind)
 end
@@ -236,7 +238,7 @@ local function onScene(_,newState)
         if A.panel then A.panel:SetHidden(true) end
     end
 end
-local effectKeys={fx=true,ocean=true,clouds=true,volcano=true,lighting=true,stars=true,meteors=true,tamrielclouds="tamrielClouds",aurbisclouds="aurbisClouds"}
+local effectKeys={fx=true,dragon=true,ocean=true,clouds=true,volcano=true,lighting=true,stars=true,meteors=true,tamrielclouds="tamrielClouds",aurbisclouds="aurbisClouds"}
 function A.setEffect(key,value)
     A.saved[key]=value
     A.refresh()
@@ -264,12 +266,14 @@ function A.command(arg)
     elseif arg=="status" then
         local s="v"..A.version.." | "..A.saved.style.." / "..A.saved.aurbisStyle.." | "..(A.reason or "idle").." | FX="..tostring(A.effects.running).." | selector="..tostring(A.panel~=nil and not A.panel:IsHidden()).." | scale="..tostring(A.effects.scale or "-")
         local e,c=A.effects,A.aurbis
-        s=s..string.format(" | ticks T/A=%d/%d | cloud T=%.4f,%.4f | stars V=%.4f | ash=%.3f",e.ticks or 0,c.ticks or 0,e.cloudU or 0,e.cloudV or 0,c.scrollV or 0,e.ashWisps and e.ashWisps[1].czPhase or 0)
+        s=s..string.format(" | ticks T/A=%d/%d | cloud T=%.4f,%.4f | stars V=%.4f | ash=%.3f | dragon=%.3f pose=%d",e.ticks or 0,c.ticks or 0,e.cloudU or 0,e.cloudV or 0,c.scrollV or 0,e.ashWisps and e.ashWisps[1].czPhase or 0,e.dragonPhase or 0,e.dragonPose or 0)
         s=s..string.format(" | fx=%s clouds=%s T=%s A=%s stars=%s meteors=%s opacity=%d",tostring(A.saved.fx),tostring(A.saved.clouds),tostring(A.saved.tamrielClouds),tostring(A.saved.aurbisClouds),tostring(A.saved.stars),tostring(A.saved.meteors),A.saved.cloudOpacity)
+        local h=A.hover
+        s=s..string.format(" | region=%s source=%s target=%s id=%s",tostring(h.region or "-"),tostring(h.matchSource or "-"),tostring(h.targetName or "-"),tostring(h.targetID or "-"))
         message(s,s)
     else
-        message("/czmap classic or satellite, /czmap aurbis classic or satellite, /czmap status, /czmap settings. Live effects: /czmap fx|clouds|ocean|volcano|lighting|stars|meteors on/off.",
-                "/czmap classic 经典，/czmap satellite 卫星，/czmap aurbis classic 或 satellite 切换奥比斯，/czmap status 状态；/czmap settings 设置。实时特效：/czmap fx|clouds|ocean|volcano|lighting|stars|meteors on/off。")
+        message("/czmap classic or satellite, /czmap aurbis classic or satellite, /czmap status, /czmap settings. Live effects: /czmap fx|clouds|ocean|volcano|dragon|lighting|stars|meteors on/off.",
+                "/czmap classic 经典，/czmap satellite 卫星，/czmap aurbis classic 或 satellite 切换奥比斯，/czmap status 状态；/czmap settings 设置。实时特效：/czmap fx|clouds|ocean|volcano|dragon|lighting|stars|meteors on/off。")
     end
 end
 local function loaded(_,name)

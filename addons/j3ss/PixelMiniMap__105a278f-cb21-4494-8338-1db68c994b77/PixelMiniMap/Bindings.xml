@@ -1,0 +1,11 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="SI_PIXELMINIMAP_CATEGORY">
+            <Action name="PIXELMINIMAP_TOGGLE"><Down>PixelMiniMap.ToggleMap()</Down></Action>
+            <Action name="PIXELMINIMAP_ZOOM_IN"><Down>PixelMiniMap.Zoom(-1)</Down></Action>
+            <Action name="PIXELMINIMAP_ZOOM_OUT"><Down>PixelMiniMap.Zoom(1)</Down></Action>
+            <Action name="PIXELMINIMAP_ALERTS"><Down>PixelMiniMap.ToggleNearby()</Down></Action>
+            <Action name="PIXELMINIMAP_ROTATE"><Down>PixelMiniMap.ToggleRotate()</Down></Action>
+        </Category>
+    </Layer>
+</Bindings>

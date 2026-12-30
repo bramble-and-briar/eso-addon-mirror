@@ -125,6 +125,12 @@ Inner.AddPart(function(T, K)
             choicesValues = { "same", "all", "imp", "none" },
             getFunc = function() return L:GetChatLevel(CHAT, feature) or "same" end,
             setFunc = function(v) L:SetChatLevel(CHAT, feature, v) end,
+            -- for a small Chat button on a settings row (T.ToggleOf): lines or no lines
+            furyChatOn = function() return L:ChatLevel(CHAT, feature) ~= "none" end,
+            furySetChatOn = function(on)
+                L:SetChatLevel(CHAT, feature, on and "same" or "none")
+                if on and L:ChatLevel(CHAT, feature) == "none" then L:SetChatLevel(CHAT, feature, "all") end
+            end,
             tooltip = (tip and (tip .. "\n\n") or "") .. string.format(GetString(SI_LIBFURY_SAME_AS_ADDON_FOLLOWS_THE_CHAT), CHAT) }
     end
 end)

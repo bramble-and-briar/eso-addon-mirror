@@ -1,0 +1,12 @@
+## Title: |cC7B383CZ Combat HUD|r / CZ 峡谷战斗面板
+## Author: @CZminus
+## Description: AI-assisted original MOBA-inspired keyboard HUD; read-only visual mirror.
+## Version: 1.2.4
+## AddOnVersion: 10204
+## APIVersion: 101051
+## DependsOn: LibAddonMenu-2.0>=43
+## SavedVariables: CZCombatHUD_Saved
+
+Core.lua
+SetCD.lua
+Settings.lua

@@ -241,7 +241,6 @@ end
 -- slash command. A window shows only while its feature is on. The combat log line says whether the log
 -- is on now; picking it switches it.
 local FEATURES_ICON = "FurysQualityOfLife/Art/Icon.dds"
-local CHECKER_ICON = "EsoUI/Art/TradingHouse/tradinghouse_browse_tabIcon_up.dds"
 local EDITOR_ICON = "EsoUI/Art/Housing/Keyboard/furniture_tabIcon_place_up.dds"
 
 local function FeatureLines()
@@ -390,10 +389,10 @@ local function HookEmotes()
     end)
 end
 
--- Housefly: only in a house where you may move furnishings. The first ride's own picture,
--- bright while you fly. Click: a little menu beside the button with start or stop, climb and sink
+-- Housefly: only in a house where you may move furnishings. A winged house, violet
+-- while you fly. Click: a little menu beside the button with start or stop, climb and sink
 -- (each a toggle: click on, click off). Fly.lua does the work.
-local FLY_COLLECTIBLE = 4664
+local FLY_ICON = "FurysQualityOfLife/Art/Housefly.dds"
 local FLY_UP_ICON = "EsoUI/Art/Buttons/scrollbox_upArrow_up.dds"
 local FLY_DOWN_ICON = "EsoUI/Art/Buttons/scrollbox_downArrow_up.dds"
 local FLY_MENU_BUTTONS = 3
@@ -402,8 +401,8 @@ local flyMenu
 
 local function PaintFly(entry)
     local T = QOL.Theme
-    entry.icon:SetTexture(GetCollectibleIcon(FLY_COLLECTIBLE))
-    entry.icon:SetColor((QOL.IsFlying() and T.TEXT or T.MUTED):UnpackRGBA())
+    entry.icon:SetTexture(FLY_ICON)
+    entry.icon:SetColor((QOL.IsFlying() and T.VIOLET or T.TEXT):UnpackRGBA())
 end
 
 local function FlyTip()
@@ -459,7 +458,7 @@ local function PlaceFlyMenu()
     end
 end
 
--- Start or stop is bright while you fly; climb and sink are dim until you do, and the one that is
+-- Start or stop is violet while you fly; climb and sink are dim until you do, and the one that is
 -- on is violet. The menu goes with its button (leaving the house hides both).
 local function PaintFlyMenu()
     if not flyMenu or flyMenu.box:IsHidden() then return end
@@ -637,14 +636,6 @@ local function Make()
     local emotes = MakeButton(4, ClickEmotes, EmotesTip)
     emotes.paint = PaintEmotes
     emotesControl = emotes.control
-    -- The addon checker (A to Z: Fury's QoL Addon Toolset), only while that addon is on
-    local checker = FurysQualityOfLifeChecker
-    if checker then
-        local check = MakeButton(14, function() checker.ToggleWindow() end, function()
-            return Bold(GetString(SI_FURYSQUALITYOFLIFE_CHECKER)) .. GetString(SI_FURYSQUALITYOFLIFE_CHECKER_PANEL_TIP)
-        end)
-        check.paint = function(entry) entry.icon:SetTexture(CHECKER_ICON) end
-    end
     -- House editor, only in a house you own while the feature is on (A to Z: before House lights)
     local editor = MakeButton(9, function() QOL.ToggleHouseEditor() end,
         function() return Bold(GetString(SI_FURYSQUALITYOFLIFE_HE_TITLE)) .. GetString(SI_FURYSQUALITYOFLIFE_HE_PANEL_TIP) end)

@@ -148,13 +148,13 @@ end
 -- The page
 
 function Tab:BuildBar(root)
-    local T, GM = GT.Theme, GT.GuildMail
+    local T = GT.Theme
     self.guild = T.DropDown("$(parent)Guild", root)
     self.guild:SetAnchor(TOPLEFT, root, TOPLEFT, 0, 0)
-    local label = GM.Label("$(parent)WhisperLabel", root, GetString(SI_FURYSGUILDTOOLSET_WHISPER_TO), T.FONT_BODY, T.SUB)
+    local label = GT.Label("$(parent)WhisperLabel", root, GetString(SI_FURYSGUILDTOOLSET_WHISPER_TO), T.FONT_BODY, T.SUB)
     label:SetAnchor(LEFT, self.guild, RIGHT, 18, 0)
     local back
-    back, self.whisper = GM.EditBox("$(parent)Whisper", root, false, GC.WHISPER_CHARS)
+    back, self.whisper = GT.EditBox("$(parent)Whisper", root, false, GC.WHISPER_CHARS)
     back:SetDimensions(190, 28)
     back:SetAnchor(LEFT, label, RIGHT, 8, 0)
     self.whisper:SetHandler("OnTextChanged", function(edit) GC.whisperName = edit:GetText() end)

@@ -9,7 +9,7 @@ local Locale = Addon.Locale
 local DEFAULT_LANG = "en"
 
 function Locale:DetectClientLanguage()
-    local lang = GetCVar("language.2") or GetCVar("Language.2")
+    local lang = GetCVar("language.2")
     if type(lang) == "string" and lang ~= "" then
         lang = lang:lower()
         if Addon.Locales and Addon.Locales[lang] then

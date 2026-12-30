@@ -28,10 +28,14 @@ local TEST_ACCOUNTS = {
 ---@field enabled boolean Whether the add-on loads for this account
 ---@field addonName string Manifest name, as EVENT_ADD_ON_LOADED reports it
 ---@field shareOrigin string Origin of the web service that receives shares and serves the privacy notice
+---@field debugUploads boolean Whether shares carry a debug block (network/debugblock.lua); the web service has to accept them
+---@field crutchMarkTrial boolean Whether the trial of a marker fix for Crutch Alerts runs (crutch_marks.lua)
 local environment = {
     enabled = TEST_ACCOUNTS[GetDisplayName()] == true,
     addonName = "ESOSemisDebugPlayground",
     shareOrigin = "https://bs-playground.sheludchenkov.com",
+    debugUploads = true,
+    crutchMarkTrial = true,
 }
 
 BattleScrollsEnvironment = environment

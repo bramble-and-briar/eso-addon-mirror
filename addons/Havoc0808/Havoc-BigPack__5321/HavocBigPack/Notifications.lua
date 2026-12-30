@@ -1,8 +1,9 @@
+local HavocBigPack = HavocBigPack
 -- Havoc BigPack: toggle native foreign leaderboard notifications without deleting records.
 local ADDON="HavocBigPack"
 local EM,WM=EVENT_MANAGER,WINDOW_MANAGER
 local caption,frame
-local function tr(de,en) return HavocBigPackLocale.IsGerman() and de or en end
+local function tr(de,en) return HavocBigPack.Locale.IsGerman() and de or en end
 local function showing() return GetSetting_Bool(SETTING_TYPE_UI,UI_SETTING_SHOW_LEADERBOARD_NOTIFICATIONS) end
 local function refresh()
     if caption then

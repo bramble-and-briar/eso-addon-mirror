@@ -2,8 +2,6 @@
 
 # Fury's Guild Toolset
 
-**Website:** guides, videos and what's new. [toolset.furyous.me](https://toolset.furyous.me/addons/guild.html)
-
 *This is the full guide. The [ESOUI page](https://www.esoui.com/downloads/info5063.html) has the short version. Download it there or in Minion.*
 
 **AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game in my own guilds before it goes up, and I maintain it.  
@@ -17,7 +15,7 @@
 - Thanks to Dack for code review feedback on how guild history should be read.
 - The zone tour (Recruit tab) is built from the idea of **AutoRecruit** by peniku8 and SirNightstorm. The code is my own; thank you for the idea.
 - Guild bank restack is built from the idea of **Roomba** by Masteroshi430, Wobin, CrazyDutchGuy, Ayantir and silvereyes. The code is my own; thank you for the idea.
-- The Guild Crier started as my own separate addon, "Fury's Guild Crier", and is now part of this toolset.
+- Saved messages started as my own separate addon, "Fury's Guild Crier", and is now part of this toolset.
 - License: free to use and share for noncommercial purposes under the **PolyForm Noncommercial License 1.0.0** (the LICENSE file on GitHub). Selling it, or any other commercial use, needs a separate license from me: send me a private message on ESOUI.
 
 *Bank, roster, trader, recruiting, raffles and events. One window, your rules.*  
@@ -93,7 +91,7 @@ The addon is made for keyboard and mouse. It is not built or tested for gamepad 
 - **History:**  The game's guild history for your ticked guilds at once, with search, dates, and what was taken and what came back.
 - **Guild:**  The game's guild screens in one tab: message of the day, About us, your Guild Finder listing, and ranks and permissions.
 - **Trader:**  Weekly trader results, what each trader really cost, what each member sold, and Trader bidding: your own list of traders and amounts, a key that takes you to the next one, and a check that your bids went in.
-- **Crier:**  A clickable menu of ready-made guild, zone and whisper messages.
+- **Saved messages:**  A clickable menu of ready-made guild, zone and whisper messages.
 - **Recruiting:**  Up to five saved zone ads you can rotate, a zone tour, a scoreboard of the zones and ads that bring in members, a log of every guild application with one-click accept, invites from whispers (by click, or automatic if you turn it on), and welcomes for new members.
 - **Raffle:**  Tickets bought with bank deposits or mailed gold (or given as gifts), numbers that never move, a random draw with an on-screen draw show, and the winners ready to post.
 - **Events:**  Read Discord sign-ups (sesh or any sheet), see who showed up, fill the empty slots, and mail the week's events to the guild.
@@ -138,14 +136,14 @@ Every choice in the guide is also in Guild Toolset settings (`/fgtsettings`), wi
 - Click a column header to sort, and again to reverse. Tabs with a search box have a small X to clear it.
 - Guild and Rank drop-downs take several ticks. On Members, Bad Guys and Applications, Ctrl-click or Shift-click picks several rows; the **N selected** button acts on all of them (asks first, one at a time).
 - **Export / copy** copies with tabs between the columns, so a spreadsheet splits it into columns by itself.
-- The gear at the top right opens the settings for the tab you're on (for example the Crier page on the Communications tab, the Guild rules page on Members). Tabs without settings of their own open the main page.
+- The gear at the top right opens the settings for the tab you're on (for example the Saved messages page on the Communications tab, the Guild rules page on Members). Tabs without settings of their own open the main page.
 
 **The settings pages**
 
 - Esc > Settings > Add-Ons, or `/fgtsettings`. There are six pages, all starting with "Fury's Guild Toolset":
 - **Fury's Guild Toolset** (main page): four groups of boxes. Set up first (1. Guilds to get alerts from, 2. First scan and rescan), Bank, Members and trader, and Pages of their own, with a button that opens each of the other pages.
 - **- Guild rules:** a **Rules for (guild)** box for each ticked guild, with the same ten numbered parts in every box, and Rescan alerts at the top.
-- **- Recruiting**, **- Raffle**, **- Events** and **- Crier:** everything for those features.
+- **- Recruiting**, **- Raffle**, **- Events** and **- Saved messages:** everything for those features.
 
 **Commands**
 
@@ -159,13 +157,13 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 - `/fgt tour`: start or stop the recruiting zone tour.
 - `/fgt raffle add @name 3 (reason)` and `/fgt raffle remove @name 3`: change someone's raffle tickets by hand.
 - `/fgt congrats`: put the next member anniversary congratulation in chat.
-- `/fcrier`: the Guild Crier menu. `/fcrier next` posts the next message, `/fcrier reset` restarts the rotation.
+- `/fcrier`: the Saved messages menu. `/fcrier next` posts the next message, `/fcrier reset` restarts the rotation.
 - `/fgt status`: how much history has loaded per guild, and the biggest withdrawers. `/fgt guilds`: which guilds have alerts on.
 - `/fgt reset`: rebuild the alerts from the logged history with your current settings (what you already did is kept). `/fgt reset full`: wipe the log and trader totals and download the look-back period again (settings and watchlist are kept; it asks first, because it reloads the UI).
 
 **Keybinds**
 
-- Press Esc, click **Controls**, then click **Fury's Addons**. Under **Fury's Guild Toolset** there are 12 keys: open or close the report window, open or close the Crier menu, post the next Crier message, put the zone ad in chat, start or stop the zone tour, travel to the next ready zone, switch to the next saved ad, put the next anniversary congratulation in chat, travel to the next trader on your list, restack the guild bank, clear out marked guild bank junk, and deconstruct guild bank junk at a crafting station.
+- Press Esc, click **Controls**, then click **Fury's Addons**. Under **Fury's Guild Toolset** there are 12 keys: open or close the report window, open or close the message menu, post the next saved message, put the zone ad in chat, start or stop the zone tour, travel to the next ready zone, switch to the next saved ad, put the next anniversary congratulation in chat, travel to the next trader on your list, restack the guild bank, clear out marked guild bank junk, and deconstruct guild bank junk at a crafting station.
 
 ## Guild tab
 
@@ -194,7 +192,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 - You get a chat and on-screen alert as it happens while you're online, and a summary at login.
 - The **Bank** tab (`/fgt bank`) lists everyone over a limit: how many stacks and items they took, and how many came back. Alerts you haven't looked at yet are marked **NEW**; the tag goes away when you leave the tab or close the window, or with **Mark seen** (right-click) or **Mark all seen**. Seen alerts stay in the list until you deal with them. Hover for the full item list.
 - Right-click an alert for **Whisper**, **Mail**, **Warn** (by whisper or mail), **Demote**, **Set rank**, **Add to guild note**, **Kick**, **Kick and blacklist** and **Dismiss**. Anything that changes the guild asks first.
-- Warn and Demote open a filled-in message: the date, what they took, and your bank rules (from the Crier's "Guild Bank 101" message unless you write your own). Every text can be changed in the guild's rules.
+- Warn and Demote open a filled-in message: the date, what they took, and your bank rules (from your saved "Guild Bank 101" message unless you write your own). Every text can be changed in the guild's rules.
 
 **Good to know**
 
@@ -418,7 +416,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 - `/fgt sales`: what each member sold in the guild store and the tax it earned, for one week or all stored weeks.
 - Right-click to whisper, mail (sellers get a filled-in congratulations note), shout them out in guild chat, or kick them. **Post top ten** puts the top sellers in the guild chat box.
 
-## Guild Crier
+## Saved messages
 
 *A clickable menu of ready-made guild, zone and whisper messages.*  
 
@@ -431,7 +429,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 
 - Everything about a message is on the **Communications** tab, **Saved messages**. Replace the sample messages and the 19 tips for newer players with your own: **Edit** opens a message beside the list (text, section, channel, rotation, move, copy, delete), **New message** or **Add message** starts one, and the **Section** menu renames, moves, prefixes or deletes a whole section.
 - Optional: a **Rotation reminder** every X minutes. It keeps its timing across logouts and reloads.
-- Changes are in the menu and the rotation as soon as you click **Save**, without a UI reload. The **Crier** settings page holds the options for all messages: guild, pop-out menu, reminder, and import or reset of the starting list.
+- Changes are in the menu and the rotation as soon as you click **Save**, without a UI reload. The **Saved messages** settings page holds the options for all messages: guild, pop-out menu, reminder, and import or reset of the starting list.
 - Updates never replace your messages. **Import new tips** adds tips from a newer version.
 
 ## Recruiting
@@ -597,11 +595,11 @@ Addons can't go on the internet, so a small Windows helper reads sesh for Guild 
 
 1. In Discord, type `/link` in any channel of your guild's server. Sesh answers with your calendar link. Keep it private.
 2. In game: Calendar tab > **Sesh link...**, paste the link, and say yes to the reload.
-3. Download [FurysGuildToolsetCalendarHelper.zip](https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolsetCalendarHelper.zip), unzip it anywhere, and double-click **Calendar helper.cmd**. It reads sesh now and offers to run by itself every 15 minutes (hidden, no admin rights).
+3. Get [Fury's Tools](https://toolset.furyous.me/windows-tools/), one free Windows program for all of Fury's addons. Turn on **Guild Toolset Calendar Helper** in it and open it. **Read now** reads sesh once. **Run by itself** reads it every 15 minutes, without a window.
 
-**Sign-ups (optional):** pick **3 Sign in to sesh** in the helper: a small sesh window opens, you log in with Discord and click your server, and from then on each event's sign-ups come along, so **Open in Events** fills the sheet. The sign-in lasts 7 days; the helper reminds you before it runs out.
+**Sign-ups (optional):** click **Sign in to sesh** in the helper: a small sesh window opens, you log in with Discord and click your server, and from then on each event's sign-ups come along, so **Open in Events** fills the sheet. The sign-in lasts 7 days; the helper reminds you before it runs out.
 
-The game picks up new events at your next login or `/reloadui`. Each PC keeps its own copy, so several officers can run it. More: [CalendarHelper/README.md](https://github.com/AlbertHoffpauir/FurysGuildToolset/tree/main/CalendarHelper/README.md).
+The game picks up new events at your next login or `/reloadui`. Each PC keeps its own copy, so several officers can run it.
 
 ## Questions
 

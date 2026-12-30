@@ -23,6 +23,7 @@ local function AddLook(A)
     function A.Label(...) return RoleBox.Label(A.Theme, ...) end
     function A.Bar(...) return RoleBox.Bar(A.Theme, ...) end
     function A.NewWindow(...) return RoleBox.Window(A.Theme, ...) end
+    function A.ShowBattleHud() Roles.BattleHud.Show(A) end
     function A.ShowWindow(win) RoleBox.Show(A.Theme, win) end
     function A.Lines(win) return RoleBox.Lines(A.Theme, win) end
 end
@@ -86,7 +87,7 @@ local function AddRole(A, o)
     end
 
     Roles.Register(o.key, {
-        show = function() A.ShowPage() end,
+        show = function(tab) A.ShowPage(tab) end,
         hide = function() A.HidePage() end,
         refresh = function() A.RefreshAll() end,
         fight = function(from, to) return A.Fights.Side(from, to) end,
@@ -355,6 +356,8 @@ local function AddSlash(A, o)
         settings = function() A.OpenSettings() end,
         move = function() A.ToggleMove() end,
         close = function() A.CloseBoxes() end,
+        hud = function() A.ShowBattleHud() end,
+        rotation = function() Roles.Rotation.Show(A) end,
         test = function() A.ShowPage("test") end,
         card = function() A.Test.ShowLastCard() end,
         cards = function() A.Test.ShowList() end,
@@ -370,7 +373,8 @@ local function AddSlash(A, o)
     local function Help()
         A.Msg(string.format(GetString(SI_LIBFURY_W_N_VN_COMMANDS_2), A.title, A.version))
         A.Theme.SlashHelp(o.slash, "open", "start", "settings", "move")
-        for _, id in ipairs({ SI_LIBFURY_TOOL_HELP_GUIDE, SI_LIBFURY_TOOL_HELP_CLOSE, SI_LIBFURY_TOOL_HELP_TABS,
+        for _, id in ipairs({ SI_LIBFURY_TOOL_HELP_HUD, SI_LIBFURY_ROT_HELP, SI_LIBFURY_TOOL_HELP_GUIDE, SI_LIBFURY_TOOL_HELP_CLOSE,
+            SI_LIBFURY_TOOL_HELP_TABS,
             SI_LIBFURY_TOOL_HELP_CARD, SI_LIBFURY_TOOL_HELP_VERIFY }) do
             A.Msg(string.format(GetString(id), o.slash))
         end
@@ -409,6 +413,7 @@ local function AddLoad(A, o)
         if name ~= A.name then return end
         EVENT_MANAGER:UnregisterForEvent(A.name, EVENT_ADD_ON_LOADED)
         local shared, newInstall = A.Theme.SavedVars(o.saved)
+        A.Theme.KeepGuide(newInstall)
         if o.prepare then o.prepare(shared, newInstall) end
         sv, A.chars = L.Characters(A.Theme, shared,
             { title = A.title, keep = { o.cards }, panel = function() return A.settingsPanel end })
@@ -520,6 +525,19 @@ local function AddBoxOptions(A, o)
     end
 end
 
+-- The settings window every Fury addon has (T.BoxWindow): the page's boxes as rows, then the boxes of the HUD as
+-- a kind of their own, each with all its options on the card. The big button that opens it goes first on the page.
+local function BoxWindow(A, page)
+    local T, all, hud = A.Theme, {}, GetString(SI_LIBFURY_BH_TITLE)
+    for _, option in ipairs(page) do all[#all + 1] = option end
+    all[#all + 1] = { type = "header", name = hud, group = true }
+    for _, box in ipairs(A.hudBoxes or {}) do all[#all + 1] = box end
+    T.MoreOptions(all)
+    table.insert(page, 1, T.DoorOption(function() A.OpenSettings() end))
+    return T.BoxWindow(all, { panel = A.settingsPanel, title = A.title, version = A.version,
+        texts = { [hud] = GetString(SI_LIBFURY_BH_MOVED) }, start = function() A.ShowWalkthrough() end })
+end
+
 -- The options of the settings page. Each is also kept by its saved field, so Start here shows the same.
 local function AddOptions(A, o)
     local options = {}
@@ -601,6 +619,7 @@ local function AddOptions(A, o)
         for _, option in ipairs(T.ChatOptions()) do page[#page + 1] = option end
         for _, option in ipairs(T.ThemeOptions()) do page[#page + 1] = option end
         page = T.Boxes(page)
+        A.settingsWindow = BoxWindow(A, page)   -- with its big button first on the page
         T.MoreOptions(page)
         LAM:RegisterOptionControls(id, page)
         T.StylePanel(A.settingsPanel)
@@ -610,7 +629,7 @@ local function AddOptions(A, o)
     function A.OpenSettings()
         A.HideGuide()
         A.HidePage()
-        LibAddonMenu2:OpenToPanel(A.settingsPanel)
+        A.settingsWindow:Show()
     end
 end
 
@@ -747,26 +766,9 @@ local function AddWalk(A, o)
     end
 end
 
--- What each box shows, in one line.
-local BOX_HINTS = {
-    alerts = SI_LIBFURY_SH_BOX_ALERTS,
-    cross = SI_LIBFURY_SH_BOX_CROSS,
-    deb = SI_LIBFURY_SH_BOX_DEB,
-    grid = SI_LIBFURY_SH_BOX_GRID,
-    keep = SI_LIBFURY_SH_BOX_KEEP,
-    list = SI_LIBFURY_SH_BOX_LIST,
-    live = SI_LIBFURY_SH_BOX_LIVE,
-    meter = SI_LIBFURY_SH_BOX_METER,
-    res = SI_LIBFURY_SH_BOX_RES,
-    rhythm = SI_LIBFURY_SH_BOX_RHYTHM,
-    sets = SI_LIBFURY_SH_BOX_SETS,
-    trk = SI_LIBFURY_SH_BOX_TRK,
-    warn = SI_LIBFURY_SH_BOX_WARN,
-}
-
--- Start here in seven steps, the same in every role toolset. What differs comes in def:
--- { title, idea, will = { ids }, where = id, whereMore = { { field, hint } }, act = { title, boxes, more }, glance =
--- { idea, boxes, others }, fightsHint, test = { title, idea, steps, hint }, done = { follow, open, again, settings } }.
+-- Start here in five steps, the same in every role toolset. What differs comes in def: { title, idea, will = { ids },
+-- where = id, whereMore = { { field, hint } }, fightsHint, test = { title, idea, steps, hint }, done = { follow, open,
+-- again, settings } }. def.act and def.glance are not shown any more: the kit of step two turns the boxes on.
 local function AddGuideSteps(A, o)
     local W = A.Walk
     local G   -- T.Guide; the theme is made after this file ran
@@ -782,15 +784,6 @@ local function AddGuideSteps(A, o)
         return button
     end
 
-    local function Boxes(keys, more)
-        local controls = {}
-        for i, key in ipairs(keys) do
-            controls[i] = Switch(key .. "On", BOX_HINTS[key], Roles.Pieces.byKey[key].title)
-        end
-        for _, each in ipairs(more or {}) do controls[#controls + 1] = Switch(each[1], each[2]) end
-        return controls
-    end
-
     -- "See them and place them": the boxes that are on, on the screen, ready to drag.
     function W.Place()
         local function Move(back) A.Theme.StartMoving(back) end
@@ -804,15 +797,21 @@ local function AddGuideSteps(A, o)
     local function Where(def)
         local controls = {}
         for i, step in ipairs(o.steps) do
-            controls[i] = { type = "button", name = step.name, hint = step.text, func = function() A.PickStep(i) end }
+            controls[i] = { type = "button", name = step.name, hint = step.text, func = function()
+                A.PickStep(i)
+                Roles.BattleHud.Kits.Ask(A, i)
+            end }
         end
         controls[#controls + 1] = G.Text(function()
             local step = A.Step()
             return string.format(GetString(SI_LIBFURY_SH_YOUR_PICK), step and step.name or GetString(SI_LIBFURY_SH_NONE_YET))
         end, "GOOD")
         for _, each in ipairs(def.whereMore or {}) do controls[#controls + 1] = Switch(each[1], each[2]) end
-        controls[#controls + 1] = G.Know(SI_LIBFURY_ROLE_SH2_KNOW)
-        return { title = def.where, idea = SI_LIBFURY_ROLE_SH2_IDEA, controls = controls }
+        local function Hud() A.ShowBattleHud() end
+        local function HudWindow() return Roles.BattleHud.Window() end
+        controls[#controls + 1] = Hint(W.Away(nil, SI_LIBFURY_BH_OPEN, SI_LIBFURY_BH_OPEN_TIP, Hud, HudWindow), SI_LIBFURY_ROLE_SH2_HUD)
+        controls[#controls + 1] = G.Know(SI_LIBFURY_ROLE_SH2_KNOW_KIT)
+        return { title = def.where, idea = SI_LIBFURY_ROLE_SH2_IDEA_KIT, controls = controls }
     end
 
     local function Fights(def)
@@ -861,16 +860,6 @@ local function AddGuideSteps(A, o)
             return G.Welcome(def.title, def.idea, def.will, { G.Word(SI_LIBFURY_ROLE_SH1_BOX) })
         end)
         Add(function() return Keep(Where(def)) end)
-        Add(function()
-            local act = def.act
-            return Keep({ title = act.title, idea = SI_LIBFURY_ROLE_SH3_IDEA,
-                controls = W.Add(Boxes(act.boxes, act.more), { W.Place() }) })
-        end)
-        Add(function()
-            local glance = def.glance
-            return Keep({ title = SI_LIBFURY_ROLE_SH4_TITLE, idea = glance.idea,
-                controls = W.Add(Boxes(glance.boxes), { W.Place(), G.Text(glance.others) }) })
-        end)
         Add(function() return Keep(Fights(def)) end)
         Add(function() return Test(def.test) end)
         Add(function() return Done(def.done, made) end)

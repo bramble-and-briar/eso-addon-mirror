@@ -1,7 +1,63 @@
 # Fury's Quality of Life changelog
 
+## 2026.12.29.04
+- The Overview page's "How it works" describes the settings window as it is now: groups on the left with a count, one row per feature, Only what is on. It still described the old list. A reload of the UI is enough.
+
+## 2026.12.29.03
+- **The addon checker (Fury's QoL Addon Toolset) moved out of Quality of Life.** It is an addon of its own now, Fury's Addon Test Bench: in Minion, search for Fury's Addon Test Bench. The first time you log in with it, it takes over your settings and recordings, and /fchecker opens it as before.
+- The folder FurysQualityOfLifeChecker stays in this download with nothing in it that runs, only so that what you saved can move. Its box in the settings and its side panel button are gone.
+
+## 2026.12.29.02
+- **New players notice Start here.** On a new install the Start here button is bright until the guide is finished, says "Continue: step 2 of 7" when you stopped on the way, and the settings window asks "New here?" on top. Skip closes the guide. Nothing changes if you already had the addon.
+- Needs LibFury 2026.12.29.08. A reload of the UI is enough.
+
+## 2026.12.29.01
+- **Restart the game once after this update** (a reload of the UI is not enough): the addon has one new picture.
+- Side panel: the Housefly button has its own picture now, a white house with wings, violet while you fly. The old one was too dark to see.
+
+## 2026.12.28.01
+- Size: the settings are now also sorted into the six kinds at login, so both the window and the game's page read one list.
+- **Restart the game once after this update** (a reload of the UI is not enough): the addon has one new file. Needs LibFury 2026.12.28.31 or newer.
+- Settings made easy to use. The main window (/fqol) now sorts every feature by **what it does for you**, in six kinds: **Do it for me**, **Tell me**, **Don't ask me**, **Show me**, **Tidy the game's own screens**, **House and game**. Each feature is one short row, and the choices that repeat are **small buttons at the end of the row**: Button and By itself, Alert, Sound and Chat, Skip it, Show and Hide the game's, On. Click a row and the rest of its settings are on the card on the right. **Only what is on** shows just what you use, and the search box finds a row by any word on its card.
+- The game's settings page (Settings > Addons > Fury's Quality of Life) starts with one **big button** that opens that window. Every setting is still on the page, now under the same six kinds, one box per row.
+- No setting was added, removed or changed, and nothing you set is touched: the same 249 settings are only sorted another way.
+
+## 2026.12.27.06
+- Leads window: the headings of the number columns (such as Lore left) show whole in every language.
+
+## 2026.12.27.05
+- **Restart the game once after this update** (a reload of the UI is not enough): the addon has new files, and the game only finds new files at a start.
+- Tidied up the code: long files and functions are split by job. Nothing you see or do changes.
+
+## 2026.12.27.04
+- Auto repair, auto charge and Lock worn gear say in chat what really happened. They used to say it at once, even when the game then refused. The line comes a second later now.
+- Auto refine counts a batch once the station has finished it.
+- Run scorecard: at its smallest size the version no longer sits on the Close button.
+- Code shared with other Fury addons (the armory look, drop-downs, the auto deconstruct pop-up) comes from LibFury now. Nothing looks different.
+- Needs LibFury 2026.12.27.07.
+
+## 2026.12.27.03
+- Run scorecard: a long summary line no longer runs over the headings, and the boss column no longer runs under the scroll bar.
+- Crafting order: when the box is changed while "You already have this order" is open, the pieces are saved under the name they were ordered with, and the newly pasted order stays in the box.
+- Auto deconstruct and auto refine: no error, and no second end, when the game refuses a batch while it is being sent.
+- Destroy event writs says how many are really gone. Open all no longer counts a container you locked or moved.
+- Chat windows: pointing at the tab brings the window up and lights the tab again.
+- Group finder window: nothing arrives any more after you turn it off.
+- Armory style: loading a build without a saved look stops the look of the build loaded before it. The Last saved and Last loaded orders update at once.
+
+## 2026.12.27.02
+- Holds 2026.12.26.08, 2026.12.26.09 and 2026.12.27.01 together.
+
 ## 2026.12.27.01
 - Fixed: with "Match the main chat" on, the extra chat windows and Loot history turned lighter while the main chat was idle. They stay as dark as the main chat now.
+
+## 2026.12.26.09
+- Crafting order: enchantments ordered without a piece of gear are read now (they showed "Can't read this piece"). Their glyphs show in the order, are made one after another when you open an enchanting station, and are counted, mailed and asked for as COD like the other pieces. If runes or skill are missing, a chat line says so.
+- Crafting order: the Add button now says "to the crafting queue". Gear still goes into Lazy Set Crafter's queue.
+
+## 2026.12.26.08
+- Crafting order: "Mail with the tip as COD" now splits the tip over all mails of an order. Each mail asks for its pieces' share, and together they ask for exactly the tip. Until now only the first mail had COD, and the others could be kept without paying. The mail says which part of the tip it asks for.
+- Crafting order: pieces you finish on another day can go out with the rest of the tip as COD too.
 
 ## 2026.12.26.07
 - Fixed: in the Group finder window, "Blink last boss groups" and "Also alert me on any last boss group" never found a group. The word filter that hides groups had the same fault and hid nothing.

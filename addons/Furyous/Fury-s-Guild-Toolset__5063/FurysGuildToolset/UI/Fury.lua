@@ -64,3 +64,32 @@ local ROW_LOOK = {
 }
 -- LibFury does the ESO-theme restyle of the XML controls listed above.
 A.ThemeRow = A.Theme.ThemeXml("FurysGuildToolset", XML_LOOK, ROW_LOOK)
+
+-- The parts of a panel built in code: a line of text, and a text box in the game's frame (answers frame, box).
+function A.Label(name, parent, text, font, color)
+    local T = A.Theme
+    local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
+    label:SetFont(font or T.FONT_BODY)
+    label:SetText(text or "")
+    T.Paint(label, color or T.TEXT)
+    return label
+end
+
+function A.EditBox(name, parent, multi, maxChars, tip)
+    local T = A.Theme
+    local back = WINDOW_MANAGER:CreateControlFromVirtual(name, parent, multi and "ZO_MultiLineEditBackdrop_Keyboard"
+        or "ZO_SingleLineEditBackdrop_Keyboard")
+    local edit = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Box", back, multi and "ZO_DefaultEditMultiLineForBackdrop"
+        or "ZO_DefaultEditForBackdrop")
+    edit:SetMaxInputChars(maxChars)
+    if multi then
+        edit:SetMultiLine(true)
+        edit:SetNewLineEnabled(true)
+    else
+        edit:SetHandler("OnEnter", function(control) control:LoseFocus() end)
+    end
+    edit:SetHandler("OnEscape", function(control) control:LoseFocus() end)
+    T.SkinEdit(back, edit)
+    if tip then A.Theme.Tip(back, tip) end
+    return back, edit
+end

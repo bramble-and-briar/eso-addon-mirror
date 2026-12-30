@@ -3,6 +3,7 @@
 -- Rein ID-basiert ohne Namens-Fallbacks.
 
 Rotations = Rotations or {}
+local Rotations = Rotations
 Rotations.SkillDB = Rotations.SkillDB or {}
 local HelixSkillDB = Rotations.SkillDB
 
@@ -408,11 +409,11 @@ HelixSkillDB.Groups = {
         werewolf         = true,
     },
     ww_bloodthirst = {
-        ids      = { 137164, 137184 }, -- Wildes Blutbad, Brutales Blutbad (Anspringen-Folgeangriff)
-        family   = "family:ww_pounce",
+        ids      = { 137164, 137184, 137185, 137257 }, -- Wildes Blutbad, Brutales Blutbad / Gemetzel (Anspringen-Folgeangriff)
+        family   = "family:ww_bloodthirst",
         type     = "DOT",
         priority = 3,
-        duration = 9,
+        duration = 10,
         werewolf = true,
     },
 
@@ -444,13 +445,8 @@ HelixSkillDB.Groups = {
         duration = 20,
         werewolf = true,
     },
-    ww_carnage = {
-        ids      = { 137185, 137257 }, -- Gemetzel-Folgeangriff
-        type     = "EXEC",
-        priority = 10,
-        execute  = true,
-        werewolf = true,
-    },
+    -- ww_carnage IDs (137185, 137257) sind jetzt in ww_bloodthirst integriert
+
     ww_howl = {
         ids      = { 58096, 58879, 58885 }, -- Durchdringendes Heulen & Morphs
         type     = "SPAM",

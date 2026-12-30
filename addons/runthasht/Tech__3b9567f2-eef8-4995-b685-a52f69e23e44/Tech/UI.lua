@@ -11,6 +11,7 @@
       sets     TechSetsWindow     gear set icons             (SetTracker.lua)
       debuffs  TechDebuffsWindow  Major debuff icons         (DebuffTracker.lua)
       siege    TechSiegeWindow    siege icons                (SiegeTracker.lua)
+      riposte  TechRiposteWindow  Riposte Champion star      (RiposteTracker.lua)
       perf     TechPerfWindow     FPS and ping               (PerfMeter.lua)
 
     Offsets count from the centre of the screen, except for frames made
@@ -31,7 +32,7 @@
       name: just the "4.2s" countdown, with an optional caster initial or
       name (Settings > Bar label).
     * One update loop (50 ms) drives the alert fade, every bar and the
-      three icon trackers. It only runs while something is on screen.
+      icon trackers. It only runs while something is counting down.
 ]]
 
 local Tech = Tech
@@ -463,6 +464,7 @@ local function UpdateAll()
     busy = Tech.Sets.Update(now) or busy
     busy = Tech.Debuffs.Update(now) or busy
     busy = Tech.Siege.Update(now) or busy
+    busy = Tech.Riposte.Update(now) or busy
     if not busy and not state.preview and not Tech.IsLayoutMode() then
         StopUpdates()
     end
@@ -531,6 +533,7 @@ function UI.ApplyLayout()
     Tech.Sets.ApplyLayout()
     Tech.Debuffs.ApplyLayout()
     Tech.Siege.ApplyLayout()
+    Tech.Riposte.ApplyLayout()
     Tech.Perf.ApplyLayout()
     UI.RefreshHints()
     UI.RequestUpdate()

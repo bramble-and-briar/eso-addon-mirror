@@ -1,10 +1,8 @@
--- Read the public unit-attribute-visualizer API, then keep its
--- ADD/UPDATE/REMOVE sequence as the authoritative active visual.
--- This follows the native power-shield module's aggregate update semantics
--- without importing native source or changing its frames.
+-- Independent trackers for public native damage absorption and healing absorption.
+-- Each follows native aggregate visual lifecycle and sequence; no game frames modified.
 local A=CZHealthBars
+local function newTracker(visualType,suffix,field)
 local S={units={},counts={add=0,update=0,remove=0,ignored=0,empty=0}}
-A.Shield=S
 local EM=EVENT_MANAGER
 local function number(v)
     return type(v)=="number" and v==v and math.abs(v)<1e12
@@ -13,7 +11,7 @@ local function amount(v)
     if number(v) then return math.max(0,v) end
 end
 local function query(tag)
-    local v,_,seq=GetUnitAttributeVisualizerEffectInfo(tag,ATTRIBUTE_VISUAL_POWER_SHIELDING,
+    local v,_,seq=GetUnitAttributeVisualizerEffectInfo(tag,visualType,
         STAT_MITIGATION,ATTRIBUTE_HEALTH,COMBAT_MECHANIC_FLAGS_HEALTH)
     return amount(v),number(seq) and seq or nil
 end
@@ -21,7 +19,7 @@ local function applySnapshot(tag,state,now)
     local v,seq=query(tag)
     state.lastSample=now
     state.snapshot=v
-    if v==nil or (v==0 and (seq==nil or (state.eventSeen and state.active))) then
+    if v==nil or (v==0 and (seq==nil or (field=="shield" and state.eventSeen and state.active))) then
         -- A missing transient snapshot is not a removal event. The
         -- last sequence-confirmed shield remains until updated/removed.
         if state.value and state.value>0 then S.counts.empty=S.counts.empty+1 end
@@ -104,7 +102,7 @@ function S.event(tag,id,kind,oldValue,newValue,seq,now)
     S.counts[kind]=S.counts[kind]+1
 end
 function S.reset()
-    S.units={};A.shield=0;S.counts={add=0,update=0,remove=0,ignored=0,empty=0}
+    S.units={};A[field]=0;S.counts={add=0,update=0,remove=0,ignored=0,empty=0}
 end
 function S.clearGroup()
     for tag in pairs(S.units) do if tag~="player" then S.units[tag]=nil end end
@@ -120,7 +118,7 @@ local function eventIdentity(tag)
     return A.Group.shieldIdentity(tag)
 end
 local function relevant(visual,stat,attribute,power)
-    return visual==ATTRIBUTE_VISUAL_POWER_SHIELDING and stat==STAT_MITIGATION
+    return visual==visualType and stat==STAT_MITIGATION
         and attribute==ATTRIBUTE_HEALTH and power==COMBAT_MECHANIC_FLAGS_HEALTH
 end
 local function onAdded(_,tag,visual,stat,attribute,power,value,_,seq)
@@ -142,7 +140,7 @@ function S.init()
     -- Same exact unitTag filter used by the native visualizer. Known
     -- group-tag slots only; no combat-event matching or ungrouped units.
     local function register(tag)
-        local name="CZHealthBarsShield"..tag
+        local name="CZHealthBars"..suffix..tag
         for event,callback in pairs({
             [EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED]=onAdded,
             [EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED]=onUpdated,
@@ -161,7 +159,12 @@ function S.init()
 end
 function S.status()
     local st=S.units.player or {}
-    d("CZ shield | event="..tostring(st.source or "none").." | seq="..tostring(st.seq or "-")..
+    d("CZ "..field.." | event="..tostring(st.source or "none").." | seq="..tostring(st.seq or "-")..
         " | last API="..tostring(st.snapshot or "-").." | add="..S.counts.add.." update="..S.counts.update..
         " remove="..S.counts.remove.." missing="..S.counts.empty.." ignored="..S.counts.ignored)
 end
+
+return S
+end
+A.Shield=newTracker(ATTRIBUTE_VISUAL_POWER_SHIELDING,"Shield","shield")
+A.Trauma=newTracker(ATTRIBUTE_VISUAL_TRAUMA,"Trauma","trauma")

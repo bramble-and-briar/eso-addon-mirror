@@ -1,6 +1,12 @@
 VisualKeybinds Changelog
 ========================
 
+v1.1.2
+- Shortened ## Description in VisualKeybinds.txt to stay well under ESO's 301-byte manifest line limit.
+- Replaced all unverified KEY_* globals in Layouts.lua and VisualKeybinds.lua with exact ESO API constants (including KEY_MOUSEWHEEL_UP/DOWN, KEY_OEM_3_TICK, KEY_OEM_4_LEFT_SQUARE_BRACKET, KEY_OEM_5_BACK_SLASH, KEY_OEM_6_RIGHT_SQUARE_BRACKET, KEY_NUMPAD_SLASH, KEY_NUMPAD_STAR, KEY_NUMPAD_ADD, and KEY_SHIFT).
+- Scoped account-wide SavedVariables per server via GetWorldName() to prevent cross-server overwrites.
+- Localized the VisualKeybinds namespace table in Layouts.lua and VisualKeybinds.lua per ESOUI best practices.
+
 v1.0.1
 - Updated Author in VisualKeybinds.txt to Mystara.
 - Added missing ESO manifest directives (AddOnVersion, IsLibrary).

@@ -1,7 +1,7 @@
 -- Addition by @Irnp to the Alternative Group Frames (AGF) module.
 -- License: GPL-3.0, see LICENSE.
 -- Модуль: вид полосок здоровья союзников.
-local M = ALTGF_MODULES
+local M = RaidTools.ALTGF_MODULES
 local TEX = "dEboshRaidTools/Modules/AltGroupFrames/textures/"
 
 M.AddDefaults({
@@ -28,7 +28,7 @@ local function PaintLow(frame)
 	frame.isLow = true
 end
 
-ZO_PostHook(ALTGF_UnitFrameClass, "RefreshView", function(frame)
+ZO_PostHook(RaidTools.ALTGF_UnitFrameClass, "RefreshView", function(frame)
 	local sv = M.sv
 	frame.healthBarControl:SetTexture(TEX .. "bar_" .. sv.BAR_TEXTURE .. ".dds")
 	GetControl(frame.control, "Background"):SetColor(unpack(sv.BG_COLOR))
@@ -42,7 +42,7 @@ ZO_PostHook(ALTGF_UnitFrameClass, "RefreshView", function(frame)
 	end
 end)
 
-ZO_PostHook(ALTGF_UnitFrameClass, "OnUpdateHp", function(frame)
+ZO_PostHook(RaidTools.ALTGF_UnitFrameClass, "OnUpdateHp", function(frame)
 	if IsLow(frame) then
 		PaintLow(frame)
 	elseif frame.isLow then
@@ -52,11 +52,11 @@ ZO_PostHook(ALTGF_UnitFrameClass, "OnUpdateHp", function(frame)
 end)
 
 -- смена роли/цветов не должна сбивать подсветку низкого HP
-ZO_PostHook(ALTGF_UnitFrameClass, "RefreshColor", function(frame)
+ZO_PostHook(RaidTools.ALTGF_UnitFrameClass, "RefreshColor", function(frame)
 	if IsLow(frame) then PaintLow(frame) end
 end)
 
-CALLBACK_MANAGER:RegisterCallback(ALT_GROUP_FRAMES.EVENT.MANAGER_CREATED, function()
+CALLBACK_MANAGER:RegisterCallback(RaidTools.ALT_GROUP_FRAMES.EVENT.MANAGER_CREATED, function()
 	local function Option(...) return M.Option(M.Refresh, ...) end
 	M.AddSection("Полоски здоровья", {
 		Option("dropdown", "BAR_TEXTURE", "Текстура", {

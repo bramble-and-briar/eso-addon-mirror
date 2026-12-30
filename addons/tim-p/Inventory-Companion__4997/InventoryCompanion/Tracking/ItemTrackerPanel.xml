@@ -3,6 +3,11 @@
 		<Control name="InventoryCompanion_ItemTrackerRow_Multi_Template" virtual="true" mouseEnabled="true">           
             <Dimensions x="320" y="22" />
             <Controls>
+                <Texture name="$(parent)Divider" color="FFFFFF" alpha="0.18" mouseEnabled="false" hidden="true">
+                    <Dimensions y="1" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="-1" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="-1" />
+                </Texture>
                 <!-- Visual Expand Indicator (not clickable on its own) -->
                 <Texture name="$(parent)ExpandIcon" mouseEnabled="false">
                     <Dimensions x="18" y="18" />
@@ -21,7 +26,7 @@
                 </Label>
 
                 <!-- Count (Far Right) -->
-                <Label name="$(parent)Count" parentKey="sigmaCount" font="ZoFontGameMedium" color="FFFFCC" text="0" horizontalAlignment="RIGHT" mouseEnabled="false">
+                <Label name="$(parent)Count" font="ZoFontGameMedium" color="FFFFCC" text="0" horizontalAlignment="RIGHT" mouseEnabled="false">
                     <Dimensions x="0" y="22" />
                     <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-4" offsetY="2" />
                 </Label>
@@ -72,7 +77,7 @@
                     </Controls>
                 </Control>
 
-                <Backdrop name="$(parent)BG" inset1="1" inset2="1" inset3="-1" inset4="-1" mouseEnabled="false">
+                <Backdrop name="$(parent)BG" mouseEnabled="false">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Container" relativePoint="TOPLEFT" offsetX="-10" offsetY="-4"/>
                     <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)Container" relativePoint="BOTTOMRIGHT" offsetX="10" offsetY="4"/>
                     <Edge file="EsoUI/Art/ChatWindow/chat_BG_edge.dds" edgeFileWidth="256" edgeFileHeight="256" edgeSize="1"/>

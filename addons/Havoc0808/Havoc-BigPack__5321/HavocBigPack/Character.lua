@@ -1,3 +1,4 @@
+local HavocBigPack, BOTTOMRIGHT, MOUSE_BUTTON_INDEX_LEFT, TOPLEFT, ipairs, math = HavocBigPack, BOTTOMRIGHT, MOUSE_BUTTON_INDEX_LEFT, TOPLEFT, ipairs, math
 -- Havoc BigPack: cosmetic character window module.
 -- Only decorates and repositions the original ESO controls.
 local ADDON="HavocBigPack"
@@ -5,7 +6,7 @@ local EM,WM=EVENT_MANAGER,WINDOW_MANAGER
 local settings,active,drag,sharedBG,sharedAlpha
 local panels={}
 
-local function tr(de,en) return HavocBigPackLocale.IsGerman() and de or en end
+local function tr(de,en) return HavocBigPack.Locale.IsGerman() and de or en end
 local function rememberAnchors(c)
     local anchors={}
     for i=0,c:GetNumAnchors()-1 do
@@ -118,7 +119,7 @@ end
 local function initialize(_,name)
     if name~=ADDON then return end
     EM:UnregisterForEvent(ADDON.."Character",EVENT_ADD_ON_LOADED)
-    settings=ZO_SavedVars:NewAccountWide("HavocBigPackCharacterSettings",1,nil,{enabled=true,positions={}})
+    settings=HavocBigPack.NewWorldSavedVars("HavocBigPackCharacterSettings",1,nil,{enabled=true,positions={}})
     if not STATS_SCENE then return end
     sharedBG=ZO_SharedStatsBackground and ZO_SharedStatsBackground:GetNamedChild("BG")
     add("Stats","right",ZO_StatsPanel,STATS_FRAGMENT,tr("CHARAKTER","CHARACTER"))

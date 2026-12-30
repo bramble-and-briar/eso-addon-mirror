@@ -8,7 +8,8 @@
 -- Sticker Book, companion gear, junk, stolen, or still tradeable to your group.
 --
 -- Only the backpack, only what the station you are at can take, and only once the station is
--- quiet, so a writ add-on crafting there is not interrupted.
+-- quiet, so a writ add-on crafting there is not interrupted. A message at the top of the screen
+-- says what it is doing, and when it is done.
 
 AutoDeconstruct = AutoDeconstruct or {}
 local D = AutoDeconstruct
@@ -17,14 +18,17 @@ local NAME = "AutoDeconstruct"
 D.SETTLE_MS = 1500 -- how long the station must be quiet before it looks
 D.LANDED_MS = 500 -- how long after the game says it is done before the bag is looked at
 D.WAIT_MS = 5000 -- how long it gives the game to break a message down
+D.LINGER_MS = 4000 -- how long the last message stays on screen
+D.TOP = 140 -- how far down the screen the message is
+D.COLOURS = { working = { 1, 0.82, 0.3 }, done = { 0.45, 0.9, 0.45 }, nothing = { 0.85, 0.85, 0.85 }, trouble = { 1, 0.5, 0.35 } }
 D.MOST_NAMES = 3 -- how many it names when it says what it broke down
 D.CHECK_NAMES = 8 -- and in /dc check
 D.ROLES = { "auto", "magicka", "stamina", "health" }
-D.DEFAULTS = { on = false, purple = false, role = "auto" }
+D.DEFAULTS = { on = false, purple = false, role = "auto", show = true }
 
 local HELP = "AutoDeconstruct: /dc on or /dc off (for this character), /dc purple (off-role purple too, on or off), "
 	.. "/dc magicka, /dc stamina, /dc health or /dc auto (this character's role), /dc check (what it would break down and what it keeps, and why), "
-	.. "/dc now (do it at this station, even when off)."
+	.. "/dc now (do it at this station, even when off), /dc show (the message on screen, on or off)."
 
 local function say(text)
 	if CHAT_ROUTER and CHAT_ROUTER.AddSystemMessage then
@@ -53,7 +57,10 @@ function D.Sane(saved)
 	local out = {}
 	for key, default in pairs(D.DEFAULTS) do
 		out[key] = default
-		local value = type(saved) == "table" and saved[key] or nil
+		local value = nil
+		if type(saved) == "table" then
+			value = saved[key]
+		end
 		if type(default) == "boolean" and type(value) == "boolean" then
 			out[key] = value
 		elseif key == "role" and isRole(value) then
@@ -277,7 +284,8 @@ end
 
 local function status()
 	return "AutoDeconstruct is " .. (D.saved.on and "on" or "off") .. " for this character. " .. roleText()
-		.. " Purple: " .. (D.saved.purple and "broken down when off role" or "kept") .. "."
+		.. " Purple: " .. (D.saved.purple and "broken down when off role" or "kept") .. ". Message on screen: "
+		.. (D.saved.show and "on" or "off") .. "."
 end
 
 D.PILES = {
@@ -321,18 +329,97 @@ function D.Report()
 	return lines
 end
 
+-- ---- on screen ----
+
+local function build()
+	if not (WINDOW_MANAGER and GuiRoot) then
+		return
+	end
+	local window = WINDOW_MANAGER:CreateTopLevelWindow(NAME .. "Window")
+	window:SetDrawTier(DT_HIGH)
+	window:SetDrawLayer(DL_OVERLAY)
+	window:SetMouseEnabled(false)
+	window:SetDimensions(960, 64)
+	window:SetAnchor(TOP, GuiRoot, TOP, 0, D.TOP)
+	window:SetHidden(true)
+	local back = WINDOW_MANAGER:CreateControl(NAME .. "Back", window, CT_TEXTURE)
+	back:SetAnchorFill(window)
+	back:SetColor(0, 0, 0, 0.75)
+	local text = WINDOW_MANAGER:CreateControl(NAME .. "Text", window, CT_LABEL)
+	text:SetFont("ZoFontGamepadBold34")
+	text:SetAnchor(CENTER, window, CENTER, 0, 0)
+	text:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+	text:SetDrawLevel(1)
+	D.window, D.text = window, text
+end
+
+local function hide()
+	EVENT_MANAGER:UnregisterForUpdate(NAME .. "Hide")
+	D.working = false
+	if D.window then
+		D.window:SetHidden(true)
+	end
+end
+
+-- Puts a message on screen. "working" stays until something replaces it; the others say how it
+-- ended, and go away by themselves.
+local function show(kind, message)
+	if not (D.window and D.saved.show and D.TakesGear(D.station)) then
+		return
+	end
+	hide()
+	D.working = kind == "working"
+	local colour = D.COLOURS[kind]
+	D.text:SetColor(colour[1], colour[2], colour[3], 1)
+	D.text:SetText(message)
+	D.window:SetHidden(false)
+	if not D.working then
+		EVENT_MANAGER:RegisterForUpdate(NAME .. "Hide", D.LINGER_MS, hide)
+	end
+end
+
+local function items(count)
+	return count .. (count == 1 and " item" or " items")
+end
+
+-- Is this a station that takes armour, weapons or jewellery? The others are left without a message.
+function D.TakesGear(station)
+	if not station then
+		return false
+	end
+	local craft = station.craft
+	return station.universal or craft ~= nil and (craft == CRAFTING_TYPE_BLACKSMITHING or craft == CRAFTING_TYPE_CLOTHIER
+		or craft == CRAFTING_TYPE_WOODWORKING or craft == CRAFTING_TYPE_JEWELRYCRAFTING)
+end
+
 -- ---- doing ----
 
 local function busy()
 	return asks(IsAwaitingCraftingProcessResponse)
 end
 
+-- Is there still something for it to do at this station?
+function D:Wanted()
+	return self.station ~= nil and not self.finished and (self.saved.on or self.forced)
+end
+
+local function showWaiting()
+	show("working", "Waiting for other crafting to finish...")
+end
+
 -- Look again once the station has been quiet for a moment.
 function D:Wake()
 	EVENT_MANAGER:UnregisterForUpdate(NAME .. "Check")
-	if not self.station or self.finished or not (self.saved.on or self.forced) then
+	if self.waiting then
+		return -- it goes on by itself once these are gone
+	end
+	if not self:Wanted() then
+		if self.working then
+			hide()
+		end
 		return
 	end
+	show("working", "Checking your backpack...")
 	EVENT_MANAGER:RegisterForUpdate(NAME .. "Check", self.SETTLE_MS, function()
 		EVENT_MANAGER:UnregisterForUpdate(NAME .. "Check")
 		D:Step()
@@ -347,9 +434,27 @@ local function tellGone()
 	D.gone = {}
 end
 
-local function finish()
+-- Everything at this station is done. `kind` and `message` say how it ended, when it was not
+-- simply done.
+local function finish(kind, message)
+	if kind then
+		show(kind, message)
+	elseif #D.gone > 0 then
+		show("done", "Done: " .. items(#D.gone) .. " broken down")
+	else
+		show("nothing", "Nothing to break down")
+	end
 	tellGone()
 	D.finished, D.forced = true, false
+end
+
+-- Some would not go: how many did, and how many did not.
+local function finishShort(left)
+	if #D.gone > 0 then
+		finish("trouble", items(#D.gone) .. " broken down, " .. left .. " could not be")
+	else
+		finish("trouble", "Could not break down " .. items(left))
+	end
 end
 
 local function send()
@@ -362,10 +467,11 @@ end
 
 -- Breaks down the next message's worth, if there is any and the station is quiet.
 function D:Step()
-	if not self.station or self.waiting or self.finished or not (self.saved.on or self.forced) then
+	if self.waiting or not self:Wanted() then
 		return
 	end
 	if busy() then
+		showWaiting()
 		return -- the game says when it is done, and that wakes it
 	end
 	local list = self.Sort(self.station).go
@@ -378,7 +484,7 @@ function D:Step()
 	end
 	if self.private then
 		say("AutoDeconstruct: the game does not let add-ons break things down here. /dc check lists what it would, for you to do by hand.")
-		finish()
+		finish("trouble", "The game does not let add-ons break things down here")
 		return
 	end
 	local most = MAX_ITEM_SLOTS_PER_DECONSTRUCTION or 100
@@ -391,10 +497,12 @@ function D:Step()
 		batch[#batch + 1] = piece
 	end
 	if #batch == 0 then
-		finish()
+		finishShort(#list)
 		return
 	end
 	self.waiting = batch
+	local done = #self.gone
+	show("working", "Breaking down " .. items(done + #list) .. (done > 0 and ": " .. done .. " done..." or "..."))
 	send()
 	EVENT_MANAGER:RegisterForUpdate(NAME .. "Wait", self.WAIT_MS, function()
 		D:Landed(true)
@@ -424,9 +532,12 @@ function D:Landed(timeUp)
 		self.gone[#self.gone + 1] = piece
 	end
 	if #gone == 0 then
-		tellGone()
+		finishShort(#self.Sort(self.station).go)
 		say("AutoDeconstruct could not break down " .. names(batch, self.MOST_NAMES) .. ". It will try again at the next station.")
-		finish()
+		return
+	end
+	if not self:Wanted() then
+		finish() -- switched off part way
 		return
 	end
 	self:Step()
@@ -443,8 +554,9 @@ function D:Closed()
 	EVENT_MANAGER:UnregisterForUpdate(NAME .. "Check")
 	EVENT_MANAGER:UnregisterForUpdate(NAME .. "Wait")
 	EVENT_MANAGER:UnregisterForUpdate(NAME .. "Landed")
-	if self.waiting then
-		self.waiting = nil
+	self.waiting = nil
+	if self.working then
+		hide()
 	end
 	tellGone()
 	self.station, self.forced = nil, false
@@ -474,7 +586,11 @@ end
 
 function D:Set(key, value)
 	self.saved[key] = value
-	if self.station then
+	if key == "show" then
+		if not value then
+			hide()
+		end
+	elseif self.station then
 		self.finished = false
 		self:Wake()
 	end
@@ -489,6 +605,9 @@ function D.Command(text)
 		say(status())
 	elseif word == "purple" then
 		D:Set("purple", not D.saved.purple)
+		say(status())
+	elseif word == "show" then
+		D:Set("show", not D.saved.show)
 		say(status())
 	elseif isRole(word) then
 		D:Set("role", word)
@@ -540,6 +659,11 @@ local function addSettings()
 			"on"
 		),
 		tick("Off-role purple too", "Purple gear made for another role is broken down too. Gold never is.", "purple"),
+		tick(
+			"Show a message on screen",
+			"At a crafting station, says at the top of the screen when it is checking your backpack, when it is breaking things down, and when it is done.",
+			"show"
+		),
 		{
 			type = lib.ST_DROPDOWN,
 			label = "This character's role",
@@ -584,6 +708,8 @@ local function OnLoaded(_, loadedName)
 	AutoDeconstructSaved, D.saved = D.Load(AutoDeconstructSaved)
 	D.station, D.waiting, D.finished, D.forced, D.gone = nil, nil, false, false, {}
 	D.private = IsPrivateFunction ~= nil and IsPrivateFunction("SendDeconstructMessage") or false
+	D.working = false
+	build()
 
 	EVENT_MANAGER:RegisterForEvent(NAME, EVENT_CRAFTING_STATION_INTERACT, function(_, craft, _, mode)
 		D:Opened(craft, mode)
@@ -595,12 +721,20 @@ local function OnLoaded(_, loadedName)
 		EVENT_MANAGER:RegisterForEvent(NAME, EVENT_CRAFT_STARTED, function()
 			if not D.waiting then
 				EVENT_MANAGER:UnregisterForUpdate(NAME .. "Check") -- another add-on is crafting: wait for it
+				if D:Wanted() then
+					showWaiting()
+				end
 			end
 		end)
 	end
 	EVENT_MANAGER:RegisterForEvent(NAME, EVENT_CRAFT_COMPLETED, function()
 		D:CraftDone()
 	end)
+	if EVENT_CRAFT_FAILED then
+		EVENT_MANAGER:RegisterForEvent(NAME, EVENT_CRAFT_FAILED, function()
+			D:CraftDone()
+		end)
+	end
 
 	SLASH_COMMANDS["/autodeconstruct"] = D.Command
 	SLASH_COMMANDS["/dc"] = D.Command

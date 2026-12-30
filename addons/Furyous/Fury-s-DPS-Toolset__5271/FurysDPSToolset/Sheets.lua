@@ -347,12 +347,13 @@ local function FillTwo()
         end
     end
     if rec.critDamage then
-        b.Row({ GetString(SI_FURYSDPSTOOLSET_CRITICAL_DAMAGE), zo_round(rec.critDamage.avg) .. "%", zo_round(rec.critDamage.max) .. "%" },
-            { [3] = rec.critDamage.max > 125 and "warn" or nil }, { GetString(SI_FURYSDPSTOOLSET_NOTE_CRIT) })
+        local avg, max = LibFury.Roles.CritWithBase(rec.critDamage.avg), LibFury.Roles.CritWithBase(rec.critDamage.max)
+        b.Row({ GetString(SI_FURYSDPSTOOLSET_CRITICAL_DAMAGE), zo_round(avg) .. "%", zo_round(max) .. "%" },
+            { [3] = max > LibFury.Roles.CRIT_CAP and "warn" or nil }, { GetString(SI_FURYSDPSTOOLSET_NOTE_CRIT) })
     end
     if rec.pen then
         local armor = DT.Fight.ENEMY_ARMOR
-        b.Row({ GetString(SI_FURYSDPSTOOLSET_PENETRATION), T.Num(zo_round(rec.pen.avg)), T.Num(zo_round(rec.pen.max)) },
+        b.Row({ GetString(SI_LIBFURY_PENETRATION), T.Num(zo_round(rec.pen.avg)), T.Num(zo_round(rec.pen.max)) },
             { [2] = rec.pen.avg > armor + 1500 and "warn" or nil }, { GetString(SI_FURYSDPSTOOLSET_NOTE_PEN) })
         b.Row({ GetString(SI_FURYSDPSTOOLSET_OVER_ARMOR), T.Num(math.max(0, zo_round(rec.pen.avg - armor))), Pct(rec.pen.overShare) },
             { [2] = rec.pen.avg > armor + 1500 and "warn" or nil })
@@ -416,7 +417,7 @@ local NOTES = {
         { SI_FURYSDPSTOOLSET_NORMAL, SI_FURYSDPSTOOLSET_NOTE_SPLIT },
       { SI_FURYSDPSTOOLSET_RESOURCES_EACH_SECOND, SI_FURYSDPSTOOLSET_NOTE_RESOURCES },
           { SI_LIBFURY_YOUR_STATS, SI_FURYSDPSTOOLSET_NOTE_STATS },
-      { SI_FURYSDPSTOOLSET_PENETRATION, SI_FURYSDPSTOOLSET_NOTE_PEN }, { SI_FURYSDPSTOOLSET_CRITICAL_DAMAGE, SI_FURYSDPSTOOLSET_NOTE_CRIT },
+      { SI_LIBFURY_PENETRATION, SI_FURYSDPSTOOLSET_NOTE_PEN }, { SI_FURYSDPSTOOLSET_CRITICAL_DAMAGE, SI_FURYSDPSTOOLSET_NOTE_CRIT },
       { SI_FURYSDPSTOOLSET_FIRED, SI_FURYSDPSTOOLSET_NOTE_FIRED }, { SI_FURYSDPSTOOLSET_BUFFS_ON_YOU, SI_FURYSDPSTOOLSET_NOTE_BUFFS },
       { SI_FURYSDPSTOOLSET_DAMAGE_BY_SKILL, SI_FURYSDPSTOOLSET_NOTE_BY_SKILL } },
 }

@@ -534,7 +534,7 @@ function EditorSections.BuildDiscoveryInputs(tab, discBody, panelName)
     tab.lblDiscoveryMsg = lblDiscoveryMsg
 
     local discMsgBg, discMsgEdit = CreateEditBox(
-        panelName .. "_DiscoveryMsgEdit", discBody, 510, 52, Addon.Constants.TEXT_LIMITS.SHORT_MESSAGE, true,
+        panelName .. "_DiscoveryMsgEdit", discBody, 510, Addon.JournalWidgets.MULTILINE_EDIT_HEIGHT, Addon.Constants.TEXT_LIMITS.SHORT_MESSAGE, true,
         function(val)
             local draft = Addon.QuestRepository:GetDraft()
             local idx = tab.selectedDiscoveryIndex
@@ -655,7 +655,7 @@ function EditorSections.BuildDiscoveryInputs(tab, discBody, panelName)
     tab.lblDiscParchmentBody = lblDiscParchmentBody
 
     local discParchmentBodyBg, discParchmentBodyEdit = CreateEditBox(
-        panelName .. "_DiscParchmentBodyEdit", discParchContainer, 510, 140, limits.DIALOGUE_PARCHMENT_BODY, true,
+        panelName .. "_DiscParchmentBodyEdit", discParchContainer, 510, Addon.JournalWidgets.MULTILINE_EDIT_HEIGHT, limits.DIALOGUE_PARCHMENT_BODY, true,
         function(val)
             local draft = Addon.QuestRepository:GetDraft()
             local idx = tab.selectedDiscoveryIndex
@@ -838,7 +838,7 @@ function EditorSections.BuildDialogueInputs(tab, dlgBody, panelName)
     tab.lblDlgResponse = lblDlgResponse
 
     local dlgResponseBg, dlgResponseEdit = CreateEditBox(
-        panelName .. "_DlgResponseEdit", mainContainer, 510, 52, Addon.Constants.TEXT_LIMITS.DIALOGUE_RESPONSE, true,
+        panelName .. "_DlgResponseEdit", mainContainer, 510, Addon.JournalWidgets.MULTILINE_EDIT_HEIGHT, Addon.Constants.TEXT_LIMITS.DIALOGUE_RESPONSE, true,
         function(val)
             local draft = Addon.QuestRepository:GetDraft()
             local idx = tab.selectedDialogueIndex
@@ -852,7 +852,7 @@ function EditorSections.BuildDialogueInputs(tab, dlgBody, panelName)
     tab.dlgResponseEdit = dlgResponseEdit
 
     local lblDlgAnnouncement = WINDOW_MANAGER:CreateControl(panelName .. "_LblDlgAnnouncement", mainContainer, CT_LABEL)
-    lblDlgAnnouncement:SetAnchor(TOPLEFT, mainContainer, TOPLEFT, 0, 180)
+    lblDlgAnnouncement:SetAnchor(TOPLEFT, mainContainer, TOPLEFT, 0, 268)
     if lblDlgAnnouncement.SetFont then lblDlgAnnouncement:SetFont("ZoFontGameBold") end
     lblDlgAnnouncement:SetText(Addon.Locale:Get("LABEL_DIALOGUE_ANNOUNCEMENT"))
     tab.lblDlgAnnouncement = lblDlgAnnouncement
@@ -868,7 +868,7 @@ function EditorSections.BuildDialogueInputs(tab, dlgBody, panelName)
             end
         end
     )
-    dlgAnnouncementBg:SetAnchor(TOPLEFT, mainContainer, TOPLEFT, 0, 202)
+    dlgAnnouncementBg:SetAnchor(TOPLEFT, mainContainer, TOPLEFT, 0, 290)
     tab.dlgAnnouncementBg = dlgAnnouncementBg
     tab.dlgAnnouncementEdit = dlgAnnouncementEdit
 
@@ -906,7 +906,7 @@ function EditorSections.BuildDialogueInputs(tab, dlgBody, panelName)
     tab.lblDlgVampireAltText = lblDlgVampireAltText
 
     local dlgVampireAltTextBg, dlgVampireAltTextEdit = CreateEditBox(
-        panelName .. "_DlgVampireAltTextEdit", vampireContainer, 510, 52, limits.DIALOGUE_VAMPIRE_ALT_TEXT, true,
+        panelName .. "_DlgVampireAltTextEdit", vampireContainer, 510, Addon.JournalWidgets.MULTILINE_EDIT_HEIGHT, limits.DIALOGUE_VAMPIRE_ALT_TEXT, true,
         function(val)
             local draft = Addon.QuestRepository:GetDraft()
             local idx = tab.selectedDialogueIndex
@@ -1002,7 +1002,7 @@ function EditorSections.BuildDialogueInputs(tab, dlgBody, panelName)
     tab.lblDlgParchmentBody = lblDlgParchmentBody
 
     local dlgParchmentBodyBg, dlgParchmentBodyEdit = CreateEditBox(
-        panelName .. "_DlgParchmentBodyEdit", parchmentContainer, 510, 140, limits.DIALOGUE_PARCHMENT_BODY, true,
+        panelName .. "_DlgParchmentBodyEdit", parchmentContainer, 510, Addon.JournalWidgets.MULTILINE_EDIT_HEIGHT, limits.DIALOGUE_PARCHMENT_BODY, true,
         function(val)
             local draft = Addon.QuestRepository:GetDraft()
             local idx = tab.selectedDialogueIndex
@@ -1232,4 +1232,14 @@ function EditorSections.BuildFooterButtons(tab, pane, panelName)
         tab:OnSaveDraftClicked()
     end)
     tab.btnSaveEditor:SetAnchor(TOPLEFT, pane, TOPLEFT, 0, 514)
+
+    local sizeLbl = WINDOW_MANAGER:CreateControl(panelName .. "_EditorSizeLbl", pane, CT_LABEL)
+    sizeLbl:SetDimensions(346, 34)
+    sizeLbl:SetAnchor(TOPLEFT, pane, TOPLEFT, 192, 514)
+    if sizeLbl.SetFont then sizeLbl:SetFont("ZoFontGameBold") end
+    if sizeLbl.SetColor then sizeLbl:SetColor(0.91, 0.83, 0.63, 1) end
+    if sizeLbl.SetHorizontalAlignment then sizeLbl:SetHorizontalAlignment(TEXT_ALIGN_RIGHT) end
+    if sizeLbl.SetVerticalAlignment then sizeLbl:SetVerticalAlignment(TEXT_ALIGN_CENTER) end
+    if sizeLbl.SetMaxLineCount then sizeLbl:SetMaxLineCount(1) end
+    tab.editorSizeLabel = sizeLbl
 end

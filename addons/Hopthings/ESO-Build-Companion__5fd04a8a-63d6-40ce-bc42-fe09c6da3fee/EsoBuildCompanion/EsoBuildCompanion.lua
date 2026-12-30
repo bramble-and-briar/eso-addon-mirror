@@ -33,13 +33,19 @@
 --   KN|count                    how many KI lines follow
 --   KI|kind|...                 companion gear in the backpack, as on an I line (it is left out
 --                               of the I lines: a companion's gear is no use to the player)
+--   CT|tree|points to spend|places on the Champion bar|slotted star;...   once Champion Points are
+--                               open, one per tree, followed by its stars:
+--   CS|name:flags:most points:points a stage:points that open its neighbours:points in it:links;...
+--                               flags: r a star to start from, s one that can be slotted. Left empty:
+--                               a stage of 1, neighbours opened by one stage, no points. Links are
+--                               places in this same list, joined by dots, each link written once.
 --   E|section                   a section the game would not give
 -- The text is then packed (Pack.lua: compressed, and written in base 45) and cut into pieces:
 -- each is "ESOB3:<sum of the text>:<piece>:<pieces>:<part of the packed text>".
 -- Up to version 0.4.2 the pieces were the text itself, as "ESOB2|<sum>|<piece>|<pieces>|<part>".
 
 local NAME = "EsoBuildCompanion"
-local VERSION = "0.6.0" -- the same as in the .addon file (a test checks it)
+local VERSION = "0.7.0" -- the same as in the .addon file (a test checks it)
 local FORMAT = "ESOB3"
 -- Packed text per code. With the piece's heading that fills a code of 81 modules a side, the
 -- largest that still draws at the module size the first versions used.
@@ -476,10 +482,102 @@ local function companionLines()
 	return lines
 end
 
+-- The star map itself, which only a game update changes: read once, as it takes many calls.
+-- One list per tree of { id, name, flags, most points, stage, points that open the next, links }.
+local function starMap()
+	if addon.stars then
+		return addon.stars
+	end
+	local map = {}
+	for d = 1, GetNumChampionDisciplines() do
+		local tree, place = {}, {}
+		for i = 1, GetNumChampionDisciplineSkills(d) do
+			place[GetChampionSkillId(d, i)] = i
+		end
+		for i = 1, GetNumChampionDisciplineSkills(d) do
+			local id = GetChampionSkillId(d, i)
+			local most = GetChampionSkillMaxPoints(id)
+			local stage = 1
+			if DoesChampionSkillHaveJumpPoints(id) then
+				stage = most
+				for _, points in ipairs({ GetChampionSkillJumpPoints(id) }) do
+					if points > 0 and points < stage then
+						stage = points
+					end
+				end
+			end
+			local opens = most
+			for points = 1, most do
+				if WouldChampionSkillNodeBeUnlocked(id, points) then
+					opens = points
+					break
+				end
+			end
+			local links = {}
+			for _, other in ipairs({ GetChampionSkillLinkIds(id) }) do
+				local at = place[other]
+				-- Both ends list a link; the first of the two has written it already.
+				if at and not (at < i and tree[at].joins[i]) then
+					links[#links + 1] = at
+				end
+			end
+			local joins = {}
+			for _, at in ipairs(links) do
+				joins[at] = true
+			end
+			tree[i] = {
+				id = id,
+				joins = joins,
+				head = table.concat({
+					clean(GetChampionSkillName(id)),
+					(IsChampionSkillRootNode(id) and "r" or "") .. (CanChampionSkillTypeBeSlotted(GetChampionSkillType(id)) and "s" or ""),
+					most,
+					stage > 1 and stage or "",
+					opens ~= stage and opens or "",
+				}, ":"),
+				links = table.concat(links, "."),
+			}
+		end
+		map[d] = tree
+	end
+	addon.stars = map
+	return map
+end
+
+-- The Champion stars: the whole map, with the points in each. Nothing before Champion Points open.
+local function championLines()
+	if not (IsChampionSystemUnlocked and IsChampionSystemUnlocked()) then
+		return {}
+	end
+	local lines = {}
+	local first, last = GetAssignableChampionBarStartAndEndSlots()
+	for d, tree in ipairs(starMap()) do
+		local discipline = GetChampionDisciplineId(d)
+		local places, slotted = 0, {}
+		for slot = first, last do
+			if GetRequiredChampionDisciplineIdForSlot(slot, HOTBAR_CATEGORY_CHAMPION) == discipline then
+				places = places + 1
+				local id = GetSlotBoundId(slot, HOTBAR_CATEGORY_CHAMPION) or 0
+				if id > 0 then
+					slotted[#slotted + 1] = clean(GetChampionSkillName(id))
+				end
+			end
+		end
+		lines[#lines + 1] = table.concat({ "CT", clean(GetChampionDisciplineName(discipline)), GetNumUnspentChampionPoints(discipline), places, table.concat(slotted, ";") }, "|")
+		local stars = {}
+		for i, star in ipairs(tree) do
+			local points = GetNumPointsSpentOnChampionSkill(star.id)
+			stars[i] = star.head .. ":" .. (points > 0 and points or "") .. ":" .. star.links
+		end
+		lines[#lines + 1] = "CS|" .. table.concat(stars, ";")
+	end
+	return lines
+end
+
 -- The whole export. A section the game refuses is named on an E line and the rest still goes.
 function addon.BuildText()
 	local lines = { characterLine(), "V|" .. VERSION }
-	for _, section in ipairs({ { "bars", barLines }, { "skills", skillLines }, { "gear", gearLines }, { "bag", bagLines }, { "armoury", armouryLines }, { "companions", companionLines } }) do
+	for _, section in ipairs({ { "bars", barLines }, { "skills", skillLines }, { "gear", gearLines }, { "bag", bagLines }, { "armoury", armouryLines }, { "companions", companionLines }, { "champion points", championLines } }) do
 		local ok, found = pcall(section[2])
 		if ok then
 			for _, line in ipairs(found) do

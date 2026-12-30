@@ -1,8 +1,8 @@
 ## Title: MissingBuffs
-## Description: For healers and supports. Says which of your equipped heals and buffs to cast again, and who in your group is without it. Marks anybody too far off to reach. Nothing shows while everybody is covered.
+## Description: For every class and role. Says which of your equipped heals, buffs and debuffs to cast again, and who is without it: your group, or a boss or strong enemy. Can watch your own buffs too. Marks anybody too far off to reach. Nothing shows while everything is covered.
 ## Author: Hopthings
-## Version: 1.1.0
-## AddOnVersion: 2
+## Version: 1.2.0
+## AddOnVersion: 3
 ## APIVersion: 101047 101051
 ## SavedVariables: MissingBuffsSaved
 ## OptionalDependsOn: LibHarvensAddonSettings

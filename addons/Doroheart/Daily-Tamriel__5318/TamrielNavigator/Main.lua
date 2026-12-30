@@ -57,8 +57,8 @@ function TN.PreferredJournal(snapshot,previous,focusedOnly)
             and TN.GoalSelected(g) and not TN.Data.IsSkipped(g) and not TN.Data.IsCompleted(g) then
             first=first or g
             if type(GetTrackedIsAssisted)=="function" then
-                local ok,focused=pcall(GetTrackedIsAssisted,TRACK_TYPE_QUEST,g.journalIndex)
-                if ok and focused==true then return g end
+                local focused=GetTrackedIsAssisted(TRACK_TYPE_QUEST,g.journalIndex)
+                if focused==true then return g end
             end
         end
     end
@@ -122,9 +122,9 @@ local function loaded(_, addon)
     if addon ~= TN.name then return end
     EVENT_MANAGER:UnregisterForEvent(TN.name, EVENT_ADD_ON_LOADED)
     if ZO_SavedVars and type(ZO_SavedVars.NewCharacterIdSettings) == "function" then
-        local ok, saved = pcall(ZO_SavedVars.NewCharacterIdSettings, ZO_SavedVars, "TamrielNavigatorSaved", 1, nil,
+        local saved = ZO_SavedVars:NewCharacterIdSettings( "TamrielNavigatorSaved", 1, nil,
             {unlimited=true,includePossible=false,hideBlocked=false,weights={quest=0,daily=1,skyshard=0,treasure=0,other=0},completedDaily={},excludedRepeatable={},knownRepeatable={}})
-        if ok and type(saved)=="table" then
+        if type(saved)=="table" then
             saved.unlimited=true
             saved.budgetMinutes=nil
             saved.weights={quest=0,daily=1,skyshard=0,treasure=0,other=0}
@@ -132,6 +132,19 @@ local function loaded(_, addon)
             TN.saved=saved
         else TN.NoteFailure("route.settings") end
     end
+    -- Share only the road geometry between characters on this megaserver.
+    -- Never move or reset the existing per-character quest settings.
+    if ZO_SavedVars and type(ZO_SavedVars.NewAccountWide)=="function" then
+        local world=GetWorldName()
+        if type(world)=="string" and world~="" then
+            local shared=ZO_SavedVars:NewAccountWide("TamrielNavigatorRoadsSaved",1,world,{})
+            if type(shared)=="table" then
+                TN.roadSaved=shared
+                TN.RoadGraph.ImportLocal()
+            else TN.NoteFailure("roads.settings") end
+        end
+    end
+    TN.Ground.StartRecording()
     if not TN.Travel.Init() then zo_callLater(TN.Travel.Init,1000) end
     if TN.Catalog and type(TN.Catalog.Init)=="function" then TN.Catalog.Init() end
     TN.Access.Init()
@@ -149,6 +162,11 @@ local function loaded(_, addon)
     if not SLASH_COMMANDS["/dtamdiag"] then
         SLASH_COMMANDS["/dtamdiag"]=function(arg)
             d("Daily Tamriel "..TN.version.." | "..TN.Diagnostics())
+            if type(arg)=="string" and arg:match("^%s*roads%s*$") then
+                local s=TN.RoadGraph.Stats()
+                d("Daily Tamriel roads: "..s.maps.." maps / "..s.totalNodes.." points ("..s.nodes.." current)")
+                return
+            end
             local requested=type(arg)=="string" and arg:match("^%s*text%s+(%d+)%s*$")
             local current=type(arg)=="string" and arg:match("^%s*text%s*$")
             if not requested and not current then return end
@@ -160,8 +178,8 @@ local function loaded(_, addon)
             end
             local function inspect(label,fn,...)
                 if type(fn)~="function" then return end
-                local ok,raw=pcall(fn,...)
-                if ok and type(raw)=="string" then
+                local raw=fn(...)
+                if type(raw)=="string" then
                     local display=TN.DisplayLocation(raw)
                     d(label.." | raw: "..hex(raw))
                     d(label.." | display: "..hex(display).." | "..display)
@@ -195,7 +213,10 @@ local function loaded(_, addon)
     -- Normally activation starts the guide. Handle a late add-on load too.
     zo_callLater(TN.Guide.Restore,800)
     TN.TryRegister(EVENT_MANAGER.RegisterForEvent,TN.name.."Suspend",EVENT_PLAYER_DEACTIVATED,
-        TN.Guide.OnPlayerDeactivated,"guide.suspend")
+        function(...)
+            TN.Ground.StopRecording()
+            TN.Guide.OnPlayerDeactivated(...)
+        end,"guide.suspend")
     if TN.Data.CacheCompletionJournal then TN.Data.CacheCompletionJournal() end
     if type(EVENT_QUEST_COMPLETE)=="number" then
         EVENT_MANAGER:RegisterForEvent(TN.name.."QuestComplete",EVENT_QUEST_COMPLETE,function(_,name)
@@ -228,13 +249,18 @@ local function loaded(_, addon)
         if type(code)=="number" then
             TN.TryRegister(EVENT_MANAGER.RegisterForEvent,TN.name..name,code,function(event)
                 if TN.Data.CacheCompletionJournal then TN.Data.CacheCompletionJournal() end
+                if event==EVENT_PLAYER_ACTIVATED then TN.Ground.StartRecording() end
                 if event==EVENT_PLAYER_ACTIVATED or TN.Guide.Current() then TN.Guide.OnPlayerActivated() end
                 TN.RequestRefresh()
             end,"guide.activate")
         end
     end
+    TN.TryRegister(EVENT_MANAGER.RegisterForEvent,TN.name.."Journal",EVENT_QUEST_LIST_UPDATED,function()
+        TN.Data.CacheCompletionJournal()
+        TN.Guide.JournalUpdated()
+        TN.RequestRefresh()
+    end,"guide.journal")
     local eventNames = {
-        "EVENT_QUEST_REMOVED",
         "EVENT_QUEST_ADVANCED",
         "EVENT_QUEST_CONDITION_COUNTER_CHANGED",
     }

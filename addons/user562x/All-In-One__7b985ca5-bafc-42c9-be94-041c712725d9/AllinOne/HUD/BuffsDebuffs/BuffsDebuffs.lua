@@ -1,7 +1,7 @@
 local ME = AllinOne
 local VerticalBuffsDebuffs = {}
 ME.BuffsDebuffs = VerticalBuffsDebuffs
-VerticalBuffsDebuffs.featureName = "Buffs & Debuffs"
+VerticalBuffsDebuffs.featureName = "Vertical Buffs & Debuffs"
 VerticalBuffsDebuffs.share = {}
 local Shared = VerticalBuffsDebuffs.share
 VerticalBuffsDebuffs.name = ME.name .. "_BuffsDebuffs"

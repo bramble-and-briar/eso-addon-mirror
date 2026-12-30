@@ -6,10 +6,10 @@ local math, table = math, table
 local Roads = {}
 TN.RoadGraph=Roads
 
-local MAPS, NODES, DEGREE = 10, 800, 6
+local MAPS, NODES, DEGREE, TOTAL_NODES = 32, 4200, 6, 24000
 local CELL, SNAP, STEP, EDGE = 160, 20, 100, 185 -- raw world centimeters
 local JOIN, TARGET_RADIUS = 30, 250
-Roads.Limits={maps=MAPS,nodes=NODES,degree=DEGREE,edgeCm=EDGE}
+Roads.Limits={maps=MAPS,nodes=NODES,totalNodes=TOTAL_NODES,degree=DEGREE,edgeCm=EDGE}
 local VERSION=1
 local memoryStore={version=VERSION,clock=0,maps={}}
 local activeRoot, activeKey, graph
@@ -56,11 +56,14 @@ end
 
 -- Keep saved values plain tables and local runtime indexing separate.
 local function rootStore()
-    if type(TN.saved)=="table" then
-        local r=TN.saved.groundRoads
+    -- Roads are geographical observations, not character progress.
+    -- Store by account/server when available; retain the old local fallback.
+    local holder=type(TN.roadSaved)=="table" and TN.roadSaved or TN.saved
+    if type(holder)=="table" then
+        local r=holder.groundRoads
         if type(r)~="table" or r.version~=VERSION or type(r.maps)~="table" then
             r={version=VERSION,clock=0,maps={}}
-            TN.saved.groundRoads=r
+            holder.groundRoads=r
         end
         return r
     end
@@ -194,10 +197,19 @@ local function selectGraph(p)
     end)
     -- Current graph has just been touched. Prefer it even with stale invalid
     -- timestamps in older maps.
-    local kept=1
+    -- Reserve a full current-map budget before accepting older maps.
+    -- This also bounds growth without scanning every saved map each frame.
+    local kept,used=1,NODES
     for _,m in ipairs(ranked) do
         if m.key~=k then
-            if kept>=MAPS then store.maps[m.key]=nil else kept=kept+1 end
+            local old=store.maps[m.key]
+            local count=0
+            for _ in pairs(type(old.nodes)=="table" and old.nodes or {}) do
+                count=count+1
+                if count>NODES then break end
+            end
+            if kept>=MAPS or count>NODES or used+count>TOTAL_NODES then store.maps[m.key]=nil
+            else kept=kept+1;used=used+count end
         end
     end
     graph=load(selected)
@@ -237,6 +249,47 @@ local function commit(g,p,linked)
     if linked and old and old~=id then connect(g,old,id) end
     anchor={id=id,point=copy(p)}
     trace={copy(p)}
+end
+-- Import only our own original, bilateral recorded edges; never connect
+-- disjoint paths just because they are nearby. Retain the old character
+-- data as a rollback source; migrate it once into the account/server store.
+function Roads.ImportLocal()
+    if type(TN.roadSaved)~="table" or type(TN.saved)~="table" or TN.saved.roadMigrationV1 then return false end
+    local old=TN.saved.groundRoads
+    if type(old)=="table" and old.version==VERSION and type(old.maps)=="table" then
+        local ranked={}
+        for k,m in pairs(old.maps) do
+            if type(k)=="string" and k:match("^%d+:%d+:%d+$") and type(m)=="table" then
+                ranked[#ranked+1]={key=k,map=m,touched=int(m.touched) or 0}
+            end
+        end
+        table.sort(ranked,function(a,b)return a.touched==b.touched and a.key<b.key or a.touched<b.touched end)
+        for _,entry in ipairs(ranked) do
+            local z,m,f=entry.key:match("^(%d+):(%d+):(%d+)$")
+            -- load() sanitizes a detached view, preserving the original table.
+            local oldGraph=load({nodes=entry.map.nodes,links=entry.map.links})
+            local _,sample=next(oldGraph.nodes)
+            if sample then
+                local g=selectGraph({zone=tonumber(z),map=tonumber(m),floor=tonumber(f),x=sample.x,y=sample.y,z=sample.z})
+                if g then
+                    local ids,mapping={},{}
+                    for id in pairs(oldGraph.nodes) do ids[#ids+1]=id end
+                    table.sort(ids)
+                    for _,id in ipairs(ids) do
+                        if g.count<NODES then mapping[id]=nodeAt(g,oldGraph.nodes[id]) end
+                    end
+                    for a,row in pairs(oldGraph.links) do
+                        for b in pairs(row) do
+                            if a<b and mapping[a] and mapping[b] then connect(g,mapping[a],mapping[b]) end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    Roads.Break()
+    TN.saved.roadMigrationV1=true
+    return true
 end
 -- Consecutive samples, not geometric proximity alone, create edges. Tiny
 -- node reuse is limited to 20cm / 15cm elevation; it doesn't create edges.
@@ -282,16 +335,16 @@ function Roads.Record(p,t)
     return true
 end
 
--- A bounded min-heap for Dijkstra, seeded at a recorded node or an almost
+-- A bounded min-heap for A*, seeded at a recorded node or an almost
 -- coincident point on a recorded edge. No "nearby" arbitrary graph links.
-local function push(heap,id,cost)
+local function push(heap,id,cost,priority)
     local i=#heap+1
     while i>1 do
         local parent=math.floor(i/2)
-        if heap[parent].cost<=cost then break end
+        if heap[parent].priority<=priority then break end
         heap[i]=heap[parent];i=parent
     end
-    heap[i]={id=id,cost=cost}
+    heap[i]={id=id,cost=cost,priority=priority}
 end
 local function pop(heap)
     local top=heap[1];local tail=heap[#heap]
@@ -300,8 +353,8 @@ local function pop(heap)
         local i=1
         while 2*i<=#heap do
             local child=2*i
-            if child+1<=#heap and heap[child+1].cost<heap[child].cost then child=child+1 end
-            if heap[child].cost>=tail.cost then break end
+            if child+1<=#heap and heap[child+1].priority<heap[child].priority then child=child+1 end
+            if heap[child].priority>=tail.priority then break end
             heap[i]=heap[child];i=child
         end
         heap[i]=tail
@@ -338,15 +391,22 @@ function Roads.Route(p,tx,tz)
     local initial=seeds(g,p)
     if not next(initial) then return end
     local heap,dist,previous,start,settled={},{},{},{},{}
+    -- Admissible lower bound for reaching a known vertex inside TARGET_RADIUS.
+    -- The exact score includes a final proximity penalty, so the bound is
+    -- also safe for stopping once the best exact route cannot be improved.
+    local function priority(id,cost)
+        return cost+math.max(0,horizontal(g.nodes[id],tx,tz)-TARGET_RADIUS)
+    end
     for id,s in pairs(initial) do
         dist[id],start[id]=s.cost,id
-        push(heap,id,s.cost)
+        push(heap,id,s.cost,priority(id,s.cost))
     end
     local base=horizontal(p,tx,tz)
     local exact,exactScore,partial,partialScore
     local expanded=0
     while #heap>0 and expanded<NODES do
         local top=pop(heap);local id=top.id
+        if exactScore and top.priority>exactScore then break end
         if dist[id] and top.cost==dist[id] and not settled[id] then
             settled[id]=true;expanded=expanded+1
             local n=g.nodes[id]
@@ -367,7 +427,7 @@ function Roads.Route(p,tx,tz)
                     local cost=top.cost+len(n,g.nodes[other])
                     if not dist[other] or cost<dist[other] then
                         dist[other],previous[other],start[other]=cost,id,start[id]
-                        push(heap,other,cost)
+                        push(heap,other,cost,priority(other,cost))
                     end
                 end
             end
@@ -396,9 +456,12 @@ function Roads.Route(p,tx,tz)
 end
 function Roads.Stats()
     local store=rootStore()
-    local maps=0
-    for _ in pairs(store.maps) do maps=maps+1 end
+    local maps,total=0,0
+    for _,m in pairs(store.maps) do
+        maps=maps+1
+        for _ in pairs(type(m)=="table" and type(m.nodes)=="table" and m.nodes or {}) do total=total+1 end
+    end
     local links=0
     if graph then for _,row in pairs(graph.links) do for _ in pairs(row) do links=links+1 end end end
-    return {maps=maps,nodes=graph and graph.count or 0,links=links/2}
+    return {maps=maps,nodes=graph and graph.count or 0,links=links/2,totalNodes=total}
 end

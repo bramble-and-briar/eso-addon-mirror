@@ -147,11 +147,11 @@ local function UpdateFrame(manager, frame)
 	end
 	c = c or Create(frame)
 	local settings = manager.SETTINGS
-	local list = ALTGF_ULT.Get(frame:GetUnitTag())
+	local list = RaidTools.ALTGF_ULT.Get(frame:GetUnitTag())
 	local size, width = IconSize(settings), SlotWidth(settings)
 
 	c.root:ClearAnchors()
-	c.root:SetAnchor(LEFT, frame:GetControl(), RIGHT, ALTGF_UltOffset(settings) + sv.gap, 0)
+	c.root:SetAnchor(LEFT, frame:GetControl(), RIGHT, RaidTools.ALTGF_UltOffset(settings) + sv.gap, 0)
 	c.root:SetDimensions(Width(settings), size)
 	c.root:SetHidden(false)
 
@@ -176,7 +176,7 @@ local function UpdateFrame(manager, frame)
 end
 
 local function Settings(manager)
-	local M = ALTGF_MODULES
+	local M = RaidTools.ALTGF_MODULES
 	local options = {}
 	local function Refresh() manager:RefreshView(true) end
 	local function Option(kind, key, name, extra)
@@ -190,10 +190,10 @@ local function Settings(manager)
 		choicesValues = { "adaptive", "active", "front", "back" },
 	})
 	Option("dropdown", "rdkBar", "Ульта для RdK: с какой панели", {
-		choices = { "Авто", "Основная", "Запасная", "Активная", "Не отправлять" },
-		choicesValues = { "auto", "front", "back", "active", "off" },
-		tooltip = "Авто: без RdK отправляется активная панель, с RdK остаётся выбор из самого RdK.",
-		disabled = function() return not LibGroupBroadcast end,
+		choices = { "Авто", "Основная", "Запасная", "Активная" },
+		choicesValues = { "auto", "front", "back", "active" },
+		tooltip = "Работает, только если установлен RdK Group Tool. Авто: остаётся выбор из самого RdK.",
+		disabled = function() return not (LibGroupBroadcast and RdKGTool) end,
 	})
 	table.insert(options, { type = "header", name = "Отображение" })
 	Option("checkbox", "show", "Показывать ульты")
@@ -225,11 +225,12 @@ end
 EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, function(_, addonName)
 	if addonName ~= NAME then return end
 	EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_ADD_ON_LOADED)
-	local manager = ALT_GROUP_FRAMES
+	local manager = RaidTools.ALT_GROUP_FRAMES
 	sv = ZO_SavedVars:NewAccountWide("AltGroupFramesUltSavedVariables", 1, nil, DEFAULTS)
-	ALTGF_ULT.sv = sv
-	ALTGF_ULT.SetupShare()
-	ALTGF_UltWidthProvider = Width
+	if sv.rdkBar == "off" then sv.rdkBar = "auto" end -- значение из версии 1.1, такого выбора больше нет
+	RaidTools.ALTGF_ULT.sv = sv
+	RaidTools.ALTGF_ULT.SetupShare()
+	RaidTools.ALTGF_UltWidthProvider = Width
 	Settings(manager)
 	manager:RefreshView(true)
 	EVENT_MANAGER:RegisterForUpdate(NAME, 250, function()

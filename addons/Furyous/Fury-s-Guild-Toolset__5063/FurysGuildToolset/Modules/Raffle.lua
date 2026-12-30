@@ -437,7 +437,7 @@ function Raffle:Status(r)
 end
 
 local function NiceDate(ts)
-    return GT.Theme.OsDate("%a %b %d, %I:%M %p", ts):gsub(" 0(%d)", " %1")
+    return GT.Theme.OsDate("%a %b %d, ", ts):gsub(" 0(%d)", " %1") .. GT.Theme.Time(ts)
 end
 
 local function NiceLeft(seconds)

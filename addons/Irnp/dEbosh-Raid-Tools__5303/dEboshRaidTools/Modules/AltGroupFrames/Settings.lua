@@ -1,9 +1,10 @@
+local L = RaidTools.L
 -- Addition by @Irnp to the Alternative Group Frames (AGF) module.
 -- License: GPL-3.0, see LICENSE.
 -- Разделы меню для самих фреймов. Разделы модулей описаны в их файлах.
-local M = ALTGF_MODULES
+local M = RaidTools.ALTGF_MODULES
 
-CALLBACK_MANAGER:RegisterCallback(ALT_GROUP_FRAMES.EVENT.MANAGER_CREATED, function(manager)
+CALLBACK_MANAGER:RegisterCallback(RaidTools.ALT_GROUP_FRAMES.EVENT.MANAGER_CREATED, function(manager)
 	local DEFAULTS = manager.DEFAULTS
 	local movable = false
 
@@ -12,6 +13,15 @@ CALLBACK_MANAGER:RegisterCallback(ALT_GROUP_FRAMES.EVENT.MANAGER_CREATED, functi
 		manager:RefreshData()
 		manager:RefreshView(true)
 	end
+	local function SetMovable(value)
+		movable = value
+		manager:UnlockUI(value)
+		Refresh()
+	end
+	RaidTools.AddMover(function(value)
+		SetMovable(value)
+		RaidTools.ALTGF_Detach(value)
+	end)
 	local function Option(kind, key, name, extra)
 		return M.Bind(SV, DEFAULTS, Refresh, kind, key, name, extra)
 	end
@@ -63,11 +73,7 @@ CALLBACK_MANAGER:RegisterCallback(ALT_GROUP_FRAMES.EVENT.MANAGER_CREATED, functi
 			type = "checkbox", name = "Разблокировать (перетаскивание и размер)",
 			default = false,
 			getFunc = function() return movable end,
-			setFunc = function(value)
-				movable = value
-				manager:UnlockUI(value)
-				Refresh()
-			end,
+			setFunc = SetMovable,
 		},
 		{
 			type = "button", name = "Сбросить позицию",
@@ -116,7 +122,7 @@ CALLBACK_MANAGER:RegisterCallback(ALT_GROUP_FRAMES.EVENT.MANAGER_CREATED, functi
 		}),
 		{
 			type = "description",
-			text = function() return "Сохранено игроков: |cFFFFFF" .. #SV().CUSTOM_ORDER .. "|r" end,
+			text = function() return L("Сохранено игроков: |cFFFFFF") .. #SV().CUSTOM_ORDER .. "|r" end,
 		},
 		{
 			type = "button", name = "Очистить список",

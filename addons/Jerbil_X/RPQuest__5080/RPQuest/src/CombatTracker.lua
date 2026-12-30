@@ -162,11 +162,11 @@ function CombatTracker:OnSynergyAbilityChanged()
     end
 
     if DoesUnitExist("reticleover") and not IsUnitPlayer("reticleover") and not IsUnitDead("reticleover") then
-        local npcKey = Addon.QuestRepository:NormalizeName(GetUnitName("reticleover") or ""):lower()
+        local npcKey = Addon.QuestRepository:NormalizeName(GetUnitName("reticleover")):lower()
         if npcKey ~= "" then
             self._recentFeedSynergy = {
                 npcKey = npcKey,
-                timestamp = GetTimeStamp() or 0,
+                timestamp = GetTimeStamp(),
             }
         end
     end
@@ -310,7 +310,7 @@ local function IsVampireFeedKill(self, targetName, abilityId)
     local recent = self._recentFeedSynergy
     if type(recent) == "table" and recent.npcKey and recent.npcKey ~= "" then
         local targetKey = Addon.QuestRepository:NormalizeName(targetName or ""):lower()
-        local now = GetTimeStamp() or 0
+        local now = GetTimeStamp()
         if targetKey == recent.npcKey and (now - (recent.timestamp or 0)) <= VAMPIRE_FEED_SYNERGY_WINDOW_SEC then
             if numAbilityId == 0 or abilityIcon == "" then
                 return true
@@ -329,7 +329,7 @@ local function TryResolveVampireFeedDialogue(self, sourceType, hasCoop, targetNa
         return false
     end
 
-    local pZone = GetUnitWorldPosition("player") or 0
+    local pZone = GetUnitWorldPosition("player")
     local feedQuest, dialogueIndex = Addon.QuestRepository:FindPendingVampireFeedDialogue(targetName, pZone)
     if not feedQuest or not dialogueIndex then
         return false

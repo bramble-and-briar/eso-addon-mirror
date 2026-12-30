@@ -58,15 +58,14 @@ local function IsKnown(itemLink)
 end
  
 local function DoesCharacterNeed(itemLink)
-     if LCK == nil then LCK = LibCharacterKnowledge end -- workaround 27/11/2022
-     local characters = LCK.GetItemKnowledgeList(itemLink)
-     -- only the current character counts, whatever the order of the tracked characters
-     for i, character in ipairs(characters) do
-         if character.name == GetUnitName("player") then
-             return LCK.GetItemKnowledgeForCharacter(itemLink, nil, character.id) == LCK.KNOWLEDGE_UNKNOWN
-         end
-     end
-     return false
+    if LCK == nil then LCK = LibCharacterKnowledge end -- workaround 27/11/2022
+    -- the first tracked character (in LCK order) who doesn't know it gets it
+    for _, character in ipairs(LCK.GetItemKnowledgeList(itemLink)) do
+        if LCK.GetItemKnowledgeForCharacter(itemLink, nil, character.id) == LCK.KNOWLEDGE_UNKNOWN then
+            return character.name == GetUnitName("player")
+        end
+    end
+    return false
 end
 
 local function RegisterForInitializationCallback(executableFunction)

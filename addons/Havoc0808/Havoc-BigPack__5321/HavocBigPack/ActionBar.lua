@@ -1,3 +1,6 @@
+local HavocBigPack, BOTTOMLEFT, BOTTOMRIGHT, CT_LABEL, DL_OVERLAY, GetFrameTimeMilliseconds, GetSlotBoundId, HOTBAR_CATEGORY_BACKUP = HavocBigPack, BOTTOMLEFT, BOTTOMRIGHT, CT_LABEL, DL_OVERLAY, GetFrameTimeMilliseconds, GetSlotBoundId, HOTBAR_CATEGORY_BACKUP
+local HOTBAR_CATEGORY_COMPANION, HOTBAR_CATEGORY_PRIMARY, MOUSE_BUTTON_INDEX_LEFT, TEXT_ALIGN_CENTER, TOPLEFT, TOPRIGHT, ipairs, math = HOTBAR_CATEGORY_COMPANION, HOTBAR_CATEGORY_PRIMARY, MOUSE_BUTTON_INDEX_LEFT, TEXT_ALIGN_CENTER, TOPLEFT, TOPRIGHT, ipairs, math
+local type, unpack = type, unpack
 -- Havoc BigPack: compact dual action bars. Display only; ESO handles every activation.
 local ADDON="HavocBigPack"
 local EM,WM=EVENT_MANAGER,WINDOW_MANAGER
@@ -19,7 +22,7 @@ local function backdrop(p,body)
     c:SetEdgeColor(unpack(GOLD));c:SetMouseEnabled(false)
     return c
 end
-local function cell(key)
+local function cell(key,isUltimate)
     local frame=backdrop(root,{.095,.018,.024,.98})
     local icon=WM:CreateControl(nil,frame,CT_TEXTURE)
     icon:SetAnchor(TOPLEFT,frame,TOPLEFT,2,2);icon:SetAnchor(BOTTOMRIGHT,frame,BOTTOMRIGHT,-2,-2)
@@ -37,7 +40,23 @@ local function cell(key)
         local keyLabel=WM:CreateControl(nil,frame,CT_LABEL)
         keyLabel:SetAnchor(BOTTOMLEFT,frame,BOTTOMLEFT,3,-2);keyLabel:SetDimensions(25,18);keyLabel:SetFont("ZoFontGameBold");keyLabel:SetText(key);keyLabel:SetColor(.98,.85,.53,1);keyLabel:SetDrawLayer(DL_OVERLAY);keyLabel:SetDrawLevel(5);keyLabel:SetMouseEnabled(false)
     end
-    return {frame=frame,icon=icon,shade=shade,timer=timer,edge=edge,stack=stack,peak=0}
+    local charge,chargeFill,chargeBg
+    if isUltimate then
+        local chargePlate=backdrop(frame,{.025,.01,.015,.90})
+        chargePlate:SetAnchor(TOPLEFT,frame,TOPLEFT,2,2);chargePlate:SetAnchor(TOPRIGHT,frame,TOPRIGHT,-2,2)
+        chargePlate:SetHeight(19);chargePlate:SetEdgeColor(0,0,0,0);chargePlate:SetDrawLayer(DL_OVERLAY);chargePlate:SetDrawLevel(3)
+        charge=WM:CreateControl(nil,chargePlate,CT_LABEL)
+        charge:SetAnchorFill(chargePlate);charge:SetFont("$(BOLD_FONT)|16|soft-shadow-thick")
+        charge:SetHorizontalAlignment(TEXT_ALIGN_CENTER);charge:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        charge:SetDrawLayer(DL_OVERLAY);charge:SetDrawLevel(5);charge:SetMouseEnabled(false)
+        charge.plate=chargePlate;chargePlate:SetHidden(true)
+        chargeBg=backdrop(frame,{.02,.01,.015,.95});chargeBg:SetEdgeColor(0,0,0,0)
+        chargeBg:SetAnchor(BOTTOMLEFT,frame,BOTTOMLEFT,2,-2);chargeBg:SetAnchor(BOTTOMRIGHT,frame,BOTTOMRIGHT,-2,-2)
+        chargeBg:SetHeight(4);chargeBg:SetDrawLayer(DL_OVERLAY);chargeBg:SetDrawLevel(5);chargeBg:SetHidden(true)
+        chargeFill=backdrop(chargeBg,{.94,.76,.39,1});chargeFill:SetEdgeColor(0,0,0,0)
+        chargeFill:SetAnchor(TOPLEFT,chargeBg,TOPLEFT,0,0);chargeFill:SetHeight(4);chargeFill:SetDrawLayer(DL_OVERLAY);chargeFill:SetDrawLevel(6)
+    end
+    return {frame=frame,icon=icon,shade=shade,timer=timer,edge=edge,stack=stack,peak=0,charge=charge,chargeBg=chargeBg,chargeFill=chargeFill}
 end
 local function position()
     local scale=clamp(settings.scale,70,250)/100
@@ -142,7 +161,7 @@ local function skillStack(slot,category)
         stackMeta[id]=meta
     end
     if meta.crux then return cruxCount,3 end
-    local count=GetActionSlotEffectStackCount(slot,category) or 0
+    local count=GetActionSlotEffectStackCount(slot,category)
     local named=buffByName[meta.name] or 0
     local exact=buffById[id] or 0
     if named>1 or meta.stacked or meta.focus then count=math.max(count,named) end
@@ -152,6 +171,25 @@ local function skillStack(slot,category)
         return count,(id==61927 or meta.name:find("relentless",1,true) or meta.name:find("unermüdlich",1,true)) and 4 or 5
     end
     return count,nil
+end
+local function updateUltimateCharge(c,slot,category,cooling)
+    if not c.charge then return end
+    local hasAbility=slot and (GetSlotBoundId(slot,category) or 0)>0
+    local cost=hasAbility and GetSlotAbilityCost(slot,COMBAT_MECHANIC_FLAGS_ULTIMATE,category) or 0
+    local visible=type(cost)=="number" and cost>0
+    c.charge.plate:SetHidden(not visible);c.chargeBg:SetHidden(not visible)
+    if not visible then return end
+    local unit=category==HOTBAR_CATEGORY_COMPANION and "companion" or "player"
+    local current=math.max(0,(GetUnitPower(unit,COMBAT_MECHANIC_FLAGS_ULTIMATE)))
+    local charged=current>=cost
+    local available=charged and not cooling
+    c.charge:SetText(string.format("%d/%d",current,cost))
+    c.charge:SetColor(unpack(available and {.38,1,.48,1} or GOLD))
+    c.frame:SetEdgeColor(unpack(available and {.38,1,.48,1} or GOLD))
+    c.icon:SetAlpha(charged and 1 or .72)
+    c.chargeFill:SetWidth(math.max(1,(c.logicalSize-4)*clamp(current/cost,0,1)))
+    c.chargeFill:SetHidden(current<=0)
+    c.chargeFill:SetCenterColor(unpack(available and {.38,1,.48,1} or GOLD))
 end
 local function draw(c,slot,category,active,showCooldown)
     local texture=slot and styledTexture(slot,category)
@@ -168,8 +206,8 @@ local function draw(c,slot,category,active,showCooldown)
     local skill=category==HOTBAR_CATEGORY_PRIMARY or category==HOTBAR_CATEGORY_BACKUP or category==HOTBAR_CATEGORY_COMPANION
     local effectLeft,effectFull=0,0
     if skill and slot and GetActionSlotEffectTimeRemaining then
-        effectLeft=GetActionSlotEffectTimeRemaining(slot,category) or 0
-        effectFull=GetActionSlotEffectDuration(slot,category) or 0
+        effectLeft=GetActionSlotEffectTimeRemaining(slot,category)
+        effectFull=GetActionSlotEffectDuration(slot,category)
     end
     local left,full=0,0
     if effectLeft>0 then left,full=effectLeft,effectFull
@@ -195,6 +233,10 @@ local function draw(c,slot,category,active,showCooldown)
         c.timer:ClearAnchors();c.timer:SetAnchor(TOPLEFT,c.frame,TOPLEFT,0,timerInset);c.timer:SetAnchor(BOTTOMRIGHT,c.frame,BOTTOMRIGHT,0,0)
     end
     if count>0 then c.stack:SetText(tostring(count));if readyAt and count>=readyAt then c.stack:SetColor(.38,1,.48,1) else c.stack:SetColor(1,.82,.39,1) end end
+    if c.charge then
+        c.stack:SetHidden(true)
+        updateUltimateCharge(c,slot,category,cooling)
+    end
 end
 local function hideNative(hide)
     local native=ZO_ActionBar1
@@ -237,7 +279,7 @@ local function update()
     -- Other menus and special hotbars get the original alpha back.
     local suppress=settings.enabled and managed and standard
     local showing=settings.enabled and hud and native and not native:IsHidden() and (active==primary or active==backup)
-    local editing=showing and HavocBigPackLocale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
+    local editing=showing and HavocBigPack.Locale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
     dragGrip:SetHidden(not editing);dragGrip:SetMouseEnabled(editing and true or false)
     if not editing then stopDrag() end
     root:SetHidden(not showing)
@@ -257,17 +299,17 @@ end
 local function loaded(_,name)
     if name~=ADDON then return end
     EM:UnregisterForEvent(ADDON.."ActionBar",EVENT_ADD_ON_LOADED)
-    settings=ZO_SavedVars:NewAccountWide("HavocBigPackBarSettings",1,nil,{scale=100,enabled=true})
+    settings=HavocBigPack.NewWorldSavedVars("HavocBigPackBarSettings",1,nil,{scale=100,enabled=true})
     root=WM:CreateTopLevelWindow(ADDON.."DualBar")
     root:SetMouseEnabled(false);root:SetHidden(true)
     root:SetDrawLayer(DL_OVERLAY)
-    quick=cell("Q");ultimate=cell("R");companion=cell()
+    quick=cell("Q");ultimate=cell("R",true);companion=cell(nil,true)
     rows={{},{}}
     for _,row in ipairs(rows) do for i=1,5 do row[i]=cell() end end
     dragGrip=backdrop(root,{.14,.026,.032,.97})
     local title=WM:CreateControl(nil,dragGrip,CT_LABEL)
     title:SetAnchorFill(dragGrip);title:SetFont("ZoFontGameSmall");title:SetColor(unpack(GOLD))
-    title:SetText(HavocBigPackLocale.IsGerman() and "Ziehen: Position  |  Mausrad: Größe" or "Drag: position  |  Mouse wheel: scale")
+    title:SetText(HavocBigPack.Locale.IsGerman() and "Ziehen: Position  |  Mausrad: Größe" or "Drag: position  |  Mouse wheel: scale")
     title:SetHorizontalAlignment(TEXT_ALIGN_CENTER);title:SetVerticalAlignment(TEXT_ALIGN_CENTER);title:SetMouseEnabled(false)
     dragGrip:SetHidden(true)
     dragGrip:SetHandler("OnMouseDown",function(_,key)
@@ -301,6 +343,7 @@ local function loaded(_,name)
     -- ESO fades the parent control in during scene transitions; hold alpha only while managed.
     EM:RegisterForUpdate(ADDON.."BarVisibility",0,function() if suppressNative then hideNative(true) end end)
     EM:RegisterForEvent(ADDON.."BarStacks",EVENT_EFFECT_CHANGED,function(_,_,_,_,unitTag) if unitTag=="player" then nextBuffScan=0 end end)
+    EM:AddFilterForEvent(ADDON.."BarStacks",EVENT_EFFECT_CHANGED,REGISTER_FILTER_UNIT_TAG,"player")
     EM:RegisterForEvent(ADDON.."BarUsed",EVENT_ACTION_SLOT_ABILITY_USED,function(_,slot) lastUsedSlot=slot;lastUsedCategory=GetActiveHotbarCategory();lastUsedAt=GetFrameTimeMilliseconds();update() end)
     EM:RegisterForEvent(ADDON.."BarStyle",EVENT_COLLECTIBLE_UPDATED,function() styleCache={};update() end)
     EM:RegisterForEvent(ADDON.."BarSlot",EVENT_ACTION_SLOT_UPDATED,update)

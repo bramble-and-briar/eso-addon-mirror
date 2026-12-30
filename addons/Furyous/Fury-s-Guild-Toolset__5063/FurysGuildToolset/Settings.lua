@@ -1,6 +1,6 @@
 local GT = FurysGuildToolset
 local U = GT.Util
-local Settings = {}
+local Settings = { lists = {}, notes = {}, ruleLists = {} }
 GT.Settings = Settings
 
 -- Big sections have settings pages of their own ("Fury's Guild Toolset - <title>"), like the Crier, so
@@ -25,7 +25,7 @@ function Settings:AddPage(id, title, controls, withDefaults)
             tip = GetString(SI_FURYSGUILDTOOLSET_WHICH_OF_THIS_PAGE_S_CHAT) }
         controls[#controls + 1] = GT.Theme.ChatLines(chatFeature)
     end
-    LAM:RegisterOptionControls(name, self:Boxes(controls))   -- in boxes
+    LAM:RegisterOptionControls(name, self:WithDoor(id, title, self:Boxes(controls)))   -- in boxes, the big button first
     GT.Theme.StylePanel(panel)   -- glyph and Prose Antique title
     return panel
 end
@@ -34,6 +34,15 @@ end
 -- the same look as every Fury addon.
 function Settings:Boxes(options, keepOrder)
     return GT.Theme.Boxes(options, keepOrder)
+end
+
+-- A page's list for LibAddonMenu: the big button that opens the settings window, then its boxes. The boxes are
+-- kept by the page's id, because the settings window shows the same ones (SettingsKinds.lua).
+function Settings:WithDoor(id, title, boxed)
+    self.lists[id] = boxed
+    local out = { GT.Theme.DoorOption(function() self:ShowWindow(title) end, id) }
+    for _, option in ipairs(boxed) do out[#out + 1] = option end
+    return out
 end
 
 -- A section on the main page that points to a page of its own. State (optional) tells whether the
@@ -126,7 +135,7 @@ local function NumberParts(controls)
     for _, control in ipairs(controls) do
         local part = control.type == "header" and RULE_PARTS[control.name]
         if part then
-            out[#out + 1] = { type = "header", name = part.name }
+            out[#out + 1] = { type = "header", name = part.name, furyPart = true }
             out[#out + 1] = { type = "description", text = PartText(part) }
         else
             out[#out + 1] = control
@@ -166,7 +175,8 @@ function Settings:AppendGuildRules(options)
                 otherIds[#otherIds + 1] = otherId
             end
         end
-        controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_N1_COPY_RULES_FROM_ANOTHER_GUILD) }
+        controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_N1_COPY_RULES_FROM_ANOTHER_GUILD),
+            furyPart = true }
         if #others > 0 then
             controls[#controls + 1] = { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_SET_ONE_GUILD_THE_WAY_YOU_2) }
             local copyFrom = otherIds[1]
@@ -195,8 +205,10 @@ function Settings:AppendGuildRules(options)
             local module = GT:GetModule(id)
             module:BuildGuildSettings(controls, gid)
         end
+        local numbered = NumberParts(controls)
+        self.ruleLists[#self.ruleLists + 1] = { id = gid, controls = numbered }
         options[#options + 1] = { type = "submenu", name = string.format(GetString(SI_FURYSGUILDTOOLSET_RULES_FOR_GUILD), U.GuildName(gid)),
-            controls = NumberParts(controls),
+            controls = numbered,
             tooltip = string.format(GetString(SI_FURYSGUILDTOOLSET_CLICK_TO_SHOW_OR_HIDE_THE_RULES_FOR), U.GuildName(gid)) }
     end
 end
@@ -215,11 +227,14 @@ local MAIN_GROUPS = {
             GetString(SI_FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT) } },
     { name = GetString(SI_FURYSGUILDTOOLSET_MEMBERS_AND_TRADER),
         boxes = { GetString(SI_FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES), GetString(SI_FURYSGUILDTOOLSET_MEMBERS_AND_INACTIVITY),
-            GetString(SI_FURYSGUILDTOOLSET_TRADER_AND_SALES) } },
+            GetString(SI_FURYSGUILDTOOLSET_TRADER_AND_SALES), GetString(SI_FURYSGUILDTOOLSET_TRADER_BIDDING) } },
     { name = GetString(SI_FURYSGUILDTOOLSET_PAGES_OF_THEIR_OWN),
-        boxes = { GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), "Guild Crier", GetString(SI_FURYSGUILDTOOLSET_GUILD_RULES),
-            GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2), GetString(SI_FURYSGUILDTOOLSET_RECRUITING) } },
+        boxes = { GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), GetString(SI_FURYSGUILDTOOLSET_GUILD_RULES),
+            GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2), GetString(SI_FURYSGUILDTOOLSET_RECRUITING),
+            GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES) } },
 }
+
+Settings.MAIN_GROUPS = MAIN_GROUPS
 
 function Settings:Group(top, boxed)
     local byName, used, out = {}, {}, {}
@@ -287,7 +302,9 @@ function Settings:AppendNotes(options)
                 GT.sv.notesOff[kind] = (not value) or nil
             end
         end
-        options[#options + 1] = { type = "checkbox", name = entry[2], getFunc = get, setFunc = set, default = true }
+        self.notes[kind] = { type = "checkbox", name = entry[2], getFunc = get, setFunc = set, default = true,
+            tooltip = GetString(SI_FURYSGUILDTOOLSET_ONSCREEN_DESC) }
+        options[#options + 1] = self.notes[kind]
     end
 end
 
@@ -311,6 +328,7 @@ function Settings:Build()
     GT.Theme.StylePanel(self.panel)   -- glyph and Prose Antique title
 
     local top = {
+        GT.Theme.DoorOption(function() self:ShowWindow() end, "Main"),
         { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_AN_OFFICER_S_TOOLKIT_FGT_OPENS) },
         { type = "button", name = GetString(SI_LIBFURY_START_HERE), width = "half",
           tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_A_SHORT_GUIDE_THAT_GETS),
@@ -356,15 +374,19 @@ function Settings:Build()
             option.controls[#option.controls + 1] = GT.Theme.ChatLines(feature)
         end
     end
+    self.lists.Main = options
     options = self:Group(top, options)   -- Each feature in its own box; in four groups
     GT.Theme.MoreOptions(options)   -- the other Fury addons, at the very end (open)
     LAM:RegisterOptionControls("FurysGuildToolset_Settings", options)
 end
 
-function Settings:OpenRules()
+-- Settings:ShowWindow, Open and OpenRules are in SettingsKinds.lua: they open the settings window.
+
+-- The game's own settings pages (Settings > Addons).
+function Settings:OpenRulesPage()
     LibAddonMenu2:OpenToPanel(self.rulesPanel)
 end
 
-function Settings:Open()
+function Settings:OpenPage()
     if self.panel then LibAddonMenu2:OpenToPanel(self.panel) end
 end

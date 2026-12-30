@@ -3,7 +3,7 @@ PixelPullTimer = PixelPullTimer or {}
 local PPT = PixelPullTimer
 
 PPT.name = "PixelPullTimer"
-PPT.version = "1.0.0"
+PPT.version = "1.1.0"
 
 local NAME = PPT.name
 local EM = EVENT_MANAGER
@@ -44,6 +44,7 @@ PPT.defaults = {
     frame = { 0.91, 0.60, 0.42 },
     empty = { 0.07, 0.03, 0.13, 0.95 },
     log = false,
+    characters = {},   -- [character id] = true for each character that uses the bar
 }
 
 -------------------------------------------------------------------------------
@@ -279,7 +280,13 @@ local function InPvP()
         or (IsInJerallPass ~= nil and IsInJerallPass()) or false
 end
 
+-- Off on every character until you switch it on for that one.
+function PPT.IsOnForCharacter()
+    return sv.characters[GetCurrentCharacterId()] == true
+end
+
 local function EnabledHere()
+    if not PPT.IsOnForCharacter() then return false end
     if InPvP() then return sv.pvp end
     return sv.pve
 end
@@ -346,6 +353,17 @@ function PPT.Preview()
     if not Previewing(now) then previewStartMs = now end
     previewUntilMs = now + 10000
     PPT.Refresh()
+end
+
+function PPT.SetOnForCharacter(on)
+    sv.characters[GetCurrentCharacterId()] = on and true or nil
+    if on then
+        PPT.Apply()
+    else
+        endMs, pendingMs = 0, nil
+        PPT.UpdateListening()
+        PPT.SetPreviewLocked(false)
+    end
 end
 
 function PPT.SetPreviewLocked(on)

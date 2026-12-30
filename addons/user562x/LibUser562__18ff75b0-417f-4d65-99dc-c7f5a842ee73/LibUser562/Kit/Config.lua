@@ -50,7 +50,7 @@ L.MY_ADDONS = {
     {
         name        = "WhereIsIt",
         title       = "Where Is It?",
-        description = "Shows where your items and currencies are across your characters, bank, guild banks and houses.",
+        description = "Shows where your items and currencies are across your characters, companions, bank, guild banks and houses.",
     },
     {
         name        = "AutoConsume",
@@ -61,7 +61,7 @@ L.MY_ADDONS = {
     {
         name        = "VerticalBuffsDebuffs",
         title       = "VerticalBuffsDebuffs",
-        description = "Shows your buffs and debuffs in vertical lists with timers.",
+        description = "Shows your buffs and debuffs vertically.",
         mergedInto  = "AllinOne",
     },
     {

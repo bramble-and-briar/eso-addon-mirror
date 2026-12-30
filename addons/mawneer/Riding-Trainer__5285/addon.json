@@ -18,11 +18,11 @@
     "RidingTrainer"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5285/",
-  "fingerprint": "81ab9f7ff86aed894fbb379bc3a4ab9f1317ca41d5f040cf5df41a5d59e2eb5c",
+  "fingerprint": "9a1b95b70a4f929d8dc37fe3087277f801e43d6a66b40d0c97867694e61d7f14",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19736.png",
     "https://cdn-eso.mmoui.com/preview/pvw19737.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19738.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19917.png"
   ],
   "platform": "pc",
   "published": true,
@@ -30,11 +30,11 @@
   "source_id": "5285",
   "source_url": "https://www.esoui.com/downloads/info5285-RidingTrainer.html",
   "stats": {
-    "downloads": 5,
+    "downloads": 22,
     "favorites": 0,
-    "monthly_downloads": 2
+    "monthly_downloads": 20
   },
   "title": "Riding Trainer",
-  "updated_at": 1798048727000,
-  "version": "1.0.0"
+  "updated_at": 1798573376000,
+  "version": "1.1.0"
 }

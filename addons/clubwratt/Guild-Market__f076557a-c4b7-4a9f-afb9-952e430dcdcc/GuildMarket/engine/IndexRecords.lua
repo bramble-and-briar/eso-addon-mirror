@@ -16,7 +16,8 @@
 --   n3   the trader of that listing 8,192 (0 none) . where a trader's Browse tab files the item 512 . its margin 8,192 .
 --        its return 2,048 . the confidence 128
 -- Times are kept, never ages, so no field moves with the clock. When the listing was last seen is not kept: it is looked
--- up by its trader and its put-up (LastSeen), as the row itself is, so a trader read again moves no record.
+-- up by its trader and its put-up (LastSeen), as the row itself is, so a trader read again moves no field of a record but by the price
+-- (a listing long unseen weighs more once it is seen again: engine/IndexReach marks those).
 -- A code never orders two items against their figures: equal figures have equal codes, a greater one no lesser code.
 --
 -- WHERE A RECORD STANDS. The saved copy is in memory all the time, so the numbers of an item read back from it are left
@@ -452,6 +453,7 @@ function Records.Recipe(words)
     kept.recipe = 0
   end
   kept.recipe, kept.words = kept.recipe + 1, words
+  kept.stands = {}                 -- (every record is due: the traders stand as they are now, by IndexReach's own measure)
   return true
 end
 

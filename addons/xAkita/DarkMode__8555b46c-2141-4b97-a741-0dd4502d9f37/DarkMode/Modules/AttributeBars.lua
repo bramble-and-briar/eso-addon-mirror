@@ -1,6 +1,6 @@
 --[[
-    ESO Addon Testing Attribute Bars
-    Styles resource bars and shield overlay gloss independently.
+    DarkMode Attribute Bars
+    Configures individual resource-bar frames and backgrounds.
 ]]
 
 DarkMode = DarkMode or {}
@@ -9,10 +9,10 @@ DarkMode.AttributeBars = DarkMode.AttributeBars or {}
 local MODULE_NAME = "DarkMode_AttributeBars"
 local hookedBarGroup
 local hookedArmorDamage
+local hookedUnwaveringModule
 local hookedPowerShield
 local activeArmorModules = setmetatable({}, { __mode = "k" })
 local activeShieldInfos = setmetatable({}, { __mode = "k" })
-local WHITE = { 1, 1, 1, 1 }
 
 local function GetSettings()
     return DarkMode.Settings.saved
@@ -30,71 +30,187 @@ local function SetColor(control, color)
     end
 end
 
-local function ApplyOverlay(statusBar, color, enabled)
-    if not statusBar then
+local function GetBarColors(attributeBar, settings)
+    if attributeBar.powerType == COMBAT_MECHANIC_FLAGS_HEALTH then
+        return settings.healthFrameColor, settings.healthBackgroundColor, settings.healthFillColor
+    elseif attributeBar.powerType == COMBAT_MECHANIC_FLAGS_MAGICKA then
+        return settings.magickaFrameColor, settings.magickaBackgroundColor, settings.magickaFillColor
+    elseif attributeBar.powerType == COMBAT_MECHANIC_FLAGS_STAMINA then
+        return settings.staminaFrameColor, settings.staminaBackgroundColor, settings.staminaFillColor
+    end
+end
+
+local function ColorsMatch(first, second)
+    if not first or not second then return false end
+    for index = 1, 4 do
+        if math.abs((first[index] or 1) - (second[index] or 1)) > 0.001 then
+            return false
+        end
+    end
+    return true
+end
+
+local function GetFillGradient(color, powerType, hideGradient)
+    if not color then
         return
     end
 
-    local overlay = statusBar.darkModeOverlay
+    local nativeGradient = ZO_POWER_BAR_GRADIENT_COLORS
+        and ZO_POWER_BAR_GRADIENT_COLORS[powerType]
+    local nativeEnd = {
+        GetInterfaceColor(INTERFACE_COLOR_TYPE_POWER_END, powerType)
+    }
+    nativeEnd[4] = nativeEnd[4] or 1
 
-    if not overlay then
-        overlay = WINDOW_MANAGER:CreateControl(nil, statusBar, CT_TEXTURE)
-        overlay:SetTexture("EsoUI/Art/Miscellaneous/white.dds")
-        overlay:SetAnchorFill()
-        overlay:SetDrawLayer(DL_OVERLAY)
-        statusBar.darkModeOverlay = overlay
+    local gradient = nativeGradient
+    if not ColorsMatch(color, nativeEnd) then
+        local alpha = color[4] or 1
+        local lowColor = ZO_ColorDef:New(
+            color[1] * 0.55,
+            color[2] * 0.55,
+            color[3] * 0.55,
+            alpha
+        )
+        local highColor = ZO_ColorDef:New(
+            math.min(color[1] * 1.15, 1),
+            math.min(color[2] * 1.15, 1),
+            math.min(color[3] * 1.15, 1),
+            alpha
+        )
+        gradient = { lowColor, highColor }
     end
 
-    SetColor(overlay, enabled and color or WHITE)
-    overlay:SetHidden(not enabled)
+    if hideGradient and gradient then
+        local solidColor = gradient[2] or gradient[1]
+        gradient = { solidColor, solidColor }
+    end
+
+    return gradient
 end
 
-local function ApplyBarStyle(attributeBar, settings)
-    local overlayColor
+-- Match ESO's native shield gradient when custom coloring is disabled.
+local NATIVE_SHIELD_GRADIENT =
+{
+    ZO_ColorDef:New(0.5, 0.5, 1, 0.3),
+    ZO_ColorDef:New(0.25, 0.25, 0.5, 0.5),
+}
 
-    if attributeBar.powerType == COMBAT_MECHANIC_FLAGS_STAMINA then
-        overlayColor = settings.staminaOverlay
-    elseif attributeBar.powerType == COMBAT_MECHANIC_FLAGS_MAGICKA then
-        overlayColor = settings.magickaOverlay
-    else
-        overlayColor = settings.healthOverlay
+-- Custom colors are fully opaque to prevent the native blue texture from
+-- mixing into the selected color.
+local function GetShieldGradient(color, customEnabled)
+    if not customEnabled then
+        return NATIVE_SHIELD_GRADIENT
     end
 
-    for _, statusBar in ipairs(attributeBar.barControls) do
-        ApplyOverlay(statusBar, overlayColor, settings.enabled)
+    if not color then
+        return NATIVE_SHIELD_GRADIENT
+    end
 
+    return {
+        ZO_ColorDef:New(color[1], color[2], color[3], 1),
+        ZO_ColorDef:New(color[1] * 0.5, color[2] * 0.5, color[3] * 0.5, 1),
+    }
+end
+
+local function ApplyFillColor(attributeBar, color, hideGradient)
+    if not color or not attributeBar.barControls then
+        return
+    end
+
+    local gradient = GetFillGradient(color, attributeBar.powerType, hideGradient)
+    for _, statusBar in ipairs(attributeBar.barControls) do
+        if statusBar and gradient then
+            ZO_StatusBar_SetGradientColor(statusBar, gradient)
+        end
+    end
+end
+
+local function ApplyGloss(attributeBar, enabled)
+    if not attributeBar.barControls then return end
+
+    for _, statusBar in ipairs(attributeBar.barControls) do
         local gloss = GetChild(statusBar, "Gloss")
         if gloss then
-            gloss:SetHidden(settings.enabled)
+            gloss:SetHidden(not enabled)
+        end
+    end
+end
+
+local function ApplyBackgroundColor(attributeBar, color)
+    local background = GetChild(attributeBar.control, "BgContainer")
+    if not background then
+        return
+    end
+
+    local parts = {
+        GetChild(background, "BgLeft"),
+        GetChild(background, "BgCenter"),
+        GetChild(background, "BgRight"),
+    }
+
+    local hasSeparateParts = false
+    for _, part in pairs(parts) do
+        if part then
+            hasSeparateParts = true
+            SetColor(part, color)
         end
     end
 
+    -- Compact resource bars use BgContainer as the texture itself.
+    if not hasSeparateParts then
+        SetColor(background, color)
+    end
+end
+
+local function ApplyFrameColor(attributeBar, color)
     local control = attributeBar.control
-    local backgroundColor = settings.enabled and settings.backgroundColor or WHITE
-    local frameColor = settings.enabled and settings.frameColor or WHITE
+    local hasSeparateParts = false
 
-    local background = GetChild(control, "BgContainer")
-    SetColor(background, backgroundColor)
-
-    for _, name in ipairs({ "BgLeft", "BgRight", "BgCenter" }) do
-        SetColor(GetChild(background, name), backgroundColor)
+    for _, name in ipairs({ "FrameLeft", "FrameCenter", "FrameRight" }) do
+        local frame = GetChild(control, name)
+        if frame then
+            hasSeparateParts = true
+            SetColor(frame, color)
+        end
     end
 
-    for _, name in ipairs({ "FrameLeft", "FrameRight", "FrameCenter" }) do
-        SetColor(GetChild(control, name), frameColor)
+    if not hasSeparateParts then
+        SetColor(GetChild(control, "Frame"), color)
     end
+end
 
-    SetColor(GetChild(control, "Frame"), frameColor)
+local function ApplyBarStyle(attributeBar, settings)
+    local frameColor, backgroundColor, fillColor = GetBarColors(attributeBar, settings)
+    if frameColor then ApplyFrameColor(attributeBar, frameColor) end
+    if backgroundColor then ApplyBackgroundColor(attributeBar, backgroundColor) end
+    ApplyFillColor(attributeBar, fillColor, settings.hideGradient)
+    ApplyGloss(attributeBar, not settings.hideGloss)
 end
 
 local function ApplyStyles(barGroup)
-    local settings = GetSettings().attributeBars
     if not barGroup or not barGroup.bars then
         return
     end
 
-    for _, attributeBar in ipairs(barGroup.bars) do
+    local settings = GetSettings().attributeBars
+    for _, attributeBar in pairs(barGroup.bars) do
         ApplyBarStyle(attributeBar, settings)
+    end
+end
+
+local function ApplyHealthFillColor()
+    local barGroup = PLAYER_ATTRIBUTE_BARS
+    if not barGroup or not barGroup.bars then
+        return
+    end
+
+    local settings = GetSettings().attributeBars
+    for _, attributeBar in pairs(barGroup.bars) do
+        if attributeBar.powerType == COMBAT_MECHANIC_FLAGS_HEALTH then
+            local _, _, fillColor = GetBarColors(attributeBar, settings)
+            ApplyFillColor(attributeBar, fillColor, settings.hideGradient)
+            return
+        end
     end
 end
 
@@ -110,13 +226,14 @@ local function ApplyPowerIncreaseStyle(module)
         return
     end
 
+    local hideEffect = GetSettings().attributeBars.hidePowerEffect
     for _, object in pairs(pool:GetActiveObjects()) do
         if object.increasedPowerTexture then
-            object.increasedPowerTexture:SetHidden(true)
+            object.increasedPowerTexture:SetHidden(hideEffect)
         end
 
         if object.increasedPowerGlow then
-            object.increasedPowerGlow:SetHidden(true)
+            object.increasedPowerGlow:SetHidden(hideEffect)
         end
     end
 end
@@ -127,11 +244,30 @@ local function ApplyShieldStyle(info)
     end
 
     activeShieldInfos[info] = true
-    local hideGloss = GetSettings().shieldEffects.hideGloss
+    local settings = GetSettings()
+    local hideGloss = settings.shieldEffects.hideGloss
+    local healthGradient = GetFillGradient(
+        settings.attributeBars.healthFillColor,
+        COMBAT_MECHANIC_FLAGS_HEALTH,
+        settings.attributeBars.hideGradient
+    )
+    local shieldGradient = GetShieldGradient(
+        settings.attributeBars.healthShieldColor,
+        settings.attributeBars.healthShieldColorEnabled
+    )
 
     for _, overlay in pairs(info.overlayControls) do
-        local glossControls =
-        {
+        -- The overlay itself is ESO's shield StatusBar. Trauma and fake health
+        -- are separate child bars and retain their independent styling.
+        if overlay and shieldGradient then
+            ZO_StatusBar_SetGradientColor(overlay, shieldGradient)
+        end
+
+        if overlay and overlay.fakeHealthBar and healthGradient then
+            ZO_StatusBar_SetGradientColor(overlay.fakeHealthBar, healthGradient)
+        end
+
+        local glossControls = {
             overlay.gloss,
             overlay.traumaBar and overlay.traumaBar.gloss,
             overlay.fakeHealthBar and overlay.fakeHealthBar.gloss,
@@ -142,10 +278,46 @@ local function ApplyShieldStyle(info)
                 gloss:SetHidden(hideGloss)
             end
         end
+
+        -- ESO places the shield overlay above its gloss by default. Raise only
+        -- the shield gloss when enabled so it remains visible at full opacity.
+        local shieldGloss = overlay.gloss
+        if shieldGloss and not hideGloss
+            and shieldGloss.SetDrawLevel and overlay.GetDrawLevel then
+            shieldGloss:SetDrawLevel(overlay:GetDrawLevel() + 1)
+        end
     end
 end
 
+local function HookUnwaveringModule()
+    local module = ZO_UnitVisualizer_UnwaveringModule
+    if not module or hookedUnwaveringModule == module then
+        return
+    end
+
+    -- Suppresses the HUD Unwavering overlay; world-space effects are unaffected.
+    module.InitializeBarValues = function()
+        return
+    end
+
+    hookedUnwaveringModule = module
+end
+
 local function HookVisualizers()
+    HookUnwaveringModule()
+
+    if SecurePostHook and ZO_PlayerAttributeBar
+        and not DarkMode.AttributeBars.hookedRefreshColor then
+
+        SecurePostHook(ZO_PlayerAttributeBar, "RefreshColor", function(attributeBar)
+            local settings = GetSettings().attributeBars
+            local _, _, fillColor = GetBarColors(attributeBar, settings)
+            ApplyFillColor(attributeBar, fillColor, settings.hideGradient)
+        end)
+
+        DarkMode.AttributeBars.hookedRefreshColor = true
+    end
+
     if ZO_UnitVisualizer_ArmorDamage
         and hookedArmorDamage ~= ZO_UnitVisualizer_ArmorDamage then
 
@@ -162,11 +334,7 @@ local function HookVisualizers()
                         instant
                     )
 
-                    -- ESO unhides both controls inside the original method.
-                    -- Hide them after the pooled controls and native animation
-                    -- lifecycle have been initialized.
                     ApplyPowerIncreaseStyle(module)
-
                     return animation
                 end
         end
@@ -183,6 +351,15 @@ local function HookVisualizers()
             "ShowOverlay",
             function(_, _, info)
                 ApplyShieldStyle(info)
+                ApplyHealthFillColor()
+            end
+        )
+
+        SecurePostHook(
+            ZO_UnitVisualizer_PowerShieldModule,
+            "OnStatusBarValueChanged",
+            function(_, _, info)
+                ApplyShieldStyle(info)
             end
         )
 
@@ -193,6 +370,7 @@ local function HookVisualizers()
                 local info = module.attributeInfo
                     and module.attributeInfo[ATTRIBUTE_HEALTH]
                 ApplyShieldStyle(info)
+                ApplyHealthFillColor()
             end
         )
 
@@ -239,6 +417,8 @@ function DarkMode.AttributeBars.Apply()
 end
 
 function DarkMode.AttributeBars.Initialize()
+    HookVisualizers()
+
     EVENT_MANAGER:RegisterForEvent(
         MODULE_NAME,
         EVENT_PLAYER_ACTIVATED,

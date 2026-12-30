@@ -1,13 +1,12 @@
 ## Title: |c66CCFFStatic's Recruiter|r
 ## Author: |CFF0000Static_Recharge|r
-## Version: 3.0.3
-## AddOnVersion: 3
-## APIVersion: 101049
-## DependsOn: LibAddonMenu-2.0>=41
+## Version: 4.0.0
+## AddOnVersion: 4
+## APIVersion: 101051
+## DependsOn: LibAddonMenu-2.0>=43 LibStatic>=400
 ## SavedVariables: StaticsRecruiterAccountWideVars
-## DisableSavedVariablesAutoSaving: 1
-## Description: Creates a list of houses/zones to teleport to for the purposes of recruiting.
 ## IsLibrary: false
+## Description: Creates a list of houses/zones to teleport to for the purposes of recruiting.
 
 # This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. 
 # The Elder Scrolls and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. 
@@ -17,12 +16,12 @@
 
 # This Add-on is not to be duplicated / replicated / borrowed / ported or redistributed without my expresss permission.
 
-FriendDataManager.lua
-GuildDataManager.lua
-HouseDataManager.lua
-ZoneDataManager.lua
-SettingsDataManager.lua
 StaticsRecruiter.lua
+Friends.lua
+Guilds.lua
+Houses.lua
+Zones.lua
+Settings.lua
 Bindings.xml
 
 # Special thanks to @blaize_0 for helping me test this add-on!

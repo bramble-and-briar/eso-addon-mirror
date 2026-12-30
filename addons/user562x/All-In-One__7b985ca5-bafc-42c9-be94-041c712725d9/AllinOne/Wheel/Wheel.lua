@@ -54,8 +54,10 @@ local function SV()
     return ME.savedVariables or DEFAULTS
 end
 
+local speaker = FEATURE
+
 local function Say(text)
-    ME:Chat(ME:ChatPrefix(FEATURE) .. text)
+    ME:Chat(ME:ChatPrefix(speaker) .. text)
 end
 
 local function InGroup()
@@ -127,7 +129,10 @@ local function ReformNow()
         local name = tag and GetUnitDisplayName(tag)
         if name and name ~= "" and name ~= me then members[#members + 1] = name end
     end
-    if #members == 0 then Say("There's no one else in your group.") return end
+    if #members == 0 then
+        ME:Chat(ME:ChatPrefix(reform.speaker or FEATURE) .. "There's no one else in your group.")
+        return
+    end
     reform.members = members
     reform.time = GetGameTimeMilliseconds()
     GroupDisband()
@@ -136,6 +141,7 @@ end
 local function ReformGroup()
     if not InGroup() then Say("You're not in a group.") return end
     if not IsLeader() then Say("Only the group leader can reform the group.") return end
+    reform.speaker = speaker
     ZO_Dialogs_ShowPlatformDialog(EVENT_NAME .. "_Reform")
 end
 
@@ -252,6 +258,28 @@ local function WardrobeSetups()
 end
 
 --------------------------------------------------
+-- Commands
+--------------------------------------------------
+local ACTIONS = {
+    reform        = ReformGroup,
+    leader        = TravelToLeader,
+    leaveInstance = LeaveInstance,
+    resetInstance = ResetInstance,
+    normal        = function() SetMode(false) end,
+    veteran       = function() SetMode(true) end,
+    pets          = DespawnPets,
+}
+
+function WH:RunAction(id, feature)
+    local action = ACTIONS[id]
+    if not action then return end
+    speaker = feature or FEATURE
+    local ok, err = pcall(action)
+    speaker = FEATURE
+    if not ok then error(err, 0) end
+end
+
+--------------------------------------------------
 -- Entries
 --------------------------------------------------
 local function Entry(groupId, id, name, icon, callback, description, available)
@@ -277,24 +305,21 @@ function WH:RegisterEntries()
     Entry(G, "leavegroup", "Leave Group", "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_quit.dds", LeaveGroup,
         "Leaves your group.")
     Entry(G, "reformgroup", "Reform Group", "EsoUI/Art/LFG/Gamepad/LFG_menuIcon_currentGroup.dds", ReformGroup,
-        "Breaks up your group and invites everyone back. Asks first.\n\nOnly works if you're the group leader. Members who use All In One join back on their own, the rest need to accept the invite.")
+        "Breaks up your group and invites everyone back. Asks first.\n\nOnly works if you're the group leader.")
     Entry(G, "readycheck", "Ready Check", "EsoUI/Art/HUD/Gamepad/gp_radialIcon_accept_down.dds", ReadyCheck,
         "Starts a ready check for your group.")
     Entry(G, "travelleader", "Travel to Group Leader", "EsoUI/Art/Compass/groupLeader.dds", TravelToLeader,
-        "Travels to your group leader, like the Travel to Leader option in your group menu.")
+        "Travels to your group leader.")
     Entry(G, "hideplayers", TurnName("Hide Players", function() return ME.DungeonsTrials and ME.DungeonsTrials:IsHiding() end),
         "/esoui/art/dye/dyes_tabicon_player_over.dds", ToggleHidePlayers,
-        function()
-            return "Turns " .. ME:TipName("Hide Players") .. " on or off. It only hides your group in the places picked in "
-                .. ME:TipName("Hide in") .. "."
-        end)
+        function() return "Turns " .. ME:TipName("Hide Players") .. " on or off." end)
     Entry(G, "groupfinder", TurnName("Group Finder", function() return ME.GroupFinder and ME.GroupFinder:IsEnabled() end),
         "EsoUI/Art/LFG/Gamepad/LFG_menuIcon_groupFinder.dds", ToggleGroupFinder,
         function() return "Turns " .. ME:TipName("Group Finder") .. " on or off." end)
 
     local I = "allinone_instance"
     Entry(I, "leaveinstance", "Leave Instance", "/esoui/art/guild/gamepad/gp_guild_menuicon_leaveguild.dds", LeaveInstance,
-        "Takes you out of the dungeon, trial or arena you're in.\n\nTo go back in, travel to a group member who's still inside.")
+        "Takes you out of the dungeon, trial or arena you're in.")
     Entry(I, "resetinstance", "Reset Instance", "EsoUI/Art/Icons/mapKey/mapKey_dungeon.dds", ResetInstance,
         "Resets the dungeon so it starts over next time you go in.\n\n" .. ME:TipWarn("You need to be outside the dungeon, and be the group leader if you're in a group."))
     Entry(I, "modenormal", "Dungeon Mode: Normal", "/esoui/art/lfg/gamepad/lfg_activityicon_normaldungeon.dds", function() SetMode(false) end,
@@ -304,23 +329,23 @@ function WH:RegisterEntries()
 
     local T = "allinone_travel"
     Entry(T, "home", "Primary Residence", "/esoui/art/icons/poi/poi_group_house_owned.dds", function() TravelHome(false) end,
-        "Travels inside your primary residence, your main house.")
+        "Travels inside your primary residence.")
     Entry(T, "homeoutside", "Outside Primary Residence", "/esoui/art/icons/poi/poi_group_house_unowned.dds", function() TravelHome(true) end,
-        "Travels to the front door of your primary residence, your main house.")
+        "Travels to the front door of your primary residence.")
 
     local R = "allinone_gear"
     Entry(R, "repair", "Repair Gear", "EsoUI/Art/Inventory/inventory_tabIcon_repair_over.dds",
         function() if ME.Gear and ME.Gear.RepairNow then ME.Gear:RepairNow() end end,
-        function() return "Repairs every piece of gear you're wearing that isn't at 100%, using your " .. ME:GameIcon("repairkit") .. "repair kits." end)
+        function() return "Repairs all the gear you're wearing, using your " .. ME:GameIcon("repairkit") .. "repair kits." end)
     Entry(R, "recharge", "Recharge Weapons", "EsoUI/Art/Inventory/inventory_tabIcon_soulgem_over.dds",
         function() if ME.Gear and ME.Gear.RechargeNow then ME.Gear:RechargeNow() end end,
-        function() return "Recharges every weapon you're wearing that isn't full, using your " .. ME:GameIcon("soulgem") .. "filled soul gems." end)
+        function() return "Recharges the weapons you're wearing, using your " .. ME:GameIcon("soulgem") .. "filled soul gems." end)
 
     local O = "allinone_other"
     Entry(O, "reloadui", "Reload UI", "EsoUI/Art/Login/Gamepad/loading-Ouroboros.dds", function() ReloadUI("ingame") end,
-        "Reloads your UI, a short loading screen that restarts your add-ons. Handy when something looks stuck.")
+        "Reloads your UI.")
     Entry(O, "despawnpets", "Despawn Pets", "/esoui/art/treeicons/gamepad/gp_store_indexicon_vanitypets.dds", DespawnPets,
-        "Sends away your Sorcerer and Warden combat pets.")
+        "Despawns your combat pets.")
     Entry(O, "performance", TurnName("Performance", function() return ME.Performance and ME.Performance:IsShown() end),
         "EsoUI/Art/Addons/Gamepad/gp_mod_listing_category_infoAndPluginBars.dds", TogglePerformance,
         function() return "Shows or hides " .. ME:TipName("Performance") .. ", your FPS and ping on screen." end)

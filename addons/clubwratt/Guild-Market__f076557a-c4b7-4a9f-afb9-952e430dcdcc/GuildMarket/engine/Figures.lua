@@ -82,6 +82,8 @@
 --                                  item shares moves: the traders' table, a setting, the outside table, a level's rank answered, a read begun
 --                                  or ended (when a listing was last seen), the clock hour (a listing ends on the
 --                                  hour, and the traders' watch hours are worked out once an hour)
+--   Figures.Spent()                the arrays of the item last made (Evidence's and the rules') were written over by a caller:
+--                                  the next ask of the item makes it anew
 --   Figures.Hear(fn)               fn(item, F) is called after each making, every fn in the order they were handed
 --                                  in (the index writes its codes there first, as engine loads before features;
 --                                  the tooltip's kept figures are refreshed there)
@@ -151,7 +153,8 @@ local In, Out = Evidence.In, Evidence.Out
 for i = 1, #SETTINGS do
   Settings.Default(SETTINGS[i], In[SETTINGS[i]])
 end
-In.traderRank, In.traderTurn, In.traderPlace, In.traderWatch3, In.traderWatch28, In.traderOwn = TraderTable.Arrays()
+In.traderRank, In.traderTurn, In.traderPlace, In.traderWatch3, In.traderWatch28, In.traderOwn,
+  In.traderReach = TraderTable.Arrays()
 In.districtAt, In.weekAt = TraderTable.DistrictAt, TraderTable.WeekAt
 
 local F = {
@@ -507,6 +510,10 @@ function Figures.Of(item, now, deadlineMs)
     heard[i](item, F)
   end
   return F
+end
+
+function Figures.Spent()
+  memoItem = nil
 end
 
 function Figures.Level(level, quality)

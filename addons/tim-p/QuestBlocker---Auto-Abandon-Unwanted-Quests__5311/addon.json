@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/tim-p/QuestBlocker---Auto-Abandon-Unwanted-Quests__5311",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "tim-p",
+  "canonical_id": "esoui:5311",
+  "category_id": "159",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5311",
+  "deleted": false,
+  "directories": [
+    "QuestBlocker"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5311/",
+  "fingerprint": "6c7e60d30e75c3c9cd998677900604bbcedd57b8c8220428875b3bca238bb747",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19851.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5311",
+  "source_url": "https://www.esoui.com/downloads/info5311-QuestBlocker-Auto-AbandonUnwantedQuests.html",
+  "stats": {
+    "downloads": 18,
+    "favorites": 0,
+    "monthly_downloads": 13
+  },
+  "title": "QuestBlocker - Auto-Abandon Unwanted Quests",
+  "updated_at": 1798585692000,
+  "version": "1.1.0"
+}

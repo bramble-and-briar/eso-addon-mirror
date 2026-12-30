@@ -1,282 +1,193 @@
---this is AutoNomNom_UnitTests.lua
--- AutoNomNom Timing Tests
--- These tests validate AutoNomNom.CheckFoodStores_GetSendLevel()
-------------------------------------------------------------
--- TEST DEFINITIONS
-------------------------------------------------------------
+-- AutoNomNom release unit tests.
+-- These tests exercise warning timing and a bounded synthetic performance case.
 AutoNomNom = AutoNomNom or {}
 local nn = AutoNomNom
 nn.UnitTests = nn.UnitTests or {}
 
-local function SetupUrgent_BuffExpired_TooSoon()
-	return {
-		description = "Urgent + buff expired + too soon",
-		expected = "none",
-		importance = "urgent",
-		messageText = "test",
-		buffActive = false,
-		remainingBuffTime = 0,
-		lastMessageText = "test",  -- simulate repeated message
-		lastMessageTime = GetFrameTimeSeconds(), -- just sent
-		}
-end
+local testWarningIntervalSeconds = 600
 
-local function SetupUrgent_BuffExpired_TooSoon_NewMessage()
-    return {
-        description = "Urgent + buff expired + too soon + new message",
-        expected = "urgent",
-        importance = "urgent",
-        messageText = "test",
-        buffActive = false,          -- irrelevant for new-message rule
-        remainingBuffTime = 0,       -- irrelevant for new-message rule
-        lastMessageText = nil,     -- DIFFERENT → new message
-        lastMessageTime = GetFrameTimeSeconds(), -- irrelevant for new-message rule
-    }
-end
+local testCases = {
+    {
+        name = "one consumed stack is identified",
+        run = function()
+            return nn.UnitTests.DetectConsumedFood(
+                { ["food-a"] = 2, ["food-b"] = 4 },
+                { ["food-a"] = 1, ["food-b"] = 4 }
+            ) == "food-a"
+        end,
+    },
+    {
+        name = "multiple simultaneous stack changes are rejected",
+        run = function()
+            return nn.UnitTests.DetectConsumedFood(
+                { ["food-a"] = 2, ["food-b"] = 4 },
+                { ["food-a"] = 1, ["food-b"] = 3 }
+            ) == nil
+        end,
+    },
+    {
+        name = "new food appearing between snapshots is rejected",
+        run = function()
+            return nn.UnitTests.DetectConsumedFood(
+                { ["food-a"] = 2 },
+                { ["food-a"] = 2, ["food-c"] = 1 }
+            ) == nil
+        end,
+    },
+    {
+        name = "new warning sends immediately",
+        run = function()
+            local now = GetFrameTimeSeconds()
+            return nn.RunTimingTest({
+                expected = "normal",
+                warningInterval = testWarningIntervalSeconds,
+                importance = "normal",
+                messageText = "new warning",
+                buffActive = false,
+                remainingBuffTime = 0,
+                lastMessageText = "previous warning",
+                lastMessageTime = now,
+            })
+        end,
+    },
+    {
+        name = "repeated warning waits for configured interval",
+        run = function()
+            local now = GetFrameTimeSeconds()
+            return nn.RunTimingTest({
+                expected = "none",
+                warningInterval = testWarningIntervalSeconds,
+                importance = "normal",
+                messageText = "repeated warning",
+                buffActive = false,
+                remainingBuffTime = 0,
+                lastMessageText = "repeated warning",
+                lastMessageTime = now,
+            })
+        end,
+    },
+    {
+        name = "repeated warning sends after configured interval",
+        run = function()
+            local now = GetFrameTimeSeconds()
+            local interval = testWarningIntervalSeconds
+            return nn.RunTimingTest({
+                expected = "normal",
+                warningInterval = testWarningIntervalSeconds,
+                importance = "normal",
+                messageText = "repeated warning",
+                buffActive = false,
+                remainingBuffTime = 0,
+                lastMessageText = "repeated warning",
+                lastMessageTime = now - interval - 1,
+            })
+        end,
+    },
+    {
+        name = "urgent warning sends on fast cadence below ten minutes",
+        run = function()
+            local now = GetFrameTimeSeconds()
+            return nn.RunTimingTest({
+                expected = "urgent",
+                warningInterval = testWarningIntervalSeconds,
+                importance = "urgent",
+                messageText = "urgent warning",
+                buffActive = true,
+                remainingBuffTime = 300,
+                lastMessageText = "urgent warning",
+                lastMessageTime = now - 61,
+            })
+        end,
+    },
+    {
+        name = "urgent warning above ten minutes stays on normal cadence",
+        run = function()
+            local now = GetFrameTimeSeconds()
+            return nn.RunTimingTest({
+                expected = "none",
+                warningInterval = testWarningIntervalSeconds,
+                importance = "urgent",
+                messageText = "urgent warning",
+                buffActive = true,
+                remainingBuffTime = 601,
+                lastMessageText = "urgent warning",
+                lastMessageTime = now,
+            })
+        end,
+    },
+    {
+        name = "empty warning is suppressed",
+        run = function()
+            local now = GetFrameTimeSeconds()
+            return nn.RunTimingTest({
+                expected = "none",
+                warningInterval = testWarningIntervalSeconds,
+                importance = nil,
+                messageText = nil,
+                buffActive = false,
+                remainingBuffTime = 0,
+                lastMessageText = nil,
+                lastMessageTime = now,
+            })
+        end,
+    },
+    {
+        name = "the timer has run in the last few seconds",
+        run = function()
+            return nn.lastLoopTime ~= nil and GetFrameTimeSeconds() - nn.lastLoopTime <= 5
+        end,
+    },
+    {
+        name = "settings saved under a name are copied to the ID once",
+        run = function()
+            local account = { ["Name"] = { ["Character"] = { version = 1, foodLink = "old food" } } }
+            local savedVariables = { ["Default"] = { ["@Test"] = account } }
+            nn.UnitTests.CopySettingsFromNameToId(savedVariables, "@Test", "1", "Name", nil)
+            local copied = account["1"]["CharacterById"]
+            local isCopied = copied.foodLink == "old food"
+            copied.foodLink = "new food"
+            nn.UnitTests.CopySettingsFromNameToId(savedVariables, "@Test", "1", "Name", nil)
+            return isCopied and account["1"]["CharacterById"].foodLink == "new food"
+                and account["Name"]["Character"].foodLink == "old food"
+        end,
+    },
+}
 
-local function SetupUrgent_BuffExpired_EnoughTime()
-    AutoNomNom._test_messageImportance = "urgent"
-    AutoNomNom._test_messageText = "test"
-    AutoNomNom.State.buffActive = false
-    AutoNomNom.State.remainingBuffTime = 0
-    lastMessageTime = GetFrameTimeSeconds() - AutoNomNom.accountWide.autoEatFailureWarningIntervalSeconds
-end
+local performanceIterations = 1000
+local performanceLimitMilliseconds = 100
 
-local function SetupUrgent_BuffLessThan5Min_TooSoon()
-    AutoNomNom._test_messageImportance = "urgent"
-    AutoNomNom._test_messageText = "test"
-    AutoNomNom.State.buffActive = true
-    AutoNomNom.State.remainingBuffTime = 299
-    lastMessageTime = GetFrameTimeSeconds()  -- just sent
-end
+function nn.UnitTests.ReleaseSuite()
+    local passed = 0
 
-local function SetupUrgent_BuffLessThan5Min_EnoughTime()
-    AutoNomNom._test_messageImportance = "urgent"
-    AutoNomNom._test_messageText = "test"
-    AutoNomNom.State.buffActive = true
-    AutoNomNom.State.remainingBuffTime = 299
-    lastMessageTime = GetFrameTimeSeconds() - 60
-end
+    for _, testCase in ipairs(testCases) do
+        if testCase.run() then
+            passed = passed + 1
+        end
+    end
 
-local function SetupUrgent_BuffMoreThan5Min_TooSoon()
-    AutoNomNom._test_messageImportance = "urgent"
-    AutoNomNom._test_messageText = "test"
-    AutoNomNom.State.buffActive = true
-    AutoNomNom.State.remainingBuffTime = 590
-    lastMessageTime = GetFrameTimeSeconds()
-end
-
-local function SetupUrgent_BuffExpired_EnoughTime()
-    return {
-        description = "Urgent + buff expired + enough time",
-        expected = "urgent",
-        importance = "urgent",
-        messageText = "test",
+    local performanceCase = {
+        expected = "none",
+        warningInterval = testWarningIntervalSeconds,
+        importance = "normal",
+        messageText = "performance warning",
         buffActive = false,
         remainingBuffTime = 0,
-        lastMessageText = "test",
-        lastMessageTime = GetFrameTimeSeconds() - AutoNomNom.accountWide.autoEatFailureWarningIntervalSeconds,
+        lastMessageText = "performance warning",
+        lastMessageTime = GetFrameTimeSeconds() + 1000,
     }
-end
 
-local function SetupUrgent_BuffLessThan5Min_TooSoon()
-    return {
-        description = "Urgent + buff <5min + too soon",
-        expected = "none",
-        importance = "urgent",
-        messageText = "test",
-        buffActive = true,
-        remainingBuffTime = 299,
-        lastMessageText = "test",
-        lastMessageTime = GetFrameTimeSeconds(),
-    }
-end
+    local allChecksPassed = true
+    local startedAt = GetGameTimeMilliseconds()
+    for _ = 1, performanceIterations do
+        if not nn.RunTimingTest(performanceCase) then
+            allChecksPassed = false
+        end
+    end
+    local elapsedMilliseconds = GetGameTimeMilliseconds() - startedAt
 
-local function SetupUrgent_BuffLessThan5Min_EnoughTime()
-    return {
-        description = "Urgent + buff <5min + enough time",
-        expected = "urgent",
-        importance = "urgent",
-        messageText = "test",
-        buffActive = true,
-        remainingBuffTime = 299,
-        lastMessageText = "test",
-        lastMessageTime = GetFrameTimeSeconds() - 60,
-    }
-end
+    if allChecksPassed and elapsedMilliseconds <= performanceLimitMilliseconds then
+        passed = passed + 1
+    end
 
-local function SetupUrgent_BuffMoreThan5Min_TooSoon()
-    return {
-        description = "Urgent + buff >5min + too soon",
-        expected = "none",
-        importance = "urgent",
-        messageText = "test",
-        buffActive = true,
-        remainingBuffTime = 590,
-        lastMessageText = "test",
-        lastMessageTime = GetFrameTimeSeconds(),
-    }
-end
-
-local function SetupUrgent_BuffMoreThan5Min_EnoughTime()
-    return {
-        description = "Urgent + buff >5min + enough time",
-        expected = "urgent",
-        importance = "urgent",
-        messageText = "test",
-        buffActive = true,
-        remainingBuffTime = 590,
-        lastMessageText = "test",
-        lastMessageTime = GetFrameTimeSeconds() - 60,
-    }
-end
-
-local function SetupUrgent_BuffMoreThan10Min_TooSoon()
-    return {
-        description = "Urgent + buff >10min + too soon",
-        expected = "none",
-        importance = "urgent",
-        messageText = "test",
-        buffActive = true,
-        remainingBuffTime = 1200,
-        lastMessageText = "test",
-        lastMessageTime = GetFrameTimeSeconds(),
-    }
-end
-
-local function SetupUrgent_BuffMoreThan10Min_EnoughTime()
-    return {
-        description = "Urgent + buff >10min + enough time",
-        expected = "urgent",
-        importance = "urgent",
-        messageText = "test",
-        buffActive = true,
-        remainingBuffTime = 1200,
-        lastMessageText = "test",
-        lastMessageTime = GetFrameTimeSeconds() - AutoNomNom.accountWide.autoEatFailureWarningIntervalSeconds,
-    }
-end
-
-------------------------------------------------------------
--- NORMAL MESSAGE TESTS
-------------------------------------------------------------
-
-local function SetupNormal_BuffExpired_TooSoon()
-    return {
-        description = "Normal + buff expired + too soon",
-        expected = "none",
-        importance = "normal",
-        messageText = "test",
-        buffActive = false,
-        remainingBuffTime = 0,
-        lastMessageText = "test",
-        lastMessageTime = GetFrameTimeSeconds(),
-    }
-end
-
-local function SetupNormal_BuffExpired_EnoughTime()
-    return {
-        description = "Normal + buff expired + enough time",
-        expected = "normal",
-        importance = "normal",
-        messageText = "test",
-        buffActive = false,
-        remainingBuffTime = 0,
-        lastMessageText = "test",
-        lastMessageTime = GetFrameTimeSeconds() - AutoNomNom.accountWide.autoEatFailureWarningIntervalSeconds,
-    }
-end
-
-local function SetupNormal_BuffLessThan5Min_TooSoon()
-    return {
-        description = "Normal + buff <5min + too soon",
-        expected = "none",
-        importance = "normal",
-        messageText = "test",
-        buffActive = true,
-        remainingBuffTime = 299,
-        lastMessageText = "test",
-        lastMessageTime = GetFrameTimeSeconds(),
-    }
-end
-
-local function SetupNormal_BuffLessThan5Min_EnoughTime()
-    return {
-        description = "Normal + buff <5min + enough time",
-        expected = "normal",
-        importance = "normal",
-        messageText = "test",
-        buffActive = true,
-        remainingBuffTime = 299,
-        lastMessageText = "test",
-        lastMessageTime = GetFrameTimeSeconds() - AutoNomNom.accountWide.autoEatFailureWarningIntervalSeconds,
-    }
-end
-
-local function SetupNormal_BuffMoreThan10Min_TooSoon()
-    return {
-        description = "Normal + buff >10min + too soon",
-        expected = "none",
-        importance = "normal",
-        messageText = "test",
-        buffActive = true,
-        remainingBuffTime = 1200,
-        lastMessageText = "test",
-        lastMessageTime = GetFrameTimeSeconds(),
-    }
-end
-
-local function SetupNormal_BuffMoreThan10Min_EnoughTime()
-    return {
-        description = "Normal + buff >10min + enough time",
-        expected = "normal",
-        importance = "normal",
-        messageText = "test",
-        buffActive = true,
-        remainingBuffTime = 1200,
-        lastMessageText = "test",
-        lastMessageTime = GetFrameTimeSeconds() - AutoNomNom.accountWide.autoEatFailureWarningIntervalSeconds,
-    }
-end
-
-local function SetupNormal_NewMessage()
-    return {
-        description = "Normal + new message → should send immediately",
-        expected = "normal",
-        importance = "normal",
-        messageText = "test",
-        buffActive = false,
-        remainingBuffTime = 0,
-        lastMessageText = nil,
-        lastMessageTime = GetFrameTimeSeconds(),
-    }
-end
-
-------------------------------------------------------------
--- RUN ALL TESTS
-------------------------------------------------------------
-
-function nn.UnitTests.TimingTests()
-    d("---- AutoNomNom Timing Tests ----")		
-    nn.RunTimingTest(SetupUrgent_BuffExpired_TooSoon())
-	nn.RunTimingTest(SetupUrgent_BuffExpired_TooSoon_NewMessage())
-	
-	nn.RunTimingTest(SetupUrgent_BuffExpired_TooSoon())
-	nn.RunTimingTest(SetupUrgent_BuffExpired_TooSoon_NewMessage())
-	nn.RunTimingTest(SetupUrgent_BuffExpired_EnoughTime())
-	nn.RunTimingTest(SetupUrgent_BuffLessThan5Min_TooSoon())
-	nn.RunTimingTest(SetupUrgent_BuffLessThan5Min_EnoughTime())
-	nn.RunTimingTest(SetupUrgent_BuffMoreThan5Min_TooSoon())
-	nn.RunTimingTest(SetupUrgent_BuffMoreThan5Min_EnoughTime())
-	nn.RunTimingTest(SetupUrgent_BuffMoreThan10Min_TooSoon())
-	nn.RunTimingTest(SetupUrgent_BuffMoreThan10Min_EnoughTime())
-
-	nn.RunTimingTest(SetupNormal_BuffExpired_TooSoon())
-	nn.RunTimingTest(SetupNormal_BuffExpired_EnoughTime())
-	nn.RunTimingTest(SetupNormal_BuffLessThan5Min_TooSoon())
-	nn.RunTimingTest(SetupNormal_BuffLessThan5Min_EnoughTime())
-	nn.RunTimingTest(SetupNormal_BuffMoreThan10Min_TooSoon())
-	nn.RunTimingTest(SetupNormal_BuffMoreThan10Min_EnoughTime())
-	nn.RunTimingTest(SetupNormal_NewMessage())
-    d("---- Tests Complete ----")
+    return passed, #testCases + 1
 end

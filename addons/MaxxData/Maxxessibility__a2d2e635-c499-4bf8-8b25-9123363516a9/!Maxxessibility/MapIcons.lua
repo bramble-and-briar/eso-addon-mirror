@@ -122,7 +122,7 @@ function Maxxessibility.MapIcons.StartingColor(entry)
 	return tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255, 1
 end
 
--- The Maxx defaults: every category styled at the default size in its own pastel color, and icons that are styled are sticky.
+-- The Maxx defaults: every category off, ready at the default size in its own pastel color, and icons that are styled are sticky.
 -- Members start by using their category's style and have no style of their own until they are given one.
 function Maxxessibility.MapIcons.Defaults()
 	local defaults = {}
@@ -135,7 +135,7 @@ function Maxxessibility.MapIcons.Defaults()
 		return prefix
 	end
 	for _, category in ipairs(Categories) do
-		defaults[Style(category, true) .. "sticky"] = "styled"
+		defaults[Style(category, false) .. "sticky"] = "styled"
 	end
 	for _, member in ipairs(Members) do defaults[Style(member, false) .. "inherit"] = true end
 	return defaults

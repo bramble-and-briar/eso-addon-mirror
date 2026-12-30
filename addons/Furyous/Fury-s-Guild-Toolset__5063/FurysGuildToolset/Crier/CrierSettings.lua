@@ -242,19 +242,26 @@ function GC.InitSettings()
         EVENT_MANAGER:UnregisterForEvent(GC.name .. "Settings", EVENT_PLAYER_ACTIVATED)
         panel = LAM:RegisterAddonPanel("FurysGuildToolset_CrierPanel", {
             type = "panel",
-            name = "Fury's Guild Toolset - Crier",
-            displayName = "|c" .. GT.Theme.HEX.VIOLET .. "Fury's Guild Toolset: Guild Crier|r",
+            name = "Fury's Guild Toolset - " .. GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES),
+            displayName = "|c" .. GT.Theme.HEX.VIOLET .. "Fury's Guild Toolset: " .. GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES) .. "|r",
             author = "Furyous",
             version = GT.version,
             website = GT.website,
             registerForRefresh = true,
         })
-        LAM:RegisterOptionControls("FurysGuildToolset_CrierPanel", GT.Settings:Boxes(BuildOptions()))   -- in boxes
+        -- in boxes, with the big button that opens the settings window first
+        LAM:RegisterOptionControls("FurysGuildToolset_CrierPanel",
+            GT.Settings:WithDoor("Crier", GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES), GT.Settings:Boxes(BuildOptions())))
         GT.Theme.StylePanel(panel)
     end
     Register()  -- the toolset calls InitSettings once you're in the world, so guild names are ready
 end
 
 function GC.OpenSettings()
+    GT.Settings:ShowWindow(GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES))
+end
+
+-- The Crier's page in the game's settings (Settings > Addons).
+function GC.OpenPage()
     if panel then LibAddonMenu2:OpenToPanel(panel) end
 end

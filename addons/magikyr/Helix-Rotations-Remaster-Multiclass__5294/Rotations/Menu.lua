@@ -2,6 +2,7 @@
 -- Ingame-Einstellungsmenü (LibAddonMenu-2.0), Tooltips & Live-Menü-Aktualisierung
 
 Rotations = Rotations or {}
+local Rotations = Rotations
 local HelixLang = Rotations.Lang
 local HelixSkillDB = Rotations.SkillDB
 local HelixStackDB = Rotations.StackDB
@@ -203,10 +204,7 @@ local function ShowSkillTooltip(anchorControl, abilityId)
         InitializeTooltip(InformationTooltip, anchorControl, anchorPoint, offsetX, 0, relPoint)
         InformationTooltip:AddLine(Rotations.GetAbilityDisplayName(abilityId), "ZoFontHeader3", 1, 0.84, 0)
         local desc = Rotations.GetAbilityDescriptionText(abilityId)
-        local r, g, b, a = 1, 1, 1, 1
-        if ZO_NORMAL_TEXT and ZO_NORMAL_TEXT.UnpackRGBA then
-            r, g, b, a = ZO_NORMAL_TEXT:UnpackRGBA()
-        end
+        local r, g, b, a = ZO_NORMAL_TEXT:UnpackRGBA()
         if desc ~= "" then
             InformationTooltip:AddLine(desc, "", r, g, b, a)
         else
@@ -621,8 +619,7 @@ function Rotations.BuildMenu()
     Rotations.panel = LAM:RegisterAddonPanel("HelixRotationsPanel", panelData)
     Rotations.skillSubmenuRefs = {}
 
-    if CALLBACK_MANAGER and CALLBACK_MANAGER.RegisterCallback then
-        CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", function(panel)
+    CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", function(panel)
             if panel == Rotations.panel then
                 Rotations.menuControlsCreated = true
                 Rotations._justCreatedControls = true
@@ -651,7 +648,7 @@ function Rotations.BuildMenu()
                 Rotations.HideSkillTooltip()
             end
         end)
-    end
+ 
 
     local newProfileNameInput = ""
 

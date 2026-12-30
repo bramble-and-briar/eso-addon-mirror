@@ -1,0 +1,39 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/imPDA/Quick-Search__5332",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "imPDA",
+  "canonical_id": "esoui:5332",
+  "category_id": "159",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5332",
+  "deleted": false,
+  "directories": [
+    "QuickSearch"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5332/",
+  "fingerprint": "f495f1ef18efd14113a40618f10624c15fa985ed2b6425d59269c4b378ca76c3",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19919.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19918.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5332",
+  "source_url": "https://www.esoui.com/downloads/info5332-QuickSearch.html",
+  "stats": {
+    "downloads": 8,
+    "favorites": 0,
+    "monthly_downloads": 1
+  },
+  "title": "Quick Search",
+  "updated_at": 1798583496000,
+  "version": "1"
+}

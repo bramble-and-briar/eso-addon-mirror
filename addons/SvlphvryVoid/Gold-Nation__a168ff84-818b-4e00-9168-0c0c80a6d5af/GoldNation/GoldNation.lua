@@ -2,7 +2,7 @@
 GoldNation = GoldNation or {}
 
 GoldNation.name = "GoldNation"
-GoldNation.version = "1.2.4.8"
+GoldNation.version = "1.2.5.1"
 GoldNation.author = "SvlphvryVoid"
 GoldNation.initialized = false
 GoldNation.DebugMode = false
@@ -27,7 +27,9 @@ local defaultVariables = {
 
     GN_AutoSell = true,
     GN_AutoRepair = true,
-        AR_Threshold = 20,
+    GN_AutoRecharge = false,
+    AR_Threshold = 20,
+    GN_SelectedGuildName = "",
     GN_AutoCollect = true,
     GN_LoreBooks = false,
     GN_SkyShards = false,
@@ -99,6 +101,10 @@ function GoldNation.Initialize()
 
     if GoldNation.Automation then
         GoldNation.Automation.Initialize()
+    end
+
+    if GoldNation.AutoRecharge then
+        GoldNation.AutoRecharge.Initialize()
     end
 
     if GoldNation.RS_Trader then

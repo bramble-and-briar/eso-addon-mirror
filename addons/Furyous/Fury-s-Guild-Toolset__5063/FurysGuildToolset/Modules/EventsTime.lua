@@ -118,17 +118,24 @@ end
 
 -- 2026-12-23: a sheet filled from the Calendar tab carries the Discord time code "<t:1798311630:F>";
 -- on screen it reads as your own date and time. Discord copies keep the code.
-function Events.ShowTime(text)
+local function OwnTime(text, Words)
     if not text then return nil end
-    return (tostring(text):gsub("<t:(%d+)[^>]*>", function(ts)
-        return (GT.Theme.OsDate("%a %b %d, %I:%M %p", tonumber(ts)):gsub(" 0", " "))
-    end))
+    return (tostring(text):gsub("<t:(%d+)[^>]*>", function(ts) return Words(tonumber(ts)) end))
 end
 
+local function TwelveHours(ts) return (GT.Theme.OsDate("%a %b %d, %I:%M %p", ts):gsub(" 0", " ")) end
+
+-- "Tue Dec 29, 8:00 PM", or 20:00 with the 24-hour clock picked for all Fury addons.
+function Events.DateTime(ts)
+    return GT.Theme.OsDate("%a %b %d, ", ts):gsub(" 0", " ") .. GT.Theme.Time(ts)
+end
+
+function Events.ShowTime(text) return OwnTime(text, Events.DateTime) end
+
 -- The same for text other people read (guild chat, whispers). The clock is yours, so the guild's time
--- zone word saved with a Calendar event (" Central") goes behind it.
+-- zone word saved with a Calendar event (" Central") goes behind it. Always with AM or PM, as before.
 function Events.ChatTime(ev)
-    local text = Events.ShowTime(ev.time)
+    local text = OwnTime(ev.time, TwelveHours)
     if text and ev.zone and tostring(ev.time):find("<t:%d+") then text = text .. ev.zone end
     return text
 end

@@ -7,8 +7,6 @@ local S = P.S
 local SELECT_DIALOG = P.SELECT_DIALOG
 local CHECKLIST_DIALOG = P.CHECKLIST_DIALOG
 local TEXT_DIALOG = P.TEXT_DIALOG
-local DEFAULTS_DIALOG = P.DEFAULTS_DIALOG
-local CONFIRM_DIALOG = P.CONFIRM_DIALOG
 local SLIDER_BIG_STEPS = P.SLIDER_BIG_STEPS
 local HORIZONTAL = P.HORIZONTAL
 local Resolve = P.Resolve
@@ -63,8 +61,7 @@ function S.OnPrimary()
         if type(opt.func) ~= "function" then return end
         PlaySound(SOUNDS.DEFAULT_CLICK)
         if opt.confirm ~= nil then
-            S.confirmOption = opt
-            ZO_Dialogs_ShowGamepadDialog(CONFIRM_DIALOG)
+            S.ShowConfirm(opt)
             return
         end
         if type(opt.func) == "function" then opt.func() end
@@ -231,8 +228,8 @@ S.keybinds = {
     {
         name = GetString(SI_OPTIONS_DEFAULTS),
         keybind = "UI_SHORTCUT_TERTIARY",
-        visible = function() return S.PageHasDefaults() end,
-        callback = function() ZO_Dialogs_ShowGamepadDialog(DEFAULTS_DIALOG) end,
+        visible = function() return S.CanResetPage() end,
+        callback = function() S.ShowDefaults() end,
     },
     {
         name = "Previous Category",

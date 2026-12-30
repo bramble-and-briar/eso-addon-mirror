@@ -61,30 +61,7 @@ function DP:Value()
     return os.time({ year = self.pickY, month = self.pickM, day = self.pickD, hour = self.hour, min = self.minute, sec = 0 })
 end
 
-function DP:Build()
-    if self.win then return self.win end
-    local T = GT.Theme
-    local win = FurysGuildToolset_DatePicker
-    SCENE_MANAGER:RegisterTopLevel(win, false)
-    self.win = win
-    local tip = GT.Report.SetTip
-
-    local function Label(name, text, font, color)
-        local label = WINDOW_MANAGER:CreateControl("$(parent)" .. name, win, CT_LABEL)
-        label:SetFont(GT.Theme.Font(font or LibFury.FONT_18))
-        label:SetText(text or "")
-        T.Paint(label, color or T.TEXT)
-        return label
-    end
-    local function Button(name, text, width, tipText, fn)
-        local button = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("$(parent)" .. name, win, "ZO_DefaultButton"))
-        button:SetDimensions(width, 28)
-        button:SetText(text)
-        button:SetHandler("OnClicked", fn)
-        tip(button, tipText)
-        return button
-    end
-
+local function AddMonthRow(self, T, win, Label, Button)
     -- Month row: < December 2026 >
     local prev = Button("Prev", "<", 44, GetString(SI_FURYSGUILDTOOLSET_THE_MONTH_BEFORE), function() self:ShiftMonth(-1) end)
     prev:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X, 50)
@@ -95,7 +72,9 @@ function DP:Build()
     month:SetAnchor(LEFT, prev, RIGHT, 4, 0)
     month:SetAnchor(RIGHT, nextMonth, LEFT, -4, 0)
     self.monthLabel = month
+end
 
+local function AddWeekdays(T, win, Label)
     -- Su Mo Tu ... column headers.
     for i, name in ipairs(WEEKDAYS) do
         local head = Label("Head" .. i, name, LibFury.FONT_16, T.BLUE)
@@ -103,7 +82,9 @@ function DP:Build()
         head:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
         head:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X + (i - 1) * (CELL_W + GAP), 88)
     end
+end
 
+local function AddDayCells(self, T, win)
     -- Six weeks of day cells.
     local function CellEnter(control)
         if not control.day then return end
@@ -149,9 +130,9 @@ function DP:Build()
         cell.bg, cell.label = bg, label
         self.cells[i] = cell
     end
+end
 
-    -- Time: [-] 8 [+] : [-] 00 [+] [PM]
-    local timeY = 112 + 6 * (CELL_H + GAP) + 10
+local function AddTime(self, T, win, tip, Label, Button, timeY)
     local timeLabel = Label("TimeLabel", GetString(SI_FURYSGUILDTOOLSET_TIME), LibFury.FONT_18, T.SUB)
     timeLabel:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X, timeY + 4)
     local function Value(name, tipText, onWheel)
@@ -187,7 +168,9 @@ function DP:Build()
     end)
     ampm:SetAnchor(LEFT, minuteUp, RIGHT, 8, 0)
     self.hourLabel, self.minuteLabel, self.ampmButton = hour, minute, ampm
+end
 
+local function AddBottom(self, T, win, tip, Label, Button, timeY)
     -- What you picked, or why it can't be used.
     local summary = Label("Summary", "", LibFury.FONT_18, T.TEXT)
     summary:SetDimensions(7 * CELL_W + 6 * GAP, 50)
@@ -202,6 +185,39 @@ function DP:Build()
     cancel:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -LEFT_X, -16)
     self.okButton = ok
     return win
+end
+
+function DP:Build()
+    if self.win then return self.win end
+    local T = GT.Theme
+    local win = FurysGuildToolset_DatePicker
+    SCENE_MANAGER:RegisterTopLevel(win, false)
+    self.win = win
+    local tip = GT.Report.SetTip
+
+    local function Label(name, text, font, color)
+        local label = WINDOW_MANAGER:CreateControl("$(parent)" .. name, win, CT_LABEL)
+        label:SetFont(GT.Theme.Font(font or LibFury.FONT_18))
+        label:SetText(text or "")
+        T.Paint(label, color or T.TEXT)
+        return label
+    end
+    local function Button(name, text, width, tipText, fn)
+        local button = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("$(parent)" .. name, win, "ZO_DefaultButton"))
+        button:SetDimensions(width, 28)
+        button:SetText(text)
+        button:SetHandler("OnClicked", fn)
+        tip(button, tipText)
+        return button
+    end
+    AddMonthRow(self, T, win, Label, Button)
+    AddWeekdays(T, win, Label)
+    AddDayCells(self, T, win)
+
+    -- Time: [-] 8 [+] : [-] 00 [+] [PM]
+    local timeY = 112 + 6 * (CELL_H + GAP) + 10
+    AddTime(self, T, win, tip, Label, Button, timeY)
+    return AddBottom(self, T, win, tip, Label, Button, timeY)
 end
 
 function DP:PaintCell(cell)

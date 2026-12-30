@@ -88,11 +88,12 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Instant Add-On Browser](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Instant-Add-On-Browser__40451140-7f6d-486b-8ea0-143c162e2fd2) | clubwratt | Console | — |
 | [Instant Swap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/delstrega/Instant-Swap__2987) | delstrega | PC / Mac | 1.2 |
 | [InstaQ](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Synkronist/InstaQ__5da20bd4-9950-42b8-aca8-deadd5817210) | Synkronist | Console | — |
+| [IntelligentESO](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/antonymouse/IntelligentESO__5331) | antonymouse | PC / Mac | 0.8.1 |
 | [Interrupt Narc](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/brossin13/Interrupt-Narc__fe232f99-8f31-4163-906d-48182e80a59d) | brossin13 | Console | — |
 | [Inventory 2.0](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/blekays/Inventory-2.0__5009) | blekays | PC / Mac | 1.0.6 |
 | [Inventory Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zsban/Inventory-Assistant__2015) | zsban | PC / Mac | 1.21.261002-beta |
 | [Inventory Bank Sort](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/rlinosaur/Inventory-Bank-Sort__3344) | rlinosaur | PC / Mac | 1.2 |
-| [Inventory Companion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim-p/Inventory-Companion__4997) | tim-p | PC / Mac | 1.10.0 |
+| [Inventory Companion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim-p/Inventory-Companion__4997) | tim-p | PC / Mac | 1.11.1 |
 | [Inventory Extensions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Panicida/Inventory-Extensions__2801) | Panicida | PC / Mac | 1.0.0 |
 | [Inventory Grid View](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DunkleMaterie/Inventory-Grid-View__2227) | DunkleMaterie | PC / Mac | 2.0.9.2c |
 | [Inventory Grid View Skin: Abyss](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/vixion/Inventory-Grid-View-Skin-Abyss__900) | vixion | PC / Mac | 1 |
@@ -117,6 +118,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [InventoryManagerTESO](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/IgorSab/InventoryManagerTESO__4071) | IgorSab | PC / Mac | 1.0.2 |
 | [InventoryPulse](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/cudddel/InventoryPulse__5012) | cudddel | PC / Mac | 1.1.0 |
 | [InventoryUpkeep](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manyrabidrats/InventoryUpkeep__1045) | manyrabidrats | PC / Mac | 1.8.0.0 |
+| [IRHelper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/hamiltonmath/IRHelper__5330) | hamiltonmath | PC / Mac | 0.43.0 |
 | [Is Target Guildie?](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/Is-Target-Guildie__3717) | Masteroshi430 | PC / Mac | 2026.07.06 |
 | [IsItTaunted](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RipleyZepher/IsItTaunted__6b4f359b-e17e-46f6-b2c9-9a1e42e7de2b) | RipleyZepher | Console | — |
 | [IsItTaunted-testing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RipleyZepher/IsItTaunted-testing__96f579ed-c17e-44c6-b3e3-969c34e8f20f) | RipleyZepher | Console | — |

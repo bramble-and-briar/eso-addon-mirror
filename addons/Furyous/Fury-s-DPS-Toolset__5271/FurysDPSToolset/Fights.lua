@@ -92,6 +92,7 @@ end
 local function Fix(lines, rec)
     lines.Add(GetString(SI_LIBFURY_WHAT_TO_FIX), "title")
     DT.Sheets.FixLines(lines, rec)
+    DT.Did.Draw(lines, rec)
 end
 
 -- Two buttons that open the sheets of the fight.

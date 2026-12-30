@@ -2,7 +2,7 @@
 	<Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
         <Category name="|c943810Alternative Group Frames|r">
             <Action name="ALTGF_TRAVEL_TO_LEADER">
-                <Down>ALT_GROUP_FRAMES:TravelToLeader()</Down>
+                <Down>RaidTools.ALT_GROUP_FRAMES:TravelToLeader()</Down>
             </Action>
         </Category>
 	</Layer>

@@ -7,7 +7,7 @@ local GT = FurysGuildToolset
 GT.Crier = {}
 local GC = GT.Crier
 GC.name = "FurysGuildToolset_Crier"
-GC.displayName = "Fury's GMT: Guild Crier"
+GC.displayName = "Fury's GMT: " .. GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES)
 GC.version = "1.5"
 GC.newest = {}   -- guildId -> @name of the newest member seen this session
 
@@ -46,7 +46,8 @@ local defaults = {
 local ICON_OPEN   = "|t20:20:EsoUI/Art/Buttons/tree_open_up.dds|t "
 local ICON_CLOSED = "|t20:20:EsoUI/Art/Buttons/tree_closed_up.dds|t "
 
-local function Say(msg, feature, kind) FurysGuildToolset.Theme.ChatAs("Guild Crier", msg, feature, kind) end   -- + Chat messages levels
+local NAME = GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES)   -- what a player sees as this part's name
+local function Say(msg, feature, kind) FurysGuildToolset.Theme.ChatAs(NAME, msg, feature, kind) end   -- + Chat messages levels
 local function Messages()
     if GC.sv and GC.sv.messages then return GC.sv.messages end
     return GT.CrierMessages
@@ -381,7 +382,7 @@ local function BuildWindow()
     bg:SetEdgeColor(GT.Theme.EDGE:UnpackRGBA())   -- 4A3D99 in Fury's theme
     bg:SetEdgeTexture("", 2, 2, 2)
 
-    local title = MakeLabel("FurysGuildToolset_CrierWindowTitle", win, LibFury.FONT_20_THICK, TEXT, "Fury's Guild Crier")
+    local title = MakeLabel("FurysGuildToolset_CrierWindowTitle", win, LibFury.FONT_20_THICK, TEXT, NAME)
     title:SetAnchor(TOPLEFT, win, TOPLEFT, 14, 10)
 
     local close = MakeLabel("FurysGuildToolset_CrierClose", win, LibFury.FONT_20_THICK, DIM, "X")
@@ -406,6 +407,8 @@ local function BuildWindow()
     local hint = MakeLabel("FurysGuildToolset_CrierHint", content, LibFury.FONT_16, DIM,
         GetString(SI_FURYSGUILDTOOLSET_CLICK_A_SECTION_TO_OPEN_OR))
     hint:SetAnchor(TOPLEFT, glabel, BOTTOMLEFT, 0, 14)
+    -- The window keeps its width, so a long hint takes a second line.
+    hint:SetWidth(WIN_W - 24)
 
     local scroll = WINDOW_MANAGER:CreateControlFromVirtual("FurysGuildToolset_CrierScroll", content, "ZO_ScrollContainer")
     scroll:SetAnchor(TOPLEFT, hint, BOTTOMLEFT, 0, 10)
@@ -801,7 +804,7 @@ end
 
 -- A "Guild Crier" section in the main toolset settings that points to the crier's own panel.
 function module:BuildSettings(options)
-    options[#options + 1] = { type = "submenu", name = "Guild Crier", controls = {
+    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES), controls = {
         { type = "description", text = function()
             if not GC.active then return PAUSED_TEXT end
             return GetString(SI_FURYSGUILDTOOLSET_THE_CRIER_S_MESSAGES_ROTATION_AND)
@@ -809,7 +812,7 @@ function module:BuildSettings(options)
         { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_OPEN_CRIER_SETTINGS), width = "half",
           tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_CRIER_S_OWN_SETTINGS),
           disabled = function() return not GC.active end,
-          func = function() GC.OpenSettings() end },
+          func = function() GC.OpenPage() end },
     } }
 end
 

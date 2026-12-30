@@ -1,13 +1,14 @@
+local L = RaidTools.L
 -- Addition by @Irnp to the Alternative Group Frames (AGF) module.
 -- License: GPL-3.0, see LICENSE.
 -- Модуль: таймер отката банки. Первые секунды (CC-иммунитет) выделяются цветом.
 -- Данные передаются группе через LibGroupBroadcast.
-local M = ALTGF_MODULES
+local M = RaidTools.ALTGF_MODULES
 local NAME = "AltGroupFramesPotionTimer"
 
--- ID протокола должен быть уникален среди всех аддонов (0-511) и одинаков у всей группы.
--- Перед публикацией зарезервируйте его: https://wiki.esoui.com/LibGroupBroadcast_IDs
-local PROTOCOL_ID = 437
+-- ID протокола уникален среди всех аддонов (0-511) и одинаков у всей группы.
+-- Блок 380-389 записан за .Ebosh Raid Tools: https://wiki.esoui.com/LibGroupBroadcast_IDs
+local PROTOCOL_ID = 380
 -- Потолок значения в протоколе. Менять нельзя: сломается обмен с теми, у кого старая версия.
 local MAX_COOLDOWN = 45
 
@@ -50,7 +51,7 @@ local function ColumnWidth(settings, side)
 	local factor = sv.POTION_DECIMALS > 0 and 1.6 or sv.POTION_SHOW_READY and 1.35 or 1
 	return zo_ceil(FontSize(settings) * factor) + sv.POTION_GAP - 1
 end
-ALTGF_PotionWidthProvider = ColumnWidth
+RaidTools.ALTGF_PotionWidthProvider = ColumnWidth
 
 -- age: сколько секунд прошло с использования банки к этому моменту
 local function Start(unitTag, length, age)
@@ -136,7 +137,7 @@ end
 
 local function UpdateLabels()
 	Share()
-	local manager = ALT_GROUP_FRAMES
+	local manager = RaidTools.ALT_GROUP_FRAMES
 	for unitTag, frame in pairs(manager.unitFrames) do
 		if frame:IsActive() and not frame:IsCompanion() then
 			UpdateLabel(manager, unitTag, frame)
@@ -167,7 +168,7 @@ local function SetupBroadcast()
 	if not LGB then return end -- без библиотеки виден только свой таймер
 	local handler = LGB:RegisterHandler("AltGroupFrames")
 	handler:SetDisplayName("Alternative Group Frames")
-	handler:SetDescription("Таймеры зелий участников группы")
+	handler:SetDescription(L("Таймеры зелий участников группы"))
 
 	protocol = handler:DeclareProtocol(PROTOCOL_ID, "ALTGF_PotionTimer")
 	protocol:AddField(LGB.CreateNumericField("remaining", {
@@ -265,7 +266,7 @@ local function AddSettings(manager)
 	})
 end
 
-CALLBACK_MANAGER:RegisterCallback(ALT_GROUP_FRAMES.EVENT.MANAGER_CREATED, function(manager)
+CALLBACK_MANAGER:RegisterCallback(RaidTools.ALT_GROUP_FRAMES.EVENT.MANAGER_CREATED, function(manager)
 	AddSettings(manager)
 	SetupBroadcast()
 	ApplyEnabled()

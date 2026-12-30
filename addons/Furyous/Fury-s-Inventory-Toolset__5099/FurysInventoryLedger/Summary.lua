@@ -3,46 +3,15 @@
 -- week-over-week changes, most-owned items and a line per character.
 
 local FIL = FurysInventoryLedger
-
+FIL.summaryInner = {}   -- what the Summary files share
+local I = FIL.summaryInner
 local T = FIL.Theme   -- Fury Night colors and fonts (LibFury)
-
-local BASE_WIDTH = 920      -- the page in the smallest window (980 wide)
-local CONTENT_WIDTH = 920   -- the page follows the window; set each time it is drawn
+I.CONTENT_WIDTH = 920   -- the page follows the window; set each time it is drawn
 local ROW_H         = 28   -- the same row height as the other Fury windows
-local TOP_ITEMS     = 25
 local HISTORY_DAYS  = 120
-
-local LOCATION_ORDER = {
-    "Character", "Companion", "Bank", "Craft Bag", "House Storage", "Furniture Vault", "Placed in House",
-}
-
--- Numbers and dates
-local function Num(n)
-    return LibFury.Num(n or 0)
-end
-
-local function Signed(n)
-    if n == nil then return "" end
-    if n > 0 then return "+" .. Num(n) end
-    if n < 0 then return "-" .. Num(-n) end
-    return "0"
-end
 
 local function Day(daysAgo)
     return os.date("%Y-%m-%d", GetTimeStamp() - (daysAgo or 0) * 86400)
-end
-
--- "yesterday" / "7 days" when the saved total is from exactly then, otherwise the month-day it is from.
-local function SinceLabel(day, exactDay, exactText)
-    if not day then return exactText end
-    if day == exactDay then return exactText end
-    return day:sub(6)
-end
-
--- Gold amount with the game's own coin icon.
-local function Gold(n)
-    if LibFury:HidesGold() then return LibFury.MASK_TEXT end   -- Stealth mode (LibFury)
-    return ZO_Currency_FormatKeyboard(CURT_MONEY, n or 0, ZO_CURRENCY_FORMAT_AMOUNT_ICON)
 end
 
 -- Color for a change: green up, rose down, muted when flat or unknown.
@@ -50,11 +19,6 @@ local function ChangeColor(n)
     if n and n > 0 then return T.GOOD end
     if n and n < 0 then return T.BAD end
     return T.MUTED
-end
-
-local function Pct(part, whole)
-    if whole <= 0 then return "" end
-    return T.Fmt("%.1f%%", part * 100 / whole)
 end
 
 -- Aggregation
@@ -69,18 +33,6 @@ local function Bump(tbl, key, qty, value, market)
     e.value  = e.value + value
     e.market = e.market + market
     return e
-end
-
-local function SortedValues(tbl, less)
-    local list = {}
-    for _, v in pairs(tbl) do list[#list + 1] = v end
-    table.sort(list, less)
-    return list
-end
-
-local function ByQtyDesc(a, b)
-    if a.qty ~= b.qty then return a.qty > b.qty end
-    return a.name < b.name
 end
 
 -- The first `count` values in `less` order, without sorting the whole table.
@@ -121,16 +73,6 @@ local function CharacterEntry(acctKey, id, ch)
     local pack = ch.containers.backpack
     return { id = id, acct = acctKey, name = ch.name or "?", carried = 0, equipped = 0, gold = 0, updated = ch.updated,
         size = pack and pack.size, used = pack and pack.used }
-end
-
--- A coffer's saved key starts with "housebank_". By name.
-local function Coffers(shared)
-    local coffers = {}
-    for key, cont in pairs(shared) do
-        if key:sub(1, 10) == "housebank_" then coffers[#coffers + 1] = cont end
-    end
-    table.sort(coffers, function(a, b) return a.container < b.container end)
-    return coffers
 end
 
 -- Everything on the given accounts, counted. r.per holds each account's own totals (for the saved days).
@@ -285,677 +227,13 @@ local function Baseline(history, onOrBefore, field)
     return best and history[best], best
 end
 
--- Drawing: a pool of labels and textures inside the scroll child
-local child
-local labels, textures = {}, {}
-local usedLabels, usedTextures = 0, 0
-local y = 0
-
-function FIL.ShowCutText(label)
-    if not label:WasTruncated() then return end
-    FIL.Theme.ShowTip(label, label:GetText())
-end
-
-function FIL.HideCutText()
-    FIL.Theme.HideTip()
-end
-
-local function ResetCanvas()
-    CONTENT_WIDTH = zo_max(BASE_WIDTH, zo_floor(FurysInventoryLedgerSummary:GetWidth()) - 60)
-    -- A place can be counted before its control is made (see "in chunks" below)
-    for i = 1, zo_min(usedLabels, #labels) do labels[i]:SetHidden(true) end
-    for i = 1, zo_min(usedTextures, #textures) do textures[i]:SetHidden(true) end
-    usedLabels, usedTextures, y = 0, 0, 0
-    FIL.SummaryNewDraw()
-end
-
--- The labels and fills are made by these two, either while drawing or ahead of time (WarmSummary
--- below). Making about 900 of them in one go was most of the freeze the first time the Summary opened.
-local function MakeLabel(i)
-    -- Summary.xml's template: centered, cut short with "...", full text on hover, hidden
-    local l = WINDOW_MANAGER:CreateControlFromVirtual("FurysInventoryLedgerSummaryLabel" .. i, child,
-        "FurysInventoryLedgerSummaryCell")
-    labels[i] = l
-    return l
-end
-
-local function MakeRect(i)
-    local t = WINDOW_MANAGER:CreateControl("FurysInventoryLedgerSummaryRect" .. i, child, CT_TEXTURE)
-    t:SetDrawLayer(DL_BACKGROUND)
-    t:SetHidden(true)
-    textures[i] = t
-    return t
-end
-
--- In chunks. On a character where the rows were not made ahead, drawing the Summary had to make about
--- a thousand controls in one frame (a freeze of a second or more). Now one drawing makes at most
--- MAKE_FIRST new controls.
-local MAKE_FIRST = 40
-local chunkTask = LibAsync:Create("FurysInventoryLedgerSummaryChunks")
-local waiting, nextWaiting = {}, 1
-local mayMake = MAKE_FIRST
-local SetLabel, SetRect
-
--- Answers true while it wants to be called again (LibAsync's rule for a task function).
-local function MakeWaiting()
-    local w = waiting[nextWaiting]
-    if not w then
-        waiting, nextWaiting = {}, 1
-        FIL.NotePool()
-        return false
-    end
-    nextWaiting = nextWaiting + 1
-    if w.label then
-        SetLabel(labels[w.i] or MakeLabel(w.i), w[1], w[2], w[3], w[4], w[5], w[6], w[7], w[8])
-    else
-        SetRect(textures[w.i] or MakeRect(w.i), w[1], w[2], w[3], w[4], w[5])
-    end
-    return true
-end
-
--- A new drawing starts: what the last one still had waiting is dropped.
-function FIL.SummaryNewDraw()
-    chunkTask:Cancel()
-    waiting, nextWaiting = {}, 1
-    mayMake = MAKE_FIRST
-end
-
-local function Wait(w)
-    if #waiting == 0 then chunkTask:Call(MakeWaiting) end
-    waiting[#waiting + 1] = w
-end
-
-function SetLabel(l, x, top, width, height, text, font, color, align)
-    l:ClearAnchors()
-    l:SetAnchor(TOPLEFT, child, TOPLEFT, x, top)
-    l:SetDimensions(width, height)
-    l:SetFont(FIL.Theme.Font(font or LibFury.FONT_18))
-    l:SetColor((color or T.TEXT):UnpackRGBA())
-    l:SetHorizontalAlignment(align or TEXT_ALIGN_LEFT)
-    l:SetText(text or "")
-    l:SetHidden(false)
-end
-
-local function NewLabel(x, top, width, height, text, font, color, align)
-    usedLabels = usedLabels + 1
-    local l = labels[usedLabels]
-    if not l then
-        if mayMake <= 0 or #waiting > 0 then
-            Wait({ label = true, i = usedLabels, x, top, width, height, text, font, color, align })
-            return
-        end
-        mayMake = mayMake - 1
-        l = MakeLabel(usedLabels)
-    end
-    SetLabel(l, x, top, width, height, text, font, color, align)
-end
-
-function SetRect(t, x, top, width, height, color)
-    t:ClearAnchors()
-    t:SetAnchor(TOPLEFT, child, TOPLEFT, x, top)
-    t:SetDimensions(width, height)
-    t:SetColor(color:UnpackRGBA())
-    t:SetHidden(false)
-end
-
-local function NewRect(x, top, width, height, color)
-    usedTextures = usedTextures + 1
-    local t = textures[usedTextures]
-    if not t then
-        if mayMake <= 0 or #waiting > 0 then
-            Wait({ i = usedTextures, x, top, width, height, color })
-            return
-        end
-        mayMake = mayMake - 1
-        t = MakeRect(usedTextures)
-    end
-    SetRect(t, x, top, width, height, color)
-end
-
-local function Section(title, note)
-    y = y + 18
-    NewLabel(0, y, CONTENT_WIDTH, 30, title, T.FONT_SECTION, T.TEXT)
-    if note then
-        NewLabel(0, y, CONTENT_WIDTH, 30, note, LibFury.FONT_16, T.MUTED, TEXT_ALIGN_RIGHT)
-    end
-    y = y + 30
-    NewRect(0, y, CONTENT_WIDTH, 2, T.VIOLET)
-    y = y + 6
-end
-
--- Text widths, measured with a hidden label, so number columns and tiles can make room for their
--- digits.
-local measure
-local function TextWidth(font, text)
-    if not measure then
-        measure = WINDOW_MANAGER:CreateControl("FurysInventoryLedgerSummaryMeasure", child, CT_LABEL)
-        measure:SetHidden(true)
-    end
-    measure:SetFont(FIL.Theme.Font(font))
-    text = tostring(text or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
-    local icons = 0
-    text = text:gsub("|t(%d+):[^|]*|t", function(size) icons = icons + tonumber(size); return "" end)
-    -- GetStringWidth is in pixels, columns are in UI units
-    return measure:GetStringWidth(text) / GetUIGlobalScale() + icons
-end
-
-local function LooksNumeric(text)
-    local plain = tostring(text or ""):gsub("|t[^|]*|t", ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
-    return plain:find("%d") ~= nil and plain:find("%a%a") == nil
-end
-
--- A number column too narrow for its widest cell borrows room from columns with room to
--- spare, so the table keeps its width. Text columns may stay cut (they show it on hover).
-local function FitCols(cols, rows)
-    local need, grows, short, spare = {}, {}, 0, 0
-    for ci, c in ipairs(cols) do
-        need[ci] = TextWidth(T.FONT_HEADER, c[1]) + 14
-        grows[ci] = true
-        for _, row in ipairs(rows) do
-            local cell = row.cells[ci]
-            local filled = cell and cell ~= "" and cell ~= "-"
-            if filled and not LooksNumeric(cell) then grows[ci] = false end
-            local width = filled and TextWidth(T.FONT_BODY, cell) + 14 or 0
-            if width > need[ci] then need[ci] = width end
-        end
-        if need[ci] > c[2] then
-            if grows[ci] then short = short + need[ci] - c[2] end
-        else
-            spare = spare + c[2] - need[ci]
-        end
-    end
-    if short == 0 or spare == 0 then return cols end
-    local give = zo_min(short, spare)
-    local fitted = {}
-    for ci, c in ipairs(cols) do
-        local width = c[2]
-        if need[ci] > c[2] then
-            if grows[ci] then width = c[2] + math.floor((need[ci] - c[2]) * give / short) end
-        else
-            width = c[2] - math.floor((c[2] - need[ci]) * give / spare)
-        end
-        fitted[ci] = { c[1], width, c[3] }
-    end
-    return fitted
-end
-
--- cols: { { title, width, align }, ... }
--- rows: list of { cells = {...}, dim = bool, colors = { [column] = color } }
-local function Table(cols, rows)
-    -- In a wider window the extra room is shared out over the columns.
-    local extra = CONTENT_WIDTH - BASE_WIDTH
-    if extra > 0 then
-        local total, spread = 0, {}
-        for _, c in ipairs(cols) do total = total + c[2] end
-        for i, c in ipairs(cols) do spread[i] = { c[1], c[2] + zo_floor(extra * c[2] / total), c[3] } end
-        cols = spread
-    end
-    cols = FitCols(cols, rows)
-    local x = 0
-    for _, c in ipairs(cols) do
-        NewLabel(x + 6, y, c[2] - 12, ROW_H, c[1], T.FONT_HEADER, T.BLUE, c[3])
-        x = x + c[2]
-    end
-    y = y + ROW_H
-    NewRect(0, y - 1, CONTENT_WIDTH, 1, T.EDGE)
-    for i, row in ipairs(rows) do
-        if i % 2 == 0 then NewRect(0, y, CONTENT_WIDTH, ROW_H, T.STRIPE) end
-        x = 0
-        for ci, c in ipairs(cols) do
-            local color = row.dim and T.MUTED or (row.colors and row.colors[ci]) or T.TEXT
-            NewLabel(x + 6, y, c[2] - 12, ROW_H, row.cells[ci], T.FONT_BODY, color, c[3])
-            x = x + c[2]
-        end
-        y = y + ROW_H
-    end
-end
-
--- Seven tiles with Market value on; they get narrower to fit the page.
-local tileCount = 6
-local function Tile(index, value, caption, change, delta, valueColor, changeColor)
-    local gap = 10
-    local width = zo_min(145, zo_floor((CONTENT_WIDTH - (tileCount - 1) * gap) / tileCount))
-    local x = (index - 1) * (width + gap)
-    NewRect(x, y, width, 86, T.STRIPE)
-    NewRect(x, y, width, 2, T.VIOLET)
-    -- A big number that is too wide for its tile steps down a size or two.
-    local font = T.FONT_NUMBER
-    if TextWidth(font, value) > width - 16 then font = LibFury.FONT_20_THICK end
-    if TextWidth(font, value) > width - 16 then font = LibFury.FONT_17_THICK end
-    NewLabel(x + 8, y + 8, width - 16, 34, value, font, valueColor or T.TEXT, TEXT_ALIGN_CENTER)
-    NewLabel(x + 8, y + 42, width - 16, 20, caption, LibFury.FONT_16, T.SUB, TEXT_ALIGN_CENTER)
-    NewLabel(x + 8, y + 60, width - 16, 20, change or "", LibFury.FONT_16, changeColor or ChangeColor(delta), TEXT_ALIGN_CENTER)
-end
-
--- The page
-local RIGHT, LEFT = TEXT_ALIGN_RIGHT, TEXT_ALIGN_LEFT
-
-local FIND_ROWS = 150
-local findText = ""
-
--- "37 free of 210", or a hint when the place was last read by a version that did not save sizes.
-local function FreeText(size, used)
-    if not size or not used then return GetString(SI_FURYSINVENTORYLEDGER_LOG_IN_TO_FILL) end
-    return zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_FREE_OF_2), Num(size - used), Num(size))
-end
-
--- Free space colors: rose when full, amber when nearly full.
-local function FreeColor(size, used)
-    if not size or not used then return T.MUTED end
-    local free = size - used
-    if free <= 0 then return T.BAD end
-    if free * 10 <= size then return T.WARN end
-    return T.TEXT
-end
-
--- The page while the Find box holds words: one row per matching item, every account.
-local function DrawFind()
-    local list = FIL.Find(findText)
-    local rows, total = {}, 0
-    for _, e in ipairs(list) do total = total + e.qty end
-    for i, e in ipairs(list) do
-        if i > FIND_ROWS then break end
-        rows[#rows + 1] = { cells = { e.name, e.kind, Num(e.qty), FIL.PlacesText(e, 8) }, colors = { [2] = T.SUB } }
-    end
-    local note = (#list > FIND_ROWS) and zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_SHOWING_THE_FIRST_ADD_A_WORD), FIND_ROWS)
-        or GetString(SI_FURYSINVENTORYLEDGER_CLEAR_THE_BOX_TO_GO_BACK)
-    Section(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_MATCHES_ITEMS_FOR_2), Num(#list), Num(total), findText), note)
-    if #rows == 0 then
-        y = y + 10
-        NewLabel(0, y, CONTENT_WIDTH, 24, GetString(SI_FURYSINVENTORYLEDGER_NOTHING_YOU_OWN_MATCHES_IT_SEARCHES), T.FONT_BODY, T.SUB)
-        y = y + 30
-        NewLabel(0, y, CONTENT_WIDTH, 24, GetString(SI_FURYSINVENTORYLEDGER_CLEAR_THE_BOX_TO_SEE_WHAT), T.FONT_BODY, T.MUTED)
-        y = y + 24
-    else
-        Table({
-            { GetString(SI_LIBFURY_W_ITEM), 280, LEFT }, { GetString(SI_FURYSINVENTORYLEDGER_TYPE_OR_SET), 190, LEFT },
-                { GetString(SI_LIBFURY_W_COUNT), 80, RIGHT }, { GetString(SI_FURYSINVENTORYLEDGER_WHERE), 370, LEFT },
-        }, rows)
-    end
-    y = y + 24
-    NewRect(0, y, CONTENT_WIDTH, 1, ZO_ColorDef:New(0, 0, 0, 0))
-end
-
--- Gold over the saved days as a row of bars, oldest on the left.
-local function GoldChart(history, goldName)
-    local days = {}
-    for day, snap in pairs(history) do
-        if snap.cur and snap.cur[goldName] then days[#days + 1] = day end
-    end
-    table.sort(days)
-    Section(GetString(SI_FURYSINVENTORYLEDGER_GOLD_OVER_TIME), (#days > 1)
-        and zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_SAVED_DAYS_TO), #days, days[1], days[#days]) or nil)
-    if #days < 2 then
-        NewLabel(0, y, CONTENT_WIDTH, ROW_H, GetString(SI_FURYSINVENTORYLEDGER_THE_CHART_STARTS_ON_YOUR_SECOND), T.FONT_BODY, T.SUB)
-        y = y + ROW_H
-        return
-    end
-    local low, high = math.huge, 0
-    for _, day in ipairs(days) do
-        local g = history[day].cur[goldName]
-        if g < low then low = g end
-        if g > high then high = g end
-    end
-    local CHART_H, LABEL_W = 90, 150
-    local plotW = CONTENT_WIDTH - LABEL_W
-    local barW = math.min(40, math.floor(plotW / #days))
-    local span = high - low
-    NewLabel(0, y, LABEL_W - 10, 20, Gold(high), LibFury.FONT_16, T.GOLD, RIGHT)
-    NewLabel(0, y + CHART_H - 20, LABEL_W - 10, 20, Gold(low), LibFury.FONT_16, T.GOLD, RIGHT)
-    NewRect(LABEL_W, y + CHART_H, plotW, 1, T.EDGE)
-    for i, day in ipairs(days) do
-        local g = history[day].cur[goldName]
-        -- the lowest day still gets a short bar, so every saved day is visible
-        local h = 8 + ((span > 0) and math.floor((g - low) * (CHART_H - 8) / span) or 0)
-        NewRect(LABEL_W + (i - 1) * barW, y + CHART_H - h, math.max(barW - 2, 1), h, (day == Day(0)) and T.GOLD
-            or (T.ESO and T.MUTED or T.VIOLET))   -- the ESO theme's accent is white; its bars are the game's grey-tan
-    end
-    y = y + CHART_H + 6
-    NewLabel(LABEL_W, y, plotW, 18, GetString(SI_FURYSINVENTORYLEDGER_EACH_BAR_IS_ONE_SAVED_DAY), LibFury.FONT_16, T.MUTED)
-    y = y + 18
-end
-
-local function Draw()
-    FIL.FlushPending()
-    local View = FIL.SummaryView
-    local view = View.Now()
-    local r = FIL.SummaryAggregate(view.keys)
-    FIL.RecordSnapshot(r)
-    -- Prices still to look up are looked up in steps; then the page is drawn again
-    if r.reading then
-        FIL.Price.Warm("summary", function()
-            if SCENE_MANAGER:IsShowing(FIL.SUMMARY_SCENE) then FIL.RefreshSummary() end
-        end)
-    end
-
-    local history = View.History(view, r.per)
-    local yesterday, yDay = Baseline(history, Day(1))
-    local lastWeek, wDay  = Baseline(history, Day(7))
-    -- The vendor value is only saved on days the Summary is opened, so its change is counted from the
-    -- last such day (the tile names the day when it is not yesterday).
-    local valueBase, vDay = Baseline(history, Day(1), "value")
-    local marketBase, mDay = Baseline(history, Day(1), "market")
-    local P = FIL.Price
-
-    local charInfo = View.Characters(view, r.chars)
-    local missingChars = charInfo.missing
-    View.ShowDrop(view)
-    FurysInventoryLedgerSummary:GetNamedChild("Sub"):SetText(View.HeadText(view, charInfo))
-
-    ResetCanvas()
-
-    if findText ~= "" then
-        DrawFind()
-        return
-    end
-
-    -- Tiles
-    -- Returns the "+12 since yesterday" text and the change itself (for its color).
-    local function vsYesterday(now, field, curName, base, baseDay)
-        base, baseDay = base or yesterday, baseDay or yDay
-        if not base then return "" end
-        local before = curName and base.cur and base.cur[curName] or (not curName and base[field])
-        if not before then return "" end
-        return zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_CHANGE_SINCE), Signed(now - before),
-                SinceLabel(baseDay, Day(1), GetString(SI_FURYSINVENTORYLEDGER_YESTERDAY))),
-            now - before
-    end
-    local itemsText, itemsDelta = vsYesterday(r.qty, "items")
-    local goldText,  goldDelta  = vsYesterday(r.gold, nil, r.goldName)
-    if LibFury:HidesGold() then goldText, goldDelta = "", nil end   -- Stealth mode
-    local valueText, valueDelta = vsYesterday(r.value, "value", nil, valueBase, vDay)
-    tileCount = r.marketOn and 7 or 6
-    Tile(1, Num(r.qty),    GetString(SI_INVENTORY_MODE_ITEMS),           itemsText, itemsDelta)
-    Tile(2, Num(r.unique), GetString(SI_FURYSINVENTORYLEDGER_DIFFERENT_ITEMS), "")
-    Tile(3, Num(r.stacks), GetString(SI_FURYSINVENTORYLEDGER_STACKS),          "")
-    Tile(4, Gold(r.gold),  r.goldName,        goldText, goldDelta, T.GOLD)
-    Tile(5, Num(r.value),  GetString(SI_FURYSINVENTORYLEDGER_VENDOR_VALUE),    valueText, valueDelta)
-    -- Market value, with how old the prices are when they are out of date
-    if r.marketOn then
-        if r.reading then
-            Tile(6, "...", GetString(SI_FURYSINVENTORYLEDGER_MARKET_VALUE), GetString(SI_FURYSINVENTORYLEDGER_READING_PRICES), nil, nil,
-                T.MUTED)
-        elseif P.IsOld() then
-            Tile(6, Num(r.market), GetString(SI_FURYSINVENTORYLEDGER_MARKET_VALUE),
-                zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_DAYS_OLD), P.AgeDays()), nil, nil, T.WARN)
-        else
-            local marketText, marketDelta = vsYesterday(r.market, "market", nil, marketBase, mDay)
-            Tile(6, Num(r.market), GetString(SI_FURYSINVENTORYLEDGER_MARKET_VALUE), marketText, marketDelta)
-        end
-    end
-    Tile(tileCount, charInfo.count, GetString(SI_FURYSINVENTORYLEDGER_CHARACTERS_READ), charInfo.note)
-    y = y + 86
-
-    -- Where the market value comes from, and what to know about it
-    if P.On() then
-        local small = LibFury.FONT_16
-        y = y + 6
-        if not r.marketOn then
-            NewLabel(0, y, CONTENT_WIDTH, 20, P.NEED_TEXT, small, T.WARN)
-            y = y + 22
-        else
-            local old = P.OldText()
-            if old then
-                NewLabel(0, y, CONTENT_WIDTH, 20, old, small, T.WARN)
-                y = y + 22
-            end
-            NewLabel(0, y, CONTENT_WIDTH, 20, zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_MARKET_VALUE_SOURCE_ONLY_UNBOUND),
-                P.HowText()),
-                small, T.MUTED)
-            y = y + 22
-            if r.noPrice > 0 and not r.reading then
-                NewLabel(0, y, CONTENT_WIDTH, 20,
-                    zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_KINDS_OF_ITEM_HAVE_NO_PRICE), Num(r.noPrice)), small, T.WARN)
-                y = y + 22
-            end
-        end
-    end
-
-    -- Still to read: only drawn while something is missing, so a new player sees what to do next.
-    local todo = {}
-    if #missingChars > 0 then
-        todo[#todo + 1] = { cells = { zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_CHARACTERS), #missingChars),
-            string.format(GetString(SI_FURYSINVENTORYLEDGER_LOG_IN_ONCE_ON_EACH_NAMES), table.concat(missingChars, ", ")) } }
-    end
-    if view.own then View.OwnStillToRead(todo) end
-    if #todo > 0 then
-        Section(GetString(SI_FURYSINVENTORYLEDGER_STILL_TO_READ), GetString(SI_FURYSINVENTORYLEDGER_THIS_LIST_GETS_SHORTER_AS_YOU))
-        Table({ { GetString(SI_FURYSINVENTORYLEDGER_WHAT), 220, LEFT }, { GetString(SI_FURYSINVENTORYLEDGER_HOW_TO_ADD_IT), 700, LEFT } },
-            todo)
-    end
-
-    -- Currencies
-    local curRows = {}
-    local curList = SortedValues(r.cur, function(a, b)
-        if (a.name == r.goldName) ~= (b.name == r.goldName) then return a.name == r.goldName end
-        return a.name < b.name
-    end)
-    for _, c in ipairs(curList) do
-        local dY = yesterday and yesterday.cur and yesterday.cur[c.name]
-        local dW = lastWeek and lastWeek.cur and lastWeek.cur[c.name]
-        local isGold = (c.name == r.goldName)
-        local amount = isGold and T.GOLD or T.TEXT
-        local changeY = dY and (c.total - dY)
-        local changeW = dW and (c.total - dW)
-        -- In Stealth mode the whole gold row reads ••• (characters, bank, total, both changes)
-        local secret = isGold and LibFury:HidesGold()
-        local mask = LibFury.MASK_TEXT
-        if secret then changeY, changeW = nil, nil end
-        curRows[#curRows + 1] = {
-            cells = {
-                FIL.CurrencyIcon(c.name) .. c.name,
-                secret and mask or (c.chars > 0 and Num(c.chars) or ""),
-                secret and mask or ((c.bank + c.account) > 0 and Num(c.bank + c.account) or ""),
-                isGold and Gold(c.total) or Num(c.total),
-                secret and mask or (changeY and Signed(changeY) or ""),
-                secret and mask or (changeW and Signed(changeW) or ""),
-            },
-            colors = { [2] = amount, [3] = amount, [4] = amount, [5] = ChangeColor(changeY), [6] = ChangeColor(changeW) },
-        }
-    end
-    local note = (yDay or wDay) and (GetString(SI_FURYSINVENTORYLEDGER_CHANGE_NOW_MINUS_YOUR_SAVED_TOTAL))
-        or GetString(SI_FURYSINVENTORYLEDGER_CHANGE_COLUMNS_FILL_IN_FROM_TOMORROW)
-    Section(GetString(SI_INVENTORY_CURRENCIES), note)
-    Table({
-        { GetString(SI_INVENTORY_MODE_CURRENCY), 260, LEFT }, { GetString(SI_FURYSINVENTORYLEDGER_ON_CHARACTERS), 140, RIGHT },
-            { GetString(SI_BAG2), 160, RIGHT },
-        { GetString(SI_FURYSINVENTORYLEDGER_TOTAL), 140, RIGHT },
-        { zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_VS_DAY), SinceLabel(yDay, Day(1), GetString(SI_FURYSINVENTORYLEDGER_YESTERDAY))),
-                110, RIGHT },
-            { zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_VS_DAY), SinceLabel(wDay, Day(7), GetString(SI_FURYSINVENTORYLEDGER_N7_DAYS))),
-                110, RIGHT },
-    }, curRows)
-
-    GoldChart(history, r.goldName)
-
-    -- The Market value column, when it is on
-    local function MarketCell(e)
-        if r.reading then return "..." end
-        return Num(e.market)
-    end
-    local function Cols(first)
-        if r.marketOn then
-            return {
-                { first, 250, LEFT }, { GetString(SI_INVENTORY_MODE_ITEMS), 120, RIGHT },
-                    { GetString(SI_FURYSINVENTORYLEDGER_STACKS), 110, RIGHT },
-                { GetString(SI_FURYSINVENTORYLEDGER_VENDOR_VALUE), 150, RIGHT },
-                    { GetString(SI_FURYSINVENTORYLEDGER_MARKET_VALUE), 160, RIGHT },
-                    { GetString(SI_FURYSINVENTORYLEDGER_SHARE_OF_ITEMS), 130, RIGHT },
-            }
-        end
-        return {
-            { first, 300, LEFT }, { GetString(SI_INVENTORY_MODE_ITEMS), 150, RIGHT },
-                { GetString(SI_FURYSINVENTORYLEDGER_STACKS), 150, RIGHT },
-            { GetString(SI_FURYSINVENTORYLEDGER_VENDOR_VALUE), 170, RIGHT },
-                { GetString(SI_FURYSINVENTORYLEDGER_SHARE_OF_ITEMS), 150, RIGHT },
-        }
-    end
-    local function Cells(name, e)
-        if r.marketOn then
-            return { name, Num(e.qty), Num(e.stacks), Num(e.value), MarketCell(e), Pct(e.qty, r.qty) }
-        end
-        return { name, Num(e.qty), Num(e.stacks), Num(e.value), Pct(e.qty, r.qty) }
-    end
-
-    -- Where it is
-    local locRows = {}
-    for _, name in ipairs(LOCATION_ORDER) do
-        local e = r.byLoc[name]
-        if e then
-            locRows[#locRows + 1] = { cells = Cells(FIL.PlaceText(name), e) }
-        end
-    end
-    Section(GetString(SI_FURYSINVENTORYLEDGER_WHERE_IT_IS))
-    Table(Cols(GetString(SI_HOUSING_LOCATION_HEADER)), locRows)
-
-    -- Space left: the bank and storage here, each character's bag in the Characters table.
-    local spaceRows = {}
-    local function addSpace(name, cont)
-        if cont and (cont.size or 0) > 0 then
-            spaceRows[#spaceRows + 1] = {
-                cells = { name, Num(cont.used), Num(cont.size), Num(cont.size - cont.used) },
-                colors = { [4] = FreeColor(cont.size, cont.used) },
-            }
-        end
-    end
-    for _, key in ipairs(view.keys) do
-        local shared, prefix = FIL.GetAllAccounts()[key].shared, View.Prefix(view, key)
-        addSpace(prefix .. GetString(SI_BAG2), shared.bank)
-        for _, cont in ipairs(Coffers(shared)) do addSpace(prefix .. cont.container, cont) end
-        addSpace(prefix .. GetString(SI_FURYSINVENTORYLEDGER_FURNITURE_VAULT), shared.vault)
-    end
-    Section(GetString(SI_FURYSINVENTORYLEDGER_SPACE_LEFT), GetString(SI_FURYSINVENTORYLEDGER_COFFERS_AND_THE_FURNITURE_VAULT_UPDATE))
-    if #spaceRows == 0 then
-        NewLabel(0, y, CONTENT_WIDTH, ROW_H, GetString(SI_FURYSINVENTORYLEDGER_FILLS_IN_THE_NEXT_TIME_EACH), T.FONT_BODY, T.SUB)
-        y = y + ROW_H
-    else
-        Table({
-            { GetString(SI_FURYSINVENTORYLEDGER_PLACE), 400, LEFT }, { GetString(SI_FURYSINVENTORYLEDGER_USED), 170, RIGHT },
-                { GetString(SI_FURYSINVENTORYLEDGER_SLOTS), 170, RIGHT }, { GetString(SI_FURYSINVENTORYLEDGER_FREE), 180, RIGHT },
-        }, spaceRows)
-    end
-
-    -- By item type
-    local typeRows = {}
-    for _, e in ipairs(SortedValues(r.byType, ByQtyDesc)) do
-        typeRows[#typeRows + 1] = { cells = Cells(e.name, e) }
-    end
-    Section(GetString(SI_FURYSINVENTORYLEDGER_BY_ITEM_TYPE), zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_TYPES), #typeRows))
-    Table(Cols(GetString(SI_FURYSINVENTORYLEDGER_ITEM_TYPE)), typeRows)
-
-    -- By quality
-    local qualRows = {}
-    for _, e in ipairs(SortedValues(r.byQuality, function(a, b) return a.order < b.order end)) do
-        qualRows[#qualRows + 1] = { cells = Cells(e.name, e) }
-    end
-    Section(GetString(SI_FURYSINVENTORYLEDGER_BY_QUALITY))
-    Table(Cols(GetString(SI_FURYSINVENTORYLEDGER_QUALITY_2)), qualRows)
-
-    -- Most owned
-    local itemRows = {}
-    for _, e in ipairs(TopValues(r.byItem, ByQtyDesc, TOP_ITEMS)) do
-        local places = {}
-        for _, name in ipairs(LOCATION_ORDER) do
-            if e.places[name] then places[#places + 1] = FIL.PlaceText(name) end
-        end
-        itemRows[#itemRows + 1] = { cells = { e.name, e.itype, Num(e.qty), table.concat(places, ", ") } }
-    end
-    Section(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_MOST_OWNED_TOP), TOP_ITEMS))
-    Table({
-        { GetString(SI_LIBFURY_W_ITEM), 300, LEFT }, { GetString(SI_FURYSINVENTORYLEDGER_TYPE_2), 190, LEFT },
-            { GetString(SI_LIBFURY_W_COUNT), 110, RIGHT }, { GetString(SI_FURYSINVENTORYLEDGER_KEPT_IN), 320, LEFT },
-    }, itemRows)
-
-    -- Split stacks
-    local SPLIT_ROWS = 25
-    local split = FIL.SplitStacks(view)
-    local splitRows = {}
-    for i, e in ipairs(split) do
-        if i > SPLIT_ROWS then break end
-        splitRows[#splitRows + 1] = { cells = { e.name, Num(#e.places), Num(e.qty), FIL.PlacesText(e, 8) } }
-    end
-    Section(GetString(SI_FURYSINVENTORYLEDGER_SPLIT_STACKS), (#split > SPLIT_ROWS)
-        and zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_OF_MOST_PLACES_FIRST), SPLIT_ROWS, #split)
-        or GetString(SI_FURYSINVENTORYLEDGER_THE_SAME_STACKABLE_ITEM_KEPT_IN))
-    if #splitRows == 0 then
-        NewLabel(0, y, CONTENT_WIDTH, ROW_H, GetString(SI_FURYSINVENTORYLEDGER_NOTHING_IS_SPLIT_ACROSS_PLACES_EVERY), T.FONT_BODY, T.SUB)
-        y = y + ROW_H
-    else
-        Table({
-            { GetString(SI_LIBFURY_W_ITEM), 280, LEFT }, { GetString(SI_FURYSINVENTORYLEDGER_PLACES), 80, RIGHT },
-                { GetString(SI_FURYSINVENTORYLEDGER_TOTAL), 90, RIGHT }, { GetString(SI_FURYSINVENTORYLEDGER_WHERE), 470, LEFT },
-        }, splitRows)
-    end
-
-    -- Gear by set
-    local SET_ROWS = 25
-    local sets = FIL.Sets(view)
-    local setRows = {}
-    for i, e in ipairs(sets) do
-        if i > SET_ROWS then break end
-        setRows[#setRows + 1] = { cells = { e.name, Num(e.qty), FIL.PlacesText(e, 8) } }
-    end
-    Section(GetString(SI_FURYSINVENTORYLEDGER_GEAR_BY_SET), (#sets > SET_ROWS)
-        and zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_OF_SETS_TYPE_A_SET_NAME), SET_ROWS, #sets)
-        or GetString(SI_FURYSINVENTORYLEDGER_TYPE_A_SET_NAME_IN_FIND))
-    if #setRows == 0 then
-        NewLabel(0, y, CONTENT_WIDTH, ROW_H, GetString(SI_FURYSINVENTORYLEDGER_NO_SET_PIECES_READ_YET), T.FONT_BODY, T.SUB)
-        y = y + ROW_H
-    else
-        Table({
-            { GetString(SI_FURYSINVENTORYLEDGER_SET_2), 300, LEFT }, { GetString(SI_FURYSINVENTORYLEDGER_PIECES), 90, RIGHT },
-                { GetString(SI_FURYSINVENTORYLEDGER_WHO_HOLDS_THEM), 530, LEFT },
-        }, setRows)
-    end
-
-    -- Characters
-    -- Yours first, then the other accounts by name
-    for _, c in ipairs(r.chars) do c.name = View.Prefix(view, c.acct) .. c.name end
-    table.sort(r.chars, function(a, b)
-        local ownA, ownB = a.acct == FIL.accountKey, b.acct == FIL.accountKey
-        if ownA ~= ownB then return ownA end
-        return a.name < b.name
-    end)
-    local charRows = {}
-    for _, c in ipairs(r.chars) do
-        if c.gone then
-            -- Still counted in the totals until the player drops it.
-            charRows[#charRows + 1] = { dim = true,
-                cells = { c.name, Num(c.carried), "", Num(c.equipped), Gold(c.gold),
-                    string.format(GetString(SI_FURYSINVENTORYLEDGER_DELETED_FLEDGER_FORGET_NAME), c.name) } }
-        else
-            charRows[#charRows + 1] = {
-                cells  = { c.name, Num(c.carried), FreeText(c.size, c.used), Num(c.equipped), Gold(c.gold), FIL.ShowTime(c.updated) },
-                colors = { [3] = FreeColor(c.size, c.used), [5] = T.GOLD, [6] = T.SUB },
-            }
-        end
-    end
-    for _, name in ipairs(missingChars) do
-        charRows[#charRows + 1] = { dim = true,
-            cells = { name, "", "", "", "", GetString(SI_FURYSINVENTORYLEDGER_NOT_READ_YET_LOG_IN_ONCE) } }
-    end
-    Section(GetString(SI_LIBFURY_W_CHARACTERS))
-    Table({
-        { GetString(SI_CURRENCYLOCATION0), 230, LEFT }, { GetString(SI_FURYSINVENTORYLEDGER_CARRIED), 90, RIGHT },
-            { GetString(SI_FURYSINVENTORYLEDGER_BAG_SPACE), 150, RIGHT }, { GetString(SI_CHARACTER_EQUIP_TITLE), 90, RIGHT },
-        { r.goldName, 140, RIGHT }, { GetString(SI_FURYSINVENTORYLEDGER_LAST_READ), 220, RIGHT },
-    }, charRows)
-
-    y = y + 20
-    NewLabel(0, y, CONTENT_WIDTH, 20,
-        GetString(SI_FURYSINVENTORYLEDGER_OTHER_CHARACTERS_SHOW_WHAT_THEY_HELD),
-        LibFury.FONT_16, T.MUTED)
-    y = y + 24
-    NewRect(0, y, CONTENT_WIDTH, 1, ZO_ColorDef:New(0, 0, 0, 0))   -- sets the scroll extent
-end
-
 -- Window
 function FIL.OpenSummary()
     local win = FurysInventoryLedgerSummary
     local scroll = win:GetNamedChild("Body")
-    child = scroll:GetNamedChild("ScrollChild")
+    I.child = scroll:GetNamedChild("ScrollChild")
     if FIL.summaryResize then FIL.summaryResize:Fit() end   -- saved size, inside the screen
-    Draw()
+    I.Draw()
     FIL.NotePool()
     -- Which characters open the Summary (WarmSummary makes rows ahead only for them)
     local sv = FIL.GetSV()
@@ -969,13 +247,13 @@ end
 -- The Find box: redraw a moment after the last key, so typing stays smooth.
 function FIL.OnFindChanged(edit)
     local text = zo_strtrim(edit:GetText() or "")
-    if text == findText then return end
-    findText = text
+    if text == I.findText then return end
+    I.findText = text
     EVENT_MANAGER:UnregisterForUpdate("FurysInventoryLedgerFind")
     EVENT_MANAGER:RegisterForUpdate("FurysInventoryLedgerFind", 300, function()
         EVENT_MANAGER:UnregisterForUpdate("FurysInventoryLedgerFind")
         if not SCENE_MANAGER:IsShowing(FIL.SUMMARY_SCENE) then return end
-        Draw()
+        I.Draw()
         ZO_Scroll_ResetToTop(FurysInventoryLedgerSummary:GetNamedChild("Body"))
     end)
 end
@@ -989,7 +267,7 @@ function FIL.ToggleSummary()
 end
 
 function FIL.RefreshSummary()
-    Draw()
+    I.Draw()
     FIL.NotePool()
 end
 
@@ -998,8 +276,8 @@ end
 local POOL_CAP = 1500
 function FIL.NotePool()
     local pool = FIL.GetSV().summaryPool or {}
-    pool.labels = zo_min(POOL_CAP, zo_max(pool.labels or 0, #labels))
-    pool.rects = zo_min(POOL_CAP, zo_max(pool.rects or 0, #textures))
+    pool.labels = zo_min(POOL_CAP, zo_max(pool.labels or 0, #I.labels))
+    pool.rects = zo_min(POOL_CAP, zo_max(pool.rects or 0, #I.textures))
     FIL.GetSV().summaryPool = pool
 end
 
@@ -1019,17 +297,17 @@ function FIL.WarmSummary()
     if not last or GetTimeStamp() - last > WARM_USED_S then return end
     local wantLabels = zo_min(WARM_LABELS, pool.labels or 0)
     local wantRects = zo_min(WARM_RECTS, pool.rects or 0)
-    if #labels >= wantLabels and #textures >= wantRects then return end
-    child = FurysInventoryLedgerSummary:GetNamedChild("Body"):GetNamedChild("ScrollChild")
+    if #I.labels >= wantLabels and #I.textures >= wantRects then return end
+    I.child = FurysInventoryLedgerSummary:GetNamedChild("Body"):GetNamedChild("ScrollChild")
     local function Step(task)
         if IsUnitInCombat("player") then
             task:Delay(WARM_COMBAT_WAIT_MS, Step)
             return false
         end
-        if #labels < wantLabels then
-            MakeLabel(#labels + 1)
-        elseif #textures < wantRects then
-            MakeRect(#textures + 1)
+        if #I.labels < wantLabels then
+            I.MakeLabel(#I.labels + 1)
+        elseif #I.textures < wantRects then
+            I.MakeRect(#I.textures + 1)
         else
             return false
         end
@@ -1051,3 +329,5 @@ T.OnStealth(function()
     if SCENE_MANAGER:IsShowing(FIL.SUMMARY_SCENE) then FIL.RefreshSummary() end
     if not FurysInventoryLedgerWindow:IsHidden() then FIL.OpenWindow() end
 end)
+
+I.ROW_H, I.Day, I.ChangeColor, I.TopValues, I.Baseline = ROW_H, Day, ChangeColor, TopValues, Baseline

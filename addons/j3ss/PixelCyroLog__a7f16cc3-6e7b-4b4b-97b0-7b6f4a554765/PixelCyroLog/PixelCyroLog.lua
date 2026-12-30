@@ -1,5 +1,5 @@
 -- Pixel Cyro Log: shared state, defaults and small helpers
-PixelCyroLog = { name = "PixelCyroLog", version = "2.6.1", log = {}, cards = {}, preview = false }
+PixelCyroLog = { name = "PixelCyroLog", version = "3.2.0", log = {}, cards = {}, kills = {}, lowPop = {}, pop = {}, players = {}, fields = {}, preview = false }
 local P = PixelCyroLog
 
 P.defaults = {
@@ -16,14 +16,15 @@ P.defaults = {
     colTitle = { 1, 0.85, 0.35 }, colText = { 0.93, 0.93, 0.97 }, colValue = { 1, 0.97, 0.88 },
     colAge = { 0.6, 0.6, 0.7 }, colDef = { 0.45, 0.95, 0.5 }, colOff = { 1, 0.7, 0.25 },
     colAttack = { 1, 0.42, 0.55 }, colSiege = { 0.4, 0.9, 0.9 }, colHammer = { 0.75, 0.5, 1 },
-    colScroll = { 1, 0.55, 0.8 }, colFlag = { 1, 0.85, 0.35 },
+    colLowPop = { 0.55, 0.95, 0.8 }, colScroll = { 1, 0.55, 0.8 }, colFlag = { 1, 0.85, 0.35 },
     -- top rows
-    rowDef = true, rowOff = true, rowHammer = true, hammerTimer = true, hammerLife = true, hammerEnergy = true, lifeMinutes = 30, hammerAlert = true, hammerHours = 5, alertDrop = true, alertPlaced = true, alertPlace = 1, alertSize = 5, alertX = 50, alertY = 22, hammerTimes = {}, rowScrolls = true, scrollNames = true, scrollAway = true,
+    compact = false, compactWidth = 32, compactCards = 1, compactLines = 2, compactFields = 1,
+    rowDef = true, rowOff = true, rowKills = true, rowLowPop = true, rowPop = true, rowActive = true, logPop = true, killFade = 60, logLowPop = true, rowHammer = true, hammerTimer = true, hammerLife = true, hammerEnergy = true, lifeMinutes = 30, hammerAlert = true, hammerHours = 5, alertDrop = true, alertPlaced = true, alertPlace = 1, alertSize = 5, alertX = 50, alertY = 22, hammerTimes = {}, rowScrolls = true, scrollNames = true, scrollAway = true,
     -- live fights
-    cards = 2, showFlags = true, showPercent = true, showSiege = true, showPeople = true,
-    showFights = true, showWords = true, showOnFlag = true, showResources = true,
+    cards = 2, showField = true, fieldCount = 2, fieldMin = 1, logField = true, alertField = true, showFlags = true, showPercent = true, showSiege = true, showPeople = true,
+    showFights = true, showKills = true, showWords = true, showOnFlag = true, showResources = true,
     -- what gets logged
-    showLog = true, logAD = true, logEP = true, logDC = true,
+    showLog = true, logFight = true, logAD = true, logEP = true, logDC = true,
     logOutposts = true, logTowns = true, logScrollCaps = true,
     logDef = true, logOff = true, logKeeps = true, logResources = true, logAttack = true,
     logHeld = true, logSiege = false, siegeMin = 3, logScrolls = true, logHammer = true,
@@ -110,6 +111,21 @@ function P.HammerText(h, times)
     return "NOT UP", sv.colAge
 end
 
+-- The same in very few letters, for compact mode
+function P.HammerShort(h, times)
+    local sv, now = P.sv, GetTimeStamp()
+    local up = sv.hammerTimer and times.spawned and " " .. Short(now - times.spawned) or ""
+    if h and h.state == "held" then return h.who, up, P.Alliance(h.alliance).color end
+    if h and h.state == "ground" then return "FREE!", up, sv.colFlag end
+    if h and h.state == "hidden" then return "SPAWNED!", up, sv.colFlag end
+    if sv.hammerTimer and times.gone then
+        local left = times.gone + sv.hammerHours * 3600 - now
+        if left > 0 then return "IN " .. Short(left), "", sv.colValue end
+        if left > -2 * 3600 then return "ANY TIME", "", sv.colFlag end
+    end
+    return "NOT UP", "", sv.colAge
+end
+
 function P.ScrollName(name)
     name = P.Pixel(name)
     return name:match("SCROLLS? OF (.+)$") or name
@@ -134,8 +150,9 @@ function P.IsShown(entry)
     return not side or sv[side]
 end
 
-function P.Add(kind, icon, color, parts, key, side)
-    local entry = { kind = kind, side = side, icon = icon, color = color, parts = parts, key = key, time = GetFrameTimeSeconds() }
+-- "note" is a second, quieter line under it
+function P.Add(kind, icon, color, parts, key, side, note)
+    local entry = { kind = kind, side = side, icon = icon, color = color, parts = parts, key = key, note = note, time = GetFrameTimeSeconds() }
     table.insert(P.log, 1, entry)
     P.log[MAX_LOG + 1] = nil
     if P.IsShown(entry) then
@@ -160,6 +177,7 @@ end
 function P.Clear()
     P.log = {}
     P.newest = nil
+    P.ClearKills()
     P.ticks = { def = 0, defCount = 0, off = 0, offCount = 0 }
     P.Redraw(false)
 end
@@ -177,6 +195,13 @@ EVENT_MANAGER:RegisterForEvent(P.name, EVENT_ADD_ON_LOADED, function(_, addonNam
     P.InitSettings()
     SLASH_COMMANDS["/pixellog"] = function(arg)
         arg = tostring(arg or ""):lower()
-        if arg == "clear" then P.Clear() else P.SetPreview(not P.preview) end
+        if arg == "clear" then
+            P.Clear()
+        elseif arg == "compact" then
+            P.sv.compact = not P.sv.compact
+            P.UpdateVisible()
+        else
+            P.SetPreview(not P.preview)
+        end
     end
 end)

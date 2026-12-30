@@ -1,7 +1,7 @@
 -- Addition by @Irnp to the Alternative Group Frames (AGF) module.
 -- License: GPL-3.0, see LICENSE.
 -- Модуль: счётчик HoT на каждом союзнике (цифра на фрейме).
-local M = ALTGF_MODULES
+local M = RaidTools.ALTGF_MODULES
 
 M.AddDefaults({
 	HOT_POSITION = "right",
@@ -11,7 +11,7 @@ M.AddDefaults({
 	HOT_REPLACE_ICON = false,
 })
 
-function ALTGF_CountHoTs(unitTag)
+function RaidTools.ALTGF_CountHoTs(unitTag)
 	local count, now = 0, GetGameTimeSeconds()
 	for i = 1, GetNumBuffs(unitTag) do
 		local _, _, timeEnding, _, _, _, _, effectType, abilityType = GetUnitBuffInfo(unitTag, i)
@@ -60,7 +60,7 @@ local function Update(frame)
 	local count = 0
 	local show = settings.SHOW_HOTS and frame.isOnline and not frame.isDead
 	if show then
-		count = ALTGF_CountHoTs(frame.unitTag)
+		count = RaidTools.ALTGF_CountHoTs(frame.unitTag)
 		show = count > 0 or not (M.sv.HOT_HIDE_ZERO or M.sv.HOT_REPLACE_ICON)
 	end
 	cell:SetHidden(not show)
@@ -179,11 +179,11 @@ local function Layout(frame)
 	end
 end
 
-ZO_PostHook(ALTGF_UnitFrameClass, "RefreshHoTs", Update)
-ZO_PostHook(ALTGF_UnitFrameClass, "RefreshIcon", Update)
-ZO_PostHook(ALTGF_UnitFrameClass, "RefreshView", Layout)
+ZO_PostHook(RaidTools.ALTGF_UnitFrameClass, "RefreshHoTs", Update)
+ZO_PostHook(RaidTools.ALTGF_UnitFrameClass, "RefreshIcon", Update)
+ZO_PostHook(RaidTools.ALTGF_UnitFrameClass, "RefreshView", Layout)
 
-CALLBACK_MANAGER:RegisterCallback(ALT_GROUP_FRAMES.EVENT.MANAGER_CREATED, function(manager)
+CALLBACK_MANAGER:RegisterCallback(RaidTools.ALT_GROUP_FRAMES.EVENT.MANAGER_CREATED, function(manager)
 	local Changed = M.Refresh -- пересобирает и расположение, и цифры
 	-- SHOW_HOTS и цвета лежат в основных настройках, чтобы не потерять сохранённое
 	local function Core(kind, key, name, extra)

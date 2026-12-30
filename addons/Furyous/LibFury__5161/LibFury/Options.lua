@@ -143,6 +143,9 @@ function Roles.Options(A, o)
     function A.TopOptions(intro)
         local move, reset = A.PlaceButtons()
         return { type = "description", text = GetString(intro) },
+            { type = "button", name = GetString(SI_LIBFURY_BH_OPEN), tooltip = GetString(SI_LIBFURY_BH_OPEN_TIP), width = "full",
+              func = function() A.ShowBattleHud() end },
+            { type = "description", text = GetString(SI_LIBFURY_BH_MOVED) },
             Button(SI_LIBFURY_START_HERE, string.format(GetString(SI_LIBFURY_START_HERE_TIP), A.title), function() A.ShowWalkthrough() end),
             Button(SI_LIBFURY_FIGHTS, GetString(o.fightsTip), function() A.ShowPage("fights") end),
             move, reset,
@@ -193,11 +196,12 @@ function Roles.Options(A, o)
         return A.OptionBox(GetString(SI_LIBFURY_W_CHARACTERS), GetString(SI_LIBFURY_CHAR_BOX_TIP), { A.chars.Controls() })
     end
 
-    -- The whole page. more = an option of the toolset's own in "Where are you?"; the rest = its own boxes.
+    -- The whole page. more = an option of the toolset's own in "Where are you?"; the rest = its own boxes. The boxes
+    -- of the HUD are not on it: Battle HUD shows their options (A.hudBoxes, in the order of the pieces).
     function A.PageOptions(intro, more, ...)
         local page = { A.TopOptions(intro) }
         local boxes = { A.StepsBox(more), A.CharactersBox(), A.PlacesBox(), Roles.Share.Box(A), ... }
-        for _, box in ipairs(A.HudBoxes()) do boxes[#boxes + 1] = box end
+        A.hudBoxes = A.HudBoxes()
         for _, box in ipairs(boxes) do page[#page + 1] = box end
         return page
     end

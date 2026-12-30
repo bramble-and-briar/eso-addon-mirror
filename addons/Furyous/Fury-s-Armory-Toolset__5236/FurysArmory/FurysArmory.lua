@@ -5,7 +5,7 @@
 
 FurysArmory = {
     name    = "FurysArmory",
-    version = "2026.12.28.02",
+    version = "2026.12.29.02",
 }
 local A = FurysArmory
 local sv
@@ -194,7 +194,9 @@ end
 local function OnLoaded(_, name)
     if name ~= A.name then return end
     EVENT_MANAGER:UnregisterForEvent(A.name, EVENT_ADD_ON_LOADED)
-    sv = A.Theme.SavedVars("FurysArmory_SV")
+    local newInstall
+    sv, newInstall = A.Theme.SavedVars("FurysArmory_SV")
+    A.Theme.KeepGuide(newInstall)
     A.TidySaved()
     A.Theme.Slash(Slash, "/furyarmory", "/farmory")
     A.InitSettings()

@@ -111,7 +111,7 @@ V.bids = {
         return { e.rank and tostring(e.rank) or "", e.label, e.key ~= "" and e.key or GetString(SI_FURYSGUILDTOOLSET_UNKNOWN_2),
             e.planned > 0 and GoldCell(e.planned) or "|c" .. GT.Theme.HEX.MUTED .. "-|r", e.placed and GoldCell(e.placed) or "|c"
                 .. GT.Theme.HEX.MUTED .. "-|r",
-            e.who or "", e.at and GT.Theme.OsDate("%a %H:%M", e.at) or "", (NOTE_COLOR[e.state] or "") .. e.note .. "|r" }
+            e.who or "", e.at and GT.Theme.OsDate("%a ", e.at) .. GT.Theme.Time(e.at) or "", (NOTE_COLOR[e.state] or "") .. e.note .. "|r" }
     end,
     tip = function(e)
         local lines = {}

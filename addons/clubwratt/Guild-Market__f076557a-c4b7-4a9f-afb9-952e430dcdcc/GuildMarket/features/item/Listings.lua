@@ -22,6 +22,8 @@
 -- no count); the Guild "<guild> (yours)", its % never in a deal's gold, Seen when his list at that guild was
 -- last read; no Buy List star; its words "Your listing" and when his list was read
 -- and by which (ItemWords.Read) where a scanned row has its seller and "Scanned".
+-- A scanned row that is not relevant (the reading's `unfit`: engine/Relevance) says why first of its own words, so with the
+-- Relevant tick off he sees what it would hide.
 -- Row mark: the Market's gold frame of a deal on the listing the Market's row stands for, where the Market frames
 -- it (Figures.Of's frame); no other row, and none of his, carries one.
 -- Empty: the no-scan text where no trader was read, else "None of the scans kept lists this item."
@@ -241,6 +243,10 @@ local function Words(row, place, add)
   if not Has(row) and not mine then
     return
   end
+  local why = Has(row) and Relevance.Why(R.unfit[row])
+  if why then
+    add(why)
+  end
   local now, trader, stack, ends = Clock.Seconds(), Value(row, "trader"), Value(row, "stack"), Value(row, "ends")
   add("Price: " .. Text.Gold(Value(row, "total")))
   if stack > 1 then
@@ -296,7 +302,7 @@ end
 -- `count` (the Relevant tick's "shown of all").
 local function Passes(row, count)
   local ends = Value(row, "ends")
-  local pass = Relevance.Listing(shown.filters, ends - LISTING_S, Value(row, "seen"), R.now, Value(row, "trader"),
+  local pass = Relevance.Listing(shown.filters, Has(row) and R.unfit[row] or 0, ends - LISTING_S, Value(row, "seen"), R.now, Value(row, "trader"),
     not Has(row))
   if count then
     shown.of, shown.shown = shown.of + 1, shown.shown + (pass and 1 or 0)
@@ -485,7 +491,7 @@ local function Read(ask, rows)
   local into = stands and 3 - side or side
   local caller = CALLERS[into]
   Readings.Cancel(CALLERS[3 - into])
-  local read = ItemReadings.Listings(caller, item, { made = Made }, function(holder)
+  local read = ItemReadings.Listings(caller, item, { made = Made, trader = shown.trader }, function(holder)
     if not holder.pending and rows:Live() then
       R, side = holder, into
       if stands then
@@ -566,14 +572,14 @@ Views.Declare({
   },
   sort = { column = "profit", order = "down" },
   reset = { column = "profit", order = "down" },
-  filters = { Relevance.Tick("Hides a listing that has more likely gone than not: one that has gone unseen for longer than it had been seen standing (its Seen is grey). Your own listings always show. The count is the listings shown, of all kept. Turn it off to see every one."),
+  filters = { Relevance.Tick("Shows the listings worth a look: ones you can likely still buy, at a price people pay, or just the cheapest where all are dearer. With all guilds on show, one at a quiet trader must also be cheaper than at the busy ones. Deals you can likely still buy, and your own listings, always show. Untick it and each listing it hides says why."),
     Relevance.FILTERS.seen, Relevance.FILTERS.age, Relevance.FILTERS.busy, Relevance.FILTERS.seller },
   read = Read,
   reading = "Reading the trader scans.",
   empty = function(ask)
     if shown.of > 0 then
       return "The filters hide all " .. Text.Count(shown.of) .. " listings of this item. "
-        .. Relevance.Shown(ask.filters, "those more likely gone than not")
+        .. Relevance.Shown(ask.filters, "those it hides, each with why")
     elseif ask.given and ask.given.guild and Traders.Count() > 0 then
       return "None of the scans kept lists this item at " .. (ask.given.guildName or "this guild") .. ". All Guilds shows every guild's."
     end

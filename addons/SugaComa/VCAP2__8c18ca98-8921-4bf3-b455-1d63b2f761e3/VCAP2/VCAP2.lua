@@ -1,7 +1,7 @@
 --------------------------------------------------------------
 -- VCAP2 : Voice Chat Announcer Plus (Narration Filter)
 -- Author: SugaComa (Rik Sprint)
--- Version: 2.2.0-test5 ("Main Menu Reopen Flow Test")
+-- Version: 2.3.1 (batch tag removal)
 -- Console-safe (no XML). PS5/Xbox narration filter + automatic addon tag discovery
 --------------------------------------------------------------
 --------------------------------------------------------------
@@ -43,7 +43,7 @@ VCA.TouchSV = TouchSV
 local function PrintOnce()
     if VCA._printed then return end
     VCA._printed = true
-    d("|c92B0D9VCAP2|r 2.2.0-test5 loaded - automatic addon tag discovery active.")
+    d("[VCAP2] Loaded - automatic addon tag discovery active.")
 end
 
 -- Case-normalization helper (console-safe)
@@ -461,42 +461,118 @@ function VCA:_TriggerMenuRebuild()
     VCA._menuRebuildPending = true
     zo_callLater(function()
         VCA._menuRebuildPending = false
-        if VCA.menu and VCA.menu.RefreshSettings then
-            VCA.menu:RefreshSettings()
+        if VCA.menu then
+            VCA:_RebuildAddonTagsSection(VCA.menu)
         end
     end, 300)
 end
+-- Selections are temporary. Confirm only the exact saved entries reviewed.
+local marked = {}
+local REMOVE_DIALOG = "VCAP2_REMOVE_TAGS"
+local function RegisterRemovalDialog()
+    ZO_Dialogs_RegisterCustomDialog(REMOVE_DIALOG, {
+        gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
+        title = { text = "Remove selected tags?" },
+        mainText = { text = "<<1>>" },
+        buttons = {
+            { text = SI_DIALOG_CANCEL, keybind = "DIALOG_NEGATIVE" },
+            { text = SI_DIALOG_CONFIRM, keybind = "DIALOG_PRIMARY", callback = function(dialog)
+                local registry = VCA.SV.customClients
+                for _, row in ipairs(dialog.data) do
+                    if registry[row.lower] == row.entry then registry[row.lower] = nil end
+                    marked[row.lower] = nil
+                end
+                TouchSV()
+                VCA:_TriggerMenuRebuild()
+            end },
+        },
+    })
+end
+
+local function AddRemovalList(menu, LHA, tags)
+    menu:AddSetting({type = LHA.ST_SECTION, label = "Remove Tags"})
+    if #tags == 0 then
+        menu:AddSetting({type = LHA.ST_LABEL, label = "No saved tags to remove."})
+        return
+    end
+    local function Review()
+        local batch, names = {}, {}
+        for _, item in ipairs(tags) do
+            if marked[item.lower] == item.entry and VCA.SV.customClients[item.lower] == item.entry then
+                batch[#batch + 1] = item
+                if #names < 5 then names[#names + 1] = "[" .. (item.entry.original or item.lower) .. "]" end
+            end
+        end
+        if #batch == 0 then d("[VCAP2] Select at least one tag first.") return end
+        local extra = #batch > #names and string.format(" and %d more", #batch - #names) or ""
+        local summary = string.format("Remove %d saved tag(s)?\n%s%s\n\nActive addons may be detected again with narration off.",
+            #batch, table.concat(names, ", "), extra)
+        ZO_Dialogs_ShowPlatformDialog(REMOVE_DIALOG, batch, {mainTextParams = {summary}})
+    end
+    menu:AddSetting({type = LHA.ST_LABEL, label = "Mark tags below, then review. Narration stays unchanged until removal."})
+    menu:AddSetting({type = LHA.ST_BUTTON, label = "Review Selected Tags", buttonText = "Review", clickHandler = Review})
+    menu:AddSetting({type = LHA.ST_BUTTON, label = "Clear Selection", buttonText = "Clear", clickHandler = function()
+        marked = {}
+        VCA:_TriggerMenuRebuild()
+    end})
+    for _, item in ipairs(tags) do
+        local key, entry = item.lower, item.entry
+        local tag = entry.original or key
+        local alias = entry.name and entry.name ~= tag and "  " .. entry.name or ""
+        menu:AddSetting({type = LHA.ST_CHECKBOX, label = "[" .. tag .. "]" .. alias,
+            tooltip = "On marks this tag for removal. Review the selection to confirm or cancel.",
+            getFunction = function() return marked[key] == entry end,
+            setFunction = function(on) marked[key] = on and entry or nil end})
+    end
+    menu:AddSetting({type = LHA.ST_BUTTON, label = "Review and Remove", buttonText = "Review", clickHandler = Review})
+end
+
 -- Rebuild the dynamic addon-tag section.
--- This section is deliberately kept LAST in the menu, so removing from its
+-- This dynamic section and its rebuilt signature/contact footer form the menu tail, so removing from its
 -- header to the end cannot delete Debugging or normal chat controls.
 function VCA:_RebuildAddonTagsSection(menu)
     local LHA = LibHarvensAddonSettings
     if not LHA then return end
 
+    local list = LHA.list
+    local activeSection
+    if list and list.currentSection then
+        for _, setting in ipairs(menu.settings) do
+            if setting == list.currentSection then activeSection = setting.labelText break end
+        end
+    end
     local hasSettingsTable = (menu and menu.settings and type(menu.settings) == "table")
     if hasSettingsTable then
         local startIdx
         for i, setting in ipairs(menu.settings) do
-            if setting.type == LHA.ST_SECTION and setting.label == "Detected Addon Tags" then
+            if setting.type == LHA.ST_SECTION and (setting.labelText or setting.label) == "Detected Addon Tags" then
                 startIdx = i
                 break
             end
         end
 
         if startIdx then
-            for i = #menu.settings, startIdx, -1 do
-                table.remove(menu.settings, i)
+            if menu.RemoveSettings then
+                menu:RemoveSettings(startIdx, #menu.settings - startIdx + 1)
+            else
+                for i = #menu.settings, startIdx, -1 do
+                    table.remove(menu.settings, i)
+                end
             end
         end
     end
 
-    menu:AddSetting({ type = LHA.ST_SECTION, label = "Detected Addon Tags" })
-    menu:AddSetting({
+    -- Batch the two lists. One settings refresh per checkbox can otherwise
+    -- repeatedly clear the active controller list during a large rebuild.
+    local params = {}
+    local tail = { AddSetting = function(_, item) params[#params + 1] = item end }
+    tail:AddSetting({ type = LHA.ST_SECTION, label = "Detected Addon Tags" })
+    tail:AddSetting({
         type = LHA.ST_LABEL,
-        label = "New addon tags are detected and saved immediately. A newly found tag may not appear in this list until you reload the UI or log out and back in.",
+        label = "New tags start with narration off. Use Remove Tags in the main VCAP2 menu to remove saved tags.",
         tooltip = "VCAP2 stores a newly detected [AddonTag] as soon as it sees it. If the tag is not visible below yet, reload the UI to rebuild this settings list. The tag will remain saved and will default to narration OFF.",
     })
-    menu:AddSetting({
+    tail:AddSetting({
         type = LHA.ST_BUTTON,
         label = "Refresh Detected Addon Tags",
         tooltip = "Reloads the ESO user interface now so newly detected addon tags appear in this settings list. On gamepad, highlight this option and press X to reload.",
@@ -526,24 +602,24 @@ function VCA:_RebuildAddonTagsSection(menu)
     end)
 
     if #tags == 0 then
-        menu:AddSetting({
+        tail:AddSetting({
             type = LHA.ST_LABEL,
             label = "No addon tags detected yet. New [Tags] will appear automatically with narration OFF.",
         })
     else
-        menu:AddSetting({
+        tail:AddSetting({
             type = LHA.ST_LABEL,
             label = string.format("%d addon tag(s) detected/registered:", #tags),
         })
 
         for _, item in ipairs(tags) do
             local entry = item.entry
-            local tag = entry.original
-            local display = entry.name or tag
+            local tag = entry.original or item.lower
+            local display = entry.name and entry.name ~= tag and "  " .. entry.name or ""
             local tagKey = item.lower
-            menu:AddSetting({
+            tail:AddSetting({
                 type = LHA.ST_CHECKBOX,
-                label = string.format("[%s] %s", tag, display),
+                label = string.format("[%s]%s", tag, display),
                 tooltip = "ON: narrate messages from this tagged addon. New tags default OFF.",
                 getFunction = function()
                     local current = VCA.SV.customClients[tagKey]
@@ -556,25 +632,25 @@ function VCA:_RebuildAddonTagsSection(menu)
         end
     end
 
-    menu:AddSetting({
+    tail:AddSetting({
         type = LHA.ST_LABEL,
         label = "Tags remain visible in chat. VCAP2 only filters narration. Untagged local/addon messages are controlled by the master option above.",
     })
-    menu:AddSetting({
+    tail:AddSetting({
         type = LHA.ST_EDIT,
         label = "New Tag",
         tooltip = "Optional manual fallback. Example: [Combat Alerts] or Combat Alerts. Manually added tags also start with narration OFF.",
         getFunction = function() return VCA._tagDraft or "" end,
         setFunction = function(value) VCA._tagDraft = value end,
     })
-    menu:AddSetting({
+    tail:AddSetting({
         type = LHA.ST_EDIT,
         label = "Display Name (optional)",
         tooltip = "Optional label shown in the list.",
         getFunction = function() return VCA._nameDraft or "" end,
         setFunction = function(value) VCA._nameDraft = value end,
     })
-    menu:AddSetting({
+    tail:AddSetting({
         type = LHA.ST_BUTTON,
         label = "Add Tag",
         buttonText = "Add",
@@ -595,32 +671,26 @@ function VCA:_RebuildAddonTagsSection(menu)
             VCA._nameDraft = ""
         end,
     })
-    menu:AddSetting({
-        type = LHA.ST_EDIT,
-        label = "Remove Tag",
-        tooltip = "Enter tag text to remove (brackets optional).",
-        getFunction = function() return VCA._removeDraft or "" end,
-        setFunction = function(value) VCA._removeDraft = value end,
-    })
-    menu:AddSetting({
-        type = LHA.ST_BUTTON,
-        label = "Remove Tag",
-        buttonText = "Remove",
-        clickHandler = function()
-            local raw = tostring(VCA._removeDraft or "")
-            local tag = raw:gsub("^%s*%[", ""):gsub("%]%s*$", "")
-            tag = tag:gsub("^%s+", ""):gsub("%s+$", "")
-            if tag == "" then
-                d("[VCAP2] Enter a tag to remove.")
-                return
+    AddRemovalList(tail, LHA, tags)
+    if menu.AddSettings then
+        menu:AddSettings(params)
+    else
+        for _, item in ipairs(params) do menu:AddSetting(item) end
+    end
+    -- Console LHAS identifies the active submenu by object identity.
+    if activeSection then
+        for _, setting in ipairs(menu.settings) do
+            if setting.type == LHA.ST_SECTION and setting.labelText == activeSection then
+                list.currentSection = setting
+                break
             end
-
-            VCA:RemoveCustomClient(tag)
-            VCA._removeDraft = ""
-        end,
-    })
+        end
+    end
 
     Debug(string.format("Addon tag section rebuilt (%d tag(s)).", #tags))
+
+    VCAP2_Framework:AddFooter(menu)
+    if activeSection and menu.selected and menu.RefreshSelection then menu:RefreshSelection() end
 end
 
 -- Backward-compatible internal alias for older VCAP2 integrations.
@@ -659,6 +729,7 @@ local function CreateVCAPMenu()
     if not menu then return end
 
     VCA.menu = menu
+    RegisterRemovalDialog()
 
     ----------------------------------------------------------
     -- Core Settings
@@ -751,14 +822,16 @@ local function CreateVCAPMenu()
     end
 
     ----------------------------------------------------------
-    -- Dynamic addon tags MUST remain the final menu section.
+    -- Dynamic addon tags and their signature/contact footer remain the menu tail.
     ----------------------------------------------------------
+    VCAP2_Framework:AddProfileControls(menu)
     menu.onRefresh = function()
         VCA:_RebuildAddonTagsSection(menu)
     end
     VCA:_RebuildAddonTagsSection(menu)
 
     Debug("Harven menu initialized.")
+
 end
 --------------------------------------------------------------
 -- Safe Loader

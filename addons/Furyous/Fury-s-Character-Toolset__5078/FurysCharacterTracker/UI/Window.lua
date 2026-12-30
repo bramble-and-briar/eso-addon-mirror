@@ -10,12 +10,9 @@ CT.Window = Win
 local ROW_TYPE = 1
 local ROW_HEIGHT = 28
 local MAX_CELLS = 16
-local GAP = 6
-local ROW_WIDTH = 1368   -- in the smallest window (1420 wide); RowWidth() is the width now
+local Columns = CT.Columns   -- how wide each column is (UI/Columns.lua)
+local GAP, RowWidth = Columns.GAP, Columns.RowWidth
 local MIN_W, MIN_H = 1420, 784   -- the old fixed size is the smallest
-local function RowWidth()
-    return FurysCharacterTracker_Window:GetWidth() - 52
-end
 local LIVE_MS = 60000   -- tabs with timers redraw once a minute while the board is open
 
 -- Colors: violet tile = maxed, bar = in progress, dim dash = not started, blue = your own pick.
@@ -176,6 +173,7 @@ function Win:Initialize()
         label:SetColor(HEAD[1], HEAD[2], HEAD[3], 1)
         label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
         label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        label:SetMaxLineCount(1)
         label:SetMouseEnabled(true)
         label:SetHidden(true)
         self.headers[i] = label
@@ -660,105 +658,6 @@ end
 
 -- Refresh
 
--- The columns share out the row's room by what they hold.
-local function SpreadColumns(columns)
-    local total = 0
-    for _, column in ipairs(columns) do total = total + column.width end
-    if total == 0 then return columns end
-    local gaps = 12 + (#columns - 1) * GAP
-    local over = total > ROW_WIDTH - gaps
-    local extra = RowWidth() - ROW_WIDTH
-    if not over and extra <= 0 then return columns end
-    local room = RowWidth() - gaps
-    local spread = {}
-    for i, column in ipairs(columns) do
-        local copy = {}
-        for k, v in pairs(column) do copy[k] = v end
-        if over then
-            copy.width = zo_floor(column.width * room / total)
-        else
-            copy.width = column.width + zo_floor(extra * column.width / total)
-        end
-        spread[i] = copy
-    end
-    return spread
-end
-
--- A tab may give a column its own width (view.widths = { [column key] = width }).
-local function ViewWidths(columns, view)
-    if not view.widths then return columns end
-    local own = {}
-    for i, column in ipairs(columns) do
-        local width = view.widths[column.key]
-        if width then
-            local copy = {}
-            for k, v in pairs(column) do copy[k] = v end
-            copy.width = width
-            own[i] = copy
-        else
-            own[i] = column
-        end
-    end
-    return own
-end
-
-local function FitColumns(columns, entries)
-    local measure = Win.measure
-    if not measure then
-        measure = WINDOW_MANAGER:CreateControl("FurysCharacterTracker_WindowMeasure", FurysCharacterTracker_Window, CT_LABEL)
-        measure:SetHidden(true)
-        Win.measure = measure
-    end
-    local function Width(font, text)
-        measure:SetFont(CT.Theme.Font(font))
-        text = tostring(text or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
-        local icons = 0
-        text = text:gsub("|t(%d+):[^|]*|t", function(size) icons = icons + tonumber(size); return "" end)
-        return measure:GetStringWidth(text) / GetUIGlobalScale() + icons
-    end
-    local need, used, grows = {}, 12, {}
-    for i, column in ipairs(columns) do
-        need[i] = Width(T.FONT_HEADER, Board.Title(column)) + 26
-        grows[i] = true
-        for n, e in ipairs(entries) do
-            if n > 200 then break end
-            local cell = Board.Cell(column, e)
-            local font = cell.maxed and FONT_ON_TILE or LibFury.FONT_18
-            local plain = tostring(cell.text or ""):gsub("|t[^|]*|t", ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
-            if plain ~= "" and plain ~= "-" and (plain:find("%d") == nil or plain:find("%a%a") ~= nil) then
-                grows[i] = false
-            end
-            local width = Width(font, cell.text) + 14
-            if width > need[i] then need[i] = width end
-        end
-        used = used + column.width + (i > 1 and GAP or 0)
-    end
-    local short, spare = 0, math.max(0, RowWidth() - used)
-    for i, column in ipairs(columns) do
-        if need[i] > column.width then
-            if grows[i] then short = short + need[i] - column.width end
-        else spare = spare + column.width - need[i] end
-    end
-    if short == 0 or spare == 0 then return columns end
-    local free = math.max(0, RowWidth() - used)
-    local borrow = math.max(0, math.min(short, spare) - free)
-    local lend = spare - free
-    local fitted = {}
-    for i, column in ipairs(columns) do
-        local copy = {}
-        for k, v in pairs(column) do copy[k] = v end
-        if need[i] > column.width then
-            if grows[i] then
-                copy.width = column.width + math.floor((need[i] - column.width) * math.min(short, spare) / short)
-            end
-        elseif lend > 0 then
-            copy.width = column.width - math.floor((column.width - need[i]) * borrow / lend)
-        end
-        fitted[i] = copy
-    end
-    return fitted
-end
-
 function Win:Refresh()
     HideTip()
     self:LayoutTabs()
@@ -775,9 +674,10 @@ function Win:Refresh()
         entries = SearchEntries(entries, columns, self.search:GetSearch())
         unread = T.SearchRows(unread, self.search:GetSearch(), function(info) return info.name end)
     end
-    columns = FitColumns(SpreadColumns(ViewWidths(columns, view)), entries)
-    self.columns = columns
     local sort = Board.Sort(view)
+    local totals = Board.Totals(view, columns, entries)
+    columns = Columns.Fit(columns, view, entries, totals, sort and sort.key)
+    self.columns = columns
 
     -- Headers.
     local x = 6
@@ -812,7 +712,7 @@ function Win:Refresh()
         scrollData[#scrollData + 1] = ZO_ScrollList_CreateDataEntry(ROW_TYPE, { unread = info, stripe = ((#entries + i) % 2 == 0) })
     end
     ZO_ScrollList_Commit(self.list)
-    self:SetupTotals(Board.Totals(view, columns, entries))
+    self:SetupTotals(totals)
 
     self.footer.scan:SetHidden(not CT.IsHome())
     local choices, current = AccountChoices()

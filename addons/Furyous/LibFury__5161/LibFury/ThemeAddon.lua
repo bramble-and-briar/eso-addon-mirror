@@ -168,6 +168,7 @@ Inner.AddPart(function(T, K)
         -- Fury's Command Center is that menu itself, so it lists itself nowhere and draws no
         -- title-bar icons or "isn't installed" panel of its own.
         T.MenuOpen, T.MenuSettings, T.GLYPH, T.NAME = MenuOpen, MenuSettings, GLYPH, MENU_NAME
+        function T.TitleIcons() end   -- so a shared window (the settings window) can be made for it too
         return
     end
 

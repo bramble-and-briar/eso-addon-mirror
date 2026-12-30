@@ -1,0 +1,10 @@
+## Title: Alduin Rotation
+## Author: FiNk3--F13--
+## Version: 0.5.1
+## AddOnVersion: 9
+## APIVersion: 101051 101052
+## Description: Skill-HUD mit Vorschau der naechsten vier Rotationsschritte und GCD-Anzeige.
+## OptionalDependsOn: LibHarvensAddonSettings
+## SavedVariables: AlduinRotationSaved
+
+AlduinRotation.lua

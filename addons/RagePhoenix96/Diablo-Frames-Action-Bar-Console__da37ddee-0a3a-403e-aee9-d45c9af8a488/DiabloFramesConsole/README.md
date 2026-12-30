@@ -1,8 +1,16 @@
-# Diablo Frames Console 0.1.7
+# Diablo Frames Console 0.1.8
 
 Unofficial gamepad adaptation using the original Diablo Frames artwork.
 This remains an in-game test prototype. Offline tests do not establish console
 compatibility, rendering, or the absence of UI-security errors.
+
+## Changes In 0.1.8
+
+- Keeps the frame, resource orbs, skills and saved positions while riding.
+  The green meter and percentage show mount stamina, not player stamina.
+  If ESO has no usable data, the label reads MOUNTED and the line is hidden.
+- Dismounting restores the active bar label and orange ultimate meter.
+  No settings reset or extra add-on is required.
 
 ## Changes In 0.1.7
 
@@ -58,7 +66,9 @@ menu > Add-Ons > Diablo Frames Console. Fancy Action Bar is not required.
   while the inactive row has an effect to count down and is visible.
 - ESO's own duplicate back-bar icons are made transparent while the custom
   row is in use. Disabling the row restores their original opacity.
-- Orange line displays active ultimate readiness, not XP or food duration.
+- On foot, the orange line displays ultimate readiness. While riding, the
+  line displays mount stamina and uses the existing 500 ms dismount check
+  to catch late power data.
 
 ## Client Acceptance Testing
 
@@ -77,8 +87,10 @@ menu > Add-Ons > Diablo Frames Console. Fancy Action Bar is not required.
 6. Check resizing and disabling. Native control positions should return.
 7. Travel between zones repeatedly with each HUD size. Compare icons with
    the frame before travel, two seconds after arrival and after a weapon swap.
-   Ride through a zone change, dismount, and verify the frame and buttons
-   return without a UI reload. Repeat with rapid remounts and a combat dismount.
+   Mount, sprint and recover. Check that the Diablo HUD stays in place,
+   the green line tracks mount stamina and the orbs track player resources.
+   Ride through a zone change and dismount. Confirm the orange ultimate meter
+   returns without a UI reload. Repeat with rapid remounts and a combat dismount.
 8. Test in combat and record any complete Lua error, including source location.
 
 Optional chat commands: /dfc, /dfc on, /dfc off, and /dfc reset.

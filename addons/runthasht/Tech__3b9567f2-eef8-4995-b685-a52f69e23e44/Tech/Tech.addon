@@ -12,13 +12,13 @@
 ;
 ; Load order: Core.lua creates the Tech table, the data and modules add to
 ; it, and Settings.lua comes last because it builds menus for all of them.
-; IconTile.lua must load before the three trackers that draw with it.
+; IconTile.lua must load before the four trackers that draw with it.
 ; Nothing runs until EVENT_ADD_ON_LOADED, after every file has loaded.
 
 ## Title: Tech
 ## Author: runthasht
-## Version: 1.3.5
-## AddOnVersion: 10305
+## Version: 1.4.0
+## AddOnVersion: 10400
 ## APIVersion: 101051
 ## SavedVariables: TechSavedVars
 ## DependsOn: LibHarvensAddonSettings
@@ -32,6 +32,7 @@ IconTile.lua
 SetTracker.lua
 DebuffTracker.lua
 SiegeTracker.lua
+RiposteTracker.lua
 PerfMeter.lua
 Synergy.lua
 Reposition.lua

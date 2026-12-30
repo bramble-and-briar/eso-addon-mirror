@@ -21,6 +21,9 @@ local HEAL_RESULTS = {
     ACTION_RESULT_HEAL, ACTION_RESULT_CRITICAL_HEAL, ACTION_RESULT_HOT_TICK, ACTION_RESULT_HOT_TICK_CRITICAL,
 }
 
+local MISS_RESULTS = { ACTION_RESULT_MISS, ACTION_RESULT_DODGED, ACTION_RESULT_PARRIED, ACTION_RESULT_IMMUNE, ACTION_RESULT_REFLECTED }
+local BASH = 21970          -- the ability of a bash
+
 -- One filter set per result: the game then sends only these results, and nothing else reaches Lua.
 local function PerResult(unitFilter, unitType, ...)
     local filters = {}
@@ -63,6 +66,10 @@ local FEEDS = {
         filters = PerResult(REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, DAMAGE_RESULTS, HEAL_RESULTS) },
     playerDamage = { event = EVENT_COMBAT_EVENT,
         filters = PerResult(REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, DAMAGE_RESULTS) },
+    playerMiss = { event = EVENT_COMBAT_EVENT,
+        filters = PerResult(REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, MISS_RESULTS) },
+    bash = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_ABILITY_ID, BASH,
+        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER } } },
     petDamage = { event = EVENT_COMBAT_EVENT,
         filters = PerResult(REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER_PET, DAMAGE_RESULTS) },
     combat = { event = EVENT_PLAYER_COMBAT_STATE },

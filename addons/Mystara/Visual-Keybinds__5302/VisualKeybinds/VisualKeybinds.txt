@@ -1,12 +1,12 @@
 ## Title: VisualKeybinds
 ## Author: Mystara
-## Version: 1.0.1
-## AddOnVersion: 101
+## Version: 1.1.2
+## AddOnVersion: 112
 ## APIVersion: 101051 101052
 ## IsLibrary: false
 ## OptionalDependsOn: PerfectPixel
 ## SavedVariables: VisualKeybindsSavedVars
-## Description: Strictly passive, read-only visual keybind overlay showing assigned keyboard and mouse bindings grouped by game mode (Standard, Mounted, Siege, Housing, UI, Dialogue, Battlegrounds). Features 6 keyboard layouts (ANSI Full/TKL/60%, ISO UK/FR/DE), modifier layer filters (None, Shift, Ctrl, Alt, Ctrl+Shift), live action search, hover tooltips, and optional PerfectPixel styling. Toggle with /vk, /vkb, or /visualkeybinds.
+## Description: Passive, read-only visual overlay showing keyboard and mouse bindings by game mode, with 6 layouts, modifier filters, live search, and optional PerfectPixel support. Toggle: /vk.
 
 # ==============================================================================
 # VisualKeybinds - ESO Add-on Manifest

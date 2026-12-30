@@ -90,6 +90,12 @@ AS.RULES = {
     FuryGMT_SV = { keep = {
         "historyCursor", "historyCursorTime", "historyBackfill", "historyBackfillOld", "gapChecked",
         "firstRunLookbackDays", "welcomeShown", "mailQueue", "version",
+        -- Accounts are in different guilds: copied, a guild the main isn't in came back on.
+        "alertsDisabledGuilds", "alertGuilds", "alertGuildsOptIn",
+        "modules.bank.openWindowOnLogin", "modules.hoppers.openWindowOnLogin",
+        -- "+": the Guild rules of a guild only this account has. The main has none to copy.
+        "modules.bank.guilds.+", "modules.capacity.guilds.+", "modules.log.guilds.+",
+        "modules.members.guilds.+", "modules.milestones.guilds.+",
         "modules.*.settingsVersion",
         "modules.auto.entries", "modules.auto.nextId",
         "modules.bank.ledger", "modules.bank.cases", "modules.bank.oldAlertsSeen",

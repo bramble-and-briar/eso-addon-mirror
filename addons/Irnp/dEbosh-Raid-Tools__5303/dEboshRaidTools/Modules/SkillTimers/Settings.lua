@@ -1,6 +1,6 @@
 local LibAddonMenu2 = LibAddonMenu2 and RaidTools.LAM("SkillTimers")
 -- Page in the addon settings menu (needs LibAddonMenu-2.0)
-local ST = SkillTimers
+local ST = RaidTools.SkillTimers
 
 local TITLES = {
     deepFissure = "Deep Fissure", proxDet = "Proximity Detonation", incinerate = "Incinerate",

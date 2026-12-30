@@ -187,6 +187,7 @@ local function Item(c, item, own, deadlineMs)
   ItemFates.Settle(fates, S, G, c.covers)
   if not Chance.Measured(In) then
     Chance.Judge(In)              -- (the making judged them only where a cell held anything)
+    Figures.Spent()               -- (it sorts in the arrays that held the price's own order: engine/rule/Sorted)
   end
   local k = 0                   -- the going's place in In: Figures takes those with units, in the same order
   for i = 1, G.n do

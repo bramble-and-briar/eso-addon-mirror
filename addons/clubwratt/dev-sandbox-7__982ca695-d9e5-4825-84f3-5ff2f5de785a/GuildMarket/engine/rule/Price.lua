@@ -742,14 +742,6 @@ Price.PASSES = {
   end },
 }
 
--- For the item's account in the log (features/item/Account): the recency of listing i, by which it weighs and is found, `backed`
--- the share of the sales seen that paid its price or more, `pace` Out.by.faster of its group.
-function Price.Recency(In, i, backed, pace)
-  local age = In.now - (In.listingEnds[i] - Evidence.LISTING_S)
-  local days = (age > 0 and age or 0) / DAY + Unseen(age, In.listingAge[i])
-  return exp(-(In.traderTurn[In.listingTrader[i]] or In.turnMid) * days - Sooner(In, i, backed, pace))
-end
-
 function Price.Of(In, Out)
   Passes.Whole(Price.PASSES, In, Out)
 end

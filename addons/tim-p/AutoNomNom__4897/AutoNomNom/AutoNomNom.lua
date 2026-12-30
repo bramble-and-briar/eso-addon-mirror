@@ -4,9 +4,11 @@
 AutoNomNom = {
     Name = "AutoNomNom",
     Author = "@Tim-P",
-    Version = 1.00,
+    Version = "1.1.0",
     SettingsVersion = 1.0,
-    SettingsName = "AutoNomNom_SavedVariables"
+    SettingsName = "AutoNomNom_SavedVariables",
+    CharacterNameNamespace = "Character", -- until 1.1.0, under the character's name
+    CharacterIdNamespace = "CharacterById",
 }
 local nn = AutoNomNom
 
@@ -60,7 +62,6 @@ local consumed_message_delay = 2000 -- milliseconds
 local food_buffer_seconds_min = 0 -- seconds
 local food_buffer_seconds_max = 600 -- seconds (was 600)
 local context_menu_label_on = "NomNom Next"
-local context_menu_delay = 50
 local update_sound = SOUNDS.DIALOG_ACCEPT
 local placeholder_buff_time_remaining = "{{Buff Time Remaining}}"
 
@@ -69,28 +70,28 @@ local placeholder_buff_time_remaining = "{{Buff Time Remaining}}"
 --		Messaging			--
 ----------------------------------
 --todo - move these to utils now
-function DebugMessage(message)
+local function DebugMessage(message)
     if nn.accountWide.debugEnabled then
         d("|c4FC3F7AutoNomNom (DEBUG):|r " .. message)
     end
 end
 
-function UserMessage(message, alert)
+local function UserMessage(message, alert)
 	if (message) then d("|cFFFFFFAutoNomNom: |r" .. message) end
 	if (alert) then nn.Utils.ShowAlertSmall("|cFFFFFFAutoNomNom: " .. alert .. "|r") end
 end
 
-function UserError(message, alert)	
+local function UserError(message, alert)	
     if (message) then d("|cFF5252AutoNomNom: |r" .. message) end
 	if (alert) then nn.Utils.ShowAlertSmall("|cFF5252AutoNomNom: " .. alert .. "|r") end
 end
 
-function UserWarning(message, alert)
+local function UserWarning(message, alert)
 	if (message) then d("|cFFEB3BAutoNomNom: |r" .. message) end
 	if (alert) then nn.Utils.ShowAlertSmall("|cFFEB3BAutoNomNom: " .. alert .. "|r") end
 end
 
-function ShowSnapshot(snap)
+function nn.ShowSnapshot(snap)
     if not snap then
         DebugMessage("Snapshot is nil")
         return
@@ -182,6 +183,9 @@ local function DetectConsumedFood(oldSnap, newSnap)
     return (changes == 1) and consumedItemLink or nil
 end
 
+nn.UnitTests = nn.UnitTests or {}
+nn.UnitTests.DetectConsumedFood = DetectConsumedFood
+
 local function BuildFoodStackSnapshot()
     local snapshot = {}
     local numSlots = GetBagSize(BAG_BACKPACK)
@@ -257,7 +261,7 @@ local function EatFood()
     end	
 end
 
-local function AutoEat()
+local function AutoEat(showStep)
 	--can the player eat right now?
    if not nn.character.isAutoEatFood then return end --addon disabled
    if not IsUnitAbleToUseFood(player_unit_tag) then return end --not allowed to eat
@@ -271,20 +275,22 @@ local function AutoEat()
 		--in this case the character may have eaten but the buff isn't showing yet, so we defer until the next tick, then eat if it is still the case that there is no food buff active.
         if not isEatOnNextUpdate then
             isEatOnNextUpdate = true
-			DebugMessage("AutoEat Set EatOnNextUpdate TRUE and Quit.")
+			showStep("AutoEat Set EatOnNextUpdate TRUE and Quit.")
 			return
 		end			
     end
 	
     isEatOnNextUpdate = false
-	DebugMessage("AutoEat Set EatOnNextUpdate FALSE")
+	showStep("AutoEat Set EatOnNextUpdate FALSE")
 	
-	DebugMessage("Eating Food")
-    EatFood()  
+    if EatFood() then DebugMessage("Eating Food") end
 end
 
- local function CheckFoodStores_GetSendLevel(messageImportance, messageText)
+ local function CheckFoodStores_GetSendLevel(messageImportance, messageText, warningInterval)
     local now = GetFrameTimeSeconds()
+    if warningInterval == nil then
+        warningInterval = nn.accountWide.autoEatFailureWarningIntervalSeconds
+    end
 	
 	--is this a brand new message?
     local isNewMessage = (lastMessageText ~= messageText)	
@@ -302,7 +308,7 @@ end
 	end
 
 	-- All other messages (urgent >10 mins or normal ones) use the normal relaxed cadence
-	if (now - lastMessageTime) >= nn.accountWide.autoEatFailureWarningIntervalSeconds then
+	if (now - lastMessageTime) >= warningInterval then
 		return messageImportance
 	end
 	
@@ -456,33 +462,39 @@ end
 ----------------------------------
 --			Main Loop			--
 ----------------------------------
-local function DoLoop()
+-- showSteps: /autonomnomloop prints each step. The timer doesn't, as that would fill the chat every second in debug mode.
+local function DoLoop(showSteps)
+	local function ShowStep(step)
+		if showSteps then DebugMessage("LOOP: " .. step) end
+	end
+
 --Get the state		
-	DebugMessage("LOOP: GetState()")
+	ShowStep("GetState()")
 	GetState()
 	--If the buff has changed, discover what food was just eaten, record it
-	DebugMessage("LOOP: OnBuffChanged()")
+	ShowStep("OnBuffChanged()")
 	if nn.State.buffChanged then OnBuffChanged() end
 	--if we are not auto-eating then break;	
 	if not nn.character.isAutoEatFood then return end --don't bother with any thing else	
 	--if we have any issues with the setup, then warn the user. Remember warning them so we don't spam
-	DebugMessage("LOOP: CheckFoodStores")
+	ShowStep("CheckFoodStores")
 	CheckFoodStores()	
 	--if it is time to autoeat, then do that
-	DebugMessage("LOOP: AutoEat()")
-	AutoEat()
+	ShowStep("AutoEat()")
+	AutoEat(ShowStep)
 end
 
 local function OnUpdateTimer()
-
-	if not nn.accountWide.debugEnabled then DoLoop() end
+	DoLoop(false)
+	nn.lastLoopTime = GetFrameTimeSeconds()
 end
 
 ----------------------------------
 -- Context Menu Integration
 ----------------------------------
-local function AddContextMenuItem(rowControl)
-    local bagId, slotIndex = ZO_Inventory_GetBagAndIndex(rowControl)
+-- LibCustomMenu calls this while the game builds the menu, and the game then shows it.
+local function AddContextMenuItem(inventorySlot)
+    local bagId, slotIndex = ZO_Inventory_GetBagAndIndex(inventorySlot)
     if not bagId or not slotIndex then return end
 
     local itemType = GetItemType(bagId, slotIndex)
@@ -499,14 +511,6 @@ local function AddContextMenuItem(rowControl)
             PlaySound(update_sound)
         end,
         MENU_ADD_OPTION_LABEL)
-
-    ShowMenu()
-end
-
-local function AddContextMenuItemWithDelay(rowControl)
-    zo_callLater(function()
-        AddContextMenuItem(rowControl)
-    end, context_menu_delay)
 end
 
 ----------------------------------
@@ -521,7 +525,7 @@ local function CreateSettingsPanel()
         name = "AutoNomNom",
         displayName = "AutoNomNom",
         author = "Tim-P",
-        version = "1.0",
+        version = nn.Version,
         registerForRefresh = true,
         registerForDefaults = true,
     }
@@ -613,11 +617,71 @@ end
 ----------------------------------
 --		Initialization			--
 ----------------------------------
+local function InitializeDiagnostics()
+    local diagnostics = AutoNomNom_Diagnostics
+    if diagnostics == nil then
+        diagnostics = {}
+        AutoNomNom_Diagnostics = diagnostics
+    elseif type(diagnostics) ~= "table" then
+        error("AutoNomNom_Diagnostics must be a table")
+    end
+
+    local releaseSuite = diagnostics.releaseSuite
+    if releaseSuite == nil then
+        releaseSuite = {}
+        diagnostics.releaseSuite = releaseSuite
+    elseif type(releaseSuite) ~= "table" then
+        error("AutoNomNom_Diagnostics.releaseSuite must be a table")
+    end
+
+    if releaseSuite.testReports ~= nil and type(releaseSuite.testReports) ~= "string" then
+        d("AutoNomNom diagnostics releaseSuite.testReports is malformed; the next suite run will replace it.")
+    end
+
+    nn.Diagnostics = diagnostics
+end
+
+-- Until 1.1.0 a character's settings were stored under its name. The first time a character logs in with a newer version,
+-- they are copied to its ID. The entry under the name stays: a character with the same name on the other megaserver may
+-- still need it, as both servers share this file. The ID has a namespace of its own, or ZO_SavedVars would move the entry
+-- under the name over the newer one at every login.
+local function CopySettingsFromNameToId(savedVariables, displayName, characterId, characterName, oldCharacterName)
+	local account = savedVariables and savedVariables["Default"] and savedVariables["Default"][displayName]
+	if not account then return end
+	if account[characterId] and account[characterId][nn.CharacterIdNamespace] then return end
+
+	local function GetSettingsByName(name)
+		local settings = account[name] and account[name][nn.CharacterNameNamespace]
+		if settings ~= nil and type(settings) ~= "table" then
+			UserError("The settings saved for " .. name .. " are damaged, so they are not used.")
+			return nil
+		end
+		return settings
+	end
+
+	-- After a rename the settings are still under the old name. An entry under the new name is probably another character's, so it comes second.
+	local settings = oldCharacterName and GetSettingsByName(oldCharacterName) or GetSettingsByName(characterName)
+	if not settings then return end
+
+	account[characterId] = account[characterId] or {}
+	account[characterId][nn.CharacterIdNamespace] = ZO_DeepTableCopy(settings)
+end
+nn.UnitTests.CopySettingsFromNameToId = CopySettingsFromNameToId
+
+local function LoadCharacterSettings()
+	local oldCharacterName = NAME_CHANGE:DidNameChange() and NAME_CHANGE:GetOldCharacterName() or nil
+	CopySettingsFromNameToId(_G[nn.SettingsName], GetDisplayName(), GetCurrentCharacterId(), GetUnitName("player"), oldCharacterName)
+	return ZO_SavedVars:NewCharacterIdSettings(nn.SettingsName, nn.SettingsVersion, nn.CharacterIdNamespace, nn.defaultsCharacter)
+end
+
 local function Initialize()
+    InitializeDiagnostics()
 	nn.accountWide = ZO_SavedVars:NewAccountWide(nn.SettingsName,nn.SettingsVersion,"Account",nn.defaultsAccount)
-	nn.character = ZO_SavedVars:NewCharacterNameSettings(nn.SettingsName,nn.SettingsVersion,"Character",nn.defaultsCharacter)
+	nn.character = LoadCharacterSettings()
 	CreateSettingsPanel()
     
+	SLASH_COMMANDS["/autonomnomloop"] = function() DoLoop(true) end
+
 	ZO_CreateStringId("SI_BINDING_NAME_AUTONOMNOM_DEBUG", "AutoNomNom Debug Hotkey")
 	ZO_CreateStringId("SI_BINDING_NAME_AUTONOMNOM_AUTOEAT_ON", "Enable NomNom")
 	ZO_CreateStringId("SI_BINDING_NAME_AUTONOMNOM_AUTOEAT_OFF", "Disable NomNom")
@@ -627,8 +691,11 @@ local function Initialize()
 	GetState()
 	nn.lastAbilityId = nn.State.abilityId
 	
-    EVENT_MANAGER:RegisterForUpdate(nn.name, update_timer_period, OnUpdateTimer)
-	ZO_PreHook("ZO_InventorySlot_ShowContextMenu", AddContextMenuItemWithDelay)
+	LibCustomMenu:RegisterContextMenu(AddContextMenuItem, LibCustomMenu.CATEGORY_LATE)
+
+	if not EVENT_MANAGER:RegisterForUpdate(nn.Name, update_timer_period, OnUpdateTimer) then
+		error("AutoNomNom could not start its timer")
+	end
 end
 
 local function OnAddOnLoaded(eventCode, name)
@@ -661,19 +728,26 @@ local function ToggleDebugMode()
 end
 
 function nn.RunTimingTest(testData)
-	--set state	
-    nn.State.buffActive = testData.buffActive
-	nn.State.remainingBuffTime = testData.remainingBuffTime    
-	lastMessageTime = testData.lastMessageTime
-	lastMessageText = testData.lastMessageText
-	
-	local result = CheckFoodStores_GetSendLevel(testData.importance, testData.messageText)
-	
-	if result == testData.expected then
-        d("|c00FF00PASS|r " .. testData.description .. " → " .. tostring(result))
-    else
-        d("|cFF0000FAIL|r " .. testData.description .. " → got " .. tostring(result) .. ", expected " .. tostring(testData.expected))
-    end	
+    local previousBuffActive = nn.State.buffActive
+    local previousRemainingBuffTime = nn.State.remainingBuffTime
+    local previousMessageTime = lastMessageTime
+    local previousMessageText = lastMessageText
+
+    local ok, result = xpcall(function()
+        nn.State.buffActive = testData.buffActive
+        nn.State.remainingBuffTime = testData.remainingBuffTime
+        lastMessageTime = testData.lastMessageTime
+        lastMessageText = testData.lastMessageText
+        return CheckFoodStores_GetSendLevel(testData.importance, testData.messageText, testData.warningInterval)
+    end, tostring)
+
+    nn.State.buffActive = previousBuffActive
+    nn.State.remainingBuffTime = previousRemainingBuffTime
+    lastMessageTime = previousMessageTime
+    lastMessageText = previousMessageText
+
+    if not ok then error(result, 0) end
+    return result == testData.expected
 end
 
 function nn.Hotkey_AutoEatOn()
@@ -696,9 +770,22 @@ function nn.Hotkey_AutoEatToggle()
     end
 end
 
+function nn.RunReleaseUnitTests()
+    local releaseSuite = nn.Diagnostics.releaseSuite
+    local version = nn.Version
+    releaseSuite.testReports = GetTimeStamp() .. " | " .. version .. " | IN PROGRESS"
+
+    local passed, total = nn.UnitTests.ReleaseSuite()
+    if type(passed) ~= "number" or type(total) ~= "number"
+        or passed % 1 ~= 0 or total % 1 ~= 0
+        or passed < 0 or total <= 0 or passed > total then
+        error("AutoNomNom release suite returned invalid test counts")
+    end
+
+    releaseSuite.testReports = GetTimeStamp() .. " | " .. version .. " | " .. passed .. "/" .. total .. " tests passed"
+    d("AutoNomNom release suite: " .. passed .. "/" .. total .. " tests passed")
+end
+
 function nn.DebugHotkey()
-	DoLoop()
-   --nn.utils.ShowMainMessage_Medium("Hello")   
-   --nn.UnitTests.TimingTests()
-   --nn.Utils.ShowMainMessage_Small("Hello, this is a test of how long we can make a message before it looks |cff0000Ridiculous. |r is it |c00ff00this|r long, or |c0000ffthis|r long?")
+    nn.RunReleaseUnitTests()
 end

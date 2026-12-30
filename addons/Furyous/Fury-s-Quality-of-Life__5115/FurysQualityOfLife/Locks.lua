@@ -5,37 +5,49 @@
 
 local QOL = FurysQualityOfLife
 
--- Locks (true) or unlocks (false) everything worn. Returns how many items changed.
-local function SetWornLocked(locked)
-    local changed = 0
+-- Locks (true) or unlocks (false) everything worn, then calls say(n) with how many items the game really changed:
+-- 0 at once when there was nothing to change, else a second later, when the server has answered.
+local ANSWER_MS = 1000
+local function SetWornLocked(locked, say)
+    local asked = {}
     for slot = 0, GetBagSize(BAG_WORN) - 1 do
         if CanItemBePlayerLocked(BAG_WORN, slot) and IsItemPlayerLocked(BAG_WORN, slot) ~= locked then
             SetItemIsPlayerLocked(BAG_WORN, slot, locked)
-            changed = changed + 1
+            asked[#asked + 1] = slot
         end
     end
-    return changed
+    if #asked == 0 then
+        say()
+        return
+    end
+    zo_callLater(function()
+        local changed = 0
+        for _, slot in ipairs(asked) do
+            if IsItemPlayerLocked(BAG_WORN, slot) == locked then changed = changed + 1 end
+        end
+        say(changed)
+    end, ANSWER_MS)
 end
 
+-- none, one, many: the text ids for nothing to do, 1 item and <<1>> items.
+local function Say(none, one, many)
+    return function(n)
+        if not n then
+            QOL.Msg(GetString(none))
+        else
+            QOL.Msg(n == 1 and GetString(one) or zo_strformat(GetString(many), tostring(n)))
+        end
+    end
+end
 
 function QOL.LockWorn()
-    local n = SetWornLocked(true)
-    if n == 0 then
-        QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_EVERYTHING_YOU_ARE_WEARING_IS_ALREADY))
-    else
-        QOL.Msg(n == 1 and GetString(SI_FURYSQUALITYOFLIFE_LOCKED_1_ITEM_YOU_ARE_WEARING)
-            or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_LOCKED_N_ITEMS_YOU_ARE_WEARING), tostring(n)))
-    end
+    SetWornLocked(true, Say(SI_FURYSQUALITYOFLIFE_EVERYTHING_YOU_ARE_WEARING_IS_ALREADY,
+        SI_FURYSQUALITYOFLIFE_LOCKED_1_ITEM_YOU_ARE_WEARING, SI_FURYSQUALITYOFLIFE_LOCKED_N_ITEMS_YOU_ARE_WEARING))
 end
 
 function QOL.UnlockWorn()
-    local n = SetWornLocked(false)
-    if n == 0 then
-        QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_NOTHING_YOU_ARE_WEARING_IS_LOCKED))
-    else
-        QOL.Msg(n == 1 and GetString(SI_FURYSQUALITYOFLIFE_UNLOCKED_1_ITEM_YOU_ARE_WEARING)
-            or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_UNLOCKED_N_ITEMS_YOU_ARE_WEARING), tostring(n)))
-    end
+    SetWornLocked(false, Say(SI_FURYSQUALITYOFLIFE_NOTHING_YOU_ARE_WEARING_IS_LOCKED,
+        SI_FURYSQUALITYOFLIFE_UNLOCKED_1_ITEM_YOU_ARE_WEARING, SI_FURYSQUALITYOFLIFE_UNLOCKED_N_ITEMS_YOU_ARE_WEARING))
 end
 
 -- The two buttons on the inventory screen, under the weapons of the "Equipped" panel on the left

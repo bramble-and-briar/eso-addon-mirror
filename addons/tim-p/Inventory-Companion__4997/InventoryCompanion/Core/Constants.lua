@@ -12,7 +12,6 @@ this.constants = {
     TRACKING_MODE_MUTE   = 3,
     
     -- Context Menu & UI
-    CONTEXT_MENU_DELAY_MS = 50,
 
     -- Stored as a suffix on rule pattern strings to distinguish exclusions.
     RULE_PATTERN_EXCLUSION_SUFFIX = " {InventoryCompanion:exclude}",
@@ -229,6 +228,13 @@ this.defaultsAccount = {
     diagnosticLoggingEnabled = false,
     hideAllPanels = false,
     fcoIntegrationState = "off",
+    ttcIntegration = {
+        state = "off",
+        priceChoice = "suggested",
+        trashMaximum = 50,
+        treasureMinimum = 1000,
+        jackpotMinimum = 100000,
+    },
     debug = {},
     autoCategoryTimingThresholdMs = 500,
     houseBankNames = {},

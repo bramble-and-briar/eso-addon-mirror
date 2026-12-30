@@ -1,6 +1,6 @@
 <GuiXml>
     <Controls>
-        <Control name="SkillTimersRow" virtual="true">
+        <Control name="dEboshRaidTools_SkillTimersRow" virtual="true">
             <Controls>
                 <Backdrop name="$(parent)Bg" centerColor="000000B0" edgeColor="00000000">
                     <AnchorFill />
@@ -21,10 +21,10 @@
             </Controls>
         </Control>
 
-        <TopLevelControl name="SkillTimersWindow" movable="false" mouseEnabled="false" clampedToScreen="true">
+        <TopLevelControl name="dEboshRaidTools_SkillTimersWindow" movable="false" mouseEnabled="false" clampedToScreen="true">
             <Dimensions x="320" y="28" />
             <OnMoveStop>
-                SkillTimers.UI.SavePosition()
+                RaidTools.SkillTimers.UI.SavePosition()
             </OnMoveStop>
         </TopLevelControl>
     </Controls>

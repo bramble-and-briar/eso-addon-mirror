@@ -1,7 +1,7 @@
 <GuiXml>
     <Animations>
         <!-- slow, faint breathing of a keep under attack -->
-        <AnimationTimeline name="RTCS_Pulse" playbackType="LOOP" loopCount="LOOP_INDEFINITELY">
+        <AnimationTimeline name="dEboshRaidTools_CyrodiilPulse" playbackType="LOOP" loopCount="LOOP_INDEFINITELY">
             <Animations>
                 <AlphaAnimation duration="3600" startAlpha="0.6" endAlpha="1">
                     <EasingFunction>
@@ -11,7 +11,7 @@
             </Animations>
         </AnimationTimeline>
         <!-- one-shot flash when the owner changes -->
-        <AnimationTimeline name="RTCS_Flash">
+        <AnimationTimeline name="dEboshRaidTools_CyrodiilFlash">
             <Animations>
                 <AlphaAnimation duration="900" startAlpha="0.4" endAlpha="0">
                     <EasingFunction>
@@ -23,7 +23,7 @@
     </Animations>
 
     <Controls>
-        <Control name="RTCS_Bar" virtual="true">
+        <Control name="dEboshRaidTools_CyrodiilBar" virtual="true">
             <Controls>
                 <Texture name="$(parent)Track">
                     <AnchorFill />
@@ -34,7 +34,7 @@
             </Controls>
         </Control>
 
-        <Control name="RTCS_Row" virtual="true" mouseEnabled="false">
+        <Control name="dEboshRaidTools_CyrodiilRow" virtual="true" mouseEnabled="false">
             <Controls>
                 <Texture name="$(parent)Tint" level="1">
                     <AnchorFill />
@@ -55,9 +55,9 @@
                 <Label name="$(parent)Name" level="6" verticalAlignment="CENTER" wrapMode="ELLIPSIS" maxLineCount="1" />
                 <Control name="$(parent)Flags" level="6">
                     <Controls>
-                        <Control name="$(parent)1" inherits="RTCS_Bar" />
-                        <Control name="$(parent)2" inherits="RTCS_Bar" />
-                        <Control name="$(parent)3" inherits="RTCS_Bar" />
+                        <Control name="$(parent)1" inherits="dEboshRaidTools_CyrodiilBar" />
+                        <Control name="$(parent)2" inherits="dEboshRaidTools_CyrodiilBar" />
+                        <Control name="$(parent)3" inherits="dEboshRaidTools_CyrodiilBar" />
                     </Controls>
                 </Control>
                 <Label name="$(parent)AD" level="6" verticalAlignment="CENTER" horizontalAlignment="CENTER" />
@@ -67,7 +67,7 @@
             </Controls>
         </Control>
 
-        <TopLevelControl name="RTCS_Window" hidden="true" clampedToScreen="true" mouseEnabled="false" movable="false">
+        <TopLevelControl name="dEboshRaidTools_CyrodiilWindow" hidden="true" clampedToScreen="true" mouseEnabled="false" movable="false">
             <Dimensions x="300" y="40" />
             <Anchor point="TOPLEFT" offsetX="40" offsetY="220" />
             <Controls>

@@ -1,8 +1,8 @@
 ## Title: AutoDeconstruct
-## Description: Breaks down the gear you do not want when you open a crafting station: white and green, and blue made for another role. You choose which characters do it. Locked items, Armoury gear, set pieces not in your Sticker Book and traits still to research are always kept.
+## Description: Breaks down the gear you do not want when you open a crafting station: white and green, and blue made for another role. You choose which characters do it, and a message on screen says when it is working and when it is done. Locked items, Armoury gear, set pieces not in your Sticker Book and traits still to research are always kept.
 ## Author: Hopthings
-## Version: 1.0.0
-## AddOnVersion: 1
+## Version: 1.1.0
+## AddOnVersion: 2
 ## APIVersion: 101047 101051
 ## SavedVariables: AutoDeconstructSaved
 ## OptionalDependsOn: LibHarvensAddonSettings

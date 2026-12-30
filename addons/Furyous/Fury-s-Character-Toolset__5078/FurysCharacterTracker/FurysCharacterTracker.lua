@@ -6,9 +6,9 @@ local CT = FurysCharacterTracker
 
 CT.name = "FurysCharacterTracker"
 CT.displayName = "Fury's Character Toolset"
-CT.version = "2026.12.26.02"
--- The Windows tools (offline viewer, Excel export) can't ship in the ESOUI zip; this page has the download.
-CT.toolsUrl = "https://github.com/AlbertHoffpauir/FurysCharacterTracker#downloads"
+CT.version = "2026.12.29.04"
+-- The offline viewer and the Excel export are in Fury's Tools, a Windows program; this page has the download.
+CT.toolsUrl = "https://toolset.furyous.me/windows-tools/"
 
 -- Saved per account, split per megaserver. Characters are saved under the game's own character ID
 -- (it never changes, a name can).
@@ -19,7 +19,7 @@ CT.defaults = {
     hidden = {},       -- [character id] = true: characters you took off the board
     history = {},      -- [character id] = one short text per day played (see Core/History.lua)
     exportRows = {},   -- "FCT|..." lines for the Windows tools, written at logout and when you export
-    exportRequestedAt = 0,  -- set by the Export button; AutoExport.ps1 writes the CSV when it sees a new one
+    exportRequestedAt = 0,  -- set by the Export button; Auto Export in Fury's Tools writes the CSV when it sees a new one
     exportPending = false,
     lastView = "overview",
     sort = {},         -- [view id] = { col =, desc = } column the board is sorted by

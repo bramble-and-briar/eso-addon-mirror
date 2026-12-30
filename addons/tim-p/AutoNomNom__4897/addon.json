@@ -18,7 +18,7 @@
     "AutoNomNom"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4897/",
-  "fingerprint": "99c69f72dcc7b28cc5dec6b73f0eeeb8214a23545413c151c7db5cf56b4b03a1",
+  "fingerprint": "9c9eafd67e00070bedada53a568a4c48e77fd99dfc8b6cc7e5ff4a9b2b777baf",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw17645.png",
     "https://cdn-eso.mmoui.com/preview/pvw17646.png",
@@ -30,11 +30,11 @@
   "source_id": "4897",
   "source_url": "https://www.esoui.com/downloads/info4897-AutoNomNom.html",
   "stats": {
-    "downloads": 3,
+    "downloads": 203,
     "favorites": 1,
-    "monthly_downloads": 2
+    "monthly_downloads": 34
   },
   "title": "AutoNomNom",
-  "updated_at": 1790780105000,
-  "version": "2026-09-30"
+  "updated_at": 1798629496000,
+  "version": "1.1.0"
 }

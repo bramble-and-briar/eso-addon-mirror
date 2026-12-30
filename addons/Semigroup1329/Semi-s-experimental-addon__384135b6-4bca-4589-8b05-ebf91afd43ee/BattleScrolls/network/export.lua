@@ -487,6 +487,7 @@ end
 ---@field profile number export.PROFILE_VIEW or export.PROFILE_ARCHIVE
 ---@field encounterCount number Encounters included
 ---@field skipped number Encounters that failed to decode (archive only)
+---@field debugBytes string|nil Debug block that goes along (network/debugblock.lua), in builds that send one
 
 ---Extracts binary shared entries for one encounter. Reuses the stored binary
 ---payloads when present (v17+); legacy plain sharedData is encoded fresh.
@@ -598,6 +599,8 @@ local function buildStreamAsync(instance, encounters, profile)
         end
         ---@type ExportEncounterEntry[]
         local entries = {}
+        ---@type DebugFight[]
+        local debugFights = {}
         local skipped = 0
         -- Member builds pool: unique CompactSetups referenced by shared
         -- entries, deduped by (member, hash) so a build repeated across the
@@ -658,6 +661,12 @@ local function buildStreamAsync(instance, encounters, profile)
                     dataBytes = export.chunksToBytes(compact._data),
                     shared = shared,
                     exportSetup = exportSetup,
+                }
+                debugFights[#debugFights + 1] = {
+                    timestampS = encounter.timestampS,
+                    durationMs = encounter.durationMs,
+                    displayName = encounter.displayName,
+                    members = decoded.groupMembers,
                 }
             else
                 skipped = skipped + 1
@@ -811,6 +820,7 @@ local function buildStreamAsync(instance, encounters, profile)
             profile = profile,
             encounterCount = #entries,
             skipped = skipped,
+            debugBytes = BattleScrolls.debugBlock and BattleScrolls.debugBlock.buildAsync(debugFights):Await(),
         }
     end)
 end

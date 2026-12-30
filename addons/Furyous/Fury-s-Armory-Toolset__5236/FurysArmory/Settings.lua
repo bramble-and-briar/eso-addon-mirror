@@ -3,6 +3,7 @@
 --   Fury's Armory Toolset starts turned off: nothing runs until you turn it on here.
 local A = FurysArmory
 local panel
+local window   -- the settings window (LibFury, T.BoxDoor)
 
 function A.IsOn() return A.SV().on == true end
 
@@ -40,7 +41,7 @@ local function MainBox()
           func = function() A.StartHere() end,
           tooltip = GetString(SI_FURYSARMORY_A_SHORT_GUIDE_TO_GET_YOU) },
         { type = "header", name = "Fury's Armory Toolset", fixed = true },
-        { type = "checkbox", name = GetString(SI_FURYSARMORY_TURN_ON_FURY_S_ARMORY_TOOLSET),
+        { type = "checkbox", name = GetString(SI_FURYSARMORY_TURN_ON_FURY_S_ARMORY_TOOLSET), furyOn = true,
           getFunc = function() return A.IsOn() end,
           setFunc = function(v) A.SetOn(v) end,
           default = false,
@@ -252,6 +253,9 @@ function A.InitSettings()
     for _, o in ipairs(A.Theme.ThemeOptions()) do options[#options + 1] = o end   -- Theme (Fury's theme / ESO theme)
     options = A.Theme.Boxes(options, true)
     A.Theme.MoreOptions(options)
+    -- The settings window: the same boxes as short rows (LibFury). The big button that opens it comes first.
+    window = A.Theme.BoxDoor(options, { panel = panel, title = "Fury's Armory Toolset", version = A.version,
+        start = function() A.ShowWalkthrough() end })
     LAM:RegisterOptionControls("FurysArmory_Settings", options)
     A.Theme.StylePanel(panel)
 end
@@ -262,5 +266,5 @@ function A.RefreshSettings()
 end
 
 function A.OpenSettings()
-    LibAddonMenu2:OpenToPanel(panel)
+    window:Show()
 end

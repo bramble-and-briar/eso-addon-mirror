@@ -1,7 +1,7 @@
 TamrielNavigator = TamrielNavigator or {}
 local TN = TamrielNavigator
 TN.name = "TamrielNavigator"
-TN.version = "0.6.7"
+TN.version = "0.6.9"
 TN.displayName = "Daily Tamriel"
 TN.defaults = { unlimited = true, includePossible = false, weights = { quest = 0, daily = 1, skyshard = 0, treasure = 0, other = 0 } }
 
@@ -15,8 +15,8 @@ end
 function TN.DisplayName(value)
     if type(value)~="string" then return "" end
     if type(zo_strformat)=="function" then
-        local ok,formatted=pcall(zo_strformat,"<<1>>",value)
-        if ok and type(formatted)=="string" then value=formatted end
+        local formatted=zo_strformat("<<1>>",value)
+        if type(formatted)=="string" then value=formatted end
     end
     return TN.DisplayText(value)
 end
@@ -28,8 +28,8 @@ function TN.DisplayLocation(value)
     if type(value)~="string" or value=="" then return "" end
     if locationCache[value]~=nil then return locationCache[value] end
     if type(zo_strformat)=="function" then
-        local ok,formatted=pcall(zo_strformat,SI_ZONE_NAME or "<<1>>",value)
-        if ok and type(formatted)=="string" and formatted~="" then
+        local formatted=zo_strformat(SI_ZONE_NAME or "<<1>>",value)
+        if type(formatted)=="string" and formatted~="" then
             local result=TN.DisplayText(formatted)
             if locationCount>=64 then locationCache,locationCount={},0 end
             locationCache[value]=result
@@ -87,7 +87,7 @@ function TN.PreferenceRows(snapshot,period)
     for id in pairs(TN.WeeklyQuestIds or {}) do
         if not byId[id] then
             local title
-            if type(GetQuestName)=="function" then local ok,v=pcall(GetQuestName,id);if ok then title=v end end
+            if type(GetQuestName)=="function" then title=GetQuestName(id) end
             byId[id]={id=id,title=title or ("#"..id),period="weekly"}
         end
     end
@@ -99,7 +99,7 @@ function TN.PreferenceRows(snapshot,period)
         local id=tonumber(raw)
         if id and not byId[id] then
             local title
-            if type(GetQuestName)=="function" then local ok,v=pcall(GetQuestName,id);if ok then title=v end end
+            if type(GetQuestName)=="function" then title=GetQuestName(id) end
             byId[id]={id=id,period=p,title=title or ("#"..id)}
         end
     end
@@ -136,8 +136,8 @@ function TN.Diagnostics()
     return #items>0 and table.concat(items,", ") or "OK"
 end
 function TN.TryRegister(method,name,code,callback,tag)
-    local ok,registered=pcall(method,EVENT_MANAGER,name,code,callback)
-    if ok and registered==true then return true end
+    local registered=method(EVENT_MANAGER,name,code,callback)
+    if registered==true then return true end
     TN.NoteFailure(tag)
     return false
 end
@@ -147,7 +147,7 @@ local WD=TN.WindowDrag
 local function number(v) return type(v)=="number" and v==v and math.abs(v)<math.huge end
 local function get(control,method)
     local fn=control and control[method]
-    if type(fn)=="function" then local ok,v=pcall(fn,control);if ok and number(v) then return v end end
+    if type(fn)=="function" then local v=fn(control);if number(v) then return v end end
 end
 local function clampPosition(win,x,y)
     local sw,sh=get(GuiRoot,"GetWidth"),get(GuiRoot,"GetHeight")
@@ -241,8 +241,8 @@ function TN.FitText(row,value,width,withParagraphs)
         local fallback=estimateWidth(s)
         if not row.GetTextWidth then return fallback end
         row:SetDimensions(0,0);row:SetText(s)
-        local ok,w=pcall(row.GetTextWidth,row)
-        if ok and type(w)=="number" and w>0 and w<math.huge then return math.max(w,fallback) end
+        local w=row:GetTextWidth()
+        if type(w)=="number" and w>0 and w<math.huge then return math.max(w,fallback) end
         return fallback
     end
     local lines,paragraphs={},{}
@@ -297,7 +297,6 @@ function TN.CanDrawWorldMarkers()
     if type(IsUnitInDungeon)~="function" or type(GetMapContentType)~="function"
         or type(DoesCurrentMapMatchMapForPlayerLocation)~="function"
         or MAP_CONTENT_NONE==nil then return false end
-    local ok,allowed=pcall(function()
         if IsUnitInDungeon("player")~=false or DoesCurrentMapMatchMapForPlayerLocation()~=true
             or GetMapContentType()~=MAP_CONTENT_NONE then return false end
         if type(IsInAvAZone)=="function" and IsInAvAZone() then return false end
@@ -310,7 +309,5 @@ function TN.CanDrawWorldMarkers()
                     or (ZONE_COMPLETION_TYPE_PUBLIC_DUNGEONS~=nil and kind==ZONE_COMPLETION_TYPE_PUBLIC_DUNGEONS) then return false end
             end
         end
-        return true
-    end)
-    return ok and allowed==true
+    return true
 end

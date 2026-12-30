@@ -22,6 +22,7 @@ local currencyCells = {}
 local hasVisibleCurrencies = false
 local hasCurrencyResourcesToTrack = false
 local hasVisibleCapacities = false
+local hasVisibleSummaryGroups = false
 local hasVisibleCappedCurrencies = false
 local malformedPreferenceWarnings = {}
 local RESOURCE_SETTINGS_ROW_HEIGHT = 34
@@ -30,6 +31,7 @@ local settingsCheckboxControlId = 0
 local ReorderResourceSettingsRows
 local resourceSettingsListControl
 local currencyGridColumnLimit
+local currencyGridSliderData
 
 local function OnCurrencyMoveStop(control)
     this.PanelLayout.OnMoveStop("Currency")
@@ -41,7 +43,7 @@ local function OnCurrencyPanelMouseUp(_, button)
     ClearMenu()
     local showEmptyCurrencies = this.GetPanelSettings("Currency").showEmptyCurrencies ~= false
     AddCustomMenuItem(
-        showEmptyCurrencies and "Hide Zero-Balance Currencies" or "Show Zero-Balance Currencies",
+        showEmptyCurrencies and "Hide Empty Entries" or "Show Empty Entries",
         function()
             this.GetPanelSettings("Currency").showEmptyCurrencies = not showEmptyCurrencies
             this.RefreshCurrencyPanel()
@@ -248,8 +250,26 @@ local function GetResourceEntries()
         })
     end
 
+    local summaryIndices
+    if this.SettingsVersion >= 17 then
+        local order = this.GetPanelSettings("Currency").summaryOrder
+        summaryIndices = {}
+        for index, key in ipairs(order) do summaryIndices[key] = index end
+        for _, entry in ipairs(entries) do
+            local key = entry.kind == "currency" and "currency:" .. tostring(entry.currencyType) or entry.key
+            if summaryIndices[key] == nil then
+                order[#order + 1] = key
+                summaryIndices[key] = #order
+            end
+        end
+    end
     for _, entry in ipairs(entries) do
-        entry.order = GetResourceOrder(entry)
+        if summaryIndices then
+            local key = entry.kind == "currency" and "currency:" .. tostring(entry.currencyType) or entry.key
+            entry.order = assert(summaryIndices[key], "Missing Summary order reference: " .. key)
+        else
+            entry.order = GetResourceOrder(entry)
+        end
         entry.isVisible = IsResourceVisible(entry)
     end
 
@@ -277,6 +297,50 @@ local function GetResourceEntries()
             end
         end
     end
+    return entries
+end
+
+local function GetSummaryEntries(entries)
+    entries = entries or this.GetCurrencyPanelResourceEntries()
+    if this.SettingsVersion < 17 then return entries end
+    local order = this.GetPanelSettings("Currency").summaryOrder
+    local indices = {}
+    for index, key in ipairs(order) do indices[key] = index end
+    local rules = this.GetRuntimeRules()
+    local missing = {}
+    for key, rule in pairs(rules) do
+        if rule.summary and not indices["group:" .. key] then
+            missing[#missing + 1] = key
+        end
+    end
+    table.sort(missing, function(a, b)
+        local left, right = rules[a].displayName or a, rules[b].displayName or b
+        return left == right and a < b or left < right
+    end)
+    for _, key in ipairs(missing) do
+        order[#order + 1] = "group:" .. key
+        indices["group:" .. key] = #order
+    end
+    for _, reference in ipairs(order) do
+        local groupKey = reference:match("^group:(.+)$")
+        if groupKey then
+            local rule = rules[groupKey]
+            if rule and not rule.display.isHidden and not rule.isInactive then
+                entries[#entries + 1] = {
+                    kind = "group", key = reference, groupKey = groupKey,
+                    name = rule.displayName or groupKey, rule = rule,
+                    summaryShow = rule.summary and rule.summary.show or nil,
+                    isVisible = rule.summary ~= nil, order = indices[reference],
+                    discoveryIndex = #entries + 1,
+                }
+            end
+        end
+    end
+    table.sort(entries, function(a, b)
+        if a.order ~= b.order then return a.order < b.order end
+        if a.discoveryIndex ~= b.discoveryIndex then return a.discoveryIndex < b.discoveryIndex end
+        return a.key < b.key
+    end)
     return entries
 end
 
@@ -312,14 +376,35 @@ local function GetCurrencyLocationName(location)
     error("Unsupported currency location in compact panel tooltip: " .. tostring(location))
 end
 
+local function FormatLocationValue(kind, amount, cap)
+    return string.format("|t16:16:%s|t %s", CAPACITIES[kind].texture, FormatResourceValue(amount, cap))
+end
+
 local function GetEntryText(entry)
-    if entry.kind == "capacity" then
+    if entry.kind == "group" then
+        local values = {}
+        if entry.summaryShow ~= "bag" then
+            values[#values + 1] = FormatLocationValue("bank", entry.bankCount)
+        end
+        if entry.summaryShow ~= "bank" then
+            values[#values + 1] = FormatLocationValue("bag", entry.bagCount)
+        end
+        return table.concat(values, "  ")
+    elseif entry.kind == "capacity" then
         return FormatResourceValue(entry.amount, entry.cap)
     end
 
     local values = {}
     for _, locationEntry in ipairs(entry.currencyLocations) do
-        table.insert(values, FormatResourceValue(locationEntry.amount, locationEntry.cap))
+        local location = locationEntry.location
+        if location == CURRENCY_LOCATION_ACCOUNT then
+            values[#values + 1] = FormatResourceValue(locationEntry.amount, locationEntry.cap)
+        else
+            assert(location == CURRENCY_LOCATION_BANK or location == CURRENCY_LOCATION_CHARACTER,
+                "Unsupported currency location in compact panel")
+            local kind = location == CURRENCY_LOCATION_BANK and "bank" or "bag"
+            values[#values + 1] = FormatLocationValue(kind, locationEntry.amount, locationEntry.cap)
+        end
     end
     return table.concat(values, " · ")
 end
@@ -353,9 +438,11 @@ local function ShowCellTooltip(cell)
         for _, locationEntry in ipairs(entry.currencyLocations) do
             AddCurrencyLocationTooltipLine(locationEntry)
         end
-    else
+    elseif entry.kind == "capacity" then
         local amountText = FormatTooltipAmount(entry.amount, entry.cap)
         InformationTooltip:AddLine(string.format("Used: %s", amountText), "ZoFontGame", 1, 1, 1, 1)
+    else
+        InformationTooltip:AddLine(GetFullResourceAmount(entry.amount), "ZoFontGame", 1, 1, 1, 1)
     end
 end
 
@@ -374,6 +461,7 @@ local function GetVisibleGridEntries(resourceEntries)
 
     local gridEntries = {}
     local addedCurrencies = {}
+    local snapshot, snapshotRead
     local function HasPositiveBalance(currencyLocations)
         if this.GetPanelSettings("Currency").showEmptyCurrencies ~= false then return true end
         for _, locationEntry in ipairs(currencyLocations) do
@@ -383,7 +471,31 @@ local function GetVisibleGridEntries(resourceEntries)
     end
 
     for _, entry in ipairs(resourceEntries) do
-        if entry.kind == "capacity" then
+        if entry.kind == "group" then
+            if entry.isVisible then
+                if not snapshotRead then
+                    snapshot = this.TrackingSnapshot.GetSnapshot()
+                    snapshotRead = true
+                end
+                if snapshot then
+                    local group = assert(snapshot.groups[entry.groupKey],
+                        "Current snapshot is missing Summary group: " .. entry.groupKey)
+                    local amount = entry.summaryShow == "bag" and group.bagCount
+                        or entry.summaryShow == "bank" and group.bankCount - group.bagCount
+                        or group.bankCount
+                    if amount > 0 or this.GetPanelSettings("Currency").showEmptyCurrencies ~= false then
+                        entry.amount = amount
+                        entry.bagCount = group.bagCount
+                        entry.bankCount = group.bankCount - group.bagCount
+                        local manualIcon = not entry.rule.iconAutomatic and entry.rule.icon
+                        entry.texture = manualIcon or this.TrackingSnapshot.GetGroupIcon(
+                            group, entry.groupKey, entry.summaryShow)
+                        entry.iconColor = not entry.rule.iconAutomatic and entry.rule.iconColor or nil
+                        gridEntries[#gridEntries + 1] = entry
+                    end
+                end
+            end
+        elseif entry.kind == "capacity" then
             if entry.isVisible then table.insert(gridEntries, entry) end
         elseif entry.location == CURRENCY_LOCATION_ACCOUNT then
             if IsCurrencySettingsRowVisible(entry.currencyType) then
@@ -402,7 +514,7 @@ local function GetVisibleGridEntries(resourceEntries)
             local currencyLocations = currencyEntriesByType[entry.currencyType]
             local visibleLocations = {}
             if IsCurrencySettingsRowVisible(entry.currencyType) then
-                for _, location in ipairs({ CURRENCY_LOCATION_CHARACTER, CURRENCY_LOCATION_BANK }) do
+                for _, location in ipairs({ CURRENCY_LOCATION_BANK, CURRENCY_LOCATION_CHARACTER }) do
                     local locationEntry = currencyLocations[location]
                     if locationEntry and locationEntry.isVisible then
                         table.insert(visibleLocations, locationEntry)
@@ -496,6 +608,7 @@ local function GetResourceSettingsRows(entries)
                 kind = entry.kind,
                 currencyType = entry.currencyType,
                 resourceKey = entry.resourceKey,
+                groupKey = entry.groupKey,
                 name = entry.name,
                 texture = entry.texture,
                 entries = {},
@@ -537,6 +650,26 @@ local function GetResourceSettingsRows(entries)
 end
 
 local function SaveSettingsRowOrder(shownRows)
+    if this.SettingsVersion >= 17 then
+        local order = this.GetPanelSettings("Currency").summaryOrder
+        local selected = {}
+        for _, row in ipairs(shownRows) do
+            assert(not selected[row.key], "Duplicate Summary order row: " .. row.key)
+            selected[row.key] = true
+        end
+        local index, candidate = 1, {}
+        for position, key in ipairs(order) do
+            if selected[key] then
+                candidate[position] = shownRows[index].key
+                index = index + 1
+            else
+                candidate[position] = key
+            end
+        end
+        assert(index == #shownRows + 1, "Summary order is missing a shown row")
+        this.GetPanelSettings("Currency").summaryOrder = candidate
+        return
+    end
     for index, row in ipairs(shownRows) do
         if row.kind == "currency" then
             local preference = GetCurrencyPreference(row.currencyType, true)
@@ -631,9 +764,11 @@ end
 
 function this.GetCurrencyEditorRows()
     EnsurePreferences()
-    local rows = GetResourceSettingsRows(GetResourceEntries())
+    local rows = GetResourceSettingsRows(GetSummaryEntries(GetResourceEntries()))
     for _, row in ipairs(rows) do
-        if row.kind == "capacity" then
+        if row.kind == "group" then
+            row.show = row.entries[1].summaryShow or "none"
+        elseif row.kind == "capacity" then
             row.show = row.isVisible and "yes" or "none"
         elseif row.entries[1].location == CURRENCY_LOCATION_ACCOUNT then
             row.show = row.isVisible and "account" or "none"
@@ -659,7 +794,22 @@ function this.GetCurrencyEditorRows()
 end
 
 function this.SetCurrencyEditorShow(row, show)
-    if row.kind == "capacity" then
+    if row.kind == "group" then
+        assert(show == "bag" or show == "bank" or show == "both" or show == "none",
+            "Invalid group Summary Show choice")
+        local wasShown = this.GetRuntimeRules()[row.groupKey].summary ~= nil
+        this.SetRuleSummaryShow(row.groupKey, show ~= "none" and show or nil)
+        local order, key, found = this.GetPanelSettings("Currency").summaryOrder, "group:" .. row.groupKey, false
+        for index = #order, 1, -1 do
+            if order[index] == key then
+                if show ~= "none" and not wasShown then table.remove(order, index)
+                else found = true end
+            end
+        end
+        if show ~= "none" and not found then order[#order + 1] = key end
+        this.TrackingSnapshot.UpdateConsumers()
+        this.InitializeCurrencyGridColumns()
+    elseif row.kind == "capacity" then
         assert(show == "yes" or show == "none", "Invalid capacity Show choice")
         SetEntryPreference(row.entries[1], show == "yes")
     else
@@ -1372,7 +1522,7 @@ end
 
 function this.SimulateCurrencyNotificationDemo()
     if not this.IsCurrencyNotificationEnabled(CURT_MONEY) then
-        d("[InventoryCompanion] Enable Notify for gold in Manage Currencies before using the debug key.")
+        d("[InventoryCompanion] Enable Notify for gold in Manage Summary before using the debug key.")
         return false
     end
 
@@ -1415,10 +1565,15 @@ function this.HasVisibleCappedCurrencyResources()
     return this.GetPanelSettings("Currency").showCurrencyPanel ~= false and hasVisibleCappedCurrencies
 end
 
+function this.HasVisibleSummaryGroups()
+    return this.GetPanelSettings("Currency").showCurrencyPanel ~= false and hasVisibleSummaryGroups
+end
+
 function this.SetCurrencyPanelEnabled(enabled)
     assert(type(enabled) == "boolean", "Currency panel visibility must be boolean")
     this.GetPanelSettings("Currency").showCurrencyPanel = enabled
     this.RefreshCurrencyPanel()
+    if this.SettingsVersion >= 17 then this.TrackingSnapshot.UpdateConsumers() end
     this.UpdateEventRegistry()
 end
 
@@ -1731,16 +1886,16 @@ function this.GetCurrencyPanelSettingsControls()
     local controls = {
         {
             type = "checkbox",
-            name = "Show Currency Summary Panel",
-            tooltip = "Show or hide the currency summary without changing its resources or notifications.",
+            name = "Show Summary Panel",
+            tooltip = "Show or hide the Summary Panel without changing its entries or notifications.",
             getFunc = function() return this.GetPanelSettings("Currency").showCurrencyPanel ~= false end,
             setFunc = this.SetCurrencyPanelEnabled,
             default = true,
         },
         {
             type = "checkbox",
-            name = "Show Empty Currencies",
-            tooltip = "If enabled, currencies with a zero balance remain in the panel. Disable this to show only currencies with a positive balance in at least one selected location.",
+            name = "Show Empty Entries",
+            tooltip = "Keep zero-balance currencies and empty groups in the Summary Panel.",
             getFunc = function() return this.GetPanelSettings("Currency").showEmptyCurrencies ~= false end,
             setFunc = function(value)
                 this.GetPanelSettings("Currency").showEmptyCurrencies = value
@@ -1752,7 +1907,8 @@ function this.GetCurrencyPanelSettingsControls()
         {
             type = "slider",
             name = "Grid Columns",
-            tooltip = "Choose the number of columns in the currency summary. Resources retain their order.",
+            reference = "InventoryCompanion_CurrencyGridColumnsSlider",
+            tooltip = "Choose the number of columns in the Summary Panel. Entries retain their order.",
             min = 1,
             max = this.GetCurrencyGridColumnLimit(),
             step = 1,
@@ -1768,6 +1924,7 @@ function this.GetCurrencyPanelSettingsControls()
         },
     }
 
+    currencyGridSliderData = controls[3]
     return controls
 end
 
@@ -1788,17 +1945,33 @@ function this.InitCurrencyPanel()
     InventoryCompanion_CurrencyFloatContainer:SetHandler("OnMouseUp", OnCurrencyPanelMouseUp)
 end
 
-function this.InitializeCurrencyGridColumns()
+local function UpdateCurrencyGridColumnLimit(entries)
     local currencies, count = {}, 0
-    for _, entry in ipairs(this.GetCurrencyPanelResourceEntries()) do
-        if entry.kind == "capacity" then
+    for _, entry in ipairs(entries) do
+        if entry.kind == "capacity" or entry.kind == "group" and entry.isVisible then
             count = count + 1
-        elseif not currencies[entry.currencyType] then
+        elseif entry.kind == "currency" and not currencies[entry.currencyType] then
             currencies[entry.currencyType] = true
             count = count + 1
         end
     end
-    currencyGridColumnLimit = math.max(3, count)
+    local limit = math.max(3, count)
+    if limit ~= currencyGridColumnLimit then
+        currencyGridColumnLimit = limit
+        if currencyGridSliderData then
+            currencyGridSliderData.max = limit
+            local slider = _G.InventoryCompanion_CurrencyGridColumnsSlider
+            if slider then
+                slider.slider:SetMinMax(currencyGridSliderData.min, limit)
+                slider.maxText:SetText(limit)
+                slider:UpdateValue(false)
+            end
+        end
+    end
+end
+
+function this.InitializeCurrencyGridColumns()
+    UpdateCurrencyGridColumnLimit(GetSummaryEntries())
 end
 
 function this.GetCurrencyGridColumnLimit()
@@ -1814,10 +1987,12 @@ function this.RefreshCurrencyPanel()
     local panel = InventoryCompanion_CurrencyFloat
     local container = InventoryCompanion_CurrencyFloatContainer
 
-    local resourceEntries = this.GetCurrencyPanelResourceEntries()
+    local resourceEntries = GetSummaryEntries()
+    if this.SettingsVersion >= 17 then UpdateCurrencyGridColumnLimit(resourceEntries) end
     hasVisibleCurrencies = false
     hasCurrencyResourcesToTrack = false
     hasVisibleCapacities = false
+    hasVisibleSummaryGroups = false
     hasVisibleCappedCurrencies = false
     for _, entry in ipairs(resourceEntries) do
         if entry.kind == "currency"
@@ -1836,8 +2011,10 @@ function this.RefreshCurrencyPanel()
                     hasVisibleCappedCurrencies = true
                 end
             end
-        else
+        elseif entry.kind == "capacity" then
             hasVisibleCapacities = true
+        elseif entry.kind == "group" then
+            hasVisibleSummaryGroups = true
         end
     end
 
@@ -1875,7 +2052,14 @@ function this.RefreshCurrencyPanel()
         cell:ClearAnchors()
         cell:SetDimensions(columnWidths[column + 1], CELL_HEIGHT)
         cell:SetAnchor(TOPLEFT, container, TOPLEFT, columnOffset, row * (CELL_HEIGHT + CELL_GAP_Y))
-        cell.icon:SetTexture(entry.texture or "")
+        if entry.kind == "capacity" then
+            cell.icon:SetTexture(entry.texture or "")
+            cell.icon:SetTextureCoords(0, 1, 0, 1)
+        else
+            this.IconPicker.SetSummaryTexture(cell.icon, entry.texture or "")
+        end
+        if entry.iconColor then cell.icon:SetColor(unpack(entry.iconColor))
+        else cell.icon:SetColor(1, 1, 1, 1) end
         cell.label:SetDimensions(columnWidths[column + 1] - 26, 20)
         cell.label:SetText(GetEntryText(entry))
         cell.resourceEntry = entry

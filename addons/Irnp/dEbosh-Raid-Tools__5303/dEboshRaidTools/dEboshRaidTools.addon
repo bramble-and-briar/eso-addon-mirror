@@ -6,14 +6,18 @@
 
 ## Title: .Ebosh Raid Tools
 ## Author: @Irnp
-## Version: 1.1
-## AddOnVersion: 2
+## Version: 1.1.1
+## AddOnVersion: 4
 ## APIVersion: 101051 101052
 ## SavedVariables: RaidToolsSV APShopSV AutoCampaignSV AutoFeastSaved BlockWatchSaved CrownCompassSaved CrownPillarSaved DarkMarkSaved DeathBeaconSaved HardCCSaved PVPBannerTrackerSV SkillTimersSaved SynergyBlockSV AltGroupFramesSavedVariables AltGroupFramesUltSavedVariables
-## DependsOn: LibAddonMenu-2.0>=43 LibFoodDrinkBuff LibGroupBroadcast LibDebugLogger
+## DependsOn: LibAddonMenu-2.0>=43 LibFoodDrinkBuff>=19 LibGroupBroadcast>=95 LibDebugLogger>=329
 ## OptionalDependsOn: RdKGroupTool
 
 Core.lua
+Lang.lua
+lang/ru.lua
+lang/en.lua
+Movers.lua
 Tabs.lua
 Preset.lua
 
@@ -44,6 +48,7 @@ Modules/SkillTimers/UI.xml
 Modules/SkillTimers/UI.lua
 Modules/SkillTimers/Settings.lua
 Modules/SkillTimers/Main.lua
+Modules/AcuityTracker/AcuityTracker.lua
 Modules/SynergyBlock/SynergyBlock.lua
 Modules/CyrodiilStatus/CyrodiilStatus.xml
 Modules/CyrodiilStatus/Names.lua

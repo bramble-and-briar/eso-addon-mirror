@@ -7,7 +7,7 @@ local QOL = FurysQualityOfLife
 
 QOL.name    = "FurysQualityOfLife"
 QOL.title   = "Fury's Quality of Life"
-QOL.version = "2026.12.27.01"
+QOL.version = "2026.12.29.04"
 
 -- A word put inside a sentence in lower case. German writes nouns with a capital letter, so it stays
 -- as it is there.
@@ -948,9 +948,9 @@ end
 local function OnPlayerActivated()
     EVENT_MANAGER:UnregisterForEvent(QOL.name, EVENT_PLAYER_ACTIVATED)
     -- On a new install the first /qol opens the Start here walkthrough.
-    if QOL.Theme.Welcome(sv, "welcomed", GetString(SI_FURYSQUALITYOFLIFE_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE)) then
-        sv.walkthroughPending = true
-    end
+    local isNew = QOL.Theme.Welcome(sv, "welcomed", GetString(SI_FURYSQUALITYOFLIFE_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE))
+    if isNew then sv.walkthroughPending = true end
+    QOL.Theme.KeepGuide(isNew)
     -- Once, Armory style's settings and looks come back from Fury's Armory Toolset
     QOL.ArmoryBringBack()
 end

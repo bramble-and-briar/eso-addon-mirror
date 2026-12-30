@@ -112,6 +112,11 @@
 --                                          the end of the game's own handling of it): its kind, and the seconds
 --                                          since its asker ended; nothing otherwise
 --   TradingHouse.Cooldown() -> ms          what is left of the search cooldown
+--   TradingHouse.Request() -> text         how the add-on's request handed over last stands, for a log line: how long
+--                                          ago, whether the game sent it and said it awaits it, or holds it still, and each
+--                                          thing the game holds a search back for (CanPerformSearch): what it awaits, its
+--                                          cooldown flag beside the engine's own figure, a name match, the trader
+--                                          itself; an error it said since; the loading screens since the cooldown was told of
 --   TradingHouse.Free() -> true or false   the trader takes a request now: the store open, no answer awaited, no
 --                                          search waiting inside the game to be sent (the game holds one back
 --                                          while its cooldown runs and sends it by itself, tradinghouse_shared.lua
@@ -134,6 +139,28 @@
 --                                          listings" or nothing; for how long; its screen's lock: "held", "undone"
 --                                          (by an add-on: the game holds it while it awaits), "given up" (the game's
 --                                          own time-out) or nothing; and whether a search waits to be sent (queued)
+--
+-- A state left standing. The game's search holds a request back, with no end and no word, while its own fields say a
+-- cooldown runs or an answer is awaited (CanPerformSearch, tradinghouse_shared.lua:552-558). Only the game's events move those
+-- fields, and one told into a loading screen may be lost. Each is held to what the engine or the game's own rule says, and
+-- put right by the game's own means, never by a rule of ours; a search held then goes out by the game's own wait, and
+-- one line says which it was (C14):
+--   the cooldown's flag (hasSearchCooldown)   after the UI's load only its event clears it, and a trader's closing does not
+--                                          (:209, :229-237), so left on it holds every later search, his own too, until
+--                                          the UI reloads. Stale where the engine's figure (GetTradingHouseCooldownRemaining) is
+--                                          0 and GRACE_MS have passed since the end the game told of: the event's own handler
+--                                          clears it (OnSearchCooldownUpdate)
+--   an answer awaited since before this visit   the closing clears it (:229-234), unless the game's word that it awaits came after,
+--                                          or the closing was never told. The game gives up a request of its own within 20 s
+--                                          (console.log 5558-19671) and its search then lets the next one out, though the engine may refuse
+--                                          that one for a while (6732, error 14: Scan asks again): where AWAITED_MOST_MS
+--                                          have passed and it has not, its time-out was lost, and its own handler of that
+--                                          is called (OnResponseTimeout). An answer awaited since this visit began is
+--                                          never touched: a request sent beside it is not answered (Unheard)
+--   a search waiting as a trader opens        one of the visit before, its closing never told: cancelled as the closing
+--                                          does (CancelPendingSearch), and that visit ended here too (OnOpened)
+-- The first two are looked at as a trader opens and as a search of the add-on's is handed over, and once more when they must
+-- be over (Look). A name match never answered needs none: the scan's Reset Search ends it.
 --
 -- How it listens: the game's events through Events, and post-hooks (Events.Hook: they run after the game's own
 -- call and touch nothing of it) on the results list's FilterScrollList (the list has taken a page in), the
@@ -181,6 +208,12 @@ local theirs = { kept = false, field = nil, up = nil }
 local awaitedAt = 0             -- when the game last said it awaits an answer (ms)
 local unheardAt = nil           -- when a request went out that the game has not yet said it awaits (ms), or nil
 local UNHEARD_MS = 1000
+local GRACE_MS = 1000           -- after the end of a cooldown the game told of, before its flag is taken as stale
+local AWAITED_MOST_MS = 30000   -- an answer awaited so long with no time-out told: the time-out was lost
+local cooldown = { at = nil, ms = 0, screens = 0 }   -- what the game last said of its search cooldown, when (ms), and loading screens since
+local openedAt = 0              -- when the game opened the trader's store (ms)
+-- The add-on's request handed over last: when, when it was sent, whether the game said it awaits it, an error since.
+local handed = { at = nil, sent = nil, heard = false, fault = nil }
 -- A request of the add-on's own whose asker ended while its answer was on the way (asked), and that answer while it
 -- lands (came: from the results list's filling to the end of the game's handling of the search's state).
 local orphan = { asked = false, came = false, at = 0 }
@@ -284,6 +317,9 @@ local function OnExecuted(page, field, up, same)
   local heard = awaitedAt == Clock.Ms() and TRADING_HOUSE_SEARCH.awaitingResponseType == TRADING_HOUSE_RESULT_SEARCH_PENDING
   s.field, s.up, s.awaiting, s.ours, ownPage = field, up, true, ours, false
   unheardAt = not heard and Clock.Ms() or nil
+  if ours and not handed.sent then
+    handed.sent, handed.heard = Clock.Ms(), heard
+  end
   if s.kind ~= TradingHouse.STORE then
     others = others + 1
   end
@@ -379,11 +415,63 @@ local function Attach()
   return true
 end
 
+-- The milliseconds until the game's cooldown flag, or an answer it awaits since before this visit, is stale (above): 0 or
+-- less where it is, nothing where there is none to look at.
+local function CooldownDue(search)
+  if search.hasSearchCooldown ~= true then
+    return nil
+  end
+  local told = cooldown.at and cooldown.at + cooldown.ms + GRACE_MS - Clock.Ms() or 0
+  return math.max(GetTradingHouseCooldownRemaining(), told)
+end
+
+local function AnswerDue(search)
+  if search.awaitingResponseType == nil or search.awaitingResponseTimedOut or awaitedAt >= openedAt then
+    return nil
+  end
+  return awaitedAt + AWAITED_MOST_MS - Clock.Ms()
+end
+
+local LookLater, LookNoMore
+
+-- A state left standing put right: which, when it was found, and how the search stood before.
+local function Mend(what, when, mend, search, value)
+  if Log.On() then
+    Log.Add("capture C14", "the trader's search was stuck and is put right %s: %s; before: %s", when, what, TradingHouse.Request())
+  end
+  mend(search, value)
+end
+
+-- Each state held to its rule: put right where it is stale; else looked at again when it must be over, whether or not a search
+-- waits by then (his own is not seen handed over).
+local function Look(when)
+  local search = TRADING_HOUSE_SEARCH
+  local flag, answer = CooldownDue(search), AnswerDue(search)
+  if flag and flag <= 0 then
+    Mend("its cooldown flag was on with no cooldown running", when, search.OnSearchCooldownUpdate, search, 0)
+    flag = nil
+  end
+  if answer and answer <= 0 then
+    Mend("it awaited an answer from before this visit, its time-out never told", when, search.OnResponseTimeout, search)
+    answer = nil
+  end
+  if flag or answer then
+    LookLater(math.ceil(math.min(flag or answer, answer or flag)))
+  end
+end
+
+LookLater, LookNoMore = Events.Timer("trader: a search held", function()
+  if guildId then
+    Look("while a search waited for it")
+  end
+end)
+
 local function Leave()
   local was = guildId
   if not was then
     return
   end
+  LookNoMore()
   DropAsk()
   GiveOrderBack()
   orphan.asked, orphan.came = false, false
@@ -420,11 +508,18 @@ function Enter()
   guildId, guildName = id, tostring(name or "")
   kiosk, stores = IsUnitGuildKiosk("interact") == true, tonumber(GetNumTradingHouseGuilds()) or 0
   s.id, s.kind, s.plain, s.awaiting = s.id + 1, TradingHouse.OTHER, false, false
+  handed.at = nil
+  Look("as a trader opened")
   Signal.Emit("trader opened", guildId, guildName)
 end
 
 local function OnOpened()
-  attachTries, others, inside = 0, 0, true
+  local search = TRADING_HOUSE_SEARCH
+  if attached and search.waitingToSearch then
+    Mend("a search of the visit before still waited, its closing never told", "as a trader opened", search.CancelPendingSearch, search)
+  end
+  Leave()                     -- (nothing to leave, but where the closing was never told)
+  attachTries, others, inside, openedAt = 0, 0, true, Clock.Ms()
   Loop.Need()                 -- (he has turned to trading: what waited for that begins)
   Signal.Emit("trader opening")
   Enter()
@@ -450,6 +545,16 @@ Events.On(EVENT_TRADING_HOUSE_RESPONSE_RECEIVED, "trader answer", OnResponse)
 Events.On(EVENT_TRADING_HOUSE_RESPONSE_TIMEOUT, "trader silence", OnTimeout)
 Events.On(EVENT_TRADING_HOUSE_AWAITING_RESPONSE, "trader awaits", function(responseType)
   awaitedAt, unheardAt = Clock.Ms(), nil
+  handed.heard = handed.heard or (handed.sent ~= nil and responseType == TRADING_HOUSE_RESULT_SEARCH_PENDING)
+end)
+Events.On(EVENT_TRADING_HOUSE_SEARCH_COOLDOWN_UPDATE, "trader cooldown", function(ms)
+  cooldown.at, cooldown.ms, cooldown.screens = Clock.Ms(), ms, 0
+end)
+Events.On(EVENT_PLAYER_ACTIVATED, "trader: a loading screen over", function()
+  cooldown.screens = cooldown.screens + 1
+end)
+Events.On(EVENT_TRADING_HOUSE_ERROR, "trader error", function(code)
+  handed.fault = code
 end)
 
 function TradingHouse.Open()
@@ -556,6 +661,39 @@ function TradingHouse.Awaits()
   return what, what and (Clock.Ms() - awaitedAt) / 1000 or 0, lock, search.waitingToSearch == true
 end
 
+function TradingHouse.Request()
+  local search, now = TRADING_HOUSE_SEARCH, Clock.Ms()
+  local what, seconds, lock, queued = TradingHouse.Awaits()
+  local name = search.features and search.features.nameSearchFeature
+  local text = "no request of the add-on's handed over at this visit"
+  if handed.at then
+    text = string.format("handed over %.1f s before, %s", (now - handed.at) / 1000, not handed.sent and "never sent"
+      or string.format("sent %.1f s after, %s", (handed.sent - handed.at) / 1000, handed.heard and "said awaited" or "not said awaited"))
+  end
+  return text .. string.format("; the game awaits %s, a search waiting inside it: %s, its cooldown flag %s with %.0f ms left by the engine%s, "
+    .. "a name match pending: %s, at the trader: %s%s", what and string.format("%s for %.1f s (its screen %s)", what, seconds, lock) or "nothing",
+    queued and "yes" or "no", search.hasSearchCooldown and "on" or "off", GetTradingHouseCooldownRemaining(),
+    cooldown.at and string.format(" (the game last told of %.0f ms, %.1f s and %.0f loading screen(s) before)", cooldown.ms,
+      (now - cooldown.at) / 1000, cooldown.screens) or "",
+    name and name:HasPendingNameMatch() and "yes" or "no", search:IsAtTradingHouse() and "yes" or "no",
+    handed.fault and ", error " .. tostring(handed.fault) .. " since" or "")
+end
+
+-- A request of the add-on's goes to the game (`hand` hands it over). The flag is looked at before, but not with a search waiting
+-- inside the game: cleared then, this one would go out at once and the game's wait send it a second time; and after, where
+-- the game holds it.
+local function Hand(hand, target)
+  local search = TRADING_HOUSE_SEARCH
+  handed.at, handed.sent, handed.heard, handed.fault = Clock.Ms(), nil, false, nil
+  if not search.waitingToSearch then
+    Look("as the add-on hands over a search")
+  end
+  hand(target)
+  if search.waitingToSearch then
+    Look("while a search waited for it")
+  end
+end
+
 -- The add-on's own new search goes out as one: a sort or a page he asked for that the game gave up unsent (he left while its
 -- cooldown ran) leaves its page number and "the filters of the search before" on the game's search until a request is sent
 -- (ZO_TradingHouseSearch:ChangeSort, SearchNextPage, CancelPendingSearch), and this one would go out as that.
@@ -586,7 +724,7 @@ function TradingHouse.SearchStore(clear)
   expect, expectLink = TradingHouse.STORE, nil
   Signal.Emit("search handed", TradingHouse.STORE)
   Anew()
-  TRADING_HOUSE_GAMEPAD:EnterBrowseResults()
+  Hand(TRADING_HOUSE_GAMEPAD.EnterBrowseResults, TRADING_HOUSE_GAMEPAD)
   asking = false
   return true
 end
@@ -622,7 +760,7 @@ function TradingHouse.SearchItem(link)
   local filled = CategoryOff()
   Signal.Emit("search handed", TradingHouse.ITEM)
   Anew()
-  TRADING_HOUSE_GAMEPAD:EnterBrowseResults()
+  Hand(TRADING_HOUSE_GAMEPAD.EnterBrowseResults, TRADING_HOUSE_GAMEPAD)
   asking = false
   return true, filled
 end
@@ -653,7 +791,7 @@ function TradingHouse.AskPage(page)
   search.useLastExecutedSearchFilters = true
   ownPage = true
   Signal.Emit(TradingHouse.ASKING, true)
-  search:DoSearch()
+  Hand(search.DoSearch, search)
   Signal.Emit(TradingHouse.ASKING, false)
   asking = false
   return true

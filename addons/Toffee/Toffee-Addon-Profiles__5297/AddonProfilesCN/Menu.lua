@@ -1,7 +1,7 @@
 -- 键鼠设置入口。仅注册自己的片段，不替换系统设置或其他插件的回调。
 local A = AddonProfilesCN
 local T = A.T
-local author, version = "Toffee", "1.4.1"
+local author, version = "Toffee", "1.4.2"
 local registered, opening, fragment
 
 local function instructions()
@@ -113,7 +113,7 @@ end
 function A.registerMenu()
     if registered then return end
     if IsKeyboardUISupported and not IsKeyboardUISupported() then return end
-    if ZO_GameMenu_AddSettingPanel and ZO_FadeSceneFragment then
+    if ZO_GameMenu_AddSettingPanel then
         nativeMenu()
         registered = true
     elseif LibAddonMenu2 and LibAddonMenu2.RegisterAddonPanel and LibAddonMenu2.RegisterOptionControls then

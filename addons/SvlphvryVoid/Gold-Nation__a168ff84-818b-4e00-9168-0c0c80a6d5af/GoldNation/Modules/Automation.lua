@@ -85,6 +85,7 @@ local containerItemTypes = {
 }
 
 local isOpeningContainer = false
+local pendingLootUpdate
 
 local function OpenNextInventoryContainer()
     if isOpeningContainer or not savedVariables.AL_OpenContainers or IsLooting() then
@@ -106,6 +107,12 @@ local function OpenNextInventoryContainer()
 
             zo_callLater(function()
                 isOpeningContainer = false
+                if pendingLootUpdate then
+                    local event, self = pendingLootUpdate.event, pendingLootUpdate.self
+                    pendingLootUpdate = nil
+                    GoldNation.Automation.LootUpdated(event, self)
+                end
+
                 if not savedVariables.AL_OpenContainers or IsLooting() then
                     return
                 end
@@ -157,6 +164,11 @@ end
 
 -- AutoLoot, AutoBind work, handler for everything doesnt work yet
 function GoldNation.Automation.LootUpdated(event, self) --This triggers when the loot window is open
+    if isOpeningContainer then
+        pendingLootUpdate = { event = event, self = self }
+        return
+    end
+
     -- If AutoLoot is disabled just return
     if savedVariables.GN_AutoLoot == false then
         return
@@ -321,6 +333,7 @@ end
 
 function GoldNation.Automation.LootReceived(event, receivedBy, itemLink, quantity, lootType, self)
     --d("Gold Nation: Loot received " .. itemLink .. " x" .. quantity .. " by " .. receivedBy .. ".")
+    zo_callLater(OpenNextInventoryContainer, 100)
 end
 
 function GoldNation.Automation.LootClosed(event, self) --This triggers when the loot window is closed

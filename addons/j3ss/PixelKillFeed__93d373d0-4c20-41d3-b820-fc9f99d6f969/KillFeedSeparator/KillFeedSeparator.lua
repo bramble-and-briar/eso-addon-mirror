@@ -4,7 +4,7 @@
 KillFeedSeparator = KillFeedSeparator or {}
 local KFS = KillFeedSeparator
 KFS.name = "KillFeedSeparator"
-KFS.version = "1.6.0"
+KFS.version = "1.7.0"
 
 KFS.defaults = {
     enabled = true,
@@ -29,8 +29,10 @@ KFS.defaults = {
     skullColor = { 0.95, 0.92, 0.47, 1 },
     titleUnderline = true,
     titleColor = { 0.95, 0.92, 0.47, 1 },
-    bgColor = { 0, 0, 0, 0.2 },
-    borderColor = { 0, 0, 0, 1 },
+    bgColor = { 0, 0, 0 },
+    bgOpacity = 20,           -- percent, 0 = invisible, 100 = solid
+    borderColor = { 0, 0, 0 },
+    borderOpacity = 100,      -- percent, border and corners
     cornerColor = { 0.98, 0.95, 0.65, 1 },
     showBorder = true,
 
@@ -214,6 +216,9 @@ end
 ---------------------------------------------------------------------------
 -- Turning a kill into rows
 ---------------------------------------------------------------------------
+-- Made again on every restyle, so settings also change lines already on screen
+local BuildPieces
+
 -- piece = { text=, color=, icon=, space= } ; pieces wrap to a new row when full
 local function WrapEntry(entry)
     local u = Unit()
@@ -226,7 +231,7 @@ local function WrapEntry(entry)
         x = indent
     end
     NewRow(0)
-    for _, p in ipairs(entry.pieces) do
+    for _, p in ipairs(BuildPieces(entry)) do
         local pixel = p.text and ToPixelText(p.text)
         local iconW = 0
         if p.icon then iconW = KFS.GLYPHS[p.icon] and 13 or sv.symbolSize + 1 end
@@ -323,12 +328,12 @@ end
 local ticking = false
 
 local function SetBorderColor()
-    local c, k = sv.borderColor, sv.cornerColor
+    local c, k, a = sv.borderColor, sv.cornerColor, sv.borderOpacity / 100
     for name, t in pairs(frame) do
-        if name ~= "bg" then t:SetColor(c[1], c[2], c[3], c[4] or 1) end
+        if name ~= "bg" then t:SetColor(c[1], c[2], c[3], a) end
     end
-    titleLine:SetColor(c[1], c[2], c[3], (c[4] or 1) * 0.6)
-    for _, t in ipairs(cornerParts) do t:SetColor(k[1], k[2], k[3], k[4] or 1) end
+    titleLine:SetColor(c[1], c[2], c[3], a * 0.6)
+    for _, t in ipairs(cornerParts) do t:SetColor(k[1], k[2], k[3], a) end
 end
 
 local function Tick()
@@ -397,6 +402,7 @@ end
 
 local function GetName(displayName, characterName)
     local name = ZO_GetPrimaryPlayerName(displayName, characterName) or displayName
+    if name then name = name:gsub("|t.-|t", "") end -- platform icons
     if name and not sv.showAt then name = name:gsub("^@", "") end
     return name ~= nil and name ~= "" and name or "?"
 end
@@ -470,46 +476,50 @@ local function GetSentence(hasLocation)
     return parts
 end
 
--- One kill in, one line out
-local function AddKill(location, kName, kChar, kAlliance, vName, vChar, vAlliance, inBattleground)
-    local iKilled, iDied = IsMe(kName), IsMe(vName)
-    local mine = iKilled or iDied
-    if sv.filter == "me" and not mine then return end
-
-    if sv.filter == "group" and not mine and not IsInMyGroup(kName) and not IsInMyGroup(vName) then return end
-
+function BuildPieces(e)
     local dim = { sv.textColor[1] * 0.6, sv.textColor[2] * 0.6, sv.textColor[3] * 0.6 }
-
     local pieces = {}
-    local function AddName(name, char, alliance)
-        local color = GetSideColor(alliance, inBattleground)
+    local function AddName(name, char, side)
+        local color = GetSideColor(side, e.inBattleground)
         pieces[#pieces + 1] = {
             text = GetName(name, char), color = color,
-            icon = GetSideIcon(alliance, inBattleground), iconColor = color,
+            icon = GetSideIcon(side, e.inBattleground), iconColor = color,
         }
     end
 
     if sv.showTime then
-        pieces[#pieces + 1] = { text = string.sub(GetTimeString(), 1, 5), color = dim }
+        pieces[#pieces + 1] = { text = e.clock, color = dim }
     end
     -- Built from the game's own kill feed sentence, so the wording always matches it
-    local hasLocation = location ~= nil and location ~= ""
+    local hasLocation = sv.showLocation and e.location ~= nil and e.location ~= ""
     for _, part in ipairs(GetSentence(hasLocation)) do
-        if part == 1 then AddName(kName, kChar, kAlliance)
-        elseif part == 3 then AddName(vName, vChar, vAlliance)
+        if part == 1 then AddName(e.kName, e.kChar, e.kSide)
+        elseif part == 3 then AddName(e.vName, e.vChar, e.vSide)
         elseif type(part) == "table" then -- the words that belong to the location ("near Bruma")
-            pieces[#pieces + 1] = { text = part[1] .. zo_strformat("<<1>>", location), color = sv.textColor }
+            pieces[#pieces + 1] = { text = part[1] .. zo_strformat("<<1>>", e.location), color = sv.textColor }
         else
             pieces[#pieces + 1] = { text = part, color = sv.textColor }
         end
     end
+    return pieces
+end
+
+-- One kill in, one line out
+local function AddKill(location, kName, kChar, kSide, vName, vChar, vSide, inBattleground)
+    local mine = IsMe(kName) or IsMe(vName)
+    if sv.filter == "me" and not mine then return end
+    if sv.filter == "group" and not mine and not IsInMyGroup(kName) and not IsInMyGroup(vName) then return end
 
     local now = GetFrameTimeMilliseconds()
     local flickerEnd = now + sv.flickerTime * 1000
     local previous = entries[#entries]
     if previous and not previous.bomb then previous.flickerEnd = 0 end -- only the newest one flickers
-    local entry = { pieces = pieces, time = now, flickerEnd = sv.flickerNewest and flickerEnd or 0,
-        killer = kName ~= vName and kName or nil }
+    local entry = {
+        location = location, inBattleground = inBattleground, clock = string.sub(GetTimeString(), 1, 5),
+        kName = kName, kChar = kChar, kSide = kSide, vName = vName, vChar = vChar, vSide = vSide,
+        time = now, flickerEnd = sv.flickerNewest and flickerEnd or 0,
+        killer = kName ~= vName and kName or nil,
+    }
 
     -- Bomb: one player gets several kills almost at once, so all of them flicker
     if sv.flickerBombs and entry.killer then
@@ -707,7 +717,7 @@ function KFS.ApplyStyle()
     local lineY = (HeaderPx() - 4) * u
     Stretch(titleLine, TOPLEFT, u, lineY, TOPRIGHT, -u, lineY, nil, u)
 
-    frame.bg:SetColor(unpack(sv.bgColor))
+    frame.bg:SetColor(sv.bgColor[1], sv.bgColor[2], sv.bgColor[3], sv.bgOpacity / 100)
     for name, t in pairs(frame) do
         if name ~= "bg" then t:SetHidden(not sv.showBorder) end
     end
@@ -772,7 +782,10 @@ function KFS.UpdateVisibility()
     if previewing then
         show = true
     else
-        local onHud = HUD_SCENE:IsShowing() or HUD_UI_SCENE:IsShowing()
+        local onHud = false
+        for _, scene in ipairs(KFS.scenes) do
+            if scene:IsShowing() then onHud = true end
+        end
         show = onHud and IsBoxActiveHere()
     end
     win:SetDrawTier(previewing and DT_HIGH or DT_LOW)
@@ -784,6 +797,7 @@ function KFS.SetPreview(on)
     KFS.ApplyLayout()
     KFS.UpdateVisibility()
     if on and #entries == 0 then KFS.Test() end
+    StartTicking() -- brings faded lines back while previewing
 end
 
 function KFS.IsPreviewing()
@@ -860,12 +874,15 @@ local function OnSlash(text)
         KFS.SetPreview(not previewing)
     elseif text:match("^size%s+%d+") then
         KFS.SetScale(tonumber(text:match("%d+")))
+    elseif text:match("^opacity%s+%d+") then
+        sv.bgOpacity = zo_clamp(tonumber(text:match("%d+")), 0, 100)
+        KFS.ApplyStyle()
     elseif text == "window" or text == "chat" or text == "both" then
         KFS.SetMode(text)
     elseif text == "reset" then
         KFS.ResetPosition()
     else
-        CHAT_ROUTER:AddSystemMessage("Kill Feed Separator: /killfeed show, test, bomb, bg, lock, clear, reset, size 60, window, chat or both")
+        CHAT_ROUTER:AddSystemMessage("Kill Feed Separator: /killfeed show, test, bomb, bg, lock, clear, reset, size 60, opacity 40, window, chat or both")
     end
 end
 
@@ -876,13 +893,27 @@ local function OnLoaded(_, addonName)
     sv = ZO_SavedVars:NewAccountWide("KillFeedSeparator_SV", 3, nil, KFS.defaults)
     tracker = ZO_RecurrenceTracker:New(10000, 10000)
 
+    -- 1.6 and older kept the opacity inside the colours
+    if not sv.opacityMoved then
+        sv.opacityMoved = true
+        sv.bgOpacity = zo_round((sv.bgColor[4] or KFS.defaults.bgOpacity / 100) * 100)
+        sv.borderOpacity = zo_round((sv.borderColor[4] or 1) * 100)
+    end
+
+    -- Screens the box shows on. Siege weapons and looting have their own.
+    KFS.scenes = {}
+    for _, name in ipairs({ "HUD_SCENE", "HUD_UI_SCENE", "SIEGE_BAR_SCENE", "SIEGE_BAR_UI_SCENE", "LOOT_SCENE" }) do
+        if _G[name] then KFS.scenes[#KFS.scenes + 1] = _G[name] end
+    end
+
     CreateWindow()
     KFS.ApplyStyle()
     KFS.ApplyLayout()
     KFS.CreateSettings()
 
-    HUD_SCENE:RegisterCallback("StateChange", OnSceneChange)
-    HUD_UI_SCENE:RegisterCallback("StateChange", OnSceneChange)
+    for _, scene in ipairs(KFS.scenes) do
+        scene:RegisterCallback("StateChange", OnSceneChange)
+    end
     EVENT_MANAGER:RegisterForEvent(KFS.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
     EVENT_MANAGER:RegisterForEvent(KFS.name, EVENT_PVP_KILL_FEED_DEATH, OnKillFeed)
     EVENT_MANAGER:RegisterForEvent(KFS.name, EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, function()

@@ -1,7 +1,5 @@
 # Fury's Character Toolset
 
-**Website:** guides, videos and what's new. [toolset.furyous.me](https://toolset.furyous.me/addons/character.html)
-
 Formerly Fury's Character Tracker. Its folder in AddOns is still `FurysCharacterTracker`.
 
 **AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game on my own characters before it goes up, and I maintain it.
@@ -128,15 +126,15 @@ Open them with the gear at the top of the board, or Settings > Addons > Fury's C
 
 ## Windows tools (optional, separate download)
 
-The offline viewer and the Excel export run outside the game, so they are a separate free download called **Fury's Character Toolset Windows Tools**. You don't need them to use the board.
+The offline viewer and the Excel export run outside the game, so they aren't in the addon download. They're in [Fury's Tools](https://toolset.furyous.me/windows-tools/), one free Windows program for all of Fury's addons. You don't need it to use the board.
 
-1. In game, click **Get the Windows tools** in the settings, or type `/fct tools`. The game asks before it opens your browser. You can also use the link on the ESOUI page.
-2. Unzip the download into any folder, for example Documents\Elder Scrolls Online.
+1. In game, click **Get Fury's Tools** in the settings, or type `/fct tools`. The game asks before it opens your browser.
+2. Start Fury's Tools and turn on **Character Toolset**. Every tool in it starts off.
 3. The game only saves when you log out or type /reloadui. Do one of those first.
 
-**Offline viewer.** Double-click **Open Offline Viewer.cmd**. The same board opens in your web browser with the game closed, for every account and server on this PC. It has every tab, Start here, research timers, the brag card, details and Copy for Discord.
+**Offline viewer.** Click **Open board** in Fury's Tools. The same board opens in your web browser with the game closed, for every account and server on this PC. It has every tab, Start here, research timers, the brag card, details and Copy for Discord.
 
-**Export to Excel.** The easy way: open the offline viewer and click **Save for Excel**. The other way: double-click **Turn On Auto Export.cmd** once. After that, click **Export to Excel** on the board. The UI reloads, and a few seconds later `ESO Characters.csv` is in Documents\Elder Scrolls Online, one row per character for every account.
+**Export to Excel.** The easy way: click **Export to Excel** in Fury's Tools. The other way: turn on **Character Toolset Auto Export** there once. After that, click **Export to Excel** on the board. The UI reloads, and a few seconds later `ESO Characters.csv` is in Documents\Elder Scrolls Online, one row per character for every account.
 
 On a Mac, or without the tools: the export rows are in the saved data file, as lines starting with `FCT|`, separated by tabs.
 
@@ -154,7 +152,7 @@ On a Mac, or without the tools: the export rows are in the saved data file, as l
 - `/fct scan` read this character again now
 - `/fct export` export to Excel
 - `/fct settings` the settings page
-- `/fct tools` get the Windows tools
+- `/fct tools` get Fury's Tools for Windows
 - `/fct ids` the game's own ID numbers for the tracked skill lines and companion quests (for translators)
 
 ## Questions

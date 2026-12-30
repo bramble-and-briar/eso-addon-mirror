@@ -18,7 +18,7 @@
     "CZHealthBars"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5327/",
-  "fingerprint": "664b950a52e75423e841d4d096d690142aea7bac36ad7d80b2777a41df37f024",
+  "fingerprint": "128ae1bacd90090d0ff19fd1a0b2dcb03ff2d8ac68f46dfce1768f5090f1cae1",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19908.png"
   ],
@@ -28,11 +28,11 @@
   "source_id": "5327",
   "source_url": "https://www.esoui.com/downloads/info5327-CZHealthBarsMOBA-InspiredOverheadHUD.html",
   "stats": {
-    "downloads": 3,
+    "downloads": 21,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 18
   },
   "title": "CZ Health Bars \u2013 MOBA-Inspired Overhead HUD",
-  "updated_at": 1798527748000,
-  "version": "1.0.6"
+  "updated_at": 1798600045000,
+  "version": "1.0.10"
 }

@@ -337,7 +337,8 @@ function groupMembers.Capture(state)
     return members
 end
 
----Compares what was captured with the finished effect times, and leaves out members who sent their own data
+---Compares what was captured with the finished effect times, and leaves out members who sent their own data. A
+---build that uploads debug blocks keeps them: their real builds show whether the guesses are right
 ---@param members CapturedMember[]
 ---@param encounter Encounter
 ---@param sharedData SharedDataEntry[]|nil
@@ -361,7 +362,7 @@ function groupMembers.Finalize(members, encounter, sharedData)
 
     local result = {}
     for _, member in ipairs(members) do
-        if not hasShared[member.displayName] then
+        if not hasShared[member.displayName] or BattleScrollsEnvironment.debugUploads then
             -- An end can go unreported, so a buff from him cannot last longer than the buff itself
             for key, timeMs in pairs(member.buffTimes) do
                 local visible = visibleBuffs[key]

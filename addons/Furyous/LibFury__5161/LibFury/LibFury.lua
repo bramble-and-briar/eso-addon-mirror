@@ -4,7 +4,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122802  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122908  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt.
 
 L.inner = {}         -- shared by LibFury's own files only: an addon must not use what is in here

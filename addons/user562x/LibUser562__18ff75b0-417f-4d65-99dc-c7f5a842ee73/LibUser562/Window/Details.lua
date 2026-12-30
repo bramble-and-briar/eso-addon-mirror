@@ -593,7 +593,7 @@ function S.RefreshKeybinds()
     local primaryVisible = S.PrimaryVisible() == true
     local primaryName = primaryVisible and S.PrimaryName() or ""
     local primaryEnabled = primaryVisible and S.PrimaryEnabled() == true
-    local defaultsVisible = S.PageHasDefaults()
+    local defaultsVisible = S.CanResetPage()
     local sliderVisible = S.IsSliderSelected()
     local hasItems = S.settingsList ~= nil and S.settingsList:GetNumItems() > 0
     local canPage = S.PageMode() or false

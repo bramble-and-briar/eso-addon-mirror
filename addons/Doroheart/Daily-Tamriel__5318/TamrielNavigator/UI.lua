@@ -83,8 +83,7 @@ function UI.Close()
     if mode=="report" then UI.ClearReport();mode="settings" end
     if settingsActive then
         UI.ExitSettings()
-        if SCENE_MANAGER.ShowBaseScene then SCENE_MANAGER:ShowBaseScene()
-        elseif SCENE_MANAGER.Hide then SCENE_MANAGER:Hide("gameMenuInGame") end
+        SCENE_MANAGER:ShowBaseScene()
     else
         popupShown=false
         SCENE_MANAGER:HideTopLevel(window)
@@ -158,15 +157,13 @@ function UI.Init()
     tabWeekly=button("TabWeekly",13,158,163,L("tabWeekly"),function() UI.SetTab("weekly") end)
     tabSettings=button("TabSettings",13,197,163,L("tabSettings"),function() UI.SetTab("settings") end)
     tabHelp=button("TabHelp",13,236,163,L("tabHelp"),function() UI.SetTab("help") end)
-    if CT_TEXTURE then
-        activeNav=WINDOW_MANAGER:CreateControl(nil,window,CT_TEXTURE)
-        activeNav:SetTexture("EsoUI/Art/Miscellaneous/listitem_highlight.dds")
-        activeNav:SetColor(.38,.72,.95,.6)
-        activeNav:SetDimensions(163,30)
-        activeNav:SetMouseEnabled(false)
-        if activeNav.SetDrawLayer and DL_BACKGROUND then activeNav:SetDrawLayer(DL_BACKGROUND) end
-        if activeNav.SetDrawLevel then activeNav:SetDrawLevel(1) end
-    end
+    activeNav=WINDOW_MANAGER:CreateControl(nil,window,CT_TEXTURE)
+    activeNav:SetTexture("EsoUI/Art/Miscellaneous/listitem_highlight.dds")
+    activeNav:SetColor(.38,.72,.95,.6)
+    activeNav:SetDimensions(163,30)
+    activeNav:SetMouseEnabled(false)
+    if activeNav.SetDrawLayer and DL_BACKGROUND then activeNav:SetDrawLayer(DL_BACKGROUND) end
+    if activeNav.SetDrawLevel then activeNav:SetDrawLevel(1) end
     lockButton=button("HudLock",right+13,190,594,L("settingsLock"),function()
         if TN.Guide and TN.Guide.ToggleLock then TN.Guide.ToggleLock();refresh(true) end
     end)
@@ -323,7 +320,7 @@ function UI.RenderReport(selectText)
         local textHeight=TN.FitText(reportRead,reportPlain or "",535)
         reportRead:SetHeight(textHeight)
         if reportContent.SetHeight then reportContent:SetHeight(math.max(boxHeight-14,textHeight+8)) end
-        if ZO_Scroll_ResetToTop then ZO_Scroll_ResetToTop(reportScroll) end
+        ZO_Scroll_ResetToTop(reportScroll)
     else
         reportEdit:SetText(reportCode or "")
         if selectText then
@@ -364,6 +361,7 @@ function UI.RenderHelp(keepScroll)
         {"/dtamdone","helpDone"},
         {"/dtamreset","helpReset"},
         {"/dtamlock","helpLock"},
+        {"/dtamdiag roads","helpRoadStats"},
     }
     for _,item in ipairs(commands) do line(item[1],true);line(L(item[2])) end
     line(L("helpButtons"),true)
@@ -376,6 +374,7 @@ function UI.RenderHelp(keepScroll)
         {"hideBlockedLabel","helpHideBlocked"},
     }
     for _,item in ipairs(buttons) do line(L(item[1]),true);line(L(item[2])) end
+    line(L("helpRoadLearning"))
     line(L("reportButton"),true);line(L("helpReport"))
     line(L("helpFeedback"),true)
     line(L("helpContact"))
@@ -383,7 +382,7 @@ function UI.RenderHelp(keepScroll)
     line(L("helpDiscord")..": DoroHeart",true)
     for i=count+1,#rows do rows[i].goal=nil;rows[i].prefId=nil;hideCheck(rows[i]);rows[i]:SetHidden(true);rows[i]:ClearAnchors() end
     if content.SetHeight then content:SetHeight(math.max(346,top)) end
-    if not keepScroll and ZO_Scroll_ResetToTop then ZO_Scroll_ResetToTop(scroll) end
+    if not keepScroll then ZO_Scroll_ResetToTop(scroll) end
 end
 
 function UI.RenderPreferences(snapshot,keepScroll)
@@ -409,7 +408,7 @@ function UI.RenderPreferences(snapshot,keepScroll)
         row:SetHidden(false)
         row:ClearAnchors();row:SetAnchor(TOPLEFT,content,TOPLEFT,pref and 29 or 0,top)
         local measured=TN.Access.Fit(row,TN.DisplayText(text),pref and 521 or 550)
-        if pref and CT_TEXTURE then
+        if pref then
             if not row.checkbox then
                 local check=WINDOW_MANAGER:CreateControl(nil,content,CT_TEXTURE)
                 check:SetDimensions(20,20)
@@ -438,7 +437,7 @@ function UI.RenderPreferences(snapshot,keepScroll)
     end
     for i=count+1,#rows do rows[i].goal=nil;rows[i].prefId=nil;hideCheck(rows[i]);rows[i]:SetHidden(true);rows[i]:ClearAnchors() end
     if content.SetHeight then content:SetHeight(math.max(346,top)) end
-    if not keepScroll and ZO_Scroll_ResetToTop then ZO_Scroll_ResetToTop(scroll) end
+    if not keepScroll then ZO_Scroll_ResetToTop(scroll) end
 end
 
 local function located(goal)
@@ -545,9 +544,8 @@ function UI.Render(plan, snapshot, keepScroll)
         end
         if goal.transition and goal.nextMapId == snapshot.origin.mapId and goal.nextX and goal.nextY then
             local nextPoint = {mapId=goal.nextMapId,zoneId=snapshot.origin.zoneId,floor=goal.nextFloor,x=goal.nextX,y=goal.nextY,confidence="native"}
-            local ok, minutes = pcall(TN.Travel.Estimate,snapshot.origin,nextPoint)
-            if not ok then TN.NoteFailure("ui.estimate") end
-            if ok and type(minutes)=="number" and minutes>=0 and minutes<math.huge then
+            local minutes = TN.Travel.Estimate(snapshot.origin,nextPoint)
+            if type(minutes)=="number" and minutes>=0 and minutes<math.huge then
                 text=text.."\n"..L("nextTransition")..": "..L("time",math.ceil(minutes))
             end
         end
@@ -624,7 +622,7 @@ function UI.Render(plan, snapshot, keepScroll)
     end
     if content.SetHeight then content:SetHeight(math.max(346, top)) end
     selectRow(match or first)
-    if not keepScroll and ZO_Scroll_ResetToTop then ZO_Scroll_ResetToTop(scroll) end
+    if not keepScroll then ZO_Scroll_ResetToTop(scroll) end
 end
 
 function UI.Show()
@@ -666,17 +664,17 @@ function UI.RegisterSettings()
        and type(KEYBOARD_OPTIONS.panelNames)=="table" and type(ZO_GameMenu_AddSettingPanel)=="function"
        and ZO_FadeSceneFragment and ZO_FadeSceneFragment.New
        and SCENE_MANAGER.AddFragment and SCENE_MANAGER.RemoveFragment then
-        local ok=pcall(function()
-            settingsFragment=ZO_FadeSceneFragment:New(window,true,100)
-            local id=KEYBOARD_OPTIONS.currentPanelId
-            KEYBOARD_OPTIONS.currentPanelId=id+1
-            KEYBOARD_OPTIONS.panelNames[id]="Daily Tamriel"
-            ZO_GameMenu_AddSettingPanel({id=id,name="Daily Tamriel",longname="Daily Tamriel",
-                callback=openEmbedded,unselectedCallback=UI.ExitSettings})
-        end)
-        if ok then registeredSettings="native";return registeredSettings end
-        TN.NoteFailure("ui.settings")
-        settingsFragment=nil
+        local id=KEYBOARD_OPTIONS.currentPanelId
+        -- ZO_GameMenu_AddSettingPanel only inserts the supplied entry in
+        -- ZOS's menu list. Commit local/global panel fields after it returns.
+        local fragment=ZO_FadeSceneFragment:New(window,true,100)
+        ZO_GameMenu_AddSettingPanel({id=id,name="Daily Tamriel",longname="Daily Tamriel",
+            callback=openEmbedded,unselectedCallback=UI.ExitSettings})
+        KEYBOARD_OPTIONS.currentPanelId=id+1
+        KEYBOARD_OPTIONS.panelNames[id]="Daily Tamriel"
+        settingsFragment=fragment
+        registeredSettings="native"
+        return registeredSettings
     end
     -- Slash commands remain available if a client lacks the native settings surface.
 end

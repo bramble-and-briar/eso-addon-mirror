@@ -139,12 +139,12 @@ function Kit:InfoMenu(icon, withWhatsNew)
         {
             type    = "button",
             name    = "Xbox: " .. L.CONTACT.xbox,
-            tooltip = "My gamertag. Send me a message or a friend request.",
+            tooltip = "My gamertag. Send me a message.",
         },
         {
             type    = "button",
             name    = "Discord: " .. L.CONTACT.discord,
-            tooltip = "My Discord name. The period at the end is part of the name, so make sure you add it.",
+            tooltip = "The period at the end is part of the name, so make sure you add it.",
         },
         { type = "header", name = "My Add-Ons" },
     }

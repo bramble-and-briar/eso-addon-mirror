@@ -15,7 +15,8 @@ function TraderWeek:GetSummary()
     self:NoteTraders()
     local guildId = self:GetGuildFilter()
     local nextFlip = self:CurrentWeekStart() + WEEK
-    local flip = string.format(GetString(SI_FURYSGUILDTOOLSET_NEXT_TRADER_CHANGE_IN), GT.Theme.OsDate("%a %b %d %H:%M", nextFlip),
+    local flip = string.format(GetString(SI_FURYSGUILDTOOLSET_NEXT_TRADER_CHANGE_IN),
+        GT.Theme.OsDate("%a %b %d ", nextFlip) .. GT.Theme.Time(nextFlip),
         U.FormatDuration(nextFlip - GetTimeStamp()))
     -- Today's trader sales (since midnight on your PC's clock)
     local todaySales, todayTax, reading = 0, 0, false

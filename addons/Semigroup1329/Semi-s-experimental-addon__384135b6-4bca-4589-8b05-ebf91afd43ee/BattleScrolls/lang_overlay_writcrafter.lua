@@ -9,16 +9,21 @@ if not BattleScrollsEnvironment.enabled then return end
 -- looting, reticle colouring, automatic accepting and handing in find nothing.
 -- This file gives it the overlay's wording of the same texts.
 --
--- The manifest lists the add-on as an optional dependency, so when it is
--- installed it has loaded and initialised before this file runs.
+-- The manifest lists the add-on as an optional dependency, so its files have
+-- run when this file runs. Its start-up has not: the client delivers every
+-- add-on's EVENT_ADD_ON_LOADED after the files of all add-ons have run
+-- (docs/addon-memory-research.md, the fresh-load sequence). Until then the
+-- add-on has no saved settings, and calling one of its start-up steps from here
+-- fails: InitializeQuestHandling() writes to them. So this file calls nothing.
+-- It changes what the start-up will read: the subject table, and the functions
+-- the start-up takes its texts from.
 
 ---@class LangOverlayWritCrafter
 ---@field hirelingMailSubjects table<string, boolean>|nil
----@field langStationNames (fun(): table<string, integer>)|nil
----@field initializeReticleChanges fun()|nil
 ---@field writNames table<string|integer, string>|nil
+---@field InitializeQuestHandling fun(...: any)|nil
 ---@field writCompleteStrings (fun(): table<string, string>)|nil
----@field InitializeQuestHandling fun()|nil
+---@field langStationNames (fun(): table<string, integer>)|nil
 
 -- Set by lang_overlay_<language>.lua, which exists for the overlay language only.
 local texts = BattleScrolls.langOverlayTexts
@@ -38,49 +43,55 @@ if subjects then
 end
 
 -- writNames is the table its quest search and its dialogue handler read: "G"
--- for the word every writ title has, and one word per craft.
+-- for the word every writ title has, and one word per craft. The start-up makes
+-- it from langWritNames(), whose words also label the add-on's settings, so the
+-- translated words go into the table only. The first moment it exists is the
+-- start-up's own call of InitializeQuestHandling().
 local names = BattleScrolls.langOverlayWritNames
-if names and writCrafter.writNames then
-    for key, text in pairs(names) do
-        writCrafter.writNames[key] = text
+local nativeQuestHandling = writCrafter.InitializeQuestHandling
+if names and next(names) and nativeQuestHandling then
+    writCrafter.InitializeQuestHandling = function(...)
+        local writNames = writCrafter.writNames
+        if writNames then
+            for key, text in pairs(names) do
+                writNames[key] = text
+            end
+        end
+        return nativeQuestHandling(...)
     end
 end
 
--- writCompleteStrings() is called where the deliver word is needed, so a
--- replacement reaches those places (and the reticle wrapper made below). The
--- dialogue handler keeps the table it got at start-up in a local, out of reach:
--- InitializeQuestHandling() fetches it again. Its other steps repeat harmlessly
--- (an event registration that is refused as a duplicate, and wrappers around
--- AcceptOfferedQuest and two announcement handlers that pass through twice).
+-- writCompleteStrings() is called wherever a hand-in or deliver wording is
+-- needed; the dialogue handler keeps the table it gets at start-up.
 local strings = BattleScrolls.langOverlayWritStrings
 local nativeCompleteStrings = writCrafter.writCompleteStrings
 if strings and next(strings) and nativeCompleteStrings then
-    local translated = nativeCompleteStrings()
-    for key, text in pairs(strings) do
-        translated[key] = text
-    end
-    writCrafter.writCompleteStrings = function() return translated end
-    if writCrafter.InitializeQuestHandling then
-        writCrafter.InitializeQuestHandling()
+    writCrafter.writCompleteStrings = function()
+        local translated = nativeCompleteStrings()
+        for key, text in pairs(strings) do
+            translated[key] = text
+        end
+        return translated
     end
 end
 
--- initializeReticleChanges() reads the station names once and keeps them in the
--- wrapper it puts around the reticle's SetText, out of reach. A second run with
--- the translated names adds a wrapper that knows them; the first one then
--- matches nothing and passes the text through.
+-- initializeReticleChanges() reads the station names once, at start-up, and
+-- keeps them in the wrapper it puts around the reticle's SetText. The English
+-- names stay beside the translated ones: they match nothing in this language.
 local nativeStationNames = writCrafter.langStationNames
-if nativeStationNames and writCrafter.initializeReticleChanges then
-    local stations = {}
-    for english, craftingType in pairs(nativeStationNames()) do
-        local translated = texts[english]
-        if translated then
-            stations[translated] = craftingType
+if nativeStationNames then
+    writCrafter.langStationNames = function()
+        local stations = nativeStationNames()
+        local translated = {} ---@type table<string, integer>
+        for english, craftingType in pairs(stations) do
+            local name = texts[english]
+            if name then
+                translated[name] = craftingType
+            end
         end
-    end
-    if next(stations) then
-        writCrafter.langStationNames = function() return stations end
-        writCrafter.initializeReticleChanges()
-        writCrafter.langStationNames = nativeStationNames
+        for name, craftingType in pairs(translated) do
+            stations[name] = craftingType
+        end
+        return stations
     end
 end

@@ -1,3 +1,4 @@
+local HavocBigPack, COMBAT_UNIT_TYPE_PLAYER, math, tonumber = HavocBigPack, COMBAT_UNIT_TYPE_PLAYER, math, tonumber
 -- Havoc BigPack: per-character kill counter, no decorative backdrop.
 local ADDON="HavocBigPack"
 local EM,WM=EVENT_MANAGER,WINDOW_MANAGER
@@ -6,7 +7,7 @@ local gold={.94,.76,.39,1}
 
 local recent={}
 local function formatted(n)
-    local separator=HavocBigPackLocale.IsGerman() and "." or ","
+    local separator=HavocBigPack.Locale.IsGerman() and "." or ","
     return (tostring(math.floor(tonumber(n) or 0)):reverse():gsub("(%d%d%d)","%1"..separator):reverse():gsub("^%D",""))
 end
 local function rect(c,p,x,y,w,h)
@@ -29,7 +30,7 @@ local function layout()
 end
 local function updateVisibility()
     local visible=sv.visible and (SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui"))
-    local editing=visible and HavocBigPackLocale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
+    local editing=visible and HavocBigPack.Locale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
     win:SetHidden(not visible);grip:SetMouseEnabled(editing and true or false)
     if not editing and drag then drag=nil;grip:SetHandler("OnUpdate",nil) end
 end
@@ -69,7 +70,7 @@ end
 local function loaded(_,name)
     if name~=ADDON then return end
     EM:UnregisterForEvent(ADDON.."KillCounter",EVENT_ADD_ON_LOADED)
-    settings=ZO_SavedVars:NewAccountWide("HavocBigPackKillSettings",1,nil,{profiles={},imported=false})
+    settings=HavocBigPack.NewWorldSavedVars("HavocBigPackKillSettings",1,nil,{profiles={},imported=false})
     local id=tostring(GetCurrentCharacterId())
     settings.profiles[id]=settings.profiles[id] or {kills=0,size=100,visible=true}
     sv=settings.profiles[id]

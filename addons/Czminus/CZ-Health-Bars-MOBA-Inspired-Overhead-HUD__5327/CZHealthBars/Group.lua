@@ -62,12 +62,90 @@ end
 local function hide(g)
     g.root:SetHidden(true);g.lastX,g.lastY=nil,nil
 end
+-- The game exposes ONE category-wide healthbar setting, not a per-unit
+-- nameplate control. Use the explicit non-persistent SetSetting option
+-- from API 101051; never change the all-healthbars toggle or nameplates.
+-- If this API is missing, keep the game's bars untouched.
+local function nativeAvailable()
+    return type(GetSetting)=="function" and type(SetSetting)=="function"
+        and SETTING_TYPE_NAMEPLATES~=nil and NAMEPLATE_TYPE_GROUP_MEMBER_HEALTHBARS~=nil
+        and NAMEPLATE_CHOICE_NEVER~=nil and SETTINGS_SET_OPTION_DO_NOT_SAVE_TO_PERSISTED_DATA~=nil
+end
+local function nativeGet()
+    if not nativeAvailable() then return nil end
+    local ok,v=pcall(GetSetting,SETTING_TYPE_NAMEPLATES,NAMEPLATE_TYPE_GROUP_MEMBER_HEALTHBARS)
+    if ok and tonumber(v) then return tostring(v) end
+end
+local function nativeSet(v)
+    if not nativeAvailable() then return false end
+    local ok,err=pcall(SetSetting,SETTING_TYPE_NAMEPLATES,NAMEPLATE_TYPE_GROUP_MEMBER_HEALTHBARS,tostring(v),
+        SETTINGS_SET_OPTION_DO_NOT_SAVE_TO_PERSISTED_DATA)
+    if not ok then G.nativeError=tostring(err);return false end
+    -- Never hold ownership after a rejected or ignored settings change.
+    if nativeGet()~=tostring(v) then G.nativeError="setting not applied";return false end
+    G.nativeError=nil;return true
+end
+local function nativeRestore()
+    if G.nativeOriginal~=nil then
+        local current=nativeGet()
+        -- If another add-on/user chose a different value, don't overwrite it.
+        if current and current~=tostring(NAMEPLATE_CHOICE_NEVER) then G.nativeOriginal=nil
+        elseif current and nativeSet(G.nativeOriginal) then G.nativeOriginal=nil end
+    end
+    G.nativeSince=nil
+end
+function G.nativeSync(shown,complete,now)
+    local mode=A.sv.groupNativeMode
+    local want=shown>0 and (mode=="auto" or (mode=="complete" and complete))
+    if not want then
+        nativeRestore();G.nativePaused=nil;return
+    end
+    if not nativeAvailable() then G.nativeError="temporary setting API unavailable";return end
+    if G.nativeOriginal~=nil then
+        local current=nativeGet()
+        if current and current~=tostring(NAMEPLATE_CHOICE_NEVER) then
+            G.nativeOriginal=nil;G.nativePaused=true
+        end
+        return
+    end
+    if G.nativePaused then return end
+    -- Require stable overlay visibility before hiding native bars so brief
+    -- camera-edge jitter does not repeatedly toggle the engine setting.
+    if not G.nativeSince then G.nativeSince=now;return end
+    if now-G.nativeSince<200 then return end
+    if G.nativeTried and now-G.nativeTried<1000 then return end
+    G.nativeTried=now
+    local original=nativeGet()
+    if original and original~=tostring(NAMEPLATE_CHOICE_NEVER) then
+        -- Keep the actual prior mode (always/injured/targeted/etc.).
+        -- Record it before SetSetting so even a failed read-back can restore.
+        G.nativeOriginal=original
+        if not nativeSet(NAMEPLATE_CHOICE_NEVER) then
+            if nativeGet()==original then G.nativeOriginal=nil end
+        end
+    end
+end
+-- Conservative mode counts all online, same-instance/layer allies; if
+-- even one does not get a custom bar, don't suppress the whole category.
+local function localAllies()
+    local count=0
+    for i=1,GetGroupSize() do
+        local tag=GetGroupUnitTagByIndex(i)
+        if type(tag)=="string" and DoesUnitExist(tag) and not AreUnitsEqual(tag,"player")
+            and IsUnitOnline(tag) and IsGroupMemberInSameWorldAsPlayer(tag)
+            and IsGroupMemberInSameInstanceAsPlayer(tag) and IsGroupMemberInSameLayerAsPlayer(tag) then
+            count=count+1
+        end
+    end
+    return count
+end
 function G.hideAll()
     for _,g in pairs(G.slots) do hide(g) end
     G.visible,G.resourceRows=0,0
+    G.nativeSync(0,false,GetGameTimeMilliseconds())
 end
 function G.reset()
-    G.hideAll();G.roster={};G.lastScan=-1000;A.Shield.clearGroup()
+    G.hideAll();G.roster={};G.lastScan=-1000;A.Shield.clearGroup();A.Trauma.clearGroup()
     for _,g in pairs(G.slots) do g.tag=nil;g.identity=nil;g.layoutDirty=true end
 end
 function G.refresh()
@@ -95,7 +173,7 @@ local function scan(now)
                 if safeNumber(level) and level>0 then
                     badge=tostring(level>=50 and safeNumber(cp) and cp>0 and cp or level)
                 end
-                roster[i]={tag=tag,id=id,powers=powers,badge=badge,shield=sv.showShield and A.Shield.get(tag,id,GetFrameTimeMilliseconds()) or 0}
+                roster[i]={tag=tag,id=id,powers=powers,badge=badge,shield=sv.showShield and A.Shield.get(tag,id,GetFrameTimeMilliseconds()) or 0,trauma=sv.showTrauma and A.Trauma.get(tag,id,GetFrameTimeMilliseconds()) or 0}
             end
         end
     end
@@ -104,14 +182,14 @@ local function scan(now)
     -- also starts from a fresh native snapshot when it returns.
     local keep={}
     for _,entry in pairs(roster) do keep[entry.tag]=entry.id end
-    A.Shield.pruneGroup(keep)
+    A.Shield.pruneGroup(keep);A.Trauma.pruneGroup(keep)
     G.roster=roster;G.lastScan=now
 end
 function G.tick()
     local sv=A.sv
     if not sv.groupEnabled or G.pvp() or not IsUnitGrouped("player")
         or (sv.combatOnly and not IsUnitInCombat("player")) then
-        G.hideAll();G.lastScan=-1000;A.Shield.clearGroup();return
+        G.hideAll();G.lastScan=-1000;A.Shield.clearGroup();A.Trauma.clearGroup();return
     end
     local now=GetGameTimeMilliseconds()
     if now-G.lastScan>=100 then scan(now) end
@@ -151,7 +229,7 @@ function G.tick()
                     g.root:ClearAnchors();g.root:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,left,top)
                     g.lastX,g.lastY=left,top
                 end
-                A.draw(g,entry.powers,entry.badge,GetFrameTimeMilliseconds(),entry.shield);g.root:SetHidden(false)
+                A.draw(g,entry.powers,entry.badge,GetFrameTimeMilliseconds(),entry.shield,entry.trauma);g.root:SetHidden(false)
                 shown=shown+1
                 if hasMana and sv.showMana then resourceRows=resourceRows+1 end
                 if hasStamina and sv.showStamina then resourceRows=resourceRows+1 end
@@ -159,6 +237,10 @@ function G.tick()
         elseif g then hide(g) end
     end
     G.visible,G.resourceRows=shown,resourceRows
+    local complete=false
+    if sv.groupNativeMode=="complete" and shown>0 then complete=shown>=localAllies() end
+    G.nativeSync(shown,complete,now)
+    G.error=nil
     return frame
 end
 function G.init()
@@ -167,5 +249,8 @@ function G.init()
 end
 function G.status()
     d("CZ party | bars="..G.visible.." | shared rows="..tostring(G.resourceRows or 0)..
-        " | LibGroupResources="..tostring(G.libReady==true).." | PvP block="..tostring(G.pvp()))
+        " | LibGroupResources="..tostring(G.libReady==true).." | PvP block="..tostring(G.pvp())..
+        " | native group mode="..tostring(A.sv.groupNativeMode).." | temporarily hidden="..tostring(G.nativeOriginal~=nil))
+    if G.nativeError then d("CZ native group healthbar: "..G.nativeError) end
+    if G.error then d("CZ party overlay: "..G.error) end
 end

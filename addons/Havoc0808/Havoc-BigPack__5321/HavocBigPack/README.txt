@@ -1,4 +1,4 @@
-HAVOC BIGPACK — 0.1.55 (release candidate / Freigabekandidat)
+HAVOC BIGPACK — 0.1.56 (release candidate / Freigabekandidat)
 Author / Autor: Havoc
 PC / Keyboard & Mouse, ESO API 101051
 DE: eigenständiges, zusammenhängendes rot-goldenes Benutzeroberflächen-Paket.
@@ -45,3 +45,15 @@ This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc
 or its affiliates. The Elder Scrolls and related logos are trademarks or registered
 trademarks of ZeniMax Media Inc. in the United States and/or other countries.
 All rights reserved. https://account.elderscrollsonline.com/add-on-terms
+
+0.1.56: Shared addon namespace, removed redundant undocumented keybind fragment reference. / Gemeinsamer Namensraum, unnoetige Fragmentabfrage entfernt.
+
+0.1.57: Quest objective counters, including when objective text equals the current step. / Fortschrittszaehler pro Questziel.
+
+0.1.58: Compact quest objectives and counters without long background stories. / Kompakte Questziele ohne Hintergrundgeschichte.
+
+0.1.59: Improved quest objective wrapping and row height. / Verbesserter Textumbruch.
+
+0.1.76: Native event filters, safe per-server account profiles, and local API references.
+DE: Bestehende Einstellungen werden beim ersten Login ins Serverprofil kopiert; das alte Profil bleibt als Sicherung erhalten.
+EN: Legacy settings are copied to the first server profile once; the old profile stays available for rollback.

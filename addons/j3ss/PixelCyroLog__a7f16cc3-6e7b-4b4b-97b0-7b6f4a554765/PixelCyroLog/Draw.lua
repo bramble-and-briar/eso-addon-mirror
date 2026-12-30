@@ -1,6 +1,6 @@
 -- Pixel Cyro Log: drawing.
 -- Every letter and icon is a piece of one texture, only pieces that changed are touched,
--- and the only thing that ever runs every frame is a flag bar while it is moving.
+-- and the only thing that ever runs every frame is a bar while it is moving.
 local P = PixelCyroLog
 local A = PixelCyroLogAtlas
 local TEXTURE = "PixelCyroLog/textures/atlas.dds"
@@ -11,6 +11,8 @@ local EDGE = 6                    -- space between the frame and the words
 local LINE, BAR_H, SIEGE, PAD = 13, 12, 19, EDGE
 
 local win, box
+local GLIDE, FADE = P.name .. "Glide", P.name .. "Fade"
+local BLACK = { 0, 0, 0 }
 local rows, solids, bars = {}, {}, {}
 local rowCount, solidCount, barCount = 0, 0, 0
 
@@ -52,8 +54,15 @@ local function Rect(x, y, w, h, color, alpha, s)
         solids[solidCount] = t
     end
     Place(t, x * s, y * s, w * s, h * s)
-    t:SetColor(color[1], color[2], color[3], alpha or 1)
-    t:SetHidden(false)
+    alpha = alpha or 1
+    if t.lastR ~= color[1] or t.lastG ~= color[2] or t.lastB ~= color[3] or t.lastA ~= alpha then
+        t.lastR, t.lastG, t.lastB, t.lastA = color[1], color[2], color[3], alpha
+        t:SetColor(color[1], color[2], color[3], alpha)
+    end
+    if not t.shown then
+        t.shown = true
+        t:SetHidden(false)
+    end
 end
 
 local function Begin()
@@ -78,7 +87,10 @@ local function Finish(row, y, s)
         c.t:SetHidden(true)
     end
     Place(row.control, PAD * s, y * s, 1, 1)
-    row.control:SetHidden(false)
+    if not row.shown then
+        row.shown = true
+        row.control:SetHidden(false)
+    end
 end
 
 -- One letter or icon in a row. "size" is how many font pixels wide it is drawn.
@@ -113,8 +125,19 @@ local function PutCell(row, x, dy, cell, color, s)
     Put(row, x, dy, cell, (cell % A.cols) * A.cell, math.floor(cell / A.cols) * A.cell, A.cell, 11, color, s)
 end
 
+-- A list of alliances instead of a name draws crossed swords, one blade each
+local WHITE = { 1, 1, 1 }
+local BLADES = { [2] = { "duel0", "duel1", "duel2" }, [3] = { "melee0", "melee1", "melee2", "melee3" } }
+local function PutSwords(row, x, alliances, s)
+    for i, name in ipairs(BLADES[#alliances]) do
+        local b = A.big[name]
+        Put(row, x, 0, name, b[1], b[2], b[3], 13, i == 1 and WHITE or P.Alliance(alliances[i - 1]).color, s)
+    end
+end
+
 -- The colour is the alliance colour, so one white icon gives every alliance variant
 local function PutIcon(row, x, name, color, s, size)
+    if type(name) == "table" then return PutSwords(row, x, name, s) end
     local b = A.big[name]
     if b then
         Put(row, x, 0, name, b[1], b[2], b[3], size or 13, color, s)
@@ -191,31 +214,50 @@ function P.Aim(bar, value, predict)
     if not steady then gap = 0.6 end
     bar.gap = steady and bar.gap and bar.gap + (gap - bar.gap) * 0.4 or gap
     local step = value - bar.progress
-    local goal = value
+    local goal, arrive = value, value
     if predict and steady and value > 0 and value < 1 then
         local speed = step / math.max(0.12, gap)
         -- not right after it turned around, and never past the end
-        if speed ~= 0 and (not bar.speed or bar.speed * speed > 0) then goal = math.max(0.01, math.min(0.99, value + speed * bar.gap)) end
+        if speed ~= 0 and (not bar.speed or bar.speed * speed > 0) then 
+            arrive = math.max(0.01, math.min(0.99, value + speed * bar.gap))
+            -- an update can be late: keep the same speed for half a turn longer instead of stopping
+            goal = math.max(0.01, math.min(0.99, value + speed * bar.gap * 1.5))
+        end
         bar.speed = speed
     else
         bar.speed = nil
     end
     bar.aimed, bar.progress, bar.goal = now, value, goal
-    bar.rate = math.max(0.01, math.abs(goal - bar.shown) / math.max(0.12, math.min(1.5, bar.gap)))
+    bar.rate = math.max(0.01, math.abs(arrive - bar.shown) / math.max(0.12, math.min(1.5, bar.gap)))
 end
 
-local function SetFill(bar)
-    SetLabel(bar)
-    local flag = bar.flag
+-- "gliding" means only the length changed since the last time
+local function SetFill(bar, gliding)
+    local flag, s = bar.flag, bar.s
     local w = math.max(0, math.min(1, flag.shown)) * (bar.w - 4)
-    bar.fill:SetHidden(w < 0.2)
-    bar.fill:SetDimensions(math.max(0.1, w * bar.s), (BAR_H - 4) * bar.s)
-    bar.fill:SetTextureCoords(0, w / 8, 0, 1)
+    -- a slow bar moves less than a tenth of a screen dot per frame: nobody can see that, so it waits
+    if gliding and math.abs(w - bar.drawn) * s < 0.1 and flag.shown ~= flag.progress then return end
+    bar.drawn = w
+    SetLabel(bar)
+    local none, whole = w < 0.2, w < 1 or w > bar.w - 5
+    if not gliding or bar.none ~= none then
+        bar.none = none
+        bar.fill:SetHidden(none)
+    end
     -- black line where the two colours meet
-    bar.edge:SetHidden(w < 1 or w > bar.w - 5)
-    bar.edge:ClearAnchors()
-    bar.edge:SetAnchor(TOPLEFT, win, TOPLEFT, (bar.x + 2 + w) * bar.s, (bar.y + 2) * bar.s)
-    bar.edge:SetDimensions(bar.s, (BAR_H - 4) * bar.s)
+    if not gliding or bar.whole ~= whole then
+        bar.whole = whole
+        bar.edge:SetHidden(whole)
+        bar.edge:SetDimensions(s, (BAR_H - 4) * s)
+    end
+    if not none then
+        bar.fill:SetDimensions(w * s, (BAR_H - 4) * s)
+        bar.fill:SetTextureCoords(0, w / 8, 0, 1)
+    end
+    if not whole then
+        bar.edge:ClearAnchors()
+        bar.edge:SetAnchor(TOPLEFT, win, TOPLEFT, (bar.x + 2 + w) * s, (bar.y + 2) * s)
+    end
 end
 
 -- Moves every bar to its new value at a steady speed, then switches itself off
@@ -227,7 +269,7 @@ local function Glide()
         local flag = bar.flag
         local goal = flag.goal or flag.progress
         -- no news for a while: the flag stopped, so settle on the last real number
-        if goal ~= flag.progress and flag.shown == goal and now - flag.aimed > flag.gap * 1.5 then
+        if goal ~= flag.progress and flag.shown == goal and now - flag.aimed > flag.gap * 2 then
             goal, flag.goal, flag.rate = flag.progress, flag.progress, 0.1
         end
         if flag.shown ~= goal then
@@ -237,12 +279,12 @@ local function Glide()
             else
                 flag.shown = flag.shown + (goal > flag.shown and step or -step)
             end
-            SetFill(bar)
+            SetFill(bar, true)
         end
         if flag.shown ~= flag.progress then moving = true end
     end
     if not moving then
-        EVENT_MANAGER:UnregisterForUpdate(P.name .. "Glide")
+        EVENT_MANAGER:UnregisterForUpdate(GLIDE)
         P.gliding = false
     end
 end
@@ -250,10 +292,30 @@ end
 function P.StartGlide()
     if P.gliding or not win or win:IsHidden() then return end
     P.gliding = true
-    EVENT_MANAGER:RegisterForUpdate(P.name .. "Glide", 0, Glide)
+    EVENT_MANAGER:RegisterForUpdate(GLIDE, 0, Glide)
 end
 
-local BLACK = { 0, 0, 0 }
+-- Kill rows get dimmer in small steps while a fight dies out. Only their brightness changes.
+local killRows = {}
+local function Fade()
+    local busy = false
+    for _, fading in ipairs(killRows) do
+        local alpha = P.KillsAlpha(fading.keepId)
+        fading.control:SetAlpha(alpha)
+        if alpha > 0 and alpha < 1 then busy = true end
+    end
+    if not busy or win:IsHidden() then
+        EVENT_MANAGER:UnregisterForUpdate(FADE)
+        P.fading = false
+    end
+end
+
+function P.StartFade()
+    if P.fading or not win or win:IsHidden() or #killRows == 0 then return end
+    P.fading = true
+    EVENT_MANAGER:RegisterForUpdate(FADE, 50, Fade)
+end
+
 local function FlagBar(flag, x, y, w, ownerColor, s)
     barCount = barCount + 1
     local bar = bars[barCount]
@@ -375,8 +437,15 @@ P.energyBar = { progress = 0, shown = 0 }
 P.energyPreview = { progress = 0.64, shown = 0.64 }
 P.lifeBar = { progress = 0, shown = 0 }
 
+-- "0%" to "100%" are made once, so a moving bar does not make a new text every frame
+local function Percents(before)
+    local list = {}
+    for i = 0, 100 do list[i] = before .. i .. "%" end
+    return list
+end
+local ENERGY, EXACT, ABOUT = Percents("ENERGY "), Percents(""), Percents("ABOUT ")
 local function EnergyLabel(bar)
-    return "ENERGY " .. math.floor(bar.shown * 100 + 0.5) .. "%"
+    return ENERGY[math.max(0, math.min(100, math.floor(bar.shown * 100 + 0.5)))]
 end
 
 local function LifeLabel(bar)
@@ -396,7 +465,7 @@ function P.TickLife()
     for i = 1, barCount do
         if bars[i].flag == P.lifeBar then
             SetLife(P.lifeBar.spawned)
-            SetFill(bars[i])
+            SetFill(bars[i], true)
         end
     end
 end
@@ -414,7 +483,139 @@ local function FlagLabel(flag)
     if flag.progress < 1 or flag.shown < 1 then percent = math.min(percent, 99) end
     if flag.progress > 0 then percent = math.max(percent, 1) end
     local exact = flag.live or flag.progress == 0 or flag.progress == 1
-    return (exact and "" or "ABOUT ") .. percent .. "%"
+    return (exact and EXACT or ABOUT)[math.max(0, math.min(100, percent))]
+end
+
+-- Most kills first
+function P.SortKills(kills)
+    local list = {}
+    for _, alliance in ipairs(P.ALLIANCE_ORDER) do
+        if (kills[alliance] or 0) > 0 then list[#list + 1] = { alliance = alliance, count = kills[alliance] } end
+    end
+    table.sort(list, function(a, b)
+        if a.count ~= b.count then return a.count > b.count end
+        return a.alliance < b.alliance
+    end)
+    return list
+end
+
+-- "300 AD  120 EP" against the right side. The letters go first when there is no room.
+local function PutKills(row, kills, color, s, left, right, short)
+    local list = P.SortKills(kills)
+    if #list == 0 then
+        if right - left >= ADVANCE then return PutRight(row, "0", color, s, right) end
+        return right
+    end
+    local width = 0
+    for _, side in ipairs(list) do width = width + (#tostring(side.count) + 4) * ADVANCE end
+    local tags = not short and width - ADVANCE <= right - left
+    local x = right
+    for i = #list, 1, -1 do
+        local text = list[i].count .. (tags and " " .. P.Alliance(list[i].alliance).tag or "")
+        if x - #text * ADVANCE < left then break end
+        x = PutRight(row, text, P.Alliance(list[i].alliance).color, s, x) - ADVANCE
+    end
+    return math.min(right, x + ADVANCE)
+end
+
+-- "keepId" is nil for the total
+local function KillRow(kills, keepId, y, s, inner)
+    if not next(kills) then return y end
+    local row = Begin()
+    if not P.preview then
+        row.control:SetAlpha(P.KillsAlpha(keepId))
+        killRows[#killRows + 1] = { control = row.control, keepId = keepId }
+    end
+    PutIcon(row, 0, "swords", P.sv.colAttack, s)
+    local x = PutText(row, ICON, "KILLS", P.sv.colAttack, s, inner)
+    PutKills(row, kills, P.sv.colValue, s, x + 3, inner)
+    Finish(row, y, s)
+    return y + LINE
+end
+
+-- Only there while somebody has the bonus
+local function LowPopRow(list, y, s, inner)
+    if #list == 0 then return y end
+    local row = Begin()
+    local x = PutText(row, 0, "LOW POP", P.sv.colLowPop, s, inner)
+    local right = inner
+    for i = #list, 1, -1 do
+        local a = P.Alliance(list[i])
+        if right - ICON - 2 * ADVANCE < x then break end
+        right = PutRight(row, a.tag, a.color, s, right) - ICON
+        PutIcon(row, right, "lowpop", a.color, s)
+        right = right - 5
+    end
+    Finish(row, y, s)
+    return y + LINE
+end
+
+-- Three bars like the campaign list, and the low population icon next to them
+local BAR_EMPTY = { 0.3, 0.28, 0.36 }
+local function PopRow(pop, lowPop, label, y, s, inner)
+    local sv = P.sv
+    local row = Begin()
+    local left = label and PutText(row, 0, "POP", sv.colLowPop, s, inner) + 3 or 0
+    local low = {}
+    for _, alliance in ipairs(sv.rowLowPop and lowPop or {}) do low[alliance] = true end
+    local x = inner
+    for i = #P.ALLIANCE_ORDER, 1, -1 do
+        local alliance = P.ALLIANCE_ORDER[i]
+        local a, level = P.Alliance(alliance), pop[alliance]
+        local width = 2 * ADVANCE + 16 + (low[alliance] and ICON or 0)
+        if level and x - width >= left then
+            x = x - width
+            PutText(row, x, a.tag, a.color, s, inner)
+            for bar = 1, 3 do
+                local bx, h = PAD + x + 2 * ADVANCE + (bar - 1) * 4 + 3, bar * 3
+                Rect(bx - 1, y + 10 - h, 5, h + 2, BLACK, 1, s)
+                Rect(bx, y + 11 - h, 3, h, bar <= level and a.color or BAR_EMPTY, 1, s)
+            end
+            if low[alliance] then PutIcon(row, x + 2 * ADVANCE + 16, "lowpop", a.color, s) end
+            x = x - 6
+        end
+    end
+    Finish(row, y, s)
+    return y + math.max(LINE, 13)
+end
+
+-- Different players seen in the last 10 minutes, so the real number is higher
+local function ActiveRow(active, y, s, inner)
+    if not next(active) then return y end
+    local row = Begin()
+    PutIcon(row, 0, "person", P.sv.colLowPop, s)
+    local x = PutText(row, ICON, "SEEN", P.sv.colLowPop, s, inner) + 3
+    local right = inner
+    for i = #P.ALLIANCE_ORDER, 1, -1 do
+        local a, count = P.ALLIANCE[P.ALLIANCE_ORDER[i]], active[P.ALLIANCE_ORDER[i]]
+        local text = count and count .. "+ " .. a.tag
+        if text and right - #text * ADVANCE >= x then right = PutRight(row, text, a.color, s, right) - ADVANCE end
+    end
+    Finish(row, y, s)
+    return y + LINE
+end
+
+-- A fight marked on the map, away from keeps that already have their own part
+local function Field(field, compact, y, s, inner)
+    local sv = P.sv
+    local kills = {}
+    for _, side in ipairs(field.sides) do kills[side.alliance] = side.count end
+    local row = Begin()
+    PutIcon(row, 0, field.icon, WHITE, s)
+    if compact then
+        local x = PutKills(row, kills, sv.colValue, s, ICON + 6 * ADVANCE, inner, true)
+        PutText(row, ICON, field.place, sv.colText, s, x - 3)
+    else
+        local x = PutParts(row, ICON, P.SideParts(field), s, inner)
+        if x + 3 + #field.sizeText * ADVANCE <= inner then PutRight(row, field.sizeText, sv.colFlag, s, inner) end
+        Finish(row, y, s)
+        y = y + LINE
+        row = Begin()
+        x = PutKills(row, kills, sv.colValue, s, ICON + 6 * ADVANCE, inner, true)
+        PutText(row, ICON, field.place, sv.colText, s, x - 3)
+    end
+    Finish(row, y, s)
+    return y + LINE
 end
 
 local function Card(card, y, s, inner)
@@ -488,6 +689,122 @@ local function Card(card, y, s, inner)
         Finish(row, y, s)
         y = y + LINE
     end
+    if sv.showKills and next(card.kills) then y = KillRow(card.kills, card.keepId, y, s, inner) end
+    return y
+end
+
+-- Compact mode -----------------------------------------------------------
+local SHORTER = { { "FIRST", "1ST" }, { "SECOND", "2ND" }, { "THIRD", "3RD" }, { "FOURTH", "4TH" }, { " FLAGS", "" }, { " FLAG", "" }, { "COMPLETE!", "DONE" } }
+local function CompactStatus(text)
+    for _, pair in ipairs(SHORTER) do text = text:gsub(pair[1], pair[2]) end
+    return text
+end
+
+-- Ticks and hammer on one line, scrolls and kills on the next
+local function CompactTop(status, ticks, kills, lowPop, times, y, s, inner)
+    local allLow = lowPop
+    local sv = P.sv
+    if sv.rowDef or sv.rowOff or sv.rowHammer then
+        local row, x = Begin(), 0
+        if sv.rowDef or sv.rowOff then
+            PutIcon(row, 0, "tick", P.TICK_GREEN, s)
+            x = ICON
+            if sv.rowDef then x = PutText(row, x, P.ShortNumber(ticks.def), sv.colDef, s, inner) + 4 end
+            if sv.rowOff then x = PutText(row, x, P.ShortNumber(ticks.off), sv.colOff, s, inner) + 4 end
+        end
+        if sv.rowHammer then
+            local h = status.hammer
+            local text, up, color = P.HammerShort(h, times)
+            local room = math.floor((inner - x - ICON) / ADVANCE)
+            if #text + #up > room then up = "" end
+            text = text:sub(1, math.max(0, room - #up)) .. up
+            if room >= 3 then
+                local left = PutRight(row, text, color, s, inner)
+                PutIcon(row, left - ICON, "hammer", h and h.state == "held" and color or sv.colHammer, s)
+            end
+        end
+        Finish(row, y, s)
+        y = y + LINE
+        local bar = P.preview and P.energyPreview or P.energyBar
+        if sv.rowHammer and sv.hammerEnergy and (P.preview or bar.visible) and status.hammer and status.hammer.state == "held" then
+            y = HammerBar(bar, nil, bar.progress < 0.25 and ENERGY_LOW or sv.colHammer, y, s, inner)
+        end
+    end
+    if (sv.rowScrolls and #status.scrolls > 0) or (sv.rowKills and next(kills)) then
+        local row, x, right = Begin(), 0, inner
+        if sv.rowScrolls then
+            for _, scroll in ipairs(status.scrolls) do
+                if x + 13 > inner then break end
+                PutIcon(row, x, "scroll", P.Alliance(scroll.home).color, s)
+                if scroll.alliance ~= scroll.home then Rect(PAD + x + 1, y + 12, 11, 1, P.Alliance(scroll.alliance).color, 1, s) end
+                x = x + 14
+            end
+        end
+        if sv.rowKills and next(kills) and x + ICON + 2 * ADVANCE <= inner then
+            local left = PutKills(row, kills, sv.colValue, s, x + ICON, inner, true)
+            PutIcon(row, left - ICON, "swords", sv.colAttack, s)
+            right = left - ICON
+        end
+        -- low population icons fill the gap, or get their own line when there is none
+        if sv.rowLowPop and not (sv.rowPop and next(P.preview and P.previewPop or P.pop)) and x + #lowPop * ICON + 2 <= right then
+            for i, alliance in ipairs(lowPop) do PutIcon(row, x + 2 + (i - 1) * ICON, "lowpop", P.Alliance(alliance).color, s) end
+            lowPop = {}
+        end
+        Finish(row, y, s)
+        y = y + math.max(LINE, 14)
+    end
+    if sv.rowPop and next(P.preview and P.previewPop or P.pop) then
+        y = PopRow(P.preview and P.previewPop or P.pop, allLow, false, y, s, inner)
+    elseif sv.rowLowPop then
+        y = LowPopRow(lowPop, y, s, inner)
+    end
+    return y
+end
+
+-- One keep in two lines and a thin bar
+local function CompactCard(card, y, s, inner)
+    local sv = P.sv
+    local color = P.Alliance(card.owner).color
+    local row = Begin()
+    PutIcon(row, 0, card.icon, color, s)
+    local x = PutText(row, ICON, card.name, sv.colText, s, inner)
+    local status = sv.showWords and CompactStatus(card.status or "") or ""
+    if status ~= "" and x + 3 + #status * ADVANCE <= inner then
+        PutRight(row, status, P.ALLIANCE[card.side] and P.ALLIANCE[card.side].color or sv.colFlag, s, inner)
+    end
+    Finish(row, y, s)
+    y = y + math.max(LINE, 13)
+    if sv.showFlags and #card.flags > 0 then
+        local w = math.floor((inner - (#card.flags - 1) * 3) / #card.flags)
+        for i, flag in ipairs(card.flags) do
+            flag.label = nil
+            FlagBar(flag, PAD + (i - 1) * (w + 3), y, w, color, s)
+        end
+        y = y + BAR_H + 1
+    end
+    local siege, people, kills = sv.showSiege and card.siege or {}, sv.showPeople and card.people or {}, sv.showKills and next(card.kills)
+    if #siege > 0 or #people > 0 or kills then
+        row = Begin()
+        local right = inner
+        if kills then
+            right = PutKills(row, card.kills, sv.colValue, s, ICON, inner, true) - ICON
+            PutIcon(row, right, "swords", sv.colAttack, s)
+        end
+        x = 0
+        local function Group(list, name)
+            for _, side in ipairs(list) do
+                local text = tostring(side.count)
+                if x + ICON + #text * ADVANCE > right then return end
+                local c = P.Alliance(side.alliance).color
+                PutIcon(row, x, name or side.kinds[1], c, s)
+                x = PutText(row, x + ICON - 1, text, c, s, right) + 3
+            end
+        end
+        Group(siege)
+        Group(people, "person")
+        Finish(row, y, s)
+        y = y + math.max(LINE, 13)
+    end
     return y
 end
 
@@ -500,6 +817,13 @@ local previewDefend = {
     { progress = 0.3, shown = 0.7, start = 0.7, rate = 0.2, live = true, attacker = ALLIANCE_DAGGERFALL_COVENANT, pusher = ALLIANCE_EBONHEART_PACT },
     { progress = 0, shown = 0 },
 }
+P.previewPop = { [ALLIANCE_ALDMERI_DOMINION] = 3, [ALLIANCE_EBONHEART_PACT] = 1, [ALLIANCE_DAGGERFALL_COVENANT] = 2 }
+P.previewActive = { [ALLIANCE_ALDMERI_DOMINION] = 84, [ALLIANCE_EBONHEART_PACT] = 31, [ALLIANCE_DAGGERFALL_COVENANT] = 62 }
+P.previewFields = {
+    { icon = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT }, size = 3, sizeText = "HUGE FIGHT", place = "BRUMA OUTSKIRTS", sides = { { alliance = ALLIANCE_EBONHEART_PACT, count = 41 }, { alliance = ALLIANCE_DAGGERFALL_COVENANT, count = 33 }, { alliance = ALLIANCE_ALDMERI_DOMINION, count = 27 } } },
+    { icon = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT }, size = 2, sizeText = "BIG FIGHT", place = "ALESSIA OUTSKIRTS", sides = { { alliance = ALLIANCE_ALDMERI_DOMINION, count = 18 }, { alliance = ALLIANCE_EBONHEART_PACT, count = 11 } } },
+    { icon = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_DAGGERFALL_COVENANT }, size = 1, sizeText = "SMALL FIGHT", place = "CROPSFORD", sides = { { alliance = ALLIANCE_DAGGERFALL_COVENANT, count = 5 }, { alliance = ALLIANCE_ALDMERI_DOMINION, count = 2 } } },
+}
 local function Preview()
     local sv = P.sv
     local AD, E, D = ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT
@@ -507,29 +831,33 @@ local function Preview()
     local now, T = GetFrameTimeSeconds(), sv.colText
     local all = {
         { "logDef", "tick", P.TICK_GREEN, { { "D-TICK +12.4K ", sv.colDef }, { "ARRIUS", T } } },
+        { "logPop", "person", a.color, { { "AD", a.color }, { " HAS GAINED A BAR", T } }, nil, "REINFORCEMENTS HAVE ARRIVED!" },
         { "logAttack", "swords", sv.colAttack, { { "ROEBECK", a.color }, { " UNDER ATTACK", sv.colAttack } } },
         { "logOff", "tick", P.TICK_GREEN, { { "O-TICK +6,000 ", sv.colOff }, { "ASH", T } } },
+        { "logField", P.previewFields[1].icon, e.color, { { "EP", e.color }, { " V ", sv.colAge }, { "DC", d.color }, { " V ", sv.colAge }, { "AD", a.color }, { " HUGE FIGHT", sv.colFlag } }, nil, "IN BRUMA OUTSKIRTS" },
         { "logKeeps", "keep", d.color, { { "DC", d.color }, { " TOOK ASH FROM ", T }, { "AD", a.color } }, D },
         { "logScrolls", nil, a.color, { { "@METRO", e.color }, { " HAS TAKEN ", T }, { "", a.color, icon = "scroll" }, { "MNEM", a.color } } },
         { "logHammer", "hammer", a.color, { { "@SMASHY", a.color }, { " HAS HAMMER", sv.colHammer } } },
         { "logSiege", "catapult", d.color, { { "SIEGE BRK ", sv.colSiege }, { "DC 8 ", d.color }, { "AD 4", a.color } } },
+        { "logFight", "swords", sv.colValue, { { "ASH KILLS ", T }, { "64 DC ", d.color }, { "41 AD", a.color } } },
         { "logResources", "mill", a.color, { { "AD", a.color }, { " TOOK ALESSIA MILL FROM ", T }, { "EP", e.color } }, AD },
         { "logHeld", "shield", e.color, { { "EP", e.color }, { " HELD ARRIUS", T } }, E },
         { "logEmperor", "crown", d.color, { { "@KINGPIXEL", d.color }, { " IS EMPEROR", T } } },
         { "logOutposts", "outpost", e.color, { { "EP", e.color }, { " TOOK SEJANUS FROM ", T }, { "DC", d.color } }, E },
-        { "logTowns", "keep", a.color, { { "AD", a.color }, { " TOOK VLASTARUS FROM ", T }, { "EP", e.color } }, AD },
+        { "logTowns", "town", a.color, { { "AD", a.color }, { " TOOK VLASTARUS FROM ", T }, { "EP", e.color } }, AD },
         { "logScrollCaps", nil, e.color, { { "DC", d.color }, { " CAPPED ", T }, { "", e.color, icon = "scroll" }, { "GHARTOK", e.color }, { " AT ASH", T } } },
+        { "logLowPop", "lowpop", e.color, { { "EP", e.color }, { " HAS LOW POP BONUS", T } } },
         { "logGates", "gate", T, { { "GATE OF ALTADOON OPEN", T } } },
     }
     local list = {}
     for _, p in ipairs(all) do
-        if P.IsShown({ kind = p[1], side = p[5] }) then list[#list + 1] = { icon = p[2], color = p[3], parts = p[4], time = now - #list * 70 } end
+        if P.IsShown({ kind = p[1], side = p[5] }) then list[#list + 1] = { icon = p[2], color = p[3], parts = p[4], note = p[6], time = now - #list * 70 } end
     end
     local count = #list
     if count > 0 then
         for i = count + 1, sv.lines do
             local p = list[(i - 1) % count + 1]
-            list[i] = { icon = p.icon, color = p.color, parts = p.parts, time = now - i * 70 }
+            list[i] = { icon = p.icon, color = p.color, parts = p.parts, note = p.note, time = now - i * 70 }
         end
     end
     local status = {
@@ -544,33 +872,38 @@ local function Preview()
         {
             name = "ROEBECK", icon = "keep", owner = AD, status = "SECOND FLAG FLIPPING", side = D, flags = previewFlags,
             siege = { { alliance = D, count = 8, kinds = { "catapult", "ballista" } }, { alliance = AD, count = 5, kinds = { "oil", "ballista" } } },
-            people = { { alliance = D, count = 24 }, { alliance = AD, count = 17 } },
+            people = { { alliance = D, count = 24 }, { alliance = AD, count = 17 } }, kills = { [D] = 86, [AD] = 51 },
             onFlag = { holding = 9, holdingAlliance = D, against = 4, againstAlliance = AD },
         },
         {
             name = "BLEAKERS", icon = "outpost", owner = E, status = "FIRST FLAG DEFENDING", side = E, flags = previewDefend,
             siege = { { alliance = D, count = 4, kinds = { "ballista" } }, { alliance = E, count = 2, kinds = { "catapult" } } },
-            people = { { alliance = D, count = 11 }, { alliance = E, count = 6 } },
+            people = { { alliance = D, count = 11 }, { alliance = E, count = 6 } }, kills = { [E] = 14, [D] = 9 },
         },
-        { name = "ARRIUS", icon = "keep", owner = D, status = "", flags = {}, siege = { { alliance = AD, count = 6, kinds = { "catapult" } } }, people = {} },
+        { name = "ARRIUS", icon = "keep", owner = D, status = "", flags = {}, siege = { { alliance = AD, count = 6, kinds = { "catapult" } } }, people = {}, kills = {} },
     }
-    return list, status, { def = 24100, defCount = 3, off = 12000, offCount = 2 }, cards
+    return list, status, { def = 24100, defCount = 3, off = 12000, offCount = 2 }, cards, { [AD] = 300, [E] = 120, [D] = 214 }
 end
 
 -- The whole panel --------------------------------------------------------
 function P.Draw()
     local sv = P.sv
     local now = GetFrameTimeSeconds()
-    local log, status, ticks, cards = P.log, P.status, P.ticks, P.cards
-    if P.preview then log, status, ticks, cards = Preview() end
+    local log, status, ticks, cards, kills = P.log, P.status, P.ticks, P.cards, P.kills
+    if P.preview then log, status, ticks, cards, kills = Preview() end
+    local lowPop = P.preview and { ALLIANCE_EBONHEART_PACT } or P.lowPopList or {}
+    local compact = sv.compact
+    local letters = compact and sv.compactWidth or sv.width
+    local lineCount, cardCount = compact and sv.compactLines or sv.lines, compact and sv.compactCards or sv.cards
 
     -- "base" is one font pixel at the overall size. Every part can be bigger or smaller than that.
     local base = sv.scale / 50
     local s = base
-    local innerUnits = (sv.width * ADVANCE + 1) * base
+    local innerUnits = (letters * ADVANCE + 1) * base
     local inner = innerUnits / s
-    LINE, BAR_H, SIEGE, PAD = 13 + sv.spacing, sv.barHeight, sv.siegeSize, EDGE
+    LINE, BAR_H, SIEGE, PAD = 13 + sv.spacing, compact and math.max(6, math.floor(sv.barHeight * 0.6)) or sv.barHeight, sv.siegeSize, EDGE
     rowCount, solidCount, barCount = 0, 0, 0
+    killRows = {}
     P.wantGlide = false
     P.alertRow = nil
     local y = EDGE - 1
@@ -599,7 +932,7 @@ function P.Draw()
         return true
     end
 
-    if sv.showTitle then
+    if sv.showTitle and not compact then
         local title = P.TITLES[sv.title] or P.TITLES[1]
         Use(math.min(sv.sizeTitle, 100 * innerUnits / base / (#title * ADVANCE + 1)))
         local row = Begin()
@@ -612,45 +945,73 @@ function P.Draw()
 
     Use(sv.sizeTop)
     local top = y
-    if sv.rowDef then
-        y = StatRow("tick", P.TICK_GREEN, "D-TICKS", sv.colDef, P.ShortNumber(ticks.def) .. " X" .. ticks.defCount, sv.colValue, y, s, inner)
-    end
-    if sv.rowOff then
-        y = StatRow("tick", P.TICK_GREEN, "O-TICKS", sv.colOff, P.ShortNumber(ticks.off) .. " X" .. ticks.offCount, sv.colValue, y, s, inner)
-    end
-    if sv.rowHammer then
-        local h = status.hammer
-        local held = h and h.state == "held"
-        local times = P.preview and { spawned = GetTimeStamp() - 12 * 60 } or P.hammerTimes or {}
-        local text, color = P.HammerText(h, times)
-        local spawned = times.spawned
-        y = StatRow("hammer", held and color or sv.colHammer, "HAMMER", sv.colHammer, text, color, y, s, inner)
-        if held and sv.hammerEnergy and (P.preview or P.energyBar.visible) then
-            local bar = P.preview and P.energyPreview or P.energyBar
-            y = HammerBar(bar, EnergyLabel, bar.progress < 0.25 and ENERGY_LOW or sv.colHammer, y, s, inner)
+    local times = P.preview and { spawned = GetTimeStamp() - 12 * 60 } or P.hammerTimes or {}
+    if compact then
+        y = CompactTop(status, ticks, kills, lowPop, times, y, s, inner)
+    else
+        if sv.rowDef then
+            y = StatRow("tick", P.TICK_GREEN, "D-TICKS", sv.colDef, P.ShortNumber(ticks.def) .. " X" .. ticks.defCount, sv.colValue, y, s, inner)
         end
-        if sv.hammerLife and spawned and h and h.state ~= "hidden" then
-            SetLife(spawned)
-            y = HammerBar(P.lifeBar, LifeLabel, sv.colFlag, y, s, inner)
+        if sv.rowOff then
+            y = StatRow("tick", P.TICK_GREEN, "O-TICKS", sv.colOff, P.ShortNumber(ticks.off) .. " X" .. ticks.offCount, sv.colValue, y, s, inner)
         end
+        if sv.rowHammer then
+            local h = status.hammer
+            local held = h and h.state == "held"
+            local text, color = P.HammerText(h, times)
+            local spawned = times.spawned
+            y = StatRow("hammer", held and color or sv.colHammer, "HAMMER", sv.colHammer, text, color, y, s, inner)
+            if held and sv.hammerEnergy and (P.preview or P.energyBar.visible) then
+                local bar = P.preview and P.energyPreview or P.energyBar
+                y = HammerBar(bar, EnergyLabel, bar.progress < 0.25 and ENERGY_LOW or sv.colHammer, y, s, inner)
+            end
+            if sv.hammerLife and spawned and h and h.state ~= "hidden" then
+                SetLife(spawned)
+                y = HammerBar(P.lifeBar, LifeLabel, sv.colFlag, y, s, inner)
+            end
+        end
+        if sv.rowScrolls then y = Scrolls(status.scrolls, y, s, inner) end
+        local pop = P.preview and P.previewPop or P.pop
+        if sv.rowPop and next(pop) then
+            y = PopRow(pop, lowPop, true, y, s, inner)
+        elseif sv.rowLowPop then
+            y = LowPopRow(lowPop, y, s, inner)
+        end
+        if sv.rowActive then y = ActiveRow(P.preview and P.previewActive or P.players, y, s, inner) end
+        if sv.rowKills then y = KillRow(kills, nil, y, s, inner) end
     end
-    if sv.rowScrolls then y = Scrolls(status.scrolls, y, s, inner) end
     local open = y > top       -- something above that still needs a line under it
 
-    for i = 1, sv.showFights and math.min(sv.cards, #cards) or 0 do
+    for i = 1, sv.showFights and math.min(cardCount, #cards) or 0 do
         if open then Divider() end
         Use(sv.sizeFight)
-        y = Card(cards[i], y, s, inner)
+        y = (compact and CompactCard or Card)(cards[i], y, s, inner)
         open = true
     end
 
+    -- fights marked on the map
+    local fields, shown = P.preview and P.previewFields or P.fields, 0
+    for _, field in ipairs(fields) do
+        if not sv.showField or shown >= (compact and sv.compactFields or sv.fieldCount) then break end
+        if field.size >= sv.fieldMin then
+            if open and shown == 0 then Divider() end
+            Use(sv.sizeFight)
+            y = Field(field, compact, y, s, inner)
+            open, shown = true, shown + 1
+        end
+    end
+
     -- log lines
-    local show = {}
+    local show, noted, used = {}, {}, 0
     for _, entry in ipairs(log) do
-        if not sv.showLog or #show >= sv.lines then break end
+        if not sv.showLog or used >= lineCount then break end
         if not P.preview and not P.IsShown(entry) then
             -- hidden in the settings
-        elseif P.preview or sv.fadeMinutes == 0 or now - entry.time < sv.fadeMinutes * 60 then show[#show + 1] = entry end
+        elseif P.preview or sv.fadeMinutes == 0 or now - entry.time < sv.fadeMinutes * 60 then
+            -- the second line is left out when there is no room for it
+            show[#show + 1], used = entry, used + 1
+            if entry.note and used < lineCount then noted[entry], used = true, used + 1 end
+        end
     end
     if open and #show > 0 then Divider() end
     Use(sv.sizeLog)
@@ -661,7 +1022,7 @@ function P.Draw()
         local entry = show[i]
         local row = Begin()
         local x = 0
-        if sv.showAge then
+        if sv.showAge and not compact then
             PutText(row, 0, Age(entry, now), sv.colAge, s, inner)
             x = ADVANCE * 3 + 3
         end
@@ -673,6 +1034,12 @@ function P.Draw()
         if entry == P.newest then P.newestRow = row end
         Finish(row, y, s)
         y = y + LINE
+        if noted[entry] then
+            row = Begin()
+            PutText(row, x, entry.note, sv.colAge, s, inner)
+            Finish(row, y, s)
+            y = y + LINE
+        end
     end
 
     y = y + math.max(0, -sv.spacing)
@@ -682,7 +1049,7 @@ function P.Draw()
     end
     Use(100)
     PAD = EDGE
-    local total = sv.width * ADVANCE + 1 + EDGE * 2
+    local total = letters * ADVANCE + 1 + EDGE * 2
 
     -- frame: black outline, coloured line, bright corners
     local height = y + EDGE - 2
@@ -703,8 +1070,16 @@ function P.Draw()
         end
     end
 
-    for i = rowCount + 1, #rows do rows[i].control:SetHidden(true) end
-    for i = solidCount + 1, #solids do solids[i]:SetHidden(true) end
+    for i = rowCount + 1, #rows do
+        if not rows[i].shown then break end
+        rows[i].shown = false
+        rows[i].control:SetHidden(true)
+    end
+    for i = solidCount + 1, #solids do
+        if not solids[i].shown then break end
+        solids[i].shown = false
+        solids[i]:SetHidden(true)
+    end
     for i = barCount + 1, #bars do
         bars[i].back:SetHidden(true)
         bars[i].fill:SetHidden(true)
@@ -713,15 +1088,23 @@ function P.Draw()
     end
 
     local w, h = total * s, height * s
-    win:SetDimensions(w, h)
+    local gw, gh = GuiRoot:GetDimensions()
     Place(box, s, s, w - 2 * s, h - 2 * s)
     box:SetColor(sv.colBg[1], sv.colBg[2], sv.colBg[3], sv.bgOpacity / 100)
     box:SetHidden(empty or sv.bgOpacity == 0)
 
     -- always fully on screen, and the top stays put when the box grows
-    local gw, gh = GuiRoot:GetDimensions()
-    win:ClearAnchors()
-    win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, math.max(0, gw - w) * sv.x / 100, math.max(0, math.min(gh * sv.y / 100, gh - h)))
+    local left, up = math.max(0, gw - w) * sv.x / 100, math.max(0, math.min(gh * sv.y / 100, gh - h))
+    if win.pw ~= w or win.ph ~= h then
+        win.pw, win.ph = w, h
+        win:SetDimensions(w, h)
+    end
+    if win.px ~= left or win.py ~= up then
+        win.px, win.py = left, up
+        win:ClearAnchors()
+        win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, left, up)
+    end
+    P.drawnAt = GetFrameTimeSeconds()
     if P.wantGlide then P.StartGlide() end
 end
 
@@ -781,12 +1164,18 @@ end
 
 -- "setting" is the switch that turns this kind of warning on or off
 function P.Alert(setting, parts, test)
-    if not alert or not P.sv[setting] or not (P.hudShown or test) then return end
+    if not alert or not P.sv[setting] then return end
     if parts[1].icon == nil and parts[1][1]:sub(1, 1) == "@" then parts[1].shrink = true end
     if test then queue, P.alertNow = {}, nil end
     if #queue >= 4 then table.remove(queue, 1) end
-    queue[#queue + 1] = { parts = parts, test = test }
-    if not P.alertNow then NextAlert() end
+    queue[#queue + 1] = { parts = parts, test = test, time = GetFrameTimeSeconds() }
+    -- with the map or a menu open it waits until you are back
+    if not P.alertNow and (P.hudShown or test) then NextAlert() end
+end
+
+local function ShowWaiting()
+    while queue[1] and GetFrameTimeSeconds() - queue[1].time > 30 do table.remove(queue, 1) end
+    if queue[1] and not P.alertNow then NextAlert() end
 end
 
 -- New lines blink three times, then all updating stops
@@ -799,6 +1188,11 @@ local function Blink()
     local count = 0
     EVENT_MANAGER:RegisterForUpdate(id, 120, function()
         count = count + 1
+        -- the line can move to another row while it blinks
+        if P.blinkRow ~= P.newestRow then
+            P.blinkRow.control:SetAlpha(1)
+            P.blinkRow = P.newestRow or P.blinkRow
+        end
         P.blinkRow.control:SetAlpha((count % 2 == 1 and count < 6) and 0.25 or 1)
         if count >= 6 then EVENT_MANAGER:UnregisterForUpdate(id) end
     end)
@@ -807,9 +1201,12 @@ end
 -- However many things happen at once, the panel redraws at most 5 times a second
 function P.Redraw(isNew)
     if not win then return end
+    if win:IsHidden() then return end
     P.wantBlink = P.wantBlink or isNew
-    if P.pending or win:IsHidden() then return end
+    if P.pending then return end
     P.pending = true
+    -- right away when nothing was drawn lately, otherwise when the last drawing is 0.2 seconds old
+    local wait = 200 - (GetFrameTimeSeconds() - (P.drawnAt or 0)) * 1000
     zo_callLater(function()
         P.pending = false
         local blink = P.wantBlink
@@ -817,7 +1214,7 @@ function P.Redraw(isNew)
         if win:IsHidden() then return end
         P.Draw()
         if blink and P.sv.blink and not P.preview then Blink() end
-    end, 200)
+    end, math.max(20, math.min(200, wait)))
 end
 
 function P.UpdateVisible()
@@ -825,8 +1222,9 @@ function P.UpdateVisible()
     win:SetHidden(not show)
     if show then
         P.Draw()
+        if not P.preview then P.StartFade() end
     elseif P.gliding then
-        EVENT_MANAGER:UnregisterForUpdate(P.name .. "Glide")
+        EVENT_MANAGER:UnregisterForUpdate(GLIDE)
         P.gliding = false
     end
 end
@@ -866,6 +1264,7 @@ function P.InitDraw()
             return
         end
         P.UpdateVisible()
+        if P.hudShown then ShowWaiting() end
     end
     HUD_SCENE:RegisterCallback("StateChange", OnScene)
     HUD_UI_SCENE:RegisterCallback("StateChange", OnScene)

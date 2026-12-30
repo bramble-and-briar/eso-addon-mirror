@@ -18,14 +18,15 @@
     "HavocBigPack"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5321/",
-  "fingerprint": "ba2bc6dc5e372138fdf16b49f10ae0e20e92f510c4fd8ecb68b44add931c71bd",
+  "fingerprint": "ece7a4c906dd269160ec8e232570a3d2861074ab5a5d52ca99fb05d47677f1f4",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19886.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw19887.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw19888.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw19889.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw19890.jpg",
-    "https://cdn-eso.mmoui.com/preview/pvw19891.jpg"
+    "https://cdn-eso.mmoui.com/preview/pvw19891.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19916.jpg"
   ],
   "platform": "pc",
   "published": true,
@@ -33,11 +34,11 @@
   "source_id": "5321",
   "source_url": "https://www.esoui.com/downloads/info5321-HavocBigPack.html",
   "stats": {
-    "downloads": 2,
+    "downloads": 25,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 21
   },
   "title": "Havoc BigPack",
-  "updated_at": 1798502647000,
-  "version": "0.1.55"
+  "updated_at": 1798569939000,
+  "version": "0.1.76"
 }

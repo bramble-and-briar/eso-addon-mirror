@@ -1,0 +1,24 @@
+CZ Combat HUD Original Portrait Collection / 原创角色头像
+Author: @CZminus, with AI-assisted original image creation and preparation.
+140 original independent ESO-inspired fantasy character archetypes.
+All images were generated specifically for this project; no ESO, League of
+Legends or third-party game character portraits, screenshots, textures or
+named-character artworks have been extracted or bundled. The character
+portraits are not the player's exact likeness and are not official ESO art.
+Original concepts approved by @CZminus. Preview assets were converted to
+256x256 circular alpha DDS (DXT5) for the addon; the texture files contain no
+decorative UI frame or text. Existing native class emblems are retrieved
+via the public game API, without extracting game assets.
+
+The Elder Scrolls, ESO, and associated fictional names, species, classes
+and marks are referenced for identification of compatible in-game
+character categories. This is a free independent non-commercial fan
+add-on, not created by, affiliated with or sponsored by ZeniMax Media Inc.
+or its affiliates. The Elder Scrolls® and related logos are registered
+trademarks or trademarks of ZeniMax Media Inc. in the United States
+and/or other countries. All rights reserved.
+See README.txt for full project credits, AI disclosure and disclaimer.
+
+原创美术：@CZminus，AI辅助创作；全部为独立游戏角色风格头像，不复制官方角色
+截图、贴图或英雄原画；不是玩家真实面部，也不代表官方认可。游戏种族和职业
+名称仅用于兼容显示和自动匹配。免费非商业独立插件。

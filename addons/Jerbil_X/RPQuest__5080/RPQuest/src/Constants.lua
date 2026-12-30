@@ -21,7 +21,7 @@ Addon.Constants = {
     METADATA = {
         NAME = "RPQuest",
         TITLE = "RPQuest",
-        VERSION = "2.2.0",
+        VERSION = "2.5.0",
         AUTHOR = "JerbilX",
     },
     QUEST_SCHEMA = {
@@ -96,16 +96,16 @@ Addon.Constants = {
     },
     TEXT_LIMITS = {
         TITLE = 80,
-        DESCRIPTION = 250,
+        DESCRIPTION = 1000,
         ACCOUNT_NAME = 64,
         CHARACTER_NAME = 64,
         SHORT_MESSAGE = 100,
         DIALOGUE_OPTION = 60,
-        DIALOGUE_RESPONSE = 150,
+        DIALOGUE_RESPONSE = 600,
         DIALOGUE_PARCHMENT_TITLE = 60,
-        DIALOGUE_PARCHMENT_BODY = 200,
-        DIALOGUE_VAMPIRE_ALT_TEXT = 200,
-        MAIL_ROLE_MESSAGE = 300,
+        DIALOGUE_PARCHMENT_BODY = 3000,
+        DIALOGUE_VAMPIRE_ALT_TEXT = 600,
+        MAIL_ROLE_MESSAGE = 1000,
     },
     QUEST_ROLE = {
         PREPARED = "prepared",

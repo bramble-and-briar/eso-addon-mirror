@@ -182,19 +182,17 @@ GoA_HarvestMapUA.strings = {
 	HARVESTFARM_SAVE = "Зберегти/завантажити маршрут",
 }
 
--- Extra Ukrainian names for container-type interactables (chests, heavy
--- sacks, etc). These are only ever consulted as a *fallback* on top of the
--- English names HarvestMap itself always keeps loaded (see default.lua),
--- so this is safe to ship even before the Ukrainizer translates these
--- specific object names in-game - it simply won't match anything until then.
+-- Ukrainian names of containers (heavy sacks, stashes, etc), as ESO_UA_GoA shows them; added to the
+-- English names that HarvestMap always keeps (see its default.lua). `ua.py compat` compares both.
+-- Resource nodes (ore, plants, wood): GoA_NodeDetectionUAPatch.
 GoA_HarvestMapUA.interactableNames = {
 	["важкий мішок"] = "HEAVYSACK",
 	["важкий ящик"] = "HEAVYSACK",
-	["скарб злодіїв"] = "TROVE",
+	["злодійська схованка"] = "TROVE",
 	["хитка панель"] = "STASH",
 	["хитка плитка"] = "STASH",
 	["хиткий камінь"] = "STASH",
 	["портал псиджиків"] = "PSIJIC",
-	["гігантський молюск"] = "CLAM",
-	["торба травника"] = "HERBALIST",
+	["гігантська мушля"] = "CLAM",
+	["сумка травника"] = "HERBALIST",
 }

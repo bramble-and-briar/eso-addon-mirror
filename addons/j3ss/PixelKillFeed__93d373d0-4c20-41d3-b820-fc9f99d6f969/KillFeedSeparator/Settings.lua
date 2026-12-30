@@ -33,9 +33,9 @@ function KFS.CreateSettings()
     local function Color(name, key)
         local c = d[key]
         return { type = "colorpicker", name = name,
-            default = { r = c[1], g = c[2], b = c[3], a = c[4] },
-            getFunc = function() return unpack(sv[key]) end,
-            setFunc = function(r, g, b, a) sv[key] = { r, g, b, a or 1 }; KFS.ApplyStyle() end }
+            default = { r = c[1], g = c[2], b = c[3] },
+            getFunc = function() return sv[key][1], sv[key][2], sv[key][3] end,
+            setFunc = function(r, g, b) sv[key] = { r, g, b }; KFS.ApplyStyle() end }
     end
     local function Edit(name, key, tooltip)
         return { type = "editbox", name = name, tooltip = tooltip, default = d[key], maxChars = 30,
@@ -111,22 +111,24 @@ function KFS.CreateSettings()
         Color("Skull colour", "skullColor"),
 
         { type = "header", name = "Box look" },
-        Color("Background colour and see-through", "bgColor"),
+        Color("Background colour", "bgColor"),
+        Slider("Background opacity (%)", "bgOpacity", 0, 100, 5, "0 is fully see-through, 100 is solid."),
         Check("Show pixel border", "showBorder"),
         Color("Border colour", "borderColor"),
         Color("Corner colour", "cornerColor"),
+        Slider("Border opacity (%)", "borderOpacity", 0, 100, 5, "Border, corners and the line under the title."),
 
         { type = "header", name = "Kill lines" },
         Color("Text colour", "textColor"),
-        Choice("Icons", "icons", "Battlegrounds use team symbols. Applies to new lines.",
-            { "Alliance and team symbols", "Pixel shields", "None" }, { "symbol", "shield", "none" }),
+        Choice("Icons", "icons", "Battlegrounds use team symbols.",
+            { "Alliance and team symbols", "Pixel shields", "None" }, { "symbol", "shield", "none" }, KFS.ApplyStyle),
         Color("EP names and symbols", "epColor"),
         Color("AD names and symbols", "adColor"),
         Color("DC names and symbols", "dcColor"),
         Color("Fire Drakes names and symbols", "fireColor"),
         Color("Pit Daemons names and symbols", "pitColor"),
         Color("Storm Lords names and symbols", "stormColor"),
-        Check("Show the @ in names", "showAt", "Applies to new lines."),
+        Check("Show the @ in names", "showAt"),
         Check("Show location", "showLocation"),
         Check("Show time", "showTime"),
         Slider("Fade lines after (seconds)", "fadeAfter", 0, 120, 5, "0 = never fade."),

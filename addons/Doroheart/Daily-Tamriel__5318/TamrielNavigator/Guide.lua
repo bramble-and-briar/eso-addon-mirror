@@ -4,7 +4,7 @@ local Guide = {}
 TN.Guide = Guide
 local active, panel, arrow, labels, lastRead, origin, marker
 local fresh, rebindPending, restoring, accepting
-local nativeFocusId, nativeFocusPending
+local nativeFocusId, nativeFocusPending, missingSince, lastFocusCheck
 local updateName = "DailyTamrielGuide"
 local revision = 0
 local dragHeader,lockLabel,finishDrag
@@ -13,10 +13,7 @@ local dragHeader,lockLabel,finishDrag
 -- The active quest or map can change while a guide update is queued.
 local function read(fn, ...)
     if type(fn) ~= "function" then return nil end
-    local ok, a, b, c, d, e, f, g = pcall(fn, ...)
-    if ok then return a, b, c, d, e, f, g end
-    TN.NoteFailure("guide.read")
-    return nil
+    return fn(...)
 end
 local function nativeFocus()
     for slot=1,MAX_JOURNAL_QUESTS or 25 do
@@ -116,12 +113,13 @@ local function init()
     arrow:SetAnchor(TOPLEFT,panel,TOPLEFT,9,10)
     arrow:SetDimensions(32,32)
     labels = {}
-    for i=1,4 do
+    for i=1,5 do
         local line = WINDOW_MANAGER:CreateControl(nil,panel,CT_LABEL)
         line:SetFont(i==1 and "ZoFontGameBold" or "ZoFontGame")
         if i==1 then line:SetColor(1,.85,.56,1)
         elseif i==3 then line:SetColor(.76,.86,.91,1)
-        elseif i==4 then line:SetColor(.64,.97,.88,1) end
+        elseif i==4 then line:SetColor(.64,.97,.88,1)
+        elseif i==5 then line:SetColor(1,.85,.56,1) end
         labels[i] = line
     end
     -- Header drag surface is separate from the lock control and the content.
@@ -149,13 +147,13 @@ local previous = {}
 local function layout(values)
     local screen = read(GuiRoot.GetWidth,GuiRoot) or 1280
     if previous.screen == screen and previous[1]==values[1] and previous[2]==values[2]
-        and previous[3]==values[3] and previous[4]==values[4] and previous[5]==values[5] and previous.height==GuiRoot:GetHeight() then return end
+        and previous[3]==values[3] and previous[4]==values[4] and previous[5]==values[5] and previous[6]==values[6] and previous.height==GuiRoot:GetHeight() then return end
     local maxWidth=math.max(200,math.min(520,screen-48))
     local width=math.min(388,maxWidth)
     for i,line in ipairs(labels) do
         if line.GetTextWidth then
             line:SetDimensions(0,0)
-            line:SetText(TN.DisplayText(values[i]))
+            line:SetText(TN.DisplayText(values[i==5 and 6 or i]))
             local measured=read(line.GetTextWidth,line)
             if finite(measured) and measured>0 then
                 width=math.max(width,math.min(maxWidth,math.ceil(measured)+(i==1 and 152 or i==2 and 60 or 28)))
@@ -169,10 +167,14 @@ local function layout(values)
         local x = i<=2 and 46 or 14
         line:ClearAnchors()
         line:SetAnchor(TOPLEFT,panel,TOPLEFT,x,y)
-        local height = TN.FitText(line,TN.DisplayText(values[i]),width-x-14-(i==1 and 88 or 0))
-        line:SetHeight(height)
-        y = y + height + (i==2 and 6 or 3)
-        if i==2 then y=math.max(48,y) end
+        local value=TN.DisplayText(values[i==5 and 6 or i])
+        line:SetHidden(i==5 and value=="")
+        if i~=5 or value~="" then
+            local height = TN.FitText(line,value,width-x-14-(i==1 and 88 or 0))
+            line:SetHeight(height)
+            y = y + height + (i==2 and 6 or 3)
+            if i==2 then y=math.max(48,y) end
+        end
     end
     y=y+TN.Access.Hud(panel,width,y,values[5])
     panel:SetDimensions(width,y+7)
@@ -294,7 +296,8 @@ local function native(g,map,fl,count)
     if approximate=="mapHint" then meters=nil end
     return {angle=Guide.Angle(px,py,x,y,read(GetPlayerCameraHeading)),meters=meters,
         transition=g.transition,inside=radius>0 and d<=radius,target=target,area=radius>0,
-        approximate=approximate,level=g.compassLevel}
+        approximate=approximate,level=g.compassLevel,
+        forceBearing=approximate=="compass" and (g.compassLevel=="above" or g.compassLevel=="below") or nil}
 end
 -- Only player position and native quest map pins are used. Never query NPC,
 -- target or enemy coordinates, and never reconstruct a dungeon world marker.
@@ -349,7 +352,6 @@ local function status(r)
     if level then return d and not r.otherFloor and (level.." · "..d) or level end
     if r.transition then return TN.L("guideTransition").." · "..(d or (finite(r.meters) and TN.L("guideNearby") or TN.L("distancePending"))) end
     if r.inside then return TN.L("guideInArea") end
-    if r.arrived then return TN.L("guideArrived") end
     if d then return d end
     if finite(r.meters) then return TN.L("guideNearby") end
     return TN.L("distancePending")
@@ -374,30 +376,26 @@ local function ensureUpdate()
     -- Confirm the actual callback instead, without resetting its timer.
     local ticket={}
     updateToken=ticket
-    local ok,accepted=pcall(EVENT_MANAGER.RegisterForUpdate,EVENT_MANAGER,updateName,150,function()
-        if updateToken~=ticket then return end
-        running=true
-        Guide.Tick()
-    end)
-    if ok and accepted==true then running=true;return true end
-    if not ok then
-        updateToken=nil
-        TN.NoteFailure("guide.update")
-        return false
-    end
     zo_callLater(function()
         if updateToken==ticket and not running then
             releaseUpdate()
             TN.NoteFailure("guide.update")
         end
     end,400)
+    local accepted=EVENT_MANAGER:RegisterForUpdate(updateName,150,function()
+        if updateToken~=ticket then return end
+        running=true
+        Guide.Tick()
+    end)
+    if accepted==true then running=true;return true end
     return false
 end
 -- Teardown during loading is not a user stop. Only Stop clears the route.
 local function clearGuide()
     revision=revision+1
+    missingSince=nil
     active,origin,lastRead,restoring,accepting=nil,nil,nil,nil,nil
-    nativeFocusId,nativeFocusPending=nil,nil
+    nativeFocusId,nativeFocusPending,lastFocusCheck=nil,nil,nil
     fresh,rebindPending,waiting=false,nil,false
     hide()
 end
@@ -454,24 +452,57 @@ local function refresh()
     syncPlayerMap()
     local s = read(TN.Data.Snapshot)
     origin=nil
-    if not s or type(s.goals)~="table" then return false end
+    if not s or type(s.goals)~="table" then missingSince=nil;return false end
     local pickup = active.dailySource=="giver"
     for _,g in ipairs(s.goals) do
         -- A representative quest can belong to several boards. Match the giver itself.
         local same = pickup and g.dailySource=="giver" and g.id==active.id
         if not pickup then same=g.dailySource=="journal" and g.questId==active.questId end
         if same and valid(g) then
+            missingSince=nil
             local moved=not pickup and active.journalIndex~=g.journalIndex
             active,origin=g,s.origin
+            active.rewardText=TN.Rewards.Describe(active)
             if not pickup and (moved or rebindPending) then
-                -- Once per activation/rebind, recover native focus for the same
-                -- numeric daily ID. No automatic movement or map manipulation.
-                rebindPending=not read(TN.Travel.Navigate,g)
+                -- Recover missing focus after activation/slot changes, but never
+                -- overwrite a different valid native selection. The tracking
+                -- event will adopt eligible daily quests independently.
+                local focused=nativeFocus()
+                if finite(focused) and focused>0 and focused~=g.questId
+                    and (not moved or focused==nativeFocusId or nativeFocusPending) then
+                    rebindPending=false
+                    Guide.NativeTrackingChanged()
+                else
+                    rebindPending=not read(TN.Travel.Navigate,g)
+                end
             end
             return true
         end
     end
+    -- Count only complete, playable journal reads. A loading screen, a
+    -- failed API call or a still-present ID is not proof of removal.
+    if not pickup and not accepting and read(IsPlayerActivated)==true then
+        local absent=true
+        for slot=1,MAX_JOURNAL_QUESTS do
+            local occupied=read(IsValidQuestIndex,slot)
+            if occupied~=false then
+                local id=occupied and read(GetJournalQuestId,slot)
+                if not finite(id) or id<=0 or id==active.questId then absent=false;break end
+            end
+        end
+        local t=now()
+        if not absent or not t then missingSince=nil
+        elseif not missingSince or t<missingSince then missingSince=t
+        elseif t-missingSince>=4000 then
+            Guide.Completed(false,active.journalIndex,active.questId)
+        end
+    else missingSince=nil end
     return false
+end
+function Guide.JournalUpdated()
+    if active and active.dailySource=="journal" then
+        lastRead,origin,fresh=nil,nil,false
+    end
 end
 function Guide.OnPlayerActivated()
     activated=true
@@ -487,6 +518,18 @@ function Guide.OnPlayerActivated()
 end
 
 function Guide.Tick()
+    -- EVENT_TRACKING_UPDATE can precede the engine's final assisted state.
+    -- Observe the actual native focus at a bounded interval, including while
+    -- the map is open. Do not treat a temporarily invalid/reused slot as a
+    -- manual selection and never restore the old focus over a known one.
+    if (waiting or active and valid(active)) and not rebindPending and not accepting and not restoring then
+        local t=now()
+        if t and (not lastFocusCheck or t<lastFocusCheck or t-lastFocusCheck>=300) then
+            lastFocusCheck=t
+            local id=nativeFocus()
+            if id~=nativeFocusId then Guide.NativeTrackingChanged() end
+        end
+    end
     if not active then
         if not waiting then return end
         if SCENE_MANAGER and SCENE_MANAGER.IsShowing and not SCENE_MANAGER:IsShowing("hud")
@@ -502,8 +545,9 @@ function Guide.Tick()
     -- Do not expire the selected ID: removal/abandon events handle true deletion.
     if SCENE_MANAGER and SCENE_MANAGER.IsShowing and not SCENE_MANAGER:IsShowing("hud")
         and not SCENE_MANAGER:IsShowing("hudui") then
-        hide();lastRead=nil;fresh=false
-        if active.dailySource~="giver" then rebindPending=true end
+        hide();lastRead=nil;fresh=false;missingSince=nil
+        -- Showing a menu/map is not a lost journal slot or player activation.
+        -- The player may explicitly select a different quest on the map.
         return
     end
     local t = now()
@@ -514,6 +558,7 @@ function Guide.Tick()
     if not lastRead or not t or t<lastRead or t-lastRead>=800 then
         lastRead=t
         fresh=refresh()
+        if not active then return end
     end
     if TN.Access.Blocked(active) then
         arrow:SetHidden(true)
@@ -544,15 +589,14 @@ function Guide.Tick()
             r=native(g,map,fl,count)
         end
     end
-    local shown = r and not r.inside and not r.arrived and not r.otherFloor and finite(r.angle)
+    local shown = r and not r.inside and not r.otherFloor and finite(r.angle)
         and (not finite(r.meters) or r.meters>=1)
     arrow:SetHidden(not shown)
     if shown then arrow:SetTextureRotation(r.angle) end
     -- A 2D catalog record never supplies an NPC height, even at zero distance.
     local safeGround=r and (not r.approximate or (r.approximate=="compass" and not r.level) or r.forceBearing) and r or nil
     local groundDrawn=TN.Ground.Draw(g,safeGround,t)
-    local ok,drawn,approximate=pcall(draw,g,r,t)
-    if not ok then TN.NoteFailure("guide.draw");drawn,approximate=false,nil end
+    local drawn,approximate=draw(g,r,t)
     if not drawn then
         if marker then marker.root:SetHidden(true) end
     end
@@ -569,10 +613,9 @@ function Guide.Tick()
     if r and r.approximate then
         local key=r.approximate=="compass" and "guideCompassHint" or r.approximate=="crossMap" and "guideBetweenMaps" or "guideMapHint"
         info=info.." · "..TN.L(key)
-        if r.level=="above" then info=info.." · "..TN.L("guideAbove") elseif r.level=="below" then info=info.." · "..TN.L("guideBelow") end
     end
     if approximate then info=info.." · "..TN.L("guideApproxMarker") end
-    layout({text(g.title) or "Daily Tamriel",objective(g,r and r.extra),place(g),info,TN.Access.Text(g.access)})
+    layout({text(g.title) or "Daily Tamriel",objective(g,r and r.extra),place(g),info,TN.Access.Text(g.access),g.rewardText or TN.L("guideRewardUnknown")})
     panel:SetHidden(false)
 end
 

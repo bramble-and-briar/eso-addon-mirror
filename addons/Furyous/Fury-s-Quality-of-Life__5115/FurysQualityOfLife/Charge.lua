@@ -9,6 +9,7 @@ local EVENT_NAME = QOL.name .. "Charge"
 local LATER_NAME = QOL.name .. "ChargeLater"
 local SETTING_MS = 3000         -- after a setting change, wait this long after the last one (slider drags)
 local BUSY_MS = 2000           -- after a charge, let the game catch up before looking again
+local ANSWER_MS = 1000         -- the server has answered by then: chat says what was really charged
 
 local WEAPON_SLOTS = { EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF }
 
@@ -105,6 +106,34 @@ local function WarnOut(lowest)
     QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_A_WEAPON_IS_DOWN_TO_NO_FILLED_SOUL_GEMS), tostring(lowest)), "charge", "imp")
 end
 
+local function WornId(slot) return Id64ToString(GetItemUniqueId(BAG_WORN, slot)) end
+
+-- Says which of the weapons a gem was used on have more charge now. done = list of { slot, uid, before, crown }.
+local function SayCharged(done)
+    local charged, usedCrown = 0, 0
+    for _, weapon in ipairs(done) do
+        if WornId(weapon.slot) == weapon.uid and (GetChargeInfoForItem(BAG_WORN, weapon.slot)) > weapon.before then
+            charged = charged + 1
+            if weapon.crown then usedCrown = usedCrown + 1 end
+        end
+    end
+    if charged == 0 then return end
+    local ids = usedCrown == charged
+        and { SI_FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_CROWN_SOUL_GEMS,
+            SI_FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_CROWN_SOUL_GEMS }
+        or usedCrown > 0
+            and { SI_FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS_CROWN_TOO,
+                SI_FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS_CROWN_TOO }
+        or { SI_FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS, SI_FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS }
+    local crown, plain = Gems()
+    local plainLeft, crownLeft = tostring(CountGems(plain)), tostring(CountGems(crown))
+    if charged == 1 then
+        QOL.Msg(zo_strformat(GetString(ids[1]), plainLeft, crownLeft), "charge", "minor")
+    else
+        QOL.Msg(zo_strformat(GetString(ids[2]), tostring(charged), plainLeft, crownLeft), "charge", "minor")
+    end
+end
+
 local function Run()
     local sv = QOL.SV()
     if not sv.chargeWeapons or not WhereOk() then return end
@@ -118,32 +147,18 @@ local function Run()
         return
     end
     warnedOut = false
-    local charged, usedCrown = 0, 0
+    local done = {}
     for _, slot in ipairs(weapons) do
         local gem = PickGem(crown, plain, slot)
         if not gem then break end
+        local before = GetChargeInfoForItem(BAG_WORN, slot)
+        done[#done + 1] = { slot = slot, uid = WornId(slot), before = before, crown = gem.crown }
         ChargeItemWithSoulGem(BAG_WORN, slot, BAG_BACKPACK, gem.slot)
         gem.count = gem.count - 1
-        charged = charged + 1
-        if gem.crown then usedCrown = usedCrown + 1 end
     end
     busyUntil = GetGameTimeMilliseconds() + BUSY_MS
-    if charged > 0 then
-        local ids = usedCrown == charged
-            and { SI_FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_CROWN_SOUL_GEMS,
-                SI_FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_CROWN_SOUL_GEMS }
-            or usedCrown > 0
-                and { SI_FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS_CROWN_TOO,
-                    SI_FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS_CROWN_TOO }
-            or { SI_FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS, SI_FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS }
-        local plainLeft, crownLeft = tostring(CountGems(plain)), tostring(CountGems(crown))
-        if charged == 1 then
-            QOL.Msg(zo_strformat(GetString(ids[1]), plainLeft, crownLeft), "charge", "minor")
-        else
-            QOL.Msg(zo_strformat(GetString(ids[2]), tostring(charged), plainLeft, crownLeft), "charge", "minor")
-        end
-    end
-    if charged < #weapons then WarnOut(lowest) end
+    if #done > 0 then zo_callLater(function() SayCharged(done) end, ANSWER_MS) end
+    if #done < #weapons then WarnOut(lowest) end
 end
 
 -- Turned on in the settings: say once in chat when "Instances only" means nothing happens here.

@@ -88,7 +88,7 @@ local function placeText(container,parent,name,x,y,width,limit,value)
     container.child:SetHeight(h)
     sc:SetHidden(false)
     sc:SetMouseEnabled(h>shown)
-    if container.last~=value and ZO_Scroll_ResetToTop then ZO_Scroll_ResetToTop(sc) end
+    if container.last~=value then ZO_Scroll_ResetToTop(sc) end
     container.last=value
     return shown
 end

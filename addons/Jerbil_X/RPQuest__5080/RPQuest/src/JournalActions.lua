@@ -432,6 +432,14 @@ function JournalActions:OpenShareCoopAccountsDialog(tab)
     return true
 end
 
+function JournalActions:ResendSelectedQuestReport(tab)
+    if not tab.selectedQuestId or not Addon.MailTransport then return false end
+    local q = Addon.QuestRepository:GetQuestById(tab.selectedQuestId)
+    if not q then return false end
+    local ok = Addon.MailTransport:ResendPendingReport(q)
+    return ok == true
+end
+
 function JournalActions:ConfirmAbandonQuest(_tab, questId)
     local q = Addon.QuestRepository:GetQuestById(questId)
     if not q or q.isTutorial == true or Addon.QuestRepository:IsOfferedQuest(q) then return false end

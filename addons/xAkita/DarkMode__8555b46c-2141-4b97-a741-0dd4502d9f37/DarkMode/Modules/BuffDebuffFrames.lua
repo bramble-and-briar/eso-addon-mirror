@@ -1,5 +1,5 @@
 --[[
-    ESO Addon Testing Buff and Debuff Frames
+    DarkMode Buff and Debuff Frames
     Buff and debuff borders have independent enable, color and alpha settings.
 ]]
 

@@ -3,6 +3,30 @@ GoldNation.Menu = GoldNation.Menu or {}
 local LAM = LibAddonMenu2
 local PANEL_NAME = "GoldNationMenu"
 local inventoryItemChoices = {}
+local consoleGuildWarningShown = false
+local menuLoaded = false
+local guildPermissionRows = {
+    {
+        key = "bank",
+        label = "Bank access",
+        reference = "GoldNationGuildBankPermission",
+    },
+    {
+        key = "mail",
+        label = "Guild mail",
+        reference = "GoldNationGuildMailPermission",
+    },
+    {
+        key = "store",
+        label = "Guild store",
+        reference = "GoldNationGuildStorePermission",
+    },
+    {
+        key = "manageUsers",
+        label = "Manage users",
+        reference = "GoldNationGuildManageUsersPermission",
+    },
+}
 
 local function getConsoleOptionSetting(settingName)
     if IsKeyboardUISupported() or not LAM.LHASConversion then
@@ -69,6 +93,68 @@ local function updateSellQuantityControl()
     end
 end
 
+local function updateConsoleGuildDropdown(guildNames)
+    local convertedOption, consoleSetting = getConsoleOptionSetting("Guild")
+    if not convertedOption or not consoleSetting then
+        return false
+    end
+
+    local items = {}
+    for _, guildName in ipairs(guildNames) do
+        items[#items + 1] = {name = guildName, data = guildName}
+    end
+
+    local function getSelectedGuild()
+        return GoldNation.Guild.GetSelectedGuildName()
+    end
+
+    convertedOption.items = items
+    convertedOption.getFunction = getSelectedGuild
+    consoleSetting.items = items
+    consoleSetting.getFunction = getSelectedGuild
+    consoleSetting:UpdateControl()
+    return true
+end
+
+local function updateGuildPermissionText()
+    local permissions = GoldNation.Guild.GetSelectedGuildPermissions()
+    for _, row in ipairs(guildPermissionRows) do
+        local permissionRow = row
+        local control = _G[row.reference]
+        if control then
+            control.UpdateValue = function(descriptionControl)
+                local hasPermission = permissions[permissionRow.key]
+                local color = hasPermission and "00FF00" or "FF0000"
+                local value = hasPermission and "Yes" or "No"
+                descriptionControl.desc:SetFont("ZoFontGameSmall")
+                descriptionControl.desc:SetText(string.format("|c%s%s: %s|r", color, permissionRow.label, value))
+            end
+            control:UpdateValue()
+        end
+
+        local hasPermission = permissions[row.key]
+        local color = hasPermission and "00FF00" or "FF0000"
+        local value = hasPermission and "Yes" or "No"
+        local text = string.format("|c%s%s: %s|r", color, row.label, value)
+        local convertedOption, consoleSetting = getConsoleOptionSetting(row.label)
+        if convertedOption and consoleSetting then
+            local function getConsolePermissionText()
+                local consoleControl = consoleSetting.control
+                if consoleControl and consoleControl.label then
+                    consoleControl.label:SetFont("ZoFontGameSmall")
+                end
+                return text
+            end
+
+            convertedOption.label = text
+            convertedOption.labelText = getConsolePermissionText
+            consoleSetting.label = text
+            consoleSetting.labelText = getConsolePermissionText
+            consoleSetting:UpdateControl()
+        end
+    end
+end
+
 function GoldNation.Menu.RefreshRSTraderControls(itemNames)
     if itemNames then
         for index = #inventoryItemChoices, 1, -1 do
@@ -97,6 +183,38 @@ function GoldNation.Menu.RefreshRSTraderControls(itemNames)
     updateSellQuantityControl()
 end
 
+function GoldNation.Menu.RefreshGuildControls(guildNames)
+    if not menuLoaded then
+        return
+    end
+
+    local dropdown = _G["GoldNationGuildSelectorDropdown"]
+    if dropdown then
+        dropdown.data.choices = guildNames
+        dropdown:UpdateChoices(guildNames)
+        dropdown:UpdateValue()
+        if dropdown.UpdateDisabled then
+            dropdown:UpdateDisabled()
+        end
+    end
+
+    local consoleDropdownUpdated = updateConsoleGuildDropdown(guildNames)
+    if not IsKeyboardUISupported() and not consoleDropdownUpdated then
+        if not consoleGuildWarningShown then
+            GoldNation.DeliverMessage("Could not update the Guild selector in console settings.", "error")
+            consoleGuildWarningShown = true
+        end
+    else
+        consoleGuildWarningShown = false
+    end
+
+    updateGuildPermissionText()
+end
+
+function GoldNation.Menu.RefreshGuildPermissions()
+    updateGuildPermissionText()
+end
+
 local function loadAddonMenu()
     local panelName = PANEL_NAME
     
@@ -104,6 +222,7 @@ local function loadAddonMenu()
         type = "panel",
         name = GoldNation.name,
         author = GoldNation.author,
+        registerForRefresh = true,
     }
 
     local optionsData = {
@@ -203,6 +322,30 @@ local function loadAddonMenu()
                 },
                 [3] = {
                     type = "checkbox",
+                    name = "Enable AutoRecharge",
+                    tooltip = "Automatically recharge your active weapon(s) with filled Soul Gems during combat.",
+                    getFunc = function() return savedVariables.GN_AutoRecharge end,
+                    setFunc = function(value)
+                        savedVariables.GN_AutoRecharge = value
+                        if value and GoldNation.AutoRecharge then
+                            GoldNation.AutoRecharge.CheckWeapons()
+                        end
+                    end,
+                },
+                [4] = {
+                    type = "slider",
+                    name = "Weapon Recharge Threshold",
+                    tooltip = "Recharge active weapons when their charge falls below this percentage.",
+                    min = 1,
+                    max = 100,
+                    step = 1,
+                    decimals = 0,
+                    getFunc = function() return savedVariables.AR_Threshold end,
+                    setFunc = function(value) savedVariables.AR_Threshold = math.floor(value) end,
+                    disabled = function() return not savedVariables.GN_AutoRecharge end,
+                },
+                [5] = {
+                    type = "checkbox",
                     name = "Enable LoreBooks Markers",
                     tooltip = "Display the location on the map for all uncollected lorebooks.",
                     getFunc = function() return savedVariables.GN_LoreBooks end,
@@ -217,7 +360,7 @@ local function loadAddonMenu()
                         end
                     end,
                 },
-                [4] = {
+                [6] = {
                     type = "checkbox",
                     name = "Enable SkyShards Markers",
                     tooltip = "Display the location on the map for all uncollected skyshards.",
@@ -240,20 +383,51 @@ local function loadAddonMenu()
             name = "Guild Menu",
             controls = {
                 [1] = {
-                    type = "button",
-                    name = "Donate to guild",
-                    tooltip = "Currently not implemented.",
-                    getFunc = function() return savedVariables.GN_DebugMode end,
-                    setFunc = function(value) savedVariables.GN_DebugMode = value end,
+                    type = "dropdown",
+                    name = "Guild",
+                    tooltip = "Select a guild to view your permissions.",
+                    choices = GoldNation.Guild.GetGuildNames(),
+                    sort = "name-up",
+                    disabled = function() return #GoldNation.Guild.GetGuildNames() == 0 end,
+                    getFunc = function() return GoldNation.Guild.GetSelectedGuildName() end,
+                    setFunc = function(guildName) GoldNation.Guild.SetSelectedGuildName(guildName) end,
+                    reference = "GoldNationGuildSelectorDropdown",
                 },
                 [2] = {
-                    type = "divider",
-                    width = "half",
+                    type = "description",
+                    text = "Bank access",
+                    reference = "GoldNationGuildBankPermission",
                 },
                 [3] = {
                     type = "description",
+                    text = "Guild mail",
+                    reference = "GoldNationGuildMailPermission",
+                },
+                [4] = {
+                    type = "description",
+                    text = "Guild store",
+                    reference = "GoldNationGuildStorePermission",
+                },
+                [5] = {
+                    type = "description",
+                    text = "Manage users",
+                    reference = "GoldNationGuildManageUsersPermission",
+                },
+                [6] = {
+                    type = "button",
+                    name = "Stack Banked Items",
+                    tooltip = "Stack compatible items in the selected guild bank the next time it is opened. Requires bank deposit and withdrawal permissions.",
+                    func = function() GoldNation.Guild.QueueBankStacking() end,
+                    disabled = function() return not GoldNation.Guild.CanModifySelectedGuildBank() end,
+                },
+                [7] = {
+                    type = "divider",
+                    width = "half",
+                },
+                [8] = {
+                    type = "description",
                     text = "https://discord.gg/NKqEwWXD5K",
-                }
+                },
             }
         },
         [4] = {
@@ -358,6 +532,8 @@ end
 
 function GoldNation.Menu.Initialize()
     loadAddonMenu()
+    menuLoaded = true
+    GoldNation.Menu.RefreshGuildControls(GoldNation.Guild.GetGuildNames())
 end
 
 

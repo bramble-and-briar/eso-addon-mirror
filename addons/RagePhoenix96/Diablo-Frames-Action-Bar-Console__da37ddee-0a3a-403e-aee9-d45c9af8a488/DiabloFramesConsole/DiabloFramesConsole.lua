@@ -1,4 +1,4 @@
--- Diablo Frames Console 0.1.7, GPL-3.0-or-later.
+-- Diablo Frames Console 0.1.8, GPL-3.0-or-later.
 -- Original art: Forsion. Original addon: BulDeZir.
 -- Gamepad HUD port: native active buttons, event-driven orbs, shared addon settings.
 local NAME = "DiabloFramesConsole"
@@ -39,6 +39,17 @@ end
 local function Anchor(control, point, relative, relativePoint, x, y)
     control:ClearAnchors()
     control:SetAnchor(point, relative, relativePoint, x or 0, y or 0)
+    local state = DFC.originals[control]
+    if state and state.anchors then
+        state.point, state.relative, state.relativePoint = point, relative, relativePoint
+        state.x, state.y = x or 0, y or 0
+    end
+end
+local function StillAnchoredByUs(control, state)
+    if not state.point or control:GetNumAnchors() ~= 1 then return false end
+    local valid, point, relative, relativePoint, x, y = control:GetAnchor(0)
+    return valid and point == state.point and relative == state.relative and relativePoint == state.relativePoint
+        and x == state.x and y == state.y
 end
 local function Texture(name, parent, file, width, height, level)
     local control = WINDOW_MANAGER:CreateControl(NAME .. name, parent, CT_TEXTURE)
@@ -168,7 +179,7 @@ function DFC:Build()
     self:CreatePool("Stamina", resource, COMBAT_MECHANIC_FLAGS_STAMINA, 0.5, 0, 75, 75, { 0.1, 0.9, 0.1 }).parent = resource
     local split = Texture("Split", resource, "Split.dds", 166, 166, 8)
     Anchor(split, CENTER, resource, CENTER)
-    -- Preserve native attribute bars while mounted / transformed (different power types).
+    -- The same label and line show mount stamina while riding.
     self.barName = Label("BarName", self.root, 320, 24)
     Anchor(self.barName, CENTER, self.root, BOTTOM, 0, -218)
     self.line = WINDOW_MANAGER:CreateControl(NAME .. "UltimateLine", self.root, CT_STATUSBAR)
@@ -278,7 +289,9 @@ end
 function DFC:RefreshBackBar()
     local category = GetActiveHotbarCategory()
     local normal = category == HOTBAR_CATEGORY_PRIMARY or category == HOTBAR_CATEGORY_BACKUP
-    self.barName:SetText(category == HOTBAR_CATEGORY_BACKUP and "BACK BAR ACTIVE" or normal and "FRONT BAR ACTIVE" or "SPECIAL BAR ACTIVE")
+    if not self.watchingMount then
+        self.barName:SetText(category == HOTBAR_CATEGORY_BACKUP and "BACK BAR ACTIVE" or normal and "FRONT BAR ACTIVE" or "SPECIAL BAR ACTIVE")
+    end
     if not normal or not self.active or self.zoning or not self.settings.backBar or IsUnitDead("player") then
         self:HideBackBar()
         return
@@ -310,33 +323,58 @@ function DFC:RefreshPowers()
         local value, maximum = GetUnitPower("player", powerType)
         self:UpdatePool(powerType, value, maximum)
     end
-    self:UpdateUltimate()
+    if self.watchingMount then self:UpdateMountStamina() else self:UpdateUltimate() end
 end
 function DFC:UpdateUltimate()
+    if self.watchingMount then return end
     local value = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_ULTIMATE)
     local cost = GetSlotAbilityCost(ACTION_BAR_ULTIMATE_SLOT_INDEX + 1, COMBAT_MECHANIC_FLAGS_ULTIMATE, GetActiveHotbarCategory())
     self.line:SetValue(cost and cost > 0 and Clamp((value or 0) / cost, 0, 1) or 0)
 end
--- A dismount event can arrive before IsMounted() changes. While ESO owns
--- the mount UI, check that single flag without rebuilding the HUD each tick.
+-- Keep the rider's green orb separate from the mount's stamina. An absent
+-- maximum during loading (or on a passenger seat) is not an exhausted mount.
+function DFC:UpdateMountStamina(value, maximum)
+    if not self.watchingMount then return end
+    if value == nil and COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA then
+        value, maximum = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA)
+    end
+    local percent = -1
+    if value and maximum and maximum > 0 then
+        percent = math.floor(Clamp(value / maximum, 0, 1) * 100 + 0.5)
+    end
+    if self.mountPercent == percent then return end
+    self.mountPercent = percent
+    self.line:SetHidden(percent < 0)
+    if percent >= 0 then
+        self.line:SetValue(percent / 100)
+        self.barName:SetText("MOUNT STAMINA " .. percent .. "%")
+    else
+        self.barName:SetText("MOUNTED")
+    end
+end
+-- Reuse the dismount check to pick up late power data without a second timer.
 function DFC:SetMountWatch(enabled)
     if self.watchingMount == enabled then return end
     self.watchingMount = enabled
+    self.mountPercent = nil
     if enabled then
+        self.line:SetColor(0.1, 0.9, 0.1, 1)
         EVENT_MANAGER:RegisterForUpdate(MOUNT_UPDATE, 500, function()
-            if self.watchingMount and not IsMounted() then self:QueueLayout() end
+            if not self.watchingMount then return end
+            if IsMounted() then self:UpdateMountStamina() else self:QueueLayout() end
         end)
     else
         EVENT_MANAGER:UnregisterForUpdate(MOUNT_UPDATE)
+        self.line:SetColor(0.73, 0.3, 0.035, 1)
+        self.line:SetHidden(false)
     end
 end
 function DFC:RefreshVisibility()
     local transformed = IsPlayerInWerewolfForm and IsPlayerInWerewolfForm() or false
-    local eligible = self.settings.enabled and IsInGamepadPreferredMode() and not transformed
+    self.active = self.settings.enabled and IsInGamepadPreferredMode() and not transformed
     local mounted = IsMounted()
-    self.active = eligible and not mounted
-    local dismounted = self.watchingMount and self.active and not self.zoning
-    self:SetMountWatch(eligible and mounted and not self.zoning)
+    local dismounted = self.watchingMount and not mounted and self.active and not self.zoning
+    self:SetMountWatch(self.active and mounted and not self.zoning)
     if dismounted then self:ScheduleRechecks() end
     self.fragment:SetHiddenForReason(NAME, not self.active or IsUnitDead("player"))
     if PLAYER_ATTRIBUTE_BARS_FRAGMENT then
@@ -444,7 +482,7 @@ function DFC:Layout()
     local function Place(button, offsetX, ultimate)
         if not button or not button.slot then return end
         self:Remember(button.slot)
-        if normalBar and not IsUnitDead("player") then self:CheckButtonSize(button, ultimate) end
+        if normalBar and not self.watchingMount and not IsUnitDead("player") then self:CheckButtonSize(button, ultimate) end
         Anchor(button.slot, CENTER, ZO_ActionBar1, CENTER, offsetX, 0)
         self:PlacePrompts(button)
     end
@@ -468,13 +506,13 @@ function DFC:QueueLayout()
         self:Layout()
     end, 100)
 end
--- Zone loads and dismounts can reapply the native style after the first layout.
+-- Zone loads and mount transitions can reapply the native style after the first layout.
 function DFC:ScheduleRechecks()
     local token = {}
     self.layoutToken = token
     local function recheck()
         if self.layoutToken ~= token or self.zoning or not self.active or not self.settings.enabled
-            or not IsInGamepadPreferredMode() or IsMounted() or IsUnitDead("player") then return end
+            or not IsInGamepadPreferredMode() or IsUnitDead("player") then return end
         self:Layout()
     end
     zo_callLater(recheck, 650)
@@ -506,7 +544,7 @@ function DFC:BuildSettings()
     local menu = library:AddAddon("Diablo Frames Console", { allowDefaults = false, allowRefresh = true })
     self.settingsMenu = menu
     menu.author = "BulDeZir, Forsion; Console Adaptation Contributors"
-    menu.version = "0.1.7"
+    menu.version = "0.1.8"
     local function Checkbox(label, key, enableKey)
         menu:AddSetting({
             type = library.ST_CHECKBOX, label = label, default = DEFAULTS[key],
@@ -577,8 +615,10 @@ function DFC:Initialize()
     end
     self:Build()
     self:BuildSettings()
-    local function LayoutEvent()
-        if not self.zoning then self:QueueLayout() end
+    local function LayoutEvent(event, mounted)
+        if self.zoning then return end
+        self:QueueLayout()
+        if event == EVENT_MOUNTED_STATE_CHANGED and mounted then self:ScheduleRechecks() end
     end
     local events = { EVENT_ADD_ONS_LOADED, EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED,
         EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, EVENT_HOTBAR_SLOT_UPDATED,
@@ -605,11 +645,15 @@ function DFC:Initialize()
         self:ScheduleRechecks()
     end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, function()
-        -- The native platform style is reapplied by ESO. Do not restore obsolete anchors over it.
+        -- ESO may already have applied the new platform style to some controls.
         self:HideBackBar()
         self.layoutToken = nil
         for control, state in pairs(self.originals) do
-            if state.anchors or state.rescaled then control:SetScale(state.scale) end
+            if StillAnchoredByUs(control, state) then
+                self:RestoreControl(control)
+            elseif state.anchors or state.rescaled then
+                control:SetScale(state.scale)
+            end
         end
         self.originals = {}
         self:QueueLayout()
@@ -619,6 +663,8 @@ function DFC:Initialize()
             if powerType == COMBAT_MECHANIC_FLAGS_ULTIMATE then
                 self:UpdateUltimate()
                 self:QueueUltimatePrompts()
+            elseif powerType == COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA then
+                self:UpdateMountStamina(value, maximum)
             else self:UpdatePool(powerType, value, maximum) end
         end
     end)

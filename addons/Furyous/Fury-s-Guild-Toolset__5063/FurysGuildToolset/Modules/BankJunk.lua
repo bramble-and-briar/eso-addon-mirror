@@ -8,24 +8,13 @@ local Junk = GT:RegisterModule("bankjunk", {})
 GT.BankJunk = Junk
 
 local NAME = "FurysGuildToolset_BankJunk"
-local TICK_MS = 200         -- how often a running clear-out looks whether the last move went through
-local STEP_MS = 150         -- pause between two moves
-local WAIT_MS = 6000        -- no change after this long: the move is tried again
-local BUSY_MS = 2500        -- the bank said it was busy: wait this long, then try again
-local MAX_TRIES = 5
-local SCAN_DELAY_MS = 1500  -- a big guild bank says "ready" a few times while it loads
-local FREE_SLOTS = 2
+local Job = GT.GuildBankJob
+local FREE_SLOTS, Plural, ItemName = Job.FREE_SLOTS, Job.Plural, Job.ItemName
+local BagStacks, CraftStack, Have, Move = Job.BagStacks, Job.CraftStack, Job.Have, Job.Move
+Job.Mix(Junk, NAME)
 
 -- What a mark is kept under: the item's name, so every item called the same is junk.
-function Junk.Key(link)
-    return zo_strformat("<<1>>", GetItemLinkName(link))
-end
-
--- one, many: ids of the whole count phrase ("%d stack", "%d stacks").
-local function Plural(n, one, many)
-    return string.format(GetString(n == 1 and one or many), n)
-end
-
+Junk.Key = ItemName
 
 Junk.defaults = {
     enabled = false,   -- every feature starts turned off on a new install
@@ -112,56 +101,6 @@ function Junk:NumMarks()
     return n
 end
 
--- Guild bank open / close
-
-function Junk:OnOpen()
-    self.list, self.allowed = nil, nil
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_ITEMS_READY, function() self:ScanSoon() end)
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_SELECTED, function() self:OnSelected() end)
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_ITEM_REMOVED, function() self:ScanSoon() end)
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_ITEM_ADDED, function() self:ScanSoon() end)
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_TRANSFER_ERROR, function() self:OnBusy() end)
-    if not self.keys then self:BuildKeys() end
-    if not KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then
-        KEYBIND_STRIP:AddKeybindButtonGroup(self.keys)
-    end
-end
-
-function Junk:OnClose()
-    if self.run then self:Abort(GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_BANK_CLOSED)) end
-    EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_ITEMS_READY)
-    EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_SELECTED)
-    EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_ITEM_REMOVED)
-    EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_ITEM_ADDED)
-    EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_TRANSFER_ERROR)
-    EVENT_MANAGER:UnregisterForUpdate(NAME .. "Scan")
-    if self.keys and KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then
-        KEYBIND_STRIP:RemoveKeybindButtonGroup(self.keys)
-    end
-    self.list = nil
-end
-
-function Junk:OnSelected()
-    if self.run then self:Abort(GetString(SI_FURYSGUILDTOOLSET_YOU_SWITCHED_TO_ANOTHER_GUILD_S)) end
-    self.list, self.allowed = nil, nil
-    self:UpdateKeys()
-end
-
-function Junk:ScanSoon()
-    if self.run then return end
-    EVENT_MANAGER:UnregisterForUpdate(NAME .. "Scan")
-    EVENT_MANAGER:RegisterForUpdate(NAME .. "Scan", SCAN_DELAY_MS, function()
-        EVENT_MANAGER:UnregisterForUpdate(NAME .. "Scan")
-        if IsGuildBankOpen() and not self.run then
-            if self.keys and not KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then
-                KEYBIND_STRIP:AddKeybindButtonGroup(self.keys)
-            end
-            self:Scan()
-            self:UpdateKeys()
-        end
-    end)
-end
-
 -- Can you take things out of this guild's bank?
 function Junk:Allowed(guildId)
     return guildId and guildId ~= 0
@@ -210,33 +149,14 @@ function Junk:KeyText()
         Plural(self.list and #self.list or 0, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY))
 end
 
-function Junk:UpdateKeys()
-    if self.keys and KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then
-        KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keys)
-    end
-end
-
--- The key strip and Bindings.xml can both pass on one key press: only the first counts.
-local lastPress = 0
-local function FirstPress()
-    local now = GetGameTimeMilliseconds()
-    if now - lastPress < 400 then return false end
-    lastPress = now
-    return true
-end
-
 function Junk.KeyPressed()
     local self = Junk
-    if not FirstPress() or not (self.sv and self.sv.enabled) or not IsGuildBankOpen() then return end
+    if not self:FirstPress() or not (self.sv and self.sv.enabled) or not IsGuildBankOpen() then return end
     if self.run then
         self:Stop()
     elseif self.list and #self.list > 0 then
         self:Ask()
     end
-end
-
-local function Name(link)
-    return zo_strformat("<<1>>", GetItemLinkName(link))
 end
 
 -- What will happen to each stack, told before it starts.
@@ -257,11 +177,7 @@ function Junk:Ask()
             GetString(SI_FURYSGUILDTOOLSET_CLEAR_THE_JUNK_ONCE_THE_RESTACK))
         return
     end
-    if GetNumBagFreeSlots(BAG_BACKPACK) < FREE_SLOTS then
-        GT.Theme.Alert(GetString(SI_FURYSGUILDTOOLSET_MAKE_ROOM_IN_YOUR_BAG), "warn", 2500,
-            string.format(GetString(SI_FURYSGUILDTOOLSET_CLEARING_JUNK_NEEDS_FREE_BAG_SLOTS), FREE_SLOTS))
-        return
-    end
+    if not self:HasRoom(SI_FURYSGUILDTOOLSET_CLEARING_JUNK_NEEDS_FREE_BAG_SLOTS) then return end
     local list, guildId = self.list, self.guildId
     -- Always asks first; the "Ask before starting" switch is gone.
     local count, doomed = { decon = 0, junk = 0, destroy = 0 }, {}
@@ -269,7 +185,7 @@ function Junk:Ask()
         local fate = Fate(BAG_GUILDBANK, entry.slot)
         count[fate] = count[fate] + 1
         if fate == "destroy" and #doomed < 6 then
-            doomed[#doomed + 1] = string.format("%d x %s", entry.count, Name(entry.link))
+            doomed[#doomed + 1] = string.format("%d x %s", entry.count, ItemName(entry.link))
         end
     end
     if count.destroy > #doomed then doomed[#doomed + 1] = GetString(SI_FURYSGUILDTOOLSET_AND_MORE_3) end
@@ -288,57 +204,22 @@ function Junk:Ask()
     end
     local body = string.format(GetString(SI_FURYSGUILDTOOLSET_OF_MARKED_JUNK_COME_OUT_OF),
         Plural(#list, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY), table.concat(lines, "\n"))
-    GT.Theme.Confirm(string.format(GetString(SI_FURYSGUILDTOOLSET_CLEAR_JUNK_OUT_OF_THE_GUILD), U.GuildName(guildId)), body,
-        GetString(SI_FURYSGUILDTOOLSET_CLEAR_JUNK), function()
-        if IsGuildBankOpen() and not self.run and GetSelectedGuildBankId() == guildId then
-            self:Start(list, guildId)
-        end
-    end)
+    self:AskStart(SI_FURYSGUILDTOOLSET_CLEAR_JUNK_OUT_OF_THE_GUILD, body, SI_FURYSGUILDTOOLSET_CLEAR_JUNK, list, guildId)
 end
 
--- Your bag and craft bag
-
--- Your bag's stacks of this item: { [slot] = count }
+-- Your bag's stacks of this item by slot: { [slot] = count }
 local function BagSlots(id)
     local out = {}
-    for _, data in pairs(SHARED_INVENTORY:GenerateFullSlotData(nil, BAG_BACKPACK)) do
-        if data.itemInstanceId == id then
-            out[data.slotIndex] = GetSlotStackSize(BAG_BACKPACK, data.slotIndex)
-        end
-    end
+    for _, s in ipairs(BagStacks(id)) do out[s.slot] = s.count end
     return out
-end
-
--- How many of this item are in your craft bag (ESO Plus), and its slot there.
-local function CraftStack(link, id)
-    local slot = GetItemLinkItemId(link)
-    if slot and slot > 0 and GetItemInstanceId(BAG_VIRTUAL, slot) == id then
-        return GetSlotStackSize(BAG_VIRTUAL, slot), slot
-    end
-    return 0, nil
-end
-
--- How many of this item you have in your bag and craft bag together.
-local function Have(entry)
-    local n = CraftStack(entry.link, entry.id)
-    for _, count in pairs(BagSlots(entry.id)) do n = n + count end
-    return n
-end
-
-local function Move(fromBag, fromSlot, toBag, toSlot, count)
-    if IsProtectedFunction("RequestMoveItem") then
-        CallSecureProtected("RequestMoveItem", fromBag, fromSlot, toBag, toSlot, count)
-    else
-        RequestMoveItem(fromBag, fromSlot, toBag, toSlot, count)
-    end
 end
 
 -- Running a clear-out: one stack at a time. The fields of `run` are listed in docs/CODE-NOTES.md.
 
 function Junk:Start(list, guildId)
-    self.run = { list = list, guildId = guildId, index = 0, decon = 0, junk = 0, destroyed = 0, left = {} }
-    self:UpdateKeys()
-    EVENT_MANAGER:RegisterForUpdate(NAME .. "Tick", TICK_MS, function() self:Tick() end)
+    self.run = { list = list, guildId = guildId, index = 0, decon = 0, junk = 0, destroyed = 0, left = {},
+        stopping = false }
+    self:StartTicking()
     self:Next()
 end
 
@@ -388,30 +269,24 @@ function Junk:Tick()
     if run.pauseUntil and now < run.pauseUntil then return end
     if run.check() then
         run.waiting, run.pauseUntil, run.tries = nil, nil, 0
-        zo_callLater(function() if self.run == run then self:Step() end end, STEP_MS)
+        zo_callLater(function() if self.run == run then self:Step() end end, Job.STEP_MS)
         return
     end
-    if run.pauseUntil or now - run.since > WAIT_MS then
+    if run.pauseUntil or now - run.since > Job.WAIT_MS then
         run.pauseUntil = nil
         run.tries = run.tries + 1
-        if run.tries > MAX_TRIES then
+        if run.tries > Job.MAX_TRIES then
             self:Abort(GetString(SI_FURYSGUILDTOOLSET_THE_GAME_DIDN_T_ANSWER))
             return
         end
         if run.phase == "take" and not StillThere(run.entry) then
             self:Abort(string.format(GetString(SI_FURYSGUILDTOOLSET_X_LEFT_THE_BANK_BUT_DIDN),
-                run.entry.count, Name(run.entry.link)))
+                run.entry.count, ItemName(run.entry.link)))
             return
         end
         run.since = now
         run.move()
     end
-end
-
--- "The guild bank is busy": wait a little, then look again.
-function Junk:OnBusy()
-    local run = self.run
-    if run and run.waiting then run.pauseUntil = GetGameTimeMilliseconds() + BUSY_MS end
 end
 
 -- After a move went through: find the bag slot that holds just what came out, then deal with it.
@@ -455,7 +330,8 @@ function Junk:Step()
         self:Act()
         return
     end
-    self:Next()   -- "act" went through
+    run.destroyed = run.destroyed + 1   -- "act" went through: only a destroy waits for the game
+    self:Next()
 end
 
 -- Deconstruct later, mark as junk, or destroy the bag slot that holds just what came out.
@@ -474,18 +350,11 @@ function Junk:Act()
         self:Next()
     else
         local id = run.entry.id
-        run.destroyed = run.destroyed + 1
         self:Wait(function() DestroyItem(BAG_BACKPACK, slot) end, function() return GetItemInstanceId(BAG_BACKPACK, slot) ~= id end)
     end
 end
 
-function Junk:Stop()
-    local run = self.run
-    if not run or run.stopping then return end
-    run.stopping = true
-    run.reason = GetString(SI_FURYSGUILDTOOLSET_YOU_STOPPED_IT)
-    self:UpdateKeys()
-end
+function Junk:Stop() self:StopSoon() end
 
 function Junk:Summary(run)
     local parts = {}
@@ -506,11 +375,8 @@ function Junk:Summary(run)
 end
 
 function Junk:End()
-    EVENT_MANAGER:UnregisterForUpdate(NAME .. "Tick")
     local run = self.run
-    self.run = nil
-    if IsGuildBankOpen() then self:ScanSoon() end
-    self:UpdateKeys()
+    self:EndRun()
     if #run.left > 0 then
         U.Print(GetString(SI_FURYSGUILDTOOLSET_LEFT_IN_YOUR_BAG_IT_JOINED), table.concat(run.left, ", "))
     end
@@ -610,7 +476,7 @@ end
 
 function Junk.KeyDecon()
     local self = Junk
-    if not FirstPress() or not (self.sv and self.sv.enabled) or not self.station then return end
+    if not self:FirstPress() or not (self.sv and self.sv.enabled) or not self.station then return end
     local list = self:DeconList()
     if #list == 0 then return end
     local function Go()

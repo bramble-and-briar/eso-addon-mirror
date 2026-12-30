@@ -1,0 +1,14 @@
+## Title: ShieldWatch
+## Description: A first test version, for shield healers. Lists what the game shows of the damage shields you put on your group, and draws an example of marks around people for the shields they are missing. It does not yet watch your group for you.
+## Author: Hopthings
+## Version: 0.1.1
+## AddOnVersion: 2
+## APIVersion: 101047 101051
+## OptionalDependsOn: LibHarvensAddonSettings
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+; The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc.
+; in the United States and/or other countries. All rights reserved.
+; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
+
+ShieldWatch.lua

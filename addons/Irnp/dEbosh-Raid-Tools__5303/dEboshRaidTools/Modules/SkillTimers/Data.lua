@@ -1,6 +1,6 @@
 -- Skill list. To add a morph: put its effect id into "effects".
-SkillTimers = {}
-local ST = SkillTimers
+RaidTools.SkillTimers = {}
+local ST = RaidTools.SkillTimers
 
 ST.name = "SkillTimers"
 

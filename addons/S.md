@@ -101,6 +101,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [sheathe timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Stabyoulous/sheathe-timer__08351567-4f9c-4c31-b737-46cea7c712bf) | Stabyoulous | Console | — |
 | [ShibUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shibui/ShibUI__4171) | Shibui | PC / Mac | 1.10.48 |
 | [Shields](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Shields__2621) | MrPikPik | PC / Mac | 2.2.2 |
+| [ShieldWatch (Test)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/ShieldWatch-Test__dc506bb1-c6c6-447c-9766-18d9da74d430) | Hopthings | Console | — |
 | [Shifty's Craft Cost Calculator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/shiftyshifter/Shifty-s-Craft-Cost-Calculator__4731) | shiftyshifter | PC / Mac | 1.1.0 |
 | [SHIM: Show Helm In coMbat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sunoo/SHIM-Show-Helm-In-coMbat__1018) | Sunoo | PC / Mac | 1.1 |
 | [Shissu Guild Tools Elsweyr Patch V1.3](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Splat/Shissu-Guild-Tools-Elsweyr-Patch-V1.3__2374) | Splat | PC / Mac | 1.3 |
@@ -334,7 +335,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Static's Furnishing Improvements](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Furnishing-Improvements__4447) | static_recharge | PC / Mac | 1.1.2 |
 | [Static's Letter Opener](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Letter-Opener__4368) | static_recharge | PC / Mac | 1.3.0 |
 | [Static's Quickslot Profiles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Quickslot-Profiles__1775) | static_recharge | PC / Mac | 2.3.0 |
-| [Static's Recruiter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Recruiter__3836) | static_recharge | PC / Mac | 3.0.3 |
+| [Static's Recruiter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Recruiter__3836) | static_recharge | PC / Mac | 4.0.0 |
 | [Static's Social Features](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Social-Features__4239) | static_recharge | PC / Mac | 2.0.2 |
 | [Statistically - keeping record of odds](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ek1/Statistically---keeping-record-of-odds__3042) | Ek1 | PC / Mac | 34.210422 |
 | [StatsForNerds](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/StatsForNerds__b9de0194-bc49-4ea7-9c65-b2db1caecca7) | Vixen_Hunny | Console | — |

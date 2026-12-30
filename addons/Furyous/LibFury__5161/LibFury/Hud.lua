@@ -303,12 +303,21 @@ function Hud.Play(key, times)
 end
 
 -- Lines: what a box can show, and the list each role ticks
--- The lines in the order of the list: everyone's, the role's own, then the other roles', the group's last.
+-- Whose a line is for this role: nil = everyone's. A line can be the own one of two roles (role and also). late =
+-- everyone's, but after the role's own.
+local LATE = "late"
+local function Owner(line, own)
+    if line.role == own or line.also == own then return own end
+    return line.late and LATE or line.role
+end
+
+-- The lines in the order of the list: everyone's, the role's own, everyone's late ones, then the other roles', the
+-- group's last.
 local function InOrder(lines, own)
     local list, heads = {}, {}
     local function Add(role)
         for _, line in ipairs(lines) do
-            if line.role == role then
+            if Owner(line, own) == role then
                 if #heads == 0 or heads[#heads].role ~= role then
                     heads[#heads + 1] = { role = role, at = #list + 1 }
                 end
@@ -318,6 +327,7 @@ local function InOrder(lines, own)
     end
     Add(nil)
     Add(own)
+    Add(LATE)
     for _, role in ipairs(ROLE_KEYS) do
         if role ~= own then Add(role) end
     end

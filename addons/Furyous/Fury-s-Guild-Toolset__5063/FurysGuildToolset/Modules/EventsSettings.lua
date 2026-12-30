@@ -7,11 +7,11 @@ local Events = GT.Events
 function Events:BuildSettings(options)
     self.panel = GT.Settings:AddPage("Events", GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), self:SettingsControls(), true)
     GT.Settings:AddPointer(options, GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), GetString(SI_FURYSGUILDTOOLSET_SIGN_UPS_FROM_SESH_POSTS_OR),
-        function() self:OpenSettings() end, function() return self.sv.enabled end)
+        function() LibAddonMenu2:OpenToPanel(self.panel) end, function() return self.sv.enabled end)
 end
 
 function Events:OpenSettings()
-    LibAddonMenu2:OpenToPanel(self.panel)
+    GT.Settings:ShowWindow(GetString(SI_FURYSGUILDTOOLSET_EVENTS_2))
 end
 
 function Events:SettingsControls()

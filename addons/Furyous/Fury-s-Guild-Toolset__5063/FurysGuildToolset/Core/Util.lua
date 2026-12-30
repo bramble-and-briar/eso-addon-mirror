@@ -109,6 +109,18 @@ function U.ShownDate(timestamp)
     return U.FormatDate(timestamp)
 end
 
+-- The 24 hours for a drop-down: "8 PM", or "20:00" with the 24-hour clock.
+function U.HourChoices()
+    local list, clock24 = {}, GT.Theme.Clock24()
+    for h = 0, 23 do
+        local h12 = h % 12
+        if h12 == 0 then h12 = 12 end
+        local label = clock24 and string.format("%02d:00", h) or string.format("%d %s", h12, h < 12 and "AM" or "PM")
+        list[#list + 1] = { id = h, label = label }
+    end
+    return list
+end
+
 function U.FormatGold(amount)
     if LibFury:HidesGold() then return LibFury.MASK_TEXT end   -- Stealth mode (LibFury)
     return LibFury.Num(amount or 0) .. "g"

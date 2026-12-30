@@ -1,5 +1,22 @@
 # Fury's DPS Toolset changelog
 
+## 2026.12.28.04
+- A kept fight now also holds every cast one by one: when, how much time was lost before it, the light attack before it and what the rotation bar asked for. It is for finding out where the time goes; the windows don't show it yet.
+- Size: about 40 letters more for each cast of a kept fight, 600 casts at most. Nothing new is read from the game.
+- Needs LibFury 2026.12.28.23 or newer.
+
+## 2026.12.28.03
+- Fixed: critical damage read 50% too low in Setup check, the fight sheet and What to fix, because the game's own number leaves out the 50% every character has. So the warning for going over the 125% cap came far too late. Fights you kept before show the right number too.
+- New lines to pick in Battle HUD: penetration, crit damage and more in the Meter, and new ones in most other boxes.
+- Needs LibFury 2026.12.28.21 or newer. **Restart the game once after this update.**
+
+## 2026.12.28.02
+- **Restart the game once after this update** (a reload of the UI is not enough): there is a new file.
+- New: the **Rotation bar**, your own skills in the order they are due, with the key on each. Turn it on in the settings or in Battle HUD, and open My skills with /fdps rotation.
+- **What to fix** has a new part, "What your skills did": damage per cast, casts and share for each of your skills, and the light attacks that hit nothing and why. My skills shows the same damage per cast.
+- Size: the rotation bar's settings are saved with yours, and a kept fight also keeps the damage per skill. While fights are kept, five more of the fight's events are read.
+- Needs LibFury 2026.12.28.04 or newer.
+
 ## 2026.12.28.01
 - Fixed: with "Keep fights" on and no box shown, a kept fight had no charges part (Crux, Molten Whip and the like). It has it now.
 

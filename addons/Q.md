@@ -29,6 +29,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Quest Tracker Improved](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Quest-Tracker-Improved__4864) | atharti | PC / Mac | 2.6 |
 | [Quest Tracker Toggle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SkullElf/Quest-Tracker-Toggle__4040) | SkullElf | PC / Mac | 1.4 |
 | [QuestArrow](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alabuzya/QuestArrow__4833) | alabuzya | PC / Mac | 0.2.2 |
+| [QuestBlocker - Auto-Abandon Unwanted Quests](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim-p/QuestBlocker---Auto-Abandon-Unwanted-Quests__5311) | tim-p | PC / Mac | 1.1.0 |
 | [QuestBoard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Zostrich/QuestBoard__5224) | Zostrich | PC / Mac | 1.0.2 |
 | [Questbound - Tracker, Nav & Auto Skip](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/brianmit/Questbound---Tracker-Nav-Auto-Skip__4893) | brianmit | PC / Mac | 1.1.0 |
 | [QuestHider](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/QuestHider__971a4033-0b4c-4976-ae00-90d61de66529) | j3ss. | Console | — |
@@ -46,6 +47,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Quick Junk And Destroy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FoG/Quick-Junk-And-Destroy__3535) | FoG | PC / Mac | 1.0.1 |
 | [Quick Menu](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/rockingdice/Quick-Menu__1816) | rockingdice | PC / Mac | 1.03 |
 | [Quick Scry Access](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/erikaulin/Quick-Scry-Access__5dd4a9f8-7f3d-4c60-9c5b-6853afce66ad) | erikaulin | Console | — |
+| [Quick Search](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/imPDA/Quick-Search__5332) | imPDA | PC / Mac | 1 |
 | [Quick Survey Opener](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Botch_00/Quick-Survey-Opener__4569) | Botch_00 | PC / Mac | 1.0 |
 | [QuickBind (Bind Uncollected Items Fast)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lazy/QuickBind-Bind-Uncollected-Items-Fast__4296) | lazy | PC / Mac | 1.1.0 |
 | [QuickCompass - Modified](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Phuein/QuickCompass---Modified__2471) | Phuein | PC / Mac | 1.0.1.18 |

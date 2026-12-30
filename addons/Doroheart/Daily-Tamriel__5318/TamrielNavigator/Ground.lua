@@ -27,9 +27,7 @@ Ground.Limits={markers=MAX_MARKERS,frameMs=FRAME_MS,replanMs=REPLAN_MS}
 -- between frames; report failures without writing per-frame chat.
 local function read(fn, ...)
     if type(fn) ~= "function" then return nil end
-    local ok,a,b,c,d,e = pcall(fn,...)
-    if ok then return a,b,c,d,e end
-    TN.NoteFailure("ground.read")
+    return fn(...)
 end
 local function finite(v)
     return type(v)=="number" and v==v and math.abs(v)<math.huge
@@ -72,14 +70,15 @@ local function hideMarkers()
 end
 function Ground.Hide()
     hideMarkers()
+    local hadRoute=state~=nil
     state,routeCache,mode,lastMotion=nil,nil,nil,nil
     movement=0
     history,nextHistory={},{}
     if scheduled or updateTicket then
         scheduled,updateTicket=false,nil
-        if EVENT_MANAGER then read(EVENT_MANAGER.UnregisterForUpdate,EVENT_MANAGER,UPDATE) end
+        read(EVENT_MANAGER.UnregisterForUpdate,EVENT_MANAGER,UPDATE)
     end
-    if TN.RoadGraph then TN.RoadGraph.Break() end
+    if hadRoute and TN.RoadGraph then TN.RoadGraph.Break() end
 end
 function Ground.Mode() return mode end
 
@@ -98,7 +97,10 @@ function Ground.SetEnabled(enabled)
     sessionEnabled=enabled
     if type(TN.saved)=="table" then TN.saved.groundEnabled=enabled end
     -- Do not affect the separate on-screen arrow or automatic route.
-    if not enabled then Ground.Hide() end
+    if not enabled then
+        Ground.Hide()
+        if Ground.StopRecording then Ground.StopRecording() end
+    elseif Ground.StartRecording then Ground.StartRecording() end
     return true
 end
 
@@ -113,26 +115,12 @@ local function grounded()
         and read(IsUnitFalling,"player")==false
 end
 
--- Invert the live local map projection with centered offsets on both raw
--- world axes. Verify its center, both axes, and projected target. This checks
--- for a map mismatch, clamping, degeneracy and wrong projection, rather than
--- guessing a fixed world-size scale or an axis orientation.
-local function direction(target)
-    if type(target)~="table" or not point(target.x,target.y)
-        or read(DoesCurrentMapMatchMapForPlayerLocation)~=true
-        or read(GetCurrentMapId)~=target.mapId then return end
-    local floor,count = read(GetMapFloorInfo)
-    if not finite(count) or count<0 then return end
-    if count>1 and (target.floor==nil or target.floor~=floor) then return end
-    if target.floor~=nil and floor~=target.floor then return end
-    local zone,x,y,z = read(GetUnitRawWorldPosition,"player")
-    if not finite(zone) or zone<=0 or zone~=target.zoneId
-        or not finite(x) or not finite(y) or not finite(z)
-        or (x==0 and z==0) then return end
-    local px,py,_,shown,symbolic = read(GetMapPlayerPosition,"player")
-    if shown~=true or symbolic~=false or not point(px,py) then return end
+-- Both ESO coordinate API pairs can represent the same map with different
+-- offsets. Calibrate only when the projected player position agrees with the
+-- native map pin, verify both axes and the round-trip to the target.
+local function projectDelta(fn,zone,x,y,z,px,py,target)
     local function proj(X,Y,Z)
-        local U,V = read(GetRawNormalizedWorldPosition,zone,X,Y,Z)
+        local U,V = read(fn,zone,X,Y,Z)
         if finite(U) and finite(V) then return U,V end
     end
     local u,v=proj(x,y,z)
@@ -166,6 +154,34 @@ local function direction(target)
     if not point(checkX,checkY) then return end
     local errX,errZ=inv(checkX-target.x,checkY-target.y)
     if not finite(errX) or not finite(errZ) or delta(errX,errZ,0,0)>180 then return end
+    return wx,wz,distance
+end
+
+local function direction(target)
+    if type(target)~="table" or not point(target.x,target.y)
+        or read(DoesCurrentMapMatchMapForPlayerLocation)~=true
+        or read(GetCurrentMapId)~=target.mapId then return end
+    local floor,count = read(GetMapFloorInfo)
+    if not finite(count) or count<0 then return end
+    if count>1 and (target.floor==nil or target.floor~=floor) then return end
+    if target.floor~=nil and floor~=target.floor then return end
+    local zone,x,y,z = read(GetUnitRawWorldPosition,"player")
+    if not finite(zone) or zone<=0 or zone~=target.zoneId
+        or not finite(x) or not finite(y) or not finite(z)
+        or (x==0 and z==0) then return end
+    local px,py,_,shown,symbolic = read(GetMapPlayerPosition,"player")
+    if shown~=true or symbolic~=false or not point(px,py) then return end
+    local wx,wz,distance=projectDelta(GetRawNormalizedWorldPosition,zone,x,y,z,px,py,target)
+    if not wx then
+        -- Some city submaps (e.g. Vastyr) return a raw normalized point
+        -- outside the map, while the paired ordinary world API agrees with
+        -- GetMapPlayerPosition. Project the horizontal displacement only;
+        -- retain the raw player origin used by rendering and the road graph.
+        local wzid,worldX,worldY,worldZ=read(GetUnitWorldPosition,"player")
+        if wzid~=zone or not finite(worldX) or not finite(worldY) or not finite(worldZ) then return end
+        wx,wz,distance=projectDelta(GetNormalizedWorldPosition,zone,worldX,worldY,worldZ,px,py,target)
+        if not wx then return end
+    end
     return {map=target.mapId,zone=zone,floor=floor,x=x,y=y,z=z,
         ux=wx/distance,uz=wz/distance,distance=distance,tx=x+wx,tz=z+wz}
 end
@@ -273,6 +289,54 @@ local function livePosition(s)
     if zone~=s.zone or not finite(x) or not finite(y) or not finite(z) or (x==0 and z==0) then return end
     return {map=s.map,zone=zone,floor=floor,x=x,y=y,z=z}
 end
+-- Learn routes while freely walking, even with no active quest. This runs
+-- only in the same allowed overland HUD/grounded state as ground arrows.
+-- No automated movement, no network transmission and no data from other addons.
+local RECORD_NAME="DailyTamrielRoadRecorder"
+local recording=false
+local recordTicket
+local function sampleRoad()
+    if not TN.RoadGraph then return end
+    if not Ground.IsEnabled() or not sceneAllowed() or not grounded() then
+        TN.RoadGraph.Break();return
+    end
+    if state and scheduled then return end -- active renderer already samples
+    local map=read(GetCurrentMapId)
+    local floor,count=read(GetMapFloorInfo)
+    local zone,x,y,z=read(GetUnitRawWorldPosition,"player")
+    local t=read(GetFrameTimeMilliseconds)
+    if not finite(map) or map<=0 or not finite(floor) or floor<0
+        or not finite(count) or count<0 or not finite(zone) or zone<=0
+        or not finite(x) or not finite(y) or not finite(z) or (x==0 and z==0) or not finite(t) then
+        TN.RoadGraph.Break();return
+    end
+    TN.RoadGraph.Record({map=map,zone=zone,floor=floor,x=x,y=y,z=z},t)
+end
+function Ground.StopRecording()
+    if recording or recordTicket then
+        recording,recordTicket=false,nil
+        EVENT_MANAGER:UnregisterForUpdate(RECORD_NAME)
+    end
+    if TN.RoadGraph then TN.RoadGraph.Break() end
+end
+function Ground.StartRecording()
+    if not Ground.IsEnabled() or recording or recordTicket then return false end
+    local ticket={}
+    recordTicket=ticket
+    -- Arm recovery before calling the engine: a thrown registration error
+    -- must be visible, but cannot leave a pending ticket permanently.
+    zo_callLater(function()
+        if recordTicket==ticket and not recording then Ground.StopRecording() end
+    end,350)
+    recording=TN.TryRegister(EVENT_MANAGER.RegisterForUpdate,RECORD_NAME,100,function()
+        if recordTicket~=ticket then return end
+        recording=true
+        sampleRoad()
+    end,"roads.update")
+    -- The event manager can defer nested registration; the first real
+    -- sample confirms it. Bound retry and never multiply recorder timers.
+    return recording
+end
 local function copy(p) return {x=p.x,y=p.y,z=p.z} end
 local function length(a,b)
     return math.sqrt((a.x-b.x)^2+(a.y-b.y)^2+(a.z-b.z)^2)
@@ -314,7 +378,7 @@ end
 local function getRoute(p,t)
     if not TN.RoadGraph then return end
     TN.RoadGraph.Record(p,t)
-    -- Bounded Dijkstra at most twice a second, even if the player leaves
+    -- Bounded A* at most twice a second, even if the player leaves
     -- a route. Frame updates between searches only trim the cached edges.
     if not lastSearchAt or t<lastSearchAt or t-lastSearchAt>=REPLAN_MS then
         lastSearchAt=t
@@ -430,12 +494,12 @@ local function renderFrame(t)
 end
 local function frame()
     local t=read(GetFrameTimeMilliseconds) or read(GetGameTimeMilliseconds)
-    local ok=pcall(renderFrame,t)
-    if not ok then TN.NoteFailure("ground.frame");Ground.Hide() end
+    renderFrame(t)
 end
 local function draw(g,r,t)
     if not Ground.IsEnabled() or not sceneAllowed()
-        or not r or r.external or r.otherFloor or r.level or r.inside or r.arrived
+        or not r or r.external or r.otherFloor or r.inside
+        or (r.level and not (r.approximate=="compass" and r.forceBearing and (r.level=="above" or r.level=="below")))
         or not finite(t) or not grounded() then Ground.Hide();return false end
     local p=direction(r.target)
     if not p then Ground.Hide();return false end
@@ -455,32 +519,22 @@ local function draw(g,r,t)
         -- reporting false/nil even though the next frame will run.
         local ticket={}
         updateTicket=ticket
-        local ok,accepted=pcall(EVENT_MANAGER.RegisterForUpdate,EVENT_MANAGER,UPDATE,FRAME_MS,function()
+        zo_callLater(function()
+            if updateTicket==ticket and not scheduled then
+                TN.NoteFailure("ground.update")
+                Ground.Hide()
+            end
+        end,300)
+        local accepted=EVENT_MANAGER:RegisterForUpdate(UPDATE,FRAME_MS,function()
             if updateTicket~=ticket then return end
             scheduled=true
             frame()
         end)
-        if not ok then
-            TN.NoteFailure("ground.update")
-            Ground.Hide();return false
-        end
-        if accepted==true then scheduled=true
-        else
-            -- Do not reset a queued timer every 150ms. Real rendering confirms
-            -- the registration, with a bounded timeout for genuine failures.
-            zo_callLater(function()
-                if updateTicket==ticket and not scheduled then
-                    TN.NoteFailure("ground.update")
-                    Ground.Hide()
-                end
-            end,300)
-        end
+        if accepted==true then scheduled=true end
     end
     return visible
 end
--- Fail closed if a client lacks a 3D-control method or API changes.
+-- Surface unexpected rendering failures to the native ESO error handler.
 function Ground.Draw(g,r,t)
-    local ok,result=pcall(draw,g,r,t)
-    if not ok then TN.NoteFailure("ground.draw");Ground.Hide();return false end
-    return result==true
+    return draw(g,r,t)==true
 end

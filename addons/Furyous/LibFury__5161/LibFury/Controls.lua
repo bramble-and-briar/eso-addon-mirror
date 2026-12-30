@@ -69,7 +69,7 @@ end
 
 -- Controls made from the LibFuryOn templates (L.Make): their mouse handlers come with the template and call
 -- the functions in control.furyOn, so giving a control in a list its handlers is no game call.
-L.OWN_EVENTS = { OnClicked = true, OnMouseEnter = true, OnMouseExit = true, OnMouseUp = true, OnMouseWheel = true,
+L.OWN_EVENTS = { OnClicked = true, OnMouseEnter = true, OnMouseExit = true, OnMouseUp = true, OnMouseWheel = true, OnMouseDown = true,
     OnEffectivelyShown = true, OnEffectivelyHidden = true }
 
 function L.Own(control, event, ...)
@@ -91,8 +91,8 @@ function L.OwnGetHandler(control, event, name)
 end
 
 -- A new control from a LibFuryOn template. kind: "Button", "DefaultButton" (the game's button), "Label",
--- "Texture" or "Control", with "Wheel" in front of Label or Control when the mouse wheel goes to it too.
--- own: its handlers, { OnClicked = fn, ... }.
+-- "Texture" or "Control", "Wheel" before Label or Control for the mouse wheel too, "DragControl" for mouse down
+-- and hidden. own: its handlers, { OnClicked = fn, ... }.
 function L.Make(name, parent, kind, own)
     local control = WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "LibFuryOn" .. kind)
     control.furyOn = own or {}

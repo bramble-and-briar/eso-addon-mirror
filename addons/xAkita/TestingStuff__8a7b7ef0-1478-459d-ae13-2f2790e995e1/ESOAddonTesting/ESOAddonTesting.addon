@@ -1,8 +1,8 @@
 ## Title: ESO Addon Testing
 ## Description: Configurable console UI styling test addon.
 ## Author: xAkita
-## Version: 0.1.24
-## AddOnVersion: 24
+## Version: 2026.12.30.34.1
+## AddOnVersion: 3435
 ## DependsOn: LibHarvensAddonSettings
 ## SavedVariables: ESOAddonTestingSavedVariables
 

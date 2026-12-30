@@ -1,0 +1,8 @@
+<Bindings>
+  <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+    <Category name="IR Helper">
+      <Action name="IRH_PROTECTOR"><Down>IRHelper.CallProtector()</Down></Action>
+      <Action name="IRH_MOVE"><Down>IRHelper.ToggleMove()</Down></Action>
+    </Category>
+  </Layer>
+</Bindings>

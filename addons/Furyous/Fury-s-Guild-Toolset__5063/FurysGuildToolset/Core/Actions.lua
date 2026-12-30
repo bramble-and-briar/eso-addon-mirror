@@ -632,7 +632,7 @@ function Actions.GetRemovalMail(job, reason)
     else
         return nil
     end
-    return subject, body:sub(1, MAIL_BODY_MAX)
+    return subject, LibFury.Cut(body, MAIL_BODY_MAX)
 end
 
 local function CurrentReason()

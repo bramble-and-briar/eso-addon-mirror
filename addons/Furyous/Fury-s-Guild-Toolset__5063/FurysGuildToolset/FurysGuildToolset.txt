@@ -1,11 +1,11 @@
-## Title: |cA08CFFFury's Guild Toolset|r |c8A86B0v2026.12.26.05|r
-## Description: Officer toolkit: bank theft and bank-space alerts, bank-hopper report, watchlist, automatic action log, member status and inactivity alerts, weekly trader sales, tax, bids, history log with export, recruiting, raffles, Discord sign-ups, weekly events mail, sesh calendar, Guild Crier.
+## Title: |cA08CFFFury's Guild Toolset|r |c8A86B0v2026.12.29.04|r
+## Description: Officer toolkit: bank theft and bank-space alerts, bank-hopper report, watchlist, automatic action log, member status and inactivity alerts, weekly trader sales, tax, bids, history log with export, recruiting, raffles, Discord sign-ups, weekly events mail, sesh calendar, messages.
 ## Author: Furyous
-## Version: 2026.12.26.05
-## AddOnVersion: 2026122605
+## Version: 2026.12.29.04
+## AddOnVersion: 2026122904
 ## APIVersion: 101051 101052
 ## SavedVariables: FuryGMT_SV
-## DependsOn: LibAddonMenu-2.0>=43 LibHistoire>=1112 LibCustomMenu>=730 LibAsync>=30106 LibFury>=2026122505
+## DependsOn: LibAddonMenu-2.0>=43 LibHistoire>=1112 LibCustomMenu>=730 LibAsync>=30106 LibFury>=2026122908
 ## OptionalDependsOn: FurysCommandCenter
 
 lang/strings.lua
@@ -19,6 +19,10 @@ Core/Actions.lua
 Core/DatePicker.lua
 UI/ReportWindow.xml
 UI/ReportWindow.lua
+UI/ReportMenus.lua
+UI/ReportRows.lua
+UI/ReportRefresh.lua
+UI/ReportExport.lua
 UI/AutoAlert.xml
 UI/RemoveDialog.xml
 UI/RecruitBar.xml
@@ -26,16 +30,27 @@ UI/EventsInput.xml
 UI/RaffleShow.xml
 UI/DatePicker.xml
 Modules/BankWatch.lua
+Modules/BankWatchCases.lua
+Modules/BankWatchTab.lua
 Modules/AutoLog.lua
 Modules/HopperWatch.lua
 Modules/BlacklistBy.lua
 Modules/EventLog.lua
 Modules/HistoryTab.lua
+Modules/HistoryTabLive.lua
+Modules/HistoryTabLists.lua
+Modules/HistoryTabFooter.lua
 Modules/BankReport.lua
+Modules/BankReportWindow.lua
 Modules/BankCapacity.lua
 Modules/Members.lua
+Modules/MembersList.lua
+Modules/MembersInactive.lua
+Modules/MembersActions.lua
+Modules/MembersTabs.lua
 Modules/RemovedMembers.lua
 Modules/Milestones.lua
+Modules/GuildBankJob.lua
 Modules/Restack.lua
 Modules/BankJunk.lua
 Modules/TraderWeek.lua
@@ -73,12 +88,18 @@ Modules/EventsInvite.lua
 Modules/EventsDiscord.lua
 Modules/EventsFinder.lua
 Modules/EventsSettings.lua
+Modules/EventsMailText.lua
 Modules/EventsMail.lua
+Modules/EventsMailPanel.lua
+Modules/EventsMailRemind.lua
 Modules/EventsMailFit.lua
 Modules/Calendar.lua
+Modules/CalendarPanel.lua
 Modules/GuildMail.lua
 Modules/GuildMailEdit.lua
 Modules/GuildInfo.lua
+Modules/GuildInfoFinder.lua
+Modules/GuildInfoRanks.lua
 Modules/Setup.lua
 Crier/Messages.lua
 Crier/Crier.lua
@@ -88,5 +109,6 @@ Crier/CrierTab.lua
 Crier/CrierTab.xml
 Crier/CrierSettings.lua
 Settings.lua
+SettingsKinds.lua
 UI/CommandCenter.lua
 Bindings.xml

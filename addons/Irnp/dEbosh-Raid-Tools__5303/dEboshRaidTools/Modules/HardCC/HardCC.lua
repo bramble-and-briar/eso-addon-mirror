@@ -1,7 +1,11 @@
+local L = RaidTools.L
 local ZO_SavedVars = RaidTools.SavedVars
 local LibAddonMenu2 = LibAddonMenu2 and RaidTools.LAM("HardCC")
 local EVENT_MANAGER = RaidTools.Events("HardCC", "HardCC")
 local NAME = "HardCC"
+local CONTROLS = "dEboshRaidTools_HardCC" -- префикс имён окон
+-- события, после которых персонаж снова двигается, даже если игра не сообщила о конце самого контроля
+local BREAK_FREE, CC_IMMUNITY, ROLL_DODGE = 16565, 28301, 28549
 
 -- порядок = приоритет: если висит несколько, показывается верхний
 -- seconds: сколько показывать, если игра не сообщила длительность
@@ -44,7 +48,7 @@ local function setBlur(value)
         blurred = value
     else
         blurFailed = true
-        d("Hard CC: игра не дала включить размытие: " .. tostring(err))
+        d(L("Hard CC: игра не дала включить размытие: ") .. tostring(err))
     end
 end
 
@@ -62,7 +66,30 @@ local function current()
     return best, bestId
 end
 
+-- снимает все контроли, кроме обездвиживания (root = true: только его).
+-- minAge: только что полученный контроль не трогаем, иначе он пропадёт сразу после появления
+local function release(root, minAge)
+    local time = now()
+    for id, cc in pairs(active) do
+        if (cc.type.key == "root") == root and time - cc.start >= minAge then
+            if debugOn then d(string.format(L("Hard CC: %s снят, id %d"), L(cc.type.name), id)) end
+            active[id] = nil
+        end
+    end
+end
+
+-- Игра прямо говорит, оглушён ли персонаж. Если нет, а обычное время контроля вышло,
+-- значит, отсчёт взят от другого эффекта того же умения.
+local function dropOverdue()
+    if not IsPlayerStunned or IsPlayerStunned() then return end
+    local time = now()
+    for id, cc in pairs(active) do
+        if not cc.test and cc.type.key ~= "root" and time - cc.start > cc.type.seconds + 0.5 then active[id] = nil end
+    end
+end
+
 local function update()
+    dropOverdue()
     local cc, id = current()
     local visible = sv.enabled and cc ~= nil
     setBlur(visible and sv.blur and hudShowing())
@@ -72,10 +99,10 @@ local function update()
     labelControl:SetHidden(not (preview or (visible and (sv.label or sv.timer))))
     if preview then
         iconControl:SetTexture("/esoui/art/icons/icon_missing.dds")
-        labelControl:SetText("перетащите мышью")
+        labelControl:SetText(L("перетащите мышью"))
     elseif visible then
         iconControl:SetTexture(GetAbilityIcon(id))
-        local text = sv.label and cc.type.name or ""
+        local text = sv.label and L(cc.type.name) or ""
         if sv.timer then text = text .. string.format(" %.1f", math.max(0, cc.finish - now())) end
         labelControl:SetText(text)
     end
@@ -102,6 +129,14 @@ local function onCombat(_, result, isError, abilityName, _, _, _, sourceType, _,
         hitValue, _, _, _, _, _, abilityId)
     if isError or targetType ~= COMBAT_UNIT_TYPE_PLAYER then return end
 
+    if abilityId == BREAK_FREE or abilityId == ROLL_DODGE then
+        if result ~= ACTION_RESULT_EFFECT_FADED and next(active) then
+            release(abilityId == ROLL_DODGE, 0)
+            update()
+        end
+        return
+    end
+
     if result == ACTION_RESULT_EFFECT_FADED then
         if active[abilityId] then
             active[abilityId] = nil
@@ -123,8 +158,8 @@ local function onCombat(_, result, isError, abilityName, _, _, _, sourceType, _,
     for _, ccType in ipairs(TYPES) do
         if ccType.result and result == ccType.result then
             if debugOn then
-                d(string.format("Hard CC: %s, id %d, %s, источник %d, значение %d",
-                    ccType.name, abilityId, abilityName, sourceType, hitValue))
+                d(string.format(L("Hard CC: %s, id %d, %s, источник %d, значение %d"),
+                    L(ccType.name), abilityId, abilityName, sourceType, hitValue))
             end
             -- свои умения (рывки, посадка на маунта) тоже дают "оглушение"
             if sourceType == COMBAT_UNIT_TYPE_PLAYER or sv.ignored[abilityId] or not sv[ccType.key] then return end
@@ -165,12 +200,12 @@ local function setUnlocked(value)
 end
 
 local function createWindow()
-    window = WINDOW_MANAGER:CreateTopLevelWindow(NAME .. "Window")
+    window = WINDOW_MANAGER:CreateTopLevelWindow(CONTROLS .. "Window")
     window:SetClampedToScreen(true)
-    iconControl = WINDOW_MANAGER:CreateControl(NAME .. "Icon", window, CT_TEXTURE)
+    iconControl = WINDOW_MANAGER:CreateControl(CONTROLS .. "Icon", window, CT_TEXTURE)
     iconControl:SetAnchor(CENTER, window, CENTER, 0, 0)
     iconControl:SetHidden(true)
-    labelControl = WINDOW_MANAGER:CreateControl(NAME .. "Label", window, CT_LABEL)
+    labelControl = WINDOW_MANAGER:CreateControl(CONTROLS .. "Label", window, CT_LABEL)
     labelControl:SetAnchor(TOP, window, BOTTOM, 0, 4)
     labelControl:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     labelControl:SetHidden(true)
@@ -187,7 +222,9 @@ local function createWindow()
 end
 
 local function test()
-    add(TYPES[1], GetSlotBoundId(3), 3) -- картинка первого умения на панели
+    local id = GetSlotBoundId(3) -- картинка первого умения на панели
+    add(TYPES[1], id, 3)
+    if active[id] then active[id].test = true end
 end
 
 local function createSettings()
@@ -204,7 +241,7 @@ local function createSettings()
         { type = "header", name = "На что реагировать" },
     }
     for _, ccType in ipairs(TYPES) do
-        options[#options + 1] = option("checkbox", zo_strformat("<<C:1>>", zo_strlower(ccType.name)), ccType.key)
+        options[#options + 1] = option("checkbox", zo_strformat("<<C:1>>", zo_strlower(L(ccType.name))), ccType.key)
     end
     for _, o in ipairs({
         { type = "header", name = "Картинка" },
@@ -237,10 +274,25 @@ local function onLoaded(_, addon)
     sv = ZO_SavedVars:NewAccountWide("HardCCSaved", 1, nil, defaults)
     createWindow()
     createSettings()
+    RaidTools.AddMover(setUnlocked, function() return sv.enabled end)
 
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_COMBAT_EVENT, onCombat)
     EVENT_MANAGER:AddFilterForEvent(NAME, EVENT_COMBAT_EVENT,
         REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    -- персонаж снова двигается: вырвался, контроль кончился или его сняли
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_STUNNED_STATE_CHANGED, function(_, stunned)
+        if debugOn then d(L("Hard CC: игра сообщила, оглушён: ") .. tostring(stunned)) end
+        if stunned or not next(active) then return end
+        release(false, 0.1)
+        update()
+    end)
+    EVENT_MANAGER:RegisterForEvent(NAME .. "Immunity", EVENT_EFFECT_CHANGED, function(_, change)
+        if change == EFFECT_RESULT_FADED or not next(active) then return end
+        release(false, 0.3)
+        update()
+    end)
+    EVENT_MANAGER:AddFilterForEvent(NAME .. "Immunity", EVENT_EFFECT_CHANGED,
+        REGISTER_FILTER_ABILITY_ID, CC_IMMUNITY, REGISTER_FILTER_UNIT_TAG, "player")
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_DEAD, clearAll)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, clearAll)
 
@@ -252,12 +304,12 @@ local function onLoaded(_, addon)
             setUnlocked(not unlocked)
         elseif args == "debug" then
             debugOn = not debugOn
-            d("Hard CC debug: " .. (debugOn and "вкл" or "выкл"))
+            d("Hard CC debug: " .. (debugOn and L("вкл") or L("выкл")))
         elseif ignore then
             sv.ignored[ignore] = not sv.ignored[ignore] or nil
             active[ignore] = nil
             update()
-            d(string.format("Hard CC: id %d %s", ignore, sv.ignored[ignore] and "игнорируется" or "снова учитывается"))
+            d(string.format("Hard CC: id %d %s", ignore, sv.ignored[ignore] and L("игнорируется") or L("снова учитывается")))
         else
             d("Hard CC: /hcc test | unlock | debug | ignore <id>")
         end

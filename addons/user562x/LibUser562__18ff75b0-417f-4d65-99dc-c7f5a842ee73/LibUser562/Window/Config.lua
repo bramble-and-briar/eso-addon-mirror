@@ -142,6 +142,7 @@ S.inputActive   = false
 S.registered    = false
 S.valueVersion  = 1
 S.pageEntries   = {}
+S.pageInside    = {}
 S.rootPages     = {}
 S.categoryEntries = {}
 S.lastRefreshMs = 0

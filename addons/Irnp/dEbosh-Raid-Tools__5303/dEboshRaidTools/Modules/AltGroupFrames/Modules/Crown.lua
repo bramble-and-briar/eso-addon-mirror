@@ -1,7 +1,7 @@
 -- Addition by @Irnp to the Alternative Group Frames (AGF) module.
 -- License: GPL-3.0, see LICENSE.
 -- Модуль: значок лидера.
-local M = ALTGF_MODULES
+local M = RaidTools.ALTGF_MODULES
 local TEX = "dEboshRaidTools/Modules/AltGroupFrames/textures/"
 local STYLES = {
 	[0] = { "Нет" }, -- без пути к текстуре значок не рисуется
@@ -19,19 +19,19 @@ M.AddDefaults({
 })
 
 local function ApplyCrown()
-	ALTGF_LEADER_ICON = STYLES[M.sv.CROWN_STYLE][2]
+	RaidTools.ALTGF_LEADER_ICON = STYLES[M.sv.CROWN_STYLE][2]
 end
 
-function ALTGF_FormatIcon(path, size)
+function RaidTools.ALTGF_FormatIcon(path, size)
 	-- красим только свои значки; маркеры цели и значки других аддонов остаются как есть
-	if path == ALTGF_LEADER_ICON and path:find(TEX, 1, true) then
+	if path == RaidTools.ALTGF_LEADER_ICON and path:find(TEX, 1, true) then
 		local color = ZO_ColorDef:New(unpack(M.sv.CROWN_COLOR))
 		return color:Colorize(zo_iconFormatInheritColor(path, size, size))
 	end
 	return zo_iconFormat(path, size, size)
 end
 
-CALLBACK_MANAGER:RegisterCallback(ALT_GROUP_FRAMES.EVENT.MANAGER_CREATED, function()
+CALLBACK_MANAGER:RegisterCallback(RaidTools.ALT_GROUP_FRAMES.EVENT.MANAGER_CREATED, function()
 	ApplyCrown()
 
 	local choices, values = {}, {}

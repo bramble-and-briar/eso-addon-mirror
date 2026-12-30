@@ -1,3 +1,4 @@
+local L = RaidTools.L
 local ZO_SavedVars = RaidTools.SavedVars
 local LibAddonMenu2 = LibAddonMenu2 and RaidTools.LAM("CrownPillar")
 local EVENT_MANAGER = RaidTools.Events("CrownPillar", "CrownPillar")
@@ -359,7 +360,9 @@ local function drawPillar(x, y, z, heading, time, width, alphaFactor, hole1, hol
             ranges = { { base, math.min(hole1, top) }, { math.max(hole2, base), top } }
         end
     end
-    local length, period = sv.segment, sv.segment + sv.gap
+    -- a damaged import may bring a zero here: the loop below would never end
+    local length = math.max(0.2, sv.segment)
+    local period = length + math.max(0, sv.gap)
     local phase = (time * sv.speed) % period
     -- a short pillar (under the crown) must not be all fade
     local fadeBottom = math.min(sv.fadeBottom, (top - base) * 0.25)
@@ -625,14 +628,14 @@ local function initSettings()
             if not v then
                 notes[i] = "Ничего не меняет: остаются ваши текущие настройки"
             elseif kind == "pillar" then
-                local text = "Узор: " .. STYLE_NAMES[indexOf(STYLES, v.style)]
-                if v.rainbow then text = text .. ", радуга" end
-                if v.motion then text = text .. ". Движение: " .. MOTION_NAMES[indexOf(MOTIONS, v.motion)] end
-                if v.flow then text = text .. ". Перелив: " .. FLOW_NAMES[indexOf(FLOWS, v.flow)] end
-                notes[i] = text .. (v.ground and ". С кругом под ногами" or ". Без круга под ногами")
+                local text = L("Узор: ") .. L(STYLE_NAMES[indexOf(STYLES, v.style)])
+                if v.rainbow then text = text .. L(", радуга") end
+                if v.motion then text = text .. L(". Движение: ") .. L(MOTION_NAMES[indexOf(MOTIONS, v.motion)]) end
+                if v.flow then text = text .. L(". Перелив: ") .. L(FLOW_NAMES[indexOf(FLOWS, v.flow)]) end
+                notes[i] = text .. (v.ground and L(". С кругом под ногами") or L(". Без круга под ногами"))
             else
-                notes[i] = "Фигура: " .. ICON_NAMES[indexOf(ICONS, v.icon)] .. ". Анимация: "
-                    .. ANIM_NAMES[indexOf(ANIMS, v.anim)] .. ". Аура: " .. AURA_NAMES[indexOf(AURAS, v.aura)]
+                notes[i] = L("Фигура: ") .. L(ICON_NAMES[indexOf(ICONS, v.icon)]) .. L(". Анимация: ")
+                    .. L(ANIM_NAMES[indexOf(ANIMS, v.anim)]) .. L(". Аура: ") .. L(AURA_NAMES[indexOf(AURAS, v.aura)])
             end
         end
         local tip = kind == "pillar"
@@ -779,17 +782,17 @@ local function onLoaded(_, addon)
     SLASH_COMMANDS["/pillar"] = function(args)
         if args == "test" then
             local on = togglePreview()
-            d("Crown Pillar: предпросмотр " .. (on and "включён" or "выключен")
-                .. (on and not sv.enabled and ", но модуль выключен: введите /pillar" or ""))
+            d(L("Crown Pillar: предпросмотр ") .. (on and L("включён") or L("выключен"))
+                .. (on and not sv.enabled and L(", но модуль выключен: введите /pillar") or ""))
         elseif args == "crown" then
             sv.crown = not sv.crown
-            d("Crown Pillar: корона " .. (sv.crown and "показана" or "скрыта"))
+            d(L("Crown Pillar: корона ") .. (sv.crown and L("показана") or L("скрыта")))
         elseif args == "column" then
             sv.pillar = not sv.pillar
-            d("Crown Pillar: столб " .. (sv.pillar and "показан" or "скрыт"))
+            d(L("Crown Pillar: столб ") .. (sv.pillar and L("показан") or L("скрыт")))
         else
             sv.enabled = not sv.enabled
-            d("Crown Pillar: " .. (sv.enabled and "включён" or "выключен"))
+            d("Crown Pillar: " .. (sv.enabled and L("включён") or L("выключен")))
         end
     end
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, function() preview = nil end)

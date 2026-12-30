@@ -374,7 +374,7 @@ end
 function TB:StatusText(guildId)
     local deadline = self:Deadline()
     local parts = { string.format(GetString(SI_FURYSGUILDTOOLSET_BIDDING_CLOSES_IN), U.GuildName(guildId),
-        GT.Theme.OsDate("%a %b %d %H:%M", deadline),
+        GT.Theme.OsDate("%a %b %d ", deadline) .. GT.Theme.Time(deadline),
         U.FormatDuration(deadline - GetTimeStamp())) }
     if not self.CanBid(guildId) then
         parts[#parts + 1] = GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_THERE_CAN_T_SEE)
@@ -434,56 +434,18 @@ end
 -- Travel to a trader with the game's own jumps, free ways first. Wayshrine travel that costs gold
 -- asks first.
 
-local zoneIds
-
-local function ZoneKey(name)
-    return (zo_strlower(zo_strformat("<<1>>", name or "")):gsub("[^%a]", ""))
-end
-
-local function ZoneId(zoneName)
-    if not zoneIds then
-        zoneIds = {}
-        for i = 1, GetNumZones() do
-            local zoneId = GetZoneId(i)
-            local key = ZoneKey(GetZoneNameById(zoneId))
-            if key ~= "" and (not zoneIds[key] or (CanJumpToPlayerInZone(zoneId) and not CanJumpToPlayerInZone(zoneIds[key]))) then
-                zoneIds[key] = zoneId
-            end
-        end
-    end
-    local key = ZoneKey(zoneName)
-    if zoneIds[key] then return zoneIds[key] end
-    for name, zoneId in pairs(zoneIds) do
-        if name:sub(1, #key) == key and CanJumpToPlayerInZone(zoneId) then return zoneId end
-    end
-    return nil
-end
-
 -- The known wayshrine in the zone that the trader's spot is named after, else any known one there.
 local function Wayshrine(zoneId, spot)
-    local zoneIndex = GetZoneIndex(zoneId)
     local want = zo_strlower(spot or "")
     want = (want:gsub(" outlaws refuge$", ""))
     want = (want:gsub("^%a+ of ", ""))
     want = (want:gsub(" wayshrine$", ""))
-    -- An exact name wins over one that only contains it (Grahtwood lists "Elden Root Temple" before
-    -- "Elden Root").
-    local first, firstName, near, nearName
-    for nodeIndex = 1, GetNumFastTravelNodes() do
-        local known, name, _, _, _, _, poiType = GetFastTravelNodeInfo(nodeIndex)
-        if known and poiType == POI_TYPE_WAYSHRINE and GetFastTravelNodePOIIndicies(nodeIndex) == zoneIndex
-                and not GetFastTravelNodeOutboundOnlyInfo(nodeIndex) then
-            name = zo_strformat("<<1>>", name)
-            local short = (zo_strlower(name):gsub(" wayshrine$", ""))
-            if want ~= "" and short == want then return nodeIndex, name end
-            if not near and want ~= "" and (zo_plainstrfind(short, want) or zo_plainstrfind(want, short)) then
-                near, nearName = nodeIndex, name
-            end
-            if not first then first, firstName = nodeIndex, name end
-        end
-    end
-    if near then return near, nearName end
-    return first, firstName
+    return LibFury.WayshrineIn(zoneId, function(name)
+        if want == "" then return nil end
+        local short = (name:gsub(" wayshrine$", ""))
+        if short == want then return "exact" end
+        return (zo_plainstrfind(short, want) or zo_plainstrfind(want, short)) and "near" or nil
+    end)
 end
 
 -- The wayshrine you stand at while its map is open. The game ignores travel to it, so say so.
@@ -496,115 +458,41 @@ end
 
 local TravelCost = LibFury.TravelCost
 
-local function PaidPort(t)
-    local nodeIndex, shrine = Wayshrine(t.zoneId, t.info.spot)
+local function PaidPort(info, zoneId)
+    local nodeIndex, shrine = Wayshrine(zoneId, info.spot)
     if not nodeIndex then
-        U.Print(GetString(SI_FURYSGUILDTOOLSET_NOBODY_YOU_CAN_JUMP_TO_FOR), t.info.zone)
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_NOBODY_YOU_CAN_JUMP_TO_FOR), info.zone)
         return
     end
-    if AlreadyThere(nodeIndex, shrine, t.info) then return end
+    if AlreadyThere(nodeIndex, shrine, info) then return end
     local cost = TravelCost()
     GT.Theme.Confirm(GetString(SI_FURYSGUILDTOOLSET_TRAVEL_COSTS_GOLD),
         string.format(GetString(SI_FURYSGUILDTOOLSET_NOBODY_YOU_CAN_JUMP_TO_FOR_2),
-        t.info.zone, shrine, cost and U.FormatGold(cost) or "gold", t.info.name, t.info.spot), nil, function()
-        TB:Traveling(t.info)
+        info.zone, shrine, cost and U.FormatGold(cost) or "gold", info.name, info.spot), nil, function()
+        TB:Traveling(info)
         FastTravelToNode(nodeIndex)
     end)
 end
 
-local function IsOpenZone(zoneId)
-    return zoneId ~= nil and zoneId ~= 0 and GetParentZoneId(zoneId) == zoneId and CanJumpToPlayerInZone(zoneId)
-end
-
-local OnlinePeople = LibFury.OnlinePeople
-
-local MAX_STONES = 3
-
-local function FindWays(zoneId)
-    local ways, stones = {}, {}
-    local here = GetZoneId(GetUnitZoneIndex("player"))
-    for _, p in ipairs(OnlinePeople()) do
-        if p.zoneId == zoneId then
-            ways[#ways + 1] = p
-        elseif p.zoneId ~= here and #stones < MAX_STONES and IsOpenZone(p.zoneId) then
-            p.stone = true
-            stones[#stones + 1] = p
-        end
-    end
-    for _, p in ipairs(stones) do ways[#ways + 1] = p end
-    return ways
-end
-
-local JUMP_EVENTS = "FurysGuildToolset_TraderJump"
-local TRAVEL_TIMEOUT_MS = 15000
-local RETRY_DELAY_MS = 2000
-local MAX_TRIES = 8
-local trip
-
-local function StopListening()
-    EVENT_MANAGER:UnregisterForEvent(JUMP_EVENTS, EVENT_SOCIAL_ERROR)
-    EVENT_MANAGER:UnregisterForEvent(JUMP_EVENTS, EVENT_PLAYER_DEACTIVATED)
-end
-
-local Jump
-
--- The same refusal twice in a row is about you (combat, a travel cooldown), so the trip stops.
-local function JumpFailed(t, reason)
-    StopListening()
-    t.token = nil
-    local way = t.ways[t.index]
-    U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO), way.key, (reason and reason ~= "") and reason
-        or GetString(SI_FURYSGUILDTOOLSET_THE_TRAVEL_DIDN_T_START))
-    if reason and reason ~= "" and reason == t.lastReason then
-        trip = nil
-        U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GAME_GAVE_THE_SAME_ANSWER))
-        return
-    end
-    t.lastReason = reason
-    zo_callLater(function()
-        if trip ~= t then return end
-        if t.index < #t.ways and t.tries < MAX_TRIES then
-            t.index = t.index + 1
-            Jump(t)
+-- A free trip to a trader's zone (LibFury tries the ways); without one, the paid wayshrine.
+local function FreePort(info, zoneId)
+    local trip = {}
+    function trip.Going(way)
+        if way.stone then
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_NOBODY_TO_PORT_TO_IN_PORTING), info.zone, way.key,
+                zo_strformat("<<C:1>>", GetZoneNameById(way.zoneId)), info.zone, info.name, info.spot)
         else
-            trip = nil
-            PaidPort(t)
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_PORTING_TO_FOR_FREE_THROUGH), info.zone, info.name, info.spot, way.key)
         end
-    end, RETRY_DELAY_MS)
-end
-
-Jump = function(t)
-    local way, info = t.ways[t.index], t.info
-    t.tries = t.tries + 1
-    local token = {}
-    t.token = token
-    if way.stone then
-        U.Print(GetString(SI_FURYSGUILDTOOLSET_NOBODY_TO_PORT_TO_IN_PORTING),
-            info.zone, way.key, zo_strformat("<<C:1>>", GetZoneNameById(way.zoneId)), info.zone, info.name, info.spot)
-    else
-        U.Print(GetString(SI_FURYSGUILDTOOLSET_PORTING_TO_FOR_FREE_THROUGH), info.zone, info.name, info.spot, way.key)
+        TB:Traveling(info)
     end
-    StopListening()
-    EVENT_MANAGER:RegisterForEvent(JUMP_EVENTS, EVENT_SOCIAL_ERROR, function(_, result)
-        if trip == t and t.token == token then JumpFailed(t, GetString("SI_SOCIALACTIONRESULT", result)) end
-    end)
-    EVENT_MANAGER:RegisterForEvent(JUMP_EVENTS, EVENT_PLAYER_DEACTIVATED, function()
-        if trip == t and t.token == token then
-            StopListening()
-            trip = nil
-        end
-    end)
-    TB:Traveling(info)
-    if way.kind == "group" then
-        JumpToGroupMember(way.name)
-    elseif way.kind == "friend" then
-        JumpToFriend(way.name)
-    else
-        JumpToGuildMember(way.name)
+    function trip.Failed(way, reason)
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO), way.key,
+            reason or GetString(SI_FURYSGUILDTOOLSET_THE_TRAVEL_DIDN_T_START))
     end
-    zo_callLater(function()
-        if trip == t and t.token == token then JumpFailed(t) end
-    end, TRAVEL_TIMEOUT_MS)
+    function trip.Stopped() U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GAME_GAVE_THE_SAME_ANSWER)) end
+    function trip.NoWay() PaidPort(info, zoneId) end
+    LibFury.FreeTrip(zoneId, trip)
 end
 
 function TB:Port(text)
@@ -614,7 +502,7 @@ function TB:Port(text)
             or GetString(SI_FURYSGUILDTOOLSET_THAT_TRADER))
         return
     end
-    local zoneId = ZoneId(info.zone)
+    local zoneId = LibFury.ZoneIdByName(info.zone)
     if not zoneId then
         U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_FIND_THE_ZONE), info.zone)
         return
@@ -629,14 +517,7 @@ function TB:Port(text)
             return
         end
     end
-    local ways = FindWays(zoneId)
-    if #ways == 0 then
-        trip = nil
-        PaidPort({ info = info, zoneId = zoneId })
-        return
-    end
-    trip = { info = info, zoneId = zoneId, ways = ways, index = 1, tries = 0 }
-    Jump(trip)
+    FreePort(info, zoneId)
 end
 
 -- Next trader: the first one on your list that has no bid in yet or a bid under your plan.

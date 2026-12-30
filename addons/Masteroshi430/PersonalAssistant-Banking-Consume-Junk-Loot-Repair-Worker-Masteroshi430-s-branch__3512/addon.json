@@ -18,7 +18,7 @@
     "PersonalAssistant"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3512/",
-  "fingerprint": "28c797fdef0aa00ebc14715fa573d7dc097fb29c76c3e0841376dd5f6cbbbcf7",
+  "fingerprint": "3b7d27b72b8eb867c97ed0e437caab124fda2d0a337c81683d69b3243040c235",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw12182.png",
     "https://cdn-eso.mmoui.com/preview/pvw12181.png",
@@ -34,11 +34,11 @@
   "source_id": "3512",
   "source_url": "https://www.esoui.com/downloads/info3512-PersonalAssistantBankingConsumeJunkLootRepairWorkerMasteroshi430sbranch.html",
   "stats": {
-    "downloads": 533626,
+    "downloads": 534972,
     "favorites": 178,
-    "monthly_downloads": 7036
+    "monthly_downloads": 8408
   },
   "title": "PersonalAssistant (Banking, Consume, Junk, Loot, Repair, Worker) [Masteroshi430's branch]",
-  "updated_at": 1798526962000,
-  "version": "2026.12.29"
+  "updated_at": 1798573492000,
+  "version": "2026.12.29-2"
 }

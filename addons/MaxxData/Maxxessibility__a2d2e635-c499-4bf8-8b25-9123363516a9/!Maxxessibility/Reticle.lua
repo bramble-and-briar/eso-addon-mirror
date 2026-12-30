@@ -1,8 +1,9 @@
 Maxxessibility = Maxxessibility or {}
 
--- 100% speed is ESO's normal reticle speed. Which icons the reticle sticks to is chosen per category (see MapIcons.lua).
+-- 100% speed is ESO's normal reticle speed. Both settings are global (not per Map Profile). stickyMode is "default" (ESO's own pull),
+-- "profile" (the Map Profile decides which icons are sticky, per category, see MapIcons.lua) or "disabled" (no icon is sticky).
 Maxxessibility.Reticle = {
-	Defaults = { reticleSpeed = 100 },
+	Defaults = { reticleSpeed = 100, stickyMode = "profile" },
 }
 
 local STICKY_METHODS = { "ConsiderPin", "SetStickyPin", "SetStickyPinFromNearestCandidate", "ClearNearestCandidate" }
@@ -45,6 +46,12 @@ function Maxxessibility.Reticle.Initialize(settings, isSticky)
 		map.GAMEPAD_MAP_MOVE_SCALE = baseSpeed * percent / 100
 	end
 
+	-- With the add-on switched off, ESO's own pull applies whatever the mode says.
+	local function Mode()
+		if not current.enabled then return "default" end
+		return current.stickyMode
+	end
+
 	local function Sticky(pin)
 		local ok, allowed = pcall(isSticky, pin)
 		return ok and allowed
@@ -60,7 +67,7 @@ function Maxxessibility.Reticle.Initialize(settings, isSticky)
 	end
 
 	local function Consider(sticky, pin, x, y)
-		if not current.enabled or not sticky.enabled or pin:IsHidden() then return end
+		if Mode() ~= "profile" or not sticky.enabled or pin:IsHidden() then return end
 		local group = pin:GetPinGroup()
 		if group ~= nil and not WORLD_MAP_MANAGER:AreStickyPinsEnabledForPinGroup(group) then return end
 		local distanceSq = pin:DistanceToSq(x, y)
@@ -79,7 +86,7 @@ function Maxxessibility.Reticle.Initialize(settings, isSticky)
 			Guard(Consider, sticky, pin, x, y)
 		end)
 		SecurePostHook(ZO_WorldMapStickyPin, "SetStickyPinFromNearestCandidate", function(sticky)
-			if current.enabled then Guard(sticky.SetStickyPin, sticky, candidate) end
+			if Mode() ~= "default" then Guard(sticky.SetStickyPin, sticky, candidate) end
 		end)
 	end
 

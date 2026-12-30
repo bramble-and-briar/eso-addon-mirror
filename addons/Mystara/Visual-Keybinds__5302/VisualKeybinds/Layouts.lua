@@ -3,6 +3,7 @@
 -- variants and the graphical mouse panel. Pure Lua 5.1, strictly read-only.
 
 VisualKeybinds = VisualKeybinds or {}
+local VisualKeybinds = VisualKeybinds
 
 local Layouts = {}
 VisualKeybinds.Layouts = Layouts
@@ -103,35 +104,35 @@ local function ResolveKeySet(explicitCodes, keyNameAliases)
     return codes
 end
 
--- Pre-resolved keycode sets for ESO OEM punctuation, numpad operators, and special keys
-local K_LSHIFT      = CollectKeyCodes(KEY_LSHIFT, KEY_SHIFT)
-local K_RSHIFT      = CollectKeyCodes(KEY_RSHIFT, KEY_SHIFT)
+-- Pre-resolved keycode sets using verified ESO KEY_* globals plus GetKeyName aliases
+local K_LSHIFT      = CollectKeyCodes(KEY_SHIFT)
+local K_RSHIFT      = CollectKeyCodes(KEY_SHIFT)
 local K_CTRL        = CollectKeyCodes(KEY_CTRL)
 local K_ALT         = CollectKeyCodes(KEY_ALT)
 local K_CMD         = CollectKeyCodes(KEY_COMMAND)
 
-local K_CAPSLOCK    = ResolveKeySet(CollectKeyCodes(KEY_CAPSLOCK, KEY_CAPS_LOCK), { "caps lock", "capslock" })
-local K_PRINTSCREEN = ResolveKeySet(CollectKeyCodes(KEY_PRINTSCREEN, KEY_PRINT_SCREEN), { "print screen", "prtsc" })
-local K_SCROLLLOCK  = ResolveKeySet(CollectKeyCodes(KEY_SCROLLLOCK, KEY_SCROLL_LOCK), { "scroll lock", "scrolllock" })
+local K_CAPSLOCK    = ResolveKeySet(CollectKeyCodes(KEY_CAPSLOCK), { "caps lock", "capslock" })
+local K_PRINTSCREEN = ResolveKeySet(CollectKeyCodes(KEY_PRINTSCREEN), { "print screen", "prtsc" })
+local K_SCROLLLOCK  = ResolveKeySet(CollectKeyCodes(KEY_SCROLLLOCK), { "scroll lock", "scrolllock" })
 local K_PAUSE       = ResolveKeySet(CollectKeyCodes(KEY_PAUSE), { "pause", "pause break" })
 
-local K_OEM_1       = ResolveKeySet(CollectKeyCodes(KEY_OEM_1, KEY_OEM_1_SEMICOLON, KEY_SEMICOLON), { ";", "semicolon" })
-local K_OEM_2       = ResolveKeySet(CollectKeyCodes(KEY_OEM_2, KEY_OEM_2_FORWARD_SLASH, KEY_SLASH, KEY_FORWARD_SLASH), { "/", "slash", "forward slash" })
-local K_OEM_3       = ResolveKeySet(CollectKeyCodes(KEY_OEM_3, KEY_OEM_3_GRAVE, KEY_GRAVE, KEY_TILDE), { "`", "~", "grave", "tilde" })
-local K_OEM_4       = ResolveKeySet(CollectKeyCodes(KEY_OEM_4, KEY_OEM_4_LEFT_BRACKET, KEY_LEFT_BRACKET), { "[", "left bracket" })
-local K_OEM_5       = ResolveKeySet(CollectKeyCodes(KEY_OEM_5, KEY_OEM_5_BACKSLASH, KEY_BACKSLASH), { "\\", "backslash" })
-local K_OEM_6       = ResolveKeySet(CollectKeyCodes(KEY_OEM_6, KEY_OEM_6_RIGHT_BRACKET, KEY_RIGHT_BRACKET), { "]", "right bracket" })
-local K_OEM_7       = ResolveKeySet(CollectKeyCodes(KEY_OEM_7, KEY_OEM_7_SINGLE_QUOTE, KEY_SINGLE_QUOTE, KEY_APOSTROPHE), { "'", "apostrophe", "single quote", "quote" })
-local K_OEM_102     = ResolveKeySet(CollectKeyCodes(KEY_OEM_102, KEY_OEM_102_BACKSLASH), { "<", "oem 102" })
-local K_OEM_MINUS   = ResolveKeySet(CollectKeyCodes(KEY_OEM_MINUS, KEY_MINUS), { "-", "minus", "hyphen" })
+local K_OEM_1       = ResolveKeySet(CollectKeyCodes(KEY_OEM_1_SEMICOLON), { ";", "semicolon" })
+local K_OEM_2       = ResolveKeySet(CollectKeyCodes(KEY_OEM_2_FORWARD_SLASH), { "/", "slash", "forward slash" })
+local K_OEM_3       = ResolveKeySet(CollectKeyCodes(KEY_OEM_3_TICK), { "`", "~", "grave", "tilde" })
+local K_OEM_4       = ResolveKeySet(CollectKeyCodes(KEY_OEM_4_LEFT_SQUARE_BRACKET), { "[", "left bracket" })
+local K_OEM_5       = ResolveKeySet(CollectKeyCodes(KEY_OEM_5_BACK_SLASH), { "\\", "backslash" })
+local K_OEM_6       = ResolveKeySet(CollectKeyCodes(KEY_OEM_6_RIGHT_SQUARE_BRACKET), { "]", "right bracket" })
+local K_OEM_7       = ResolveKeySet(CollectKeyCodes(KEY_OEM_7_SINGLE_QUOTE), { "'", "apostrophe", "single quote", "quote" })
+local K_OEM_102     = ResolveKeySet({}, { "<", "oem 102", "oem_102" })
+local K_OEM_MINUS   = ResolveKeySet(CollectKeyCodes(KEY_OEM_MINUS), { "-", "minus", "hyphen" })
 local K_OEM_PLUS    = ResolveKeySet(CollectKeyCodes(KEY_OEM_PLUS), { "=", "equals" })
 local K_OEM_COMMA   = ResolveKeySet(CollectKeyCodes(KEY_OEM_COMMA), { ",", "comma" })
 local K_OEM_PERIOD  = ResolveKeySet(CollectKeyCodes(KEY_OEM_PERIOD), { ".", "period" })
 
-local K_NP_DIVIDE   = ResolveKeySet(CollectKeyCodes(KEY_NUMPAD_DIVIDE, KEY_NUMPAD_SLASH, KEY_DIVIDE), { "numpad /", "num /", "numpad divide", "num divide", "keypad /", "kp /", "divide" })
-local K_NP_MULTIPLY = ResolveKeySet(CollectKeyCodes(KEY_NUMPAD_MULTIPLY, KEY_NUMPAD_STAR, KEY_MULTIPLY), { "numpad *", "num *", "numpad multiply", "num multiply", "keypad *", "kp *", "multiply", "*" })
-local K_NP_MINUS    = ResolveKeySet(CollectKeyCodes(KEY_NUMPAD_MINUS, KEY_NUMPAD_SUBTRACT, KEY_SUBTRACT), { "numpad -", "num -", "numpad subtract", "num subtract", "keypad -", "kp -", "subtract" })
-local K_NP_ADD      = ResolveKeySet(CollectKeyCodes(KEY_NUMPAD_ADD, KEY_NUMPAD_PLUS, KEY_ADD), { "numpad +", "num +", "numpad add", "num add", "keypad +", "kp +", "add", "+" })
+local K_NP_DIVIDE   = ResolveKeySet(CollectKeyCodes(KEY_NUMPAD_SLASH), { "numpad /", "num /", "numpad divide", "num divide", "keypad /", "kp /", "divide" })
+local K_NP_MULTIPLY = ResolveKeySet(CollectKeyCodes(KEY_NUMPAD_STAR), { "numpad *", "num *", "numpad multiply", "num multiply", "keypad *", "kp *", "multiply", "*" })
+local K_NP_MINUS    = ResolveKeySet(CollectKeyCodes(KEY_NUMPAD_MINUS), { "numpad -", "num -", "numpad subtract", "num subtract", "keypad -", "kp -", "subtract" })
+local K_NP_ADD      = ResolveKeySet(CollectKeyCodes(KEY_NUMPAD_ADD), { "numpad +", "num +", "numpad add", "num add", "keypad +", "kp +", "add", "+" })
 local K_NP_ENTER    = ResolveKeySet(CollectKeyCodes(KEY_NUMPAD_ENTER), { "numpad enter", "num enter", "keypad enter", "kp enter" })
 local K_NP_DOT      = ResolveKeySet(CollectKeyCodes(KEY_NUMPAD_DOT), { "numpad .", "num .", "numpad decimal", "num decimal", "keypad .", "kp .", "decimal" })
 
@@ -735,7 +736,7 @@ Layouts.MOUSE = {
             label = "Whl+",
             tooltipName = "Mouse Wheel Up",
             px = 84, py = 12, pw = 32, ph = 32,
-            keyCodes = CollectKeyCodes(KEY_MOUSE_WHEEL_UP),
+            keyCodes = CollectKeyCodes(KEY_MOUSEWHEEL_UP),
         },
         {
             id = "MOUSE_MIDDLE",
@@ -749,7 +750,7 @@ Layouts.MOUSE = {
             label = "Whl-",
             tooltipName = "Mouse Wheel Down",
             px = 84, py = 88, pw = 32, ph = 32,
-            keyCodes = CollectKeyCodes(KEY_MOUSE_WHEEL_DOWN),
+            keyCodes = CollectKeyCodes(KEY_MOUSEWHEEL_DOWN),
         },
         {
             id = "MOUSE_RIGHT",

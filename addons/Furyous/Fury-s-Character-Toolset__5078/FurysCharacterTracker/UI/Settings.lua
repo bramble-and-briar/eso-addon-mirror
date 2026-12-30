@@ -70,7 +70,7 @@ end
 
 local function TabOptions()
     local list = {
-        { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_TABS_TO_TRACK),
+        { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_TABS_TO_TRACK), furyRows = true,
             tip = GetString(SI_FURYSCHARACTERTRACKER_PICK_THE_TABS_YOU_USE_A) },
         { type = "description",
           text = GetString(SI_FURYSCHARACTERTRACKER_EACH_TAB_READS_ITS_OWN_PART_OF_YOUR) },
@@ -119,7 +119,7 @@ end
 
 local function CharacterOptions()
     local list = {
-        { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_CHARACTERS_TO_TRACK),
+        { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_CHARACTERS_TO_TRACK), furyRows = true,
             tip = GetString(SI_FURYSCHARACTERTRACKER_PICK_THE_CHARACTERS_ON_THE_BOARD) },
         { type = "description",
           text = GetString(SI_FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_EVERY_ACCOUNT_THAT_PLAYS) },
@@ -187,7 +187,7 @@ function Settings:Build()
             tooltip = GetString(SI_FURYSCHARACTERTRACKER_OPENS_THE_CHARACTER_BOARD_ALSO_FCT),
           func = function() CT.Window:Show() end },
         -- "on" while at least one of its switches is on.
-        { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_ALERTS_WHILE_YOU_PLAY),
+        { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_ALERTS_WHILE_YOU_PLAY), furyRows = true,
             tip = GetString(SI_FURYSCHARACTERTRACKER_CHAT_LINES_WHEN_RESEARCH_FINISHES_OR),
           state = function()
               for _, switch in ipairs(CT.TEXT.SWITCHES) do
@@ -200,6 +200,7 @@ function Settings:Build()
     for _, switch in ipairs(CT.TEXT.SWITCHES) do
         if switch.field == "openAtLogin" then
             boardSwitches[#boardSwitches + 1] = Checkbox(switch)
+            boardSwitches[1].furyOn = true   -- the small button of the Board row in the settings window
         else
             options[#options + 1] = Checkbox(switch)
         end
@@ -219,8 +220,8 @@ function Settings:Build()
             tip = GetString(SI_FURYSCHARACTERTRACKER_THE_OFFLINE_VIEWER_AND_THE_EXPORT) },
         { type = "description",
           text = GetString(SI_FURYSCHARACTERTRACKER_THE_OFFLINE_VIEWER_AND_THE_EXCEL_EXPORT_RUN) },
-        { type = "button", name = GetString(SI_LIBFURY_W_GET_THE_WINDOWS_TOOLS),
-          tooltip = GetString(SI_FURYSCHARACTERTRACKER_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB),
+        { type = "button", name = GetString(SI_FURYSCHARACTERTRACKER_GET_FURYS_TOOLS),
+          tooltip = GetString(SI_FURYSCHARACTERTRACKER_OPENS_THE_FURYS_TOOLS_PAGE),
           func = function() RequestOpenUnsafeURL(CT.toolsUrl) end },
 
         { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_EXPORT_TO_EXCEL_WINDOWS), sub = true },
@@ -232,7 +233,7 @@ function Settings:Build()
 
         { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_OFFLINE_VIEWER_WINDOWS), sub = true },
         { type = "description",
-          text = GetString(SI_FURYSCHARACTERTRACKER_OPEN_OFFLINE_VIEWER_CMD_SHOWS_EVERYTHING_SAVED) },
+          text = GetString(SI_FURYSCHARACTERTRACKER_OPEN_BOARD_SHOWS_EVERYTHING_SAVED) },
     }
     for _, option in ipairs(rest) do options[#options + 1] = option end
     for _, option in ipairs(TabOptions()) do options[#options + 1] = option end
@@ -249,6 +250,9 @@ function Settings:Build()
     options = Boxes(options)   -- each feature in its own box
     CT.Theme.MoreOptions(options)   -- the other Fury addons, at the very end (open)
     self.panel = LAM:RegisterAddonPanel("FurysCharacterTracker_Settings", panel)
+    -- The settings window: the same boxes as short rows (LibFury). The big button that opens it comes first.
+    self.window = CT.Theme.BoxDoor(options, { panel = self.panel, title = CT.displayName, version = CT.version,
+        start = function() CT.Walkthrough:Show() end, onHide = function() OnPanelClosed(self.panel) end })
     LAM:RegisterOptionControls("FurysCharacterTracker_Settings", options)
     CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed", OnPanelClosed)
     CT.Theme.StylePanel(self.panel)   -- glyph and Prose Antique title
@@ -259,5 +263,5 @@ function Settings:Open()
     for _, window in ipairs(CT.Windows()) do
         if not window[1]:IsHidden() then SCENE_MANAGER:HideTopLevel(window[1]) end
     end
-    LAM:OpenToPanel(self.panel)
+    self.window:Show()
 end

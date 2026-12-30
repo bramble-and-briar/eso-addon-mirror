@@ -4,6 +4,7 @@
 -- Ref: docs/adr/0004-objetivos-multiples-inferidos-por-reticula.md
 -- Ref: docs/adr/0012-savedvars-account-wide-y-migracion-por-personaje.md
 -- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
+-- Ref: docs/adr/0027-savedvars-account-wide-aisladas-por-megaservidor.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -17,9 +18,12 @@ function Addon:Initialize()
     local defaults = Addon.QuestRepository:GetDefaults()
     local svName = Addon.Constants.SAVED_VARS.NAME
     local svVersion = Addon.Constants.SAVED_VARS.VERSION
-    local savedVars = ZO_SavedVars:NewAccountWide(svName, svVersion, nil, defaults)
+    local worldName = GetWorldName()
+    local displayName = GetDisplayName()
+    local savedVars = ZO_SavedVars:NewAccountWide(svName, svVersion, nil, defaults, worldName)
     self.savedVars = savedVars
-    Addon.QuestRepository:MigrateCharacterSavedVars(_G[svName], GetDisplayName(), savedVars, GetCurrentCharacterId())
+    Addon.QuestRepository:MigrateLegacyDefaultProfile(_G[svName], displayName, worldName, savedVars, svVersion)
+    Addon.QuestRepository:MigrateCharacterSavedVars(_G[svName], displayName, savedVars, GetCurrentCharacterId())
 
     Addon.QuestRepository:Initialize(savedVars)
     if Addon.CoopTracker then

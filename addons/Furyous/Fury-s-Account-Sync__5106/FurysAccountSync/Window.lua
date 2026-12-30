@@ -16,6 +16,7 @@ local PARTS = {
     { key = "gear",  text = GetString(SI_LIBFURY_W_GEAR),           x = 550,
         tip = GetString(SI_FURYSACCOUNTSYNC_PUT_ON_THE_BUILD_S_ARMOR) },
 }
+local PART_GAP = 16   -- room between one box's words and the next box
 local chosenBuild
 local deleteArmed = false
 local replaceArmed       -- name of the build Save build asked about replacing
@@ -126,10 +127,12 @@ end
 
 local function MakePartBoxes(builds)
     local prefix = builds:GetName() .. "Part"
+    local free = 0   -- where the words of the box before end: a longer translation pushes the next box right
     for index, part in ipairs(PARTS) do
         local box = WINDOW_MANAGER:CreateControlFromVirtual(prefix .. index, builds, "FurysAccountSync_PartBox")
         box.furyPart = part
-        box:SetAnchor(TOPLEFT, builds, TOPLEFT, part.x, 138)
+        local x = zo_max(part.x, free)
+        box:SetAnchor(TOPLEFT, builds, TOPLEFT, x, 138)
         ZO_CheckButton_SetToggleFunction(box, PartToggled)
 
         local label = WINDOW_MANAGER:CreateControlFromVirtual(prefix .. "Label" .. index, builds, "FurysAccountSync_PartLabel")
@@ -138,6 +141,7 @@ local function MakePartBoxes(builds)
         label:SetColor(AS.Theme.TEXT:UnpackRGBA())
         label:SetText(part.text)
         label:SetAnchor(LEFT, box, RIGHT, 6, 0)
+        free = x + box:GetWidth() + 6 + zo_ceil(label:GetTextWidth()) + PART_GAP
         partBoxes[part.key] = box
     end
 end

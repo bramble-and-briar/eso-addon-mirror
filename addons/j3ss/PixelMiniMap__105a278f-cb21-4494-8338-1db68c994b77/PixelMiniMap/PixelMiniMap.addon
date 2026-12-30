@@ -1,0 +1,21 @@
+## Title: Pixel Mini Map
+## Description: A smooth retro pixel mini map with nearby alerts for undiscovered places, skyshards and lorebooks. Options are in Settings, Add-Ons.
+## Author: YourNameHere
+## Version: 2.0.0
+## AddOnVersion: 200
+## APIVersion: 101050 101051
+## SavedVariables: PixelMiniMapSV
+## OptionalDependsOn: LibHarvensAddonSettings LoreBooks
+## IsLibrary: false
+
+Core.lua
+Pixel.lua
+Data.lua
+Map.lua
+Nearby.lua
+Settings.lua
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax
+; Media Inc. or its affiliates. The Elder Scrolls® and related logos are
+; registered trademarks or trademarks of ZeniMax Media Inc. in the United
+; States and/or other countries. All rights reserved.

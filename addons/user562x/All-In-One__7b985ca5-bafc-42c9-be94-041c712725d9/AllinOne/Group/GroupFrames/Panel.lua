@@ -231,7 +231,10 @@ function GF:ApplyPosition()
     if not self.panel then return end
     local sv = Shared.SV()
     self.panel:ClearAnchors()
-    self.panel:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, sv.gfPosX, sv.gfPosY)
+    local screenW = GuiRoot:GetDimensions()
+    local width = self.panel:GetWidth() * (tonumber(sv.gfStretch) or 100) / 100
+    local x = zo_max(0, zo_min(sv.gfPosX, screenW - width))
+    self.panel:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x, sv.gfPosY)
     ME:ApplyStretch(self.panel, sv.gfStretch, 0, 0)
 end
 

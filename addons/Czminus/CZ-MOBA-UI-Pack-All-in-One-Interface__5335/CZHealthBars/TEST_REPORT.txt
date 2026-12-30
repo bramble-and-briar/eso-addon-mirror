@@ -1,0 +1,40 @@
+Offline validation for version 1.0.10
+- 259 new mock assertions passed using the actual Group.lua tick and
+  visibility lifecycle. Confirmed only NAMEPLATE_TYPE_GROUP_MEMBER_HEALTHBARS
+  is changed; SETTING_TYPE_NAMEPLATES and the documented
+  SETTINGS_SET_OPTION_DO_NOT_SAVE_TO_PERSISTED_DATA are explicit.
+- Cases: stable visible overlay, no repeated setting writes, no visible
+  bars, PvP, disabled setting, group departure, combat-only, complete
+  coverage, external overrides, already-hidden native bars, missing API,
+  failed write and restoration/retry.
+- Lua syntax checked for all five Lua files. Shield and Position modules
+  and original DDS texture are byte-identical to the supplied 1.0.9.
+  Core visual functions unchanged; README updated to describe the temporary
+  group-category setting and its limitations.
+- Live client verification is still required. Prior 1.0.9 test report
+  retained below for reference; those original tests were not rerun.
+
+Offline validation for version 1.0.9
+- Based on 1.0.8; added an independently toggleable red outline.
+- API 101051 native visualizer documentation and power-shield module confirm
+  ATTRIBUTE_VISUAL_TRAUMA / STAT_MITIGATION / ATTRIBUTE_HEALTH /
+  COMBAT_MECHANIC_FLAGS_HEALTH, with sequenced aggregate add/update/remove.
+- Independent native damage shield and healing absorption tracking tested.
+- Red outline is inside Trauma bounds at 9 effective scales, fractional
+  positions and widths, one physical pixel thick when room exists.
+  Toggle, disappearance, coexistence with white shield and party paths tested.
+- Default grey, previous blue-gray and invalid-style fallback tested; own and eligible party visual updates preserve geometry, actual values and other colors.
+- Lua 5.4 simulated API regression: 775,134 assertions passed.
+  Tests cover player and party Trauma, initial active snapshots, ordered and
+  replayed events, missing and invalid snapshots, confirmed newer zero,
+  partial healing, actual removal, simultaneous damage shield, proportion
+  and capped overflow, toggles and optional number, unaffected HP and damage
+  trail, death, PvP/duel exclusion, roster and activation cleanup, existing
+  party resource behavior, fixed 1,000-HP grid and physical pixel alignment.
+- Live LAM preview uses real rendering functions with illustrative values.
+  The external six-panel preview is a simulated render of the layout,
+  not a captured ESO client screenshot.
+- PC/Mac .txt manifest, dependencies, DXT5 texture and prior credits checked.
+  No new dependencies, external resources or data broadcasts.
+- Live client testing with a trial/dungeon healing-absorption debuff is
+  still required. Use /czhealth status while the effect is active.

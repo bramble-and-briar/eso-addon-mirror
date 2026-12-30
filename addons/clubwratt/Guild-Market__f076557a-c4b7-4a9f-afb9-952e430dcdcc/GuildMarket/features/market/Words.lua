@@ -142,7 +142,7 @@ for i = 1, #Words.FILTERS do
   if Words.FILTERS[i].id == "buyList" then
     Words.WITH_SHOPPING[#Words.WITH_SHOPPING + 1] = { id = Words.SHOPPING, kind = "tick", label = "Shopping List",
       default = false, alone = true,
-      about = "Shows only the items on your active Shopping List, with the best listing seen of each. The count is how many of them a trader has been seen to hold. While it is on, the other filters are set aside." }
+      about = "Shows only your active Shopping List: each of its saved searches with the items it finds, then the items you put on it, with the best listing seen of each. The count is how many of the items you put on it a trader has been seen to hold. While it is on, the other filters are set aside." }
   end
 end
 

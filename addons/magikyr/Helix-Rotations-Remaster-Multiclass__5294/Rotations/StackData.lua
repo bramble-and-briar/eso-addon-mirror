@@ -6,6 +6,7 @@
 
 
 Rotations = Rotations or {}
+local Rotations = Rotations
 Rotations.StackDB = Rotations.StackDB or {}
 local HelixStackDB = Rotations.StackDB
 
@@ -99,32 +100,34 @@ HelixStackDB.Rules = {
     },
 
     -- ---- Werwolf: Wildes & Brutales Blutbad (auf 3 Stacks hochziehen) ----
-    [137164] = {
-        name = "Wildes Blutbad",
+    [137185] = {
+        name = "wildes Blutbad",
         threshold = 3,
         operator = "<",
-        target = "player",
+        target = "reticleover",
         kind = "BUFF",
         only = false,
         procPriority = 2,
-		refreshLead = 2.5,
-        skillIds = { 137164 },
-        matchNames = {},
-        note = "Wildes Blutbad bis 3 Stacks priorisieren, danach verlängerten DoT auf dem Ziel auslaufen lassen",
+        refreshLead = 2.5,
+        skillIds = { 137164, 137185 },
+        matchNames = { "wildes blutbad", "feral carnage" },
+        note = "Wildes Blutbad (Debuff 137185) bis 3 Stacks auf dem Ziel aufbauen",
     },
-    [137184] = {
-        name = "Brutales Blutbad",
+    [137257] = {
+        name = "brutales Blutbad",
         threshold = 3,
         operator = "<",
-        target = "player",
+        target = "reticleover",
         kind = "BUFF",
         only = false,
         procPriority = 2,
-		refreshLead = 2.5,
-        skillIds = { 137184 },
-        matchNames = {},
-        note = "Brutales Blutbad bis 3 Stacks priorisieren, danach verlängerten DoT auf dem Ziel auslaufen lassen",
+        refreshLead = 2.5,
+        skillIds = { 137184, 137257 },
+        matchNames = { "brutales blutbad", "brutal carnage" },
+        note = "Brutales Blutbad (Debuff 137257) bis 3 Stacks auf dem Ziel aufbauen",
     },
+
+
 }
 
 

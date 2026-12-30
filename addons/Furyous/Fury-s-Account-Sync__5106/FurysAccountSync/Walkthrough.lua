@@ -37,6 +37,16 @@ end
 
 local function NotMain() return not AS.IsMain() end
 
+-- One of the three "same on all this account's characters" switches, as in settings > 1. Main account.
+local function Same(sv, field, name, tooltip, Copy)
+    return { type = "checkbox", name = GetString(name), tooltip = GetString(tooltip), disabled = NotMain,
+        getFunc = function() return sv[field] end,
+        setFunc = function(on)
+            sv[field] = on
+            if on and AS.IsMain() and not AS.IsMainChar() then Copy() end
+        end }
+end
+
 local function StepMain()
     local sv = AS.SV()
     return { title = SI_FURYSACCOUNTSYNC_SH2_TITLE, idea = SI_FURYSACCOUNTSYNC_SH2_IDEA, controls = {
@@ -52,6 +62,13 @@ local function StepMain()
           suggested = true, tooltip = GetString(SI_FURYSACCOUNTSYNC_ON_THE_MAIN_ACCOUNT_SAVES_A_2), disabled = NotMain,
           getFunc = LibFury.SvGet(sv, "autoSnapshot"),
           setFunc = LibFury.SvSet(sv, "autoSnapshot") },
+        G.Text(SI_FURYSACCOUNTSYNC_SH2_6),
+        Same(sv, "mainSettings", SI_FURYSACCOUNTSYNC_SAME_GAME_SETTINGS_ON_ALL_THIS,
+            SI_FURYSACCOUNTSYNC_THE_GAME_KEEPS_ITS_SETTINGS_PER, function() AS.CopySettingsHere() end),
+        Same(sv, "mainKeys", SI_FURYSACCOUNTSYNC_SAME_KEYBINDS_ON_ALL_THIS_ACCOUNT,
+            SI_FURYSACCOUNTSYNC_THE_GAME_KEEPS_KEYBINDS_PER_CHARACTER, function() AS.CopyKeysHere() end),
+        Same(sv, "mainLayout", SI_FURYSACCOUNTSYNC_SAME_CHAT_AND_METER_SPOTS_ON,
+            SI_FURYSACCOUNTSYNC_THE_GAME_KEEPS_THE_CHAT_WINDOW, function() AS.CopyLayoutHere() end),
         G.Know(SI_FURYSACCOUNTSYNC_SH2_5),
     } }
 end

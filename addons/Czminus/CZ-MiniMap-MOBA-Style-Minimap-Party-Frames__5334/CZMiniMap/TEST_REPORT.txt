@@ -1,0 +1,10 @@
+CZ MiniMap 1.0.0 — release verification
+Passed 10899 offline mocked assertions; Lua syntax checks passed.
+Compared beta.6 and 1.0.0: executable Lua identical except release-version labels; all 156 DDS byte-identical, 140 portraits. Both DDS headers and power-of-two dimensions validated. Saved-variable schema, defaults, required and optional dependencies unchanged. PC/Mac .txt manifest and API 101051 retained.
+Checked README, COPYRIGHT, PORTRAIT_CREDIT, AI disclosure, dependency and credits listing, and upload packaging against ESOUI's current author guidance.
+Official references:
+https://www.esoui.com/forums/showthread.php?t=10790
+https://www.esoui.com/forums/showthread.php?t=9865
+https://www.esoui.com/forums/showthread.php?t=11
+https://account.elderscrollsonline.com/add-on-terms
+No executables, network clients, bundled external add-ons, hidden files, nested archives or copied game assets. Native/API and interface references only. Offline checks are not ESOUI approval or independent in-game verification.

@@ -376,11 +376,14 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [CyroQuickslots](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Gerrit/CyroQuickslots__3134) | Gerrit | PC / Mac | 1.31.1 |
 | [Cyrotivity](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/aldericon/Cyrotivity__1996) | aldericon | PC / Mac | 11.0 |
 | [CZ Collection Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Collection-Assistant__5305) | Czminus | PC / Mac | 1.2.4 |
+| [CZ Combat HUD – Animated MOBA-Style HUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Combat-HUD-Animated-MOBA-Style-HUD__5333) | Czminus | PC / Mac | 1.2.4 |
 | [CZ Danger Alert](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Danger-Alert__5320) | Czminus | PC / Mac | 1.0.6 |
 | [CZ Death Screen](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Death-Screen__5324) | Czminus | PC / Mac | 1.1.1 |
 | [CZ Encounter Guide](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Encounter-Guide__5309) | Czminus | PC / Mac | 1.2.1 |
-| [CZ Health Bars – MOBA-Inspired Overhead HUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Health-Bars-MOBA-Inspired-Overhead-HUD__5327) | Czminus | PC / Mac | 1.0.6 |
+| [CZ Health Bars – MOBA-Inspired Overhead HUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Health-Bars-MOBA-Inspired-Overhead-HUD__5327) | Czminus | PC / Mac | 1.0.10 |
 | [CZ Mini Games](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Mini-Games__5310) | Czminus | PC / Mac | 1.2.4 |
+| [CZ MiniMap – MOBA-Style Minimap & Party Frames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-MiniMap-MOBA-Style-Minimap-Party-Frames__5334) | Czminus | PC / Mac | 1.0.0 |
+| [CZ MOBA UI Pack – All-in-One Interface](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-MOBA-UI-Pack-All-in-One-Interface__5335) | Czminus | PC / Mac | 1.0.0 |
 | [CZ NPC Subtitles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-NPC-Subtitles__5306) | Czminus | PC / Mac | 1.2.2 |
 | [CZ Quickslot Wheel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Quickslot-Wheel__5326) | Czminus | PC / Mac | 1.1.1 |
-| [CZ Ultra-Realistic Map Overhaul&#65281;](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Ultra-Realistic-Map-Overhaul__5325) | Czminus | PC / Mac | 1.2.6 |
+| [CZ Ultra-Realistic Map Overhaul&#65281;](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Ultra-Realistic-Map-Overhaul__5325) | Czminus | PC / Mac | 1.3.12 |

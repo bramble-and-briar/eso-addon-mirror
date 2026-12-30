@@ -1,3 +1,5 @@
+local HavocBigPack, BAG_VIRTUAL, MOUSE_BUTTON_INDEX_LEFT, TOPLEFT, ipairs, math, table, tonumber = HavocBigPack, BAG_VIRTUAL, MOUSE_BUTTON_INDEX_LEFT, TOPLEFT, ipairs, math, table, tonumber
+local tostring, type, unpack = tostring, type, unpack
 -- Havoc BigPack: local, event-driven loot and experience feed.
 local ADDON="HavocBigPack"
 local EM,WM=EVENT_MANAGER,WINDOW_MANAGER
@@ -7,7 +9,7 @@ local W,H,N=330,48,8
 local gold={.94,.76,.39,1}
 local xpIcon="EsoUI/Art/Icons/Icon_Experience.dds"
 local defaults={enabled=true,items=true,playerXP=true,skillXP=false,companionXP=true,currency=true,scale=100,duration=7}
-local function tr(de,en)return HavocBigPackLocale.IsGerman() and de or en end
+local function tr(de,en)return HavocBigPack.Locale.IsGerman() and de or en end
 local function rect(c,p,x,y,w,h)c:ClearAnchors();c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y);c:SetDimensions(w,h)end
 local function box(p,x,y,w,h,color,edge)
     local c=WM:CreateControl(nil,p,CT_BACKDROP);rect(c,p,x,y,w,h);c:SetEdgeTexture("",1,1,1,0);c:SetCenterColor(unpack(color));c:SetEdgeColor(unpack(edge or gold));c:SetMouseEnabled(false);return c
@@ -41,7 +43,7 @@ end
 local function render()
     if not root then return end
     local now=GetFrameTimeMilliseconds()
-    local editing=cfg.enabled and HavocBigPackLocale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
+    local editing=cfg.enabled and HavocBigPack.Locale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
     local hud=SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui") or SCENE_MANAGER:IsShowing("loot")
     for i=#entries,1,-1 do
         if now-entries[i].updated>(cfg.duration or 7)*1000 or (entries[i].filter and not cfg[entries[i].filter]) then table.remove(entries,i) end
@@ -121,7 +123,7 @@ end
 local function loaded(_,name)
     if name~=ADDON then return end
     EM:UnregisterForEvent(ADDON.."Loot",EVENT_ADD_ON_LOADED)
-    cfg=ZO_SavedVars:NewAccountWide("HavocBigPackSettings",1,"Loot",defaults)
+    cfg=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,"Loot",defaults)
     if not cfg.simpleFeedV1 then cfg.skillXP=false;cfg.simpleFeedV1=true end
     root=WM:CreateTopLevelWindow(ADDON.."LootFeed");root:SetDimensions(W,(H+3)*N);root:SetDrawLayer(DL_OVERLAY);root:SetMouseEnabled(false);root:SetHidden(true)
     rows={}
@@ -145,7 +147,12 @@ local function loaded(_,name)
     grip:SetHandler("OnMouseUp",function(_,key)if key==MOUSE_BUTTON_INDEX_LEFT then stop()end end)
     grip:SetHandler("OnMouseWheel",function(_,delta)cfg.scale=math.max(60,math.min(250,cfg.scale+(delta>0 and 5 or -5)));position()end)
     EM:RegisterForEvent(ADDON.."LootDrag",EVENT_GLOBAL_MOUSE_UP,function(_,key)if key==MOUSE_BUTTON_INDEX_LEFT then stop()end end)
-    EM:RegisterForEvent(ADDON.."LootItem",EVENT_INVENTORY_SINGLE_SLOT_UPDATE,inventory)
+    -- Separate registrations implement OR between the two bags; filters within each registration are ANDed.
+    for _,bag in ipairs({BAG_BACKPACK,BAG_VIRTUAL}) do
+        local ns=ADDON.."LootItem"..bag
+        EM:RegisterForEvent(ns,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,inventory)
+        EM:AddFilterForEvent(ns,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_BAG_ID,bag,REGISTER_FILTER_IS_NEW_ITEM,true)
+    end
     EM:RegisterForEvent(ADDON.."LootXp",EVENT_EXPERIENCE_GAIN,experience)
     EM:RegisterForEvent(ADDON.."LootSkill",EVENT_SKILL_XP_UPDATE,skillExperience)
     EM:RegisterForEvent(ADDON.."LootCompanion",EVENT_COMPANION_EXPERIENCE_GAIN,companionExperience)

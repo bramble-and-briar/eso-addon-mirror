@@ -1,0 +1,9 @@
+## Title: Right To Left Target Bar
+## Description: The default target and boss health bars, draining from right to left.
+## Author: Melancholy
+## Version: 1.0
+## AddOnVersion: 6
+## APIVersion: 101051 101052
+
+RightToLeftTargetBar.xml
+RightToLeftTargetBar.lua

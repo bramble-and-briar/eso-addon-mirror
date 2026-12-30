@@ -224,6 +224,7 @@ Inner.AddPart(function(T)
         T.SkinButton(start)
         start:SetHandler("OnClicked", onClick)
         T.Tip(start, tip)
+        T.KeepStart(start)
         return start
     end
 end)

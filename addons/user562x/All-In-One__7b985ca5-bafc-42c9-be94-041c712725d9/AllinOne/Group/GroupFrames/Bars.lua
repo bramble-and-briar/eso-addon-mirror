@@ -116,6 +116,45 @@ function Bar:SetHidden(hidden)
 end
 
 --------------------------------------------------
+-- Thin Lines
+--------------------------------------------------
+local Line = {}
+Line.__index = Line
+
+function Shared.ThinLine(name, parent, level, color)
+    local line = setmetatable({ parent = parent, color = color }, Line)
+    line.body = Shared.Solid(name, parent, level, color)
+    line.cap = Shared.Texture(name .. "Cap", parent, level)
+    line.cap:SetTexture(CORNER_TEXTURE)
+    line.cap:SetColor(color[1], color[2], color[3], color[4])
+    return line
+end
+
+function Line:Place(y, height, width, radius, cornerTop)
+    self.y, self.height, self.width, self.radius = y, height, width, radius
+    self.top = 0.75 + (y - cornerTop) / radius * 0.25
+    self.bottom = 0.75 + (y + height - cornerTop) / radius * 0.25
+    self.cap:ClearAnchors()
+    self.cap:SetAnchor(TOPLEFT, self.parent, TOPLEFT, 0, y)
+end
+
+function Line:Fill(pct, visible, rounded)
+    local width = visible and zo_floor(self.width * zo_clamp(pct, 0, 1)) or 0
+    local cap = rounded and zo_min(width, self.radius) or 0
+    self.cap:SetHidden(cap <= 0)
+    if cap > 0 then
+        self.cap:SetDimensions(cap, self.height)
+        self.cap:SetTextureCoords(0, cap / self.radius * 0.25, self.top, self.bottom)
+    end
+    self.body:SetHidden(width <= cap)
+    if width > cap then
+        self.body:ClearAnchors()
+        self.body:SetAnchor(TOPLEFT, self.parent, TOPLEFT, cap, self.y)
+        self.body:SetDimensions(width - cap, self.height)
+    end
+end
+
+--------------------------------------------------
 -- Icons
 --------------------------------------------------
 local MASK_TOP   = "AllinOne/Textures/Group/masktop.dds"

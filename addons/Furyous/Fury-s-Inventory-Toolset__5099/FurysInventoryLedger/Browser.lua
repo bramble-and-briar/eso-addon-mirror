@@ -5,11 +5,10 @@
 -- Find box.
 
 local FIL = FurysInventoryLedger
+FIL.browserInner = {}   -- what the Browser files share
+local I = FIL.browserInner
 
 FIL.BROWSER_SCENE = "FurysInventoryLedgerBrowser"
-
-local ROW_HEIGHT = 46
-local WHERE_MAX  = 4         -- places named on a row's second line before "+N more"
 local DOCK_GAP   = 30        -- space between the window and the game's bag panel
 local REFRESH_MS = 400       -- after an item moves while the window is open
 
@@ -24,11 +23,9 @@ local DOCK_SCENES = {
 
 local built = false
 local open = false   -- true from the moment the window starts to show (the game unhides it a moment later)
-local win, list
 local fragment
 local drops = {}             -- filter name -> drop-down button (LibFury drop-downs)
-local picks = {}             -- filter name -> 0 (everything) or { [value] = true }; remembered
-local choicesOf = {}         -- filter name -> { { id =, label = }, ... }, the "all" line first
+I.picks = {}             -- filter name -> 0 (everything) or { [value] = true }; remembered
 local PICKERS = {
     Account = { all = GetString(SI_FURYSINVENTORYLEDGER_ALL_ACCOUNTS), width = 210,
         tip = GetString(SI_FURYSINVENTORYLEDGER_ACCOUNTS_NONE_TICKED_SHOWS_EVERY_ACCOUNT) },
@@ -41,677 +38,11 @@ local PICKERS = {
     Trait = { all = GetString(SI_FURYSINVENTORYLEDGER_ANY_TRAIT), width = 127,
         tip = GetString(SI_FURYSINVENTORYLEDGER_TRAIT_ONLY_TRAITS_YOU_OWN_ARE) },
 }
-local typeButtons = {}       -- display category -> button
-local pickedTypes = {}       -- display category -> true; empty = every type
-local sortKey, sortUp = "name", true
-local entries, entriesRev    -- every item, grouped, built from the saved data
-local traitsSeen             -- trait name -> true, for the Trait picker (by name)
-local accountsKey            -- the accounts the Account picker was filled with
-local traitsKey              -- the traits the Trait picker was filled with
+I.pickedTypes = {}       -- display category -> true; empty = every type
+I.sortKey, I.sortUp = "name", true
+-- I.entries, I.entriesRev: every item, grouped, built from the saved data
+-- I.traitsSeen: trait name -> true, for the Trait picker (by name)
 local listening = false
-
--- What each item is (cached per link)
--- The game's own inventory tabs, in the game's order. All first.
-local TYPES = {
-    ITEM_TYPE_DISPLAY_CATEGORY_ALL,
-    ITEM_TYPE_DISPLAY_CATEGORY_WEAPONS,
-    ITEM_TYPE_DISPLAY_CATEGORY_ARMOR,
-    ITEM_TYPE_DISPLAY_CATEGORY_JEWELRY,
-    ITEM_TYPE_DISPLAY_CATEGORY_CONSUMABLE,
-    ITEM_TYPE_DISPLAY_CATEGORY_CRAFTING,
-    ITEM_TYPE_DISPLAY_CATEGORY_FURNISHING,
-    ITEM_TYPE_DISPLAY_CATEGORY_COMPANION,
-    ITEM_TYPE_DISPLAY_CATEGORY_MISCELLANEOUS,
-}
--- Checked in this order; the first that fits is the item's type. Misc catches the rest.
-local CHECK_ORDER = {
-    ITEM_TYPE_DISPLAY_CATEGORY_WEAPONS,
-    ITEM_TYPE_DISPLAY_CATEGORY_ARMOR,
-    ITEM_TYPE_DISPLAY_CATEGORY_JEWELRY,
-    ITEM_TYPE_DISPLAY_CATEGORY_CONSUMABLE,
-    ITEM_TYPE_DISPLAY_CATEGORY_CRAFTING,
-    ITEM_TYPE_DISPLAY_CATEGORY_FURNISHING,
-}
-
-local infoCache = {}
-
-local function LinkCategory(link)
-    if GetItemLinkActorCategory(link) == GAMEPLAY_ACTOR_CATEGORY_COMPANION then
-        return ITEM_TYPE_DISPLAY_CATEGORY_COMPANION
-    end
-    for _, cat in ipairs(CHECK_ORDER) do
-        if ZO_ItemFilterUtils.IsItemLinkFilterDataInItemTypeDisplayCategory(link, cat) then return cat end
-    end
-    return ITEM_TYPE_DISPLAY_CATEGORY_MISCELLANEOUS
-end
-
-local function ItemInfo(link)
-    local info = infoCache[link]
-    if info then return info end
-    info = {}
-    if link:find(":collectible:", 1, true) then
-        local id = GetCollectibleIdFromLink(link)
-        info.name = zo_strformat(SI_TOOLTIP_ITEM_NAME, GetCollectibleName(id))
-        info.icon = GetCollectibleIcon(id)
-        info.cat = ITEM_TYPE_DISPLAY_CATEGORY_FURNISHING
-        info.quality = ITEM_DISPLAY_QUALITY_NORMAL
-        info.key = "c" .. tostring(id)
-    else
-        local base = FIL.LinkBase(link)   -- name, set, quality number (cached there too)
-        info.name = base.name or ""
-        info.set = base.set or ""
-        info.quality = base.qnum or ITEM_DISPLAY_QUALITY_NORMAL
-        info.icon = GetItemLinkInfo(link)
-        info.equip = GetItemLinkEquipType(link)
-        info.armor = GetItemLinkArmorType(link)
-        info.trait = GetItemLinkTraitInfo(link)
-        -- Companion gear has its own trait numbers with the same names, so the picker lists and
-        -- matches traits by name (each name once)
-        if info.trait and info.trait ~= ITEM_TRAIT_TYPE_NONE then
-            info.traitName = GetString("SI_ITEMTRAITTYPE", info.trait)
-        end
-        info.cat = LinkCategory(link)
-        -- One row per item, kept apart only where it matters: gear by quality, trait and level.
-        local id = GetItemLinkItemId(link)
-        if info.equip ~= EQUIP_TYPE_INVALID then
-            info.key = table.concat({ id, info.quality, info.trait or 0, GetItemLinkRequiredChampionPoints(link),
-                GetItemLinkRequiredLevel(link) }, ":")
-        else
-            info.key = tostring(id)
-        end
-    end
-    info.lowName = zo_strlower(info.name)
-    info.lowSet = zo_strlower(info.set or "")
-    infoCache[link] = info
-    return info
-end
-
--- The data: every item on every account, one entry per item, with each place it sits in
-local function ShortAccount(acctKey)
-    return acctKey:match("^(%S+)") or acctKey
-end
-
--- The list is built one container at a time, so it can be made in small steps after the window opens
--- (see "Refreshing in steps" below) as well as all at once. And a container one item at a time
--- (AddOne), so a step is one item.
-local function ContainerPlace(cont, acctKey)
-    local kind = FIL.PlaceKind(cont)
-    if not kind then return nil end
-    -- a guild bank is the same on every account, so it carries no @name
-    local label = (kind == "guildbank" and "" or FIL.AccountPrefix(acctKey)) .. FIL.PlaceLabel(cont)
-    return { kind = kind, label = label, acct = acctKey }
-end
-
--- Adds one item of a container to a build { byKey, out, traits }.
-local function AddOne(b, place, it)
-    local info
-    if it.l then
-        info = ItemInfo(it.l)
-    elseif it.n and not it.cur then
-        -- placed furniture with no link: its name only
-        info = infoCache["name:" .. it.n]
-        if not info then
-            info = { name = it.n, lowName = zo_strlower(it.n), lowSet = "", key = "n" .. it.n,
-                     cat = ITEM_TYPE_DISPLAY_CATEGORY_FURNISHING, quality = ITEM_DISPLAY_QUALITY_NORMAL }
-            infoCache["name:" .. it.n] = info
-        end
-    end
-    if not info then return end
-    local entry = b.byKey[info.key]
-    if not entry then
-        entry = { info = info, link = it.l, places = {}, byLabel = {} }
-        b.byKey[info.key] = entry
-        b.out[#b.out + 1] = entry
-    end
-    local label = place.label
-    local p = entry.byLabel[label]
-    if not p then
-        p = { label = label, kind = place.kind, acct = place.acct, qty = 0 }
-        entry.byLabel[label] = p
-        entry.places[#entry.places + 1] = p
-    end
-    p.qty = p.qty + it.q
-    -- How many of them could be sold (market value): not bound, not stolen, not a guild bank's
-    if place.kind ~= "guildbank" and FIL.Price.Sellable(it) then p.sell = (p.sell or 0) + it.q end
-    if info.traitName and info.traitName ~= "" then b.traits[info.traitName] = true end
-end
-
--- Adds one whole container to a build.
-local function AddContainer(b, cont, acctKey)
-    local place = ContainerPlace(cont, acctKey)
-    if not place then return end
-    for _, it in ipairs(FIL.Items(cont)) do AddOne(b, place, it) end
-end
-
--- Puts the items in name order. Only the names are sorted, by the game itself, and each name brings
--- its items along: that is far fewer steps than comparing the items two by two.
-local function SortByName(list)
-    local names, byName = {}, {}
-    for _, entry in ipairs(list) do
-        local low = entry.info.lowName
-        local same = byName[low]
-        if same then
-            same[#same + 1] = entry
-        else
-            byName[low] = { entry }
-            names[#names + 1] = low
-        end
-    end
-    table.sort(names)
-    local at = 0
-    for _, low in ipairs(names) do
-        for _, entry in ipairs(byName[low]) do
-            at = at + 1
-            list[at] = entry
-        end
-    end
-end
-
--- The last step of a build: each item's places, most first, and the items in name order (the
--- window's usual order, so showing them by name needs no sorting of the whole list again).
-local function MostFirst(x, y)
-    if x.qty ~= y.qty then return x.qty > y.qty end
-    return x.label < y.label
-end
-
-local function FinishBuild(b)
-    for _, entry in ipairs(b.out) do
-        table.sort(entry.places, MostFirst)
-    end
-    SortByName(b.out)
-    traitsSeen = b.traits
-    return b.out
-end
-
-local function NewBuild()
-    return { byKey = {}, out = {}, traits = {} }
-end
-
-local function BuildEntries()
-    local b = NewBuild()
-    FIL.EachContainer(function(cont, acctKey) AddContainer(b, cont, acctKey) end, true, FIL.GuildBanksOn())
-    return FinishBuild(b)
-end
-
-local function Entries()
-    if FIL.HasPending() then FIL.FlushPending() end
-    if not entries or entriesRev ~= FIL.dataRev then
-        entries = BuildEntries()
-        entriesRev = FIL.dataRev
-    end
-    return entries
-end
-
--- Multi-select pickers (the game's own dropdown, with several picks)
-local function Picked(name)
-    local value = picks[name]
-    if type(value) == "table" and next(value) then return value end
-    return nil
-end
-
-local function PickedNames(name)
-    local names, value = {}, picks[name]
-    if type(value) ~= "table" then return names end
-    for _, c in ipairs(choicesOf[name] or {}) do
-        if value[c.id] then names[#names + 1] = c.label end
-    end
-    return names
-end
-
--- Draws a picker's button: what is ticked, or "3 picked" when the names do not fit.
-local function PaintPicker(name)
-    local T, button, def = FIL.Theme, drops[name], PICKERS[name]
-    if not button or not choicesOf[name] then return end
-    T.SetDrop(button, { choices = choicesOf[name], value = picks[name], multi = true, allId = 0, tip = def.tip,
-        onPick = function(value)
-            picks[name] = value
-            PaintPicker(name)
-            FIL.RefreshBrowser()
-        end })
-    picks[name] = button.furyDrop.value
-    local room = def.width or button:GetWidth()
-    local names = PickedNames(name)
-    if #names > 1 and room > 0 and button:GetLabelControl():GetTextWidth() + 16 > room then
-        button:SetText(string.format(GetString(SI_LIBFURY_PICKED), #names) .. T.ARROW)
-    end
-    if def.width then button:SetWidth(def.width) end
-end
-
--- Fills a picker with { name, value } choices. Ticks whose value is still offered stay.
-local function Fill(name, choices)
-    local offered = { { id = 0, label = PICKERS[name].all } }
-    for _, choice in ipairs(choices) do offered[#offered + 1] = { id = choice.value, label = choice.name } end
-    choicesOf[name] = offered
-    PaintPicker(name)
-end
-
-local function MakePicker(name)
-    local T = FIL.Theme
-    local button = win:GetNamedChild(name)
-    T.SkinButton(button)
-    button:SetHandler("OnClicked", function(self)
-        local d = self.furyDrop
-        if d then
-            T.HideTip()
-            T.ShowChoices(self, d.choices, d.value, d.onPick, d)
-        end
-    end)
-    T.Tip(button, function() return PICKERS[name].tip .. "\n" .. T.MULTI_HINT end)
-    drops[name] = button
-    return button
-end
-
-local function EnumChoices(prefix, values)
-    local out = {}
-    for _, v in ipairs(values) do out[#out + 1] = { name = GetString(prefix, v), value = v } end
-    return out
-end
-
--- Quality names with the color the game draws them in, in words, so color is never the only sign. Each
--- quality's pick id is its number plus one. Gray (Worn) is number 0, the same id as "Any quality", so
--- it could not be unticked and always showed as picked.
-local QUALITY_ID = 1
-
-local QUALITY_WORD = {
-    [ITEM_DISPLAY_QUALITY_TRASH] = "gray", [ITEM_DISPLAY_QUALITY_NORMAL] = "white",
-    [ITEM_DISPLAY_QUALITY_MAGIC] = "green", [ITEM_DISPLAY_QUALITY_ARCANE] = "blue",
-    [ITEM_DISPLAY_QUALITY_ARTIFACT] = "purple", [ITEM_DISPLAY_QUALITY_LEGENDARY] = "gold",
-    [ITEM_DISPLAY_QUALITY_MYTHIC_OVERRIDE] = "orange",
-}
-
-local PLACE_CHOICES = {
-    { name = GetString(SI_FURYSINVENTORYLEDGER_BAGS), value = "bag" },
-    { name = GetString(SI_FURYSINVENTORYLEDGER_WORN), value = "worn" },
-    { name = GetString(SI_MAPFILTER14), value = "companion" },
-    { name = GetString(SI_BAG2), value = "bank" },
-    { name = GetString(SI_FURYSINVENTORYLEDGER_CRAFT_BAG), value = "craft" },
-    { name = GetString(SI_FURYSINVENTORYLEDGER_HOUSE_STORAGE), value = "storage" },
-    { name = GetString(SI_FURYSINVENTORYLEDGER_FURNITURE_VAULT), value = "vault" },
-    { name = GetString(SI_FURYSINVENTORYLEDGER_PLACED_IN_HOUSES), value = "placed" },
-}
-local GUILD_CHOICE = { name = GetString(SI_LIBFURY_W_GUILD_BANKS), value = "guildbank" }   -- with Read guild banks on
-local placeWithGuild                                                  -- what the Place picker was filled with
-
-local function FillPlaces()
-    local on = FIL.GuildBanksOn()
-    if on == placeWithGuild then return end
-    placeWithGuild = on
-    local choices = {}
-    for _, c in ipairs(PLACE_CHOICES) do choices[#choices + 1] = c end
-    if on then choices[#choices + 1] = GUILD_CHOICE end
-    table.sort(choices, function(a, b) return a.name < b.name end)   -- A to Z
-    Fill("Place", choices)
-end
-
-local SLOTS = {
-    EQUIP_TYPE_HEAD, EQUIP_TYPE_SHOULDERS, EQUIP_TYPE_CHEST, EQUIP_TYPE_HAND, EQUIP_TYPE_WAIST,
-    EQUIP_TYPE_LEGS, EQUIP_TYPE_FEET, EQUIP_TYPE_NECK, EQUIP_TYPE_RING,
-    EQUIP_TYPE_ONE_HAND, EQUIP_TYPE_TWO_HAND, EQUIP_TYPE_MAIN_HAND, EQUIP_TYPE_OFF_HAND,
-}
-
-local function FillAccounts()
-    local keys = FIL.VisibleAccounts()
-    local joined = table.concat(keys, "\1")
-    if joined == accountsKey then return end
-    accountsKey = joined
-    local choices = {}
-    for _, k in ipairs(keys) do choices[#choices + 1] = { name = ShortAccount(k), value = k } end
-    Fill("Account", choices)
-end
-
-local function FillTraits()
-    local choices, names = {}, {}
-    for name in pairs(traitsSeen or {}) do choices[#choices + 1] = { name = name, value = name } end
-    table.sort(choices, function(a, b) return a.name < b.name end)
-    -- Refill only when the traits changed; refilling closed the open list after each pick
-    for i, c in ipairs(choices) do names[i] = c.name end
-    local joined = table.concat(names, "\1")
-    if joined == traitsKey then return end
-    traitsKey = joined
-    Fill("Trait", choices)
-end
-
--- Item type buttons: a click picks one type, Ctrl+click adds or takes away more
-local function PaintTypes()
-    local none = next(pickedTypes) == nil
-    for cat, button in pairs(typeButtons) do
-        local on = (cat == ITEM_TYPE_DISPLAY_CATEGORY_ALL and none) or pickedTypes[cat]
-        local icons = button.icons
-        button:SetNormalTexture(on and icons.down or icons.up)
-        button.light:SetHidden(not on)
-    end
-end
-
-local function OnTypeClicked(cat)
-    if cat == ITEM_TYPE_DISPLAY_CATEGORY_ALL then
-        pickedTypes = {}
-    elseif IsControlKeyDown() then
-        pickedTypes[cat] = (not pickedTypes[cat]) or nil
-    else
-        local only = pickedTypes[cat] and next(pickedTypes, next(pickedTypes)) == nil
-        pickedTypes = only and {} or { [cat] = true }
-    end
-    PaintTypes()
-    FIL.RefreshBrowser()
-end
-
-local function MakeTypeButtons()
-    local holder = win:GetNamedChild("Types")
-    local T = FIL.Theme
-    local prev
-    for _, cat in ipairs(TYPES) do
-        local icons = ZO_ItemFilterUtils.GetItemTypeDisplayCategoryFilterIcons(cat)
-        local b = LibFury.Make(holder:GetName() .. "Type" .. cat, holder, "Button", { OnClicked = function() OnTypeClicked(cat) end })
-        b:SetDimensions(40, 40)
-        if prev then b:SetAnchor(LEFT, prev, RIGHT, 4, 0) else b:SetAnchor(LEFT, holder, LEFT, 0, 0) end
-        b:SetNormalTexture(icons.up)
-        b:SetPressedTexture(icons.down)
-        b:SetMouseOverTexture(icons.over)
-        b.icons = icons
-        -- A soft violet light behind a picked type, so it shows by more than the icon's own color.
-        local light = T.Rect(b:GetName() .. "Light", b, T.VIOLET, DL_BACKGROUND, 3)
-        light:SetAnchor(TOPLEFT, b, TOPLEFT, -2, -2)
-        light:SetAnchor(BOTTOMRIGHT, b, BOTTOMRIGHT, 2, 2)
-        light:SetAlpha(0.35)
-        b.light = light
-        local name = GetString("SI_ITEMTYPEDISPLAYCATEGORY", cat)
-        T.Tip(b, cat == ITEM_TYPE_DISPLAY_CATEGORY_ALL and (GetString(SI_LIBFURY_W_ALL_TYPES)) or
-            { title = name, text = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_CLICK_SHOW_ONLY_TYPE), name) })
-        typeButtons[cat] = b
-        prev = b
-    end
-    local hint = WINDOW_MANAGER:CreateControl(holder:GetName() .. "Hint", holder, CT_LABEL)
-    hint:SetFont(FIL.Theme.Font(LibFury.FONT_14))
-    T.Paint(hint, T.MUTED)
-    hint:SetAnchor(LEFT, prev, RIGHT, 10, 0)
-    hint:SetText(GetString(SI_FURYSINVENTORYLEDGER_CLICK_ONE_TYPE_CTRL_CLICK_ADD))
-end
-
--- The list
-local function WhereText(places)
-    local parts = {}
-    for i, p in ipairs(places) do
-        if i > WHERE_MAX then
-            parts[#parts + 1] = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_MORE), #places - WHERE_MAX)
-            break
-        end
-        parts[#parts + 1] = p.label .. " " .. LibFury.Num(p.qty)
-    end
-    return table.concat(parts, ",  ")
-end
-
-local function SetupRow(row, data)
-    local info = data.entry.info
-    row:GetNamedChild("Icon"):SetTexture(info.icon or "")
-    local name = row:GetNamedChild("Name")
-    name:SetText(info.name)
-    name:SetColor(GetItemQualityColor(info.quality or ITEM_DISPLAY_QUALITY_NORMAL):UnpackRGBA())
-    -- The "where" text is made the first time a row is on screen, not for every item at open
-    if not data.where then data.where = WhereText(data.places) end
-    row:GetNamedChild("Where"):SetText(data.where)
-    row:GetNamedChild("Count"):SetText(LibFury.Num(data.qty))
-    -- Market value (blank when none of them can be sold: bound, stolen or a guild bank's)
-    local worth = row:GetNamedChild("Worth")
-    local T = FIL.Theme
-    if data.worth == nil then
-        worth:SetText(data.sell > 0 and "..." or "")
-        worth:SetColor(T.MUTED:UnpackRGBA())
-    elseif data.worth == false then
-        worth:SetText(GetString(SI_FURYSINVENTORYLEDGER_NO_PRICE))
-        worth:SetColor(T.WARN:UnpackRGBA())
-    else
-        worth:SetText(LibFury.Num(data.worth))
-        worth:SetColor(T.TEXT:UnpackRGBA())
-    end
-    row.data = data
-end
-
--- The Worth column and line (Inventory Toolset settings > Market value)
-local rowControls = {}    -- the rows on screen, top to bottom (declared above LayOutWorth, which uses it)
-local worthLaidOut = false   -- the rows and headings are placed for the Worth column
-
-local function WorthWanted()
-    local P = FIL.Price
-    return P.On() and P.Source() ~= nil and not FIL.GetSettings().marketNoColumn
-end
-
--- Places a row's labels with or without the Worth column.
-local function LayOutRow(row, on)
-    local count, worth = row:GetNamedChild("Count"), row:GetNamedChild("Worth")
-    local name, where = row:GetNamedChild("Name"), row:GetNamedChild("Where")
-    local right = on and -194 or -84
-    count:ClearAnchors()
-    count:SetAnchor(RIGHT, row, RIGHT, on and -116 or -8, 0)
-    worth:SetHidden(not on)
-    name:ClearAnchors()
-    name:SetAnchor(TOPLEFT, row, TOPLEFT, 48, 2)
-    name:SetAnchor(TOPRIGHT, row, TOPRIGHT, right, 2)
-    where:ClearAnchors()
-    where:SetAnchor(TOPLEFT, row, TOPLEFT, 48, 25)
-    where:SetAnchor(TOPRIGHT, row, TOPRIGHT, right, 25)
-end
-
-local function LayOutWorth(on)
-    if worthLaidOut == on then return end
-    worthLaidOut = on
-    for _, row in ipairs(rowControls) do LayOutRow(row, on) end
-    local countB = win:GetNamedChild("SortCount")
-    countB:ClearAnchors()
-    countB:SetAnchor(TOPRIGHT, win, TOPRIGHT, on and -138 or -30, 252)
-    countB:SetWidth(on and 100 or 140)
-    win:GetNamedChild("SortWorth"):SetHidden(not on)
-    win:GetNamedChild("Worth"):SetHidden(not on)
-    list:ClearAnchors()
-    list:SetAnchor(TOPLEFT, win, TOPLEFT, 12, 280)
-    list:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -12, on and -80 or -38)
-    if not on and sortKey == "worth" then sortKey, sortUp = "name", true end
-end
-
-function FIL.BrowserWorthTip(label)
-    local P = FIL.Price
-    FIL.Theme.ShowTip(label, { title = GetString(SI_FURYSINVENTORYLEDGER_MARKET_VALUE),
-        text = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_PRICE_SOURCE_ONLY_ITEMS_NOT_BOUND), P.HowText()) })
-end
-
--- The list no longer uses the game's scroll list.
-local BAR_W = 16
-local WHEEL_ROWS = 3
-local shown = {}          -- the items to show, filtered and sorted
-local topIndex = 0        -- how many items are scrolled away above the first row
-local bar                 -- the scroll bar
-local settingBar = false  -- true while this file moves the scroll bar itself
-local hovered             -- the row under the mouse
-local painting = false
-
-local function RowsThatFit()
-    return zo_max(1, zo_floor(list:GetHeight() / ROW_HEIGHT))
-end
-
-local function PaintRows()
-    if painting or not list then return end
-    painting = true
-    local hoveredData = hovered and hovered.data
-    local fit = RowsThatFit()
-    for i = #rowControls + 1, fit do
-        local row = WINDOW_MANAGER:CreateControlFromVirtual(list:GetName() .. "Row" .. i, list, "FurysInventoryLedgerBrowserRow")
-        FIL.ThemeRow(row, "FurysInventoryLedgerBrowserRow")
-        row:SetAnchor(TOPLEFT, list, TOPLEFT, 0, (i - 1) * ROW_HEIGHT)
-        row:SetAnchor(TOPRIGHT, list, TOPRIGHT, -BAR_W, (i - 1) * ROW_HEIGHT)
-        row.highlight = WINDOW_MANAGER:CreateControlFromVirtual(row:GetName() .. "Highlight", row, "ZO_ThinListHighlight")
-        rowControls[i] = row
-        if worthLaidOut then LayOutRow(row, true) end
-    end
-    local maxTop = zo_max(0, #shown - fit)
-    topIndex = zo_clamp(topIndex, 0, maxTop)
-    for i, row in ipairs(rowControls) do
-        local data = (i <= fit) and shown[topIndex + i] or nil
-        row.data = data
-        row:SetHidden(data == nil)
-        if data then SetupRow(row, data) end
-    end
-    settingBar = true
-    bar:SetHidden(maxTop == 0)
-    bar:SetMinMax(0, zo_max(1, maxTop))
-    bar:SetValue(topIndex)
-    settingBar = false
-    painting = false
-    -- the row under the mouse may show another item now
-    if hovered and hovered.data ~= hoveredData then
-        local row = hovered
-        FIL.BrowserRowExit(row)
-        if not row:IsHidden() then FIL.BrowserRowEnter(row) end
-    end
-end
-
-local function ScrollTo(index)
-    local was = topIndex
-    topIndex = zo_round(index)
-    PaintRows()
-    return topIndex ~= was
-end
-
-function FIL.BrowserWheel(delta)
-    if delta ~= 0 then ScrollTo(topIndex - (delta > 0 and WHEEL_ROWS or -WHEEL_ROWS)) end
-end
-
-local function MakeList()
-    list = win:GetNamedChild("List")
-    list:SetMouseEnabled(true)
-    list:SetHandler("OnMouseWheel", function(_, delta) FIL.BrowserWheel(delta) end)
-    bar = WINDOW_MANAGER:CreateControl(list:GetName() .. "Bar", list, CT_SLIDER)
-    bar:SetAnchor(TOPRIGHT, list, TOPRIGHT, 0, 0)
-    bar:SetAnchor(BOTTOMRIGHT, list, BOTTOMRIGHT, 0, 0)
-    bar:SetWidth(BAR_W)
-    bar:SetMouseEnabled(true)
-    bar:SetOrientation(ORIENTATION_VERTICAL)
-    bar:SetThumbTexture("EsoUI/Art/Miscellaneous/scrollbox_elevator.dds",
-        "EsoUI/Art/Miscellaneous/scrollbox_elevator_disabled.dds", nil, BAR_W, 32)
-    bar:SetValueStep(1)
-    bar:SetMinMax(0, 1)
-    bar:SetHandler("OnValueChanged", function(_, value)
-        if not settingBar then ScrollTo(value) end
-    end)
-    bar:SetHandler("OnMouseWheel", function(_, delta) FIL.BrowserWheel(delta) end)
-    -- the window was resized, or sits beside a game window of another height
-    list:SetHandler("OnRectHeightChanged", function() PaintRows() end)
-end
-
-local function Matches(entry, f)
-    local info = entry.info
-    if f.types and not f.types[info.cat] then return false end
-    if f.slot and not f.slot[info.equip] then return false end
-    if f.weight and not f.weight[info.armor] then return false end
-    if f.quality and not f.quality[info.quality + QUALITY_ID] then return false end
-    if f.trait and not (info.traitName and f.trait[info.traitName]) then return false end
-    if f.find then
-        local inSet = info.lowSet ~= "" and info.lowSet:find(f.find, 1, true)
-        if f.setOnly then
-            if not inSet then return false end
-        elseif not (inSet or info.lowName:find(f.find, 1, true)) then
-            return false
-        end
-    end
-    return true
-end
-
-local function CurrentFilters()
-    local f = {}
-    if next(pickedTypes) then f.types = pickedTypes end
-    f.account = Picked("Account")
-    f.place = Picked("Place")
-    f.slot = Picked("Slot")
-    f.weight = Picked("Weight")
-    f.quality = Picked("Quality")
-    f.trait = Picked("Trait")
-    local text = zo_strtrim(win:GetNamedChild("FindBg"):GetNamedChild("Edit"):GetText() or "")
-    if text ~= "" then f.find = zo_strlower(text) end
-    f.setOnly = ZO_CheckButton_IsChecked(win:GetNamedChild("SetOnly"))
-    return f
-end
-
--- "Showing: Armor + Jewelry · Head, Shoulders · Heavy · Legendary (gold)"
-local function ShowingText(f)
-    local parts = {}
-    if f.types then
-        local names = {}
-        for _, cat in ipairs(TYPES) do
-            if f.types[cat] then names[#names + 1] = GetString("SI_ITEMTYPEDISPLAYCATEGORY", cat) end
-        end
-        parts[#parts + 1] = table.concat(names, " + ")
-    end
-    for _, name in ipairs({ "Account", "Place", "Slot", "Weight", "Quality", "Trait" }) do
-        local names = PickedNames(name)
-        if #names > 0 then parts[#parts + 1] = table.concat(names, ", ") end
-    end
-    if f.find then
-        parts[#parts + 1] = f.setOnly and string.format(GetString(SI_FURYSINVENTORYLEDGER_SET_NAMED), f.find) or ("\"" .. f.find .. "\"")
-    end
-    if #parts == 0 then return GetString(SI_FURYSINVENTORYLEDGER_SHOWING_EVERYTHING_YOU_OWN) end
-    return string.format(GetString(SI_FURYSINVENTORYLEDGER_SHOWING_FILTERS), table.concat(parts, " \194\183 "))
-end
-
--- Rows i to j share a name: the one with the most comes first.
-local function MostFirstInRun(rows, i, j)
-    local run = {}
-    for k = i, j do run[#run + 1] = rows[k] end
-    table.sort(run, function(a, b) return a.qty > b.qty end)
-    for k = i, j do rows[k] = run[k - i + 1] end
-end
-
-local function SortRows(rows)
-    local up = sortUp
-    if sortKey == "worth" then
-        -- Most first; no price and nothing to sell at the end
-        local function W(row) return row.worth or -1 end
-        table.sort(rows, function(a, b)
-            local x, y = W(a), W(b)
-            if x ~= y then
-                if up then return x > y end
-                return x < y
-            end
-            return a.entry.info.lowName < b.entry.info.lowName
-        end)
-    elseif sortKey == "count" then
-        table.sort(rows, function(a, b)
-            if a.qty ~= b.qty then
-                if up then return a.qty > b.qty end
-                return a.qty < b.qty
-            end
-            return a.entry.info.lowName < b.entry.info.lowName
-        end)
-    else
-        -- The rows arrive in name order already (FinishBuild), so by name only turns them around for Z
-        -- to A and puts rows with the same name most first.
-        local n = #rows
-        if not up then
-            for i = 1, math.floor(n / 2) do rows[i], rows[n + 1 - i] = rows[n + 1 - i], rows[i] end
-        end
-        local i = 1
-        while i < n do
-            local j = i
-            local low = rows[i].entry.info.lowName
-            while j < n and rows[j + 1].entry.info.lowName == low do j = j + 1 end
-            if j > i then MostFirstInRun(rows, i, j) end
-            i = j + 1
-        end
-    end
-end
-
-local function PaintSortHeads()
-    local T = FIL.Theme
-    local nameB, countB = win:GetNamedChild("SortName"), win:GetNamedChild("SortCount")
-    -- The arrow every Fury list uses (down = Z to A, or most first)
-    nameB:SetText(T.HeadText(GetString(SI_ADDON_MANAGER_NAME), sortKey == "name", not sortUp))
-    countB:SetText(T.HeadText(GetString(SI_LIBFURY_W_COUNT), sortKey == "count", sortUp))
-    nameB:SetNormalFontColor((sortKey == "name" and T.VIOLET or T.BLUE):UnpackRGBA())
-    countB:SetNormalFontColor((sortKey == "count" and T.VIOLET or T.BLUE):UnpackRGBA())
-    nameB:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
-    countB:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
-    local worthB = win:GetNamedChild("SortWorth")
-    worthB:SetText(T.HeadText(GetString(SI_FURYSINVENTORYLEDGER_WORTH), sortKey == "worth", sortUp))
-    worthB:SetNormalFontColor((sortKey == "worth" and T.VIOLET or T.BLUE):UnpackRGBA())
-    worthB:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
-end
 
 -- Refreshing in steps. When the window opens beside the bag or a bank, or an item moves while it
 -- shows, nothing is read or built in that same frame any more.
@@ -744,10 +75,10 @@ local function Step(task)
         return false
     end
     -- 2. the list of everything
-    if not entries or entriesRev ~= FIL.dataRev then
+    if not I.entries or I.entriesRev ~= FIL.dataRev then
         local b = job.build
         if not b or b.rev ~= FIL.dataRev then   -- a new build, or the data changed under this one
-            b = NewBuild()
+            b = I.NewBuild()
             b.rev, b.todo, b.at, b.sortAt = FIL.dataRev, {}, 1, 1
             FIL.EachContainer(function(cont, acctKey) b.todo[#b.todo + 1] = { cont, acctKey } end, true, FIL.GuildBanksOn())
             job.build = b
@@ -757,7 +88,7 @@ local function Step(task)
         if b.items then
             local it = b.items[b.item]
             if it then
-                AddOne(b, b.place, it)
+                I.AddOne(b, b.place, it)
                 b.item = b.item + 1
             else
                 b.items, b.place = nil, nil
@@ -767,25 +98,25 @@ local function Step(task)
         local t = b.todo[b.at]
         if t then
             b.at = b.at + 1
-            b.place = ContainerPlace(t[1], t[2])
+            b.place = I.ContainerPlace(t[1], t[2])
             if b.place then b.items, b.item = FIL.Items(t[1]), 1 end
             return true
         end
         -- each item's places, most first
         local entry = b.out[b.sortAt]
         if entry then
-            if #entry.places > 1 then table.sort(entry.places, MostFirst) end
+            if #entry.places > 1 then table.sort(entry.places, I.MostFirst) end
             b.sortAt = b.sortAt + 1
             return true
         end
         -- the items in name order
         if not b.sorted then
             b.sorted = true
-            SortByName(b.out)
+            I.SortByName(b.out)
             return true
         end
-        traitsSeen = b.traits
-        entries, entriesRev = b.out, b.rev
+        I.traitsSeen = b.traits
+        I.entries, I.entriesRev = b.out, b.rev
         job.build = nil
         return true
     end
@@ -848,22 +179,22 @@ end
 function FIL.RefreshBrowser()
     if not built or not open then return end
     StopSteps()   -- everything is done here and now
-    local all = Entries()
+    local all = I.Entries()
     shownRev = FIL.dataRev
-    FillAccounts()
-    FillTraits()
-    FillPlaces()
-    local f = CurrentFilters()
+    I.FillAccounts()
+    I.FillTraits()
+    I.FillPlaces()
+    local f = I.CurrentFilters()
     local rows, pieces = {}, 0
     -- Market value of each row, when it is on
     local P = FIL.Price
-    local worthOn = WorthWanted()
-    LayOutWorth(worthOn)
+    local worthOn = I.WorthWanted()
+    I.LayOutWorth(worthOn)
     if worthOn then P.Begin() end
     local tally = { total = 0, reading = false, noPrice = 0 }
     for _, entry in ipairs(all) do
         local qty, places = 0, nil
-        if Matches(entry, f) then qty, places = ShownPlaces(entry, f) end
+        if I.Matches(entry, f) then qty, places = ShownPlaces(entry, f) end
         if qty > 0 then
             local row = { entry = entry, qty = qty, places = places, sell = 0 }
             if worthOn then PriceRow(row, tally) end
@@ -872,10 +203,10 @@ function FIL.RefreshBrowser()
         end
     end
     local total, reading, noPrice = tally.total, tally.reading, tally.noPrice
-    SortRows(rows)
-    shown = rows
-    PaintRows()   -- fixed rows, no scrolling area (see PaintRows)
-    win:GetNamedChild("Showing"):SetText(ShowingText(f))
+    I.SortRows(rows)
+    I.shown = rows
+    I.PaintRows()   -- fixed rows, no scrolling area (see PaintRows)
+    I.win:GetNamedChild("Showing"):SetText(I.ShowingText(f))
     if worthOn then
         local T = FIL.Theme
         local lines = {}
@@ -890,18 +221,18 @@ function FIL.RefreshBrowser()
             lines[#lines + 1] = T.WARN:Colorize(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_ITEMS_HAVE_NO_PRICE_AND_ARE),
                 LibFury.Num(noPrice)))
         end
-        win:GetNamedChild("Worth"):SetText(table.concat(lines, "  "))
+        I.win:GetNamedChild("Worth"):SetText(table.concat(lines, "  "))
         if reading then
             P.Warm("browser", function() if open then FIL.RefreshBrowser() end end)
         end
     end
-    win:GetNamedChild("Footer"):SetText(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_ITEMS_PIECES_DOUBLE_CLICK_LINK_IN),
+    I.win:GetNamedChild("Footer"):SetText(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_ITEMS_PIECES_DOUBLE_CLICK_LINK_IN),
         LibFury.Num(#rows), LibFury.Num(pieces)))
-    PaintSortHeads()
+    I.PaintSortHeads()
 end
 
 function FIL.SortBrowser(key)
-    if sortKey == key then sortUp = not sortUp else sortKey, sortUp = key, true end
+    if I.sortKey == key then I.sortUp = not I.sortUp else I.sortKey, I.sortUp = key, true end
     FIL.RefreshBrowser()
 end
 
@@ -910,26 +241,26 @@ function FIL.OnBrowserFind()
 end
 
 function FIL.ToggleSetOnly()
-    local box = win:GetNamedChild("SetOnly")
+    local box = I.win:GetNamedChild("SetOnly")
     ZO_CheckButton_SetCheckState(box, not ZO_CheckButton_IsChecked(box))
     FIL.RefreshBrowser()
 end
 
 function FIL.ClearBrowserFilters()
-    pickedTypes = {}
-    PaintTypes()
+    I.pickedTypes = {}
+    I.PaintTypes()
     for name in pairs(drops) do
-        picks[name] = 0
-        PaintPicker(name)
+        I.picks[name] = 0
+        I.PaintPicker(name)
     end
-    win:GetNamedChild("FindBg"):GetNamedChild("Edit"):SetText("")
-    ZO_CheckButton_SetCheckState(win:GetNamedChild("SetOnly"), false)
+    I.win:GetNamedChild("FindBg"):GetNamedChild("Edit"):SetText("")
+    ZO_CheckButton_SetCheckState(I.win:GetNamedChild("SetOnly"), false)
     FIL.RefreshBrowser()
 end
 
 local function SetFind(text, setOnly)
-    ZO_CheckButton_SetCheckState(win:GetNamedChild("SetOnly"), setOnly == true)
-    win:GetNamedChild("FindBg"):GetNamedChild("Edit"):SetText(text)   -- refreshes through OnTextChanged
+    ZO_CheckButton_SetCheckState(I.win:GetNamedChild("SetOnly"), setOnly == true)
+    I.win:GetNamedChild("FindBg"):GetNamedChild("Edit"):SetText(text)   -- refreshes through OnTextChanged
     FIL.RefreshBrowser()
 end
 
@@ -943,7 +274,7 @@ local function ChatLink(link)
 end
 
 function FIL.BrowserRowEnter(row)
-    hovered = row
+    I.hovered = row
     if row.highlight then row.highlight:SetAlpha(1) end
     local data = row.data
     if not data then return end
@@ -959,7 +290,7 @@ function FIL.BrowserRowEnter(row)
 end
 
 function FIL.BrowserRowExit(row)
-    if hovered == row then hovered = nil end
+    if I.hovered == row then I.hovered = nil end
     if row.highlight then row.highlight:SetAlpha(0) end
     ClearTooltip(ItemTooltip)
     FIL.Theme.HideTip()
@@ -992,7 +323,7 @@ local CURRENCY_WALLETS = { ["Wallet"] = true, ["Bank Wallet"] = true, ["Account 
 -- "Currencies, all accounts", or the ticked accounts by name (a count when there are many).
 local TITLE_NAMES = 3
 local function GoldTitle()
-    local names = PickedNames("Account")
+    local names = I.PickedNames("Account")
     if #names == 0 then return GetString(SI_FURYSINVENTORYLEDGER_CURRENCIES_ALL_ACCOUNTS) end
     local who = #names > TITLE_NAMES and string.format(GetString(SI_LIBFURY_PICKED), #names) or table.concat(names, ", ")
     return zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_CURRENCIES_OF), who)
@@ -1002,7 +333,7 @@ local function GoldTip()
     local T = FIL.Theme
     local gold = zo_strformat("<<1>>", GetCurrencyName(CURT_MONEY, false, false))
     local perAccount, totals, names = {}, {}, {}
-    local accounts = Picked("Account")
+    local accounts = I.Picked("Account")
     FIL.EachContainer(function(cont, acctKey)
         if accounts and not accounts[acctKey] then return end
         for _, it in ipairs(CURRENCY_WALLETS[cont.container] and FIL.Items(cont) or {}) do
@@ -1032,7 +363,7 @@ local function GoldTip()
         lines[#lines + 1] = ""
         lines[#lines + 1] = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_CURRENCY_PER_ACCOUNT), gold)
         for _, k in ipairs(keys) do
-            lines[#lines + 1] = ShortAccount(k) .. ": " .. T.Secret(LibFury.Num(perAccount[k]))
+            lines[#lines + 1] = I.ShortAccount(k) .. ": " .. T.Secret(LibFury.Num(perAccount[k]))
         end
     end
     return { title = GoldTitle(),
@@ -1050,7 +381,7 @@ local function SpaceTip()
             if cont.container == "Backpack" then
                 bags[#bags + 1] = { text = FIL.AccountPrefix(acctKey) .. cont.owner, free = free, size = cont.size }
             elseif cont.location == "Bank" then
-                banks[#banks + 1] = { text = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_ACCOUNT_BANK), ShortAccount(acctKey)),
+                banks[#banks + 1] = { text = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_ACCOUNT_BANK), I.ShortAccount(acctKey)),
                     free = free, size = cont.size }
             end
         end
@@ -1093,23 +424,23 @@ local function SpotKey() return IsAlone() and "alone" or "dock" end
 
 local function Place()
     local spot = Spots()[SpotKey()]
-    win:ClearAnchors()
+    I.win:ClearAnchors()
     if spot then
-        win:SetDimensions(zo_max(spot.w, MIN_W), zo_max(spot.h, MIN_H))
-        win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, spot.x, spot.y)
+        I.win:SetDimensions(zo_max(spot.w, MIN_W), zo_max(spot.h, MIN_H))
+        I.win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, spot.x, spot.y)
     elseif IsAlone() then
-        win:SetDimensions(WIDTH, HEIGHT)
-        win:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)
+        I.win:SetDimensions(WIDTH, HEIGHT)
+        I.win:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)
     else
-        win:SetWidth(WIDTH)
-        win:SetAnchor(TOPRIGHT, ZO_SharedRightPanelBackground, TOPLEFT, -DOCK_GAP, -20)
-        win:SetAnchor(BOTTOMRIGHT, ZO_SharedRightPanelBackground, BOTTOMLEFT, -DOCK_GAP, -30)
+        I.win:SetWidth(WIDTH)
+        I.win:SetAnchor(TOPRIGHT, ZO_SharedRightPanelBackground, TOPLEFT, -DOCK_GAP, -20)
+        I.win:SetAnchor(BOTTOMRIGHT, ZO_SharedRightPanelBackground, BOTTOMLEFT, -DOCK_GAP, -30)
     end
 end
 
 local function SaveSpot()
-    Spots()[SpotKey()] = { x = zo_round(win:GetLeft()), y = zo_round(win:GetTop()),
-                           w = zo_round(win:GetWidth()), h = zo_round(win:GetHeight()) }
+    Spots()[SpotKey()] = { x = zo_round(I.win:GetLeft()), y = zo_round(I.win:GetTop()),
+                           w = zo_round(I.win:GetWidth()), h = zo_round(I.win:GetHeight()) }
 end
 
 function FIL.BrowserMoved()
@@ -1151,58 +482,58 @@ end
 local function Build()
     if built then return end
     built = true
-    win = FurysInventoryLedgerBrowser
+    I.win = FurysInventoryLedgerBrowser
     local T = FIL.Theme
-    T.Window(win)
-    T.SetTitle(win, FIL.title, FIL.version)
-    T.CloseTip(win:GetNamedChild("Close"))
-    T.Resizable(win, { minW = MIN_W, minH = MIN_H, save = SaveSpot, moved = SaveSpot })
+    T.Window(I.win)
+    T.SetTitle(I.win, FIL.title, FIL.version)
+    T.CloseTip(I.win:GetNamedChild("Close"))
+    T.Resizable(I.win, { minW = MIN_W, minH = MIN_H, save = SaveSpot, moved = SaveSpot })
 
-    MakeList()
+    I.MakeList()
 
     -- The six pickers are Fury drop-downs (tick several), and stay as you left them.
     local settings = FIL.GetSettings()
     if type(settings.browserPicks) ~= "table" then settings.browserPicks = {} end
-    picks = settings.browserPicks
+    I.picks = settings.browserPicks
     for name in pairs(PICKERS) do
-        if picks[name] == nil then picks[name] = 0 end
-        MakePicker(name)
+        if I.picks[name] == nil then I.picks[name] = 0 end
+        I.MakePicker(name)
     end
     -- Quality picks saved by earlier builds move to the new ids, once
     if not settings.qualityIds then
-        if type(picks.Quality) == "table" then
+        if type(I.picks.Quality) == "table" then
             local moved = {}
-            for q in pairs(picks.Quality) do moved[q + QUALITY_ID] = true end
-            picks.Quality = next(moved) and moved or 0
-        elseif type(picks.Quality) == "number" and picks.Quality ~= 0 then
-            picks.Quality = picks.Quality + QUALITY_ID
+            for q in pairs(I.picks.Quality) do moved[q + I.QUALITY_ID] = true end
+            I.picks.Quality = next(moved) and moved or 0
+        elseif type(I.picks.Quality) == "number" and I.picks.Quality ~= 0 then
+            I.picks.Quality = I.picks.Quality + I.QUALITY_ID
         end
         settings.qualityIds = true
     end
-    FillPlaces()
-    local slots = EnumChoices("SI_EQUIPTYPE", SLOTS)
+    I.FillPlaces()
+    local slots = I.EnumChoices("SI_EQUIPTYPE", I.SLOTS)
     table.sort(slots, function(a, b) return a.name < b.name end)
-    Fill("Slot", slots)
-    Fill("Weight", EnumChoices("SI_ARMORTYPE", { ARMORTYPE_LIGHT, ARMORTYPE_MEDIUM, ARMORTYPE_HEAVY }))
+    I.Fill("Slot", slots)
+    I.Fill("Weight", I.EnumChoices("SI_ARMORTYPE", { ARMORTYPE_LIGHT, ARMORTYPE_MEDIUM, ARMORTYPE_HEAVY }))
     local qualities = {}
     for q = ITEM_DISPLAY_QUALITY_TRASH, ITEM_DISPLAY_QUALITY_MYTHIC_OVERRIDE do
-        qualities[#qualities + 1] = { name = GetString("SI_ITEMDISPLAYQUALITY", q) .. " (" .. (QUALITY_WORD[q] or "") .. ")",
-            value = q + QUALITY_ID }
+        qualities[#qualities + 1] = { name = GetString("SI_ITEMDISPLAYQUALITY", q) .. " (" .. (I.QUALITY_WORD[q] or "") .. ")",
+            value = q + I.QUALITY_ID }
     end
-    Fill("Quality", qualities)
-    T.Tip(win:GetNamedChild("Gold"), GoldTip)
-    win:GetNamedChild("Gold"):SetHandler("OnClicked", function(self) T.ShowTip(self, GoldTip()) end)
-    T.Tip(win:GetNamedChild("Space"), SpaceTip)
+    I.Fill("Quality", qualities)
+    T.Tip(I.win:GetNamedChild("Gold"), GoldTip)
+    I.win:GetNamedChild("Gold"):SetHandler("OnClicked", function(self) T.ShowTip(self, GoldTip()) end)
+    T.Tip(I.win:GetNamedChild("Space"), SpaceTip)
 
-    MakeTypeButtons()
-    PaintTypes()
-    ZO_CheckButton_SetToggleFunction(win:GetNamedChild("SetOnly"), function() FIL.RefreshBrowser() end)
-    T.Tip(win:GetNamedChild("SetOnly"), GetString(SI_FURYSINVENTORYLEDGER_THE_FIND_BOX_LOOKS_AT_SET))
-    win:GetNamedChild("FindBg"):GetNamedChild("Edit"):SetDefaultText(GetString(SI_FURYSINVENTORYLEDGER_FIND_AN_ITEM_OR_SET))
-    T.SkinAll(win)
+    I.MakeTypeButtons()
+    I.PaintTypes()
+    ZO_CheckButton_SetToggleFunction(I.win:GetNamedChild("SetOnly"), function() FIL.RefreshBrowser() end)
+    T.Tip(I.win:GetNamedChild("SetOnly"), GetString(SI_FURYSINVENTORYLEDGER_THE_FIND_BOX_LOOKS_AT_SET))
+    I.win:GetNamedChild("FindBg"):GetNamedChild("Edit"):SetDefaultText(GetString(SI_FURYSINVENTORYLEDGER_FIND_AN_ITEM_OR_SET))
+    T.SkinAll(I.win)
 
     -- Its own scene for opening it alone (Esc closes it); the same piece sits in the game's screens.
-    fragment = ZO_SimpleSceneFragment:New(win)
+    fragment = ZO_SimpleSceneFragment:New(I.win)
     fragment:RegisterCallback("StateChange", function(_, newState)
         if newState == SCENE_FRAGMENT_SHOWING then
             open = true
@@ -1265,3 +596,5 @@ function FIL.WarmBrowser()
     job = { warm = true }
     StartSteps(0)
 end
+
+I.drops, I.PICKERS = drops, PICKERS

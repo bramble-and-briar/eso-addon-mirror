@@ -1,0 +1,11 @@
+## Title: GoA UA Patch for NodeDetection
+## Description: Українські назви руд, рослин, деревини й тканин для NodeDetection - бібліотеки, з якою HarvestMap і ResourceRadar впізнають ресурси поруч.
+## Author: GoA (Guards of Amber)
+## Version: 1.0.0
+## AddOnVersion: 100
+## APIVersion: 101051 101052
+## IsLibrary: true
+## DependsOn: NodeDetection
+
+Names.lua
+Patch.lua

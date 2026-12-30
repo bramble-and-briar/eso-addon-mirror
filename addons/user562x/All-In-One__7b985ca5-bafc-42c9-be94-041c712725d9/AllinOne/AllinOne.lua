@@ -1,6 +1,6 @@
 AllinOne = {}
 AllinOne.name = "AllinOne"
-AllinOne.version = "26"
+AllinOne.version = "27"
 AllinOne.savedVariables = nil
 AllinOne.charVariables = nil
 AllinOne.defaults = {
@@ -291,7 +291,7 @@ function AllinOne:CreateSettings()
         end
     end
     AddFeatures(extra)
-    local settingsPage = self:SettingsMenu(ICON_SETTINGS, { "Your saved builds", "Your wheel slots", "Your Flappy Alliance best score", "Your game records", "Your saved game Options and backup from Account Settings", "Your blocked antiquities" })
+    local settingsPage = self:SettingsMenu(ICON_SETTINGS, { "Your saved and shared builds", "Your wheel slots", "Your best scores and game records", "Your friends and guild favorites", "What your characters know from Character Knowledge", "Your saved game Options and backup from Account Settings", "Your blocked antiquities" })
     options[#options + 1] = settingsPage
     options[#options + 1] = self:InfoMenu(nil, true)
     self:ApplyPageIcons(options)

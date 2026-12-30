@@ -1,0 +1,15 @@
+## Title: |cA7D97BCZ Health Bars|r / CZ 头顶血条美化
+## Author: @CZminus
+## Description: AI-assisted original overhead resource-bar skin; player and PvE party, cosmetic.
+## Version: 1.0.10
+## AddOnVersion: 10010
+## APIVersion: 101051
+## DependsOn: LibAddonMenu-2.0>=43
+## OptionalDependsOn: LibGroupBroadcast LibGroupResources
+## SavedVariables: CZHealthBars_Saved
+
+Core.lua
+Shield.lua
+Position.lua
+Group.lua
+Settings.lua

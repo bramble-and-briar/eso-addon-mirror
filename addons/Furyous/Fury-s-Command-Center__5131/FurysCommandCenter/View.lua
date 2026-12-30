@@ -101,7 +101,9 @@ end
 local function RowEntered(self)
     local tile = self.furyTile
     local tip = CC.TileTip(tile)
-    T.ShowTip(self, tile.name .. (tip and tip ~= "" and ("\n" .. tip) or "") .. GetString(SI_FURYSCOMMANDCENTER_CLICK_TO_OPEN))
+    -- the line itself, when it is cut off, shows in full
+    local line = self.furyText:WasTruncated() and ("\n" .. self.furyText:GetText()) or ""
+    T.ShowTip(self, tile.name .. line .. (tip and tip ~= "" and ("\n" .. tip) or "") .. GetString(SI_FURYSCOMMANDCENTER_CLICK_TO_OPEN))
 end
 
 local ROW_OWN = { OnClicked = RowClicked, OnMouseEnter = RowEntered, OnMouseExit = T.HideTip }
@@ -123,6 +125,7 @@ local function TileRow(card, i)
     text:SetAnchor(LEFT, icon, RIGHT, 8, 0)
     text:SetAnchor(RIGHT, count, LEFT, -8, 0)
     text:SetMaxLineCount(1)
+    text:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     row.furyIcon, row.furyText, row.furyCount = icon, text, count
     card.furyTiles[i] = row
     return row

@@ -24,13 +24,13 @@
                     </Controls>
                 </Button>
                 <Button name="$(parent)MoveUp" inherits="InventoryCompanion_EditorActionButton" text="^">
-                    <Dimensions x="28" y="24" /><Anchor point="RIGHT" offsetX="-36" />
+                    <Dimensions x="28" y="24" /><Anchor point="RIGHT" offsetX="-60" />
                 </Button>
                 <Button name="$(parent)MoveDown" inherits="InventoryCompanion_EditorActionButton" text="v">
-                    <Dimensions x="28" y="24" /><Anchor point="RIGHT" offsetX="-4" />
+                    <Dimensions x="28" y="24" /><Anchor point="RIGHT" offsetX="-28" />
                 </Button>
                 <Button name="$(parent)MoveGroup" inherits="InventoryCompanion_EditorActionButton" hidden="true">
-                    <Dimensions x="60" y="24" /><Anchor point="RIGHT" offsetX="-4" />
+                    <Dimensions x="60" y="24" /><Anchor point="RIGHT" offsetX="-28" />
                 </Button>
             </Controls>
         </Control>
@@ -38,10 +38,10 @@
             <Dimensions x="860" y="800" /><Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" />
             <Controls>
                 <Backdrop name="$(parent)BG" inherits="ZO_DefaultBackdrop" />
-                <Label name="$(parent)Title" font="ZoFontHeader3" text="Manage Currencies" wrapMode="ELLIPSE"><Dimensions x="175" y="30"/><Anchor point="TOPLEFT" offsetX="20" offsetY="12"/></Label>
+                <Label name="$(parent)Title" font="ZoFontHeader3" text="Manage Summary" wrapMode="ELLIPSE"><Dimensions x="175" y="30"/><Anchor point="TOPLEFT" offsetX="20" offsetY="12"/></Label>
                 <Button name="$(parent)BtnOtherSettings" inherits="InventoryCompanion_EditorActionButton" text="Main Settings"><Dimensions x="100" y="26"/><Anchor point="TOPLEFT" offsetX="205" offsetY="15"/><OnClicked>InventoryCompanion.OpenSettingsFromEditor()</OnClicked></Button>
                 <Button name="$(parent)BtnEditItems" inherits="InventoryCompanion_EditorActionButton" text="Tracking"><Dimensions x="80" y="26"/><Anchor point="TOPLEFT" offsetX="310" offsetY="15"/></Button>
-                <Button name="$(parent)BtnCurrencies" inherits="InventoryCompanion_EditorActionButton" text="Currencies"><Dimensions x="90" y="26"/><Anchor point="TOPLEFT" offsetX="395" offsetY="15"/></Button>
+                <Button name="$(parent)BtnCurrencies" inherits="InventoryCompanion_EditorActionButton" text="Summary"><Dimensions x="90" y="26"/><Anchor point="TOPLEFT" offsetX="395" offsetY="15"/></Button>
                 <Button name="$(parent)BtnEditGroups" inherits="InventoryCompanion_EditorActionButton" text="Groups"><Dimensions x="80" y="26"/><Anchor point="TOPLEFT" offsetX="490" offsetY="15"/></Button>
                 <Button name="$(parent)BtnAutoCategory" inherits="InventoryCompanion_EditorActionButton" text="AutoCategory"><Dimensions x="125" y="26"/><Anchor point="TOPLEFT" offsetX="575" offsetY="15"/></Button>
                 <Button name="$(parent)Close" inherits="ZO_CloseButton"><Anchor point="TOPRIGHT" offsetX="-10" offsetY="10"/><OnClicked>SCENE_MANAGER:Hide("InventoryCompanion_CurrenciesScene")</OnClicked></Button>
@@ -75,9 +75,21 @@
                     <Dimensions x="830" y="26" />
                     <Anchor point="BOTTOMLEFT" relativeTo="$(parent)MovementBar" relativePoint="TOPLEFT" offsetY="-8" />
                 </Label>
+                <Control name="$(parent)AddGroup">
+                    <Dimensions x="800" y="32" />
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Instructions" relativePoint="TOPLEFT" offsetX="10" offsetY="-4" />
+                    <Controls>
+                        <Control name="$(parent)Choice" inherits="ZO_ComboBox">
+                            <Dimensions x="350" y="30" /><Anchor point="LEFT" offsetX="8" />
+                        </Control>
+                        <Button name="$(parent)Show" inherits="InventoryCompanion_EditorActionButton" text="Show">
+                            <Dimensions x="145" y="26" /><Anchor point="LEFT" offsetX="365" />
+                        </Button>
+                    </Controls>
+                </Control>
                 <Control name="$(parent)List" inherits="ZO_ScrollContainer">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Headers" relativePoint="BOTTOMLEFT" offsetY="6"/>
-                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)Instructions" relativePoint="TOPRIGHT" offsetY="-8"/>
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)AddGroup" relativePoint="TOPRIGHT" offsetY="-8"/>
                 </Control>
             </Controls>
         </TopLevelControl>

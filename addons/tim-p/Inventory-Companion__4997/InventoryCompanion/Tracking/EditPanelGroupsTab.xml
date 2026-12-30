@@ -138,7 +138,7 @@
                 <Label name="$(parent)Title" font="ZoFontHeader3" text="Manage Groups" wrapMode="ELLIPSE"><Dimensions x="175" y="30"/><Anchor point="TOPLEFT" offsetX="20" offsetY="12"/></Label>
 <Button name="$(parent)BtnOtherSettings" inherits="InventoryCompanion_EditorActionButton" text="Main Settings"><Dimensions x="100" y="26"/><Anchor point="TOPLEFT" offsetX="205" offsetY="15"/><OnClicked>InventoryCompanion.OpenSettingsFromEditor()</OnClicked></Button>
 <Button name="$(parent)BtnEditItems" inherits="InventoryCompanion_EditorActionButton" text="Tracking"><Dimensions x="80" y="26"/><Anchor point="TOPLEFT" offsetX="310" offsetY="15"/></Button>
-<Button name="$(parent)BtnCurrencies" inherits="InventoryCompanion_EditorActionButton" text="Currencies"><Dimensions x="90" y="26"/><Anchor point="TOPLEFT" offsetX="395" offsetY="15"/></Button>
+<Button name="$(parent)BtnCurrencies" inherits="InventoryCompanion_EditorActionButton" text="Summary"><Dimensions x="90" y="26"/><Anchor point="TOPLEFT" offsetX="395" offsetY="15"/></Button>
 <Button name="$(parent)BtnEditGroups" inherits="InventoryCompanion_EditorActionButton" text="Groups"><Dimensions x="80" y="26"/><Anchor point="TOPLEFT" offsetX="490" offsetY="15"/></Button>
 <Button name="$(parent)BtnAutoCategory" inherits="InventoryCompanion_EditorActionButton" text="AutoCategory"><Dimensions x="125" y="26"/><Anchor point="TOPLEFT" offsetX="575" offsetY="15"/></Button>
 <Button name="$(parent)Close" inherits="ZO_CloseButton"><Anchor point="TOPRIGHT" offsetX="-10" offsetY="10"/><OnClicked>SCENE_MANAGER:Hide("InventoryCompanion_GroupsScene")</OnClicked></Button>
@@ -240,10 +240,32 @@
                             </Controls>
                         </EditBox>
 
+                        <Control name="$(parent)IconSettings">
+                            <Dimensions x="510" y="52" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)GroupTitleLabel" relativePoint="BOTTOMLEFT" offsetY="8" />
+                            <Controls>
+                                <Label name="$(parent)Label" font="ZoFontGame" text="Summary icon" verticalAlignment="CENTER">
+                                    <Dimensions x="110" y="26" /><Anchor point="TOPLEFT" />
+                                </Label>
+                                <Button name="$(parent)Automatic" inherits="ZO_CheckButton">
+                                    <Anchor point="LEFT" relativeTo="$(parent)Label" relativePoint="RIGHT" />
+                                </Button>
+                                <Label name="$(parent)AutomaticLabel" font="ZoFontGame" text="Inventory Companion chooses" mouseEnabled="true">
+                                    <Anchor point="LEFT" relativeTo="$(parent)Automatic" relativePoint="RIGHT" offsetX="5" />
+                                </Label>
+                                <Button name="$(parent)Choose" inherits="InventoryCompanion_EditorActionButton" text="Select icon and color">
+                                    <Dimensions x="175" y="26" /><Anchor point="TOPLEFT" relativeTo="$(parent)Label" relativePoint="BOTTOMLEFT" offsetX="110" />
+                                </Button>
+                                <Texture name="$(parent)Preview" hidden="true">
+                                    <Dimensions x="20" y="20" /><Anchor point="LEFT" relativeTo="$(parent)Choose" relativePoint="RIGHT" offsetX="8" />
+                                </Texture>
+                            </Controls>
+                        </Control>
+
                         <!-- Scrollable Pattern Container -->
                         <Control name="$(parent)PatternScrollContainer" inherits="ZO_ScrollContainer">
-                            <Dimensions x="510" y="480" />
-                            <Anchor point="TOPLEFT" relativeTo="$(parent)GroupTitleLabel" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="12" />
+                            <Dimensions x="510" y="420" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)IconSettings" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="8" />
                         </Control>
 
                         <!-- Add Rule / Pattern Button -->
@@ -263,7 +285,7 @@
                         <!-- Special Group Description Label -->
                         <Label name="$(parent)DescriptionLabel" font="ZoFontGame" color="CCCCCC" text="" hidden="true" wrapMode="TEXT_WRAP_MODE_WORD">
                             <Dimensions x="510" y="200" />
-                            <Anchor point="TOPLEFT" relativeTo="$(parent)GroupTitleLabel" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="12" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)IconSettings" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="8" />
                         </Label>
 
                         <!-- Bottom-Anchored Action Buttons Bar -->

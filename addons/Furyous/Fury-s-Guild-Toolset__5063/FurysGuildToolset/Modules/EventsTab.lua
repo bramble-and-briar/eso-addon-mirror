@@ -66,9 +66,9 @@ function Events:TabTitle()
         or GetString(SI_FURYSGUILDTOOLSET_EVENTS_2)
 end
 
--- "8:45 PM", or "Wed 8:45 PM" when it isn't today.
+-- "8:45 PM" (20:45 with the 24-hour clock), or "Wed 8:45 PM" when it isn't today.
 local function Clock(ts)
-    local text = GT.Theme.OsDate("%I:%M %p", ts):gsub("^0", "")
+    local text = GT.Theme.Time(ts)
     if os.date("%Y%m%d", ts) ~= os.date("%Y%m%d", GetTimeStamp()) then
         text = GT.Theme.OsDate("%a ", ts) .. text
     end
@@ -119,7 +119,8 @@ function Events:TabSummary()
         local name = section.flex and string.format(GetString(SI_FURYSGUILDTOOLSET_NAME_ANY_ROLE), section.name) or section.name
         parts[#parts + 1] = string.format("%s %d%s%s", name, count, section.max and ("/" .. section.max) or "", here)
     end
-    local line = string.format("|c" .. GT.Theme.HEX.TEXT .. "%s|r%s.  %s.", ev.title, ev.time and (", " .. Events.ShowTime(ev.time)) or "",
+    local line = string.format("|c" .. GT.Theme.HEX.TEXT .. "%s|r%s.  %s.", Events.ShownName(ev.title),
+        ev.time and (", " .. Events.ShowTime(ev.time)) or "",
         table.concat(parts, "; "))
     if (ev.minCP or 0) > 0 then
         line = line .. string.format(GetString(SI_FURYSGUILDTOOLSET_CP_3), ev.minCP)
@@ -175,14 +176,15 @@ function Events:TabRows()
     local minCP = state.ev.minCP
     for _, info in ipairs(state.entries) do
         local person = info.person
+        local onSheet = Events.ShownName(person.raw)
         local accountText = info.account or "|c" .. GT.Theme.HEX.SUB .. "?|r"
         local tip
         if info.how == "name" then
-            tip = string.format(GetString(SI_FURYSGUILDTOOLSET_WAS_MATCHED_TO_BY_NAME_RIGHT), person.raw, info.account)
+            tip = string.format(GetString(SI_FURYSGUILDTOOLSET_WAS_MATCHED_TO_BY_NAME_RIGHT), onSheet, info.account)
         elseif info.how == "guess" then
-            tip = string.format(GetString(SI_FURYSGUILDTOOLSET_WAS_MATCHED_TO_THE_ONLY_ACCOUNT), person.raw, info.account)
+            tip = string.format(GetString(SI_FURYSGUILDTOOLSET_WAS_MATCHED_TO_THE_ONLY_ACCOUNT), onSheet, info.account)
         elseif info.how == "picked" then
-            tip = string.format(GetString(SI_FURYSGUILDTOOLSET_YOU_MATCHED_TO), person.raw, info.account)
+            tip = string.format(GetString(SI_FURYSGUILDTOOLSET_YOU_MATCHED_TO), onSheet, info.account)
         end
         if (minCP or 0) > 0 and info.cp and info.cp < minCP then
             tip = (tip and (tip .. "\n") or "") .. string.format(GetString(SI_FURYSGUILDTOOLSET_UNDER_THE_CP_REQUIREMENT), minCP)
@@ -196,7 +198,7 @@ function Events:TabRows()
             tip = (tip and (tip .. "\n") or "") .. GetString(SI_FURYSGUILDTOOLSET_STANDBY_CAN_PLAY_ANY_ROLE_AND)
         end
         local row = {
-            cells = { info.section.name, person.raw, accountText, rank, info.statusText, info.groupRole
+            cells = { info.section.name, onSheet, accountText, rank, info.statusText, info.groupRole
                 and (ROLE_NAME[info.groupRole] or "-") or "", CpText(info, minCP) },
             tooltip = tip,
         }

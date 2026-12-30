@@ -1,0 +1,72 @@
+[SIZE="4"][B]QuestBlocker - Auto-Abandon Unwanted Quests[/B][/SIZE]
+
+[SIZE="2"][B]Required dependencies[/B][/SIZE]
+LibAddonMenu-2.0 version 43 or later and LibTimsUtilities version 1.1.0 or later are required.
+
+[SIZE="2"][B]AI Disclosure[/B][/SIZE]
+Parts of this add-on's codebase and structure were generated with AI assistance. The author (@Tim-P) is responsible for its code and maintenance. Please see the included release review document for the current assessment and test results.
+
+Do you do town quests in Cyrodiil, Dark Brotherhood contracts or New Life quests? Do you keep dropping the same unwanted quests as soon as you pick them up?
+
+QuestBlocker can do it for you. Add a quest from your journal to your Auto-Refuse list and, the next time you pick it up, QuestBlocker will automatically abandon it. If you pick it up during a conversation, QuestBlocker waits until the conversation ends, leaving you free to talk to the quest giver again and hopefully get a different quest. - Never kill the crone, or pick mushrooms again!
+
+It speeds through conversations as well. When you talk to someone who gives a quest on your Auto-Refuse list, it will just grab the quest and finish the conversation, dropping the quest straight away if it's the wrong one. All you have to do is keep pressing interact on the quest giver until they cave in and give you one of the ones you actually want....
+
+[B]Other things it does[/B]
+[LIST]
+[*]It can close books you read immediately.
+[*]It can skip through other conversations as well:
+[LIST]
+[*]all conversations anywhere (I don't want to talk - I just want to hit things!)
+[*]all conversations in PvP areas (I don't want to get ganked while talking about the weather with an NPC!)
+[*]no conversations anywhere (I'm a talker, not a fighter!)
+[/LIST]
+[*]You can hold down Shift when you start a conversation or read a book, and it won't do anything (you might end up picking mushrooms though....)
+[*]You can set keybindings for next quest, previous quest and open settings.
+[/LIST]
+
+[B]Getting started[/B]
+[LIST]
+[*]Open Settings, Addons, QuestBlocker to see your active quests.
+[*]Select [B]Drop Always[/B] beside a quest to add its name to the Auto-Refuse list. This does not abandon the currently active quest.
+[*]Use [B]Drop Now[/B] to abandon an active quest immediately, without a confirmation prompt.
+[*]Choose shared settings or a character's own. This covers the Auto-Refuse list, its [B]Skip conversation[/B] ticks, [B]Skip all dialog[/B] and [B]Skip books[/B] together. [B]Copy from[/B] copies them all from another profile.
+[*]Choose an option for when to skip dialog, in [B]Skip all dialog[/B].
+[/LIST]
+
+[SIZE="2"][B]Full instructions[/B][/SIZE]
+
+[B]Skipping conversations[/B]
+
+QuestBlocker remembers who gives you each quest, whether that is a person or a notice board. When a quest on your Auto-Refuse list comes from them, their conversation is skipped, so you can press interact over and over until you get a quest you want.
+[LIST]
+[*]Quests already on your list need picking up once more first, so that QuestBlocker can learn who gives them.
+[*]Every quest they offer is accepted, and finished quests are handed in. When the conversation is over, the quests on your list are dropped and you keep the others.
+[*]Untick [B]Skip conversation[/B] beside a quest giver to talk to them normally. This also stops [B]Skip all dialog[/B] from skipping them. Tick it again to skip them.
+[*]Hold Shift as you start talking to someone to have a normal conversation and keep any quest you pick up, even one on your list. You can let go once the conversation opens. Holding it as you pick up a quest anywhere else keeps that quest too. The next conversation is skipped as usual. [B]Hold to pause QuestBlocker[/B] in the settings changes the key to Ctrl or Alt, or turns this off with None.
+[*]Your list is grouped by quest giver. Click a quest giver to hide or show their quests. For one A to Z list of quests instead, choose [B]Name[/B] under [B]Sort by[/B]. Unticking [B]Skip conversation[/B] beside a quest there covers everyone who gives it.
+[*][B]Skip all dialog[/B] skips everyone, whether or not they give a quest on your list. Choose [B]PvP only[/B] (Cyrodiil and Imperial City), [B]All[/B] or [B]None[/B]. It starts on None.
+[/LIST]
+The conversation is left open for you when there is a choice in red, a shop or another service, a choice of somewhere to travel, or a hand-in that would take a currency over its maximum. Choices that cost gold are never picked for you. Nothing is skipped while QuestBlocker is disabled, or while a guard is arresting you.
+
+[B]Skipping books[/B]
+
+[B]Skip books[/B] closes books, notes and letters as soon as you open them in the world. It starts on [B]None[/B], and does nothing while QuestBlocker is disabled.
+[LIST]
+[*][B]All[/B] closes every one.
+[*][B]All except quest books[/B] still shows a book if a quest starts or moves on within 2 seconds of you opening it. The book may close for a moment and then open again.
+[*]To read a book straight away, hold Shift as you open it, or whichever key you chose in [B]Hold to pause QuestBlocker[/B].
+[*]You can read collected books in the game's Lore Library as usual.
+[/LIST]
+
+If you also use QuestSkipper, turn off its [B]Skip dialogues[/B] and [B]Skip books[/B], or both addons will act on the same conversation or book. If you don't use its riding training, you can disable it.
+
+[B]Other features[/B]
+[LIST]
+[*]Keybindings to go to the next or previous quest, toggle QuestBlocker and open its settings.
+[*]Configurable chat and on-screen notifications.
+[/LIST]
+
+[B]Note:[/B] You no longer need my Quest Cycle Hotkeys addon for next and previous quest keybindings; QuestBlocker provides those too.
+
+[B]Credits:[/B] The idea of skipping conversations and books comes from QuestSkipper by helixanon. QuestBlocker uses its own code for it.

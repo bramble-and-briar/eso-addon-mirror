@@ -1,7 +1,14 @@
--- TAB - Tiny Address Book | alinayan | 1.0.0
+-- TAB - Tiny Address Book | alinayan | 1.0.1
 local NS = "AlinayanTinyAddressBook"
 local WM, EM = WINDOW_MANAGER, EVENT_MANAGER
 local en = {
+    search="Search @UserID or note",
+    none="No results",
+    saved="Saved note",
+    draft="New note",
+    keep="Keep original",
+    changes="Save changes",
+    tooLong="Maximum 160 characters",
     title="Address Book", add="+ Add contact", edit="Edit contact", remove="Delete contact",
     user="@UserID", note="Note (optional)", save="Save", cancel="Cancel", close="Close",
     delete="Delete", replace="Replace", change="Replace recipient?", empty="No contacts yet",
@@ -10,6 +17,13 @@ local en = {
 }
 local locales = {
     ru = {
+        search="Поиск по @UserID или заметке",
+        none="Ничего не найдено",
+        saved="Сохранённая заметка",
+        draft="Новая заметка",
+        keep="Оставить старую",
+        changes="Сохранить изменения",
+        tooLong="Максимум 160 символов",
         title="Адресная книга", add="+ Добавить контакт", edit="Изменить контакт", remove="Удалить контакт",
         user="@UserID", note="Заметка (необязательно)", save="Сохранить", cancel="Отмена", close="Закрыть",
         delete="Удалить", replace="Заменить", change="Заменить получателя?", empty="Пока нет контактов",
@@ -17,6 +31,13 @@ local locales = {
         exists="Контакт уже есть. Можно изменить заметку.", badNote="Уберите знак | из заметки.",
     },
     de = {
+        search="@UserID oder Notiz suchen",
+        none="Keine Treffer",
+        saved="Gespeicherte Notiz",
+        draft="Neue Notiz",
+        keep="Alte behalten",
+        changes="Änderungen sichern",
+        tooLong="Maximal 160 Zeichen",
         title="Adressbuch",
         add="+ Kontakt hinzufügen",
         edit="Kontakt bearbeiten",
@@ -36,6 +57,13 @@ local locales = {
         badNote="Entferne das Zeichen | aus der Notiz.",
     },
     fr = {
+        search="Rechercher un @UserID ou une note",
+        none="Aucun résultat",
+        saved="Note enregistrée",
+        draft="Nouvelle note",
+        keep="Garder l’ancienne",
+        changes="Enregistrer",
+        tooLong="160 caractères maximum",
         title="Carnet d’adresses",
         add="+ Ajouter un contact",
         edit="Modifier le contact",
@@ -55,6 +83,13 @@ local locales = {
         badNote="Retirez le caractère | de la note.",
     },
     es = {
+        search="Buscar por @UserID o nota",
+        none="Sin resultados",
+        saved="Nota guardada",
+        draft="Nueva nota",
+        keep="Conservar anterior",
+        changes="Guardar cambios",
+        tooLong="Máximo 160 caracteres",
         title="Libreta de direcciones",
         add="+ Añadir contacto",
         edit="Editar contacto",
@@ -74,6 +109,13 @@ local locales = {
         badNote="Elimina el carácter | de la nota.",
     },
     jp = {
+        search="@UserIDまたはメモを検索",
+        none="該当なし",
+        saved="保存済みのメモ",
+        draft="新しいメモ",
+        keep="元のメモを保持",
+        changes="変更を保存",
+        tooLong="160文字以内で入力してください",
         title="アドレス帳",
         add="+ 連絡先を追加",
         edit="連絡先を編集",
@@ -93,6 +135,13 @@ local locales = {
         badNote="メモから | を削除してください。",
     },
     zh = {
+        search="搜索 @UserID 或备注",
+        none="无匹配结果",
+        saved="已保存的备注",
+        draft="新备注",
+        keep="保留原备注",
+        changes="保存更改",
+        tooLong="最多输入160个字符",
         title="通讯录",
         add="+ 添加联系人",
         edit="编辑联系人",
@@ -115,7 +164,9 @@ local locales = {
 -- ESO uses jp and zh; common language-pack aliases are accepted.
 local localeAliases = {ja="jp", cn="zh", zhcn="zh", ["zh-cn"]="zh", zh_cn="zh"}
 local T, sv, field, toggle, panel, list, dialog, user, note, message, heading, confirm, empty, count
-local details
+local details, cancel, savedNote, noteCaption, meter
+local search, searchToggle, searchClear, notice
+local searching = false
 local rows, first, pending = {}, 1, nil
 local WIDTH, VISIBLE = 424, 7
 
@@ -201,14 +252,31 @@ end
 
 local function refresh()
     clearHint()
-    local n = #sv.contacts
+    local query = searching and zo_strlower(zo_strtrim(search:GetText())) or ""
+    local matches = sv.contacts
+    if query ~= "" then
+        matches = {}
+        for _, entry in ipairs(sv.contacts) do
+            if zo_strlower(entry.id):find(query, 1, true) or zo_strlower(entry.note):find(query, 1, true) then
+                matches[#matches + 1] = entry
+            end
+        end
+    end
+    local n = #matches
+    local offsetY = searching and 38 or 0
+    search:GetParent():SetHidden(not searching)
+    searchClear:SetHidden(search:GetText() == "")
+    list:ClearAnchors()
+    list:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, 38 + offsetY)
+    list:SetAnchor(BOTTOMRIGHT, panel, BOTTOMRIGHT, 0, 0)
+    empty:SetText(query ~= "" and T.none or T.empty)
     first = math.max(1, math.min(first, n - VISIBLE + 1))
     local visible = math.min(n, VISIBLE)
-    panel:SetDimensions(WIDTH, 92 + math.max(1, visible) * 34)
+    panel:SetDimensions(WIDTH, 92 + offsetY + (notice:IsHidden() and 0 or 26) + math.max(1, visible) * 34)
     empty:SetHidden(n > 0)
     count:SetText(n > VISIBLE and string.format("%d–%d / %d", first, first + visible - 1, n) or "")
     for i, row in ipairs(rows) do
-        local entry = sv.contacts[first + i - 1]
+        local entry = matches[first + i - 1]
         row.entry = entry
         row.root:SetHidden(not entry)
         if entry then
@@ -226,29 +294,50 @@ local function dismiss()
     pending = nil
     if user:HasFocus() then user:LoseFocus() end
     if note:HasFocus() then note:LoseFocus() end
+    if savedNote:HasFocus() then savedNote:LoseFocus() end
+    searchToggle:SetHidden(false)
     dialog:SetHidden(true)
     list:SetHidden(false)
     refresh()
 end
 
+local function collapseSearch()
+    searching = false
+    if search:HasFocus() then search:LoseFocus() end
+    search:SetText("")
+    first = 1
+    notice:SetHidden(true)
+    refresh()
+end
+
 local function close()
     clearHint()
+    if panel:IsHidden() then return end
     if pending then dismiss() end
+    collapseSearch()
     panel:SetHidden(true)
 end
 
 local function show(action)
     clearHint()
+    notice:SetHidden(true)
+    if search:HasFocus() then search:LoseFocus() end
+    search:GetParent():SetHidden(true)
+    searchToggle:SetHidden(true)
     pending = action
     local editing = action.kind == "edit"
     list:SetHidden(true)
     panel:SetDimensions(WIDTH, 284)
+    local conflict = action.draft ~= nil
+    savedNote:GetParent():SetHidden(not conflict)
+    noteCaption:SetText(conflict and T.draft or T.note)
+    cancel:SetText(conflict and T.keep or T.cancel)
     dialog:SetHidden(false)
     heading:SetText(editing and (action.entry and T.edit or T.add)
         or (action.kind == "remove" and T.remove or T.change))
-    user:GetParent():SetHidden(not editing)
+    user:GetParent():SetHidden(not editing or conflict)
     note:GetParent():SetHidden(not editing)
-    confirm:SetText(editing and T.save or (action.kind == "remove" and T.delete or T.replace))
+    confirm:SetText(conflict and T.changes or editing and T.save or (action.kind == "remove" and T.delete or T.replace))
     details:SetHidden(editing)
     message:SetText("")
     if not editing then
@@ -257,14 +346,29 @@ local function show(action)
     end
     if editing then
         user:SetText(action.entry and action.entry.id or action.initial or "")
-        note:SetText(action.entry and action.entry.note or "")
+        if conflict then
+            if user:HasFocus() then user:LoseFocus() end
+            heading:SetText(action.entry.id)
+            savedNote:SetText(action.entry.note)
+            savedNote:SetCursorPosition(0)
+        end
+        note:SetText(action.draft or (action.entry and action.entry.note) or "")
         message:SetText(action.exists and T.exists or "")
         if user:GetText() == "" then user:TakeFocus() else note:TakeFocus() end
     end
 end
 
+local function length(text)
+    local _, n = text:gsub("[^\128-\191]", "")
+    return n
+end
+
 local function edit(entry)
     local initial = zo_strtrim(field:GetText())
+    local query = zo_strtrim(search:GetText())
+    if not entry and searching and query:match("^@[^@%s,;|%c]+$") and length(query) <= 32 and not find(query) then
+        initial = query
+    end
     if not initial:match("^@[^@%s,;|]+$") then initial = "" end
     local existing = not entry and find(initial)
     show({kind="edit", entry=entry or existing, initial=initial, exists=existing})
@@ -301,11 +405,23 @@ local function accept()
         table.remove(sv.contacts, index)
     else
         local id, memo = zo_strtrim(user:GetText()), zo_strtrim(note:GetText())
+        if action.draft then id = entry.id end
+        if length(note:GetText()) > 160 then message:SetText(T.tooLong) return end
         if not id:match("^@[^@%s,;|%c]+$") then message:SetText(T.invalid) return end
         if memo:find("|", 1, true) then message:SetText(T.badNote) return end
         local old = find(id)
         if old and not entry then
-            show({kind="edit", entry=old, exists=true})
+            if old.note == memo then
+                notice:SetHidden(false)
+                dismiss()
+            elseif old.note == "" then
+                old.note = memo
+                dismiss()
+            elseif memo == "" then
+                show({kind="edit", entry=old, exists=true})
+            else
+                show({kind="edit", entry=old, draft=note:GetText()})
+            end
             return
         end
         if old and old ~= entry then message:SetText(T.duplicate) return end
@@ -315,19 +431,21 @@ local function accept()
         end
         entry.id, entry.note = id, memo
         table.sort(sv.contacts, function(a,b) return zo_strlower(a.id) < zo_strlower(b.id) end)
-        local _, index = find(id)
-        first = math.min(index, math.max(first, index - VISIBLE + 1))
+        if not searching or zo_strtrim(search:GetText()) == "" then
+            local _, index = find(id)
+            first = math.min(index, math.max(first, index - VISIBLE + 1))
+        end
     end
     dismiss()
 end
 
-local function makeInput(name, y, caption, limit)
-    local wrap = control(dialog, nil, CT_CONTROL, 15, y, WIDTH-30, 60)
-    label(wrap, caption, 0, 0, WIDTH-30, 23)
+local function makeInput(name, y, caption, limit, isSearch)
+    local wrap = control(isSearch and panel or dialog, nil, CT_CONTROL, 15, y, WIDTH-30, 60)
+    local captionLabel = label(wrap, caption, 0, 0, WIDTH-30, 23)
     local bg = control(wrap, name.."Pad", CT_CONTROL, 0, 24, WIDTH-30, 34)
     backdrop(bg, .055, .05, .045, 1, .85)
     bg:SetMouseEnabled(true)
-    local c = control(wrap, name, CT_EDITBOX, 6, 25, WIDTH-42, 32)
+    local c = control(wrap, name, CT_EDITBOX, 6, 25, isSearch and WIDTH-80 or WIDTH-42, 32)
     c:SetFont("ZoFontGame")
     c:SetColor(1, 1, 1, 1)
     c:SetMouseEnabled(true)
@@ -350,16 +468,18 @@ local function makeInput(name, y, caption, limit)
     end)
     bg:SetHandler("OnMouseUp", function(_, key, inside)
         if not inside or key ~= MOUSE_BUTTON_INDEX_LEFT or c:HasFocus() then return end
-        if not active() or not pending or pending.kind ~= "edit" then return end
+        if not active() then return end
+        if isSearch then c:TakeFocus() return end
+        if not pending or pending.kind ~= "edit" then return end
         c:TakeFocus()
         if session == pending and caret and c:HasFocus() then
             c:ClearSelection()
             c:SetCursorPosition(caret)
         end
     end)
-    c:SetHandler("OnEscape", dismiss)
+    c:SetHandler("OnEscape", isSearch and collapseSearch or dismiss)
     c:SetHandler("OnEnter", function(self) self:LoseFocus() end)
-    return c
+    return c, captionLabel
 end
 
 local function buildDialog()
@@ -371,11 +491,22 @@ local function buildDialog()
     details = label(dialog, "", 15, 28, WIDTH-30, 160)
     details:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     user = makeInput("User", 27, T.user, 32)
-    note = makeInput("Note", 92, T.note, 160)
+    savedNote = makeInput("SavedNote", 27, T.saved, 160)
+    savedNote:SetEditEnabled(false)
+    savedNote:SetCopyEnabled(true)
+    savedNote:SetPasteEnabled(false)
+    note, noteCaption = makeInput("Note", 92, T.note, 2048)
+    meter = label(note:GetParent(), "", WIDTH-115, 0, 84, 23)
+    meter:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+    note:SetHandler("OnTextChanged", function()
+        local n = length(note:GetText())
+        meter:SetText(n .. "/160")
+        message:SetText(n > 160 and T.tooLong or "")
+    end)
     message = label(dialog, "", 15, 153, WIDTH-30, 50)
     message:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     message:SetColor(1, .76, .46, 1)
-    button(dialog, "Cancel", 8, 205, 196, 34, T.cancel, dismiss)
+    cancel = button(dialog, "Cancel", 8, 205, 196, 34, T.cancel, dismiss)
     confirm = button(dialog, "Confirm", 216, 205, 196, 34, T.save, accept)
 end
 
@@ -441,6 +572,30 @@ local function buildPanel()
     end)
     title:SetHandler("OnMouseUp", function() panel:StopMovingOrResizing() end)
     hint(button(panel, "Close", WIDTH-37, 2, 32, 32, "×", close), T.close)
+    searchToggle = button(panel, "SearchToggle", 6, 4, 28, 28, nil, function()
+        if searching then collapseSearch() return end
+        searching = true
+        notice:SetHidden(true)
+        first = 1
+        refresh()
+        search:TakeFocus()
+    end)
+    searchToggle:SetNormalTexture("TAB/art/lens.dds")
+    searchToggle:SetMouseOverTexture("TAB/art/lens_over.dds")
+    hint(searchToggle, T.search)
+    search = makeInput("Search", 16, "", 160, true)
+    search:SetDefaultText(T.search)
+    searchClear = button(search:GetParent(), "SearchClear", WIDTH-64, 24, 32, 34, "×", function()
+        search:SetText("")
+        search:TakeFocus()
+    end)
+    search:SetHandler("OnTextChanged", function()
+        if searching and not pending then
+            first = 1
+            notice:SetHidden(true)
+            refresh()
+        end
+    end)
     list = control(panel, "List", CT_CONTROL, 0, 38, WIDTH, 1)
     list:SetAnchor(BOTTOMRIGHT, panel, BOTTOMRIGHT, 0, 0)
     empty = label(list, T.empty, 10, 4, WIDTH-20, 34)
@@ -455,6 +610,11 @@ local function buildPanel()
     count:SetAnchor(BOTTOMRIGHT, list, BOTTOMRIGHT, -10, -8)
     count:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
     count:SetFont("ZoFontGameSmall")
+    notice = label(list, T.duplicate, 0, 0, WIDTH-20, 26)
+    notice:ClearAnchors()
+    notice:SetAnchor(BOTTOM, list, BOTTOM, 0, -44)
+    notice:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    notice:SetHidden(true)
     buildDialog()
     refresh()
     position()
@@ -471,7 +631,7 @@ local function loaded(_, name)
     EM:UnregisterForEvent(NS, EVENT_ADD_ON_LOADED)
     if not (MAIL_SEND_SCENE and MAIL_SEND and MAIL_SEND.to and ZO_MailSend and ZO_MailSendToLabel) then return end
     field = MAIL_SEND.to
-    local language = string.lower(GetCVar("language.2") or "en")
+    local language = string.lower(GetCVar("language.2"))
     T = setmetatable(locales[localeAliases[language] or language] or {}, {__index=en})
     sv = ZO_SavedVars:NewAccountWide(NS.."SavedVariables", 1, nil, {contacts={}}, GetWorldName())
     buildPanel()
@@ -497,4 +657,3 @@ local function loaded(_, name)
     sync()
 end
 EM:RegisterForEvent(NS, EVENT_ADD_ON_LOADED, loaded)
-

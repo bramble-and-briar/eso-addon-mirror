@@ -289,7 +289,7 @@ function adapter.ReadMarkers(markerIds, bagId, slotIndex)
         assert(available, reason)
     end
     local marked, markers = FCOIS.IsMarked(bagId, slotIndex, markerIds)
-    if marked == nil and markers == nil and this.Scanning.ReadSlot(bagId, slotIndex) == nil then
+    if marked == nil and markers == nil and this.InventoryScanner.ReadSlot(bagId, slotIndex) == nil then
         markers = {}
         for _, markerId in ipairs(markerIds) do markers[markerId] = false end
         return false, markers
@@ -564,7 +564,7 @@ function adapter.RemoveTestGroups()
     return true
 end
 
-local function CollectProfileFCOCleanup(profile, path, cleanup, visited)
+local function CollectProfileCleanup(profile, path, cleanup, visited, matches, removeFCOGroups)
     assert(type(profile) == "table", path .. " must be a table")
     if visited[profile] then return end
     visited[profile] = true
@@ -603,31 +603,37 @@ local function CollectProfileFCOCleanup(profile, path, cleanup, visited)
         for key, rule in pairs(profile.trackedRules) do
             assert(type(key) == "string" and type(rule) == "table",
                 path .. ".trackedRules contains an invalid rule")
-            local conditions = rule.markerConditions
-            if conditions ~= nil then
-                assert(type(conditions) == "table" and type(conditions.include) == "table"
-                    and type(conditions.exclude) == "table",
+            if removeFCOGroups and rule.markerConditions ~= nil then
+                assert(type(rule.markerConditions) == "table" and type(rule.markerConditions.include) == "table"
+                    and type(rule.markerConditions.exclude) == "table",
                     path .. ".trackedRules[" .. key .. "].markerConditions is malformed")
+            end
+            if matches(rule) then
                 assert(key ~= "miscellaneous"
                     and (not this.preLoadedRulesets[key] or this.preLoadedRulesets[key].isVirtual ~= true),
                     path .. ".trackedRules[" .. key .. "] cannot delete a virtual group")
                 keys[key] = true
-            elseif this.preLoadedRulesets[key] and this.preLoadedRulesets[key].isFCOGroup then
+            elseif removeFCOGroups and this.preLoadedRulesets[key] and this.preLoadedRulesets[key].isFCOGroup then
                 keys[key] = true
             end
         end
     end
     cleanup[#cleanup + 1] = { profile = profile, keys = keys }
-    if profile.accountWideListBackup ~= nil then
-        this.ValidateAccountWideListBackup(profile.accountWideListBackup, path .. ".accountWideListBackup")
-        CollectProfileFCOCleanup(profile.accountWideListBackup, path .. ".accountWideListBackup", cleanup, visited)
-    end
 end
 
-local function RemoveProfileFCOData(profile, keys)
+function adapter.RemoveProfileGroupData(profile, keys, removeFCOGroups)
     if profile.trackedRules then
         for key in pairs(keys) do
             profile.trackedRules[key] = nil
+        end
+    end
+    local summary = profile.PanelSettings and profile.PanelSettings.Currency
+    if summary and summary.summaryOrder then
+        for key in pairs(keys) do
+            local baseline = this.preLoadedRulesets[key]
+            if not baseline or (removeFCOGroups and baseline.isFCOGroup) then
+                RemoveReference(summary.summaryOrder, "group:" .. key)
+            end
         end
     end
     local contexts = profile.autoCategoryOrder and profile.autoCategoryOrder.contexts
@@ -635,7 +641,7 @@ local function RemoveProfileFCOData(profile, keys)
         for _, context in pairs(contexts) do
             for key in pairs(keys) do
                 local baseline = this.preLoadedRulesets[key]
-                if not baseline or baseline.isFCOGroup then
+                if not baseline or (removeFCOGroups and baseline.isFCOGroup) then
                     local reference = "ic:" .. key
                     if context.display then RemoveReference(context.display, reference) end
                     if context.matching then RemoveReference(context.matching, reference) end
@@ -645,26 +651,28 @@ local function RemoveProfileFCOData(profile, keys)
             end
         end
     end
-    profile.fcoTestGroupsCreated = false
+    if removeFCOGroups then profile.fcoTestGroupsCreated = false end
 end
 
-function adapter.TurnOff()
+function adapter.CleanMatchingGroups(matches, removeFCOGroups)
+    assert(type(matches) == "function" and type(removeFCOGroups) == "boolean",
+        "Group cleanup requires a predicate and FCO group policy")
     local saved = assert(_G[this.SettingsName], "SavedVariables are unavailable")
     assert(type(saved.Default) == "table", "SavedVariables Default must be a table")
     local cleanup, visited = {}, {}
     for accountName, account in pairs(saved.Default) do
         assert(type(account) == "table", "SavedVariables account " .. tostring(accountName) .. " must be a table")
         for profileName, profile in pairs(account) do
-            CollectProfileFCOCleanup(profile,
+            CollectProfileCleanup(profile,
                 "SavedVariables.Default." .. tostring(accountName) .. "." .. tostring(profileName),
-                cleanup, visited)
+                cleanup, visited, matches, removeFCOGroups)
         end
     end
     local removed, surviving = {}, {}
     for _, entry in ipairs(cleanup) do
         for key in pairs(entry.keys) do
             local baseline = this.preLoadedRulesets[key]
-            if not baseline or baseline.isFCOGroup then removed[key] = true end
+            if not baseline or (removeFCOGroups and baseline.isFCOGroup) then removed[key] = true end
         end
     end
     for key in pairs(removed) do
@@ -672,7 +680,8 @@ function adapter.TurnOff()
         for _, entry in ipairs(cleanup) do
             local rule = entry.profile.trackedRules and entry.profile.trackedRules[key]
             if not entry.keys[key] and ((rule and not rule.deletedBuiltIn)
-                or (baseline and not baseline.isFCOGroup and not (rule and rule.deletedBuiltIn))) then
+                or (baseline and not (removeFCOGroups and baseline.isFCOGroup)
+                    and not (rule and rule.deletedBuiltIn))) then
                 surviving[key] = true
                 break
             end
@@ -680,8 +689,12 @@ function adapter.TurnOff()
     end
     for key in pairs(surviving) do removed[key] = nil end
     local acRemovals = this.AutoCategoryIntegration.PreflightDeletedFCOGroups(removed)
-    for _, entry in ipairs(cleanup) do RemoveProfileFCOData(entry.profile, entry.keys) end
+    for _, entry in ipairs(cleanup) do adapter.RemoveProfileGroupData(entry.profile, entry.keys, removeFCOGroups) end
     this.AutoCategoryIntegration.ApplyDeletedFCOGroups(acRemovals)
+end
+
+function adapter.TurnOff()
+    adapter.CleanMatchingGroups(function(rule) return rule.markerConditions ~= nil end, true)
     this.accountWide.fcoIntegrationState = "off"
     for _, group in ipairs(groups) do
         local baseline = this.preLoadedRulesets[group.key]

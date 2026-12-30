@@ -15,7 +15,7 @@ local EVENT = {
 	UNIT_FRAME_DEACTIVATED = "AltGroupUnitFrameDisactivated",
 	UNIT_FRAME_DATA_CHANGED = "AltGroupUnitFrameDataChanged",
 }
-ALT_GROUP_FRAMES = {
+RaidTools.ALT_GROUP_FRAMES = {
 	EVENT = EVENT,
 	VERSION = "1.5.0",
 }
@@ -129,15 +129,15 @@ local DEFAULTS = {
 local CONTANER_PAD = 5
 -- Колонки по бокам фрейма. Их ширину задают модули (таймер банки, ульты).
 local function PotionWidth(settings, side)
-	return ALTGF_PotionWidthProvider and ALTGF_PotionWidthProvider(settings, side) or 0
+	return RaidTools.ALTGF_PotionWidthProvider and RaidTools.ALTGF_PotionWidthProvider(settings, side) or 0
 end
 
 local function UltWidth(settings)
-	return ALTGF_UltWidthProvider and ALTGF_UltWidthProvider(settings) or 0
+	return RaidTools.ALTGF_UltWidthProvider and RaidTools.ALTGF_UltWidthProvider(settings) or 0
 end
 
 -- отступ колонки ульт от правого края фрейма (там может стоять таймер банки)
-function ALTGF_UltOffset(settings)
+function RaidTools.ALTGF_UltOffset(settings)
 	return PotionWidth(settings, "right")
 end
 
@@ -381,7 +381,7 @@ function UnitFrame:GetIconPath()
 		end
 	end
 	if IsUnitGroupLeader(self.unitTag) then
-		return ALTGF_LEADER_ICON
+		return RaidTools.ALTGF_LEADER_ICON
 	end
 	return nil
 end
@@ -395,7 +395,7 @@ function UnitFrame:RefreshName()
 	local iconPath = self:GetIconPath()
 	if iconPath ~= nil then
 		local xy = self.container.SETTINGS.UNIT_FRAME_ICONSIZE
-		name = name .. " " .. ALTGF_FormatIcon(iconPath, xy - 2)
+		name = name .. " " .. RaidTools.ALTGF_FormatIcon(iconPath, xy - 2)
 		self.hasMarker = true
 	else
 		self.hasMarker = false
@@ -548,7 +548,7 @@ end
 local function FormatAmount(value, precision)
 	-- для чисел меньше 1000 игра возвращает number, а не строку
 	local text = tostring(ZO_AbbreviateAndLocalizeNumber(value, precision, false))
-	local sv = ALTGF_MODULES.sv
+	local sv = RaidTools.ALTGF_MODULES.sv
 	if sv and sv.NUMBERS_HIDE_K then
 		-- латинская и русская буква тысяч; M у миллионов остаётся
 		text = text:gsub("[Kk]", ""):gsub("К", ""):gsub("к", "")
@@ -667,7 +667,7 @@ function UnitFrame:HandleMouseEnter()
 				ZO_CachedStrFormat(SI_ZONE_NAME, GetUnitZone(self.unitTag))
 			)
 		)
-		local hotCount = ALTGF_CountHoTs(self.unitTag)
+		local hotCount = RaidTools.ALTGF_CountHoTs(self.unitTag)
 		InformationTooltip:AddLine(
 			zo_iconTextFormat("esoui/art/icons/ability_heal_001.dds", 22, 22, "HoTs: " .. hotCount)
 		)
@@ -1485,22 +1485,26 @@ local function DisableZoFrames()
 end
 
 -- точки расширения для модулей
-ALTGF_UnitFrameClass = UnitFrame
+RaidTools.ALTGF_UnitFrameClass = UnitFrame
 
-function ALTGF_UnitFrames_Initialize(topLevelControl)
+function RaidTools.ALTGF_UnitFrames_Initialize(topLevelControl)
 	local function OnAddOnLoaded(_, addonName)
 		if addonName == NAME then
 			DisableZoFrames()
 
 			UnitFrames = UnitFramesManager:New(topLevelControl)
 
-			ALT_GROUP_FRAMES = UnitFrames
+			RaidTools.ALT_GROUP_FRAMES = UnitFrames
 
 			local fragment = ZO_SimpleSceneFragment:New(topLevelControl)
 			HUD_SCENE:AddFragment(fragment)
 			HUD_UI_SCENE:AddFragment(fragment)
 			SIEGE_BAR_SCENE:AddFragment(fragment)
 			SIEGE_BAR_UI_SCENE:AddFragment(fragment)
+			RaidTools.ALTGF_Detach = function(value)
+				RaidTools.Detach(topLevelControl, fragment, value,
+					{ HUD_SCENE, HUD_UI_SCENE, SIEGE_BAR_SCENE, SIEGE_BAR_UI_SCENE })
+			end
 
 			EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_ADD_ON_LOADED)
 		end
@@ -1509,7 +1513,7 @@ function ALTGF_UnitFrames_Initialize(topLevelControl)
 	EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, OnAddOnLoaded)
 end
 
-function ALTGF_UnitFrames_OnUpdate()
+function RaidTools.ALTGF_UnitFrames_OnUpdate()
 	if UnitFrames then
 		UnitFrames:UpdateDrag()
 		if UnitFrames:GetIsDirty() then

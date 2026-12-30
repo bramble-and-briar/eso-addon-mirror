@@ -17,9 +17,12 @@ local TRIG_SOON = 2              -- the same for a trigger skill
 local SLIM_VALUE_W, SLIM_TRIG_W = 46, 34
 local SLIM_TRIG_X = PAD + ICON + 4 + SLIM_VALUE_W + 4
 local SLIM_W, SLIM_TRIG_BOX_W = PAD + ICON + 4 + SLIM_VALUE_W + PAD, SLIM_TRIG_X + ICON + 4 + SLIM_TRIG_W + PAD
--- A full row with a trigger: icon, name, value, trigger icon, trigger bar, trigger seconds.
-local TRIG_NAME_W, TRIG_VALUE_W, TRIG_BAR_W = 108, 44, 62
-local TRIG_X = PAD + ICON + 6 + TRIG_NAME_W + TRIG_VALUE_W + 6
+-- A full row is the effect's own: icon, name, bar, seconds. A trigger adds its icon and seconds after them,
+-- in a box that much wider.
+local VALUE_W = 50
+local VALUE_X = WIDTH - PAD - VALUE_W
+local TRIG_X = WIDTH
+local TRIG_BOX_W = TRIG_X + ICON + 4 + SLIM_TRIG_W + PAD
 
 local SIDES = { "self", "group", "enemy" }
 local SIDE_TEXT = {
@@ -230,6 +233,12 @@ local function AddReading(A, TR)
         return true, whole > 0 and left / whole or 1, left, nil, e.stacks
     end
 
+end
+
+-- Reading the triggers of a tracker.
+local function AddTriggerReading(A, TR)
+    local List = TR.List
+
     -- Triggers: the skills on both of your bars by name, each with the seconds and the whole time the game
     -- shows for it on the bar (0 = run out). A skill on both bars counts with its longer time.
     local skillNames = {}            -- ability id -> name
@@ -264,17 +273,35 @@ local function AddReading(A, TR)
 
     -- An effect of yours as a trigger (Chilled for a passive that chilling an enemy sets off). The same
     -- shape as a skill, with lasting = true for one with no end time; nil with no enemy to read.
-    local function EffectNow(t)
-        local up, share, left = TR.Read({ side = t.trigSide, name = t.trig, mine = true })
+    local function EffectNow(side, name)
+        local up, share, left = TR.Read({ side = side, name = name, mine = true })
         if up == nil then return nil end
         if not up then return { left = 0, whole = 0 } end
         if left <= 0 then return { left = 0, whole = 0, lasting = true } end
         return { left = left, whole = left / share }
     end
 
+    local function OneNow(trig, side, skills)
+        if side then return EffectNow(side, trig) end
+        return skills[trig]
+    end
+
+    -- Nothing to read < run out < seconds left < no end time.
+    local function Rank(state)
+        if not state then return -2 end
+        if state.lasting then return math.huge end
+        return state.left > 0 and state.left or -1
+    end
+
+    -- The trigger to show and its icon: of a tracker's triggers (the first one and t.more), the one that
+    -- keeps the effect up longest.
     function TR.TriggerNow(t, skills)
-        if t.trigSide then return EffectNow(t) end
-        return skills[t.trig]
+        local best, icon = OneNow(t.trig, t.trigSide, skills), t.trigIcon
+        for _, m in ipairs(t.more or {}) do
+            local state = OneNow(m.trig, m.side, skills)
+            if Rank(state) > Rank(best) then best, icon = state, m.icon end
+        end
+        return best, icon
     end
 end
 
@@ -300,11 +327,10 @@ local function AddBoxRows(A, NAME, rows, P)
             row.bar = A.Bar(NAME .. "Bar" .. i, P.b.box, BAR_W, 10)
             row.bar.back:SetAnchor(TOPLEFT, P.body, TOPLEFT, PAD + ICON + 12 + NAME_W, y + 6)
             row.value = A.Label(NAME .. "Value" .. i, P.b.box, 15, T.SUB, TEXT_ALIGN_RIGHT)
-            row.value:SetAnchor(TOPRIGHT, P.body, TOPRIGHT, -PAD, y)
-            row.value:SetDimensions(50, ROW_H)
+            row.value:SetAnchor(TOPLEFT, P.body, TOPLEFT, VALUE_X, y)
+            row.value:SetDimensions(VALUE_W, ROW_H)
             row.trigIcon = WINDOW_MANAGER:CreateControl(NAME .. "TrigIcon" .. i, P.b.box, CT_TEXTURE)
             row.trigIcon:SetDimensions(ICON, ICON)
-            row.trigBar = A.Bar(NAME .. "TrigBar" .. i, P.b.box, TRIG_BAR_W, 10)
             row.trigValue = A.Label(NAME .. "TrigValue" .. i, P.b.box, 15, T.SUB)
             row.trigValue:SetDimensions(SLIM_TRIG_W, ROW_H)
             row.y, row.look = y, "plain"
@@ -319,25 +345,18 @@ local function AddBoxRows(A, NAME, rows, P)
         row.look = look
         local slim = look == "narrow"
         row.value:ClearAnchors()
-        if look == "plain" then
-            row.value:SetAnchor(TOPRIGHT, P.body, TOPRIGHT, -PAD, row.y)
-            row.value:SetDimensions(50, ROW_H)
-            return
-        end
-        row.value:SetAnchor(TOPLEFT, P.body, TOPLEFT, slim and PAD + ICON + 4 or PAD + ICON + 6 + TRIG_NAME_W, row.y)
-        row.value:SetDimensions(slim and SLIM_VALUE_W or TRIG_VALUE_W, ROW_H)
+        row.value:SetAnchor(TOPLEFT, P.body, TOPLEFT, slim and PAD + ICON + 4 or VALUE_X, row.y)
+        row.value:SetDimensions(slim and SLIM_VALUE_W or VALUE_W, ROW_H)
+        if look == "plain" then return end
         local x = slim and SLIM_TRIG_X or TRIG_X
         row.trigIcon:ClearAnchors()
         row.trigIcon:SetAnchor(TOPLEFT, P.body, TOPLEFT, x, row.y + 1)
-        row.trigBar.back:ClearAnchors()
-        row.trigBar.back:SetAnchor(TOPLEFT, P.body, TOPLEFT, x + ICON + 6, row.y + 6)
         row.trigValue:ClearAnchors()
-        row.trigValue:SetAnchor(TOPLEFT, P.body, TOPLEFT, x + ICON + (slim and 4 or 10 + TRIG_BAR_W), row.y)
+        row.trigValue:SetAnchor(TOPLEFT, P.body, TOPLEFT, x + ICON + 4, row.y)
     end
 
     local function HideTrigger(row)
         row.trigIcon:SetHidden(true)
-        row.trigBar.SetHidden(true)
         row.trigValue:SetHidden(true)
     end
 
@@ -356,15 +375,9 @@ end
 local function AddBoxDrawing(A, TR, rows, P)
     local Place, HideTrigger = P.Place, P.HideTrigger
 
-    local function TriggerShare(skill)
-        if not skill then return 0 end
-        if skill.lasting then return 1 end
-        return skill.left > 0 and skill.left / math.max(skill.whole, skill.left) or 0
-    end
-
     -- The trigger's part of a row: seconds left, gold when nearly out, "+" no end time, "x" run
     -- out, "-" not on your bars or no enemy to read.
-    local function SetTrigger(row, t, skill, narrow)
+    local function SetTrigger(row, icon, skill)
         local T = A.Theme
         local left = skill and skill.left or 0
         local color, text = T.GOOD, "-"
@@ -379,9 +392,7 @@ local function AddBoxDrawing(A, TR, rows, P)
             text = string.format(GetString(SI_LIBFURY_SECONDS_SHORT), tostring(math.ceil(left)))
         end
         row.trigIcon:SetHidden(false)
-        row.trigIcon:SetTexture(t.trigIcon)
-        row.trigBar.SetHidden(narrow)
-        if not narrow then row.trigBar.Set(TriggerShare(skill), color) end
+        row.trigIcon:SetTexture(icon)
         row.trigValue:SetHidden(false)
         row.trigValue:SetText(text)
         T.Paint(row.trigValue, color)
@@ -429,9 +440,10 @@ local function AddBoxDrawing(A, TR, rows, P)
         end
         Place(row, (narrow and "narrow") or (t.trig and "trigger") or "plain")
         if narrow then row.name:SetHidden(true) end
-        if t.trig and not narrow then row.name:SetWidth(TRIG_NAME_W) end
-        if narrow or t.trig then row.bar.SetHidden(true) end
-        if t.trig then SetTrigger(row, t, TR.TriggerNow(t, skills), narrow) else HideTrigger(row) end
+        if narrow then row.bar.SetHidden(true) end
+        if not t.trig then return HideTrigger(row) end
+        local state, icon = TR.TriggerNow(t, skills)
+        SetTrigger(row, icon, state)
     end
 
     P.SetRow, P.DrawRow, P.FinishRow = SetRow, DrawRow, FinishRow
@@ -441,7 +453,7 @@ end
 local function AddBox(A, TR, o)
     local P = {}
     local NAME = A.name .. "_Trackers"
-    local Sound = o.trkSound or function() PlaySound(SOUNDS.DUEL_BOUNDARY_WARNING) end
+    local Sound = o.trkSound or function(t) Roles.Pieces.Play(t.soundKey) end
     local titled
     local rows = {}
     local wasUp = {}
@@ -472,7 +484,7 @@ local function AddBox(A, TR, o)
         local anyTrigger = TR.AnyTrigger()
         local skills = anyTrigger and TR.BarSkills() or nil
         local narrow = sv.trkLook == "narrow"
-        local width = WIDTH
+        local width = anyTrigger and TRIG_BOX_W or WIDTH
         if narrow then width = anyTrigger and SLIM_TRIG_BOX_W or SLIM_W end
         local n = 0
         for _, t in ipairs(TR.List()) do
@@ -481,7 +493,7 @@ local function AddBox(A, TR, o)
                 local key = TR.Key(t.side, t.name)
                 local up, share, a, total, stacks = TR.Read(t)
                 -- Sound when it drops: only in a fight, once per drop.
-                if t.sound and fighting and wasUp[key] and up == false then Sound() end
+                if t.sound and fighting and wasUp[key] and up == false then Sound(t) end
                 wasUp[key] = up == true
                 if not (t.missing and up ~= false) then
                     n = n + 1
@@ -506,17 +518,21 @@ local function AddBox(A, TR, o)
 end
 
 -- A.Trk, the trackers of a toolset. o.trkSound(), if it is there, is the sound of a tracker that drops.
--- trackers = { { side = "self"/"group"/"enemy", name, icon, missing, mine, sound, combat, trig, trigIcon = the
--- trigger: a skill, or with trigSide an effect of yours } }.
+-- trackers = { { side = "self"/"group"/"enemy", name, icon, missing, mine, sound, soundKey, combat, trig, trigIcon =
+-- the trigger: a skill, or with trigSide an effect of yours, more = { { trig, icon, side } } = further triggers } }.
+local function OpenTab(A) A.ShowPage("trackers") end
+
 local trkBox = {
     key = "trk", title = SI_LIBFURY_TRK_TITLE, tip = SI_LIBFURY_TRK_TIP, first = { 610, 260 },
     defaults = { trackers = {}, trkLook = "rows" }, walk = { "trkLook" },
+    Open = OpenTab, openName = SI_LIBFURY_TRK_PICK, openTip = SI_LIBFURY_SH_BOX_TRK,
 }
 
 function trkBox.Make(A, _, o)
     local TR = { MAX = MAX, SIDES = SIDES, SideName = SideName }
     A.Trk = TR
     AddReading(A, TR)
+    AddTriggerReading(A, TR)
     AddBox(A, TR, o)
     I.AddTab(A, TR, o)
     AddWatch(A, TR, o)

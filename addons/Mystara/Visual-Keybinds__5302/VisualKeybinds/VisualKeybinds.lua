@@ -3,6 +3,7 @@
 -- mode-grouped hover tooltips, and /vkb slash command. Pure Lua 5.1.
 
 VisualKeybinds = VisualKeybinds or {}
+local VisualKeybinds = VisualKeybinds
 
 local ADDON_NAME = "VisualKeybinds"
 local SAVED_VARS_NAME = "VisualKeybindsSavedVars"
@@ -127,7 +128,7 @@ end
 
 -- Check whether a keycode represents a specific modifier
 local function IsShiftCode(kc)
-    return kc ~= nil and kc ~= KEY_INVALID and (kc == KEY_SHIFT or kc == KEY_LSHIFT or kc == KEY_RSHIFT)
+    return kc ~= nil and kc ~= KEY_INVALID and kc == KEY_SHIFT
 end
 
 local function IsCtrlCode(kc)
@@ -1175,7 +1176,7 @@ end
 
 -- Main addon initialization
 function VisualKeybinds:Initialize()
-    self.savedVars = ZO_SavedVars:NewAccountWide(SAVED_VARS_NAME, SAVED_VARS_VERSION, nil, DEFAULT_SAVED_VARS)
+    self.savedVars = ZO_SavedVars:NewAccountWide(SAVED_VARS_NAME, SAVED_VARS_VERSION, nil, DEFAULT_SAVED_VARS, GetWorldName())
     self.activeModifier = "NONE"
     self.searchQuery = ""
     self.keycapPool = {}

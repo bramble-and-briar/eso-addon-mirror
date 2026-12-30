@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Czminus/CZ-MiniMap-MOBA-Style-Minimap-Party-Frames__5334",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Czminus",
+  "canonical_id": "esoui:5334",
+  "category_id": "24",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5334",
+  "deleted": false,
+  "directories": [
+    "CZMiniMap"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5334/",
+  "fingerprint": "aa7a9295ea0e5fbe519b42d7ace984521272812a4175a71cc0584857cbc8474a",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19928.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5334",
+  "source_url": "https://www.esoui.com/downloads/info5334-CZMiniMapMOBA-StyleMinimapPartyFrames.html",
+  "stats": {
+    "downloads": 19,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "CZ MiniMap \u2013 MOBA-Style Minimap & Party Frames",
+  "updated_at": 1798599227000,
+  "version": "1.0.0"
+}

@@ -1,3 +1,4 @@
+local L = RaidTools.L
 local ZO_SavedVars = RaidTools.SavedVars
 local LibAddonMenu2 = LibAddonMenu2 and RaidTools.LAM("CrownCompass")
 local EVENT_MANAGER = RaidTools.Events("CrownCompass", "CrownCompass")
@@ -368,7 +369,7 @@ local function drawHud(heading)
                 label:ClearAnchors()
                 label:SetAnchor(CENTER, hudWindow, CENTER, offsetX + x, offsetY + y)
                 label:SetFont(string.format("$(BOLD_FONT)|%d|soft-shadow-thick", cfg.aTextSize))
-                label:SetText(string.format("%d м", math.floor(state.distance + 0.5)))
+                label:SetText(string.format(L("%d м"), math.floor(state.distance + 0.5)))
                 label:SetColor(state.color[1], state.color[2], state.color[3], 1)
                 label:SetAlpha(state.alpha)
                 label:SetHidden(false)
@@ -663,18 +664,23 @@ local function onLoaded(_, addon)
     end
 
     initSettings()
+    RaidTools.AddHandle("Компас и стрелка", function()
+        local cfg = sv.hud
+        return cfg.offsetX, cfg.offsetY, cfg.radius * 2, math.max(60, cfg.radius * 2 * cfg.squash)
+    end, function(x, y) sv.hud.offsetX, sv.hud.offsetY = x, y end,
+        function() return sv.hud.enabled or sv.hud.arrow end)
     EVENT_MANAGER:RegisterForUpdate(NAME, 0, update)
     SLASH_COMMANDS["/compass"] = function(args)
         if args == "test" then
             setPreview(not preview)
-            d("Compass and Pointer: проверка стрелки " .. (preview and "включена" or "выключена"))
+            d(L("Compass and Pointer: проверка стрелки ") .. (preview and L("включена") or L("выключена")))
             return
         end
-        local tab, key, what = "hud", "enabled", "компас у прицела "
-        if args == "ground" then tab, what = "ground", "компас на земле "
-        elseif args == "arrow" then key, what = "arrow", "стрелка у прицела " end
+        local tab, key, what = "hud", "enabled", L("компас у прицела ")
+        if args == "ground" then tab, what = "ground", L("компас на земле ")
+        elseif args == "arrow" then key, what = "arrow", L("стрелка у прицела ") end
         sv[tab][key] = not sv[tab][key]
-        d("Compass and Pointer: " .. what .. (sv[tab][key] and "вкл" or "выкл"))
+        d("Compass and Pointer: " .. what .. (sv[tab][key] and L("вкл") or L("выкл")))
     end
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, applyGameCompass)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, function()

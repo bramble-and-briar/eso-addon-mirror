@@ -122,19 +122,6 @@ function B.Fishing()
     })
 end
 
--- An addon of its own in the same download, for addon authors. OptionalDependsOn loads it before this one.
-function B.AddonChecker()
-    local checker = FurysQualityOfLifeChecker
-    local list = { Note(G(SI_FURYSQUALITYOFLIFE_CHECKER_DESC)) }
-    if checker then
-        list[2] = Cmd(SI_FURYSQUALITYOFLIFE_CHECKER_SLASH)
-        list[3] = Button(G(SI_LIBFURY_W_OPEN_THE_WINDOW), G(SI_FURYSQUALITYOFLIFE_CHECKER_OPEN_TIP), checker.ToggleWindow)
-    else
-        list[2] = Note(G(SI_FURYSQUALITYOFLIFE_CHECKER_IS_OFF))
-    end
-    return Box(G(SI_FURYSQUALITYOFLIFE_CHECKER), function() return checker ~= nil end, list)
-end
-
 function B.HouseEditor()
     return Box(G(SI_FURYSQUALITYOFLIFE_HE_TITLE), On("houseEditor"), {
         Note(G(SI_FURYSQUALITYOFLIFE_HE_DESC)),

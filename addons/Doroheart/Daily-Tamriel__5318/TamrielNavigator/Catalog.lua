@@ -9,11 +9,9 @@ local function clearOffer()
     observedOffer=nil
     if TN.RequestRefresh then TN.RequestRefresh() end
 end
-local function read(fn,...)
-    if type(fn)~="function" then return nil end
-    local ok,a,b,c,d,e,f,g,h,i=pcall(fn,...)
-    if ok then return a,b,c,d,e,f,g,h,i end
-    if not ok then TN.NoteFailure("offer.read") end
+local function read(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    return fn(...)
 end
 local function positive(v) return type(v)=="number" and v>0 and v<math.huge and v%1==0 end
 local function point(x,y) return type(x)=="number" and type(y)=="number" and x>0 and x<1 and y>0 and y<1 end
@@ -21,17 +19,13 @@ local function str(v) return type(v)=="string" and v:find("%S") and v or nil end
 local function normal(v)
     return type(v)=="string" and v:lower():gsub("\\","/"):gsub("^/?art/maps/",""):gsub("%.dds$","") or nil
 end
-local function lang()
-    local l=read(GetCVar,"language.2") or "en"
-    return l=="ja" and "jp" or l
-end
 local function cleanName(v)
     if not str(v) then return nil end
     return str(TN.DisplayName(v))
 end
 local function giverName(id)
     local names=TN.CatalogGiverNames or {}
-    return cleanName(names[lang()] and names[lang()][id])
+    return cleanName(names[TN.catalogLanguage] and names[TN.catalogLanguage][id])
 end
 local function mapData(map,texture)
     if normal(read(GetMapTileTextureForMapId,map,1))~=texture then return end
@@ -43,7 +37,7 @@ local function mapData(map,texture)
     return zone,zi,name
 end
 local function build()
-    local l,api=lang(),read(GetAPIVersion)
+    local l,api=TN.catalogLanguage,read(GetAPIVersion)
     if verified and l==cacheLanguage and api==cacheVersion then return verified end
     verified={};cacheLanguage,cacheVersion=l,api
     local maps,qs={},{}
@@ -140,7 +134,8 @@ end
 local function liveOffer(g,snapshot)
     if not observedOffer or observedOffer.key~=g.id or observedOffer.map~=snapshot.origin.mapId then return false end
     local now=read(GetFrameTimeMilliseconds)
-    return type(now)=="number" and now>=observedOffer.at and now-observedOffer.at<OFFER_MS
+    if type(now)=="number" and now>=observedOffer.at and now-observedOffer.at<OFFER_MS
+        and g.selectedIds[observedOffer.questId] then return observedOffer.questId end
 end
 function Catalog.Collect(snapshot)
     local o=snapshot.origin or {}
@@ -179,7 +174,12 @@ function Catalog.Collect(snapshot)
             if g.map==o.mapId and o.floor and read(GetCurrentMapId)==g.map then
                 local fl,count=read(GetMapFloorInfo);if count==1 and fl==o.floor then goal.floor=fl end
             end
-            if liveOffer(goal,snapshot) then goal.availability="confirmed" end
+            local offered=liveOffer(g,snapshot)
+            if offered then
+                goal.availability="confirmed"
+                goal.questId,goal.questIds=offered,{offered}
+                goal.detail=(name and (name.."\n") or "")..g.selectedIds[offered]
+            end
             results[#results+1]=goal
         end
     end
@@ -253,24 +253,27 @@ function Catalog.ObserveOffer()
     local now=read(GetFrameTimeMilliseconds)
     if not npc or type(now)~="number" or not str(response) then return end
     local body=(str(dialogue) or "").."\n"..response
+    local current
     for _,g in ipairs(s.goals or {}) do
         if g.dailySource=="giver" and g.mapId==s.origin.mapId
             and g.giverName==npc and point(s.origin.x,s.origin.y)
             and (s.origin.x-g.x)^2+(s.origin.y-g.y)^2<=.0004 then
-            for _,id in ipairs(g.questIds) do
+            for _,id in ipairs(g.allQuestIds or g.questIds) do
                 local title=str(read(GetQuestName,id))
                 if title and body:find(title,1,true) then
-                    local current={key=g.id,map=g.mapId,at=now}
-                    observedOffer=current
-                    zo_callLater(function()
-                        if observedOffer==current then clearOffer() end
-                    end,OFFER_MS)
-                    if TN.RequestRefresh then TN.RequestRefresh() end
-                    return
+                    -- The offer event has no quest ID. Ambiguous dialogue proves nothing.
+                    if current then return end
+                    current={key=g.id,questId=id,map=g.mapId,at=now}
                 end
             end
         end
     end
+    if not current then return end
+    observedOffer=current
+    zo_callLater(function()
+        if observedOffer==current then clearOffer() end
+    end,OFFER_MS)
+    if TN.RequestRefresh then TN.RequestRefresh() end
 end
 function Catalog.QuestAdded() clearOffer() end
 function Catalog.Init()

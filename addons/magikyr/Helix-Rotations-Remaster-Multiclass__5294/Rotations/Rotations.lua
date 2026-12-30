@@ -3,6 +3,7 @@
 --   Localization.lua -> SkillDatabase.lua -> StackData.lua -> Rotations.lua -> Menu.lua -> Rotations.xml
 
 Rotations = Rotations or {}
+local Rotations = Rotations
 local HelixLang = Rotations.Lang
 local HelixSkillDB = Rotations.SkillDB
 local HelixStackDB = Rotations.StackDB
@@ -10,7 +11,7 @@ local HelixStackDB = Rotations.StackDB
 Rotations.name = "Rotations"
 Rotations.displayName = "Helix Rotations"
 Rotations.version = 2
-Rotations.addonVersionStr = "2.8.1"
+Rotations.addonVersionStr = "2.8.3"
 Rotations.updateEventName = "HelixRotations_UpdateLoop"
 
 -- Konstanten (auch öffentlich im Rotations-Namespace für Menu.lua)
@@ -49,12 +50,11 @@ local ID_MOLTEN_WHIP = (WHIP_GROUP and WHIP_GROUP.ids and WHIP_GROUP.ids[1]) or 
 local ID_BARBED_TRAP = (TRAP_GROUP and TRAP_GROUP.ids and TRAP_GROUP.ids[1]) or 40382
 
 local HOTBAR_CONFIGS = {
-    { category = HOTBAR_CATEGORY_PRIMARY, index = BAR_PRIMARY },
-    { category = HOTBAR_CATEGORY_BACKUP,  index = BAR_BACKUP },
+    { category = HOTBAR_CATEGORY_PRIMARY,  index = BAR_PRIMARY },
+    { category = HOTBAR_CATEGORY_BACKUP,   index = BAR_BACKUP },
+    { category = HOTBAR_CATEGORY_WEREWOLF, index = BAR_WEREWOLF },
 }
-if HOTBAR_CATEGORY_WEREWOLF ~= nil then
-    table.insert(HOTBAR_CONFIGS, { category = HOTBAR_CATEGORY_WEREWOLF, index = BAR_WEREWOLF })
-end
+
 
 -- Laufzeit-Zustand
 Rotations.AbilityTimers = {}
@@ -184,7 +184,8 @@ local defaultSavedVars = {
     characterEnabled = {}, -- [charId] = true/false (Standard: true)
     knownWerewolfSkills = {}, -- [abilityId] = { slot=..., name=..., icon=..., isCrafted=..., craftedId=... }
     customStackRules = {},    -- Ingame Overrides & neue Regeln (werden mit StackData.lua gemerged)
-    pendingStackExport = {    -- Für Sync_StackData.bat vorgemerkte Regeln
+    pendingStackExport = {    -- Für den Export in SavedVariables vorgemerkte Regeln
+
         rules = {},
         exportedAt = "",
         sourceAddonVersion = "",
@@ -318,7 +319,7 @@ local function GetActiveBarIndex()
         return BAR_PRIMARY, activeCat
     elseif activeCat == HOTBAR_CATEGORY_BACKUP then
         return BAR_BACKUP, activeCat
-    elseif HOTBAR_CATEGORY_WEREWOLF ~= nil and activeCat == HOTBAR_CATEGORY_WEREWOLF then
+    elseif activeCat == HOTBAR_CATEGORY_WEREWOLF then
         return BAR_WEREWOLF, activeCat
     end
     return nil, activeCat
@@ -459,13 +460,12 @@ local function SafeIsSlotToggled(slot, barCat)
 end
 
 local function SafeIsSlotBlocked(slot, barCat)
-    if not IsSlotBlocked or not slot or not barCat then
+    if not IsSlotLocked or not slot or not barCat then
         return false
     end
-    local ok, blocked = pcall(IsSlotBlocked, slot, barCat)
-    return (ok and blocked == true)
+    local ok, locked = pcall(IsSlotLocked, slot, barCat)
+    return (ok and locked == true)
 end
-
 
 local function SafeHasRequirementFailure(slot, barCat)
     if not HasRequirementFailure or not slot or not barCat then
@@ -473,14 +473,6 @@ local function SafeHasRequirementFailure(slot, barCat)
     end
     local ok, failed = pcall(HasRequirementFailure, slot, barCat)
     return (ok and failed == true)
-end
-
-local function SafeGetSlotAbilityInUse(slot, barCat)
-    if not GetSlotAbilityInUse or not slot or not barCat then
-        return false
-    end
-    local ok, inUse = pcall(GetSlotAbilityInUse, slot, barCat)
-    return (ok and inUse == true)
 end
 
 local function IsSkillSlotLockedOrInUse(slots, activeBarIndex, activeCat)
@@ -494,9 +486,10 @@ local function IsSkillSlotLockedOrInUse(slots, activeBarIndex, activeCat)
     if not checkSlot or not checkCat then
         return false
     end
-    if SafeIsSlotBlocked(checkSlot, checkCat) or SafeGetSlotAbilityInUse(checkSlot, checkCat) then
+    if SafeIsSlotBlocked(checkSlot, checkCat) then
         return true
     end
+
     if GetSlotCooldownInfo then
         local ok, remain, duration = pcall(GetSlotCooldownInfo, checkSlot, checkCat)
         if ok and type(remain) == "number" and type(duration) == "number" and duration > 1100 and remain > 150 then
@@ -785,8 +778,9 @@ function Rotations.GetAbilityApiDurationMs(abilityId)
     if meta and meta.unresolvedCrafted then
         return 0
     end
-    return GetAbilityDuration(abilityId) or 0
+    return GetAbilityDuration(abilityId)
 end
+
 
 function Rotations.GetAbilityDescriptionText(abilityId)
     local meta = Rotations.AbilityMeta and Rotations.AbilityMeta[abilityId]
@@ -1771,7 +1765,8 @@ local function StackRulesAreEqual(a, b)
     if a.target ~= b.target then return false end
     if a.kind ~= b.kind then return false end
     if (a.only == true) ~= (b.only == true) then return false end
-    if (a.procPriority or 0) ~= (b.procPriority or 0) then return false end -- <-- NEU
+    if (a.procPriority or 0) ~= (b.procPriority or 0) then return false end
+    if (a.refreshLead or 0) ~= (b.refreshLead or 0) then return false end
     if (a.note or "") ~= (b.note or "") then return false end
     if not StackListsEqual(a.skillIds, b.skillIds) then return false end
     if not StackListsEqual(a.matchNames, b.matchNames) then return false end
@@ -1801,7 +1796,7 @@ local function GetCurrentTimestampStr()
     elseif timePart ~= "" then
         return timePart
     end
-    return tostring(GetTimeStamp and GetTimeStamp() or 0)
+    return tostring(GetTimeStamp())
 end
 
 function Rotations.LoadDefaultStackRules()
@@ -2662,8 +2657,7 @@ function Rotations.ScanHotbars(skipMenuRefresh)
     local newMeta = {}
 
     for _, barInfo in ipairs(HOTBAR_CONFIGS) do
-        if barInfo.category ~= nil then
-            for slot = MIN_SLOT, MAX_SLOT do
+        for slot = MIN_SLOT, MAX_SLOT do
                 local abilityId, meta = ResolveSlotAbilityId(slot, barInfo.category)
                 if abilityId and abilityId > 0 and not IsProcId(abilityId) then
                     newBars[abilityId] = newBars[abilityId] or {}
@@ -2705,13 +2699,12 @@ function Rotations.ScanHotbars(skipMenuRefresh)
                 end
             end
         end
-    end
 
     -- Prüfen, ob der aktuelle Charakter überhaupt ein Werwolf ist
     local activeBarNow = GetActiveBarIndex()
     local charIsWerewolf = (activeBarNow == BAR_WEREWOLF)
     if not charIsWerewolf and GetSkillLineDynamicInfo and SKILL_TYPE_WORLD ~= nil then
-        for lineIdx = 1, (GetNumSkillLines(SKILL_TYPE_WORLD) or 0) do
+        for lineIdx = 1, GetNumSkillLines(SKILL_TYPE_WORLD) do
             local _, _, discovered, skillLineId = GetSkillLineDynamicInfo(SKILL_TYPE_WORLD, lineIdx)
             if discovered and skillLineId == 50 then -- 50 = Werwolf-Skilllinie in ESO
                 charIsWerewolf = true
@@ -2866,7 +2859,7 @@ local CleanLowerCache = {}
 local CleanLowerCacheCount = 0
 local MAX_CLEAN_LOWER_CACHE = 1500
 
-function CollectUnitBuffs(unitTag)
+CollectUnitBuffs = function(unitTag)
     local container = BUFF_SCAN_POOL[unitTag]
     if not container then
         container = { byId = {}, byName = {} }
@@ -2903,13 +2896,10 @@ function CollectUnitBuffs(unitTag)
 
     local numBuffs = GetNumBuffs(unitTag)
     for i = 1, numBuffs do
-        local rawName, _, timeEnding, _, stackCount, _, _, _, _, _, abilityId = GetUnitBuffInfo(unitTag, i)
-        local stacks = stackCount or 0
+        local rawName, _, endTime, _, stacks, _, _, _, _, _, abilityId = GetUnitBuffInfo(unitTag, i)
         if stacks <= 0 then
             stacks = 1
         end
-        local endTime = timeEnding or 0
-
                 if abilityId then
             local prev = byId[abilityId]
             if not prev or stacks > prev.stacks or (stacks == prev.stacks and endTime > prev.endTime) then
@@ -2942,7 +2932,7 @@ end
 
 
 
-function FindBuffInfo(buffTable, queryStr, now)
+FindBuffInfo = function(buffTable, queryStr, now)
     if not buffTable then
         return nil, 0, 0
     end
@@ -2975,7 +2965,7 @@ function FindBuffInfo(buffTable, queryStr, now)
     return info, info.stacks or 1, remaining
 end
 
-function FindBuffInfoAny(buffTable, patterns, now)
+FindBuffInfoAny = function(buffTable, patterns, now)
     if type(patterns) ~= "table" then
         return nil, 0, 0
     end
@@ -3098,7 +3088,23 @@ local function FindSkillStackBuffInfo(abilityId, lowerName, cfg, mode, playerBuf
                 return nInfo, nStacks, nRem
             end
         end
+        -- Fallback auf Gegenseite (falls ESO einen Stack-Effekt auf Spieler statt Ziel ablegt oder umgekehrt)
+        local otherTbl = isTarget and playerBuffs or targetDebuffs
+        if otherTbl then
+            if type(linkedRule.key) == "number" and otherTbl.byId and otherTbl.byId[linkedRule.key] then
+                local oInfo = otherTbl.byId[linkedRule.key]
+                local oRem = (oInfo.endTime and oInfo.endTime > 0) and math.max(0, oInfo.endTime - now) or 999
+                return oInfo, oInfo.stacks or 1, oRem
+            end
+            if type(linkedRule.matchNames) == "table" and #linkedRule.matchNames > 0 then
+                local mInfo2, mStacks2, mRem2 = FindBuffInfoAny(otherTbl, linkedRule.matchNames, now)
+                if mInfo2 then
+                    return mInfo2, mStacks2, mRem2
+                end
+            end
+        end
     end
+
     if not isTarget and IsFocusStackSkill(abilityId, lowerName) and FOCUS_GROUP then
         local byId = FindBestBuffByIds(playerBuffs, FOCUS_GROUP.buffIds)
         if byId then
@@ -4825,20 +4831,7 @@ function Rotations.GetTargetUpdateIntervalMs()
         return oocMs
     end
 
-    local rawSize = (GetGroupSize and GetGroupSize()) or 0
-    local playerCount = 0
-    if rawSize > 0 then
-        for i = 1, rawSize do
-            local tag = GetGroupUnitTagByIndex and GetGroupUnitTagByIndex(i)
-            if tag and DoesUnitExist and DoesUnitExist(tag) then
-                local isComp = (IsUnitCompanion and IsUnitCompanion(tag))
-                    or (GetUnitType and UNIT_TYPE_COMPANION ~= nil and GetUnitType(tag) == UNIT_TYPE_COMPANION)
-                if not isComp then
-                    playerCount = playerCount + 1
-                end
-            end
-        end
-    end
+    local playerCount = GetGroupSize()
 
     if playerCount > 2 then
         return groupMs
@@ -5206,7 +5199,7 @@ local function RegisterSlashCommands()
                             local rem = (timeEnding and timeEnding > now) and (timeEnding - now) or 0
                             local pFlag = castByPlayer and " [P]" or ""
                             ChatMsg(string.format("  [%d] %s | St:%d | %.1fs%s",
-                                tonumber(abilityId) or 0, cleanName, tonumber(stackCount) or 0, rem, pFlag))
+                                abilityId, cleanName, stackCount, rem, pFlag))
                             shown = shown + 1
                         end
                     end
@@ -5436,3 +5429,5 @@ function Rotations.OnAddOnLoaded(_, addonName)
 end
 
 EVENT_MANAGER:RegisterForEvent(Rotations.name, EVENT_ADD_ON_LOADED, Rotations.OnAddOnLoaded)
+EVENT_MANAGER:AddFilterForEvent(Rotations.name, EVENT_ADD_ON_LOADED, REGISTER_FILTER_ADD_ON_NAME, Rotations.name)
+

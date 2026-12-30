@@ -18,7 +18,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Daily Provisioning](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Marify/Daily-Provisioning__1901) | Marify | PC / Mac | 1.5.3 |
 | [Daily Quest Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Daily-Quest-Tracker__a84f8a0c-210f-481a-b8a7-6dc95bff7664) | Eldibabalo | Console | — |
 | [Daily Set Tips](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Daily-Set-Tips__5283) | dragonskaterxx | PC / Mac | 1.3.0 |
-| [Daily Tamriel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Doroheart/Daily-Tamriel__5318) | Doroheart | PC / Mac | 0.6.7 |
+| [Daily Tamriel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Doroheart/Daily-Tamriel__5318) | Doroheart | PC / Mac | 0.6.9 |
 | [DailyAutoshare](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sir_stroman/DailyAutoshare__1340) | sir_stroman | PC / Mac | 4.6.3 |
 | [DailyAutoShare - Solstice Update](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tdc-nl/DailyAutoShare---Solstice-Update__4224) | tdc-nl | PC / Mac | 4.6.1 |
 | [DailyTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/montedono/DailyTracker__5240) | montedono | PC / Mac | 1.1.3 |
@@ -55,7 +55,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Death Tally](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dacu/Death-Tally__1858) | Dacu | PC / Mac | 1.3.2 |
 | [DeathNote](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ToRUk72/DeathNote__5292) | ToRUk72 | PC / Mac | 1.0 |
 | [DeBluedIcons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/DeBluedIcons__5006) | DakJaniels | PC / Mac | 1 |
-| [dEbosh Raid Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Irnp/dEbosh-Raid-Tools__5303) | Irnp | PC / Mac | 1.0 |
+| [dEbosh Raid Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Irnp/dEbosh-Raid-Tools__5303) | Irnp | PC / Mac | 1.1.1 |
 | [DebuffMe](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Floliroy/DebuffMe__2260) | Floliroy | PC / Mac | 1.7 |
 | [DebuffMe - Stonethorn Update](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/bitrock/DebuffMe---Stonethorn-Update__2777) | bitrock | PC / Mac | 1.7.1 |
 | [DebuffTracker - Track Debuff Durations!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SkullElf/DebuffTracker---Track-Debuff-Durations__4030) | SkullElf | PC / Mac | 5.26.13 |

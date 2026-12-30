@@ -1,24 +1,36 @@
-## Title: |cA08CFFFury's Inventory Toolset|r |c8A86B0v2026.12.26.04|r
+## Title: |cA08CFFFury's Inventory Toolset|r |c8A86B0v2026.12.29.04|r
 ## Description: Every item you own in one list: each character's bags and gear, the bank, craft bag, house storage, Furniture Vault, placed furniture, and your currencies. See it all on a summary page with running currency totals, copy it in game, or export it to Excel.
 ## Author: Furyous
-## Version: 2026.12.26.04
-## AddOnVersion: 2026122604
+## Version: 2026.12.29.04
+## AddOnVersion: 2026122904
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysInventoryLedger_SV
-## DependsOn: LibAddonMenu-2.0>=43 LibAsync>=30106 LibFury>=2026122505
+## DependsOn: LibAddonMenu-2.0>=43 LibAsync>=30106 LibFury>=2026122908
 ## OptionalDependsOn: FurysCommandCenter LibPrice TamrielTradeCentre MasterMerchant ArkadiusTradeTools
 
 lang/strings.lua
 lang/$(language).lua
 FurysInventoryLedger.lua
+Scan.lua
+Reader.lua
+Export.lua
+CopyWindow.lua
+Settings.lua
+Guide.lua
+Startup.lua
 Fury.lua
 Features.lua
 Price.lua
 FurysInventoryLedger.xml
 SummaryAccounts.lua
 Summary.lua
+SummaryCanvas.lua
+SummaryPage.lua
 Summary.xml
 Browser.lua
+BrowserItems.lua
+BrowserPickers.lua
+BrowserRows.lua
 Browser.xml
 CommandCenter.lua
 StartHere.xml

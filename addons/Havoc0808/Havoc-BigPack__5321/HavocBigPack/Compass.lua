@@ -1,10 +1,11 @@
+local HavocBigPack, MOUSE_BUTTON_INDEX_LEFT, TOPLEFT, math = HavocBigPack, MOUSE_BUTTON_INDEX_LEFT, TOPLEFT, math
 -- Havoc BigPack: cosmetic skin for ESO's original compass.
 local ADDON="HavocBigPack"
 local EM,WM=EVENT_MANAGER,WINDOW_MANAGER
 local settings,frame,skin,grip,drag,originalAnchors,originalScale,applied
 local textureAlpha={}
 
-local function tr(de,en) return HavocBigPackLocale.IsGerman() and de or en end
+local function tr(de,en) return HavocBigPack.Locale.IsGerman() and de or en end
 local function remember()
     originalAnchors={}
     for i=0,frame:GetNumAnchors()-1 do
@@ -53,7 +54,7 @@ end
 local function update()
     if not settings.enabled then if applied then restore() end;return end
     apply()
-    local editing=HavocBigPackLocale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
+    local editing=HavocBigPack.Locale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
     grip:SetHidden(not editing);grip:SetMouseEnabled(editing and true or false)
     if not editing then stop() end
 end
@@ -62,7 +63,7 @@ local function loaded(_,name)
     EM:UnregisterForEvent(ADDON.."Compass",EVENT_ADD_ON_LOADED)
     frame=ZO_CompassFrame
     if not frame then return end
-    settings=ZO_SavedVars:NewAccountWide("HavocBigPackCompassSettings",1,nil,{enabled=true,scale=100})
+    settings=HavocBigPack.NewWorldSavedVars("HavocBigPackCompassSettings",1,nil,{enabled=true,scale=100})
     skin=WM:CreateControl(ADDON.."CompassSkin",frame,CT_BACKDROP)
     skin:SetAnchor(TOPLEFT,frame,TOPLEFT,-14,-2);skin:SetAnchor(BOTTOMRIGHT,frame,BOTTOMRIGHT,14,2)
     skin:SetEdgeTexture("",1,1,1,0);skin:SetCenterColor(.095,.018,.024,.91);skin:SetEdgeColor(.94,.76,.39,1)

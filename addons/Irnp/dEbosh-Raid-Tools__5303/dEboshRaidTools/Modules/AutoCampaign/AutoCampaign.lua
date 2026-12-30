@@ -1,3 +1,4 @@
+local L = RaidTools.L
 local ZO_SavedVars = RaidTools.SavedVars
 local LibAddonMenu2 = LibAddonMenu2 and RaidTools.LAM("AutoCampaign")
 local EVENT_MANAGER = RaidTools.Events("AutoCampaign", "AutoCampaign")
@@ -6,9 +7,9 @@ local sv
 local announced = {}
 
 local function Announce(id, isGroup)
-  local who = "ваш выбор"
-  if isGroup and not IsUnitGroupLeader("player") then who = "выбор лидера группы" end
-  local title = "Перемещение в кампанию"
+  local who = L("ваш выбор")
+  if isGroup and not IsUnitGroupLeader("player") then who = L("выбор лидера группы") end
+  local title = L("Перемещение в кампанию")
   local text = string.format("%s (%s)", zo_strformat("<<C:1>>", GetCampaignName(id)), who)
 
   local params = CENTER_SCREEN_ANNOUNCE:CreateMessageParams(CSA_CATEGORY_LARGE_TEXT, SOUNDS.CAMPAIGN_QUEUE_ACCEPTED)
@@ -78,7 +79,7 @@ local function OnLoaded(_, addon)
 
   SLASH_COMMANDS["/autocamp"] = function()
     sv.enabled = not sv.enabled
-    d("Auto Campaign: " .. (sv.enabled and "включено" or "выключено"))
+    d("Auto Campaign: " .. (sv.enabled and L("включено") or L("выключено")))
     if sv.enabled then CheckQueue() end
   end
 end

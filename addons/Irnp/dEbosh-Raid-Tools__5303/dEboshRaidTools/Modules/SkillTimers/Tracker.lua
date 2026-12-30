@@ -1,5 +1,6 @@
+local L = RaidTools.L
 -- Turns effect events into rows. Knows nothing about the interface.
-local ST = SkillTimers
+local ST = RaidTools.SkillTimers
 local T = { rows = {}, onChange = function() end }
 ST.Tracker = T
 
@@ -121,19 +122,22 @@ end
 -- /skt scan: prints long effects with their ids, to check what the game really sends
 function T.ToggleScan()
     T.scanning = not T.scanning
-    local namespace = ST.name .. "Scan"
+    local group, own = ST.name .. "ScanGroup", ST.name .. "ScanPlayer"
     if T.scanning then
-        EVENT_MANAGER:RegisterForEvent(namespace, EVENT_EFFECT_CHANGED,
-            function(_, changeType, _, _, unitTag, beginTime, endTime, _, _, _, _, _, _, _, _, abilityId)
-                if changeType ~= EFFECT_RESULT_GAINED or endTime - beginTime < 15 then return end
-                if unitTag ~= "player" and string.sub(unitTag, 1, 5) ~= "group" then return end
-                d(string.format("%s: %d %s (%.0f с)", unitTag, abilityId,
-                    zo_strformat("<<1>>", GetAbilityName(abilityId)), endTime - beginTime))
-            end)
+        local function print(_, changeType, _, _, unitTag, beginTime, endTime, _, _, _, _, _, _, _, _, abilityId)
+            if changeType ~= EFFECT_RESULT_GAINED or endTime - beginTime < 15 then return end
+            d(string.format(L("%s: %d %s (%.0f с)"), unitTag, abilityId,
+                zo_strformat("<<1>>", GetAbilityName(abilityId)), endTime - beginTime))
+        end
+        EVENT_MANAGER:RegisterForEvent(group, EVENT_EFFECT_CHANGED, print)
+        EVENT_MANAGER:AddFilterForEvent(group, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+        EVENT_MANAGER:RegisterForEvent(own, EVENT_EFFECT_CHANGED, print)
+        EVENT_MANAGER:AddFilterForEvent(own, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
     else
-        EVENT_MANAGER:UnregisterForEvent(namespace, EVENT_EFFECT_CHANGED)
+        EVENT_MANAGER:UnregisterForEvent(group, EVENT_EFFECT_CHANGED)
+        EVENT_MANAGER:UnregisterForEvent(own, EVENT_EFFECT_CHANGED)
     end
-    d("Skill Timers: scan " .. (T.scanning and "включён" or "выключен"))
+    d("Skill Timers: scan " .. (T.scanning and L("включён") or L("выключен")))
 end
 
 -- One filtered registration per id: the game drops everything else before it reaches Lua

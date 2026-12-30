@@ -1,5 +1,56 @@
 [SIZE="4"][B]Inventory Companion Changelog[/B][/SIZE]
 
+[SIZE="2"][B]1.11.1[/B][/SIZE]
+
+[B]Before upgrading:[/B] Inventory Companion now requires [B]LibCustomMenu[/B], version 7.3.0 or newer, and doesn't load without it. Many other addons use this library, so you may already have it.
+
+[LIST]
+[*]Fixed the missing requirement for LibCustomMenu. Without the library, the right-click options for items and for IC's panels didn't work.
+[*]IC's right-click options now appear together with the rest of an item's menu, not a moment later.
+[*]IC now reacts only to changes in the bags it needs for Quick Transfers and guild-bank withdrawals.
+[*]The automatic tests that temporarily replaced game functions are no longer part of the addon. [B]/ictest[/B] and the Debug Key still run the read-only checks.
+[*]Removed an old bank test command, /icbankinvestigation.
+[/LIST]
+
+Thanks to Baertram for the review that found these.
+
+[SIZE="2"][B]1.11.0[/B][/SIZE]
+
+[B]Headline Feature - Tamriel Trade Centre Integration[/B]
+
+Is that stack of flowers worth listing at your guild store, or is it only fit for the nearest vendor? Did you just loot something worth a small fortune without noticing? What about all that stuff that has been sitting in your bank for months?
+
+Inventory Companion can now use Tamriel Trade Centre (TTC) prices to help you identify valuable items. Decide what counts as Trash, Valuable and Jackpot in the settings, then use those filters in your groups. Create a group for "Worth selling" and show those items in the Item Tracker, get an alert when you pick up a Jackpot, or use Quick Transfers to move the whole lot out of the bank.
+
+Do you use AutoCategory too? Press the [B]TTC Mode[/B] button in your inventory to see your items sorted by value, with the Jackpots at the top. Press it again to go back to your normal categories.
+
+[LIST]
+[*]Include or exclude TTC Trash, TTC Valuable, TTC Jackpot and Unknown TTC in Manage Groups, alongside name patterns, item properties and FCO ItemSaver markers.
+[*]Choose which TTC price to use. An item's value is based on the quantity in the slot, up to one full stack.
+[*]Integration is optional and starts off, with no groups created automatically. Suspend and Resume keep your groups and settings. Turn Off requires confirmation: it deletes TTC-dependent custom groups and resets affected built-in groups.
+[/LIST]
+
+[B]Important fix for AutoCategory users[/B]
+
+Recent versions of AutoCategory, including 4.7.2, stopped Inventory Companion's groups from working in your inventory, with a warning in chat. This version works with both the latest AutoCategory and older ones. Your groups and category order are kept.
+
+[B]Before upgrading:[/B] Your SavedVariables file will be migrated to version 17. We recommend taking a backup first. Previous versions of Inventory Companion cannot read the file once it has been upgraded.
+
+[B]New: Compact group summaries[/B]
+
+Choose groups to show as a single heading-only row on the Item Tracker, or as bag and bank counts on the Summary Panel. For example, show counts for stolen items, items to sell at a vendor, or items crafted by the current character.
+
+[LIST]
+[*]Choose an icon and color for each group, or let IC pick the icon.
+[/LIST]
+
+[B]Other changes[/B]
+[LIST]
+[*]Summary Panel icons are now more consistent in size.
+[*]Removed the undocumented /iclistbackup command.
+[*]Fixed Turn Off for FCO ItemSaver doing nothing on some characters if you also use AutoCategory.
+[/LIST]
+
 [SIZE="2"][B]1.10.0[/B][/SIZE]
 
 [B]Headline Feature - Quick Transfers[/B]

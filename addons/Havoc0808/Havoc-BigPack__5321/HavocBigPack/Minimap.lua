@@ -1,13 +1,17 @@
+local HavocBigPack, CT_CONTROL, DL_OVERLAY, DoesCurrentMapMatchMapForPlayerLocation, GetAchievementCriterion, GetFrameTimeMilliseconds, GetNormalizedPositionForSkyshardId, GetNumSkyshardsInZone = HavocBigPack, CT_CONTROL, DL_OVERLAY, DoesCurrentMapMatchMapForPlayerLocation, GetAchievementCriterion, GetFrameTimeMilliseconds, GetNormalizedPositionForSkyshardId, GetNumSkyshardsInZone
+local GetSkyshardDiscoveryStatus, GetTrackedIsAssisted, GetTrackedZoneStoryActivityInfo, GetUIMousePosition, GetZoneSkyshardId, IsAchievementComplete, IsValidQuestIndex, IsZoneStoryTracked = GetSkyshardDiscoveryStatus, GetTrackedIsAssisted, GetTrackedZoneStoryActivityInfo, GetUIMousePosition, GetZoneSkyshardId, IsAchievementComplete, IsValidQuestIndex, IsZoneStoryTracked
+local SKYSHARD_DISCOVERY_STATUS_UNDISCOVERED, TRACK_TYPE_QUEST, ipairs, math, pairs, pcall, string, tonumber = SKYSHARD_DISCOVERY_STATUS_UNDISCOVERED, TRACK_TYPE_QUEST, ipairs, math, pairs, pcall, string, tonumber
+local tostring, type, unpack = tostring, type, unpack
 local NAME="HavocBigPackMap"
-local mapData=HavocMapData -- MapData.lua is loaded first.
-HavocMapData=nil
+local mapData=HavocBigPack.MapData -- MapData.lua is loaded first.
+HavocBigPack.MapData=nil
 local EM,WM=EVENT_MANAGER,WINDOW_MANAGER
 local sv,ui,update,drag
 local GOLD={.94,.76,.41,1}
 local defaults={size=410,zoom=3,zoomCity=2,zoomDungeon=1.5,language="auto",x=32,y=45,visible=true,markers=true,questMarkers=true,questFocusOnly=true,pinScale=135,explore=true,exploreSize=30,explorePlaces=true,exploreSky=true,exploreBosses=true,exploreBooks=false,exploreTreasures=false,exploreChests=false,exploreFishing=false,exploreAchievements=false,played={}}
-local map={tiles={},pins={},questDots={},questAreas={},poi={},travel={},resources={},nextResources=0,id=nil,nx=0,ny=0,nextMap=0,nextPins=0,nextClock=0,nextTravel=0,travelIndex=0,lastX=nil,lastY=nil}
+local map={tiles={},pins={},questDots={},questAreas={},nativeAreas={},poi={},travel={},resources={},nextResources=0,id=nil,nx=0,ny=0,nextMap=0,nextPins=0,nextClock=0,nextTravel=0,travelIndex=0,lastX=nil,lastY=nil}
 local function clamp(v,lo,hi) return math.max(lo,math.min(hi,v)) end
-local function tr(de,en) return HavocBigPackLocale.IsGerman() and de or en end
+local function tr(de,en) return HavocBigPack.Locale.IsGerman() and de or en end
 local function say(de,en) if d then d("|cEFD08AHavocMinimap|r: "..tr(de,en)) end end
 local function pos(c,p,x,y,w,h)
     c:ClearAnchors();c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y);c:SetDimensions(w,h)
@@ -375,7 +379,7 @@ local function travelBatch(now)
     else map.travelIndex=last+1 end
 end
 local function setMap(id,nx,ny)
-    map.id,map.nx,map.ny=id,nx,ny;map.lastX=nil;map.nextPins=0;map.nextNative=0;map.nativeReady=false;map.quest={};map.nextQuest=GetFrameTimeMilliseconds()+800
+    map.id,map.nx,map.ny=id,nx,ny;map.lastX=nil;map.nextPins=0;map.nextNative=0;map.nativeReady=false;map.nativeAreas={};map.quest={};map.nextQuest=GetFrameTimeMilliseconds()+800
     map.poi={};map.travel={};map.resources={};map.ava={};map.nextAvA=0;map.nextResources=0;map.travelIndex=0;map.nextTravel=0
     for i=1,nx*ny do
         local c=map.tiles[i]
@@ -419,7 +423,7 @@ local function rebuildQuestPins(now,px,py)
             if pin.GetOriginalPosition then x,y=pin:GetOriginalPosition() end
             if not valid(x,y) then x,y=pin:GetNormalizedPosition() end
             if q and IsValidQuestIndex(q) and valid(x,y) then
-                local paused=HavocBigPackQuestTracker and HavocBigPackQuestTracker.IsPaused(q)
+                local paused=HavocBigPack.QuestTracker and HavocBigPack.QuestTracker.IsPaused(q)
                 local tracked=not paused and pin.IsAssisted and pin:IsAssisted()
                 if not paused and (not sv.questFocusOnly or GetTrackedIsAssisted(TRACK_TYPE_QUEST,q)) then
                     local tex=pin.GetQuestIcon and pin:GetQuestIcon()
@@ -434,7 +438,7 @@ local function rebuildQuestPins(now,px,py)
                         local breadcrumbs=WORLD_MAP_QUEST_BREADCRUMBS
                         if not symbolic and breadcrumbs and breadcrumbs.GetQuestConditionPosition and step and condition then
                             local data=breadcrumbs:GetQuestConditionPosition(q,step,condition)
-                            if data and type(data.areaRadius)=="number" then area=data.areaRadius end
+                            if data and type(data.areaRadius)=="number" and data.areaRadius>0 then area=data.areaRadius end
                         end
                         map.quest[#map.quest+1]={x=x,y=y,icon=tex,color=paused and {.3,.3,.34,1} or nil,
                             edge=tracked or GetTrackedIsAssisted(TRACK_TYPE_QUEST,q),quest=true,symbolic=symbolic,area=math.max(0,area or 0)}
@@ -448,7 +452,7 @@ local function rebuildQuestPins(now,px,py)
         local breadcrumbs=WORLD_MAP_QUEST_BREADCRUMBS
         if breadcrumbs and breadcrumbs.GetSteps then
             for q=1,MAX_JOURNAL_QUESTS do
-                if IsValidQuestIndex(q) and not (HavocBigPackQuestTracker and HavocBigPackQuestTracker.IsPaused(q)) and (not sv.questFocusOnly or GetTrackedIsAssisted(TRACK_TYPE_QUEST,q)) then
+                if IsValidQuestIndex(q) and not (HavocBigPack.QuestTracker and HavocBigPack.QuestTracker.IsPaused(q)) and (not sv.questFocusOnly or GetTrackedIsAssisted(TRACK_TYPE_QUEST,q)) then
                     local assisted=GetTrackedIsAssisted(TRACK_TYPE_QUEST,q)
                     local stem=GetJournalQuestZoneDisplayType(q)==ZONE_DISPLAY_TYPE_ZONE_STORY and "zoneStoryQuest" or (GetJournalQuestRepeatType(q)>QUEST_REPEAT_NOT_REPEATABLE and "repeatableQuest" or "quest")
                     for _,conditions in pairs(breadcrumbs:GetSteps(q) or {}) do
@@ -535,12 +539,35 @@ end
 local function syncNativePins(now)
     if now<(map.nextNative or 0) then return end
     map.nextNative=now+650
-    map.native={};map.nativeReady=false
+    map.native={};map.nativeAreas={};map.nativeReady=false
     if not sv.markers or not DoesCurrentMapMatchMapForPlayerLocation() then return end
     local pm=ZO_WorldMap_GetPinManager and ZO_WorldMap_GetPinManager()
     if not pm or not pm.GetActiveObjects then return end
     local seen={}
     for _,pin in pairs(pm:GetActiveObjects()) do
+        -- Area-only pins have a hidden icon on the native map. Read their blob and normalized radius separately.
+        local blob=pin.GetBlobPinControl and pin:GetBlobPinControl()
+        local areaRadius=tonumber(pin.radius)
+        if blob and areaRadius and areaRadius>0 and (not pin.IsHidden or not pin:IsHidden()) then
+            local x,y=pin.originalNormalizedX,pin.originalNormalizedY
+            if not valid(x,y) and pin.GetNormalizedPosition then x,y=pin:GetNormalizedPosition() end
+            local q=pin.GetQuestIndex and pin:GetQuestIndex()
+            local validQuest=q and q>0 and IsValidQuestIndex(q)
+            local paused=validQuest and HavocBigPack.QuestTracker and HavocBigPack.QuestTracker.IsPaused(q)
+            if valid(x,y) and not paused and (not validQuest or not sv.questFocusOnly or GetTrackedIsAssisted(TRACK_TYPE_QUEST,q)) then
+                local areaColor
+                if blob.GetColor then
+                    local r,g,b,a=blob:GetColor()
+                    if type(r)=="number" and type(a)=="number" and a>0 then areaColor={r,g,b,a} end
+                end
+                if not areaColor and pin.GetCenterColor then
+                    local color=pin:GetCenterColor()
+                    if color and color.UnpackRGBA then areaColor={color:UnpackRGBA()} end
+                end
+                map.nativeAreas[#map.nativeAreas+1]={x=x,y=y,area=areaRadius,areaColor=areaColor,edge=true}
+            end
+        end
+
         if pin.GetNormalizedPosition and (not pin.IsHidden or not pin:IsHidden()) and not (pin.IsQuest and pin:IsQuest()) then
             local x,y=pin:GetNormalizedPosition()
             if valid(x,y) and x>0 and x<1 and y>0 and y<1 then
@@ -572,23 +599,41 @@ end
 local function drawPins(left,top,mw,mh,s)
     local count,dotCount,areaCount=0,0,0
     local iconSize=18*clamp(tonumber(sv.pinScale) or 135,75,300)/100;local radius=math.max(1,s/2-iconSize/2-2)
+    local areaSeen={}
+    local function drawArea(p)
+        if not p.area or p.area<=0 then return end
+        local x,y=left+p.x*mw,top+p.y*mh
+        local dx,dy=x-s/2,y-s/2
+        local ar=p.area*mh -- ESO normalizes radius against map height, not width.
+        if dx*dx+dy*dy>(s/2+ar)^2 then return end
+        local key=string.format("%.5f:%.5f:%.5f",p.x,p.y,p.area)
+        if areaSeen[key] then return end
+        areaSeen[key]=true
+        areaCount=areaCount+1
+        local area=map.questAreas[areaCount]
+        if not area then
+            -- Reuse ESO's own circular map-pin template, with minimap sibling layering.
+            area=WM:CreateControlFromVirtual(NAME.."SearchArea"..areaCount,ui.view,"ZO_PinBlob")
+            area:SetMouseEnabled(false)
+            area:SetDrawTier(DT_MEDIUM);area:SetDrawLayer(DL_OVERLAY);area:SetDrawLevel(1)
+            area:SetPixelRoundingEnabled(false)
+            map.questAreas[areaCount]=area
+        end
+        local color=p.areaColor
+        if not color then
+            local nativeColor=p.edge and ZO_MAP_PIN_ASSISTED_COLOR or ZO_MAP_PIN_NORMAL_COLOR
+            color=nativeColor and {nativeColor:UnpackRGBA()} or {0.25,0.82,0.85,0.55}
+        end
+        area:SetColor(unpack(color))
+        pos(area,ui.view,x-ar,y-ar,ar*2,ar*2)
+        area:SetHidden(false)
+    end
+
     local function draw(p)
         local x,y=left+p.x*mw,top+p.y*mh;local drawSize=p.size or iconSize*(p.sizeFactor or 1)
         local pinRadius=math.max(1,s/2-drawSize/2-2)
         local dx,dy=x-s/2,y-s/2;local distance=math.sqrt(dx*dx+dy*dy)
-        if p.quest and p.area and p.area>0 then
-            local ar=p.area*mh
-            if distance<=s/2+ar and SHADER_EFFECT_TYPE_HALO then
-                areaCount=areaCount+1
-                local area=map.questAreas[areaCount]
-                if not area then
-                    area=texture(ui.view,nil,DL_OVERLAY,1);map.questAreas[areaCount]=area
-                    area:SetShaderEffectType(SHADER_EFFECT_TYPE_HALO)
-                end
-                area:SetColor(1,.82,.40,.32)
-                pos(area,ui.view,x-ar,y-ar,ar*2,ar*2);area:SetHidden(false)
-            end
-        end
+        if p.quest then drawArea(p) end
         if distance>s/2 and not p.edge then return end
         local offMap=distance>s/2
         if distance>pinRadius and (not p.quest or offMap) then x=s/2+dx*pinRadius/distance;y=s/2+dy*pinRadius/distance end
@@ -614,6 +659,7 @@ local function drawPins(left,top,mw,mh,s)
         pos(c,ui.view,x-drawSize/2,iconY-drawSize/2,drawSize,drawSize);c:SetHidden(false)
     end
     if sv.markers then
+        for _,p in ipairs(map.nativeAreas or {}) do drawArea(p) end
         local lists=map.nativeReady and {map.native,map.quest or {}} or {map.poi,map.travel,map.resources,map.quest or {},map.ava or {}}
         for _,list in ipairs(lists) do for _,p in ipairs(list) do draw(p) end end
         if not map.nativeReady and GetGroupSize and GetGroupUnitTagByIndex then
@@ -650,8 +696,8 @@ end
 update=function()
     if not ui then return end
     local visible=sv.visible and hud()
-    ui.ringGrip:SetMouseEnabled(visible and HavocBigPackLocale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui"))
-    if drag and not HavocBigPackLocale.CanEditHUD() then stopDrag() end
+    ui.ringGrip:SetMouseEnabled(visible and HavocBigPack.Locale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui"))
+    if drag and not HavocBigPack.Locale.CanEditHUD() then stopDrag() end
     ui.win:SetHidden(not visible)
     if not visible then if drag then stopDrag() end;return end
     local now=GetFrameTimeMilliseconds()
@@ -749,14 +795,14 @@ end
 EM:RegisterForEvent(NAME,EVENT_ADD_ON_LOADED,function(_,addon)
     if addon~="HavocBigPack" then return end
     EM:UnregisterForEvent(NAME,EVENT_ADD_ON_LOADED)
-    sv=ZO_SavedVars:NewAccountWide("HavocBigPackSettings",1,"Map",defaults)
+    sv=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,"Map",defaults)
 
     if type(sv.played)~="table" then sv.played={} end
     EM:RegisterForEvent(NAME,EVENT_PLAYER_ACTIVATED,function() map.id=nil;map.nextMap=0;map.nextClock=0;map.startupStage=1;map.startupRefresh=GetFrameTimeMilliseconds()+900;initialize() end)
     SLASH_COMMANDS["/havocmap"]=function(arg)
         if not ui then return end
         arg=(arg or ""):lower()
-        if arg=="de" or arg=="en" or arg=="auto" then HavocBigPackLocale.Set(arg)
+        if arg=="de" or arg=="en" or arg=="auto" then HavocBigPack.Locale.Set(arg)
         elseif arg=="settings" then if SLASH_COMMANDS["/havocbigpacksettings"] then SLASH_COMMANDS["/havocbigpacksettings"]("") end
         elseif arg=="reset" then sv.x=-1;sv.y=45;sv.zoom=defaults.zoom;sv.zoomCity=defaults.zoomCity;sv.zoomDungeon=defaults.zoomDungeon;sv.size=300;sv.pinScale=135;layout()
         elseif arg:match("^exploresize%s+%d+$") then

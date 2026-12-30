@@ -1,7 +1,8 @@
 ## Title: RagsToRiches
 ## APIVersion: 101050 101051
-## Version: 1.6.4
+## Version: 1.7.2
 ## Author: |cB427D3Su|c546D6Aga|c889764Co|cDA34CDma|r
+## Description: From rags to riches, without the inventory headache. Keep armour repaired, weapons charged and supplies stocked. Manage sales, banking, fencing and deconstruction with shared item rules and separate account or character settings.
 ## OptionalDependsOn: LibHarvensAddonSettings
 ## SavedVariables: RagsToRiches_SV RagsToRiches_CharacterSV RagsToRiches_ScopeSV
 

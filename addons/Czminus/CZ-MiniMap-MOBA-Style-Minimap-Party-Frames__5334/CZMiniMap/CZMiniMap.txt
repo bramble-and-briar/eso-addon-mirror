@@ -1,0 +1,12 @@
+## Title: |cC7B383CZ MiniMap|r / CZ 峡谷小地图
+## Author: @CZminus
+## Description: AI-assisted original MOBA-inspired square minimap and party portrait frames.
+## Version: 1.0.0
+## AddOnVersion: 10006
+## APIVersion: 101051
+## DependsOn: LibAddonMenu-2.0>=43
+## OptionalDependsOn: LibGroupCombatStats HarvestMap
+## SavedVariables: CZMiniMap_Saved
+
+Core.lua
+Settings.lua

@@ -7,7 +7,7 @@
     Per set
       buffEnd   when the buff (or effect window) ends
       cdEnd     when the set can proc again
-      stacks    buff stack count (Mechanical Acuity)
+      stacks    buff stack count (Mechanical Acuity, Gorethief)
 
     Sources, most exact first
       * buffIds on you (EVENT_EFFECT_CHANGED, unit "player", cast by you):
@@ -23,9 +23,9 @@
     Display (icons, no bars). One icon per running set, in Data.SET_ORDER
     order. The icon is the set's own buff icon, the same picture the game
     shows on your buff bar (Rallying Cry: ability_healer_005), read from the
-    game by ability ID. Dark Convergence has no icon of its own in the
-    game, so it shows one of its gear pieces (from the set collection, by
-    setId). The countdown is drawn over the icon (IconTile.lua).
+    game by ability ID. Dark Convergence has no buff icon, so it shows the
+    game's picture for its explosion (fixedIcon in AbilityData). The
+    countdown is drawn over the icon (IconTile.lua).
       buff running       full-colour icon, buff time in the middle,
                          cooldown (if any) small in the bottom-right
                          corner. The border fades green -> orange -> red
@@ -34,6 +34,9 @@
                          glow around the icon and green countdown.
                          Optional sound and centre-screen text (Settings).
       cooldown only      grey, darker icon counting the cooldown down
+      FULL STACKS        a set with fullText (Gorethief, 10 stacks): gold
+                         pulsing glow and the word on the icon ("BASH").
+                         Its stacks show as "7/10" in the top-left corner.
 
     Runs in every zone while enabled (sets like Alkosh are used in PvE too),
     and only listens to your own events, so it costs very little.
@@ -47,10 +50,11 @@ local WM = WINDOW_MANAGER
 local EM = EVENT_MANAGER
 
 local NS           = Tech.name .. "Set"
-local MAX_TILES    = 5
+local MAX_TILES    = 0     -- one per set in Data.SET_ORDER (set in CreateWindow)
 local SAME_PROC    = 1.0   -- seconds: proc events this close belong together
 local FADE_SETTLE  = 0.3   -- seconds: a fade followed by a gain is a refresh
 local REPROC_COLOR = { 0.2, 1, 0.45 }
+local FULL_COLOR   = { 1, 0.82, 0.2 }      -- full stacks: glow, countdown, word
 local CD_COLOR     = { 0.42, 0.45, 0.5 }   -- border while on cooldown
 local CD_TEXT      = { 0.78, 0.8, 0.84 }   -- countdown while on cooldown
 
@@ -106,6 +110,16 @@ local function IsOwnBuff(set, st, sourceType, now)
         return (now - st.procAt) <= SAME_PROC * 1.5
     end
     return false
+end
+
+-- A set with fullText is only on you while it has a stack, so a buff
+-- reported without a count is the first one.
+local function ReadStacks(set, stackCount)
+    stackCount = stackCount or 0
+    if set.fullText and stackCount < 1 then
+        return 1
+    end
+    return stackCount
 end
 
 local function StartCooldown(set, st, startAt)
@@ -187,7 +201,7 @@ local function OnBuff(eventCode, changeType, effectSlot, effectName, unitTag, be
         st.buffEnd = now + set.duration
         st.buffDur = set.duration
     end
-    st.stacks = stackCount or 0
+    st.stacks = ReadStacks(set, stackCount)
     st.fadePendingAt = nil
 
     -- A fresh buff is a proc: starts the cooldown if the proc event was
@@ -243,8 +257,52 @@ local function UnlistenAll()
     ZO_ClearNumericallyIndexedTable(regs)
 end
 
+-- findByName sets (Gorethief). The game names the buff after its set, in
+-- every language, so the listed ID can be checked at load. If a game
+-- update ever changes it, this watches your own effects for the set's
+-- name, learns the new ID and goes back to the cheap per-ID listener.
+local function CleanName(name)
+    return zo_strformat("<<1>>", name or "")
+end
+
+-- The set's name in the game's language when no listed ID carries it, or
+-- nil when an ID matches (nothing to search for).
+local function NameToFind(set)
+    local hasSet, setName = GetItemSetInfo(set.setId)
+    setName = hasSet and CleanName(setName) or ""
+    if setName == "" then
+        return nil
+    end
+    for id in pairs(set.buffIds) do
+        if CleanName(GetAbilityName(id)) == setName then
+            return nil
+        end
+    end
+    return setName
+end
+
+local function OnUnknownEffect(eventCode, changeType, effectSlot, effectName, unitTag, beginTime, endTime,
+                               stackCount, iconName, deprecatedBuffType, effectType, abilityType,
+                               statusEffectType, unitName, unitId, abilityId, sourceType)
+    if changeType == EFFECT_RESULT_FADED or sourceType ~= COMBAT_UNIT_TYPE_PLAYER
+       or (endTime or 0) <= (beginTime or 0) then
+        return
+    end
+    local order = Tech.Data.SET_ORDER
+    for i = 1, #order do
+        local set = Tech.Data.SETS[order[i]]
+        if set.nameToFind and not set.buffIds[abilityId] and CleanName(effectName) == set.nameToFind then
+            set.buffIds[abilityId] = true
+            L.setByBuffId[abilityId] = order[i]
+            Sets.RefreshRegistrations() -- by ID from now on; reads the running buff
+            return
+        end
+    end
+end
+
 local function RegisterAll()
     local sets = Tech.Data.SETS
+    local searching = false
     for key, set in pairs(sets) do
         if IsSetEnabled(key) then
             if set.procIds then
@@ -269,7 +327,16 @@ local function RegisterAll()
                         REGISTER_FILTER_UNIT_TAG, "player")
                 end
             end
+            if set.findByName then
+                set.nameToFind = NameToFind(set)
+                searching = searching or set.nameToFind ~= nil
+            end
+        else
+            set.nameToFind = nil
         end
+    end
+    if searching then
+        Listen(NS .. "ByName", EVENT_EFFECT_CHANGED, OnUnknownEffect, REGISTER_FILTER_UNIT_TAG, "player")
     end
 end
 
@@ -288,7 +355,7 @@ local function ScanPlayer()
             local st = GetState(buffKey)
             st.buffEnd = timeEnding
             st.buffDur = math.max(timeEnding - timeStarted, set.duration)
-            st.stacks = stackCount or 0
+            st.stacks = ReadStacks(set, stackCount)
         elseif cdKey and IsSetEnabled(cdKey) and timeEnding > now then
             local st = GetState(cdKey)
             st.cdEnd = timeEnding
@@ -334,49 +401,10 @@ function Sets.Reset()
 end
 
 ----------------------------------------------------------------------
--- Set icons: the set's own buff icon; a gear piece only as a last resort
+-- Set icons: the set's own buff icon
 ----------------------------------------------------------------------
 local Tile = Tech.IconTile
 local iconCache = {}       -- [setKey] = icon path, found once
-
--- Preferred gear piece for the picture: a helmet, then chest, then
--- shoulders, then any piece. Built without nil keys in case a constant
--- is ever renamed.
-local SLOT_RANK = {}
-do
-    local order = { EQUIP_TYPE_HEAD, EQUIP_TYPE_CHEST, EQUIP_TYPE_SHOULDERS }
-    for i = 1, #order do
-        if order[i] then
-            SLOT_RANK[order[i]] = i
-        end
-    end
-end
-
--- Icon of the set's best gear piece in the game's set collection.
--- Crafted sets are not in the collection; they return nil.
-local function GearPieceIcon(setId)
-    if not setId or not GetNumItemSetCollectionPieces then
-        return nil
-    end
-    local best, bestRank
-    for i = 1, GetNumItemSetCollectionPieces(setId) or 0 do
-        local pieceId = GetItemSetCollectionPieceInfo(setId, i)
-        if pieceId and pieceId ~= 0 then
-            local link = GetItemSetCollectionPieceItemLink(pieceId, LINK_STYLE_DEFAULT, ITEM_TRAIT_TYPE_NONE)
-            local icon = (link and link ~= "") and GetItemLinkIcon(link) or nil
-            if Tile.IsRealIcon(icon) then
-                local rank = SLOT_RANK[GetItemLinkEquipType(link)] or 9
-                if not bestRank or rank < bestRank then
-                    best, bestRank = icon, rank
-                end
-                if rank == 1 then
-                    break
-                end
-            end
-        end
-    end
-    return best
-end
 
 -- First real icon (not a placeholder) of the abilities in one ID list.
 local function AbilityListIcon(ids)
@@ -392,22 +420,39 @@ local function AbilityListIcon(ids)
     return nil
 end
 
--- 1. the set's own buff / proc icon from the game (iconIds, then buffIds,
--- then procIds), 2. the same icon's path stored in AbilityData (set.icon),
--- 3. a gear piece of the set (setId, sets without an icon of their own),
--- 4. the game's "missing" icon. Found once per set, then cached.
+local function IsGearIcon(path)
+    local name = Tech.Data.IconKey(path)
+    return name ~= nil and name:sub(1, 5) == "gear_"
+end
+
+-- 1. set.fixedIcon, 2. the set's own buff / proc icon from the game
+-- (iconIds, then buffIds, then procIds), 3. the same icon's path stored in
+-- AbilityData (set.icon), 4. the game's "missing" icon. Found once per
+-- set, then cached. A gear piece from step 2 gives way to a set.icon that
+-- is not one.
 local function GetSetIcon(key, set)
     local icon = iconCache[key]
     if icon then
         return icon
     end
-    icon = AbilityListIcon(set.iconIds) or AbilityListIcon(set.buffIds) or AbilityListIcon(set.procIds)
-    if not icon and Tile.IsRealIcon(set.icon) then
+    icon = set.fixedIcon or AbilityListIcon(set.iconIds) or AbilityListIcon(set.buffIds) or AbilityListIcon(set.procIds)
+    if Tile.IsRealIcon(set.icon) and (not icon or (IsGearIcon(icon) and not IsGearIcon(set.icon))) then
         icon = set.icon
     end
-    icon = icon or GearPieceIcon(set.setId) or Tile.FALLBACK_ICON
+    icon = icon or Tile.FALLBACK_ICON
     iconCache[key] = icon
     return icon
+end
+
+-- One line for /tech status, to check a set's ID and picture in game.
+function Sets.GetStatusText(key)
+    local set = Tech.Data.SETS[key]
+    local names = {}
+    for id in pairs(set.buffIds) do
+        names[#names + 1] = string.format("%d (%s)", id, CleanName(GetAbilityName(id)))
+    end
+    return string.format("%s: %s | picture %s%s", set.label, table.concat(names, ", "),
+        tostring(Tech.Data.IconKey(GetSetIcon(key, set))), set.nameToFind and " | searching by name" or "")
 end
 
 ----------------------------------------------------------------------
@@ -417,6 +462,7 @@ local function CreateWindow()
     local frame = Tech.UI.CreateFrame("sets", "Set procs", "TechSetsWindow")
     win.frame = frame
     win.tlw = frame.tlw
+    MAX_TILES = #Tech.Data.SET_ORDER
     for i = 1, MAX_TILES do
         win.tiles[i] = Tile.Create(win.tlw, "$(parent)Tile" .. i)
     end
@@ -450,9 +496,27 @@ end
 ----------------------------------------------------------------------
 -- Drawing
 ----------------------------------------------------------------------
+-- "x3", or "7/10" for a set with fullText. Built once each and reused.
+local stackTexts = {}      -- [setKey] = { [stacks] = text }
+local function StackText(key, set, stacks)
+    local texts = stackTexts[key]
+    if not texts then
+        texts = {}
+        stackTexts[key] = texts
+    end
+    local text = texts[stacks]
+    if not text then
+        text = set.fullText and (stacks .. "/" .. set.maxStacks) or ("x" .. stacks)
+        texts[stacks] = text
+    end
+    return text
+end
+
 -- mode: "BUFF"   buff running (cooldown, if any, in the corner)
 --       "REPROC" cooldown over while the buff still runs: green pulsing
 --                glow and green countdown
+--       "FULL"   all stacks of a fullText set: gold pulsing glow, gold
+--                countdown and the word ("BASH") along the bottom
 --       "CD"     only the cooldown left: grey icon, grey countdown
 -- While the buff runs the border fades green -> orange -> red with the
 -- time left (buffTotal = the buff's full length). With that option off
@@ -475,11 +539,11 @@ local function DrawTile(tile, key, set, mode, buffLeft, buffTotal, cdLeft, stack
         else
             Tile.SetBorderColor(tile, set.r, set.g, set.b)
         end
-        if mode == "REPROC" then
-            Tile.SetTime(tile, Tile.FormatTime(buffLeft), REPROC_COLOR[1], REPROC_COLOR[2], REPROC_COLOR[3])
+        local cue = (mode == "REPROC" and REPROC_COLOR) or (mode == "FULL" and FULL_COLOR)
+        if cue then
+            Tile.SetTime(tile, Tile.FormatTime(buffLeft), cue[1], cue[2], cue[3])
             -- Pulse: easy to catch from the corner of the eye.
-            Tile.SetGlow(tile, 0.45 + 0.55 * math.abs(math.sin(now * 6)),
-                REPROC_COLOR[1], REPROC_COLOR[2], REPROC_COLOR[3])
+            Tile.SetGlow(tile, 0.45 + 0.55 * math.abs(math.sin(now * 6)), cue[1], cue[2], cue[3])
         else
             Tile.SetTime(tile, Tile.FormatTime(buffLeft))
             Tile.SetGlow(tile, nil)
@@ -487,10 +551,11 @@ local function DrawTile(tile, key, set, mode, buffLeft, buffTotal, cdLeft, stack
         Tile.SetCorner(tile, cdLeft > 0 and Tile.FormatTime(cdLeft) or "")
     end
     if set.showStacks and stacks and stacks > 0 and mode ~= "CD" then
-        Tile.SetStacks(tile, "x" .. stacks)
+        Tile.SetStacks(tile, StackText(key, set, stacks))
     else
         Tile.SetStacks(tile, "")
     end
+    Tile.SetCaption(tile, mode == "FULL" and set.fullText or "", FULL_COLOR[1], FULL_COLOR[2], FULL_COLOR[3])
     Tile.Show(tile)
 end
 
@@ -518,6 +583,7 @@ local SAMPLES = {
     POWERFUL_ASSAULT  = { mode = "BUFF", buff = 9.4, cd = 0 },
     ROAR_OF_ALKOSH    = { mode = "BUFF", buff = 6.1, cd = 0 },
     MECHANICAL_ACUITY = { mode = "BUFF", buff = 2.2, cd = 0, stacks = 3 },
+    GORETHIEF         = { mode = "FULL", buff = 26, cd = 0, stacks = 10 },
 }
 
 -- Called by the UI update loop. Returns true while something is running.
@@ -558,6 +624,8 @@ function Sets.Update(now)
                                 st.reprocShown = true
                                 OnReprocWindow(key, set)
                             end
+                        elseif set.fullText and st.stacks >= set.maxStacks then
+                            mode = "FULL"
                         else
                             mode = "BUFF"
                         end

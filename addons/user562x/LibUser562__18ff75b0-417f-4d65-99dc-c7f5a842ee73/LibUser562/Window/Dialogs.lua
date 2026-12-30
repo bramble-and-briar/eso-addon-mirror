@@ -280,21 +280,96 @@ local function RegisterTextDialog()
     })
 end
 
+local RESET_WAIT_MS = 3000
+local RESET_TICK_MS = 100
+local RESET_WAIT = P.SCENE_PREFIX .. "ResetWait"
+local CANT_UNDO = "This can't be undone."
+
+local readyAt = 0
+
+local function WaitLeft()
+    local left = readyAt - GetFrameTimeMilliseconds()
+    if left <= 0 then return 0 end
+    return zo_ceil(left / 1000)
+end
+
+local function Ready()
+    return WaitLeft() == 0
+end
+
+local function WaitText(text)
+    local left = WaitLeft()
+    if left == 0 then return text end
+    return text .. " (" .. left .. "s)"
+end
+
+local function StopWait()
+    EVENT_MANAGER:UnregisterForUpdate(RESET_WAIT)
+end
+
+local function ShowWithWait(name, wait)
+    StopWait()
+    readyAt = wait and GetFrameTimeMilliseconds() + RESET_WAIT_MS or 0
+    if wait then
+        EVENT_MANAGER:RegisterForUpdate(RESET_WAIT, RESET_TICK_MS, function()
+            local dialog = ZO_Dialogs_FindDialog(name)
+            if dialog then ZO_GenericGamepadDialog_RefreshKeybinds(dialog) end
+            if Ready() then StopWait() end
+        end)
+    end
+    ZO_Dialogs_ShowGamepadDialog(name)
+end
+
+function S.ShowDefaults()
+    ShowWithWait(DEFAULTS_DIALOG, true)
+end
+
+local function CurrentPageName()
+    local page = S.CurrentPage()
+    return page and ResolveText(page.option.name) or ""
+end
+
+local function DefaultsText()
+    if not S.InsideHasDefaults() then
+        return "Reset the settings on " .. S.PageTitle() .. " to their defaults?"
+    end
+    local name = CurrentPageName()
+    if not S.PageHasDefaults() then
+        return "Reset every page inside " .. name .. " to its defaults?"
+    end
+    return "|cFFFFFFOnly This Page:|r just the options you see on " .. name .. ".\n\n"
+        .. "|cFFFFFFEverything Inside:|r those, plus every page inside " .. name .. "."
+end
+
 local function RegisterDefaultsDialog()
     ZO_Dialogs_RegisterCustomDialog(DEFAULTS_DIALOG, {
         mustChoose = true,
         gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
         title = { text = SI_OPTIONS_RESET_TITLE },
-        mainText = {
-            text = function()
-                return "Reset the settings on " .. S.PageTitle() .. " to their defaults?"
-            end,
-        },
+        mainText = { text = DefaultsText },
+        warning = { text = CANT_UNDO },
         buttons = {
             {
                 keybind = "DIALOG_PRIMARY",
-                text = SI_OPTIONS_RESET,
-                callback = function() S.ResetPage() end,
+                text = function()
+                    if S.InsideHasDefaults() then return WaitText("Only This Page") end
+                    return WaitText(GetString(SI_OPTIONS_RESET))
+                end,
+                visible = function() return S.PageHasDefaults() end,
+                enabled = Ready,
+                callback = function()
+                    if Ready() then S.ResetPage() end
+                end,
+            },
+            {
+                keybind = "DIALOG_SECONDARY",
+                text = function() return WaitText("Everything Inside") end,
+                visible = function() return S.InsideHasDefaults() end,
+                enabled = Ready,
+                clickSound = SOUNDS.DIALOG_ACCEPT,
+                callback = function()
+                    if Ready() then S.ResetPage(true) end
+                end,
             },
             {
                 keybind = "DIALOG_NEGATIVE",
@@ -302,6 +377,11 @@ local function RegisterDefaultsDialog()
             },
         },
     })
+end
+
+function S.ShowConfirm(opt)
+    S.confirmOption = opt
+    ShowWithWait(CONFIRM_DIALOG, opt.confirmWait == true)
 end
 
 local function RegisterConfirmDialog()
@@ -314,11 +394,18 @@ local function RegisterConfirmDialog()
                 return ResolveText(S.confirmOption and S.confirmOption.confirm)
             end,
         },
+        warning = {
+            text = function()
+                return ResolveText(S.confirmOption and S.confirmOption.confirmWarning)
+            end,
+        },
         buttons = {
             {
                 keybind = "DIALOG_PRIMARY",
-                text = SI_OPTIONS_RESET,
+                text = function() return WaitText(GetString(SI_OPTIONS_RESET)) end,
+                enabled = Ready,
                 callback = function()
+                    if not Ready() then return end
                     local opt = S.confirmOption
                     S.confirmOption = nil
                     if opt and type(opt.func) == "function" then opt.func() end

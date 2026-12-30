@@ -1,13 +1,12 @@
-if not BattleScrollsEnvironment.enabled then return end
+if not BattleScrollsEnvironment.enabled or not BattleScrollsEnvironment.crutchMarkTrial then return end
 
--- Personal playground module: a trial of a fix for the automatic markers of Crutch Alerts in the Infinite Archive.
+-- Trial of a fix for the automatic markers of Crutch Alerts in the Infinite Archive, for all accounts of the
+-- playground. In a group each client places marks of its own, so both players need it.
 --
 -- Crutch looks at "reticleover", the hostile unit nearest the crosshair, and then asks for a mark. The game puts
 -- the mark on the nearest unit of any kind, so a pet or a groupmate standing closer to the crosshair gets it.
 -- Here the mark waits until both are the same unit. /bsmarks prints what happened.
 -- Remove this file once Crutch checks it itself.
-local ACCOUNTS = { ['@Semigroup'] = true, ['@Semigroup1329'] = true }
-if not ACCOUNTS[GetDisplayName()] then return end
 
 local UPDATE_NAME = 'BattleScrollsCrutchMarks'
 local RETRY_MS = 50

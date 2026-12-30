@@ -4,23 +4,31 @@ local this = InventoryCompanion
 local currencies = {}
 local currenciesByType = {}
 
+function this.GetDiscoverableCurrencyTypes()
+    local types = {}
+    for currencyType = CURT_ITERATION_BEGIN, CURT_ITERATION_END do
+        if IsCurrencyValid(currencyType) and ShouldShowCurrencyInCurrencyPanel(currencyType) then
+            types[#types + 1] = currencyType
+        end
+    end
+    return types
+end
+
 function this.InitializeCurrencyHelper()
     currencies = {}
     currenciesByType = {}
 
-    for currencyType = CURT_ITERATION_BEGIN, CURT_ITERATION_END do
-        if IsCurrencyValid(currencyType) and ShouldShowCurrencyInCurrencyPanel(currencyType) then
-            local info =
-            {
-                currencyType = currencyType,
-                name = GetCurrencyName(currencyType, false, false),
-                keyboardTexture = GetCurrencyKeyboardIcon(currencyType),
-                gamepadTexture = GetCurrencyGamepadIcon(currencyType),
-            }
+    for _, currencyType in ipairs(this.GetDiscoverableCurrencyTypes()) do
+        local info =
+        {
+            currencyType = currencyType,
+            name = GetCurrencyName(currencyType, false, false),
+            keyboardTexture = GetCurrencyKeyboardIcon(currencyType),
+            gamepadTexture = GetCurrencyGamepadIcon(currencyType),
+        }
 
-            table.insert(currencies, info)
-            currenciesByType[currencyType] = info
-        end
+        table.insert(currencies, info)
+        currenciesByType[currencyType] = info
     end
 end
 

@@ -304,7 +304,7 @@ function TutorialQuest:BuildQuestRecordForStep(repo, step, newId)
     )
     quest.isTutorial = true
     quest.tutorialStep = def.step
-    quest.createdAt = GetTimeStamp() or 0
+    quest.createdAt = GetTimeStamp()
     return quest
 end
 

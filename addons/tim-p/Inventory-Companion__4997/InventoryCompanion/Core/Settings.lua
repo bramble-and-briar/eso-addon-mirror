@@ -65,7 +65,7 @@ end
 local function CreatePanelNavigation(control)
     local entries = {
         { "Tracking", function() this.OpenEditItemsPanel() end },
-        { "Currencies", function() this.OpenCurrenciesPanel() end },
+        { "Summary", function() this.OpenCurrenciesPanel() end },
         { "Groups", function() this.OpenEditGroupsPanel() end },
         { "AutoCategory", function() this.OpenAutoCategoryPanel() end },
     }
@@ -86,7 +86,7 @@ local fcoActions = {
     Enable = { "Enable", "Enable marker-linked matching without creating groups. Requires FCO ItemSaver to be ready." },
     Suspend = { "Suspend", "Suspend matching while preserving configuration. Does not require FCO ItemSaver to be available." },
     Resume = { "Resume", "Resume matching. Requires FCO ItemSaver to be ready." },
-    TurnOff = { "Turn Off", "Delete FCO-dependent custom groups and reset affected built-in groups in all profiles and backups." },
+    TurnOff = { "Turn Off", "Delete FCO-dependent custom groups and reset affected built-in groups in all profiles." },
 }
 
 local function RefreshFCOActions(control)
@@ -133,6 +133,32 @@ local function CreateFCOActions(control)
     RefreshFCOActions(control)
 end
 
+local function RegisterTTCDialogs()
+    local dialogs = {
+        Enable = { "Enable TTC Integration", "Enable TTC price filters?", "Enable" },
+        Suspend = { "Suspend TTC Integration", "Suspend TTC matching while keeping groups and settings?", "Suspend" },
+        Resume = { "Resume TTC Integration", "Resume TTC matching?", "Resume" },
+        TurnOff = { "Turn Off TTC Integration",
+            "Delete TTC-dependent custom groups from all saved profiles and reset affected built-in groups? "
+                .. "External backup files are not changed. Suspend instead to keep these groups.", "TurnOff" },
+    }
+    for action, dialog in pairs(dialogs) do
+        local selected = dialog
+        ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_CONFIRM_TTC_" .. string.upper(action), {
+            gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
+            title = { text = selected[1] },
+            mainText = { text = selected[2] },
+            buttons = {
+                { text = "Yes", callback = function()
+                    this.TamrielTradeCentre[selected[3]]()
+                    this.RefreshProfileSettings()
+                end },
+                { text = "No" },
+            },
+        })
+    end
+end
+
 local function RegisterProfileCopyDialog()
     ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_CONFIRM_PROFILE_COPY", {
         gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
@@ -153,23 +179,6 @@ local function RegisterProfileCopyDialog()
                     this.Utils.UserError("Source profile is unavailable or invalid.", "Profile Copy")
                 end
             end },
-            { text = SI_DIALOG_CANCEL },
-        },
-    })
-end
-
-local function RegisterTemporaryInvestigationDialog()
-    ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_AUTOCATEGORY_INVESTIGATION", {
-        gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
-        title = { text = "AutoCategory Bank Investigation" },
-        mainText = { text = function(dialog)
-            local work = dialog.data
-            return "Move " .. work.link .. " from your backpack to an empty bank slot, then attempt to return it? "
-                .. "The test records inventory and AutoCategory diagnostics. If a move fails or is interrupted, "
-                .. "the item may remain in the bank."
-        end },
-        buttons = {
-            { text = "Start", callback = function(dialog) this.AutoCategoryInvestigation.Start(dialog.data) end },
             { text = SI_DIALOG_CANCEL },
         },
     })
@@ -203,7 +212,7 @@ local function RegisterFCOTestGroupDialogs()
     ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_CONFIRM_FCO_TURN_OFF", {
         gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
         title = { text = "Turn Off FCO Integration" },
-        mainText = { text = "This turns off FCO ItemSaver integration. Custom groups containing FCO marker matches will be deleted from all profiles and backups. Affected built-in groups will be restored to their defaults, including display and participation settings; their AutoCategory positions will be kept. Re-enabling requires rebuilding deleted groups.\n\nYou could suspend the integration instead, which marks the groups inactive without deleting them. Do you want to proceed?" },
+        mainText = { text = "This turns off FCO ItemSaver integration. Custom groups containing FCO marker matches will be deleted from all profiles. Affected built-in groups will be restored to their defaults, including display and participation settings; their AutoCategory positions will be kept. Re-enabling requires rebuilding deleted groups.\n\nYou could suspend the integration instead, which marks the groups inactive without deleting them. Do you want to proceed?" },
         buttons = {
             { text = "Yes, delete my groups", callback = function()
                 this.FCOItemSaver.TurnOff()
@@ -234,7 +243,7 @@ local function RegisterFCOTestGroupDialogs()
     ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_CONFIRM_CLEAR_DIAGNOSTICS", {
         gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
         title = { text = "Clear Diagnostic Log" },
-        mainText = { text = "Clear all saved diagnostic events, samples, test reports, session history, and protected tracker evidence? Archive any evidence you need first. This cannot be undone." },
+        mainText = { text = "Clear all saved diagnostic events, samples, test reports, release-suite result, session history, and protected tracker evidence? Archive any evidence you need first. This cannot be undone." },
         buttons = {
             { text = "Clear", callback = function()
                 this.DiagnosticLog.Clear()
@@ -276,7 +285,7 @@ local function GetStandaloneProgressBarControls()
         table.insert(controls, {
             type = "checkbox",
             name = "Show " .. resource.name .. " Bar",
-            tooltip = "Show this resource in its own movable progress bar. This is independent of the Currency Summary Panel.",
+            tooltip = "Show this resource in its own movable progress bar. This is independent of the Summary Panel.",
             getFunc = function()
                 return this.GetProgressBarSettings(resourceKey).showBar
             end,
@@ -352,7 +361,7 @@ end
 
 function this.CreateSettingsPanel()
     RegisterProfileCopyDialog()
-    RegisterTemporaryInvestigationDialog()
+    RegisterTTCDialogs()
     RegisterFCOTestGroupDialogs()
     local LAM = LibAddonMenu2
     local panelName = this.Utils.DisplayName()
@@ -402,7 +411,7 @@ function this.CreateSettingsPanel()
         {
             type = "checkbox",
             name = "Hide All Panels",
-            tooltip = "Hide the item tracker, currency summary, and standalone progress bars without changing their individual settings.",
+            tooltip = "Hide the item tracker, Summary Panel, and standalone progress bars without changing their individual settings.",
             getFunc = function() return this.accountWide.hideAllPanels end,
             setFunc = this.SetAllPanelsHidden,
             default = false,
@@ -536,8 +545,8 @@ function this.CreateSettingsPanel()
         },
         {
             type = "submenu",
-            name = "Currency Summary Panel",
-            tooltip = "Choose which currencies and capacity indicators appear in the Currency Summary Panel.",
+            name = "Summary Panel",
+            tooltip = "Choose which currencies, capacity indicators and groups appear in the Summary Panel.",
             controls = this.GetCurrencyPanelSettingsControls(),
         },
         {
@@ -597,19 +606,53 @@ function this.CreateSettingsPanel()
                     createFunc = CreateFCOActions, refreshFunc = RefreshFCOActions },
             }
         else
-            for _, band in ipairs({
-                { "Trash below", 100 }, { "Low Level up to", 100 }, { "Mid Level up to", 1000 },
-                { "Expensive up to", 5000 }, { "Superior up to", 10000 }, { "Amazing up to", 100000 },
-                { "Jackpot above", 100000 },
+            controls = {
+                { type = "description", text = "TTC values use the price of the quantity currently in each slot, capped at the item's maximum stack size." },
+            }
+            for _, action in ipairs({ "Enable", "Suspend", "Resume", "TurnOff" }) do
+                local selected = action
+                controls[#controls + 1] = {
+                    type = "button", name = selected == "TurnOff" and "Turn Off" or selected,
+                    func = function() ZO_Dialogs_ShowDialog("InventoryCompanion_CONFIRM_TTC_" .. string.upper(selected)) end,
+                    disabled = function()
+                        local state = this.accountWide.ttcIntegration.state
+                        if selected == "Enable" then return state ~= "off" or not this.TamrielTradeCentre.IsReady() end
+                        if selected == "Suspend" then return state ~= "enabled" end
+                        if selected == "Resume" then return state ~= "suspended" or not this.TamrielTradeCentre.IsReady() end
+                        return state == "off"
+                    end,
+                    width = "half",
+                }
+            end
+            controls[#controls + 1] = { type = "description",
+                text = function() return this.TamrielTradeCentre.GetReadinessReason() or "" end }
+            controls[#controls + 1] = {
+                type = "dropdown", name = "TTC price",
+                choices = { "Prefer Suggested", "Prefer Suggested (Upper)", "Minimum", "Maximum", "Average", "Sale Average" },
+                choicesValues = { "suggested", "suggestedUpper", "minimum", "maximum", "average", "saleAverage" },
+                getFunc = function() return this.accountWide.ttcIntegration.priceChoice end,
+                setFunc = this.TamrielTradeCentre.SetPriceChoice,
+                default = "suggested",
+            }
+            for _, threshold in ipairs({
+                { "trashMaximum", "Trash maximum (gold per slot)" },
+                { "treasureMinimum", "Valuable minimum (gold per slot)" },
+                { "jackpotMinimum", "Jackpot minimum (gold per slot)" },
             }) do
-                local label, value = band[1], band[2]
-                controls[#controls + 1] = { type = "editbox", name = label .. " (gold per item)",
-                    setFunc = function() error("Planned integration controls are disabled") end,
-                    getFunc = function() return tostring(value) end, disabled = true }
+                local key, label = threshold[1], threshold[2]
+                controls[#controls + 1] = {
+                    type = "editbox", name = label,
+                    getFunc = function() return tostring(this.accountWide.ttcIntegration[key]) end,
+                    setFunc = function(value)
+                        if not this.TamrielTradeCentre.SetThreshold(key, tonumber(value)) then
+                            this.Utils.UserWarning("Invalid TTC threshold; the previous value was retained.")
+                        end
+                        this.RefreshSettingsPanel()
+                    end,
+                }
             end
         end
-        optionsData[#optionsData + 1] = { type = "submenu", name = integration == "TTC" and "TTC (planned)" or integration,
-            disabled = integration == "TTC", controls = controls }
+        optionsData[#optionsData + 1] = { type = "submenu", name = integration, disabled = false, controls = controls }
     end
     optionsData[#optionsData + 1] = { type = "submenu", name = "Debugging", controls = {
         { type = "checkbox", name = "Enable Diagnostic Logging",
@@ -619,16 +662,6 @@ function this.CreateSettingsPanel()
         { type = "button", name = "Clear Diagnostic Log",
             func = function() ZO_Dialogs_ShowDialog("InventoryCompanion_CONFIRM_CLEAR_DIAGNOSTICS") end,
             width = "full" },
-        { type = "submenu", name = "Temporary Investigations", controls = {
-            { type = "button", name = "AutoCategory bank investigation",
-                tooltip = "Open a personal bank to select an item for the confirmed bank investigation. You can also use /icbankinvestigation.",
-                func = function() this.AutoCategoryInvestigation.Run() end,
-                width = "full" },
-            { type = "button", name = "Master writ investigation",
-                tooltip = "Record a read-only master writ report. Open a house chest first to include it.",
-                func = function() this.RunWritInvestigation() end,
-                width = "full" },
-        } },
         { type = "button", name = "Add test FCO groups",
             tooltip = "Add three visible backpack-only test groups and place them first in this profile's AutoCategory lists. No change occurs until you confirm.",
             func = function()

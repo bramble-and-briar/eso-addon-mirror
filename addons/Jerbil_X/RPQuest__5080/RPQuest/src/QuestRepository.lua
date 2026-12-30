@@ -55,6 +55,10 @@ function QuestRepository:GetDefaults()
     }
 end
 
+function QuestRepository:MigrateLegacyDefaultProfile(rawRoot, displayName, worldName, savedVars, svVersion)
+    return Addon.QuestMigration:MigrateLegacyDefaultProfile(rawRoot, displayName, worldName, savedVars, svVersion)
+end
+
 function QuestRepository:MigrateCharacterSavedVars(rawRoot, displayName, savedVars, currentCharId)
     return Addon.QuestMigration:MigrateCharacterSavedVars(rawRoot, displayName, savedVars, currentCharId)
 end
@@ -243,6 +247,24 @@ end
 
 function QuestRepository:GetCompletedQuests()
     return FilterQuests(self, function(q) return q.completed end)
+end
+
+function QuestRepository:GetPendingReports()
+    local result = {}
+    local receivedLifecycle = Addon.Constants.QUEST_LIFECYCLE.RECEIVED
+    for _, q in ipairs(self:GetAllQuests()) do
+        if self:GetQuestLifecycle(q) == receivedLifecycle
+            and not q.isTutorial
+            and not q.isCoopCopy
+            and self:NormalizeAccountName(q.senderDisplayName) ~= "" then
+            if q.completed and not q.completionReported then
+                table.insert(result, { quest = q, kind = "completed" })
+            elseif not q.completed and q.failed and not q.failureReported then
+                table.insert(result, { quest = q, kind = "failed" })
+            end
+        end
+    end
+    return result
 end
 
 function QuestRepository:GetQuestById(questId)

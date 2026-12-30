@@ -34,7 +34,7 @@ local SYN_AFTER = 3000          -- a synergy's hit can come this long after its 
 local PARTS = {
     damage = { "playerDamage", "petDamage" }, healing = { "playerHeal" }, taken = { "hitOnPlayer" },
     casts = { "slotUsed", "cast" }, keep = { "cast", "bars" }, levels = {}, debuffs = {}, took = {}, taunts = {},
-    time = {},
+    time = {}, deaths = {},
 }
 
 -- The sum of the last 5 seconds, without keeping a record of every hit.
@@ -68,7 +68,7 @@ end
 local function NewFight(startMs)
     return {
         startMs = startMs, endMs = nil, over = false, zone = zo_strformat("<<1>>", GetUnitZone("player")), boss = nil,
-        all = { dmg = 0 }, onBoss = { dmg = 0 },
+        all = { dmg = 0 }, onBoss = { dmg = 0 }, hitsOut = 0, critsOut = 0, best = 0, deaths = 0,
         healing = 0, overheal = 0, shielded = 0, oh = N.NewOverheal(),
         taken = 0, healed = 0, shield = 0, base = 0, hits = 0, biggest = 0,
         blocks = 0, canBlock = 0, unblocked = {},    -- unblocked: [attack] = hits, of attacks you have not blocked yet
@@ -94,11 +94,16 @@ local function Add(sum, now, value)
     sum.dmg = sum.dmg + value
 end
 
-local function OnDamage(_, isError, _, _, _, _, _, targetName, targetType, hitValue)
+local CRIT = { [ACTION_RESULT_CRITICAL_DAMAGE] = true, [ACTION_RESULT_DOT_TICK_CRITICAL] = true }
+local function OnDamage(result, isError, _, _, _, _, _, targetName, targetType, hitValue)
     if isError or C.bossDown or hitValue <= 0 or targetType == COMBAT_UNIT_TYPE_PLAYER then return end
     local now = GetFrameTimeMilliseconds()
     Add(C.all, now, hitValue)
     if bossNames[Clean(targetName)] then Add(C.onBoss, now, hitValue) end
+    -- What a shield took comes as a hit of its own, next to the one it was part of.
+    if result == ACTION_RESULT_DAMAGE_SHIELDED then return end
+    C.hitsOut, C.best = C.hitsOut + 1, math.max(C.best, hitValue)
+    if CRIT[result] then C.critsOut = C.critsOut + 1 end
 end
 
 -- One heal, for the effects that overheal triggers.
@@ -306,11 +311,25 @@ local function SampleDebuffs()
     end
 end
 
+-- Who died since the last look, you too. Who was dead when the fight began does not count.
+local function SampleDeaths()
+    local before, dead = C.dead, {}
+    for _, tag in ipairs(FR.GroupTags()) do
+        if DoesUnitExist(tag) and IsUnitDead(tag) then
+            local who = GetUnitName(tag)
+            dead[who] = true
+            if before and not before[who] then C.deaths = C.deaths + 1 end
+        end
+    end
+    C.dead = dead
+end
+
 local function Sample()
     SeeBosses()
     if wants.taken then active = Roles.Defense.ActiveLeft() end
     if wants.levels and not IsUnitDead("player") then SampleLevels() end
     if wants.debuffs then SampleDebuffs() end
+    if wants.deaths then SampleDeaths() end
 end
 
 local function SampleKeep()
@@ -391,6 +410,7 @@ local function Start(startMs)
     C.missOver = BigHit()
     SeeBosses()
     if wants.taken then active = Roles.Defense.ActiveLeft() end
+    if wants.deaths then SampleDeaths() end
 end
 
 -- Your role can have changed since the last fight, so what is needed is asked again at every start.
@@ -399,6 +419,7 @@ local function OnFight(what, startMs, leftAt, goesOn)
         ReadWants()
         if next(wants) then Start(startMs) end
     elseif not C.over then
+        if wants.deaths and C.dead then SampleDeaths() end   -- the last to fall ends the fight
         C.over, C.endMs, C.goesOn = true, leftAt or GetFrameTimeMilliseconds(), goesOn
     end
     Attach()
@@ -408,6 +429,7 @@ end
 -- bossDown = the last boss died: only what you keep up goes on, without being counted.
 local function OnBreak(out, now, bossDown)
     if not C.over then
+        if out and wants.deaths then SampleDeaths() end
         C.endMs, C.bossDown = out and now or nil, out and bossDown
         Run(not out)
     end

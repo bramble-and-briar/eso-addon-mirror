@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/j3ss/PixelMiniMap__105a278f-cb21-4494-8338-1db68c994b77",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "j3ss.",
+  "canonical_id": "bethesda:105a278f-cb21-4494-8338-1db68c994b77",
+  "content_id": "105a278f-cb21-4494-8338-1db68c994b77",
+  "deleted": false,
+  "fingerprint": "54b21fd75c8824efd044e1ec33d0a6811dc89da75e9033dea635315db10eb57e",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "105a278f-cb21-4494-8338-1db68c994b77",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/105a278f-cb21-4494-8338-1db68c994b77",
+  "title": "PixelMiniMap"
+}

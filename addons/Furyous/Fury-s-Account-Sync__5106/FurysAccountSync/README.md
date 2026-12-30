@@ -1,7 +1,5 @@
 # Fury's Account Sync
 
-**Website:** guides, videos and what's new. [toolset.furyous.me](https://toolset.furyous.me/addons/accountsync.html)
-
 **AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game on my own accounts before it goes up, and I maintain it.
 
 <!-- md-only -->
@@ -98,7 +96,7 @@ Only a small set of well-known addons is ticked to begin with. **Tick starter se
 
 An addon that isn't on the list is left alone. In Account Sync settings > **Addons that aren't on the list** you can add one by the name it saves its settings under. Then everything it keeps for the whole account is copied, data included, so only add addons that hold settings.
 
-**Fury's Guild Toolset** is on the list (as FuryGMT_SV) and ticked to begin with. Its settings are copied: switches, ads, messages, limits and window spots. Each account keeps its own guild records (history, raffles, applications, bank alerts) and its own choice for what acts by itself: auto-demote, raffle confirmation mails sent automatically and welcome mails sent without a click. Fury's other addons need no copy: they already keep one set of settings for every account on the PC. Only the in-game copy does this; the Windows tool leaves Fury's addons alone.
+**Fury's Guild Toolset** is on the list (as FuryGMT_SV) and ticked to begin with. Its settings are copied: switches, ads, messages, limits and window spots. Each account keeps its own guild records (history, raffles, applications, bank alerts), its own list of guilds to get alerts from, the Guild rules of guilds your main isn't in, its own choice of whether a report opens at login, and its own choice for what acts by itself: auto-demote, raffle confirmation mails sent automatically and welcome mails sent without a click. Fury's other addons need no copy: they already keep one set of settings for every account on the PC. Only the in-game copy does this; the Windows tool leaves Fury's addons alone.
 
 ## Your main account's characters
 

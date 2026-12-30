@@ -1152,7 +1152,7 @@ local function buildSidebar(win)
     box(side,224,1,1,H-2,C.line)
     icon(side,"shield",17,17,43):SetColor(rgb(C.gold))
     label(side,65,11,155,38,T("插件分类","Addon Profiles"),C.text,T("ZoFontWinH2","ZoFontWinH4"))
-    label(side,67,46,146,23,"Toffee    /    1.4.1",C.gold)
+    label(side,67,46,146,23,"Toffee    /    1.4.2",C.gold)
     side=node(side,0,0,225,H)
     U.sideContent=side
     local function scope(shared)

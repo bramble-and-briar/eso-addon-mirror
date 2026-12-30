@@ -269,6 +269,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [APH-On Manager (Add-On Manager - PC, Console, Gamepad)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/APH-On-Manager-Add-On-Manager---PC-Console-Gamepad__4964) | APH0N1C | PC / Mac | 2026.12.09.01.04 |
 | [APH-On Manager (Add-On Manager)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/APH-On-Manager-Add-On-Manager__7b833469-41d6-4060-b6df-547ae3ca188c) | APH0NlC | Console | — |
 | [Apostrophe Name Fix](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Coorbin/Apostrophe-Name-Fix__4936) | Coorbin | PC / Mac | 0.2.0 |
+| [Appearance Roulette](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ellen-dar/Appearance-Roulette__4f94cc6b-b673-4be2-99be-e94b6b4e4d07) | Ellen-dar | Console | — |
 | [Ar2](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lofand/Ar2__52bf209f-b1c3-4253-adfc-ba6e95b85072) | Lofand | Console | — |
 | [ArabChat - Arabic Chat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alaooy/ArabChat---Arabic-Chat__4931) | alaooy | PC / Mac | 1.2.2 |
 | [arabic](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lofand/arabic__c8823ab9-749b-4180-ad52-c15b1363d974) | Lofand | Console | — |
@@ -444,7 +445,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Automatic Overland Difficulty (AOD)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wrynch/Automatic-Overland-Difficulty-AOD__bd5812eb-e78e-4c4a-b6d9-30092c4597ab) | Wrynch | Console | — |
 | [Automatic Overland Difficulty (AOD)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wrynch/Automatic-Overland-Difficulty-AOD__4622) | Wrynch | PC / Mac | 1.5.3 |
 | [Automatically Accept Quests](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/marlonbrando/Automatically-Accept-Quests__1994) | marlonbrando | PC / Mac | 1.28 |
-| [AutoNomNom](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim-p/AutoNomNom__4897) | tim-p | PC / Mac | 2026-09-30 |
+| [AutoNomNom](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim-p/AutoNomNom__4897) | tim-p | PC / Mac | 1.1.0 |
 | [AutoQuestShare](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Merek/AutoQuestShare__5159) | Merek | PC / Mac | 1.0.2 |
 | [AutoReadyCheck](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/L_cky/AutoReadyCheck__be99bdeb-a9e3-4b63-abe8-9aa886190e8e) | L_cky | Console | — |
 | [AutoReadyCheck](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SirWoach/AutoReadyCheck__3688) | SirWoach | PC / Mac | 2.4.1 |

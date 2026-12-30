@@ -60,8 +60,8 @@ end
 function Travel.MetricDistance(a,b)
     if type(a)~="table" or type(b)~="table" or a.mapId~=b.mapId or a.zoneId~=b.zoneId or a.floor~=b.floor
         or not position(a.x,a.y) or not position(b.x,b.y) then return nil end
-    local ok,scale=pcall(metricScale,a)
-    if not ok or not scale then return nil end
+    local scale=metricScale(a)
+    if not scale then return nil end
     local dx,dy=a.x-b.x,a.y-b.y
     local x,z=scale.xx*dx+scale.xy*dy,scale.yx*dx+scale.yy*dy
     return math.sqrt(x*x+z*z)
@@ -126,15 +126,13 @@ local function observe(net)
     if net.floors == 1 and floor ~= 1 then return false end
     if net.observed == zone then return #visited[zone].nodes > 0 end
     local snapshot = { mapId = net.map, zoneId = zone, floor = floor, nodes = net.visible[zone] or {} }
-    local ok, scale = pcall(metricScale, snapshot)
-    if ok then snapshot.scale = scale end
+    snapshot.scale = metricScale(snapshot)
     visited[zone], net.observed = snapshot, zone
     return #snapshot.nodes > 0
 end
 
 function Travel.ObserveCurrentMap()
-    local ok, result = pcall(function() return observe(network()) end)
-    return ok and result == true
+    return observe(network()) == true
 end
 
 -- Map changes made by other UI components never trigger a map switch here.
@@ -175,8 +173,8 @@ function Travel.GetZoneRecommendation(goal)
         return nil
     end
     if type(name) ~= "string" or name == "" then
-        local ok, localized = pcall(GetZoneNameById,zone)
-        name = ok and type(localized)=="string" and localized~="" and localized or nil
+        local localized = GetZoneNameById(zone)
+        name = type(localized)=="string" and localized~="" and localized or nil
     end
     return {zoneId=zone,zoneName=name,confidence="zoneOnly",wayshrines={}}
 end
@@ -216,11 +214,10 @@ end
 local function catalogLeg(point)
     if point.confidence ~= "catalog" and point.dailySource ~= "giver" then return true end
     if not Travel.IsPickup(point) then return false end
-    local ok, current = pcall(GetCurrentMapId)
-    if not ok or not validId(current) then return false end
+    local current = GetCurrentMapId()
+    if not validId(current) then return false end
     if current ~= point.mapId then return true end -- remote zoneLeg still needs an observed matching map
-    local projected, matches = pcall(currentProjection, point)
-    return projected and matches == true
+    return currentProjection(point) == true
 end
 
 local function reliablePosition(point)
@@ -231,12 +228,11 @@ local function reliablePosition(point)
         or not validId(point.journalIndex) or point.destinationZoneId ~= point.zoneId
         or type(point.observedAtMs) ~= "number" or point.observedAtMs < 0
         or point.observedAtMs ~= point.observedAtMs then return false end
-    local ok, now = pcall(GetGameTimeMilliseconds)
-    if not ok or type(now) ~= "number" or now < point.observedAtMs
+    local now = GetGameTimeMilliseconds()
+    if type(now) ~= "number" or now < point.observedAtMs
         or now - point.observedAtMs > 600000 then return false end
-    local valid, active = pcall(IsValidQuestIndex, point.journalIndex)
-    local matches, id = pcall(GetJournalQuestId, point.journalIndex)
-    return valid and active == true and matches and id == point.questId
+    if IsValidQuestIndex(point.journalIndex) ~= true then return false end
+    return GetJournalQuestId(point.journalIndex) == point.questId
 end
 
 -- Project a verified child-map pickup into its zone's parent map. Never
@@ -260,7 +256,6 @@ end
 function Travel.GetNearestArrival(goal)
     if not Travel.IsPickup(goal) or not validId(goal.zoneId)
         or goal.destinationZoneId~=goal.zoneId or not GetMapIdByZoneId then return nil end
-    local ok,result=pcall(function()
         local parent=GetMapIdByZoneId(goal.zoneId)
         if not validId(parent) then return end
         local point=parentPoint(goal,parent)
@@ -277,8 +272,6 @@ function Travel.GetNearestArrival(goal)
         end
         local best=nodes and nearest(point,nodes,scale,net)
         if best then return {nodeIndex=best.id,name=best.name} end
-    end)
-    if ok then return result end
 end
 
 local function zoneLeg(point, net)
@@ -312,18 +305,17 @@ local function route(a, b)
         or a.confidence == "unknown" or b.confidence == "unknown" then return nil end
     if a.mapId ~= b.mapId then
         if validId(a.zoneId) and validId(b.zoneId) and a.zoneId ~= b.zoneId then
-            local ok, total, from, to = pcall(crossZone, a, b)
-            if ok and total then return total, "wayshrine", "approximate", from, to end
+            local total, from, to = crossZone(a, b)
+            if total then return total, "wayshrine", "approximate", from, to end
         end
         return nil
     end
     if (a.zoneId and b.zoneId and a.zoneId ~= b.zoneId) or a.floor ~= b.floor then return nil end
-    local okScale, scale = pcall(metricScale, a)
-    if not okScale or a.zoneId ~= b.zoneId then scale = nil end
+    local scale = a.zoneId == b.zoneId and metricScale(a) or nil
     local direct = walk(a, b, scale)
     if direct > TRANSFER_MINUTES and validId(a.zoneId) and a.zoneId == b.zoneId then
-        local ok, net = pcall(network)
-        local nodes = ok and net and net.map == a.mapId and net.visible[a.zoneId]
+        local net = network()
+        local nodes = net and net.map == a.mapId and net.visible[a.zoneId]
         if nodes and #nodes >= 2 and (a.floor == nil or net.floor == a.floor) then
             local first, approach = nearest(a, nodes, scale, net)
             local last, exit = nearest(b, nodes, scale, net)
@@ -352,17 +344,17 @@ function Travel.IsDaily(goal)
         or not validId(goal.journalIndex) or not validId(goal.questId)
         or (goal.dailySource and goal.dailySource ~= "journal") then return false end
     local slot = goal.journalIndex
-    local ok, active = pcall(IsValidQuestIndex, slot)
-    if not ok or active ~= true then return false, "questChanged" end
-    local read, id = pcall(GetJournalQuestId, slot)
-    if not read or id ~= goal.questId then return false, "questChanged" end
+    local active = IsValidQuestIndex(slot)
+    if active ~= true then return false, "questChanged" end
+    local id = GetJournalQuestId(slot)
+    if id ~= goal.questId then return false, "questChanged" end
     if type(goal.id) == "string" then
         local expected = goal.id:match("^quest:(%d+)$") or goal.id:match("^quest:(%d+):turnin$")
         if expected and tonumber(expected) ~= id then return false, "questChanged" end
     end
-    local available, repeatType = pcall(GetJournalQuestRepeatType, slot)
-    if not available or repeatType == nil then available, repeatType = pcall(GetQuestRepeatableType, id) end
-    return available and ((TN.RepeatPeriod and TN.RepeatPeriod(goal.questId,repeatType)~=nil) or (QUEST_REPEAT_DAILY~=nil and repeatType==QUEST_REPEAT_DAILY) or (QUEST_REPEAT_WEEKLY~=nil and repeatType==QUEST_REPEAT_WEEKLY))
+    local repeatType = GetJournalQuestRepeatType(slot)
+    if repeatType == nil then repeatType = GetQuestRepeatableType(id) end
+    return ((TN.RepeatPeriod and TN.RepeatPeriod(goal.questId,repeatType)~=nil) or (QUEST_REPEAT_DAILY~=nil and repeatType==QUEST_REPEAT_DAILY) or (QUEST_REPEAT_WEEKLY~=nil and repeatType==QUEST_REPEAT_WEEKLY))
 end
 
 local function focus(slot)
@@ -380,8 +372,7 @@ function Travel.Navigate(goal)
     end
     local valid, reason = Travel.IsDaily(goal)
     if not valid then return false, reason or "navigationUnavailable" end
-    local ok, assisted = pcall(focus, goal.journalIndex)
-    if not ok then TN.NoteFailure("travel.focus") end
-    if ok and assisted then return true end
+    local assisted = focus(goal.journalIndex)
+    if assisted then return true end
     return false, "navigationUnavailable"
 end

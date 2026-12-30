@@ -78,6 +78,8 @@
 --                       listings then), "of up to M" where it was not and Smart Trader counted its guild's members,
 --                       else no M; the fraction that age over the RUN_S the axis spans. Past the target depth (the
 --                       setting scanTarget, where it is on): "Scanning: to 8d, past 7d; page 31 of about 53"
+--   a page is late      "Waiting for the trader to answer, try 2 of 4" (c.late: Scan's LATE_MS after it was asked for, or a
+--                       try of it that failed), the fill as it stands, until the page comes
 --   stopped short       "Scan stopped at 1d: 12 gone" while its range's end is written (ScanBar.Stopped): what the
 --                       end takes out (Reads.Missed at Reads.Reach)
 --   its last page       "Scanning: finishing", the bar full, to the end of its read's writing
@@ -154,6 +156,10 @@ local function Put(c, share)
 end
 
 function ScanBar.Show(c)
+  if c.late then
+    c.shown.label = "Waiting for the trader to answer, try " .. c.tries + 1 .. " of " .. c.triesMost
+    return
+  end
   local depth = Depth()
   if select(3, Reads.Proven()) then
     c.shown.label = "Scanning: finishing"

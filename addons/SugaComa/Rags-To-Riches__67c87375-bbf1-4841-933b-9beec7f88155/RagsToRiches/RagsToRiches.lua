@@ -1,5 +1,5 @@
 --------------------------------------------------------------
--- RagsToRiches.lua — Stand-alone v1.6.4 (PS5 + Safe Inventory Automation)
+-- RagsToRiches.lua — Stand-alone v1.7.2 (PS5 + Safe Inventory Automation)
 -- Author: SugaComa
 --------------------------------------------------------------
 
@@ -350,7 +350,32 @@ local function RebalanceAll()
 
 end
 
-local IsFilledSoulGem
+local IsFilledSoulGem, IsInventoryReviewItem
+local Gear = {}
+-- Item IDs work in bank slots even when inventory-use predicates are false.
+-- Keep group and Crown variants out of the single-item repair path.
+local function KitKind(bag, slot)
+    local kind, sub = GetItemType(bag, slot)
+    if kind == ITEMTYPE_GROUP_REPAIR or sub == SPECIALIZED_ITEMTYPE_GROUP_REPAIR then return "group" end
+    if kind == ITEMTYPE_AVA_REPAIR then return end
+    local id = GetItemId(bag, slot)
+    if not id or id == 0 then return end
+    if kind == ITEMTYPE_CROWN_REPAIR or sub == SPECIALIZED_ITEMTYPE_CROWN_REPAIR or id == 61079 then return "crown" end
+    if id == 44879 then return "standard" end
+    -- Exact English fallback for variants whose type is just Tool.
+    local name = string.lower(GetItemName(bag, slot) or ""):gsub("%^.*$", "")
+    if name:find("group repair kit", 1, true) then return "group" end
+    if name == "crown repair kit" then return "crown" end
+    if name == "equipment repair kit" or name == "grand repair kit" then return "standard" end
+    -- Same predicate as ZO_RepairKits_Gamepad. Do not require three
+    -- independent repair predicates to succeed on the same inventory slot.
+    if IsItemNonCrownRepairKit(bag, slot) then return "standard" end
+end
+
+local function AvailableSupply(bag, slot)
+    return not IsItemStolen(bag, slot) and not IsItemPlayerLocked(bag, slot)
+        and not IsInventoryReviewItem(bag, slot)
+end
 
 --------------------------------------------------------------
 -- Item stock control
@@ -479,8 +504,25 @@ local function RunStockQueue(queue, onDone)
             return
         end
 
+        if move.kit then
+            -- Inventory can change during the queued delay. Never move a replacement.
+            local sv = RagsToRiches.SV
+            local _, count = GetItemInfo(move.bagFrom, move.slotFrom)
+            if not sv.enabled or not sv.stock.enabled or not sv.gear.manage
+                or sv.gear[move.kit] ~= move.target or count ~= move.count
+                or GetItemId(move.bagFrom, move.slotFrom) ~= move.itemId
+                or KitKind(move.bagFrom, move.slotFrom) ~= move.kit
+                or not AvailableSupply(move.bagFrom, move.slotFrom) then
+                index = index + 1
+                return
+            end
+        end
         local destination = GetFreeSlotInBag and GetFreeSlotInBag(move.bagTo)
         if destination == nil and FindFirstEmptySlotInBag then
+            destination = FindFirstEmptySlotInBag(move.bagTo)
+        end
+        if destination == nil and move.kit and move.bagTo == BAG_BANK and IsESOPlusSubscriber() then
+            move.bagTo = BAG_SUBSCRIBER_BANK
             destination = FindFirstEmptySlotInBag(move.bagTo)
         end
         if destination == nil then
@@ -508,6 +550,93 @@ local function AddFullStackMoves(queue, fromBag, toBag, slots, stacksNeeded, sta
         end
     end
     return added
+end
+
+-- Retain the last account-bank scan so it can be inspected from Settings
+-- after the controller has left the bank scene.
+local kitBankSnapshot
+local function ScanKits(bag, totals)
+    for slot = 0, GetBagSize(bag) - 1 do
+        local _, count = GetItemInfo(bag, slot)
+        if count and count > 0 then
+            local kind = KitKind(bag, slot)
+            if kind then
+                local row = totals[kind]
+                row.total = row.total + count
+                if AvailableSupply(bag, slot) then row.available = row.available + count end
+            elseif RagsToRiches.SV.debug then
+                local name = GetItemName(bag, slot) or ""
+                if string.find(string.lower(name), "repair kit", 1, true) and GetItemType(bag, slot) ~= ITEMTYPE_AVA_REPAIR then
+                    totals.unknown = totals.unknown or {}
+                    totals.unknown[GetItemId(bag, slot)] = name
+                end
+            end
+        end
+    end
+end
+
+local function KitTotals()
+    return { standard = {total=0, available=0}, crown = {total=0, available=0}, group = {total=0, available=0} }
+end
+
+local function RecordBankKits()
+    if not bankSessionRunning then return end
+    kitBankSnapshot = KitTotals()
+    ScanKits(BAG_BANK, kitBankSnapshot)
+    ScanKits(BAG_SUBSCRIBER_BANK, kitBankSnapshot)
+end
+
+function Gear.Report()
+    local sv, carried = RagsToRiches.SV, KitTotals()
+    ScanKits(BAG_BACKPACK, carried)
+    if bankSessionRunning and not kitBankSnapshot then RecordBankKits() end
+    local state = not sv.enabled and "addon off" or not sv.stock.enabled and "Stock Control off"
+        or not sv.gear.manage and "Balance Repair Kits off" or "balancing on"
+    chat("Repair kits - " .. state .. ". Counts show available/total.")
+    for _, kind in ipairs({ "standard", "crown", "group" }) do
+        local bag, bank = carried[kind], kitBankSnapshot and kitBankSnapshot[kind]
+        chat(string.format("%s - carried %d/%d, last bank %s, target %d.", kind == "group" and "group (manual)" or kind,
+            bag.available, bag.total, bank and string.format("%d/%d", bank.available, bank.total) or "not scanned", sv.gear[kind]))
+    end
+    if sv.debug then
+        for _, totals in ipairs({ carried, kitBankSnapshot }) do
+            for id, name in pairs(totals.unknown or {}) do
+                debugChat(string.format("Unclassified %s kit - %s (%d)", totals == carried and "backpack" or "bank", name, id))
+            end
+        end
+    end
+end
+
+-- Count individual kits so small reserves do not require a complete stack.
+function Gear.QueueKits(queue)
+    local sv = RagsToRiches.SV
+    if not sv.enabled or not sv.gear.manage then return end
+    for _, kind in ipairs({ "standard", "crown", "group" }) do
+        local target = sv.gear[kind]
+        local function matches(bag, slot)
+            return KitKind(bag, slot) == kind and AvailableSupply(bag, slot)
+        end
+        local carried, total = FindItemSlots(BAG_BACKPACK, matches)
+        local remaining = math.abs(total - target)
+        local function transfer(from, to, slots)
+            for _, entry in ipairs(slots) do
+                if remaining == 0 then break end
+                local amount = math.min(entry.count, remaining)
+                QueueMove(queue, from, entry.slot, to, amount)
+                local move = queue[#queue]
+                move.kit, move.target, move.count = kind, target, entry.count
+                move.itemId = GetItemId(from, entry.slot)
+                remaining = remaining - amount
+            end
+        end
+        if total > target then
+            transfer(BAG_BACKPACK, BAG_BANK, carried)
+        elseif total < target then
+            for _, bank in ipairs({ BAG_BANK, BAG_SUBSCRIBER_BANK }) do
+                if remaining > 0 then transfer(bank, BAG_BACKPACK, FindItemSlots(bank, matches)) end
+            end
+        end
+    end
 end
 
 local function ProcessStockControl(bankBag)
@@ -566,8 +695,11 @@ local function ProcessStockControl(bankBag)
         end
     end
 
+    Gear.QueueKits(queue)
+    if RagsToRiches.SV.debug then Gear.Report() end
     RunStockQueue(queue, function(moved, reason)
-        if moved > 0 then chat(string.format("Stock moved: %d item%s.", moved, moved == 1 and "" or "s")) end
+        if moved > 0 then RecordBankKits() end
+        if moved > 0 then chat(string.format("Stock transfer requested for %d item%s.", moved, moved == 1 and "" or "s")) end
         if reason then debugChat("Stock control stopped: " .. reason .. ".") end
         -- Allow the secure inventory moves to settle before counting the bank.
         if GetLockpickAction() == "Notify" then
@@ -580,6 +712,7 @@ end
 -- Banking event control — PS5 SAFE VERSION
 --------------------------------------------------------------
 local hasBalanced = false
+local bankVisit = 0
 
 local function OnBankOpened(_, bag)
     -- Only react to actual account banks
@@ -590,13 +723,16 @@ local function OnBankOpened(_, bag)
     bankSessionRunning = true
     if hasBalanced then return end
 
+    local visit = bankVisit
     local function safeTry()
+        if not bankSessionRunning or visit ~= bankVisit or hasBalanced then return end
         if not TransferCurrency then
             zo_callLater(safeTry, 100)
             return
         end
 
         RebalanceAll()
+        RecordBankKits()
         ProcessStockControl(bag)
         hasBalanced = true
     end
@@ -607,6 +743,7 @@ end
 
 
 local function OnBankClosed()
+    bankVisit = bankVisit + 1
     bankSessionRunning = false
     stockQueueRunning = false
     lockpickExcessNotified = false
@@ -911,8 +1048,7 @@ local function IsGameplayProtectedItem(bagId, slotIndex, itemLink)
     local specializedType = GetItemSpecializedType and GetItemSpecializedType(bagId, slotIndex)
         or (GetItemLinkSpecializedItemType and GetItemLinkSpecializedItemType(itemLink))
 
-    -- These are valuable gameplay documents or supplies that are not part of
-    -- stock control yet. Lockpicks and filled soul gems are handled separately.
+    if KitKind(bagId, slotIndex) then return true, "repair kit" end
     if MatchesDefinedConstant(itemType,
         ITEMTYPE_REPAIR_KIT,
         ITEMTYPE_GROUP_REPAIR_KIT,
@@ -990,7 +1126,7 @@ end
 
 -- Item Keep overrides are saved in the active account/character profile.
 local inventoryReviewItems = {}
-local function IsInventoryReviewItem(bagId, slotIndex)
+IsInventoryReviewItem = function(bagId, slotIndex)
     local id = Id64ToString(GetItemUniqueId(bagId, slotIndex))
     local rules = RagsToRiches.SV.itemRules or {}
     return inventoryReviewItems[id] == true or (rules.keptItems and rules.keptItems[id] == true)
@@ -2237,6 +2373,210 @@ end
 --------------------------------------------------------------
 -- Settings menu (LibHarvensAddonSettings)
 --------------------------------------------------------------
+--------------------------------------------------------------
+-- Worn equipment. Group kits never enter the direct use path.
+--------------------------------------------------------------
+do
+    local armour = { EQUIP_SLOT_HEAD, EQUIP_SLOT_CHEST, EQUIP_SLOT_SHOULDERS,
+        EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST, EQUIP_SLOT_LEGS, EQUIP_SLOT_FEET,
+        EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_OFF }
+    local weapons = { EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND,
+        EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF }
+
+    local function Damaged(limit)
+        local result = {}
+        for _, slot in ipairs(armour) do
+            if GetItemType(BAG_WORN, slot) == ITEMTYPE_ARMOR and DoesItemHaveDurability(BAG_WORN, slot) then
+                local value = GetItemCondition(BAG_WORN, slot)
+                if value <= limit then result[#result + 1] = { slot = slot, value = value } end
+            end
+        end
+        table.sort(result, function(a, b) return a.value < b.value end)
+        return result
+    end
+
+    function Gear.Merchant()
+        local sv = RagsToRiches.SV
+        if not sv.enabled or not sv.gear.merchant or not CanStoreRepair() then return end
+        local cost = GetRepairAllCost()
+        if cost > 0 and cost <= GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_CHARACTER) then
+            RepairAll()
+        end
+    end
+
+    local function FindKit(piece, multi)
+        local best, gain, tier, crown
+        for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
+            local kind = KitKind(BAG_BACKPACK, slot)
+            if kind == "crown" and multi and RagsToRiches.SV.gear.multi
+                and CallSecureProtected and AvailableSupply(BAG_BACKPACK, slot) then
+                local usable, quickslotOnly = IsItemUsable(BAG_BACKPACK, slot)
+                if usable and not quickslotOnly then crown = slot end
+            elseif kind == "standard" and AvailableSupply(BAG_BACKPACK, slot) then
+                -- Some kit variants may expose a direct Use action. Never infer
+                -- the number of affected pieces from colour, level or name.
+                if multi and RagsToRiches.SV.gear.direct and CallSecureProtected then
+                    local usable, quickslotOnly = IsItemUsable(BAG_BACKPACK, slot)
+                    if usable and not quickslotOnly then return slot, true end
+                end
+                local amount = math.min(100 - piece.value,
+                    GetAmountRepairKitWouldRepairItem(BAG_WORN, piece.slot, BAG_BACKPACK, slot))
+                local level = GetRepairKitTier(BAG_BACKPACK, slot)
+                if amount > 0 and (not best or amount > gain or (amount == gain and level < tier)) then
+                    best, gain, tier = slot, amount, level
+                end
+            end
+        end
+        if crown then return crown, true end
+        return best, false
+    end
+
+    local function FindGem(weapon)
+        for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
+            if IsFilledSoulGem(BAG_BACKPACK, slot) and AvailableSupply(BAG_BACKPACK, slot)
+                and not IsItemFromCrownStore(BAG_BACKPACK, slot) and not IsItemFromCrownCrate(BAG_BACKPACK, slot)
+                and GetAmountSoulGemWouldChargeItem(BAG_WORN, weapon, BAG_BACKPACK, slot) > 0 then
+                return slot
+            end
+        end
+    end
+
+    -- Re-read live slots after each action. A missing server update must
+    -- never cause a second spend on an unchanged piece.
+    local pending, scheduled
+    local function Schedule()
+        if scheduled then return end
+        scheduled = true
+        zo_callLater(function()
+            scheduled = false
+            Gear.Check()
+        end, 1000)
+    end
+
+    function Gear.Check()
+        local sv = RagsToRiches.SV
+        local cfg = sv.gear
+        if not sv.enabled or not (cfg.repair or cfg.charge) or bankSessionRunning or merchantSessionOpen
+            or fenceBusy or atCraftingStation or IsUnitDead("player") or IsUnitInCombat("player") then return end
+        if pending then
+            if GetItemUniqueId(BAG_WORN, pending.slot) == pending.id
+                and pending.read(BAG_WORN, pending.slot) == pending.value
+                and GetFrameTimeMilliseconds() - pending.started < 15000 then return end
+            pending = nil
+        end
+        if cfg.repair then
+            local pieces = Damaged(cfg.condition)
+            for _, piece in ipairs(pieces) do
+                local kit, direct = FindKit(piece, #pieces >= 2)
+                if kit then
+                    pending = { slot = piece.slot, id = GetItemUniqueId(BAG_WORN, piece.slot),
+                        read = GetItemCondition, value = piece.value, started = GetFrameTimeMilliseconds() }
+                    if direct then
+                        CallSecureProtected("UseItem", BAG_BACKPACK, kit)
+                    else
+                        RepairItemWithRepairKit(BAG_WORN, piece.slot, BAG_BACKPACK, kit)
+                    end
+                    Schedule()
+                    return
+                end
+            end
+        end
+        if cfg.charge then
+            for _, slot in ipairs(weapons) do
+                if IsItemChargeable(BAG_WORN, slot) then
+                    local value, maximum = GetChargeInfoForItem(BAG_WORN, slot)
+                    if maximum > 0 and value * 100 <= maximum * cfg.energy then
+                        local gem = FindGem(slot)
+                        if gem then
+                            pending = { slot = slot, id = GetItemUniqueId(BAG_WORN, slot),
+                                read = GetChargeInfoForItem, value = value, started = GetFrameTimeMilliseconds() }
+                            ChargeItemWithSoulGem(BAG_WORN, slot, BAG_BACKPACK, gem)
+                            Schedule()
+                            return
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    function Gear.Start()
+        local function Resume()
+            pending = nil
+            Schedule()
+        end
+        EM:RegisterForEvent("RTR_Gear", EVENT_PLAYER_ACTIVATED, Resume)
+        EM:RegisterForEvent("RTR_Gear", EVENT_PLAYER_ALIVE, Schedule)
+        EM:RegisterForEvent("RTR_Gear", EVENT_PLAYER_COMBAT_STATE, function(_, combat)
+            if not combat then Schedule() end
+        end)
+        EM:RegisterForEvent("RTR_Gear", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, bag, slot)
+            if bag == BAG_WORN or (bag == BAG_BACKPACK and
+                (IsFilledSoulGem(bag, slot) or KitKind(bag, slot))) then Schedule() end
+        end)
+        EM:RegisterForEvent("RTR_Gear", EVENT_CLOSE_BANK, Schedule)
+        EM:RegisterForEvent("RTR_Gear", EVENT_CLOSE_STORE, Schedule)
+        EM:RegisterForEvent("RTR_Gear", EVENT_END_CRAFTING_STATION_INTERACT, Schedule)
+        EM:RegisterForEvent("RTR_Gear", EVENT_ITEM_REPAIR_FAILURE, function() pending = nil end)
+        EM:RegisterForEvent("RTR_Gear", EVENT_SOUL_GEM_ITEM_CHARGE_FAILURE, function() pending = nil end)
+    end
+
+    function Gear.Settings(lib, add)
+        local function toggle(key, label, tooltip, default)
+            add({ type = lib.ST_CHECKBOX, label = label, tooltip = tooltip, default = default or false,
+                getFunction = function() return RagsToRiches.SV.gear[key] end,
+                setFunction = function(v) RagsToRiches.SV.gear[key] = v Schedule() end })
+        end
+        local function number(key, label, default, maximum, tooltip)
+            add({ type = lib.ST_EDIT, label = label, tooltip = tooltip, default = tostring(default),
+                getFunction = function() return tostring(RagsToRiches.SV.gear[key]) end,
+                setFunction = function(v)
+                    if tonumber(v) then
+                        RagsToRiches.SV.gear[key] = math.max(0, math.min(maximum, math.floor(tonumber(v))))
+                        Schedule()
+                    end
+                end })
+        end
+        add({ type = lib.ST_SECTION, label = "Repair Kit Stock (at account bank)" })
+        toggle("manage", "Balance Repair Kits", "Enable this and Stock Control, then reopen the account bank. Withdraw shortages and bank surplus by individual kit. No purchases or excess sales.")
+        local tip = "Carried target, 0 to 9999. Zero banks all eligible kits. Leave a free slot at the destination."
+        number("standard", "Standard Kits to Carry", 20, 9999, tip)
+        number("crown", "Crown Kits to Carry", 2, 9999, tip)
+        number("group", "Impresario Group Kits to Carry", 2, 9999, "Manual use only. " .. tip)
+        add({ type = lib.ST_SECTION, label = "Equipment Maintenance" })
+        toggle("merchant", "Repair All at Merchants", "Spend carried gold on ESO Repair All, including eligible backpack gear. Requires the full price. Independent of automatic sales.")
+        toggle("repair", "Use Standard Repair Kits", "Repair worn armour outside combat. Prefer the lowest tier giving the best repair. Group kits are always manual.")
+        number("condition", "Repair at or Below (%)", 20, 99, "Remaining armour condition, 0 to 99. Zero means broken.")
+        add({ type = lib.ST_BUTTON, label = "Check Repair Kit Stock", buttonText = "Check Kits",
+            tooltip = "Show carried and last account-bank counts, targets and balancing status. Use Chat or Both for the full report. Bank counts reset on reload.",
+            clickHandler = function()
+                Gear.Report()
+                local seen, found = {}, false
+                for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
+                    local kind = KitKind(BAG_BACKPACK, slot)
+                    if kind then
+                        local id = GetItemId(BAG_BACKPACK, slot)
+                        if not seen[id] then
+                            seen[id], found = true, true
+                            local usable, quickslotOnly = IsItemUsable(BAG_BACKPACK, slot)
+                            if kind == "standard" then
+                                kind = usable and not quickslotOnly and "standard, direct use available" or "standard, targeted only now"
+                            end
+                            chat(string.format("%s (%d) - %s", GetItemName(BAG_BACKPACK, slot), id,
+                                kind == "group" and "group, manual only" or kind))
+                        end
+                    end
+                end
+                if not found then chat("No repair kits in backpack.") end
+            end })
+        toggle("direct", "Prefer Direct Equipment Kit Use", "For two or more low pieces, try a directly usable standard kit before Crown. Recheck worn armour after one use. Turn off to use standard kits on individual pieces only.", true)
+        toggle("multi", "Allow Crown Kits for Two or More", "Requires standard repairs enabled. After directly usable standard kits, prefer one Crown kit over individual repairs. ESO controls the full repair effect.")
+        toggle("charge", "Recharge Equipped Weapons", "Use ordinary filled soul gems on either weapon bar outside combat. Excludes Crown Store and crate gems.")
+        number("energy", "Recharge at or Below (%)", 10, 99, "Remaining enchantment charge, 0 to 99. Zero means empty.")
+    end
+end
+
+
 local function CreateSettings()
     if not LibHarvensAddonSettings then return end
     local LHAS = LibHarvensAddonSettings
@@ -2551,6 +2891,7 @@ local function CreateSettings()
     AddSetting({ type = LHAS.ST_EDIT, label = "Filled Soul Gem Bank Stacks", getFunction = function() return tostring(RagsToRiches.SV.stock.soulGems.bankStacks or 5) end, setFunction = function(v) RagsToRiches.SV.stock.soulGems.bankStacks = math.max(0, math.floor(tonumber(v) or 5)) end, default = "5" })
     AddSetting({ type = LHAS.ST_CHECKBOX, label = "Sell Complete Soul Gem Stacks Above Both Reserves", getFunction = function() return RagsToRiches.SV.stock.soulGems.sellExcess ~= false end, setFunction = function(v) RagsToRiches.SV.stock.soulGems.sellExcess = v end, default = true })
 
+    Gear.Settings(LHAS, AddSetting)
     AddCategoryHeader("BACKPACK AND REVIEW")
     AddSetting({ type = LHAS.ST_SECTION, label = "Review Item Decisions" })
     AddSetting({ type = LHAS.ST_BUTTON, label = "Scan Inventory", buttonText = "Scan Inventory Now", tooltip = "Applies active policies to the backpack, including auto-binding when enabled, and marks merchant candidates as junk. No items are sold or deconstructed. Enable Debug Messages to see each decision and reason.", clickHandler = function()
@@ -2574,7 +2915,7 @@ local function CreateSettings()
     AddSetting({ type = LHAS.ST_CHECKBOX, label = "Play Warning Sound", getFunction = function() return RagsToRiches.SV.backpack.sound end, setFunction = function(v) RagsToRiches.SV.backpack.sound = v end, default = true })
 
     AddCategoryHeader("DIAGNOSTICS")
-    AddSetting({ type = LHAS.ST_SECTION, label = "RagsToRiches 1.6.4" })
+    AddSetting({ type = LHAS.ST_SECTION, label = "RagsToRiches 1.7.2" })
     AddSetting({ type = LHAS.ST_CHECKBOX, label = "Debug Messages", tooltip = "Shows item decisions, their winning rule, binding requests and rejected actions.", getFunction = function() return RagsToRiches.SV.debug end, setFunction = function(v) RagsToRiches.SV.debug = v end, default = false })
     ----------------------------------------------------------
     -- SugaComa signature and contact
@@ -2600,6 +2941,8 @@ local function OnLoaded(_, name)
 
     local defaults = {
         schemaVersion = 161,
+        gear = { merchant = false, repair = false, multi = false, charge = false,
+                 condition = 20, energy = 10, manage = false, standard = 20, crown = 2, group = 2, direct = true },
         itemRules = { researchAction = "Keep", uncollectedAction = "Keep", ornateAction = "Sell", nonSetAction = "Follow", unknownMotifAction = "Keep", unknownRecipeAction = "Keep", unknownPlanAction = "Keep", unknownOtherAction = "Keep", maxEquipmentQuality = 4, keptItems = {}, saleMarks = {} },
         enabled = true,
         debug = false,
@@ -2783,7 +3126,7 @@ local function OnLoaded(_, name)
         end, 200)
     end)
     EM:RegisterForEvent("RTR_ContainerLoot", EVENT_LOOT_UPDATED, OnContainerLootUpdated)
-    EM:RegisterForEvent("RTR_Store", EVENT_OPEN_STORE, function() merchantSessionOpen = true ProcessMerchant() end)
+    EM:RegisterForEvent("RTR_Store", EVENT_OPEN_STORE, function() merchantSessionOpen = true Gear.Merchant() ProcessMerchant() end)
     EM:RegisterForEvent("RTR_StoreClose", EVENT_CLOSE_STORE, function() merchantSessionOpen = false end)
     EM:RegisterForEvent("RTR_Fence", EVENT_OPEN_FENCE, ProcessFence)
     EM:RegisterForEvent("RTR_Crafting", EVENT_CRAFTING_STATION_INTERACT, OnCraftingStation)
@@ -2793,11 +3136,12 @@ local function OnLoaded(_, name)
     zo_callLater(InstallResearchStatusIcons, 1000)
     zo_callLater(InstallFencePreviewHooks, 1000)
 
+    Gear.Start()
     CreateSettings()
     InstallAccidentalTheftProtection()
     zo_callLater(function() CheckBackpackSpace(false) end, 1000)
 
-    debugChat("RagsToRiches v1.6.4 loaded.")
+    debugChat("RagsToRiches loaded.")
 end
 
 EM:RegisterForEvent("RTR_Loaded", EVENT_ADD_ON_LOADED, OnLoaded)

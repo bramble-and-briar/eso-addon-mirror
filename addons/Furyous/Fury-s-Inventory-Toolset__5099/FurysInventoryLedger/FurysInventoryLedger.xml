@@ -38,9 +38,11 @@
                     <Anchor point="LEFT" relativeTo="$(parent)From" relativePoint="RIGHT" offsetX="8" />
                 </Button>
 
-                <Label name="$(parent)Info" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS">
+                <Label name="$(parent)Info" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS" mouseEnabled="true">
                     <Dimensions x="860" y="24" />
                     <Anchor point="TOPLEFT" offsetX="20" offsetY="92" />
+                    <OnMouseEnter>FurysInventoryLedger.ShowCutText(self)</OnMouseEnter>
+                    <OnMouseExit>FurysInventoryLedger.HideCutText()</OnMouseExit>
                 </Label>
 
                 <Backdrop name="$(parent)EditBg" inherits="ZO_EditBackdrop">

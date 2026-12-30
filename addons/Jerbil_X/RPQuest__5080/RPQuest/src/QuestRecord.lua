@@ -270,7 +270,7 @@ local function ClonePreparedQuestRecord(repo, source)
         questData,
         Addon.Constants.QUEST_ROLE.PREPARED
     )
-    newQuest.createdAt = GetTimeStamp() or 0
+    newQuest.createdAt = GetTimeStamp()
     newQuest.lifecycle = Addon.Constants.QUEST_LIFECYCLE.DRAFT
     newQuest.resolution = nil
     newQuest.sentTo = nil

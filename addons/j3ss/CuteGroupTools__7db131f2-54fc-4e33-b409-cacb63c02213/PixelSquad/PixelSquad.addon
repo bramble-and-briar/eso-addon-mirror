@@ -1,8 +1,8 @@
 ## Title: |cB04FD0Pixel Squad|r
 ## Description: Pixel group frames with health, magicka, stamina, shields, both ultimates and ULTED! and DIED! callouts. Every colour is yours to change.
 ## Author: xxjuggyxx
-## Version: 1.5.0
-## AddOnVersion: 150
+## Version: 2.1.3
+## AddOnVersion: 213
 ## APIVersion: 101050 101051
 ## SavedVariables: PixelSquadSV
 ## DependsOn: LibAddonMenu-2.0
@@ -17,7 +17,10 @@
 Glyphs.lua
 Defaults.lua
 Text.lua
+Shapes.lua
+Effects.lua
 Row.lua
 Data.lua
+Mover.lua
 Settings.lua
 PixelSquad.lua

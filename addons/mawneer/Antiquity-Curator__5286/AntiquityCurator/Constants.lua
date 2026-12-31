@@ -2,7 +2,7 @@ local ADDON_NAME = "AntiquityCurator"
 
 local ACUR = {}
 ACUR.name = ADDON_NAME
-ACUR.version = "1.0.0"
+ACUR.version = "1.1.0"
 _G[ADDON_NAME] = ACUR
 
 -- What a lead pays out, as the list shows it. A set fragment reports the kind of
@@ -91,6 +91,7 @@ ACUR.defaults = {
     lockWindow   = false,
     useJournal   = true,   -- open the Journal tab rather than the floating window
     lastFilter   = ACUR.FILTER_ALL,
+    hideSkillTooLow = false,  -- leave out leads the character lacks the skills to scry
     sortKey      = "expiresAt",
     sortAscending = true,
 

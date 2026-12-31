@@ -1,0 +1,32 @@
+CZ Hare Alerts v1.0.8 — Credits, references and notices
+
+Author: @CZminus
+AI-assisted research, Lua coding, artwork, illustration and animated DDS atlas creation.
+
+Visual fan tribute to Kingdom Come: Deliverance II by Warhorse Studios;
+credit to hare indicator creator Jozef Pavelka (Brozef) and the game's
+art and UI team. Reference images, measured silhouettes and animation timing
+guided the independently illustrated / repainted assets. No original game
+or Steam sticker asset files, music, video or fonts are bundled.
+https://www.youtube.com/watch?v=Z1UjRjYNOrg
+https://news.denfaminicogamer.jp/kikakuthetower/250423c/2
+https://inara.cz/kingdom-come-2/crime-and-reputation/
+https://www.deepsilver.com/games/kingdom-come-deliverance-ii/news/patch-12
+https://www.gamerguides.com/kingdom-come-deliverance-ii/guide/getting-started/gameplay/the-rabbit-icon-stealth-and-detection
+https://tenor.com/view/kcd-2-kcd-kingdom-come-deliverance-kingdom-come-bunny-gif-6078979896505112560
+https://tenor.com/view/kcd-kcd-2-kingdom-come-deliverance-bunny-investigation-gif-11226756688635709947
+https://tenor.com/view/kcd-kcd-2-kingdom-come-deliverance-kingdom-come-bunny-gif-5305712211735725025
+https://tenor.com/view/kcd-kcd-2-kingdom-come-deliverance-kingdom-come-bunny-gif-15481571854529706096
+https://tenor.com/view/kingdom-come-deliverance-2-hare-fighting-gif-4404409458680187086
+https://www.steamcardexchange.net/index.php?gamepage-appid-1771300=
+
+ESO UI/API references:
+https://github.com/esoui/esoui/blob/live/ESOUIDocumentation.txt
+https://github.com/esoui/esoui/blob/live/esoui/ingame/hud/hudinfamymeter.lua
+
+LibAddonMenu-2.0 (required, not bundled): sirinsidiator, Seerah and contributors.
+https://www.esoui.com/downloads/info7-LibAddonMenu.html
+
+Unofficial noncommercial fan project. Not affiliated with or endorsed by Warhorse Studios, Deep Silver, ZeniMax Online Studios or their affiliates. All third-party names, marks and reference designs belong to their respective holders. Attribution does not imply authorization.
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

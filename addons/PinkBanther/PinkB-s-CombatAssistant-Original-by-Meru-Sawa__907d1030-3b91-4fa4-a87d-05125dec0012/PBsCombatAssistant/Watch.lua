@@ -163,8 +163,8 @@ local function OnEffectChanged(_, changeType, _, effectName, _, beginTime, endTi
 	watch.effects = watch.effects + 1
 	-- a CC or a slow on the player: its time for the crowd-control face (CcFace.lua)
 	A:CcEffect(changeType, effectName, beginTime, endTime, effectType, abilityType, statusType, abilityId, sourceType)
-	-- Seething Fury's stacks: the crystals (Fury.lua)
-	A:FuryEffect(changeType, effectName, beginTime, endTime, stackCount, abilityId)
+	-- Seething Fury's and Bound Armaments' stacks: the crystals (Crystals.lua)
+	A:StacksEffect(changeType, effectName, beginTime, endTime, stackCount, abilityId)
 	local kind = Kind(abilityId, effectName)
 	if not kind then
 		return
@@ -347,8 +347,9 @@ end
 -- Crowd control
 -- ---------------------------------------------------------------------------------------
 
--- The player is crowd controlled (what = the line's string key). Returns true when an alert was given.
-function A:CrowdControlled(what, now)
+-- The player is crowd controlled (what = the line's string key). Returns true when an alert was given. quiet: one
+-- of the dangerous skills (CcFace.lua) did it, whose own sound is played instead of the crowd-control sound.
+function A:CrowdControlled(what, now, quiet)
 	watch.ccSeen = watch.ccSeen + 1
 	watch.ccLast = what
 	local sv = self.sv
@@ -366,7 +367,9 @@ function A:CrowdControlled(what, now)
 	end
 	watch.ccAt = now
 	watch.fired.cc = watch.fired.cc + 1
-	self:PlayCcSound()
+	if not quiet then
+		self:PlayCcSound()
+	end
 	if ember then
 		self:Raise("cc", Said("cc", what))
 	end
@@ -381,7 +384,9 @@ local function OnCombatCc(_, result, isError, abilityName, _, _, _, sourceType, 
 	end
 	local what = watch.ccKey[result]
 	if what then
-		A:CrowdControlled(what)
+		-- one of the dangerous skills: the red face and its own sound (CcFace.lua)
+		local danger = A:DangerResult(abilityId, abilityName, sourceType)
+		A:CrowdControlled(what, nil, danger)
 		-- the face shows it whether or not the sound is on (its own switch)
 		A:CcResult(what, abilityId, abilityName)
 	end
@@ -396,7 +401,7 @@ local function OnStunned(_, stunned)
 	end
 	if watch.stunned then
 		if watch.inCombat then
-			A:CrowdControlled("ccStun")
+			A:CrowdControlled("ccStun", nil, A:DangerActive())
 		end
 	elseif A:ReasonState("cc") == "active" then
 		A:Settle("cc", "relief")
@@ -472,7 +477,7 @@ local function OnCombatState(_, inCombat)
 	if watch.inCombat then
 		Rearm()
 		A:ScanBuffs()
-		A:FuryScan()
+		A:StacksScan()
 		watch.hp = ReadHealth() or watch.hp
 	else
 		-- the fight is over: she leaves (unless she is allowed outside fights), and everything is armed again
@@ -483,13 +488,13 @@ local function OnCombatState(_, inCombat)
 	end
 	A:WatchUpdateState()
 	A:TilesUpdateState()
-	A:FuryUpdateState() -- the empty sockets are a fight's
+	A:StacksUpdateState() -- the empty sockets are a fight's
 end
 
 local function OnDead()
 	watch.dead = true
 	A:CcClear()
-	A:FuryClear()
+	A:StacksClear()
 	A:ClearReasons()
 	A:TilesUpdateState()
 end
@@ -499,7 +504,7 @@ local function OnAlive()
 	Rearm()
 	watch.hp = ReadHealth() or watch.hp
 	A:TilesUpdateState()
-	A:FuryUpdateState()
+	A:StacksUpdateState()
 end
 
 -- After a loading screen: read everything again.
@@ -507,7 +512,7 @@ function A:WatchSync()
 	watch.inCombat = IsUnitInCombat and IsUnitInCombat("player") and true or false
 	watch.dead = IsUnitDead and IsUnitDead("player") and true or false
 	self:ScanBuffs()
-	self:FuryScan()
+	self:StacksScan()
 	watch.hp = ReadHealth()
 	Rearm()
 	self:WatchUpdateState()

@@ -123,51 +123,7 @@ local function PrepareRecipeQueues(screen, manager, craftingType)
     end
 end
 
-local function MakeCheckbox(label, selections, key, header, onChange, quality, screen)
-    local text = GetString(label)
-    if quality then text = GetItemQualityColor(quality):Colorize(text) end
-    return
-    {
-        template = "ZO_CheckBoxTemplate_WithoutIndent_Gamepad",
-        text = text,
-        header = header and GetString(header) or nil,
-        templateData =
-        {
-            checked = function()
-                if screen then
-                    local savedVars = screen.savedVars
-                    return savedVars and savedVars[key] == true
-                end
-                return selections[key] == true
-            end,
-            setChecked = function(_, checked)
-                if screen then
-                    local savedVars = screen.savedVars
-                    if savedVars then
-                        savedVars[key] = checked == true
-                        SyncBaseFilters(screen)
-                    end
-                else
-                    selections[key] = checked and true or nil
-                end
-                onChange()
-            end,
-            setup = ZO_GamepadCheckBoxTemplate_Setup,
-            callback = function(dialog)
-                local control = dialog.entryList:GetTargetControl()
-                if control then
-                    ZO_GamepadCheckBoxTemplate_OnClicked(control)
-                end
-            end,
-            narrationText = function(data)
-                return ZO_FormatToggleNarrationText(data.text, data.checked(data))
-            end,
-        },
-    }
-end
-
 local function RegisterDialog(screen)
-    local dialogControl = ZO_GenericGamepadDialog_GetControl(GAMEPAD_DIALOGS.PARAMETRIC)
     local function Refresh()
         zo_callLater(function()
             if GAMEPAD_PROVISIONER_CREATION_SCENE:IsShowing() then
@@ -177,91 +133,68 @@ local function RegisterDialog(screen)
         end, 0)
     end
 
-    KelaPadUI.RegisterGamepadDialog(DIALOG_NAME,
-    {
-        gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
-        title = { text = KELA_RECIPE_FILTER_TITLE },
-        setup = function(dialog)
-            local entries = dialog.info.parametricList
-            ZO_ClearNumericallyIndexedTable(entries)
-            local draft = dialog.data
-            table.insert(entries,
-            {
-                template = "ZO_Gamepad_GenericDialog_Parametric_TextFieldItem",
-                templateData =
-                {
-                    setup = function(control, data, selected)
-                        control.highlight:SetHidden(not selected)
-                        control.editBoxControl.textChangedCallback = function(edit)
-                            if dialogControl.data then
-                                dialogControl.data.text = edit:GetText()
-                                dialogControl.data.state.text = dialogControl.data.text
-                                Refresh()
-                            end
-                        end
-                        control.editBoxControl:SetMaxInputChars(100)
-                        control.editBoxControl:SetDefaultText(GetString(KELA_RECIPE_FILTER_SEARCH_HINT))
-                        control.editBoxControl:SetText(draft.text or "")
-                        data.control = control
-                    end,
-                    callback = function(activeDialog)
-                        local control = activeDialog.entryList:GetTargetControl()
-                        if control and control.editBoxControl then
-                            control.editBoxControl:TakeFocus()
-                        end
-                    end,
-                    narrationText = ZO_GetDefaultParametricListEditBoxNarrationText,
-                },
-            })
-            if KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES) then
-                table.insert(entries, MakeCheckbox(KELA_RECIPE_FILTER_FAVORITES, draft.state, "favoritesOnly", nil, Refresh))
-            end
-            for index, option in ipairs(qualityOptions) do
-                table.insert(entries, MakeCheckbox(option.label, draft.qualities, option.id,
-                    index == 1 and KELA_RECIPE_FILTER_QUALITY_HEADER or nil, Refresh, option.id))
-            end
-            if not draft.furnishing then
-                for index, option in ipairs(levelOptions) do
-                    table.insert(entries, MakeCheckbox(option.label, draft.levels, option.id,
-                        index == 1 and KELA_RECIPE_FILTER_LEVEL_HEADER or nil, Refresh))
+    -- A checkbox for one of our own filters: `selections[key]` is true or absent.
+    local function AddOwn(rows, text, header, selections, key)
+        table.insert(rows, KelaPadUI.FilterCheckboxRow(text, header and GetString(header) or nil,
+            function() return selections[key] == true end,
+            function(checked)
+                selections[key] = checked or nil
+                Refresh()
+            end))
+    end
+
+    -- A checkbox for one of the game's own provisioner filters.
+    local function AddBase(rows, label, header, key)
+        table.insert(rows, KelaPadUI.FilterCheckboxRow(GetString(label), header and GetString(header) or nil,
+            function()
+                local savedVars = screen.savedVars
+                return savedVars and savedVars[key] == true
+            end,
+            function(checked)
+                local savedVars = screen.savedVars
+                if savedVars then
+                    savedVars[key] = checked
+                    SyncBaseFilters(screen)
                 end
+                Refresh()
+            end))
+    end
+
+    KelaPadUI.RegisterFilterDialog(DIALOG_NAME, KELA_RECIPE_FILTER_TITLE, function(rows, dialog)
+        local state = dialog.data.state
+        table.insert(rows, KelaPadUI.FilterSearchRow(KELA_RECIPE_FILTER_SEARCH_HINT,
+            function() return state.text end,
+            function(data, text) data.state.text = text; Refresh() end))
+        if KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES) then
+            AddOwn(rows, GetString(KELA_RECIPE_FILTER_FAVORITES), nil, state, "favoritesOnly")
+        end
+        for index, option in ipairs(qualityOptions) do
+            AddOwn(rows, GetItemQualityColor(option.id):Colorize(GetString(option.label)),
+                index == 1 and KELA_RECIPE_FILTER_QUALITY_HEADER, state.qualities, option.id)
+        end
+        if not dialog.data.furnishing then
+            for index, option in ipairs(levelOptions) do
+                AddOwn(rows, GetString(option.label), index == 1 and KELA_RECIPE_FILTER_LEVEL_HEADER, state.levels, option.id)
             end
-            table.insert(entries, MakeCheckbox(KELA_RECIPE_FILTER_INGREDIENTS, nil, "haveIngredientsChecked",
-                KELA_RECIPE_FILTER_BASE_HEADER, Refresh, nil, screen))
-            table.insert(entries, MakeCheckbox(KELA_RECIPE_FILTER_SKILLS, nil, "haveSkillsChecked", nil, Refresh, nil, screen))
-            table.insert(entries, MakeCheckbox(KELA_RECIPE_FILTER_QUESTS, nil, "questsOnlyChecked", nil, Refresh, nil, screen))
-            table.insert(entries,
-            {
-                template = "ZO_GamepadMenuEntryTemplate",
-                templateData =
-                {
-                    text = GetString(KELA_RECIPE_FILTER_CLEAR),
-                    setup = ZO_SharedGamepadEntry_OnSetup,
-                    callback = function(activeDialog)
-                        activeDialog.data.text = ""
-                        local state = activeDialog.data.state
-                        state.text = ""
-                        ZO_ClearTable(state.qualities)
-                        ZO_ClearTable(state.levels)
-                        state.favoritesOnly = nil
-                        local savedVars = screen.savedVars
-                        if savedVars then
-                            savedVars.haveIngredientsChecked = false
-                            savedVars.haveSkillsChecked = false
-                            savedVars.questsOnlyChecked = false
-                            SyncBaseFilters(screen)
-                        end
-                        Refresh()
-                        activeDialog:setupFunc()
-                    end,
-                },
-            })
-            dialog:setupFunc()
-        end,
-        parametricList = {},
-        blockDialogReleaseOnPress = true,
-        buttons = KelaPadUI.ParametricSelectBackButtons(DIALOG_NAME),
-    })
+        end
+        AddBase(rows, KELA_RECIPE_FILTER_INGREDIENTS, KELA_RECIPE_FILTER_BASE_HEADER, "haveIngredientsChecked")
+        AddBase(rows, KELA_RECIPE_FILTER_SKILLS, nil, "haveSkillsChecked")
+        AddBase(rows, KELA_RECIPE_FILTER_QUESTS, nil, "questsOnlyChecked")
+        table.insert(rows, KelaPadUI.FilterClearRow(KELA_RECIPE_FILTER_CLEAR, function()
+            state.text = ""
+            ZO_ClearTable(state.qualities)
+            ZO_ClearTable(state.levels)
+            state.favoritesOnly = nil
+            local savedVars = screen.savedVars
+            if savedVars then
+                savedVars.haveIngredientsChecked = false
+                savedVars.haveSkillsChecked = false
+                savedVars.questsOnlyChecked = false
+                SyncBaseFilters(screen)
+            end
+            Refresh()
+        end))
+    end)
 end
 
 function KelaPadUI.SetupRecipeFilters()
@@ -317,15 +250,7 @@ function KelaPadUI.SetupRecipeFilters()
         end,
         callback = function()
             local furnishing = screen.filterType == PROVISIONER_SPECIAL_INGREDIENT_TYPE_FURNISHING
-            local state = GetState(screen.filterType)
-            ZO_Dialogs_ShowGamepadDialog(DIALOG_NAME,
-            {
-                furnishing = furnishing,
-                text = state.text,
-                state = state,
-                qualities = state.qualities,
-                levels = state.levels,
-            })
+            ZO_Dialogs_ShowGamepadDialog(DIALOG_NAME, { furnishing = furnishing, state = GetState(screen.filterType) })
         end,
     })
     -- The favorite toggle and star come with the crafting favorites setting.

@@ -1,7 +1,7 @@
 ## Title: IR Helper
 ## Description: Veteran Asylum Sanctorium +2 rolling mechanic panel and kill-priority helper
 ## Author: @hamiltonmaths
-## Version: 0.43.0
+## Version: 0.45.1
 ## APIVersion: 101051 101052
 ## OptionalDependsOn: LibGroupBroadcast LibAddonMenu-2.0
 ## SavedVariables: IRHelperSV

@@ -1,0 +1,22 @@
+## Title: Attunable Station Checklist
+## Author: clubwratt
+## Version: 1.2.2
+## AddOnVersion: 122
+## APIVersion: 101051 101052
+## Description: A checklist of the craftable sets you still have to attune stations for, by zone, with the nearest wayshrine.
+## SavedVariables: AttunableStationChecklistSavedVars
+## ProdId: 98f32493-8e63-4605-9227-5c890ee9df98
+## OptionalDependsOn: LibHarvensAddonSettings
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+AttunableStationChecklist.xml
+AttunableStationChecklist.lua
+AttunableStationChecklistData.lua
+AttunableStationChecklistListUtils.lua
+AttunableStationChecklistStationActions.lua
+AttunableStationChecklistTravelActions.lua
+AttunableStationChecklistDoubleAttuneActions.lua
+AttunableStationChecklistTripActions.lua
+AttunableStationChecklistScreen.lua
+AttunableStationChecklistMain.lua

@@ -133,7 +133,7 @@ function GF:GetOptions()
             type    = "submenu",
             name    = "Group Frames",
             tooltip = function()
-                return "Your own group frames, with:\n" .. ME:Bullets({ "Health and shields", ME:GameIcon("ultimate") .. "Ults", "Magicka and stamina", ME:GameIcon("crown") .. "Who has crown" })
+                return "Your own group frames, with:\n" .. ME:Bullets({ "Health and shields", ME:GameIcon("ultimate") .. "Ults", "Magicka and stamina", ME:GameIcon("crown") .. "Who has crown", "Target markers" })
                     .. "\n\n" .. ME:SavedTip(Shared.scope, "groupFrames")
             end,
             options = {

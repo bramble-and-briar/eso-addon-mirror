@@ -3,6 +3,7 @@
         <!-- Ability entry template with icon frames (active=square, passive=circle) -->
         <Control name="BattleScrolls_AbilityEntryTemplate" inherits="ZO_GamepadItemSubEntryTemplate" virtual="true">
             <Controls>
+                <Texture name="$(parent)Icon" override="true" textureFileReleaseOption="RELEASE_TEXTURE_AT_ZERO_REFERENCES"/>
                 <!-- Square edge frame for active abilities (Backdrop) -->
                 <Backdrop name="$(parent)EdgeFrame" tier="HIGH"
                           edgeColor="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL"
@@ -107,7 +108,7 @@
             <Dimensions y="54"/>
             <Controls>
                 <!-- Ability icon (larger) -->
-                <Texture name="$(parent)Icon" pixelRoundingEnabled="false" tier="HIGH">
+                <Texture name="$(parent)Icon" textureFileReleaseOption="RELEASE_TEXTURE_AT_ZERO_REFERENCES" pixelRoundingEnabled="false" tier="HIGH">
                     <Anchor point="TOPLEFT" offsetX="0" offsetY="4"/>
                     <Dimensions x="46" y="46"/>
                 </Texture>
@@ -174,7 +175,7 @@
             <Dimensions y="54"/>
             <Controls>
                 <!-- Effect icon (larger, matching ability bar) -->
-                <Texture name="$(parent)Icon" pixelRoundingEnabled="false" tier="HIGH">
+                <Texture name="$(parent)Icon" textureFileReleaseOption="RELEASE_TEXTURE_AT_ZERO_REFERENCES" pixelRoundingEnabled="false" tier="HIGH">
                     <Anchor point="TOPLEFT" offsetX="0" offsetY="4"/>
                     <Dimensions x="46" y="46"/>
                 </Texture>
@@ -288,7 +289,7 @@
             <Dimensions y="54"/>
             <Controls>
                 <!-- Effect icon (same size as ability bars, inset 4px for frame overflow) -->
-                <Texture name="$(parent)Icon" pixelRoundingEnabled="false" tier="HIGH">
+                <Texture name="$(parent)Icon" textureFileReleaseOption="RELEASE_TEXTURE_AT_ZERO_REFERENCES" pixelRoundingEnabled="false" tier="HIGH">
                     <Anchor point="TOPLEFT" offsetX="4" offsetY="4"/>
                     <Dimensions x="46" y="46"/>
                 </Texture>
@@ -354,7 +355,7 @@
         <Control name="BattleScrolls_ChampionSkillRow" virtual="true">
             <Dimensions y="40"/>
             <Controls>
-                <Texture name="$(parent)Icon" pixelRoundingEnabled="false">
+                <Texture name="$(parent)Icon" textureFileReleaseOption="RELEASE_TEXTURE_AT_ZERO_REFERENCES" pixelRoundingEnabled="false">
                     <Anchor point="LEFT"/>
                     <Dimensions x="40" y="40"/>
                 </Texture>
@@ -386,7 +387,7 @@
         <Control name="BattleScrolls_AbilityIconEntry" virtual="true">
             <Dimensions y="54"/>
             <Controls>
-                <Texture name="$(parent)Icon" pixelRoundingEnabled="false" tier="HIGH">
+                <Texture name="$(parent)Icon" textureFileReleaseOption="RELEASE_TEXTURE_AT_ZERO_REFERENCES" pixelRoundingEnabled="false" tier="HIGH">
                     <Anchor point="LEFT" offsetX="4"/>
                     <Dimensions x="46" y="46"/>
                 </Texture>
@@ -417,7 +418,7 @@
         <Control name="BattleScrolls_DeathRecapAttackRow" virtual="true">
             <Dimensions y="64"/>
             <Controls>
-                <Texture name="$(parent)Icon" tier="MEDIUM">
+                <Texture name="$(parent)Icon" textureFileReleaseOption="RELEASE_TEXTURE_AT_ZERO_REFERENCES" tier="MEDIUM">
                     <Dimensions x="56" y="56"/>
                     <Anchor point="LEFT" offsetX="64"/>
                 </Texture>
@@ -472,7 +473,7 @@
             <Dimensions y="42"/>
             <Controls>
                 <!-- Ability icon (LEFT offset set in Lua for consistent alignment) -->
-                <Texture name="$(parent)Icon" pixelRoundingEnabled="false" tier="HIGH">
+                <Texture name="$(parent)Icon" textureFileReleaseOption="RELEASE_TEXTURE_AT_ZERO_REFERENCES" pixelRoundingEnabled="false" tier="HIGH">
                     <Anchor point="LEFT" offsetX="0"/>
                     <Dimensions x="36" y="36"/>
                 </Texture>

@@ -1,9 +1,9 @@
 ## Title: |c66CCFFR|r|cFFFFFFo|r|c66CCFFb|r|cFFFFFFu|r´|c66CCFFs|r |cFFFFFFM|r|c66CCFFa|r|cFFFFFFt|r|c66CCFFr|r|cFFFFFFi|r|c66CCFFx|r|cFFFFFFs|r|c66CCFFc|r|cFFFFFFh|r|c66CCFFr|r|cFFFFFFa|r|c66CCFFn|r|cFFFFFFk|r
 ## Author: Robustum
-## Version: 0.0.7
-## AddOnVersion: 7
+## Version: 0.0.8
+## AddOnVersion: 8
 ## APIVersion: 101051
-## Description: Automatic Gear, Skills and Raid Setup Manager
+## Description: Gear, Skills and Raid Setup Manager. Inspired by Wizard’s Wardrobe. LibFoodDrinkBuff: Scootworks, Baertram. AI assistance: ChatGPT (OpenAI). /rmscredits
 ## SavedVariables: RobusMatrixschrankSavedVariables
 ## DependsOn: LibFoodDrinkBuff>=19
 

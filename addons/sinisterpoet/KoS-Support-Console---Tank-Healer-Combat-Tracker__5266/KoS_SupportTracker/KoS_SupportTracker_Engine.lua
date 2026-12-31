@@ -50,6 +50,25 @@ end
 function K.EvaluateAutoRole(enc)
     if not K.savedVars or K.savedVars.roleMode == "manual" then return end
     enc = K.SanitizeEncounterSnapshot(enc or state.current)
+    local isGrouped = (IsUnitGrouped and IsUnitGrouped("player")) or ((GetGroupSize and Num(GetGroupSize(), 0)) or 0) >= 2
+    if isGrouped and type(GetGroupMemberSelectedRole) == "function" then
+        local gRole = GetGroupMemberSelectedRole("player")
+        local lockedRole = nil
+        if LFG_ROLE_TANK and gRole == LFG_ROLE_TANK then
+            lockedRole = "tank"
+        elseif LFG_ROLE_HEAL and gRole == LFG_ROLE_HEAL then
+            lockedRole = "healer"
+        end
+        if lockedRole then
+            if state.role ~= lockedRole or enc.role ~= lockedRole then
+                state.role = lockedRole
+                K.savedVars.role = lockedRole
+                enc.role = lockedRole
+                if K.UpdateLiveHUD then K.UpdateLiveHUD() end
+            end
+            return
+        end
+    end
     local tankScore = (Num(enc.tauntHits, 0) * 5)
         + (Num(enc.blockedHits, 0) * 3)
         + (Num(enc.dodgedHits, 0) * 2)
@@ -68,7 +87,7 @@ function K.EvaluateAutoRole(enc)
         K.savedVars.role = detectedRole
         enc.role = detectedRole
         if K.UpdateLiveHUD then K.UpdateLiveHUD() end
-        d("|cE0B229[KoS]|r Auto role detected: " .. ((detectedRole == "tank") and "|cE05252Tank|r" or "|cE0B229Healer|r") .. ".")
+        d("|cE0B229[KoS]|r Auto role detected: " .. ((detectedRole == "tank") and "|cC90D0ETank|r" or "|cE0B229Healer|r") .. ".")
     end
 end
 
@@ -487,6 +506,11 @@ function K.OnEffectChanged(_, changeType, effectSlot, effectName, unitTag, begin
         end
     end
 
+    if (Num(abilityId, 0) == 17906 or lowerName == "crushing" or lowerName == "glyph of crushing") and unitTag ~= "player" then
+        cleanName = "Crusher"
+        lowerName = "crusher"
+    end
+
     if K.TARGET_DEBUFF_NAMES[lowerName] and unitTag ~= "player" then
         local isRelevantDebuffSource = isPlayerSource
             or (sourceType == COMBAT_UNIT_TYPE_TARGET_DUMMY)
@@ -600,7 +624,7 @@ function K.OnCombatStateChanged(_, inCombat)
         if K.UpdateLiveHUD then
             K.UpdateLiveHUD()
         end
-        if fightDuration >= 2000 and state.lastSummary and K.ShowSummaryCard then
+        if fightDuration >= 2000 and state.lastSummary and K.ShowSummaryCard and not (K.IsHudEffectivelyHidden and K.IsHudEffectivelyHidden()) then
             K.ShowSummaryCard()
         end
     end
@@ -912,6 +936,9 @@ function K.OnUnitDeathStateChanged(_, unitTag, isDead)
     end
     enc._lastDeathByUnitKey[dKey] = now
     enc.deathCount = Num(enc.deathCount, 0) + 1
+    if isPlayer then
+        enc.selfDeaths = Num(enc.selfDeaths, 0) + 1
+    end
 
     if isPlayer then
         if K.RecordPlayerDeathRecap then

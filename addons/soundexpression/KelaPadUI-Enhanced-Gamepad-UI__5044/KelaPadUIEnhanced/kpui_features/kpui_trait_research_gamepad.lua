@@ -365,9 +365,6 @@ end
 -- ---------------------------------------------------------------------------
 
 local function GetCompletionStorage()
-	if type(KelaPadUIEnhanced_SV) ~= "table" then
-		return nil
-	end
 	if type(KelaPadUIEnhanced_SV.traitResearchCompletions) ~= "table" then
 		KelaPadUIEnhanced_SV.traitResearchCompletions = {}
 	end
@@ -1938,13 +1935,7 @@ local function CreateScene()
 	ShowSummary(false)
 
 	scene:RegisterCallback("StateChange", OnSceneStateChanged)
-	scene:AddFragmentGroup(FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW)
-	scene:AddFragmentGroup(FRAGMENT_GROUP.FRAME_TARGET_GAMEPAD_RIGHT)
-	scene:AddFragment(GAMEPAD_NAV_QUADRANT_1_BACKGROUND_FRAGMENT)
-	scene:AddFragment(GAMEPAD_NAV_QUADRANT_2_3_4_BACKGROUND_FRAGMENT)
-	scene:AddFragment(MINIMIZE_CHAT_FRAGMENT)
-	scene:AddFragment(GAMEPAD_MENU_SOUND_FRAGMENT)
-	scene:AddFragment(ZO_FadeSceneFragment:New(root))
+	KelaPadUI.AddScreenFragments(scene, ZO_FadeSceneFragment:New(root), GAMEPAD_NAV_QUADRANT_2_3_4_BACKGROUND_FRAGMENT)
 
 	research.scene = scene
 	root:SetHidden(true)

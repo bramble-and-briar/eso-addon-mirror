@@ -31,6 +31,7 @@ IRH.defaults = {
     split = false,    -- alerts and timers as two panels
     timers = true,    -- false shows the priority target and alerts only
     damage = true,    -- the group damage and Olms health line
+    coneMarker = true, -- floating CONE over the teammate Llothis is coning
     dpsOverride = 0,  -- 0 = measure it
     spots = {         -- protector spots, measured in game; /irh setspot overrides one
         ef = { x = 97074, z = 100726 }, eb = { x = 97117, z = 98634 },

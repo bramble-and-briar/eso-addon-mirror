@@ -17,7 +17,7 @@ function IR.RebuildRuleList()
 	ZO_ClearNumericallyIndexedTable(ruleLabels)
 	ZO_ClearNumericallyIndexedTable(ruleIds)
 	for position, rule in ipairs(IR.order) do
-		local label = rule.index and zo_strformat(GetString(rule.name), IR.buildNames[rule.index]) or GetString(rule.name)
+		local label = rule.index and IR.ArmoryTitle(IR.buildNames[rule.index]) or IR.GetRuleName(rule)
 		if IR.SV.disabled[rule.id] then
 			label = "|c6B6B6B" .. zo_strformat("<<1>> (off)", label) .. "|r"
 		end

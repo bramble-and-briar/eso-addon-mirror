@@ -1,10 +1,10 @@
 ## Title: dev sandbox 3
 ## Author: clubwratt
-## Version: 4.23.0
-## AddOnVersion: 42300
+## Version: 4.24.0
+## AddOnVersion: 42400
 ## APIVersion: 101050
 ## Description: Dev Sandbox 3
-## SavedVariables: DevSandbox3SavedVars
+## SavedVariables: DevSandbox3SavedVars DevSandbox3SaveProbeSavedVars
 ## OptionalDependsOn: LibConsoleLogger LibHarvensAddonSettings
 ## DevId: 3a4024fc-1465-4e5e-a96f-6d6b6a781497
 
@@ -23,6 +23,10 @@ DevSandbox3DetectionActions.lua
 DevSandbox3Compass.xml
 DevSandbox3SlotActions.lua
 DevSandbox3MarkerActions.lua
+DevSandbox3SaveShapeUtils.lua
+DevSandbox3SaveProbeActions.lua
+DevSandbox3SaveMeasureActions.lua
+DevSandbox3SaveThinActions.lua
 DevSandbox3Settings.lua
 SlashCommandActions.lua
 Main.lua

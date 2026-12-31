@@ -1,7 +1,7 @@
 -- DevSandbox3Settings.lua: LibHarvensAddonSettings panel (optional)
 --
 -- Top level: CLEAR CHECKPOINTS, ADD TRACKER, then TRACKER_ROWS rows per tracker (node dropdown, colour, candidates,
--- remove). Everything else is tucked into submenus (EMPTY SPAWNS, CANDIDATES, CHECKPOINTS, DOTS, DEBUG): on console a section row opens the rows that follow it, up to
+-- remove). Everything else is tucked into submenus (EMPTY SPAWNS, CANDIDATES, CHECKPOINTS, DOTS, DEBUG, SAVE COST PROBE): on console a section row opens the rows that follow it, up to
 -- the next section. So every top-level row comes before the first section, and tracker rows are inserted and
 -- removed at an index (AddSettings / RemoveSettings) instead of rebuilding the panel.
 local Settings = {}
@@ -111,6 +111,34 @@ function Settings.RemoveTracker(tracker)
     if Settings.panel then Settings.panel:RemoveSettings(FIRST_TRACKER_ROW + TRACKER_ROWS * (i - 1), TRACKER_ROWS) end
 end
 
+---The save cost probe's rows (README, "Save cost probe"). Their words say what the probe is doing, so the library's
+---row objects are kept for Probe.Refresh.
+local function AddProbeRows(LAS, panel)
+    local Probe, Measure, Thin = DevSandbox3.SaveProbe, DevSandbox3.SaveMeasure, DevSandbox3.SaveThin
+    local function Add(row) Probe.rows[#Probe.rows + 1] = panel:AddSetting(row) end
+
+    panel:AddSetting(Section(LAS, "SAVE COST PROBE", "What the game's write of the saved data costs at a menu's closing. Fills this add-on's saved data with made-up shapes. All of it ends with the UI load."))
+    Add({ type = LAS.ST_LABEL, label = Probe.StatusText, tooltip = "What the probe holds now. Close menus only once it says READY." })
+    local measureRow, thinRow
+    measureRow = panel:AddSetting({ type = LAS.ST_CHECKBOX, label = function() return Probe.IsLogging() and "MEASURE SAVES" or "MEASURE SAVES (LibConsoleLogger's logging is OFF)" end,
+        tooltip = "One log line for every save the game begins: how long the frames around it were. Off at every UI load.",
+        getFunction = Measure.IsOn, setFunction = function(v) if v then Measure.Start() else Measure.Stop() end Probe.Refresh(measureRow) end })
+    Probe.rows[#Probe.rows + 1] = measureRow
+    for _, shape in ipairs(DevSandbox3.SaveShapeUtils.SHAPES) do
+        Add({ type = LAS.ST_BUTTON, label = function() return Probe.ShapeRowText(shape) end, buttonText = "Fill",
+            tooltip = "Puts this in the probe's saved data, in place of what it holds. Wait until the row says HELD.", clickHandler = function() Probe.Fill(shape) end })
+    end
+    Add({ type = LAS.ST_BUTTON, label = "EMPTY THE PROBE", buttonText = "Empty", tooltip = "Lets the made-up data go. Close a menu afterwards, so that the game saves without it.", clickHandler = Probe.Clear })
+    thinRow = panel:AddSetting({ type = LAS.ST_CHECKBOX, label = "THIN THE SAVES", tooltip = "Lets the game save at most once in the time below; every other time a menu asks for a save, nothing is saved. Turns MEASURE SAVES on. Off at every UI load.",
+        getFunction = Thin.IsArmed, setFunction = function(v) if v then Thin.Arm() else Thin.Disarm("switched off") end Probe.Refresh(thinRow) end })
+    Probe.rows[#Probe.rows + 1] = thinRow
+    panel:AddSetting({ type = LAS.ST_SLIDER, label = "ONE SAVE EVERY", min = 15, max = 300, step = 15, format = "%d", unit = " s", tooltip = "For THIN THE SAVES.",
+        getFunction = Thin.Interval, setFunction = Thin.SetInterval })
+    Add({ type = LAS.ST_LABEL, label = function() return "MARKER ON DISK AT THIS LOAD: " .. (Thin.markerText or "none") end,
+        tooltip = "Each time THIN THE SAVES is switched on it sets a marker. One found here after a restart of the game was written to the disk." })
+    Add({ type = LAS.ST_BUTTON, label = "EXPORT THE PROBE'S LOG", buttonText = "Export", tooltip = "Sends only the probe's lines, whatever scope LibConsoleLogger is set to.", clickHandler = Probe.Export })
+end
+
 function Settings.Initialize()
     local LAS = _G["LibHarvensAddonSettings"]
     if not (LAS and LAS.AddAddon) then return end
@@ -153,6 +181,8 @@ function Settings.Initialize()
     Add({ type = LAS.ST_BUTTON, label = "EXPORT LOG", buttonText = "Export", tooltip = "Send the buffered log to the LibConsoleLogger receiver.", clickHandler = function() DevSandbox3.LogUtils.Export() end })
     Add(Check(LAS, "CYAN NODE DOTS", "debugNodes", "Where the compass says each nearby node is. Must sit on top of real nodes."))
     Add(Check(LAS, "LOGGING", "debug", "Write the detection log to chat and LibConsoleLogger. Off: nothing is logged."))
+
+    AddProbeRows(LAS, panel)
 end
 
 DevSandbox3.Settings = Settings

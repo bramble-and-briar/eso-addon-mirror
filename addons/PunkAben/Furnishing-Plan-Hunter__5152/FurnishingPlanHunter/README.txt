@@ -1,3 +1,30 @@
+Version 0.9.26
+-------------
+Filter changes reset the expanded page. Combined-source checks are simplified, and multi-part global notes retain their full detail view.
+
+Version 0.9.25
+-------------
+Long source notes are paged so the evidence remains accessible. Combined notes
+keep their separate routes. Source aliases and West Weald folio details are
+handled consistently. TTC remains set to EU PC.
+
+Version 0.9.24
+-------------
+Each plan has a TTC button. It opens the EU PC Tamriel Trade Centre sales search in your browser with the plan name filled in. ESO may ask for permission to open the link. Results depend on TTC listings.
+
+Version 0.9.23
+-------------
+Forum and YouTube URLs are no longer presented as plan sources. Unverified guidance is excluded from farming filters and counted as uncovered. Google opens a search when no direct source link is available. Selected plans now link to their individual ESO-Hub entries.
+
+Version 0.9.22
+-------------
+The plan window can also be closed with Escape. The toggle icon remains visible.
+
+Version 0.9.21
+-------------
+Click + to expand a plan and - to collapse it. Hover over the plan name to
+see its in-game item tooltip. The name is an item link.
+
 AI-assisted development
 -----------------------
 This add-on was developed with AI assistance, including code generation. The author has tested it in ESO but has not independently audited every part of the code.
@@ -10,7 +37,7 @@ UESP content is licensed under the Creative Commons Attribution-ShareAlike 2.5 L
 https://creativecommons.org/licenses/by-sa/2.5/
 The UESP-derived plan data in PlanSources.lua is redistributed under CC BY-SA 2.5. This notice applies to the UESP-derived data only; other source notes cite their references in the add-on.
 
-Furnishing Plan Hunter 0.9.14-alpha
+Furnishing Plan Hunter 0.9.26-alpha
 
 What it does
 ------------
@@ -27,8 +54,10 @@ Install
 5. Use "Coverage audit: all plans" to display the full plan catalogue regardless
    of what the selected crafter knows. The source count shows how many plans
    have source data and how many still need it.
-6. Click anywhere across a plan row to expand its full source text and evidence
-   reference. Click the row again to collapse it. For a plan without a source, use Google.
+6. Click + or the source summary to expand a plan. Click - or the summary to
+   collapse it. Hover over the plan name for its tooltip. Use Prev and Next
+   for long source notes. Source opens the reference, Google searches when
+   there is no direct reference, and TTC opens the EU PC trading search.
 7. Click "Only plans without source" to filter the catalogue down to plans
    without a verified source. The plan-type counts update to match this view.
 8. Use the Source drop-down to focus on plans from vendors, areas, events,
@@ -36,11 +65,16 @@ Install
    A plan with more than one known acquisition route may appear in multiple
    source filters, so source-family counts can overlap. "Areas" groups zone-based
    sources; the exact location is shown in the expanded source details.
-9. Use the three drop-down menus to choose a plan type, source family, and farm
-   method. Farm methods include Containers, Pickpocket, World Boss, Delve Daily,
-   Dungeon/Delve, Monsters, or Other methods. These categories are based on the
-   documented source text, can overlap, and may not identify every possible
-   route. Expand a plan to read its exact notes.
+9. Use the three drop-down menus to choose a plan type, source family, and
+   farm method. Zone names remain visible in each plan's expanded source details.
+10. Farm methods include Containers, Pickpocket, World Boss, Delve Daily,
+    Dungeon/Delve, Monsters, or Other methods. These categories are based on
+    the documented source text, can overlap, and may not identify every
+    possible route.
+11. The source badge distinguishes a plan-specific note, UESP listing, folio
+    contents, and general style-group guidance. This shows how specific the
+    source note is; it does not guarantee a drop. Expand a plan for the full
+    source and evidence details.
 
 Source coverage in this version
 -------------------------------
@@ -50,6 +84,27 @@ with exact document, folio, vendor-sale, and direct-purchase details where UESP
 records them. When a plan comes from a Furnisher's Document or Folio, the expanded
 source also shows its voucher price and required achievement from UESP's document
 list. Curated plan sources and supported style-level sources fill additional gaps.
+Version 0.9.15 added a zone filter and source-basis labels. Version 0.9.17 removes
+the zone filter because the source data did not support reliable zone counts. Zone
+names remain visible in expanded source details. Source-basis labels identify
+whether a note is plan-specific, from the UESP list, from folio contents, or
+general style-group guidance.
+
+Version 0.9.19 fixes malformed plan names and document references, sorts the
+missing-source list by plan type, and unregisters the activation event once
+LibCharacterKnowledge is ready. Duplicate style rules were removed. The three
+Hakoshae Banner plans now have individual Elsweyr source notes.
+
+Version 0.9.18 shows Where and How summaries for sources with explicit locations
+and methods. Expand a row for the full note, requirements and evidence. Sources
+with multiple routes retain their original wording.
+
+Version 0.9.17 keeps the source and farm-method filters, removes zone filtering,
+and widens the remaining menus.
+
+Version 0.9.16 removes the hover tooltip and its dark box. It also fixes a click
+error by using ESO's built-in movable-control behavior for dragging the medallion.
+
 Version 0.9.14 puts click and drag handling on the medallion window itself. Click
 it to toggle the list or drag it to a new position; its position is saved.
 

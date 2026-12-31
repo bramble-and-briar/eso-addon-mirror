@@ -1,0 +1,32 @@
+BLACKMOON HERALD
+An addon for The Elder Scrolls Online, by Soral
+Copyright 2026 Soral. All rights reserved.
+
+You may, free of charge:
+- install Blackmoon Herald and use it for yourself in the game;
+- change your own copy for yourself;
+- show it in screenshots, videos and streams.
+
+You need written permission from Soral before you:
+- share Blackmoon Herald or a changed version of it, or upload it anywhere else;
+- use its code, texts or artwork in another addon or project;
+- give its code, texts or artwork to an AI tool to rebuild them or to make another addon from them, or use them to train an AI.
+
+To ask for permission, write to bug@operationblackmoon.com or use the report window of the addon (/herald report).
+
+What this notice does not cover
+Some parts belong to others and stay under their own terms: map data and facts about the game that come from third parties (PlacesData.lua, SkillQuests.lua and Lorebooks.lua), libraries and other addons, and the names, icons, pictures and texts of the game. Ideas and facts are not protected by this notice.
+
+Credits
+Destinations by SnowmanDK, MasterLenman and Sharlikran: the map marks are based on its data. Used with permission.
+LoreBooks by Kyoma, Ayantir, Garkin and Sharlikran: the lorebook positions are its data. Used with permission. They were joined with other map data and packed into one list.
+SkyShards by AssemblerManiac, Ayantir, Garkin and Sharlikran: the idea of marking skyshards on the map. The positions come from the game itself.
+Data from these addons is not covered by the copyright of Blackmoon Herald.
+
+ZeniMax
+Blackmoon Herald is free and for personal, non-commercial use, as the Add-on Terms of ZeniMax ask. Nothing here limits the rights that ZeniMax has under its own terms. Where the two differ, the terms of ZeniMax come first.
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+No warranty
+Blackmoon Herald comes as it is, without any warranty. You use it at your own risk.

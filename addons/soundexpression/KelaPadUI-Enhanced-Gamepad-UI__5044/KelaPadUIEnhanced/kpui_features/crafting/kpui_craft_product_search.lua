@@ -326,9 +326,6 @@ local function CharacterKey()
 end
 
 local function GetStationStore(station, create)
-    if type(KelaPadUIEnhanced_SV) ~= "table" then
-        return nil
-    end
     if type(KelaPadUIEnhanced_SV.craftProducts) ~= "table" then
         if not create then
             return nil

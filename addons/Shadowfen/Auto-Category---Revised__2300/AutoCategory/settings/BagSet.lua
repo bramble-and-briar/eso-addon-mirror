@@ -1,5 +1,6 @@
 local AC = AutoCategory
 local SF = LibSFUtils
+local AC_UI = AutoCategory.AC_UI
 
 local L = GetString
 local CVT = AutoCategory.CVT
@@ -37,7 +38,6 @@ AutoCategory.cache.bags_cvt.choicesTooltips = {
 	L(SI_AC_BAGTYPE_TOOLTIP_HOUSEBANK),
 	L(SI_AC_BAGTYPE_TOOLTIP_FURNVAULT),
 	L(SI_AC_BAGTYPE_TOOLTIP_VENGEANCE),
-
 }
 
 

@@ -1,5 +1,5 @@
 -- Pixel Cyro Log: shared state, defaults and small helpers
-PixelCyroLog = { name = "PixelCyroLog", version = "3.2.0", log = {}, cards = {}, kills = {}, lowPop = {}, pop = {}, players = {}, fields = {}, preview = false }
+PixelCyroLog = { name = "PixelCyroLog", version = "3.12.0", log = {}, cards = {}, kills = {}, lowPop = {}, pop = {}, players = {}, fields = {}, preview = false }
 local P = PixelCyroLog
 
 P.defaults = {
@@ -19,9 +19,9 @@ P.defaults = {
     colLowPop = { 0.55, 0.95, 0.8 }, colScroll = { 1, 0.55, 0.8 }, colFlag = { 1, 0.85, 0.35 },
     -- top rows
     compact = false, compactWidth = 32, compactCards = 1, compactLines = 2, compactFields = 1,
-    rowDef = true, rowOff = true, rowKills = true, rowLowPop = true, rowPop = true, rowActive = true, logPop = true, killFade = 60, logLowPop = true, rowHammer = true, hammerTimer = true, hammerLife = true, hammerEnergy = true, lifeMinutes = 30, hammerAlert = true, hammerHours = 5, alertDrop = true, alertPlaced = true, alertPlace = 1, alertSize = 5, alertX = 50, alertY = 22, hammerTimes = {}, rowScrolls = true, scrollNames = true, scrollAway = true,
+    rowDef = true, rowOff = true, rowKills = true, rowLowPop = true, rowPop = true, rowActive = true, logPop = true, killFade = 60, logLowPop = true, rowHammer = true, hammerTimer = true, hammerLife = true, hammerEnergy = true, lifeMinutes = 30, hammerAlert = true, hammerHours = 5, alertDrop = true, alertTaken = true, alertEmperor = true, alertCrossings = true, logCrossings = true, alertPlaced = true, alertPlace = 1, alertSize = 5, alertX = 50, alertY = 22, hammerTimes = {}, rowScrolls = true, scrollNames = true, scrollAway = true,
     -- live fights
-    cards = 2, showField = true, fieldCount = 2, fieldMin = 1, logField = true, alertField = true, showFlags = true, showPercent = true, showSiege = true, showPeople = true,
+    cards = 2, showField = true, fieldCount = 3, fieldMin = 1, logField = true, alertField = true, logCamps = true, logCallouts = true, alertCallouts = false, showFlags = true, showPercent = true, showSiege = true, showPeople = true,
     showFights = true, showKills = true, showWords = true, showOnFlag = true, showResources = true,
     -- what gets logged
     showLog = true, logFight = true, logAD = true, logEP = true, logDC = true,
@@ -188,6 +188,9 @@ EVENT_MANAGER:RegisterForEvent(P.name, EVENT_ADD_ON_LOADED, function(_, addonNam
     P.sv = ZO_SavedVars:NewAccountWide("PixelCyroLogSV", 2, nil, P.defaults)
     if P.sv.size then P.sv.scale, P.sv.size = math.floor(P.sv.size * 50 + 0.5), nil end        -- from 2.3
     if P.sv.rowTicks == false then P.sv.rowDef, P.sv.rowOff, P.sv.rowTicks = false, false, nil end   -- from 2.0
+    -- before 3.6 there were three fight sizes: 2 was big and 3 was huge
+    if not P.sv.fiveSizes then P.sv.fieldMin, P.sv.fiveSizes = ({ 1, 3, 4 })[P.sv.fieldMin] or 1, true end
+    if not P.sv.allFields then P.sv.fieldCount, P.sv.allFields = P.sv.fieldCount == 2 and 3 or P.sv.fieldCount, true end     -- 2 was the old default
     P.ticks = { def = 0, defCount = 0, off = 0, offCount = 0 }
     P.status = { scrolls = {} }
     P.InitDraw()

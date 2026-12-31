@@ -8,20 +8,37 @@ MCH.Format = Format
 -- Small helpers
 --------------------------------------------------------------------------------
 
+local function IsWhole(value)
+    return math.abs(value - math.floor(value + 0.5)) < 0.05
+end
+
+-- "1.5" in English, "1,5" in French, German and Spanish.
+local function Decimal(text)
+    return (text:gsub("%.", GetString(SI_MCH_DECIMAL_SEPARATOR)))
+end
+
 -- Keys are shown to one decimal, except when the value is effectively whole --
 -- "8 keys" reads better than "8.0 keys".
 function Format.Num(value)
     if not value then return "?" end
-    local rounded = math.floor(value + 0.5)
-    if math.abs(value - rounded) < 0.05 then
-        return tostring(rounded)
+    if IsWhole(value) then
+        return tostring(math.floor(value + 0.5))
     end
-    return string.format("%.1f", value)
+    return Decimal(string.format("%.1f", value))
+end
+
+-- The number a string's <<n[key/keys]>> picks singular or plural from, for a
+-- value shown with Format.Num: 1 only when it reads "1", so "1 key" but
+-- "1.5 keys".
+function Format.Count(value)
+    if not value then return 0 end
+    if IsWhole(value) then return math.floor(value + 0.5) end
+    return math.ceil(value)
 end
 
 function Format.Percent(value)
     if not value then return "?" end
-    return string.format("%.1f%%", value * 100)
+    return Decimal(string.format("%.1f", value * 100)) .. "%"
 end
 
 local function Colored(color, text)
@@ -83,6 +100,37 @@ local function SwitchLine(result)
         zo_strformat(SI_MCH_SWITCH_HINT, projection.switchAt, projection.switchToGo))
 end
 
+-- "~95 keys for the 31 missing shoulders", for every quartermaster together.
+function Format.TotalLine(sum)
+    return zo_strformat(SI_MCH_ALL_LINE,
+        Colored(C.value, Format.Num(sum.optimal)), sum.missing, Format.Count(sum.optimal))
+end
+
+-- Adds the all-vendor line at the end of the panel, set apart from this
+-- vendor's lines by a blank one. Left out when it would add nothing: every
+-- shoulder is collected, or every missing one is at the vendor on screen.
+local function AddAllVendorsLine(lines, result)
+    local sum = MCH.Advisor.ForAllVendors()
+    if sum.missing == 0 or sum.missing == result.missing then return end
+    lines[#lines + 1] = ""
+    lines[#lines + 1] = Colored(C.head, GetString(SI_MCH_ALL_VENDORS)) .. "  " .. Format.TotalLine(sum)
+end
+
+-- "You hold 58 Undaunted Keys: about 30 new shoulders here the smart way".
+local function KeysLine(result)
+    local keys = MCH.Model.GetKeyCount()
+    local shoulders = MCH.Advisor.ShouldersForKeys(result, keys)
+    local text
+    if shoulders > 0 and shoulders >= result.missing then
+        text = zo_strformat(SI_MCH_KEYS_FINISH, keys)
+    elseif shoulders > 0 then
+        text = zo_strformat(SI_MCH_KEYS_BUY, keys, shoulders)
+    else
+        text = zo_strformat(SI_MCH_KEYS_HELD, keys)
+    end
+    return Colored(C.dim, text)
+end
+
 -- The full multi-line body shown in the panel.
 function Format.PanelBody(result)
     if not result then return GetString(SI_MCH_NO_DATA) end
@@ -99,18 +147,19 @@ function Format.PanelBody(result)
         lines[#lines + 1] = ""
         lines[#lines + 1] = Colored(C.good, GetString(SI_MCH_VERDICT_DONE))
         lines[#lines + 1] = Colored(C.dim, zo_strformat(SI_MCH_KEYS_HELD, MCH.Model.GetKeyCount()))
+        AddAllVendorsLine(lines, result)
         return table.concat(lines, "\n")
     end
 
     lines[#lines + 1] = Colored(C.head, GetString(SI_MCH_MYSTERY)) .. "  " ..
         zo_strformat(SI_MCH_LINE_OFFER,
             result.mysteryCost, Format.Percent(result.chanceNew),
-            Colored(C.value, Format.Num(result.mysteryPerNew)))
+            Colored(C.value, Format.Num(result.mysteryPerNew)), Format.Count(result.mysteryPerNew))
 
     lines[#lines + 1] = Colored(C.head, GetString(SI_MCH_CURATED)) .. "  " ..
         zo_strformat(SI_MCH_LINE_OFFER,
             result.curatedCost, Format.Percent(1),
-            Colored(C.value, Format.Num(result.curatedPerNew)))
+            Colored(C.value, Format.Num(result.curatedPerNew)), Format.Count(result.curatedPerNew))
 
     lines[#lines + 1] = ""
     lines[#lines + 1] = Colored(Format.VerdictColor(result.verdict), Format.VerdictText(result.verdict))
@@ -125,12 +174,16 @@ function Format.PanelBody(result)
             zo_strformat(SI_MCH_FINISH_LINE,
                 Colored(C.value, Format.Num(projection.optimal)),
                 Format.Num(projection.allMystery),
-                Format.Num(projection.allCurated))
+                Format.Num(projection.allCurated),
+                Format.Count(projection.optimal))
     end
 
-    lines[#lines + 1] = Colored(C.dim, zo_strformat(SI_MCH_KEYS_HELD, MCH.Model.GetKeyCount()))
-    lines[#lines + 1] = Colored(C.dim,
-        GetString(result.pricesLearned and SI_MCH_PRICES_LEARNED or SI_MCH_PRICES_ASSUMED))
+    lines[#lines + 1] = KeysLine(result)
+    -- Only worth a line when the prices are the fallback ones: read from the
+    -- store, they are just the prices on screen.
+    if not result.pricesLearned then
+        lines[#lines + 1] = Colored(C.dim, GetString(SI_MCH_PRICES_ASSUMED))
+    end
 
     local setsLine = IncompleteSetsLine(result)
     if setsLine then
@@ -138,6 +191,7 @@ function Format.PanelBody(result)
         lines[#lines + 1] = setsLine
     end
 
+    AddAllVendorsLine(lines, result)
     return table.concat(lines, "\n")
 end
 
@@ -162,7 +216,8 @@ function Format.ChatSummary(result)
         Colored(C.value, Format.Num(result.mysteryPerNew)),
         Format.Num(result.curatedPerNew),
         result.owned,
-        result.total)
+        result.total,
+        Format.Count(result.mysteryPerNew))
 end
 
 function Format.PrintToChat(result)
@@ -171,6 +226,12 @@ function Format.PrintToChat(result)
         return
     end
     d(Prefix() .. Format.ChatSummary(result))
+end
+
+-- The last line of /coffer: what is left across every quartermaster.
+function Format.PrintTotal(sum)
+    if sum.vendors == 0 or sum.missing == 0 then return end
+    d(Prefix() .. Colored(C.value, GetString(SI_MCH_ALL_VENDORS)) .. ": " .. Format.TotalLine(sum))
 end
 
 -- The slash command's full write-up for one vendor.

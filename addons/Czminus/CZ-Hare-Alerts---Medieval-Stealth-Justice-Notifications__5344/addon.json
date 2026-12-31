@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Czminus/CZ-Hare-Alerts---Medieval-Stealth-Justice-Notifications__5344",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Czminus",
+  "canonical_id": "esoui:5344",
+  "category_id": "17",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5344",
+  "deleted": false,
+  "directories": [
+    "CZHareAlerts"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5344/",
+  "fingerprint": "effae110e9ad990894f214d7e935368d72c0e8b1dd264c5f1cb4ea7f82058395",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19986.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5344",
+  "source_url": "https://www.esoui.com/downloads/info5344-CZHareAlerts-MedievalStealthJusticeNotifications.html",
+  "stats": {
+    "downloads": 0,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "CZ Hare Alerts - Medieval Stealth & Justice Notifications",
+  "updated_at": 1798692991000,
+  "version": "1.0.8"
+}

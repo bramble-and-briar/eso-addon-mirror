@@ -41,18 +41,18 @@ end
 ---------------------------------------------------------------------------
 -- Combat events
 ---------------------------------------------------------------------------
--- Returns a readable name and whether it is you
+-- Returns a readable name, whether it is you, and the group tag if known
 local function TargetName(targetId, targetName)
     local tag = units[targetId]
     if tag and DoesUnitExist(tag) then
-        return GetUnitDisplayName(tag), AreUnitsEqual(tag, "player")
+        return GetUnitDisplayName(tag), AreUnitsEqual(tag, "player"), tag
     end
     local name = zo_strformat("<<1>>", targetName or "")
     if name == "" then return "unknown", false end
     for i = 1, GetGroupSize() do -- prefer the @name when we can match the character
         local member = GetGroupUnitTagByIndex(i)
         if member and zo_strformat("<<1>>", GetUnitName(member)) == name then
-            return GetUnitDisplayName(member), AreUnitsEqual(member, "player")
+            return GetUnitDisplayName(member), AreUnitsEqual(member, "player"), member
         end
     end
     return name, name == zo_strformat("<<1>>", GetUnitName("player"))
@@ -63,9 +63,10 @@ local Combat = {}
 Combat[ID.cone] = function(now, result, hitValue, targetName, targetId)
     if result ~= ACTION_RESULT_BEGIN or hitValue ~= 2000 then return end
     local S = IRH.S
-    local name, onMe = TargetName(targetId, targetName)
+    local name, onMe, tag = TargetName(targetId, targetName)
     S.coneUntil, S.coneOnMe = now + 5, onMe
     S.coneTarget = onMe and "YOU" or name
+    if tag and not onMe then IRH.Markers.Cone(tag) end
     S.mini.llothis.next.cone = now + IRH.T.cone
 end
 
@@ -250,7 +251,6 @@ local function ReadReticle(now)
         local m = IRH.S.mini[key]
         local hp, max = GetUnitPower("reticleover", POWERTYPE_HEALTH)
         if m.active and max > 0 then m.hp, m.maxHp = hp, max end
-        if m.active and max > 0 then IRH.Share.SendHealth(key, hp * 100 / max, now) end
         if key == "llothis" and m.active then kind = "llothis" end
     elseif name:find("Protector") and not IsUnitDead("reticleover") then
         kind = "protector"
@@ -448,7 +448,7 @@ end
 IRH.Test = Test
 
 local function Help()
-    d("[IRH] /irh test | unlock | lock | split | join | timers | damage | scale 1.2 | setspot ef/eb/ub/mb/xf/xb | resetspots | show | share | aim | flip")
+    d("[IRH] /irh test | unlock | lock | split | join | timers | damage | cone | scale 1.2 | setspot ef/eb/ub/mb/xf/xb | resetspots | show | share | aim | flip")
     d("[IRH] /irh dps 450 (thousands, 0 = auto) | marker 1-8 (0 = off) | ding | toggle olms | opacity 60 | next 10 (or all) | welcome | debug")
 end
 
@@ -465,6 +465,9 @@ local function Slash(text)
     elseif cmd == "damage" then
         sv.damage = sv.damage == false
         d(sv.damage and "[IRH] Group damage and Olms health shown." or "[IRH] Group damage and Olms health hidden.")
+    elseif cmd == "cone" then
+        sv.coneMarker = sv.coneMarker == false
+        d(sv.coneMarker and "[IRH] CONE marker over teammates on." or "[IRH] CONE marker off.")
     elseif cmd == "split" then
         IRH.UI.SetSplit(true)
         d("[IRH] Alerts and timers are separate. /irh unlock to move them, /irh join to rejoin.")

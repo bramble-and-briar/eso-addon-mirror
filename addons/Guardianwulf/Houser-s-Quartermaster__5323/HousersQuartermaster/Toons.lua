@@ -54,7 +54,7 @@ end
 local function Leaving()
     T.Note()
     -- just passing through, with his question still open: he asks again at the next home
-    if atHome and not (pending and New() > 0) then Mine().left = Counts() end
+    if atHome and not (pending and New() > 0) then Mine().left, Mine().found, Mine().rough, Mine().how = Counts(), nil, nil, nil end
 end
 
 local function Storehouse()
@@ -106,6 +106,125 @@ local function Something()
     return names[math.random(math.max(1, #names))] or "furniture"
 end
 
+-- A new piece that is dear to who you are, by name. The words are English, like he is.
+-- key = his lines, words = what to look for in the name, never = what only looks like it.
+local DEAR = {
+    { key = "treehaul", words = { "trees?", "saplings?", "shrubs?", "bush", "bushes", "ferns?", "flowers?", "plants?", "vines?", "ivy", "moss",
+        "mushrooms?", "toadstools?", "cactus", "cacti", "bamboo", "reeds?", "topiary", "hedges?", "palms?", "succulents?", "grass" },
+        never = { "stump", "vase", "stand" } },
+    { key = "cookhaul", words = { "pots?", "kettles?", "cauldrons?", "pans?", "skillets?", "ovens?", "stoves?", "ladles?", "spoons?", "knife", "knives",
+        "cutting board", "kitchen", "cook", "cooking", "bowls?", "plates?", "platters?", "serving", "dish", "dishes", "spices?", "bread", "loaf", "loaves",
+        "cheese", "ham", "meats?", "sausages?", "roast", "steaks?", "fish", "soup", "stew", "pies?", "cakes?", "sweetrolls?", "pastry", "pastries",
+        "fruits?", "grapes?", "apples?", "corn", "vegetables?", "garlic", "eggs?", "honey", "honeycomb", "butter", "churn", "mortar", "flour", "wine", "feast", "banquet", "meal" },
+        never = { "flower", "plant", "funer", "trophy", "mounted", "chamber", "ink", "paint pot", "stand", "armor" } },
+}
+local BOOK = { key = "bookhaul", words = { "books?", "scrolls?", "tomes?", "parchments?", "letters?", "notes?", "codex", "manuscripts?", "grimoires?",
+    "folios?", "papers?", "pages?", "journals?", "ledgers?", "treatise", "treatises", "maps?", "bookcase", "bookshelf", "library" },
+    never = { "stand", "music", "lantern", "divider", "bookend" } }
+DEAR[#DEAR + 1] = BOOK
+local CARDS = { key = "cardhaul", art = true, never = {}, words = { "tribute", "cards?", "dice", "gaming", "games?" } }
+DEAR[#DEAR + 1] = CARDS
+local ANGLER = { key = "anglerhaul", words = { "fish", "fishes", "fishing", "fishhooks?", "anglers?", "tackle", "bait" }, never = { "stand" } }
+local DAEDRIC = { key = "mirrihaul", art = true, never = {}, words = { "daedric", "daedra", "daedroth", "dremora", "oblivion", "coldharbour", "deadlands", "sigil",
+    "azura", "azura's", "boethiah", "boethiah's", "mephala", "mephala's", "molag bal", "molag bal's", "mehrunes", "dagon", "dagon's", "malacath", "malacath's",
+    "sheogorath", "sheogorath's", "hircine", "hircine's", "vaermina", "vaermina's", "namira", "namira's", "nocturnal", "nocturnal's", "meridia", "meridia's",
+    "peryite", "peryite's", "sanguine", "sanguine's", "clavicus", "hermaeus", "mora", "mora's" } }      -- art = true: statues and paintings count too
+local CHEESE = { key = "bastianhaul", art = true, never = {}, words = { "cheese", "cheeses", "eidar", "fondue", "curds?" } }
+local STENDARR = { key = "stendarrhaul", art = true, never = {}, words = { "stendarr", "stendarr's" } }
+local SWEETS = { key = "sweethaul", never = { "stand" }, words = { "sweets?", "sweetrolls?", "cakes?", "cupcakes?", "pies?", "tarts?", "pastry", "pastries", "cookies?",
+    "candy", "candies", "pudding", "puddings", "dessert", "desserts", "honey", "honeycomb", "chocolate", "chocolates", "confection", "confections", "sugar", "donuts?", "doughnuts?" } }
+local HIGHELF = { key = "tanlorinhaul", art = true, never = {}, words = { "alinor", "high elf", "high elves", "altmer", "altmeri", "summerset", "auridon", "aldmeri" } }
+local TEA = { key = "teahaul", never = {}, words = { "tea", "teas", "teapots?", "teacups?", "samovars?" } }
+local APOCRYPHA = { key = "apocryphahaul", art = true, never = {}, words = { "apocrypha", "apocryphal", "apocryphan", "hermaeus", "mora", "mora's" } }
+local GRAVES = { key = "gravehaul", art = true, never = {}, words = { "coffins?", "caskets?", "urns?", "graves?", "gravestones?", "tombstones?", "headstones?",
+    "sarcophagus", "sarcophagi", "tombs?", "crypts?", "funerary", "skulls?", "skeletons?", "bones?", "mausoleum", "reliquary" } }
+local MOONS = { key = "moonhaul", art = true, never = {}, words = { "moons?", "moonlit", "moonlight", "lunar", "khajiit", "khajiiti", "elsweyr" } }
+local OLD = { key = "oldhaul", art = true, never = {}, words = { "ancient", "antique", "relics?", "ayleid", "nedic" } }
+local EVERYONE = { { key = "emberhaul", words = BOOK.words, never = BOOK.never }, ANGLER, DAEDRIC, CHEESE, STENDARR, SWEETS, HIGHELF, TEA, APOCRYPHA, GRAVES, MOONS, OLD, CARDS }
+local ART = { "painting", "tapestry", "sculpt", "statue", "rug", "carpet", "banner", "relief", "engrav", "window", "sketch", "drawing" }
+
+local function Has(name, words)
+    for _, word in ipairs(words) do if name:find("%f[%a]" .. word .. "%f[%A]") then return true end end
+end
+-- "Tree, Mud Palm" becomes "Mud Palm Tree", "Bread, Round Loaves" just "Round Loaves", "Breton Kettle, Copper" "Breton Kettle"
+function T.Dear(name, dear)
+    local low = name:lower()
+    for _, list in ipairs({ dear.art and {} or ART, dear.never }) do
+        for _, word in ipairs(list) do if low:find(word, 1, true) then return nil end end
+    end
+    if not Has(low, dear.words) then return nil end
+    local what, which = name:match("^([^,]+), ([^,]+)$")
+    if not what then return name end
+    if Has(which:lower(), dear.words) then return which end
+    if what:find(" ") then return Has(what:lower(), dear.words) and what or name end
+    return which .. " " .. what
+end
+T.DEAR = DEAR
+
+-- any piece, the way he would say it: "Goblet, Silver" becomes "Silver Goblet"
+local function Short(name) return (name:gsub("^([^, ]+), ([^,]+)$", "%2 %1"):match("^[^,]+")) end
+
+-- returns the key of his lines, and the name of the piece
+-- rested(key): has he left this subject alone long enough?
+local function Treasure(rested)
+    local me = Mine()
+    -- how it was come by can be dear too: out of a trove, a pocket, or a locked chest
+    for _, how in ipairs({ "trove", "pocket", "chest" }) do
+        if me.how and HQ.HasOwn(how .. "haul") and rested(how .. "haul") then
+            for _, item in pairs(me.items or {}) do
+                if item.id and me.how[item.id] == how and item.count > (me.left and me.left[item.id] or 0) then
+                    return how .. "haul", Short(item.name)
+                end
+            end
+        end
+    end
+    for _, dear in ipairs(DEAR) do
+        if HQ.HasOwn(dear.key) and rested(dear.key) then
+            local names = {}
+            for _, item in pairs(me.items or {}) do
+                local name = item.id and item.count > (me.left and me.left[item.id] or 0) and T.Dear(item.name, dear)
+                if name then names[#names + 1] = name end
+            end
+            if #names > 0 then return dear.key, names[math.random(#names)] end
+        end
+    end
+    -- and for everyone: something you fished up yourself, or half the time a companion's favorite
+    local some, seen = {}, {}
+    for _, item in pairs(me.items or {}) do
+        if item.id and item.count > (me.left and me.left[item.id] or 0) then
+            if me.how and me.how[item.id] == "fishing" and rested("fishhaul") then return "fishhaul", Short(item.name) end
+            for _, dear in ipairs(EVERYONE) do
+                local name = not seen[dear.key] and rested(dear.key) and T.Dear(item.name, dear)
+                if name then seen[dear.key] = true; some[#some + 1] = { dear.key, name } end
+            end
+        end
+    end
+    if #some == 0 or math.random(2) == 1 then return nil end
+    return unpack(some[math.random(#some)])
+end
+
+-- What he talks about this time. Every line rests for ten hours (HQ.Rested: has he one left?), a companion is only
+-- mentioned if you have them,
+-- and now and then he makes no joke at all, so that the jokes stay jokes.
+local PLAIN = 4            -- one homecoming in so many without a joke, even if he has one
+local COMPANION = { emberhaul = "Ember", fishhaul = "Sharp", anglerhaul = "Sharp", mirrihaul = "Mirri", bastianhaul = "Bastian", stendarrhaul = "Isobel",
+    sweethaul = "Isobel", tanlorinhaul = "Tanlorin", teahaul = "Azandar", apocryphahaul = "Azandar", gravehaul = "Zerith-var", moonhaul = "Zerith-var", oldhaul = "Zerith-var" }
+function T.Subject()
+    local function Rested(key)
+        local who = COMPANION[key]
+        return (not who or HQ.HasCompanion(who)) and HQ.Rested(key)
+    end
+    if math.random(PLAIN) == 1 then return "plainhaul" end
+    local what, dear = Treasure(Rested)
+    if not what then
+        if not T.AllFound() then what = Rested("haul") and "haul"
+        elseif Mine().rough and Rested("bloodhaul") and (math.random(2) == 1 or not Rested("cleanhaul")) then what = "bloodhaul"
+        else what = Rested("cleanhaul") and "cleanhaul" end
+    end
+    if not what then return "plainhaul" end
+    return what, dear
+end
+
 function T.Haul()
     T.Note()
     local n = New()
@@ -113,7 +232,8 @@ function T.Haul()
     pending = true
     HQ.Sort.leavePack = nil
     HQ.Sort.standing = true             -- the next chest you open, he offers to put them away
-    local line, room = HQ.Say("haul", { n = HQ.Plural(n, "furnishing", "furnishings"), item = Something() }), Room()
+    local what, dear = T.Subject()
+    local line, room = HQ.Say(what, { n = HQ.Plural(n, "furnishing", "furnishings"), item = Something(), dear = dear }), Room()
     if room then line = line .. " " .. HQ.Say("haulroom", { place = room }) end
     local function NotNow() pending = nil; HQ.Sort.Decline(); HQ.Yard.Hide() end
     local place = Storehouse()
@@ -224,6 +344,27 @@ function T.Toggle() Mine().quiet = not T.IsQuiet() or nil end
 
 function T.Start()
     EVENT_MANAGER:RegisterForEvent(EV, EVENT_PLAYER_DEACTIVATED, Leaving)      -- leaving: loading screens and logging out
+end
+
+-- a piece you found yourself since you last left home (HQ.Past tells him)
+-- rough: looted or stolen, so there may be stains
+function T.Found(id, n, rough, how)
+    local me = Mine()
+    me.how = me.how or {}
+    me.how[id] = how
+    me.rough = me.rough or rough or nil
+    me.found = me.found or {}
+    me.found[id] = (me.found[id] or 0) + n
+end
+
+-- is everything new in your bags something you found, with nothing paid for any of it?
+function T.AllFound()
+    local me = Mine()
+    if not me.left or not me.found then return false end
+    for id, count in pairs(Counts()) do
+        if count - (me.left[id] or 0) > (me.found[id] or 0) then return false end
+    end
+    return true
 end
 
 function T.Arrived()

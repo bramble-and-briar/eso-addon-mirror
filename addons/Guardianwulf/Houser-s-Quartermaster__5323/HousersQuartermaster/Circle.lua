@@ -12,7 +12,11 @@ local TICK_MS, GAP_MS, TIMEOUT_MS = 100, 500, 4000
 local GAP_SLOTS = 3           -- left open, so you can walk out of the circle
 local BANKER_OUT = 500        -- the banker stands this much farther out, beyond the gap: his "Talk" reaches
                               -- several steps, and beside a chest it gets in the way of opening it
-local job, out, away
+local SMALL = 0.85            -- in a small room the circle is drawn in a little, and the banker comes only when called: his
+                              -- "Talk" reaches about 4 m, and in there no chest would be out of it
+local STEP, NEAREST = 30, 220   -- "Bring them closer": this far at a time, and never nearer to the middle than this
+local job, out, away, closer, caller, pull
+local asked = {}              -- [house] = true: he has asked about the room since the stores were last put away
 
 local function Say(line) d("|cC5A45A[Quartermaster]|r " .. line) end
 local function Tell(key, values)
@@ -53,7 +57,8 @@ local function Standing()
 end
 
 -- everything he would like to see here, always in the same order, so each has its own place in the circle
-local function Wanted(here)
+local function IsSmall(house) return HQ.sv.smallroom ~= nil and HQ.sv.smallroom[house] == true end
+local function Wanted(here, withBanker)
     local list = {}
     local function Add(id)
         if id and id ~= 0 and IsCollectibleUnlocked(id) then list[#list + 1] = id end
@@ -65,7 +70,7 @@ local function Wanted(here)
         local id = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_ASSISTANT, i)
         if not banker and id and id ~= 0 and IsCollectibleUnlocked(id) and IsBanker(id) then banker = id end
     end
-    Add(banker)
+    if withBanker or not IsSmall(Here()) then Add(banker) end
     for _, bag in ipairs(HQ.HOUSE_BAGS) do
         local set = HQ.sv.chests[bag]
         if not (set and set.alone) then Add(GetCollectibleForBag(bag)) end      -- "leave those alone" counts here too
@@ -96,6 +101,7 @@ local function Finish(key)
     C.Refresh()
     if not done then return end
     if key then return Tell(key, { n = done.count }) end
+    if done.banker then return Tell(done.count == 0 and "bankerstuck" or done.away and "bankerout" or "bankerin") end
     if done.away then return Tell(done.failed > 0 and "circlestuck" or "circleaway", { n = done.failed }) end
     if done.count == 0 and done.noRoom > 0 then return Tell("circlefull") end
     if done.count == 0 then return Tell("circlerefused") end
@@ -122,7 +128,7 @@ local function Failed(result)
 end
 
 local function Place(id, slot)
-    local angle, radius = slot * 2 * math.pi / job.slots, job.radius + (IsBanker(id) and BANKER_OUT or 0)
+    local angle, radius = slot * 2 * math.pi / job.slots, job.radius + (IsBanker(id) and not job.small and BANKER_OUT or 0)
     -- a piece faces +z when it is not turned; half a turn more, and it faces you
     return HousingEditorRequestCollectiblePlacement(id, zo_round(job.x + radius * math.sin(angle)), job.y,
         zo_round(job.z + radius * math.cos(angle)), 0, angle + math.pi, 0)
@@ -153,7 +159,7 @@ end
 
 local function Begin(isAway)
     local house = Here()
-    if not house or job then return end
+    if not house or job or pull then return end
     if not HQ.Setup.IsDone() then return HQ.Setup.Ask(function() Begin(isAway) end) end
     if HQ.job or HQ.sort or HQ.Yard.IsBusy() then return Tell("yardlater") end
     if GetHousingEditorMode() ~= HOUSING_EDITOR_MODE_DISABLED then return Tell("circleeditor") end
@@ -178,17 +184,117 @@ local function Begin(isAway)
         end
     end
     if #list == 0 then C.Refresh() return Tell(isAway and "circlenone" or "circleall") end
+    local small = not isAway and HQ.sv.smallroom and HQ.sv.smallroom[house] == true
+    if isAway then asked[house] = nil end
     local _, x, y, z = GetUnitRawWorldPosition("player")
     job = { house = house, away = isAway, list = list, index = 0, count = 0, failed = 0, noRoom = 0, nextAt = 0,
-        x = x, y = y, z = z, slots = slots, radius = slots and math.max(240, slots * 33) }
+        x = x, y = y, z = z, slots = slots, small = small, radius = slots and math.max(240, slots * 33) * (small and SMALL or 1) }
+    HQ.sv.setoutAt = HQ.sv.setoutAt or {}
+    if not isAway and #Mine(house, here) == 0 then HQ.sv.setoutAt[house] = { x = x, z = z } end       -- the middle, for "Bring them closer"
     Say(HQ.Say(isAway and "circleclearing" or "circlesetting"))
     C.Refresh()
     EVENT_MANAGER:RegisterForUpdate(EV, TICK_MS, Tick)
 end
 
-function C.SetOut() Begin(false) end
+-- He can't see walls. So he asks what sort of room it is, once for each home, and again after the stores were put away.
+-- The banker of a small room: called into the gap of the circle, and sent out again.
+local function BankerHere(here)
+    for id in pairs(here) do if IsBanker(id) then return id end end
+end
+function C.Banker()
+    local house = Here()
+    if not house or job or pull then return end
+    if HQ.job or HQ.Yard.IsBusy() then return Tell("yardlater") end
+    if GetHousingEditorMode() ~= HOUSING_EDITOR_MODE_DISABLED then return Tell("circleeditor") end
+    local here = Standing()
+    local id, ring = BankerHere(here), 0
+    local isAway = id ~= nil
+    for _, w in ipairs(Wanted(here, true)) do
+        if not IsBanker(w) then ring = ring + 1 elseif not id then id = w end
+    end
+    if not id then return Tell("bankernone") end
+    HQ.sv.setout = HQ.sv.setout or {}
+    HQ.sv.setout[house] = HQ.sv.setout[house] or {}
+    local slots, at = ring + GAP_SLOTS, (HQ.sv.setoutAt or {})[house]
+    local _, x, y, z = GetUnitRawWorldPosition("player")
+    job = { house = house, away = isAway, banker = true, small = true, list = { { id = id, slot = ring + (GAP_SLOTS + 1) / 2 } }, index = 0, count = 0,
+        failed = 0, noRoom = 0, nextAt = 0, x = at and at.x or x, y = y, z = at and at.z or z, slots = slots, radius = math.max(240, slots * 33) * SMALL }
+    C.Refresh()
+    EVENT_MANAGER:RegisterForUpdate(EV, TICK_MS, Tick)
+end
+
+-- in a small room, with his stores set out and no banker in sight?
+function C.BankerWaits()
+    local house = Here()
+    if not house or not IsSmall(house) then return false end
+    local here = Standing()
+    return #Mine(house, here) > 0 and BankerHere(here) == nil
+end
+
+-- A chest that stands half in a wall or a fireplace can't be opened, and he can't see either. So one press brings the
+-- vault and the chests he set out a step closer to the middle. The banker stays where he is.
+local function PullDone(key)
+    EVENT_MANAGER:UnregisterForUpdate(EV .. "Closer")
+    pull = nil
+    C.Refresh()
+    if key then Tell(key) end
+end
+local function PullTick()
+    if not pull then return EVENT_MANAGER:UnregisterForUpdate(EV .. "Closer") end
+    if Here() ~= pull.house then return PullDone() end
+    if GetHousingEditorMode() ~= HOUSING_EDITOR_MODE_DISABLED then return end
+    local m = pull.list[pull.index]
+    if not m then return PullDone(pull.moved > 0 and "circlecloser" or "circlenear") end
+    local x, y, z = HousingEditorGetFurnitureWorldPosition(m.id)
+    if not x or m.x and math.abs(x - m.x) + math.abs(z - m.z) < 3 or m.tries >= 4 then      -- there, gone, or stuck
+        if x and m.x and m.tries < 4 then pull.moved = pull.moved + 1 end
+        pull.index = pull.index + 1
+        return
+    end
+    if not m.x then
+        local dx, dz = x - pull.x, z - pull.z
+        local far = math.sqrt(dx * dx + dz * dz)
+        if far <= NEAREST + 2 then pull.index = pull.index + 1 return end
+        local keep = math.max(NEAREST, far - STEP) / far
+        m.x, m.z = zo_round(pull.x + dx * keep), zo_round(pull.z + dz * keep)
+    end
+    m.tries = m.tries + 1
+    local pitch, yaw, roll = HousingEditorGetFurnitureOrientation(m.id)
+    HousingEditorRequestChangePositionAndOrientation(m.id, m.x, y, m.z, pitch, yaw, roll)
+end
+function C.Closer()
+    local house = Here()
+    if not house or job or pull then return end
+    if HQ.job or HQ.sort or HQ.Yard.IsBusy() then return Tell("yardlater") end
+    if GetHousingEditorMode() ~= HOUSING_EDITOR_MODE_DISABLED then return Tell("circleeditor") end
+    local here, list = Standing(), {}
+    for _, id in ipairs(Mine(house, here)) do
+        if not IsBanker(id) then list[#list + 1] = { id = here[id], tries = 0 } end
+    end
+    if #list == 0 then return end
+    local at = (HQ.sv.setoutAt or {})[house]
+    local _, x, _, z = GetUnitRawWorldPosition("player")
+    pull = { house = house, list = list, index = 1, moved = 0, x = at and at.x or x, z = at and at.z or z }
+    C.Refresh()
+    EVENT_MANAGER:RegisterForUpdate(EV .. "Closer", 450, PullTick)
+end
+
+function C.SetOut()
+    local house = Here()
+    if not house or job or HQ.job or HQ.sort or HQ.Yard.IsBusy() or not HQ.Setup.IsDone() then return Begin(false) end
+    HQ.sv.smallroom = HQ.sv.smallroom or {}
+    if HQ.sv.smallroom[house] ~= nil and (asked[house] or #Mine(house, Standing()) > 0) then return Begin(false) end
+    local function Go(small)
+        HQ.Yard.Hide()
+        if Here() ~= house then return end
+        asked[house] = true
+        HQ.sv.smallroom[house] = small
+        Begin(false)
+    end
+    HQ.Yard.Show(HQ.Say("circleroom"), "Plenty of room", function() Go(false) end, "A small room", function() Go(true) end, "Not now", HQ.Yard.Hide)
+end
 function C.PutAway() Begin(true) end
-function C.IsBusy() return job ~= nil end
+function C.IsBusy() return job ~= nil or pull ~= nil end
 
 -- does any chest, or the vault, stand in this home? and if not, may he set them out?
 function C.AnyStore()
@@ -209,7 +315,10 @@ function C.Refresh()
     local house = HQ.Homes.icon and not HQ.Homes.icon:IsHidden() and Here()
     HQ.Piles.Refresh(house and not job)
     HQ.PickUp.Button(house and not job)
-    if not house or job then
+    HQ.Back.Refresh(HQ.Homes.icon and not HQ.Homes.icon:IsHidden() and not job)      -- in any home of yours, ticked or not
+    if not house or job or pull then
+        closer:SetHidden(true)
+        caller:SetHidden(true)
         out:SetHidden(true)
         away:SetHidden(true)
         return
@@ -218,6 +327,11 @@ function C.Refresh()
     for _, id in ipairs(Wanted(here)) do if not here[id] then missing = true end end
     out:SetHidden(not missing)
     away:SetHidden(#Mine(house, here) == 0)
+    -- only a banker he brought himself is his to send out
+    local banker = BankerHere(here)
+    caller:SetHidden(not IsSmall(house) or #Mine(house, here) == 0 or banker ~= nil and not ((HQ.sv.setout or {})[house] or {})[banker])
+    caller:SetText(banker and "Send the banker out" or "Call the banker")
+    closer:SetHidden(missing or #Mine(house, here) == 0)      -- it takes the place of "Set out the stores"
 end
 
 local function Button(name, text, tip, run, ...)
@@ -237,11 +351,15 @@ local function Button(name, text, tip, run, ...)
 end
 
 function C.Start()
-    out = Button("Out", "Set out the stores", "Stand somewhere open and level, away from the entrance. Your vault, a banker and your storage chests are set in a circle around you.",
+    out = Button("Out", "Set out the stores", "Stand somewhere open and level, away from the entrance; indoors, in the middle of the room. Your vault, a banker and your storage chests are set in a circle around you. He asks first how much room there is.",
         C.SetOut, BOTTOMRIGHT, HQ.Homes.icon, TOPRIGHT, 0, -6)
     away = Button("Away", "Put the stores away", "Puts away only what he set out here himself. Everything inside your chests stays safe.",
         C.PutAway, BOTTOMRIGHT, HQ.Homes.icon, TOPRIGHT, 0, -38)
-    C.out, C.away = out, away
+    closer = Button("CloserButton", "Bring them closer", "Won't a chest open? Then it stands too far into a wall or a fireplace. Each press brings the vault and the chests he set out a small step closer to the middle.",
+        C.Closer, BOTTOMRIGHT, HQ.Homes.icon, TOPRIGHT, 0, -6)
+    caller = Button("Caller", "Call the banker", "In a small room the banker waits outside, or his Talk would get in the way of every chest. Call him when it is his turn, and send him out again afterwards.",
+        C.Banker, BOTTOMRIGHT, HQ.Homes.icon, TOPRIGHT, 0, -166)
+    C.out, C.away, C.closer, C.caller = out, away, closer, caller
     EVENT_MANAGER:RegisterForEvent(EV, EVENT_HOUSING_FURNITURE_PLACED, function(_, _, id)
         if job and not job.away and job.waiting and job.waiting.id == id then Done(id) end
     end)

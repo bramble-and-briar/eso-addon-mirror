@@ -1,4 +1,4 @@
-# KoS Support Console (`KoS_SupportTracker`) v4.0.5
+# KoS Support Console (`KoS_SupportTracker`) v4.1.6
 
 Standalone Elder Scrolls Online tank & healer combat console designed to surpass Combat Metrics (CMX) for endgame support roles — with zero required dependencies.
 
@@ -35,7 +35,7 @@ Standalone Elder Scrolls Online tank & healer combat console designed to surpass
 - `/kosdiscord` — Open 1-click Discord summary export
 - `/koslock` — Lock/unlock HUD bar position
 - `/kosscale <0.7–1.4>` — Scale HUD bar
-- `/koshud` — Show/hide the Live HUD bar
+- `/koshud [auto|on|off]` (or `/kost hud [auto|on|off]`) — Cycle or set Live HUD & post-fight advice card visibility (`auto` shows on Tank/Healer, hides on DPS; background group tracking stays active)
 
 ## Credits & Disclosure
 Built for Kill On Sight Gaming (MIT License). Portions of development and QA auditing were assisted with AI tooling.

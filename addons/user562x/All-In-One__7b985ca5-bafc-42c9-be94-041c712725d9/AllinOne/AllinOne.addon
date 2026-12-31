@@ -1,6 +1,6 @@
 ## Title: All In One
 ## Author: user562
-## Version: 27
+## Version: 27.3
 ## APIVersion: 101048 101049 101050 101051
 ## SavedVariables: AllinOne_SavedVars AllinOne_CharVars AllinOne_AutoConsume AllinOne_VerticalBuffsDebuffs
 ## DependsOn: LibUser562>=46

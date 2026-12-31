@@ -3,11 +3,16 @@ local defaults={
     alchemy=true,alchemyShop=true,alchemyRolis=true,
     provisioning=true,provisioningShop=false,provisioningRolis=true,cook=false,
     enchanting=true,enchantingShop=false,enchantingRolis=true,enchant=false,
-    accept=true,showPrices=true,
+    accept=true,showPrices=true,workpieces={},weaponQuests={},
     show=true,shortOnly=false,rotate=true,x=94,y=24,scale=90,rows=9,
     empty=false,hideCombat=true,chat=true,brew=true,open=true,deliver=true,finishMap=true,receipts={},
     trade=true,flexStacks=true,autoBuy=false,tradeLimit=100000,incoming={},goals={}
 }
+for key,c in pairs(W.crafts) do
+    if c.gear then
+        defaults[key],defaults[c.auto],defaults[key.."Rolis"],defaults[key.."Shop"]=true,true,true,false
+    end
+end
 local function listen(id,handler)
     events:RegisterForEvent(W.name,id,handler)
 end
@@ -51,6 +56,8 @@ local function loaded(_,name)
     if not W.sv.receipts then W.sv.receipts={} end
     if not W.sv.incoming then W.sv.incoming={} end
     if not W.sv.goals then W.sv.goals={} end
+    W.sv.workpieces=W.sv.workpieces or {}
+    W.sv.weaponQuests=W.sv.weaponQuests or {}
     W.createPanel()
     W.settings(defaults)
     W.traderEvents(listen)
@@ -62,6 +69,8 @@ local function loaded(_,name)
     listen(EVENT_INVENTORY_FULL_UPDATE,W.changed)
     listen(EVENT_NON_COMBAT_BONUS_CHANGED,W.changed)
     listen(EVENT_RECIPE_LEARNED,W.recipeLearned)
+    listen(EVENT_SMITHING_TRAIT_RESEARCH_COMPLETED,W.changed)
+    listen(EVENT_STYLE_LEARNED,W.changed)
     listen(EVENT_CRAFTING_STATION_INTERACT,W.stationOpened)
     listen(EVENT_END_CRAFTING_STATION_INTERACT,W.stationClosed)
     listen(EVENT_CRAFT_COMPLETED,W.craftComplete)

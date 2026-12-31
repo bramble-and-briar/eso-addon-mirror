@@ -134,14 +134,16 @@ function KelaPadUI.GetActiveSeasonalEvents()
     return BuildEvents(cachedPins, scheduled)
 end
 
-EVENT_MANAGER:RegisterForEvent("KelaPadUI_SeasonalEvents", EVENT_HOLIDAYS_CHANGED, function()
-    needsScan = true
-end)
+function KelaPadUI.SetupSeasonalEvents()
+    EVENT_MANAGER:RegisterForEvent("KelaPadUI_SeasonalEvents", EVENT_HOLIDAYS_CHANGED, function()
+        needsScan = true
+    end)
 
--- Refresh old results at the end of a loading screen, where the scan cannot be noticed.
--- Without an earlier scan nothing uses the result, for example with the dashboard off.
-EVENT_MANAGER:RegisterForEvent("KelaPadUI_SeasonalEvents", EVENT_PLAYER_ACTIVATED, function()
-    if scannedAt and (needsScan or GetTimeStamp() - scannedAt >= RESCAN_SECONDS) then
-        ScanEventPins(IsNamedBySchedule(GetScheduledEvents(GetTimeStamp())))
-    end
-end)
+    -- Refresh old results at the end of a loading screen, where the scan cannot be noticed.
+    -- Without an earlier scan nothing uses the result, for example with the dashboard off.
+    EVENT_MANAGER:RegisterForEvent("KelaPadUI_SeasonalEvents", EVENT_PLAYER_ACTIVATED, function()
+        if scannedAt and (needsScan or GetTimeStamp() - scannedAt >= RESCAN_SECONDS) then
+            ScanEventPins(IsNamedBySchedule(GetScheduledEvents(GetTimeStamp())))
+        end
+    end)
+end

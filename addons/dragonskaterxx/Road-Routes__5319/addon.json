@@ -18,7 +18,7 @@
     "RoadRoute"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5319/",
-  "fingerprint": "863b00c92d6c0f9c5981bd0c08d4c8760122d461f1d08d8f4b5f58fd299f013a",
+  "fingerprint": "c46db46c1034b0673f8adaa94c3c301384e520603daf24ddacbb410a81ba9a57",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19884.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw19883.jpg",
@@ -31,11 +31,11 @@
   "source_id": "5319",
   "source_url": "https://www.esoui.com/downloads/info5319-RoadRoutes.html",
   "stats": {
-    "downloads": 24,
+    "downloads": 63,
     "favorites": 0,
-    "monthly_downloads": 3
+    "monthly_downloads": 35
   },
   "title": "Road Routes",
-  "updated_at": 1798494271000,
-  "version": "0.3.1"
+  "updated_at": 1798677247000,
+  "version": "0.4.13"
 }

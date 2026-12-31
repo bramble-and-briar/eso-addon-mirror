@@ -1,0 +1,7 @@
+<GuiXml>
+    <Controls>
+        <!-- The checklist screen: the stock gamepad list screen (header and one list in quadrant 1).
+             Wired up in AttunableStationChecklistScreen.lua the first time it opens. -->
+        <TopLevelControl name="AttunableStationChecklist_GamepadTopLevel" inherits="ZO_Gamepad_ParametricList_Screen" />
+    </Controls>
+</GuiXml>

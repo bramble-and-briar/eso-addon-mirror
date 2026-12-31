@@ -1,6 +1,6 @@
 -- Remp Build Sheet - standalone, gamepad-first.
 -- No saved variables, no polling or callbacks for game data while closed.
-local R = { name = "RempBuildSheet", sceneName = "rempBuildSheetScene", version = "0.1.26" }
+local R = { name = "RempBuildSheet", sceneName = "rempBuildSheetScene", version = "0.1.38" }
 RempBuildSheet = R
 local W, H = 1920, 1080
 local C = {
@@ -25,6 +25,13 @@ local function safe(fn, ...)
     if ok then return a,b,c,e,f,g,h,i,j,k,l,m,n end
     return nil
 end
+-- Custom labels follow the game's text language; native API strings stay native.
+local language = safe(GetCVar, "language.2")
+local locale = type(language)=="string" and language:lower() or ""
+local japanese = locale=="" or locale=="jp" or locale=="ja" or locale=="ja-jp"
+local function L(jp,en) return japanese and jp or en end
+local numberSize = japanese and 25 or 22
+local slashSize = japanese and 20 or 18
 local function nz(s) return type(s) == "string" and s ~= "" end
 local function str(s) return s == nil and "" or tostring(s) end
 local function format(s)
@@ -50,21 +57,21 @@ local function quality(link)
     return C.white
 end
 local slots = {
-    {"利き手",EQUIP_SLOT_MAIN_HAND,1}, {"逆手",EQUIP_SLOT_OFF_HAND,1}, {"毒",EQUIP_SLOT_POISON,1},
-    {"利き手",EQUIP_SLOT_BACKUP_MAIN,2}, {"逆手",EQUIP_SLOT_BACKUP_OFF,2}, {"毒",EQUIP_SLOT_BACKUP_POISON,2},
-    {"頭",EQUIP_SLOT_HEAD,3}, {"胴",EQUIP_SLOT_CHEST,3}, {"肩",EQUIP_SLOT_SHOULDERS,3},
-    {"腰",EQUIP_SLOT_WAIST,3}, {"手",EQUIP_SLOT_HAND,3}, {"脚",EQUIP_SLOT_LEGS,3}, {"足",EQUIP_SLOT_FEET,3},
-    {"首",EQUIP_SLOT_NECK,4}, {"指輪",EQUIP_SLOT_RING1,4}, {"指輪",EQUIP_SLOT_RING2,4},
+    {L("利き手","Main"),EQUIP_SLOT_MAIN_HAND,1}, {L("逆手","Off"),EQUIP_SLOT_OFF_HAND,1}, {L("毒","Poison"),EQUIP_SLOT_POISON,1},
+    {L("利き手","Main"),EQUIP_SLOT_BACKUP_MAIN,2}, {L("逆手","Off"),EQUIP_SLOT_BACKUP_OFF,2}, {L("毒","Poison"),EQUIP_SLOT_BACKUP_POISON,2},
+    {L("頭","Head"),EQUIP_SLOT_HEAD,3}, {L("胴","Chest"),EQUIP_SLOT_CHEST,3}, {L("肩","Shoulder"),EQUIP_SLOT_SHOULDERS,3},
+    {L("腰","Waist"),EQUIP_SLOT_WAIST,3}, {L("手","Hands"),EQUIP_SLOT_HAND,3}, {L("脚","Legs"),EQUIP_SLOT_LEGS,3}, {L("足","Feet"),EQUIP_SLOT_FEET,3},
+    {L("首","Neck"),EQUIP_SLOT_NECK,4}, {L("指輪","Ring"),EQUIP_SLOT_RING1,4}, {L("指輪","Ring"),EQUIP_SLOT_RING2,4},
 }
 local statDefs = {
-    {"STAT_MAGICKA_MAX","STAT_MAGICKA_REGEN_COMBAT",C.blue,"最大マジカ","マジカ再生"},
-    {"STAT_HEALTH_MAX","STAT_HEALTH_REGEN_COMBAT",C.red,"最大体力","体力再生"},
-    {"STAT_STAMINA_MAX","STAT_STAMINA_REGEN_COMBAT",C.green,"最大スタミナ","スタミナ再生"},
-    {"STAT_SPELL_POWER","STAT_POWER",nil,"呪文ダメージ","武器ダメージ"},
-    {"STAT_SPELL_CRITICAL","STAT_CRITICAL_STRIKE",nil,"呪文クリティカル","武器クリティカル"},
-    {"STAT_SPELL_PENETRATION","STAT_PHYSICAL_PENETRATION",nil,"呪文貫通","物理貫通"},
-    {"STAT_SPELL_RESIST","STAT_PHYSICAL_RESIST",nil,"呪文耐性","物理耐性"},
-    {"STAT_CRITICAL_RESISTANCE",nil,nil,"クリティカル耐性",""},
+    {"STAT_MAGICKA_MAX","STAT_MAGICKA_REGEN_COMBAT",C.blue,L("最大マジカ","Maximum Magicka"),L("マジカ再生","Magicka Recovery")},
+    {"STAT_HEALTH_MAX","STAT_HEALTH_REGEN_COMBAT",C.red,L("最大体力","Maximum Health"),L("体力再生","Health Recovery")},
+    {"STAT_STAMINA_MAX","STAT_STAMINA_REGEN_COMBAT",C.green,L("最大スタミナ","Maximum Stamina"),L("スタミナ再生","Stamina Recovery")},
+    {"STAT_SPELL_POWER","STAT_POWER",nil,L("呪文ダメージ","Spell Damage"),L("武器ダメージ","Weapon Damage")},
+    {"STAT_SPELL_CRITICAL","STAT_CRITICAL_STRIKE",nil,L("呪文クリティカル","Spell Critical"),L("武器クリティカル","Weapon Critical")},
+    {"STAT_SPELL_PENETRATION","STAT_PHYSICAL_PENETRATION",nil,L("呪文貫通","Spell Penetration"),L("物理貫通","Physical Penetration")},
+    {"STAT_SPELL_RESIST","STAT_PHYSICAL_RESIST",nil,L("呪文耐性","Spell Resistance"),L("物理耐性","Physical Resistance")},
+    {"STAT_CRITICAL_RESISTANCE",nil,nil,L("クリティカル耐性","Critical Resistance"),""},
 }
 local disciplineColors = {[CHAMPION_DISCIPLINE_TYPE_WORLD or -1]=C.craft,
     [CHAMPION_DISCIPLINE_TYPE_COMBAT or -2]=C.combat,[CHAMPION_DISCIPLINE_TYPE_CONDITIONING or -3]=C.fitness}
@@ -81,7 +88,7 @@ local function collectGear(s)
         "WEAPONTYPE_TWO_HANDED_HAMMER","WEAPONTYPE_TWO_HANDED_SWORD"}) do
         if _G[key] then twoHand[_G[key]]=true end
     end
-    local ar={[ARMORTYPE_LIGHT or -1]="軽",[ARMORTYPE_MEDIUM or -2]="中",[ARMORTYPE_HEAVY or -3]="重"}
+    local ar={[ARMORTYPE_LIGHT or -1]=L("軽","L"),[ARMORTYPE_MEDIUM or -2]=L("中","M"),[ARMORTYPE_HEAVY or -3]=L("重","H")}
     for i,def in ipairs(slots) do
         local label,slot,group=def[1],def[2],def[3]
         local link=slot and safe(GetItemLink,BAG_WORN,slot,LINK_STYLE_DEFAULT) or ""
@@ -92,7 +99,9 @@ local function collectGear(s)
             a.active=(group==s.activeBar)
             local sub={}
             local weight=ar[safe(GetItemLinkArmorType,link)]
-            if weight then sub[#sub+1]=weight end
+            if weight then
+                if japanese then sub[#sub+1]=weight else a.weight=weight end
+            end
             local trait=safe(GetItemLinkTraitInfo,link)
             if trait and trait~=ITEM_TRAIT_TYPE_NONE then
                 local name=loc("SI_ITEMTRAITTYPE", "", trait); if nz(name) then sub[#sub+1]=name end
@@ -366,7 +375,7 @@ function R:Capture()
     local bar=safe(GetActiveHotbarCategory)
     s.activeBar=bar==HOTBAR_CATEGORY_PRIMARY and 1 or bar==HOTBAR_CATEGORY_BACKUP and 2 or 0
     -- Capture all data once, before making any layout or tooltip.
-    for _,task in ipairs({{"能力",collectStats},{"効果",collectEffects},{"装備",collectGear},{"スキル",collectSkills},{"CP",collectCP},{"クラス",collectClass}}) do
+    for _,task in ipairs({{L("能力","Stats"),collectStats},{"効果",collectEffects},{L("装備","Equipment"),collectGear},{L("スキル","Skills"),collectSkills},{"CP",collectCP},{L("クラス","Class"),collectClass}}) do
         local ok,err=pcall(task[2],s); if not ok then report(task[1],err) end
     end
     self.snapshot=s
@@ -444,37 +453,51 @@ local function ratioParts(value)
 end
 -- Tight advances calibrated for the PS5 condensed numeral font.
 -- Extra control width prevents clipping without widening the visible spacing.
-local function compactRatioMetrics(left,right)
+function R:CompactRatioMetrics(left,right)
     local lw,rw=#left*9,#right*9
     local slashW=6
+    if not japanese then
+        -- Measure real glyph advances instead of applying the Japanese
+        -- fixed pitch. Leave a little clearance on both sides of the slash.
+        local function advance(value,size,fallback)
+            local actual=self:MeasureTextWidth(value,size)
+            return math.ceil(actual and actual>0 and actual or fallback)+2
+        end
+        lw=advance(left,numberSize,#left*10)
+        slashW=advance("/",slashSize,7)
+        rw=advance(right,numberSize,#right*10)
+    end
     return {left=left,right=right,lw=lw,rw=rw,slashW=slashW,countW=lw+slashW+rw}
 end
 function R:DrawCompactRatio(x,y,h,prefix,color)
-    self:Text(x,y,prefix.lw+8,h,prefix.left,25,color,TEXT_ALIGN_LEFT,1)
-    self:Text(x+prefix.lw,y,prefix.slashW+8,h,"/",20,color,TEXT_ALIGN_LEFT,1)
-    self:Text(x+prefix.lw+prefix.slashW,y,prefix.rw+8,h,prefix.right,25,color,TEXT_ALIGN_LEFT,1)
+    local extra=japanese and 8 or 0
+    self:Text(x,y,prefix.lw+extra,h,prefix.left,numberSize,color,TEXT_ALIGN_LEFT,1)
+    self:Text(x+prefix.lw,y,prefix.slashW+extra,h,"/",slashSize,color,TEXT_ALIGN_LEFT,1)
+    self:Text(x+prefix.lw+prefix.slashW,y,prefix.rw+extra,h,prefix.right,numberSize,color,TEXT_ALIGN_LEFT,1)
 end
 function R:RatioMetrics(value)
     local l,r,before,after=ratioParts(value)
     if not l then return nil end
     local function width(v,size,fallback)
         local actual=self:MeasureTextWidth(v,size)
-        return math.ceil(actual and actual>0 and actual or fallback)+2
+        return math.ceil(actual and actual>0 and actual or fallback)+(japanese and 2 or 1)
     end
-    local lw,sw,rw=width(l,25,#l*9),width("/",20,6),width(r,25,#r*9)
+    -- Native English glyphs are narrow; keep a small but consistent visual gap.
+    if not japanese then before=before>0 and 1 or 0; after=after>0 and 1 or 0 end
+    local lw,sw,rw=width(l,numberSize,#l*(japanese and 9 or 8)),width("/",slashSize,japanese and 6 or 5),width(r,numberSize,#r*(japanese and 9 or 8))
     return {l=l,r=r,lw=lw,sw=sw,rw=rw,before=before,after=after,w=lw+sw+rw+before+after}
 end
 function R:DrawRatio(x,y,w,h,value,align,metrics,color)
     color=color or C.white
     local m=metrics or self:RatioMetrics(value)
     if not m or m.w>w then
-        self:Text(x,y,w,h,value,25,color,align,1)
+        self:Text(x,y,w,h,value,numberSize,color,align,1)
         return
     end
     local left=align==TEXT_ALIGN_RIGHT and x+w-m.w or x
-    self:Text(left,y,m.lw,h,m.l,25,color,TEXT_ALIGN_LEFT,1)
-    self:Text(left+m.lw+m.before,y,m.sw,h,"/",20,color,TEXT_ALIGN_CENTER,1)
-    self:Text(left+m.lw+m.before+m.sw+m.after,y,m.rw,h,m.r,25,color,TEXT_ALIGN_RIGHT,1)
+    self:Text(left,y,m.lw,h,m.l,numberSize,color,TEXT_ALIGN_LEFT,1)
+    self:Text(left+m.lw+m.before,y,m.sw,h,"/",slashSize,color,TEXT_ALIGN_CENTER,1)
+    self:Text(left+m.lw+m.before+m.sw+m.after,y,m.rw,h,m.r,numberSize,color,TEXT_ALIGN_RIGHT,1)
 end
 function R:Rect(x,y,w,h,color)
     self.drawOrder=(self.drawOrder or 0)+1
@@ -516,13 +539,25 @@ function R:AddFocus(col,a,x,y,w,h)
 end
 local LEFT={x=38,w=620}; local MID={x=683,w=472}; local RIGHT={x=1180,w=702}
 local HEADER_Y=66; local BODY_SHIFT=12; local TOP=104; local BOTTOM=1007
--- Native PS5 keybind strip starts above our own footer.
+-- Native PS5 keybind strip supplies the only bottom boundary.
+-- Match the 11 UI-unit gap between the top line and vertical dividers.
+local DIVIDER_BOTTOM=983
 local SKILL_BOTTOM=988
+-- Keep the full effect row and focus border above the native keybind strip.
+local EFFECT_BOTTOM=SKILL_BOTTOM
 function R:DrawGear(s)
     local x,w=LEFT.x,LEFT.w
-    self:Heading(x,HEADER_Y,w,"装備")
+    self:Heading(x,HEADER_Y,w,L("装備","Equipment"))
     local y=TOP
     local rows={}
+    local weightW=0
+    if not japanese then
+        -- One shared column width, even for different H/M/L glyph advances.
+        for _,letter in ipairs({"H","M","L"}) do
+            weightW=math.max(weightW,self:MeasureTextWidth(letter,17) or 0)
+        end
+        weightW=math.ceil(math.max(weightW,8))+6
+    end
     local total=15+3*20
     for i,a in ipairs(s.gear) do
         local name=self:Text(x+115,0,w-120,64,a.name,25,a.color,TEXT_ALIGN_LEFT,2)
@@ -534,7 +569,7 @@ function R:DrawGear(s)
     local excess=math.max(0,total-(BOTTOM-TOP))
     for i,a in ipairs(s.gear) do
         if i==4 or i==7 or i==14 then y=y+5 end
-        local section=({[1]="武器",[7]="防具",[14]="アクセサリー"})[i]
+        local section=({[1]=L("武器","Weapons"),[7]=L("防具","Armor"),[14]=L("アクセサリー","Accessories")})[i]
         if section then
             self:Text(x,y,w,20,section,21,C.gold)
             y=y+20
@@ -549,14 +584,19 @@ function R:DrawGear(s)
         self:Icon(x+65,y+math.floor((rowH-40)/2),40,a,a.active and C.gold or C.gray)
         local nameH=math.min(rowH-18,row.nh)
         anchor(row.name,self.canvas,x+115,y,w-120,nameH)
-        self:Text(x+115,y+nameH,w-120,rowH-nameH,a.sub,17,C.muted)
+        if not japanese and a.weight then
+            self:Text(x+115,y+nameH,weightW-4,rowH-nameH,a.weight,17,C.muted)
+            self:Text(x+115+weightW,y+nameH,w-120-weightW,rowH-nameH,a.sub,17,C.muted)
+        else
+            self:Text(x+115,y+nameH,w-120,rowH-nameH,a.sub,17,C.muted)
+        end
         self:AddFocus(1,a,x,y,w,rowH)
         y=y+rowH
     end
 end
 function R:DrawSkills(s)
     local x,w=MID.x,MID.w
-    self:Heading(x,HEADER_Y,w,"スキル")
+    self:Heading(x,HEADER_Y,w,L("スキル","Skills"))
     local y=TOP
     local rows={{},{}}
     local total=0
@@ -574,7 +614,7 @@ function R:DrawSkills(s)
     local fixed=fixedBase+classRow*5
     local excess=math.max(0,total+fixed-(SKILL_BOTTOM-TOP))
     for i,bar in ipairs(s.skills) do
-        self:Text(x,y,w,26,loc("SI_HOTBARCATEGORY",i==1 and "主要武器" or "予備武器",i==1 and HOTBAR_CATEGORY_PRIMARY or HOTBAR_CATEGORY_BACKUP),21,C.muted)
+        self:Text(x,y,w,26,loc("SI_HOTBARCATEGORY",i==1 and L("主要武器","Primary") or L("予備武器","Backup"),i==1 and HOTBAR_CATEGORY_PRIMARY or HOTBAR_CATEGORY_BACKUP),21,C.muted)
         y=y+29
         for j,a in ipairs(bar) do
             local row=rows[i][j]
@@ -594,7 +634,7 @@ function R:DrawSkills(s)
     end
     y=y+6
     self:Rect(x,y,w,1,C.line); y=y+13
-    self:Heading(x,y,w,"クラス"); y=y+32
+    self:Heading(x,y,w,L("クラス","Class")); y=y+32
     for i=1,3 do
         local a=s.classLines[i]
         if a then
@@ -604,7 +644,7 @@ function R:DrawSkills(s)
         y=y+classRow
     end
     y=y+10
-    self:Heading(x,y,w,"クラスマスタリー"); y=y+32
+    self:Heading(x,y,w,L("クラスマスタリー","Class Mastery")); y=y+32
     for i=1,2 do
         local a=s.mastery[i]
         if a then
@@ -627,11 +667,11 @@ local function advancedRows(stats)
     for i,a in ipairs(stats) do
         local prev=stats[i-1]
         local nextSection=section
-        if section==1 and (is(a,"CRITICAL_DAMAGE") or contains(a,"クリティカルダメージ")
+        if section==1 and (is(a,"CRITICAL_DAMAGE") or (contains(a,"クリティカルダメージ") or contains(a,"Critical Damage"))
                 or (prev and is(prev,"POISON_RESIST"))) then
             nextSection=2
         end
-        if nextSection<=2 and (is(a,"COIN_BONUS") or contains(a,"ゴールド")) then
+        if nextSection<=2 and (is(a,"COIN_BONUS") or (contains(a,"ゴールド") or contains(a,"Gold"))) then
             nextSection=3
         end
         local row=rows[#rows]
@@ -647,18 +687,26 @@ end
 local function statRowHeight(rows)
     return math.max(29,math.min(39,math.floor((BOTTOM-TOP-56)/math.max(1,#rows))))
 end
-local function mundusStatValue(s,stat,value)
-    if not stat or not s.mundusStats[stat] or not nz(value) or value=="—" then return value end
+function R:DrawStatValue(s,stat,x,y,w,h,value)
+    local label=self:Text(x,y,w,h,value,numberSize,C.white,TEXT_ALIGN_RIGHT)
+    if not stat or not s.mundusStats[stat] or not nz(value) or value=="—" then return end
     local icon=type(ZO_STAT_MUNDUS_ICONS)=="table" and ZO_STAT_MUNDUS_ICONS[MUNDUS_STONE_INVALID]
-    if not nz(icon) then return value end
-    -- Native icon glyph and native size; the entire inline value stays right aligned.
-    return safe(zo_iconTextFormatNoSpace,icon,24,24,value,true) or
-        ("|t24:24:"..icon.."|t"..value)
+    if not nz(icon) then return end
+    local width=safe(label.GetTextWidth,label)
+    if type(width)=="number" and width>0 and width+18<=w then
+        -- A separate label preserves the original texture baseline while
+        -- shifting only the glyph upward. The number keeps its right anchor.
+        self:Text(x+w-width-24,y-1,24,h,"|t18:18:"..icon.."|t",25,C.white,TEXT_ALIGN_RIGHT)
+    else
+        -- If measuring is unavailable, keep the correctly aligned inline value.
+        label:SetText(safe(zo_iconTextFormatNoSpace,icon,18,18,value,true) or
+            ("|t18:18:"..icon.."|t"..value))
+    end
 end
 function R:DrawStats(s)
     local x,w=RIGHT.x,RIGHT.w
-    self:Heading(x,HEADER_Y,w,"能力")
-    local attrs={"マジカ","体力","スタミナ"}
+    self:Heading(x,HEADER_Y,w,L("能力","Stats"))
+    local attrs={L("マジカ","Magicka"),L("体力","Health"),L("スタミナ","Stamina")}
     local icons={
         "/esoui/art/characterwindow/Gamepad/gp_characterSheet_magickaIcon.dds",
         "/esoui/art/characterwindow/Gamepad/gp_characterSheet_healthIcon.dds",
@@ -667,11 +715,21 @@ function R:DrawStats(s)
     for i=1,3 do
         local xx=x+(i-1)*w/3
         local labelW=i==3 and 82 or (i==1 and 62 or 42)
-        local groupW=32+5+labelW+4+24
+        local valueW=24
+        if not japanese then
+            local measured=self:MeasureTextWidth(attrs[i],22)
+            local value=self:MeasureTextWidth(str(s.attributes[i]),22)
+            if value and value>0 then valueW=math.ceil(value)+2 end
+            -- Do not inherit the Japanese minimum widths: they cause
+            -- uneven blank space between English names and their values.
+            local fallback=({51,42,51})[i]
+            labelW=math.min(w/3-41-valueW,math.ceil(measured and measured>0 and measured or fallback)+2)
+        end
+        local groupW=32+5+labelW+4+valueW
         local start=xx+(w/3-groupW)/2
         self:Texture(start,92+BODY_SHIFT,32,32,icons[i])
         self:Text(start+37,90+BODY_SHIFT,labelW,36,attrs[i],22,C.muted)
-        self:Text(start+37+labelW+4,90+BODY_SHIFT,24,36,s.attributes[i],26,C.white,TEXT_ALIGN_LEFT)
+        self:Text(start+37+labelW+4,90+BODY_SHIFT,valueW,36,s.attributes[i],japanese and 26 or 22,C.white,TEXT_ALIGN_LEFT)
     end
     local setRows={}
     local cellW=w/3
@@ -681,7 +739,7 @@ function R:DrawStats(s)
     local prefixes={}
     for i,entry in ipairs(s.sets) do
         local left,right=str(entry.current),str(entry.max)
-        local prefix=compactRatioMetrics(left,right)
+        local prefix=self:CompactRatioMetrics(left,right)
         prefix.nameW=cellW-12-prefix.countW-7
         prefixes[i]=prefix
     end
@@ -713,15 +771,15 @@ function R:DrawStats(s)
     for i,a in ipairs(s.stats) do
         if i==4 or i==7 then y=y+14 end
         self:Text(x,y,246,rowH,a[1],22,C.muted)
-        self:Text(x+232,y,90,rowH,mundusStatValue(s,a.leftType,a[2]),25,C.white,TEXT_ALIGN_RIGHT)
+        self:DrawStatValue(s,a.leftType,x+232,y,90,rowH,a[2])
         self:Text(x+366,y,238,rowH,a[3],22,C.muted)
-        self:Text(x+590,y,96,rowH,mundusStatValue(s,a.rightType,a[4]),25,C.white,TEXT_ALIGN_RIGHT)
+        self:DrawStatValue(s,a.rightType,x+590,y,96,rowH,a[4])
         y=y+rowH
     end
     -- The last stat's center-to-divider distance matches the attributes above.
     y=y+(attrLine-attrCenter)-rowH/2
     self:Rect(x,y,w,1,C.line); y=y+13
-    self:Heading(x,y,w,"チャンピオン"); y=y+40
+    self:Heading(x,y,w,L("チャンピオン","Champion")); y=y+40
     local groupW=w/3
     local cpStep=rowH
     for idx,group in ipairs(s.cp) do
@@ -746,7 +804,7 @@ function R:DrawStats(s)
     self:Rect(x,y,w,1,C.line); y=y+13
     local count=#s.sets
     local setHeadingY=y
-    self:Heading(x,y,w,"装備セット")
+    self:Heading(x,y,w,L("装備セット","Item Sets"))
     y=y+32
     local limit=0
     local setCenter=y+setRows[1]/2
@@ -774,8 +832,8 @@ function R:DrawStats(s)
     end
     y=y+12
     self:Rect(x,y,w,1,C.line); y=y+13
-    self:Heading(x,y,w/2-12,"ムンダス")
-    self:Heading(x+w/2,y,w/2,"呪い")
+    self:Heading(x,y,w/2-12,L("ムンダス","Mundus"))
+    self:Heading(x+w/2,y,w/2,L("呪い","Curse"))
     y=y+32
     for i,name in ipairs(s.mundus) do
         self:Text(x,y+(i-1)*32,w/2-12,32,name,25,C.white)
@@ -784,7 +842,7 @@ function R:DrawStats(s)
 end
 function R:DrawAdvanced(s)
     local x,w=RIGHT.x,RIGHT.w
-    self:Heading(x,HEADER_Y,w,"高度なスタッツ")
+    self:Heading(x,HEADER_Y,w,L("高度なスタッツ","Advanced Stats"))
     local rows=advancedRows(s.advanced)
     -- Match the normal stat and champion row rhythm.
     local rowH=s.statRowH or statRowHeight(rows)
@@ -821,13 +879,13 @@ function R:DrawAdvanced(s)
             if m then
                 self:DrawRatio(xx+colW-valW,yy,valW,rowH,a.value,TEXT_ALIGN_RIGHT,m)
             else
-                self:Text(xx+colW-valW,yy,valW,rowH,a.value,25,C.white,TEXT_ALIGN_RIGHT,2)
+                self:Text(xx+colW-valW,yy,valW,rowH,a.value,numberSize,C.white,TEXT_ALIGN_RIGHT,2)
             end
         end
         yy=yy+rowH
     end
     if self.advMax>0 then
-        self:Text(x,BOTTOM-25,w,25,"右スティック  スクロール",17,C.muted,TEXT_ALIGN_RIGHT)
+        self:Text(x,BOTTOM-25,w,25,L("右スティック  スクロール","Right Stick  Scroll"),17,C.muted,TEXT_ALIGN_RIGHT)
     end
 end
 function R:MakeEffectList(s)
@@ -836,18 +894,18 @@ function R:MakeEffectList(s)
         list[#list+1]={heading=group.name,color=group.color,h=27}
         for _,a in ipairs(group.items) do list[#list+1]={data=a,h=42} end
     end
-    list[#list+1]={heading="有効な効果",color=C.gold,h=36}
+    list[#list+1]={heading=L("有効な効果","Active Effects"),color=C.gold,h=36}
     for _,a in ipairs(s.effects) do list[#list+1]={data=a,h=43} end
     self.effectRows=list
     self.effectItems={}
     for i,r in ipairs(list) do if r.data then self.effectItems[#self.effectItems+1]=i end end
 end
 function R:DrawEffects(s)
-    local x,w=MID.x,MID.w; self:Heading(x,HEADER_Y,w,"チャンピオン・有効な効果")
+    local x,w=MID.x,MID.w; self:Heading(x,HEADER_Y,w,L("チャンピオン・有効な効果","Champion / Active Effects"))
     local y=TOP
     local first=self.effectOffset or 1
     for i=first,#self.effectRows do
-        local r=self.effectRows[i]; if y+r.h>BOTTOM then break end
+        local r=self.effectRows[i]; if y+r.h>EFFECT_BOTTOM then break end
         if r.heading then
             self:Text(x,y,w,r.h,r.heading,22,r.color)
         else
@@ -860,10 +918,10 @@ function R:DrawEffects(s)
             if points then
                 local left,right=ratioParts(points)
                 if left then
-                    local prefix=compactRatioMetrics(left,right)
+                    local prefix=self:CompactRatioMetrics(left,right)
                     self:DrawCompactRatio(x+w-1-prefix.countW,y,r.h,prefix,C.muted)
                 else
-                    self:Text(x+w-pointW-1,y,pointW,r.h,points,25,C.muted,TEXT_ALIGN_RIGHT,1)
+                    self:Text(x+w-pointW-1,y,pointW,r.h,points,numberSize,C.muted,TEXT_ALIGN_RIGHT,1)
                 end
             end
             self:AddFocus(2,a,x,y,w,r.h); self.targets[2][#self.targets[2]].sourceIndex=i
@@ -880,8 +938,8 @@ function R:DetailBlocks(a)
     if a.kind=="item" then
         local weapon=safe(GetItemLinkWeaponPower,a.link)
         local armor=safe(GetItemLinkArmorRating,a.link,true)
-        if type(weapon)=="number" and weapon>0 then add("武器ダメージ",str(weapon))
-        elseif type(armor)=="number" and armor>0 then add("防御力",str(armor)) end
+        if type(weapon)=="number" and weapon>0 then add(L("武器ダメージ","Weapon Damage"),str(weapon))
+        elseif type(armor)=="number" and armor>0 then add(L("防御力","Armor"),str(armor)) end
         local _,enchant,desc=safe(GetItemLinkEnchantInfo,a.link)
         add(format(enchant),format(desc))
         local trait,traitDesc=safe(GetItemLinkTraitInfo,a.link)
@@ -913,16 +971,16 @@ function R:DetailBlocks(a)
             if type(cost)=="number" and cost>0 then
                 local actual=mechanic and safe(GetAbilityCost,a.id,mechanic,nil,"player")
                 local resource=loc("SI_COMBATMECHANICFLAGS","",mechanic)
-                lines[#lines+1]="消費  "..str(actual or cost)..(nz(resource) and "  "..resource or "")
+                lines[#lines+1]=L("消費  ","Cost  ")..str(actual or cost)..(nz(resource) and "  "..resource or "")
             end
-            if nz(target) then lines[#lines+1]="対象  "..format(target) end
-            if type(cast)=="number" then lines[#lines+1]="詠唱時間  "..(cast>0 and str(cast/1000).."秒" or "即時") end
-            if type(range)=="number" and range>0 then lines[#lines+1]="射程  "..str(range/100).."m" end
-            if type(duration)=="number" and duration>0 then lines[#lines+1]="持続時間  "..str(duration/1000).."秒" end
+            if nz(target) then lines[#lines+1]=L("対象  ","Target  ")..format(target) end
+            if type(cast)=="number" then lines[#lines+1]=L("詠唱時間  ","Cast Time  ")..(cast>0 and str(cast/1000)..L("秒"," sec") or L("即時","Instant")) end
+            if type(range)=="number" and range>0 then lines[#lines+1]=L("射程  ","Range  ")..str(range/100).."m" end
+            if type(duration)=="number" and duration>0 then lines[#lines+1]=L("持続時間  ","Duration  ")..str(duration/1000)..L("秒"," sec") end
             add("",table.concat(lines,"\n"),C.muted)
         elseif a.kind=="cp" then
             local points=cpPointText(a)
-            if points then add("使用ポイント",points) end
+            if points then add(L("使用ポイント","Points Spent"),points) end
         end
         add("",a.desc or "")
     end
@@ -933,10 +991,10 @@ end
 function R:HideNativePointLabels()
     for _,label in ipairs(self.nativePointLabels or {}) do safe(label.SetHidden,label,true) end
 end
-function R:ShowNativePointLabels(manager,slot,status,value)
+function R:ShowNativePointLabels(manager,slot,status,value,compactHeader)
     self:HideNativePointLabels()
     local l,r=ratioParts(value)
-    if not l then return end
+    if not l and not (compactHeader and nz(str(value))) then return end
     local ok=pcall(function()
         local container=manager:GetTooltipContainer(slot)
         local parent=container and container.statusLabelValue
@@ -948,15 +1006,24 @@ function R:ShowNativePointLabels(manager,slot,status,value)
         if not nz(nativeFont) or type(height)~="number" or height<=0 or type(available)~="number" or available<=0 then return end
         local smallFont=nativeSize and nativeSize>=40 and "ZoFontGamepad34" or
             nativeSize and nativeSize>=32 and "ZoFontGamepad27" or "ZoFontGamepad22"
+        local header=compactHeader and container.statusLabel or nil
+        if compactHeader then
+            -- Use a middle size between the stock heading (27) and value (42).
+            -- Both ordinal skills and the Ultimate use the same value sizing.
+            if not header then return end
+            nativeFont="ZoFontGamepad34"
+            smallFont="ZoFontGamepad27"
+        end
         if self.nativePointParent~=parent then
             self.nativePointParent=parent
             self.nativePointLabels={}
         end
         local labels=self.nativePointLabels
-        local pieces={l,"/",r}
+        local pieces=l and {l,"/",r} or {str(value)}
         local widths={}
         local total=0
-        for i=1,3 do
+        local compactHeight=height
+        for i=1,#pieces do
             local c=labels[i]
             if not c then
                 c=wm:CreateControl(nil,parent,CT_LABEL)
@@ -964,29 +1031,39 @@ function R:ShowNativePointLabels(manager,slot,status,value)
                 labels[i]=c
             end
             c:SetFont(i==2 and smallFont or nativeFont)
+            if compactHeader and i==1 then
+                local measured=c:GetFontHeight()
+                if type(measured)=="number" and measured>0 then compactHeight=measured end
+            end
             c:SetDimensions(available,height+4)
             c:SetText(pieces[i]); c:SetMaxLineCount(1)
             c:SetWrapMode(TEXT_WRAP_MODE_TRUNCATE)
             c:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
-            c:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+            c:SetVerticalAlignment(compactHeader and i~=2 and TEXT_ALIGN_BOTTOM or TEXT_ALIGN_CENTER)
             c:SetDrawLayer(DL_OVERLAY)
             local red,green,blue,alpha=parent:GetColor()
             c:SetColor(red,green,blue,alpha)
             local width=c:GetTextWidth()
             if type(width)~="number" or width<=0 then return end
-            widths[i]=math.ceil(width)+2; total=total+widths[i]
+            widths[i]=math.ceil(width)+(compactHeader and 3 or 2); total=total+widths[i]
         end
         if total>available then return end
         local x=0
-        for i,c in ipairs(labels) do
+        for i=1,#pieces do
+            local c=labels[i]
             c:ClearAnchors()
-            c:SetAnchor(BOTTOMLEFT,parent,BOTTOMLEFT,x,0)
-            c:SetDimensions(widths[i],height+4)
+            if compactHeader then
+                c:SetAnchor(BOTTOMLEFT,header,BOTTOMRIGHT,5+x,0)
+                c:SetDimensions(widths[i],compactHeight+2)
+            else
+                c:SetAnchor(BOTTOMLEFT,parent,BOTTOMLEFT,x,0)
+                c:SetDimensions(widths[i],height+4)
+            end
             x=x+widths[i]
         end
         -- Only blank the native text through its normal API once all labels fit.
         manager:SetStatusLabelText(slot,status,"")
-        for _,c in ipairs(labels) do c:SetHidden(false) end
+        for i=1,#pieces do labels[i]:SetHidden(false) end
         -- Preserve the original spoken value when narration is available.
         local tooltip=safe(manager.GetTooltip,manager,slot)
         if tooltip then safe(tooltip.SetStatusLabelNarrationText,tooltip,status,value,"") end
@@ -1041,7 +1118,7 @@ function R:TryNativeDetail(a)
             if type(ZO_InventoryUtils_UpdateTooltipEquippedIndicatorText)=="function" then
                 ZO_InventoryUtils_UpdateTooltipEquippedIndicatorText(slot,a.slot,GAMEPLAY_ACTOR_CATEGORY_PLAYER)
             else
-                status=loc(SI_GAMEPAD_EQUIPPED_ITEM_HEADER,"装備")
+                status=loc(SI_GAMEPAD_EQUIPPED_ITEM_HEADER,L("装備","Equipment"))
             end
         elseif a.kind=="skill" then
             -- Same slot-data route as the game's assignable action bar. It knows
@@ -1063,8 +1140,8 @@ function R:TryNativeDetail(a)
                     manager:LayoutTitleAndDescriptionTooltip(slot,a.name,a.desc or "")
                 end
             end
-            local number=a.slot==(ACTION_BAR_ULTIMATE_SLOT_INDEX or 7)+1 and loc(SI_BINDING_NAME_GAMEPAD_ACTION_BUTTON_8,"アルティメット") or a.slot-(ACTION_BAR_FIRST_NORMAL_SLOT_INDEX or 2)
-            status=loc(SI_GAMEPAD_SKILLS_TOOLTIP_STATUS,"アビリティ")
+            local number=a.slot==(ACTION_BAR_ULTIMATE_SLOT_INDEX or 7)+1 and loc(SI_BINDING_NAME_GAMEPAD_ACTION_BUTTON_8,L("アルティメット","Ultimate")) or a.slot-(ACTION_BAR_FIRST_NORMAL_SLOT_INDEX or 2)
+            status=loc(SI_GAMEPAD_SKILLS_TOOLTIP_STATUS,L("アビリティ","Ability"))
             value=safe(zo_strformat,SI_GAMEPAD_SKILLS_TOOLTIP_STATUS_NUMBER,number) or str(number)
         elseif a.kind=="mastery" then
             local progression=SKILLS_DATA_MANAGER and safe(SKILLS_DATA_MANAGER.GetProgressionDataByAbilityId,SKILLS_DATA_MANAGER,a.id)
@@ -1075,7 +1152,7 @@ function R:TryNativeDetail(a)
             else
                 manager:LayoutTitleAndDescriptionTooltip(slot,a.name,a.desc or "")
             end
-            status="クラスマスタリー"
+            status=L("クラスマスタリー","Class Mastery")
         elseif a.kind=="cp" then
             -- The read-only armory layout, not the interactive champion editor.
             local data=CHAMPION_DATA_MANAGER and safe(CHAMPION_DATA_MANAGER.GetChampionSkillData,CHAMPION_DATA_MANAGER,a.id)
@@ -1084,19 +1161,23 @@ function R:TryNativeDetail(a)
             else
                 manager:LayoutTitleAndDescriptionTooltip(slot,a.name,a.desc or "")
             end
-            status="チャンピオン"
+            status=L("チャンピオン","Champion")
             value=cpPointText(a)
         elseif a.kind=="effect" then
             -- Standard character-effects panel isn't a movable tooltip; use
             -- the game's generic title/description layout with its effect text.
             manager:LayoutTitleAndDescriptionTooltip(slot,a.name,a.desc or "")
-            status="有効な効果"
+            status=L("有効な効果","Active Effects")
         else
             return false
         end
         if not self.scene:HasFragment(self.nativeFragment) then return false end
         if status then manager:SetStatusLabelText(slot,status,value) end
-        if a.kind=="cp" and value then self:ShowNativePointLabels(manager,slot,status,value) end
+        if a.kind=="cp" and value then
+            self:ShowNativePointLabels(manager,slot,status,value,not japanese)
+        elseif a.kind=="skill" and value and not japanese then
+            self:ShowNativePointLabels(manager,slot,status,value,true)
+        end
         self.nativeData=a
         return true
     end)
@@ -1119,14 +1200,14 @@ function R:DrawDetail(a)
     local x,w=RIGHT.x,RIGHT.w
     for _,ctl in ipairs(self.rightControls or {}) do ctl:SetHidden(true) end
     self:Rect(x-8,54,w+8,SKILL_BOTTOM-54,{0.025,0.028,0.03,0.96})
-    local status="詳細"
-    if a.kind=="item" then status=loc(SI_GAMEPAD_EQUIPPED_ITEM_HEADER,"装備")
+    local status=L("詳細","Details")
+    if a.kind=="item" then status=loc(SI_GAMEPAD_EQUIPPED_ITEM_HEADER,L("装備","Equipment"))
     elseif a.kind=="skill" then
-        local number=a.slot==(ACTION_BAR_ULTIMATE_SLOT_INDEX or 7)+1 and loc(SI_BINDING_NAME_GAMEPAD_ACTION_BUTTON_8,"アルティメット") or a.slot-(ACTION_BAR_FIRST_NORMAL_SLOT_INDEX or 2)
-        status=loc(SI_GAMEPAD_SKILLS_TOOLTIP_STATUS,"アビリティ").." "..str(safe(zo_strformat,SI_GAMEPAD_SKILLS_TOOLTIP_STATUS_NUMBER,number) or number)
-    elseif a.kind=="cp" then status="チャンピオン"
-    elseif a.kind=="effect" then status="有効な効果"
-    elseif a.kind=="mastery" then status="クラスマスタリー" end
+        local number=a.slot==(ACTION_BAR_ULTIMATE_SLOT_INDEX or 7)+1 and loc(SI_BINDING_NAME_GAMEPAD_ACTION_BUTTON_8,L("アルティメット","Ultimate")) or a.slot-(ACTION_BAR_FIRST_NORMAL_SLOT_INDEX or 2)
+        status=loc(SI_GAMEPAD_SKILLS_TOOLTIP_STATUS,L("アビリティ","Ability")).." "..str(safe(zo_strformat,SI_GAMEPAD_SKILLS_TOOLTIP_STATUS_NUMBER,number) or number)
+    elseif a.kind=="cp" then status=L("チャンピオン","Champion")
+    elseif a.kind=="effect" then status=L("有効な効果","Active Effects")
+    elseif a.kind=="mastery" then status=L("クラスマスタリー","Class Mastery") end
     local xx,ww=x+22,w-44
     self:Text(xx,62,ww,30,status,22,C.muted)
     self:Rect(xx,97,ww,1,C.line)
@@ -1142,7 +1223,7 @@ function R:DrawDetail(a)
         local label=ty and loc("SI_WEAPONTYPE","",ty) or ""
         if not nz(label) or ty==WEAPONTYPE_NONE then label=a.label or "" end
         local meta=label
-        if type(level)=="number" and level>0 then meta=meta.."   レベル "..level end
+        if type(level)=="number" and level>0 then meta=meta..L("   レベル ","   Level ")..level end
         if type(cp)=="number" and cp>0 then meta=meta.."   CP "..cp end
         self:Text(xx,y,ww,31,meta,22,C.muted); y=y+35
     end
@@ -1168,7 +1249,7 @@ function R:DrawDetail(a)
         if nz(b.body) then
             local bh=math.min(math.ceil(self:Measure(b.body,ww,24,48))+4,SKILL_BOTTOM-32-y)
             if bh>0 then
-                if a.kind=="cp" and b.title=="使用ポイント" and ratioParts(b.body) then
+                if a.kind=="cp" and b.title==L("使用ポイント","Points Spent") and ratioParts(b.body) then
                     self:DrawRatio(xx,y,ww,bh,b.body,TEXT_ALIGN_LEFT,nil,b.color)
                 else
                     self:Text(xx,y,ww,bh,b.body,24,b.color,TEXT_ALIGN_LEFT,48):SetVerticalAlignment(TEXT_ALIGN_TOP)
@@ -1178,7 +1259,47 @@ function R:DrawDetail(a)
         end
         y=y+10
     end
-    if self.detailMax>1 then self:Text(xx,SKILL_BOTTOM-29,ww,27,"右スティック  スクロール",17,C.muted,TEXT_ALIGN_RIGHT) end
+    if self.detailMax>1 then self:Text(xx,SKILL_BOTTOM-29,ww,27,L("右スティック  スクロール","Right Stick  Scroll"),17,C.muted,TEXT_ALIGN_RIGHT) end
+end
+function R:UpdateFooter()
+    -- Private native-strip labels; fixed state widths keep both captions still.
+    local strip=KEYBIND_STRIP and KEYBIND_STRIP.control
+    if not strip then return end
+    if not self.footerLabels then self.footerLabels={} end
+    local labels=self.footerLabels
+    local style=safe(KEYBIND_STRIP.GetStyle,KEYBIND_STRIP)
+    local nameFont=style and style.nameFont or "ZoFontGamepad34"
+    local on,off=L("オン","On"),L("オフ","Off")
+    local texts={L("効果:","Effects:"),self.effectsOn and on or off,
+                 L("スタッツ:","Stats:"),self.advancedOn and on or off}
+    local widths={}
+    for i,text in ipairs(texts) do
+        local c=labels[i]
+        if not c then
+            c=wm:CreateControl(nil,strip,CT_LABEL); labels[i]=c
+            rgba(c,C.muted); c:SetDrawLayer(DL_CONTROLS)
+            c:SetHorizontalAlignment(TEXT_ALIGN_LEFT); c:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+            c:SetMaxLineCount(1)
+        end
+        c:SetFont(nameFont); c:SetDimensions(640,64)
+        local function width(value)
+            c:SetText(value)
+            return tonumber(safe(c.GetTextWidth,c)) or 150
+        end
+        local w
+        if i%2==0 then w=math.max(width(on),width(off)) else w=width(text) end
+        widths[i]=math.ceil(w)+2
+        c:SetText(text)
+    end
+    local x=style and style.rightAnchorOffset or -96
+    local colonGap=japanese and 0 or 4
+    for i=4,1,-1 do
+        local c=labels[i]
+        c:SetDimensions(widths[i],64)
+        c:ClearAnchors(); c:SetAnchor(_G.RIGHT,strip,_G.RIGHT,x,0)
+        c:SetHidden(not self.open)
+        x=x-widths[i]-(i==3 and 24 or colonGap)
+    end
 end
 function R:Render()
     -- Main and focus pools are separate; cursor movement does not rebuild the sheet.
@@ -1190,8 +1311,8 @@ function R:Render()
     self:Text(38,17,620,35,"Remp Build Sheet",29,C.gold)
     local level=s.level>=50 and ("CP "..s.champion) or ("Lv "..s.level)
     self:Text(650,17,1232,35,table.concat({s.name,s.race,s.class,level},"  |  "),24,C.white,TEXT_ALIGN_RIGHT)
-    self:Rect(38,53,1844,1,C.line)
-    self:Rect(670,HEADER_Y,1,BOTTOM-HEADER_Y,C.line); self:Rect(1167,HEADER_Y,1,BOTTOM-HEADER_Y,C.line)
+    self:Rect(38,53,1844,2,C.line)
+    self:Rect(670,HEADER_Y,2,DIVIDER_BOTTOM-HEADER_Y,C.line); self:Rect(1167,HEADER_Y,2,DIVIDER_BOTTOM-HEADER_Y,C.line)
     self:DrawGear(s)
     if self.effectsOn then self:DrawEffects(s) else self:DrawSkills(s) end
     local before={}
@@ -1201,8 +1322,7 @@ function R:Render()
     for kind,pool in pairs(self.pools) do
         for i=before[kind]+1,pool.used do self.rightControls[#self.rightControls+1]=pool.items[i] end
     end
-    self:Rect(38,1018,1844,1,C.line)
-    self:Text(1540,1022,342,46,"効果："..(self.effectsOn and "オン" or "オフ").."  スタッツ："..(self.advancedOn and "オン" or "オフ"),18,C.muted,TEXT_ALIGN_RIGHT)
+    self:UpdateFooter()
     self:UpdateFocus()
 end
 function R:UpdateFocus()
@@ -1255,7 +1375,7 @@ function R:EnsureEffectVisible()
     elseif source<self.effectOffset then self.effectOffset=source end
     local h=0
     for i=self.effectOffset,source do h=h+self.effectRows[i].h end
-    while h>BOTTOM-TOP and self.effectOffset<source do
+    while h>EFFECT_BOTTOM-TOP and self.effectOffset<source do
         h=h-self.effectRows[self.effectOffset].h; self.effectOffset=self.effectOffset+1
     end
 end
@@ -1441,6 +1561,7 @@ function R:Hide()
     self:StopInputLayer()
     self:ReleaseNativeDetail()
     self.open=false
+    for _,c in ipairs(self.footerLabels or {}) do c:SetHidden(true) end
     safe(DIRECTIONAL_INPUT.Deactivate,DIRECTIONAL_INPUT,self)
     if self.inputOwner then self.inputOwner:SetHidden(true) end
     if self.directionKeysRegistered then
@@ -1458,9 +1579,9 @@ function R:Install()
     if not ZO_MENU_ENTRIES or not MAIN_MENU_GAMEPAD or not SCENE_MANAGER then return end
     self.keys={
         alignment=KEYBIND_STRIP_ALIGN_LEFT,
-        {name="有効な効果",keybind="UI_SHORTCUT_LEFT_TRIGGER",callback=function() self:ToggleEffects() end},
-        {name="高度なスタッツ",keybind="UI_SHORTCUT_RIGHT_TRIGGER",callback=function() self:ToggleAdvanced() end},
-        {name=loc(SI_GAMEPAD_BACK_OPTION,"戻る"),keybind="UI_SHORTCUT_NEGATIVE",callback=function() self:Back() end},
+        {name=L("有効な効果","Active Effects"),keybind="UI_SHORTCUT_LEFT_TRIGGER",callback=function() self:ToggleEffects() end},
+        {name=L("高度なスタッツ","Advanced Stats"),keybind="UI_SHORTCUT_RIGHT_TRIGGER",callback=function() self:ToggleAdvanced() end},
+        {name=loc(SI_GAMEPAD_BACK_OPTION,L("戻る","Back")),keybind="UI_SHORTCUT_NEGATIVE",callback=function() self:Back() end},
     }
     self.directionKeys={alignment=KEYBIND_STRIP_ALIGN_LEFT}
     local function direction(action,dx,dy)
@@ -1511,7 +1632,7 @@ function R:Install()
         elseif new==SCENE_HIDING then self:Hide()
         elseif new==SCENE_HIDDEN then self:StopInputLayer() end
     end)
-    local label="ビルドシート"
+    local label=L("ビルドシート","Build Sheet")
     local entry=ZO_GamepadEntryData:New(label,"EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_character.dds")
     entry:SetIconTintOnSelection(true); entry:SetIconDisabledTintOnSelection(true)
     entry.id=self.name; entry.data={name=label,scene=self.sceneName}

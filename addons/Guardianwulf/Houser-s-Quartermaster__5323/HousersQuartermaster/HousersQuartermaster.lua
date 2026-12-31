@@ -1,4 +1,4 @@
--- Houser's Quartermaster 1.0.0
+-- Houser's Quartermaster 1.1.1
 -- Step 1: one-press "stow" from the backpack into the open storage chest,
 -- bound furnishings first. Items move only after a button press.
 
@@ -144,6 +144,25 @@ function HQ.FreeIn(bag)
         free = math.max(0, math.min(free, GetBagUseableSize(bag) - GetNumBagUsedSlots(bag)))
     end
     return free
+end
+
+-- is every store he may use for furnishings full? (the last few spaces in your bank are yours, so they don't count)
+function HQ.AllFull()
+    local stores = 0
+    for _, bag in ipairs(HOUSE_BAGS) do
+        local set = HQ.sv.chests[bag]
+        if GetBagSize(bag) > 0 and set and set.furnishings then
+            if HQ.FreeIn(bag) > 0 then return false end
+            stores = stores + 1
+        end
+    end
+    if GetBagSize(BAG_FURNITURE_VAULT) > 0 then
+        if HQ.FreeIn(BAG_FURNITURE_VAULT) > 0 then return false end
+        stores = stores + 1
+    elseif IsESOPlusSubscriber() and IsCollectibleUnlocked(GetCollectibleForBag(BAG_FURNITURE_VAULT)) then
+        return false            -- you have a vault, but it can't be read just now
+    end
+    return stores > 0 and GetNumBagFreeSlots(BAG_BANK) + (IsESOPlusSubscriber() and GetNumBagFreeSlots(BAG_SUBSCRIBER_BANK) or 0) <= HQ.Sort.BANK_KEEP
 end
 
 -- Would the vault take this piece from your pack? The game's own two questions: is there space, and is it a
@@ -407,6 +426,7 @@ function HQ.CountStores()
 end
 
 local LIST_MAX = 15
+local HOARD = 500          -- furnishings: from here on he has something to say about it
 local function ListSplits(title, ledger)
     d("|cC5A45A[Quartermaster]|r " .. title)
     for i, kind in ipairs(ledger.split) do
@@ -418,6 +438,45 @@ local function ListSplits(title, ledger)
         for _, name in ipairs(kind.where) do where[#where + 1] = name .. " (" .. kind.at[name] .. ")" end
         d("  " .. kind.name .. ": " .. table.concat(where, ", ") .. " - frees " .. kind.saves)
     end
+end
+
+-- Stolen furnishings in your pack. He can't store them, but he does have an opinion, once for every new catch.
+-- Returns his remark, or nil; what they are is always in chat.
+local spied
+function HQ.Spied()
+    local pieces, names, at = 0, {}, {}
+    for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
+        local stack = GetSlotStackSize(BAG_BACKPACK, slot)
+        if stack > 0 and IsItemPlaceableFurniture(BAG_BACKPACK, slot) and IsItemStolen(BAG_BACKPACK, slot) then
+            local name = zo_strformat("<<1>>", GetItemName(BAG_BACKPACK, slot))
+            if not at[name] then at[name] = 0; names[#names + 1] = name end
+            at[name], pieces = at[name] + stack, pieces + stack
+        end
+    end
+    if pieces == 0 then spied = nil return nil end
+    table.sort(names)
+    for i, name in ipairs(names) do names[i] = name .. " (" .. at[name] .. ")" end
+    local catch = table.concat(names, ", ")
+    local pirharri, cambio = HQ.HasAssistant("Pirharri"), HQ.HasAssistant("Cambio")
+    d("|cC5A45A[Quartermaster]|r Stolen, so I can't store " .. (pieces == 1 and "it" or "them") .. ": " .. catch .. ". To keep "
+        .. (pieces == 1 and "it" or "them") .. ", have a fence in an Outlaws Refuge" .. (cambio and " or Cambio" or "") .. " launder "
+        .. (pieces == 1 and "it" or "them") .. " first." .. (pirharri and " Pirharri only buys." or ""))
+    if catch == spied then return nil end
+    -- who might take care of it: only those you have
+    local who = {}
+    if HQ.HasCompanion("Ember") then who[#who + 1] = "Ember" end
+    if pirharri then who[#who + 1] = "Pirharri" end
+    if cambio then who[#who + 1] = "Cambio" end
+    local key, fence = "stolen", who[math.random(math.max(1, #who))]
+    if not HQ.HasOwn("stolen") then
+        local left = {}
+        for _, name in ipairs(who) do if HQ.Rested("stolen" .. name) then left[#left + 1] = name end end
+        key = "stolen" .. (left[math.random(math.max(1, #left))] or "Nobody")
+    end
+    spied = catch
+    if not HQ.Rested(key) then return nil end
+    return HQ.Say(key, { what = pieces == 1 and "a stolen item" or pieces .. " stolen items", that = pieces == 1 and "that" or "those",
+        fence = fence or "A friend at the Refuge" })
 end
 
 -- lead: something he says first, when counting follows from an answer
@@ -455,6 +514,18 @@ function HQ.TakeStock(lead)
         else
             HQ.line = HQ.line .. "\n\n" .. HQ.Say("otherstidy")
         end
+    end
+    -- a remark on the size of the collection, now and then
+    local stolen = HQ.Spied()
+    if stolen then
+        main, HQ.line = main .. "\n\n" .. stolen, HQ.line .. "\n\n" .. stolen
+    elseif HQ.AllFull() and HQ.Sometimes("allfull") then
+        local joke = "\n\n" .. HQ.Say("allfull")
+        main, HQ.line = main .. joke, HQ.line .. joke
+    elseif count.pieces >= HOARD and HQ.Sort.spill + HQ.Sort.over + HQ.Sort.homeless == 0 and HQ.Sometimes("hoard") then
+        local years = math.floor(count.pieces / 365 + 0.5)
+        local joke = "\n\n" .. HQ.Say("hoard", { years = Plural(years, "year", "years") })
+        main, HQ.line = main .. joke, HQ.line .. joke
     end
     HQ.tookStock = true
     d("|cC5A45A[Quartermaster]|r " .. HQ.line)
@@ -763,8 +834,10 @@ local function OnLoaded(_, addon)
     HQ.Circle.Start()
     HQ.Piles.Start()
     HQ.PickUp.Start()
+    HQ.Back.Start()
     HQ.Warehouse.Start()
     HQ.Toons.Start()
+    HQ.Past.Start()
     HQ.Shop.Start()
     HQ.Elsewhere.Start()
     -- at a chest he always shows; at a bank or the vault in your own home, or when there is work

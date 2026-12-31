@@ -6,7 +6,7 @@
 ESOAddonTesting = ESOAddonTesting or {}
 
 ESOAddonTesting.name = "ESOAddonTesting"
-ESOAddonTesting.version = "2026.12.30.34.1"
+ESOAddonTesting.version = "2026.12.31.86.1"
 
 local ADDON_NAME = ESOAddonTesting.name
 
@@ -34,6 +34,7 @@ local function OnAddonLoaded(_, addonName)
     EVENT_MANAGER:UnregisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED)
 
     ESOAddonTesting.Settings.Initialize()
+    ESOAddonTesting.Brightness.Initialize()
     ESOAddonTesting.AttributeBars.Initialize()
     ESOAddonTesting.BuffDebuffFrames.Initialize()
     ESOAddonTesting.GamepadMenus.Initialize()

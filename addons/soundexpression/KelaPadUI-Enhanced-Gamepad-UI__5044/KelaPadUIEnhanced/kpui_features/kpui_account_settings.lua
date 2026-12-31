@@ -281,12 +281,7 @@ local appliedThisSession = false
 local isApplying = false
 local wasEnabled = {}
 
-local function Log(level, message)
-	local logger = KelaPadUI and KelaPadUI.log
-	if logger then
-		logger[level](logger, message)
-	end
-end
+local Log = KelaPadUI.LogMessage
 
 local function IsCategoryEnabled(categoryKey)
 	return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, CATEGORIES[categoryKey].settingId)
@@ -338,7 +333,7 @@ local function ResolveEntry(entry)
 	if entry.kind == KIND_CHAT_COLOR or entry.kind == KIND_CHAT_BUBBLE then
 		local category = _G[entry.category]
 		if type(category) ~= "number" then
-			Log("Warn", string.format("Account settings: skipped %s, not defined by the game", entry.category))
+			Log("Warn", "Account settings: skipped %s, not defined by the game", entry.category)
 			return nil
 		end
 		if entry.kind == KIND_CHAT_COLOR then
@@ -368,7 +363,7 @@ local function ResolveEntry(entry)
 		settingKey = tostring(entry.settingValue)
 	end
 	if type(systemId) ~= "number" or type(settingId) ~= "number" then
-		Log("Warn", string.format("Account settings: skipped %s|%s, not defined by the game", entry.system, settingKey))
+		Log("Warn", "Account settings: skipped %s|%s, not defined by the game", entry.system, settingKey)
 		return nil
 	end
 	local key = entry.system .. "|" .. settingKey
@@ -425,10 +420,10 @@ local function ApplyCategory(categoryKey)
 			if currentValue ~= storedValue then
 				write(storedValue)
 				changed = changed + 1
-				Log("Info", string.format("Account settings: %s %s -> %s", key, tostring(currentValue), storedValue))
+				Log("Info", "Account settings: %s %s -> %s", key, tostring(currentValue), storedValue)
 				local afterValue = read()
 				if afterValue ~= storedValue then
-					Log("Warn", string.format("Account settings: %s did not take %s (reads %s)", key, storedValue, tostring(afterValue)))
+					Log("Warn", "Account settings: %s did not take %s (reads %s)", key, storedValue, tostring(afterValue))
 				end
 			end
 		end

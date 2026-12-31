@@ -1,0 +1,12 @@
+## Title: Pixel Addon Doctor
+## Description: Finds which add-on is erroring, lagging, freezing or breaking your game. Type /doctor
+## Author: Your Name Here
+## APIVersion: 101051 101052
+## AddOnVersion: 102
+## Version: 1.2.0
+## SavedVariables: PixelAddonDoctorSV PixelAddonDoctorDelete
+
+Core.lua
+Errors.lua
+Scan.lua
+UI.lua

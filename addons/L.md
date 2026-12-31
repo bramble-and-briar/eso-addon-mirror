@@ -61,6 +61,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Leo's Trainer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LeandroSilva/Leo-s-Trainer__2162) | LeandroSilva | PC / Mac | 2.2.3 |
 | [Leo's Trainer (Refreshed)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Navarill/Leo-s-Trainer-Refreshed__5227) | Navarill | PC / Mac | 2.3.6 |
 | [Leo_abilityInspector_beta](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LeonShu/Leo_abilityInspector_beta__c0145498-9c60-472f-9776-bed94e9fba11) | LeonShu | Console | — |
+| [Leo_DungeonLedger_beta](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LeonShu/Leo_DungeonLedger_beta__53dcde27-f586-4c7e-b06e-9016a34bb6ea) | LeonShu | Console | — |
 | [Leo_stat_panel_beta](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LeonShu/Leo_stat_panel_beta__66108dc4-7941-473d-8b4a-f129da12e33c) | LeonShu | Console | — |
 | [Leo_status_panel_beta](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LeonShu/Leo_status_panel_beta__cbe4d714-54cb-4495-a852-fdbd74443b5a) | LeonShu | Console | — |
 | [leo_sust_beta](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LeonShu/leo_sust_beta__e5d7ad9e-23ff-4fdd-8531-4e3b7596ad76) | LeonShu | Console | — |

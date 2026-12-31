@@ -111,14 +111,14 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Inventory Grid View Vanilla Skin](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Nolan-Kotulan/Inventory-Grid-View-Vanilla-Skin__966) | Nolan Kotulan | PC / Mac | 1.0.4 |
 | [Inventory Insight](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/Inventory-Insight__731) | manavortex | PC / Mac | 3.93 |
 | [Inventory Item Borders (for Update 6)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Garkin/Inventory-Item-Borders-for-Update-6__626) | Garkin | PC / Mac | 1.4 |
-| [Inventory Reforged](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Inventory-Reforged__5151) | atharti | PC / Mac | 1.2 |
+| [Inventory Reforged](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Inventory-Reforged__5151) | atharti | PC / Mac | 1.3 |
 | [Inventory Space Display](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/L8Knight/Inventory-Space-Display__222) | L8Knight | PC / Mac | 1.7 |
 | [Inventory Space Warning](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Pachvara/Inventory-Space-Warning__3674) | Pachvara | PC / Mac | 0.4 |
 | [InventoryManager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/iwontsay/InventoryManager__1642) | iwontsay | PC / Mac | 2.5.2 |
 | [InventoryManagerTESO](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/IgorSab/InventoryManagerTESO__4071) | IgorSab | PC / Mac | 1.0.2 |
 | [InventoryPulse](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/cudddel/InventoryPulse__5012) | cudddel | PC / Mac | 1.1.0 |
 | [InventoryUpkeep](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manyrabidrats/InventoryUpkeep__1045) | manyrabidrats | PC / Mac | 1.8.0.0 |
-| [IRHelper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/hamiltonmath/IRHelper__5330) | hamiltonmath | PC / Mac | 0.43.0 |
+| [IRHelper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/hamiltonmath/IRHelper__5330) | hamiltonmath | PC / Mac | 0.45.0 |
 | [Is Target Guildie?](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/Is-Target-Guildie__3717) | Masteroshi430 | PC / Mac | 2026.07.06 |
 | [IsItTaunted](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RipleyZepher/IsItTaunted__6b4f359b-e17e-46f6-b2c9-9a1e42e7de2b) | RipleyZepher | Console | — |
 | [IsItTaunted-testing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RipleyZepher/IsItTaunted-testing__96f579ed-c17e-44c6-b3e3-969c34e8f20f) | RipleyZepher | Console | — |

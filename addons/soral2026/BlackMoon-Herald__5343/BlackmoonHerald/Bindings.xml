@@ -1,0 +1,19 @@
+<!-- Blackmoon Herald. Copyright 2026 Soral. All rights reserved. Free for personal use, see LICENSE.txt. -->
+<Bindings>
+	<Layer name="SI_KEYBINDINGS_CATEGORY_GENERAL">
+		<Category name="Blackmoon Herald">
+			<Action name="BLACKMOONHERALD_SETTINGS">
+				<Down>BlackmoonHerald.ToggleSettings(0)</Down>
+			</Action>
+			<Action name="BLACKMOONHERALD_FRAMES">
+				<Down>BlackmoonHerald.OnFramesCommand("")</Down>
+			</Action>
+			<Action name="BLACKMOONHERALD_PROGRESS">
+				<Down>BlackmoonHerald.OnProgressCommand()</Down>
+			</Action>
+			<Action name="BLACKMOONHERALD_MATERIALS">
+				<Down>BlackmoonHerald.ToggleMaterials(0)</Down>
+			</Action>
+		</Category>
+	</Layer>
+</Bindings>

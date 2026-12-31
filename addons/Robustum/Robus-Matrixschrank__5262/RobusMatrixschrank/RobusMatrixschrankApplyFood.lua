@@ -375,13 +375,55 @@ function RMS.GetObservedActiveFoodItem(food)
     return observed
 end
 
+-- Compare actual effects rather than cosmetic food item identities.
+local function FoodEffectText(fn, value, item)
+    if type(fn) ~= "function" or value == nil then return nil end
+    local ok, first, _, description = pcall(fn, value)
+    if not ok then return nil end
+    local text
+    if item then
+        if first ~= true then return nil end
+        text = description
+    else
+        text = first
+    end
+    if type(text) ~= "string" then return nil end
+    text = text:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+        :gsub("%s+", " "):match("^%s*(.-)%s*$")
+    -- Do not equate empty or generic descriptions.
+    if not text or not text:find("%d") then return nil end
+    return text
+end
+
 function RMS.IsActiveFoodItemMatching(active, target)
-    if type(target) ~= "table" or type(target.itemId) ~= "number" or target.itemId <= 0 then
+    if type(active) ~= "table" or type(target) ~= "table"
+        or type(active.remaining) ~= "number" or active.remaining <= 0
+        or type(target.abilityId) ~= "number" or target.abilityId <= 0 then
         return false
     end
+    if active.abilityId == target.abilityId then return true end
     local observed = RMS.GetObservedActiveFoodItem(active)
-    return observed ~= nil and observed.itemId == target.itemId
-        and observed.abilityId == target.abilityId
+    local activeText = observed and FoodEffectText(GetItemLinkOnUseAbilityInfo, observed.itemLink, true)
+    local targetText = FoodEffectText(GetItemLinkOnUseAbilityInfo, target.itemLink, true)
+    if activeText and targetText and activeText == targetText then return true end
+    activeText = FoodEffectText(GetAbilityDescription, active.abilityId, false)
+    targetText = FoodEffectText(GetAbilityDescription, target.abilityId, false)
+    return activeText ~= nil and targetText ~= nil and activeText == targetText
+end
+
+-- Renewal policy is separate from effect identity and setup success.
+function RMS.GetFoodRenewalMinutes()
+    local prefs = RMS.savedVariables and RMS.savedVariables.hdPreferences
+    local value = type(prefs) == "table" and prefs.foodRenewalMinutes
+    if value == 0 or value == 1 or value == 3 or value == 5 or value == 10 then
+        return value
+    end
+    return 5
+end
+
+function RMS.IsActiveFoodSufficient(active, target)
+    return RMS.IsActiveFoodItemMatching(active, target)
+        and active.remaining > RMS.GetFoodRenewalMinutes() * 60
 end
 
 function RMS.GetActiveFoodBuff()

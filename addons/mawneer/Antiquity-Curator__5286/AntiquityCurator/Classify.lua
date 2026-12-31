@@ -54,6 +54,17 @@ function Classify.RewardOrder(kind)
 end
 
 --------------------------------------------------------------------------------
+-- Text
+--------------------------------------------------------------------------------
+
+-- The game's German and Chinese countdowns leave doubled and trailing spaces
+-- where a unit is zero: "33 Tage  12 h   ". Some are no-break spaces, which
+-- are the two bytes 194 160.
+function Classify.TidySpaces(text)
+    return (text:gsub("\194\160", " "):gsub(" +", " "):gsub("^ ", ""):gsub(" $", ""))
+end
+
+--------------------------------------------------------------------------------
 -- Sort keys
 --------------------------------------------------------------------------------
 
@@ -157,6 +168,24 @@ function Classify.MatchesSearch(entry, needle)
         entry.name or "", entry.zoneName or "", entry.rewardName or "", entry.setName or "",
     }, "\n"))
     return string.find(haystack, string.lower(needle), 1, true) ~= nil
+end
+
+-- What the list shows. `options` = { filterId, search, hideSkillTooLow, context }.
+-- Returns the entries to show and how many hideSkillTooLow took out: those the
+-- filter and the search keep, so the rows that turning it off would bring back.
+function Classify.SelectEntries(entries, options)
+    local shown, numHiddenBySkill = {}, 0
+    for _, entry in ipairs(entries) do
+        if Classify.PassesFilter(entry, options.filterId, options.context)
+            and Classify.MatchesSearch(entry, options.search) then
+            if options.hideSkillTooLow and entry.skillTooLow then
+                numHiddenBySkill = numHiddenBySkill + 1
+            else
+                shown[#shown + 1] = entry
+            end
+        end
+    end
+    return shown, numHiddenBySkill
 end
 
 --------------------------------------------------------------------------------

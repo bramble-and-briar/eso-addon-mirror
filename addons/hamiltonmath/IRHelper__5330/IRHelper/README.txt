@@ -1,4 +1,4 @@
-IR Helper 0.43.0 - Veteran Asylum Sanctorium +2
+IR Helper 0.45.1 - Veteran Asylum Sanctorium +2
 by @hamiltonmaths
 NOT YET TESTED IN GAME. Run a few practice pulls before trusting it on a real attempt.
 
@@ -6,7 +6,7 @@ INSTALL
   Unzip so you have  Documents\Elder Scrolls Online\live\AddOns\IRHelper\IRHelper.txt
   Then /reloadui. PC, English client (the minis are recognised by name).
 
-  For automatic position sharing, EVERY spotter needs IR Helper 0.43.0 plus these
+  For automatic position sharing, EVERY spotter needs IR Helper 0.45.1 plus these
   libraries from ESOUI or Minion: LibGroupBroadcast, LibAddonMenu-2.0, LibDebugLogger.
 
 PROTECTOR SPOTS
@@ -69,6 +69,11 @@ GROUP DAMAGE LINE
   /irh damage (or the tick box in settings) hides or shows the line with group
   damage, Olms health and time to the next jump. Shown by default.
 
+CONE MARKER
+  A red CONE floats over the teammate Llothis is coning. /irh cone (or the tick
+  box in settings) turns it off. Idea from the Support Icon Extention by
+  ExoY (@ExoYr94, PC/EU). Thank you!
+
 WELCOME
   A thank-you line shows under Notes for the first 17 seconds.
 
@@ -95,9 +100,9 @@ HOW POSITIONS WORK
     Two or more from different angles: where their lines cross.
   * A protector's position stays up until it dies. Llothis' is cleared when he throws
     poison, and shows how old it is.
-  * Mini health is read when anyone looks at that mini, and shared. Before that it
-    counts as full.
-  * Protocol ids 311, 312 and 313 (Share.lua) are listed for IR Helper on the ESOUI
+  * Mini health is read when you look at that mini (it is not shared). Before that
+    it counts as full.
+  * Protocol ids 311 and 312 (Share.lua) are listed for IR Helper on the ESOUI
     wiki. Everyone in the group needs the same version to share.
     If another addon uses them, change the numbers for the whole group.
 

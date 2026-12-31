@@ -1,0 +1,9 @@
+## Title: Tidy Auras
+## Description: Splits player and target effects into Debuffs, Common Buffs (Major/Minor) and Uncommon Buffs rows.
+## Author: Melancholy
+## Version: 1.1.0
+## AddOnVersion: 110
+## APIVersion: 101051 101052
+## SavedVariables: TidyAurasSaved
+
+TidyAuras.lua

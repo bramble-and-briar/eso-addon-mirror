@@ -1,6 +1,6 @@
 {
   "archive_format": "zip",
-  "archive_path": "addons/AlexMoin/TrialPositions-Create-Edit-Import-Export-Trial-Positions__5252",
+  "archive_path": "addons/AlexMoin/TrialPositions-Create-Edit-Import-Export-Trial-Positions-Tank-Healer-DD-Position__5252",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
   "archived": true,
   "author": "AlexMoin",
@@ -18,7 +18,7 @@
     "TrialPositions"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5252/",
-  "fingerprint": "2745a0ca7dbe9c244e567a4733402c2aba459641c918e45395989ac466f72a76",
+  "fingerprint": "5dd1a936a15e6c558a12a3d272c60bbfa8ac9ee1f320619cff4e068555746bd2",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19724.png",
     "https://cdn-eso.mmoui.com/preview/pvw19816.png",
@@ -35,13 +35,13 @@
   "published": true,
   "source": "esoui",
   "source_id": "5252",
-  "source_url": "https://www.esoui.com/downloads/info5252-TrialPositionsCreateEditImportExportTrialPositions.html",
+  "source_url": "https://www.esoui.com/downloads/info5252-TrialPositionsCreateEditImportExportTrialPositionsTankHealerDDPositions-TPOS.html",
   "stats": {
-    "downloads": 128,
+    "downloads": 159,
     "favorites": 2,
-    "monthly_downloads": 122
+    "monthly_downloads": 148
   },
-  "title": "TrialPositions \u2013 Create, Edit, Import & Export Trial Positions",
-  "updated_at": 1798546115000,
-  "version": "2.4.1"
+  "title": "TrialPositions \u2013 Create, Edit, Import & Export Trial Positions (Tank, Healer & DD Positions) - TPOS",
+  "updated_at": 1798654184000,
+  "version": "2.5.0"
 }

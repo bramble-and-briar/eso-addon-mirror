@@ -130,22 +130,24 @@ local function Refresh()
     end
 end
 
-local function AddCheckbox(entries, label, header, values, key, narrationLabel)
-    table.insert(entries,
-    {
-        template = "ZO_CheckBoxTemplate_WithoutIndent_Gamepad", text = label, header = header,
-        templateData =
-        {
-            checked = function() return values[key] == true end,
-            setChecked = function(_, checked) values[key] = checked and true or nil; Refresh() end,
-            setup = ZO_GamepadCheckBoxTemplate_Setup,
-            callback = function(dialog)
-                local control = dialog.entryList:GetTargetControl()
-                if control then ZO_GamepadCheckBoxTemplate_OnClicked(control) end
-            end,
-            narrationText = function(data) return ZO_FormatToggleNarrationText(narrationLabel or data.text, data.checked(data)) end,
-        },
-    })
+local function AddCheckbox(rows, label, header, values, key, narrationLabel)
+    table.insert(rows, KelaPadUI.FilterCheckboxRow(label, header,
+        function() return values[key] == true end,
+        function(checked) values[key] = checked or nil; Refresh() end,
+        narrationLabel))
+end
+
+-- One checkbox per value the game has right now. A choice whose value is gone is dropped, so it
+-- cannot filter without a checkbox to turn it off.
+local function AddAvailable(rows, header, values, options, getLabel)
+    local available = {}
+    for _, option in ipairs(options) do available[option] = true end
+    for option in pairs(values) do
+        if not available[option] then values[option] = nil end
+    end
+    for index, option in ipairs(options) do
+        AddCheckbox(rows, getLabel(option), index == 1 and GetString(header) or nil, values, option)
+    end
 end
 
 local function GetAvailableDifficulties()
@@ -178,103 +180,38 @@ local function GetAvailableTypes()
 end
 
 local function RegisterDialog()
-    local dialogControl = ZO_GenericGamepadDialog_GetControl(GAMEPAD_DIALOGS.PARAMETRIC)
-    KelaPadUI.RegisterGamepadDialog(DIALOG_NAME,
-    {
-        gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
-        title = { text = KELA_ANTIQUITY_FILTER_TITLE },
-        setup = function(dialog)
-            local entries = dialog.info.parametricList
-            ZO_ClearNumericallyIndexedTable(entries)
-            table.insert(entries,
-            {
-                template = "ZO_Gamepad_GenericDialog_Parametric_TextFieldItem",
-                templateData =
-                {
-                    setup = function(control, data, selected)
-                        control.highlight:SetHidden(not selected)
-                        control.editBoxControl.textChangedCallback = function(edit)
-                            if dialogControl.data then
-                                local text = edit:GetText()
-                                if filters.text ~= text then filters.text = text; Refresh() end
-                            end
-                        end
-                        control.editBoxControl:SetMaxInputChars(100)
-                        control.editBoxControl:SetDefaultText(GetString(KELA_ANTIQUITY_FILTER_SEARCH_HINT))
-                        control.editBoxControl:SetText(filters.text)
-                        data.control = control
-                    end,
-                    callback = function(activeDialog)
-                        local control = activeDialog.entryList:GetTargetControl()
-                        if control and control.editBoxControl then control.editBoxControl:TakeFocus() end
-                    end,
-                    narrationText = ZO_GetDefaultParametricListEditBoxNarrationText,
-                },
-            })
-            
-            -- Add Recovered Status Filter Options
-            AddCheckbox(entries, GetString(KELA_ANTIQUITY_FILTER_STATUS_RECOVERED), GetString(KELA_ANTIQUITY_FILTER_RECOVERY), filters.recovered, "yes")
-            AddCheckbox(entries, GetString(KELA_ANTIQUITY_FILTER_STATUS_NOT_RECOVERED), nil, filters.recovered, "no")
-            -- Add Lead Status Filter Options
-            AddCheckbox(entries, GetString(KELA_ANTIQUITY_FILTER_STATUS_LEAD_ACQUIRED), GetString(KELA_ANTIQUITY_FILTER_LEAD), filters.lead, "acquired")
-            AddCheckbox(entries, GetString(KELA_ANTIQUITY_FILTER_STATUS_NO_LEAD), nil, filters.lead, "missing")
-            AddCheckbox(entries, GetString(KELA_ANTIQUITY_FILTER_STATUS_ALWAYS_AVAILABLE), nil, filters.lead, "always")
-            AddCheckbox(entries, GetString(KELA_ANTIQUITY_FILTER_STATUS_EXPIRING_SOON), nil, filters.lead, "expiring")
-            -- Add Codex Filter Options
-            AddCheckbox(entries, GetString(KELA_ANTIQUITY_FILTER_CODEX_COMPLETED), GetString(KELA_ANTIQUITY_FILTER_CODEX), filters.codex, "yes")
-            AddCheckbox(entries, GetString(KELA_ANTIQUITY_FILTER_CODEX_NOT_COMPLETED), nil, filters.codex, "no")
-            -- Determine which difficulties are seen to only show relevant ones
-            local difficulties = GetAvailableDifficulties()
-            local available = {}
-            for _, difficulty in ipairs(difficulties) do available[difficulty] = true end
-            for difficulty in pairs(filters.difficulty) do
-                if not available[difficulty] then filters.difficulty[difficulty] = nil end
+    KelaPadUI.RegisterFilterDialog(DIALOG_NAME, KELA_ANTIQUITY_FILTER_TITLE, function(rows)
+        table.insert(rows, KelaPadUI.FilterSearchRow(KELA_ANTIQUITY_FILTER_SEARCH_HINT,
+            function() return filters.text end,
+            function(_, text)
+                if filters.text ~= text then filters.text = text; Refresh() end
+            end))
+        AddCheckbox(rows, GetString(KELA_ANTIQUITY_FILTER_STATUS_RECOVERED), GetString(KELA_ANTIQUITY_FILTER_RECOVERY), filters.recovered, "yes")
+        AddCheckbox(rows, GetString(KELA_ANTIQUITY_FILTER_STATUS_NOT_RECOVERED), nil, filters.recovered, "no")
+        AddCheckbox(rows, GetString(KELA_ANTIQUITY_FILTER_STATUS_LEAD_ACQUIRED), GetString(KELA_ANTIQUITY_FILTER_LEAD), filters.lead, "acquired")
+        AddCheckbox(rows, GetString(KELA_ANTIQUITY_FILTER_STATUS_NO_LEAD), nil, filters.lead, "missing")
+        AddCheckbox(rows, GetString(KELA_ANTIQUITY_FILTER_STATUS_ALWAYS_AVAILABLE), nil, filters.lead, "always")
+        AddCheckbox(rows, GetString(KELA_ANTIQUITY_FILTER_STATUS_EXPIRING_SOON), nil, filters.lead, "expiring")
+        AddCheckbox(rows, GetString(KELA_ANTIQUITY_FILTER_CODEX_COMPLETED), GetString(KELA_ANTIQUITY_FILTER_CODEX), filters.codex, "yes")
+        AddCheckbox(rows, GetString(KELA_ANTIQUITY_FILTER_CODEX_NOT_COMPLETED), nil, filters.codex, "no")
+        AddAvailable(rows, KELA_ANTIQUITY_FILTER_DIFFICULTY, filters.difficulty, GetAvailableDifficulties(),
+            function(difficulty) return GetString("SI_ANTIQUITYDIFFICULTY", difficulty) end)
+        for index, quality in ipairs(RARITY_QUALITIES) do
+            local name = GetString("SI_ITEMDISPLAYQUALITY", quality + 1)
+            AddCheckbox(rows, GetAntiquityQualityColor(quality):Colorize(name),
+                index == 1 and GetString(KELA_ANTIQUITY_FILTER_RARITY) or nil, filters.rarity, quality, name)
+        end
+        AddAvailable(rows, KELA_ANTIQUITY_FILTER_TYPE, filters.type, GetAvailableTypes(),
+            function(rewardType) return rewardType end)
+        table.insert(rows, KelaPadUI.FilterClearRow(KELA_ANTIQUITY_FILTER_CLEAR, function()
+            filters.text = ""
+            for _, values in pairs(filters) do
+                if type(values) == "table" then ZO_ClearTable(values) end
             end
-            -- Add Difficulty Filter Options
-            for index, difficulty in ipairs(difficulties) do
-                AddCheckbox(entries, GetString("SI_ANTIQUITYDIFFICULTY", difficulty),
-                    index == 1 and GetString(KELA_ANTIQUITY_FILTER_DIFFICULTY) or nil, filters.difficulty, difficulty)
-            end
-            -- Add Quality Filter Options
-            for index, quality in ipairs(RARITY_QUALITIES) do
-                local name = GetString("SI_ITEMDISPLAYQUALITY", quality + 1)
-                local coloredName = GetAntiquityQualityColor(quality):Colorize(name)
-                AddCheckbox(entries, coloredName,
-                    index == 1 and GetString(KELA_ANTIQUITY_FILTER_RARITY) or nil, filters.rarity, quality, name)
-            end
-            -- Add Type Filter Options
-            local types = GetAvailableTypes()
-            local availableTypes = {}
-            for _, rewardType in ipairs(types) do availableTypes[rewardType] = true end
-            for rewardType in pairs(filters.type) do
-                if not availableTypes[rewardType] then filters.type[rewardType] = nil end
-            end
-            for index, rewardType in ipairs(types) do
-                AddCheckbox(entries, rewardType,
-                    index == 1 and GetString(KELA_ANTIQUITY_FILTER_TYPE) or nil, filters.type, rewardType)
-            end
-            
-            table.insert(entries,
-            {
-                template = "ZO_GamepadMenuEntryTemplate",
-                templateData =
-                {
-                    text = GetString(KELA_ANTIQUITY_FILTER_CLEAR), setup = ZO_SharedGamepadEntry_OnSetup,
-                    callback = function(activeDialog)
-                        filters.text = ""
-                        ZO_ClearTable(filters.difficulty); ZO_ClearTable(filters.rarity); ZO_ClearTable(filters.type)
-                        ZO_ClearTable(filters.lead); ZO_ClearTable(filters.recovered); ZO_ClearTable(filters.codex)
-                        ANTIQUITY_JOURNAL_GAMEPAD.currentFilter = ANTIQUITY_FILTER_SHOW_ALL
-                        Refresh()
-                        activeDialog:setupFunc()
-                    end,
-                },
-            })
-            dialog:setupFunc()
-        end,
-        parametricList = {}, blockDialogReleaseOnPress = true,
-        buttons = KelaPadUI.ParametricSelectBackButtons(DIALOG_NAME),
-    })
+            ANTIQUITY_JOURNAL_GAMEPAD.currentFilter = ANTIQUITY_FILTER_SHOW_ALL
+            Refresh()
+        end))
+    end)
 end
 
 local function AddKeybind(descriptor)

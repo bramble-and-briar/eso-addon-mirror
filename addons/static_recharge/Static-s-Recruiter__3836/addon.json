@@ -18,7 +18,7 @@
     "StaticsRecruiter"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3836/",
-  "fingerprint": "dd04ed3c95f321c29f07902bfe52747c1fa5375bcae7120b5a7c7ecc17fe8f31",
+  "fingerprint": "25e19f862c2ec418ea2ea24a5719de9a0d68eb56c73f199ecc1c3e28e7dbd4f2",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw13032.png",
     "https://cdn-eso.mmoui.com/preview/pvw19912.png",
@@ -30,11 +30,11 @@
   "source_id": "3836",
   "source_url": "https://www.esoui.com/downloads/info3836-StaticsRecruiter.html",
   "stats": {
-    "downloads": 1634,
+    "downloads": 1660,
     "favorites": 3,
-    "monthly_downloads": 48
+    "monthly_downloads": 73
   },
   "title": "Static's Recruiter",
-  "updated_at": 1798562710000,
-  "version": "4.0.0"
+  "updated_at": 1798659774000,
+  "version": "4.0.1"
 }

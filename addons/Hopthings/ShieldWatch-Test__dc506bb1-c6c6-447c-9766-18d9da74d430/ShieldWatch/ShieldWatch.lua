@@ -1,13 +1,13 @@
 -- ShieldWatch, a first test version. It answers two questions on the PS5, before the real thing is made:
 --
 -- 1. What does the game tell add-ons of the shields on other people? After each spell you cast it
---    watches your group for some seconds, and /sw look lists what it saw: how much shield each had,
+--    watches your group and your companion for some seconds, and /sw look lists what it saw: how much shield each had,
 --    which effects came with it, and when they went. It has to be kept, as a shield is gone before
 --    a command can be typed.
 -- 2. Do the marks sit well around a body? /sw show draws an example around you and three of your group:
 --    two curves like parentheses, with the picture of each missing shield on them.
 --
--- It says nothing by itself, and only you see the example.
+-- Once on, it says so in chat, then nothing more by itself. Only you see the example.
 
 ShieldWatch = ShieldWatch or {}
 local S = ShieldWatch
@@ -47,8 +47,8 @@ S.TIMES = {
 }
 S.EXAMPLES = { 183447, 41310 } -- Chakram Shields and Steadfast Ward, for their pictures
 
-local HELP = "ShieldWatch (test version): cast your shield spells near your group, then /sw look lists what it saw. "
-	.. "/sw show draws an example around you and your group for half a minute (again to stop it)."
+local HELP = "ShieldWatch (test version): cast your shield spells near your group or companion, then /sw look lists what it saw. "
+	.. "/sw show draws an example around you and them for half a minute (again to stop it)."
 
 local function say(text)
 	if CHAT_ROUTER and CHAT_ROUTER.AddSystemMessage then
@@ -85,7 +85,12 @@ local function here(tag)
 	return mine == theirs
 end
 
--- The tags of you and your group, you first: those alive, connected and in the same place.
+-- Whether your companion is out, and has arrived.
+local function withCompanion()
+	return HasActiveCompanion ~= nil and HasActiveCompanion() and DoesUnitExist("companion")
+end
+
+-- The tags of you, your group and your companion, in that order: those alive, connected and in the same place.
 local function people()
 	local tags = { "player" }
 	for i = 1, GetGroupSize() do
@@ -93,6 +98,9 @@ local function people()
 		if tag and not AreUnitsEqual(tag, "player") and not IsUnitDead(tag) and IsUnitOnline(tag) and here(tag) then
 			tags[#tags + 1] = tag
 		end
+	end
+	if withCompanion() and not IsUnitDead("companion") and here("companion") then
+		tags[#tags + 1] = "companion"
 	end
 	return tags
 end
@@ -180,6 +188,7 @@ function S.Cast(slot)
 		name = name, at = GetFrameTimeSeconds(), size = GetGroupSize(), people = {},
 		land = times.land or S.LAND, follow = times.follow or S.FOLLOW,
 	}
+	cast.companion = cast.size == 0 and withCompanion()
 	cast.pvp = (IsPlayerInAvAWorld and IsPlayerInAvAWorld()) or (IsActiveWorldBattleground and IsActiveWorldBattleground()) or false
 	for i, tag in ipairs(people()) do
 		local shield = shieldOn(tag) or 0
@@ -239,17 +248,18 @@ local function worthSaying(cast)
 	return false
 end
 
-function S.Report()
+-- What it saw of the shield spells cast since a time, or of all.
+function S.Report(since)
 	local lines, now = {}, GetFrameTimeSeconds()
 	if shieldOn("player") == nil then
 		lines[1] = "ShieldWatch: the game does not give add-ons the amount of a shield here."
 	end
 	local any = false
 	for _, cast in ipairs(S.casts) do
-		if worthSaying(cast) then
+		if cast.at >= (since or 0) and worthSaying(cast) then
 			any = true
 			lines[#lines + 1] = string.format("%s, %d s ago. %s, %s.", cast.name, math.floor(now - cast.at + 0.5),
-				cast.size == 0 and "Alone" or "Group of " .. cast.size, cast.pvp and "PvP" or "not PvP")
+				cast.companion and "Alone with your companion" or cast.size == 0 and "Alone" or "Group of " .. cast.size, cast.pvp and "PvP" or "not PvP")
 			local without = {}
 			for _, person in ipairs(cast.people) do
 				local line = describe(person)
@@ -264,11 +274,17 @@ function S.Report()
 			end
 		end
 	end
-	if not any then
-		lines[#lines + 1] = "ShieldWatch has seen no shield spell yet. Cast yours near your group, wait eight seconds (half a minute for Barrier), then /sw look."
+	if not any and since then
+		return {}
+	elseif not any then
+		lines[#lines + 1] = "ShieldWatch has seen no shield spell yet. Cast yours near your group or companion, wait eight seconds (half a minute for Barrier), then /sw look."
 	end
 	return lines
 end
+
+-- FightLog puts this in its log of a fight, if that add-on is there.
+FightLogSources = FightLogSources or {}
+FightLogSources.ShieldWatch = { version = "0.1.3", report = function(since) return S.Report(since or 0) end }
 
 -- ---- the example ----
 
@@ -411,8 +427,9 @@ function S.Show()
 		return
 	end
 	S.shown = people()
+	local parts = { "Round you: two shields missing.", "Round the next: one missing.", "Then plenty of shield (blue).", "Then nearly gone (orange)." }
 	say("ShieldWatch, an example for half a minute. " .. (#S.shown == 1 and "Round you: one shield missing."
-		or "Round you: two shields missing. Round the next: one missing. Then plenty of shield (blue), and nearly gone (orange)."))
+		or table.concat(parts, " ", 1, math.min(#S.shown, #parts))))
 	frame()
 	EVENT_MANAGER:RegisterForUpdate(NAME .. "Frame", 0, frame)
 	EVENT_MANAGER:RegisterForUpdate(NAME .. "Show", S.SHOW_MS, stop)
@@ -448,7 +465,7 @@ local function addSettings()
 	end
 	panel:AddSettings({
 		button("List what it saw", "Lists in chat what the game showed of the shield spells you cast: how much, on whom, and for how long.", look),
-		button("Show the example", "Draws an example around you and your group for half a minute. Press again to stop it.", S.Show),
+		button("Show the example", "Draws an example around you, your group and your companion for half a minute. Press again to stop it.", S.Show),
 	})
 end
 
@@ -464,6 +481,10 @@ local function OnLoaded(_, loadedName)
 	build()
 	EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ACTION_SLOT_ABILITY_USED, function(_, slot)
 		S.Cast(slot)
+	end)
+	EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, function()
+		EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_PLAYER_ACTIVATED)
+		say("ShieldWatch is on (test version). Cast your shield spells near your group or companion, then use /sw look.")
 	end)
 	SLASH_COMMANDS["/shieldwatch"] = S.Command
 	SLASH_COMMANDS["/sw"] = S.Command

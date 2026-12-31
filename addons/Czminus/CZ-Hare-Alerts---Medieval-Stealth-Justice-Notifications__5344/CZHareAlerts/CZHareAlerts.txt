@@ -1,0 +1,13 @@
+## Title: |cD8B76FCZ Hare Alerts|r / CZ 兔子警戒提示
+## Author: @CZminus
+## Description: AI-assisted development. Animated medieval hare indicators for public ESO stealth and justice states.
+## Version: 1.0.8
+## AddOnVersion: 10008
+## APIVersion: 101051
+## DependsOn: LibAddonMenu-2.0>=43
+## SavedVariables: CZHareAlerts_Saved
+
+HareMetrics.lua
+Core.lua
+Justice.lua
+Settings.lua

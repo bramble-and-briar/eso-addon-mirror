@@ -27,7 +27,7 @@ end
 local function Build()
     win = WINDOW_MANAGER:CreateTopLevelWindow("HousersQuartermasterSetup")
     S.win = win
-    win:SetDimensions(500, 214 + math.ceil(#HQ.ARCHETYPES / 2) * 34)
+    win:SetDimensions(500, 248 + math.ceil(#HQ.ARCHETYPES / 2) * 34)
     win:SetAnchor(CENTER, GuiRoot, CENTER, 0, -60)
     win:SetMovable(true)
     win:SetMouseEnabled(true)
@@ -52,7 +52,7 @@ local function Build()
     S.hush = CreateControlFromVirtual("HousersQuartermasterSetupHush", win, "ZO_DefaultButton")
     S.hush:SetDimensions(460, 28)
     S.hush:ClearAnchors()
-    S.hush:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 20, -84)
+    S.hush:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 20, -118)
     S.hush:SetHandler("OnClicked", function() HQ.Toons.Toggle(); S.ShowHush() end)
     S.finds = CreateControlFromVirtual("HousersQuartermasterSetupFinds", win, "ZO_DefaultButton")
     S.finds:SetDimensions(460, 28)
@@ -64,6 +64,11 @@ local function Build()
     S.due:ClearAnchors()
     S.due:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 20, -16)
     S.due:SetHandler("OnClicked", function() HQ.Shop.ToggleDue(); S.ShowHush() end)
+    S.past = CreateControlFromVirtual("HousersQuartermasterSetupPast", win, "ZO_DefaultButton")
+    S.past:SetDimensions(460, 28)
+    S.past:ClearAnchors()
+    S.past:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 20, -84)
+    S.past:SetHandler("OnClicked", function() HQ.Past.Toggle(); S.ShowHush() end)
 end
 
 -- may he remark on what this character carries? and guess when luxury pieces return? (the two about traders are for every character)
@@ -71,6 +76,7 @@ function S.ShowHush()
     S.hush:SetText("Mention it when " .. zo_strformat("<<1>>", GetUnitName("player")) .. " carries too much: " .. (HQ.Toons.IsQuiet() and "no" or "yes"))
     S.finds:SetText("At traders, point out finds in chat: " .. (HQ.Shop.TellsFinds() and "yes" or "no"))
     S.due:SetText("At traders, tell me when luxury pieces return: " .. (HQ.Shop.TellsDue() and "yes" or "no"))
+    S.past:SetText("Say so when I find a new kind of furnishing: " .. (HQ.Past.Tells() and "yes" or "no"))
 end
 
 -- Ask, then carry on with "andThen" once there is an answer.

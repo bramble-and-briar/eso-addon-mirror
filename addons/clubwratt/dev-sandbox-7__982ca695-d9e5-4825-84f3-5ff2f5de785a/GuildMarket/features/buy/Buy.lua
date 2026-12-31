@@ -307,7 +307,7 @@ Flow.Step("buy: price it", function(flow, context, signal)
   local seek = context.seek
   if context.listing and signal == nil and Readings.Long(seek.item) and not Work.Rests(Work.SCREEN) then
     pricing.item, pricing.now = seek.item, Clock.Seconds()
-    Work.Add(pricing)
+    Work.Await(Work.Add(pricing))
     Flow.Took(flow, Work.Cancel, pricing)
     return Flow.Wait(PRICE_MS, PRICED)
   end

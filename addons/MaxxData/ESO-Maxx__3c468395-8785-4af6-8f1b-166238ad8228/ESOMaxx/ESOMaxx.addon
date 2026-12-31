@@ -1,7 +1,7 @@
 ## Title: ESO Maxx
-## Description: Antiquity filters, map, navigation, lore reading, memento lighting and Tamriel clock accessibility aids.
+## Description: Antiquity filters, map, navigation, map icon styling, skill bar timers, route cues, lore reading, memento lighting and Tamriel clock accessibility aids.
 ## Author: MaxxData
-## Version: 1.0.0
+## Version: 1.3.0
 ## APIVersion: 101051
 ## DependsOn: LibHarvensAddonSettings
 ## SavedVariables: ESOMaxxSavedVariables
@@ -10,6 +10,12 @@
 Lighting.lua
 Antiquities.lua
 FloatingMarkers.lua
+MapIcons.lua
+Reticle.lua
+MapProfiler.lua
+SkillBar.lua
+SkillBarMenu.lua
+Route.lua
 Settings.lua
 Waypoint.lua
 LoreReader.lua

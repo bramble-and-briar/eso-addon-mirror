@@ -526,6 +526,18 @@ function Settings.Initialize()
     })
 
     panel:AddSetting({
+        type = LAS.ST_CHECKBOX,
+        label = "Log memory by step",
+        tooltip = "For finding what makes the add-ons' memory climb. Reads the add-on memory and the Lua heap four times a second and logs which step of play they moved in: the HUD (moving, still, after loot or an item used), each loading screen, each Inventory visit, the world map, crafting stations and every other screen. One line at each arrival and at the end of each Inventory visit, and a total at each loading screen and export. Its lines are under the scope \"MemorySteps\", and only while logging is enabled. Off, nothing is read.",
+        getFunction = function()
+            return LibConsoleLogger.MemorySteps.Get()
+        end,
+        setFunction = function(value)
+            LibConsoleLogger.MemorySteps.Set(value)
+        end,
+    })
+
+    panel:AddSetting({
         type = LAS.ST_BUTTON,
         label = "Clear buffered logs",
         tooltip = "Empties the whole buffer, every scope.",

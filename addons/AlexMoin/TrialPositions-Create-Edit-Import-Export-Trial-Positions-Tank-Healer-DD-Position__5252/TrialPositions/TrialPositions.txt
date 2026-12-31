@@ -1,0 +1,53 @@
+## Title: TrialPositions
+## Author: @AlexMoin
+## APIVersion: 101051
+## AddOnVersion: 23052
+## Version: 2.5.0
+## IsLibrary: false
+## Description: Create, customize and share Trial and non-Trial assignments with role-aware positions and reusable templates.
+## SavedVariables: TrialPositions_SavedVars
+
+# Keybindings
+data/Bindings.xml
+
+# Data, shared utilities and runtime services
+data/TrialPositions_Data.lua
+data/TrialPositions_Utils.lua
+data/TrialPositions_Group.lua
+data/TrialPositions_Chat.lua
+
+# Assignment engine and color palettes
+data/TrialPositions_Core.lua
+data/TrialPositions_Themes.lua
+
+# Main window, layout, shared scroll infrastructure and assignment interactions
+data/TrialPositions_UI.lua
+data/TrialPositions_UI_Layout.lua
+data/TrialPositions_UI_Scroll.lua
+data/TrialPositions_UI_AssignmentRows.lua
+data/TrialPositions_UI_Assignments.lua
+data/TrialPositions_UI_Menus.lua
+
+# Custom assignment model, dialogs, view, management and data transfer
+data/TrialPositions_Custom_Model.lua
+data/TrialPositions_Custom_Dialogs.lua
+data/TrialPositions_Custom_View.lua
+data/TrialPositions_Custom.lua
+data/TrialPositions_Custom_Transfer.lua
+
+# Appearance model, exchange, dialog helpers and main settings window
+data/TrialPositions_Theme_Model.lua
+data/TrialPositions_Theme_Transfer.lua
+data/TrialPositions_Theme_UI_Common.lua
+data/TrialPositions_Theme_Dialogs.lua
+data/TrialPositions_Settings.lua
+
+# Group Event lifecycle
+data/TrialPositions_GroupRuntime.lua
+
+# Add-on initialization
+TrialPositions.lua
+
+# This Add-on is not created by, affiliated with, or sponsored by ZeniMax Media Inc. or its affiliates.
+# The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States
+# and/or other countries. All rights reserved.

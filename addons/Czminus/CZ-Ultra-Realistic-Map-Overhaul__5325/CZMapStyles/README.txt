@@ -1,5 +1,5 @@
 CZ Ultra-Realistic Map Overhaul / CZ 超级写实地图美化
-Version 1.3.12 | Author: @CZminus (PC/NA)
+Version 1.3.15 | Author: @CZminus (PC/NA)
 
 AI DISCLOSURE
 AI tools were used to generate Lua code and original satellite-style
@@ -373,3 +373,50 @@ images. No runtime pose alpha blending, preserving the 1.3.11
 anti-flicker approach. Dragon update follows client frames; actual
 FPS depends on the game. Other effects keep their original clock.
 1.3.12：铜龙经典120帧、稳重192帧，采用完整离线补帧，不叠加透明帧。
+
+1.3.13: Add an optional softly brightened Aurbis space background.
+Settings > Aurbis satellite > Space background switches instantly
+between the original and the softer blue-gray version. Original is
+the default; the choice is saved separately. Globe, constellation,
+cloud, meteor, hover, Tamriel art and dragon animation are unchanged.
+1.3.13：第一层奥比斯新增柔和提亮宇宙背景，原版默认保留；
+设置→奥比斯卫星地图→宇宙背景，即时切换并保存选择。
+星球、星座、云层、流星、高亮、第二层地图和巨龙动画均保持不变。
+
+
+1.3.14: Three shared satellite continent texture styles are available in the
+addon settings: Original, 4K HD - Dense forests (default), and 4K HD -
+Regional vegetation. Each HD Tamriel atlas contains sixteen 1024x1024
+DDS textures, aligned with the same native tile geometry. The selected
+artwork is also projected onto the existing Aurbis globe, preserving the
+planet silhouette, illumination, atmospheric effects and constellations.
+The previous satellite textures and native Classic maps remain available.
+Changing this choice does not reset hover or dynamic effects.
+
+1.3.14：新增三款可随时切换的泰姆瑞尔卫星地图大陆贴图：原版、
+4K高清·茂密森林（默认）和4K高清·分区植被。两款高清图均使用
+16张1024×1024 DDS贴图，沿用原版地图锚点。第一层奥比斯星球同步
+切换大陆风格，保留原有星球光照、大气、星座、地图轮廓和全部动态
+特效。经典地图及此前的卫星贴图均完整保留。
+
+The satellite-specific dropdown directly below the map style depends on
+the layer: Tamriel offers the three continent textures, while Aurbis
+offers the two space backgrounds. Both dropdowns are synchronized with
+the addon settings; selecting the native Classic map hides the extra
+dropdown completely. The Aurbis globe always follows the shared continent
+texture preference selected on Tamriel or in addon settings.
+
+两层地图左侧原有的地图样式菜单下方新增对应的卫星地图选项：
+泰姆瑞尔显示三款大陆贴图，奥比斯仅显示两款宇宙背景，并与插件
+设置同步。切换回经典地图时自动隐藏额外的卫星地图下拉菜单，
+只保留地图样式选择；奥比斯星球仍同步泰姆瑞尔大陆贴图样式。
+
+1.3.15: Fixed the contextual map dropdown overlap. The lower selector
+is temporarily hidden while the main map-style list is expanded and
+automatically restored when it closes. Renamed the Tamriel selector
+"Continent" / "大陆". Terrain artwork, animations and preferences remain
+unchanged.
+
+1.3.15：修复地图样式菜单展开时被下方菜单遮挡的问题；展开时
+暂时隐藏下方菜单，收起时自动恢复。泰姆瑞尔地图菜单标题改为
+“大陆”；其余贴图、动画及设置保持不变。

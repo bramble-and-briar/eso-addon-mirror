@@ -94,6 +94,7 @@ function K.CreateFreshEncounterSnapshot(label, zoneName, contextTag, bossName, p
         healingByPlayer = {},
         deathRecaps = {},
         deathCount = 0,
+        selfDeaths = 0,
         hotHealing = 0,
         directHealing = 0,
         healTicks = 0,
@@ -423,6 +424,7 @@ function K.CloneEncounterForPersistence(enc)
         healingByPlayer = {},
         deathRecaps = {},
         deathCount = Num(enc.deathCount, 0),
+        selfDeaths = (type(enc.selfDeaths) == "number") and math.max(0, enc.selfDeaths) or nil,
         hotHealing = Num(enc.hotHealing, 0),
         directHealing = Num(enc.directHealing, 0),
         healTicks = Num(enc.healTicks, 0),
@@ -496,6 +498,7 @@ function K.CloneEncounterForPersistence(enc)
                 peakHps = Num(p.peakHps, Num(p.hps, 0)),
                 ultValue = Num(p.ultValue, 0),
                 ultCost = Num(p.ultCost, 0),
+                ultName = tostring(p.ultName or ""),
                 hasHorn = p.hasHorn == true,
                 hornReady = p.hornReady == true,
                 updatedAtMs = Num(p.updatedAtMs, 0),
@@ -701,6 +704,26 @@ function K.CloneEncounterForPersistence(enc)
             copy.groupBuffUnitTimeMs[bLower] = {}
             for uKey, msVal in pairs(uMap) do
                 copy.groupBuffUnitTimeMs[bLower][uKey] = Num(msVal, 0)
+            end
+        end
+    end
+    copy.groupBuffUnitEverSeen = {}
+    for bLower, uMap in pairs(enc.groupBuffUnitEverSeen or {}) do
+        if type(uMap) == "table" then
+            copy.groupBuffUnitEverSeen[bLower] = {}
+            for uKey, seen in pairs(uMap) do
+                if seen then
+                    copy.groupBuffUnitEverSeen[bLower][uKey] = true
+                end
+            end
+        end
+    end
+    copy.groupBuffUnitMaxGapMs = {}
+    for bLower, uMap in pairs(enc.groupBuffUnitMaxGapMs or {}) do
+        if type(uMap) == "table" then
+            copy.groupBuffUnitMaxGapMs[bLower] = {}
+            for uKey, msVal in pairs(uMap) do
+                copy.groupBuffUnitMaxGapMs[bLower][uKey] = Num(msVal, 0)
             end
         end
     end
@@ -1948,16 +1971,25 @@ function K.IsSkillSlottedOnPlayerBars(skillName)
     return false
 end
 
-function K.FormatPeerHornUltText(ultValue, ultCost, hornReady, recentCast)
+function K.FormatPeerHornUltText(ultValue, ultCost, hornReady, recentCast, hasHorn, ultLabel)
     local cost = math.max(1, Num(ultCost, 250))
     local val = math.max(0, Num(ultValue, 0))
     local pct = math.min(100, math.floor((val / cost) * 100 + 0.5))
+    local lbl = (type(ultLabel) == "string" and ultLabel ~= "") and ultLabel or nil
     if recentCast then
         return "|cE0B229CAST!|r"
-    elseif hornReady or val >= cost then
-        return "|c5BB988HORN READY|r"
     end
-    return string.format("Horn: %d/%d (%d%%)", val, cost, pct)
+    if hasHorn == true then
+        if hornReady or val >= cost then
+            return "|c5BB988HORN READY|r"
+        end
+        return string.format("Horn: %d/%d (%d%%)", val, cost, pct)
+    end
+    if val >= cost then
+        local readyName = lbl and string.upper(lbl) or "ULT"
+        return "|c5BB988" .. readyName .. " READY|r"
+    end
+    return string.format("%s: %d/%d (%d%%)", lbl or "Ult", val, cost, pct)
 end
 
 function K.CycleCompareTarget()
@@ -2341,9 +2373,55 @@ function K.DetermineBossOutcome(enc)
     return nil
 end
 
-local function GetTrackedCoverage(enc)
+local INFER_HEAL_SKILLS = {
+    ["combat prayer"] = true,
+    ["blessing of protection"] = true,
+    ["blessing of restoration"] = true,
+    ["radiating regeneration"] = true,
+    ["rapid regeneration"] = true,
+    ["regeneration"] = true,
+    ["illustrious healing"] = true,
+    ["healing springs"] = true,
+    ["grand healing"] = true,
+    ["healing ward"] = true,
+    ["ward ally"] = true,
+    ["steadfast ward"] = true,
+    ["mutagen"] = true,
+}
+
+function K.InferEffectiveRole(enc)
+    if type(enc) ~= "table" then return state.role or "healer" end
+    local isManual = K.savedVars and K.savedVars.roleMode == "manual"
+    if enc == state.current and not isManual and type(GetGroupMemberSelectedRole) == "function" then
+        local gRole = GetGroupMemberSelectedRole("player")
+        if LFG_ROLE_TANK and gRole == LFG_ROLE_TANK then return "tank" end
+        if LFG_ROLE_HEAL and gRole == LFG_ROLE_HEAL then return "healer" end
+    end
+    local pRole = enc.groupMemberRoles and enc.groupMemberRoles["player"] or nil
+    if pRole == "T" then return "tank" end
+    if pRole == "H" then return "healer" end
+    if enc.role == "tank" then return "tank" end
+    if Num(enc.tauntHits, 0) >= 3 then
+        local hasHealSkill = false
+        for skName, sk in pairs(enc.skillStats or {}) do
+            local sl = string.lower(tostring(skName or ""))
+            if INFER_HEAL_SKILLS[sl] and type(sk) == "table" and (Num(sk.casts, 0) > 0 or Num(sk.healTicks, 0) > 0 or Num(sk.effHeal, 0) > 0 or Num(sk.rawHeal, 0) > 0) then
+                hasHealSkill = true
+                break
+            end
+        end
+        if not hasHealSkill then return "tank" end
+    end
+    if state.role == "tank" or state.role == "healer" then
+        return state.role
+    end
+    return enc.role or "healer"
+end
+
+local function GetTrackedCoverage(enc, roleOverride)
     local modeTag = K.GetEncounterMode(enc)
-    local checklist, kind = K.GetActiveChecklist(modeTag, enc.role or "healer")
+    local effectiveRole = (roleOverride == "tank" or roleOverride == "healer") and roleOverride or K.InferEffectiveRole(enc)
+    local checklist, kind = K.GetActiveChecklist(modeTag, effectiveRole)
     local total = 0
     local values = {}
     for _, effectName in ipairs(checklist or {}) do
@@ -2381,7 +2459,7 @@ local function GetTrackedCoverage(enc)
 end
 
 function K.GetTrackedCoverageGrade(pct)
-    pct = Num(pct, 0)
+    pct = math.floor(Num(pct, 0) + 0.5)
     if pct >= 82 then return "A" end
     if pct >= 68 then return "B" end
     if pct >= 52 then return "C" end
@@ -2389,32 +2467,123 @@ function K.GetTrackedCoverageGrade(pct)
     return "F"
 end
 
-function K.ComputeGradeBreakdown(enc, skipPrevDelta)
+local function IsDirectionalConeBuff(buffName)
+    local bl = string.lower(tostring(buffName or ""))
+    return (bl == "combat prayer") or (bl == "minor berserk")
+end
+
+local HEALER_GROUP_BUFF_MARKERS = {
+    "combat prayer",
+    "major courage",
+    "radiating regeneration",
+}
+
+function K.HasGroupHealerActivity(enc)
     enc = K.SanitizeEncounterSnapshot(enc)
-    local encRole = enc.role or "healer"
+    for _, rTag in pairs(enc.groupMemberRoles or {}) do
+        if rTag == "H" then
+            return true
+        end
+    end
+    if enc == state.current and type(GetGroupMemberSelectedRole) == "function" and LFG_ROLE_HEAL then
+        local gRoleSelf = GetGroupMemberSelectedRole("player")
+        if gRoleSelf == LFG_ROLE_HEAL then
+            return true
+        end
+        local gSize = (GetGroupSize and Num(GetGroupSize(), 0)) or 0
+        for i = 1, gSize do
+            local gRole = GetGroupMemberSelectedRole("group" .. i)
+            if gRole == LFG_ROLE_HEAL then
+                return true
+            end
+        end
+    end
+    for _, bLower in ipairs(HEALER_GROUP_BUFF_MARKERS) do
+        local _, selfPct = K.LookupEffectTiming(enc, "buff", bLower)
+        if K.ComputeGroupBuffStats then
+            local _, coveredEver = K.ComputeGroupBuffStats(enc, bLower, Num(selfPct, 0))
+            if Num(coveredEver, 0) >= 2 then
+                return true
+            end
+        end
+        local seenUnits = {}
+        local seenCount = 0
+        for uKey, wasSeen in pairs((enc.groupBuffUnitEverSeen and enc.groupBuffUnitEverSeen[bLower]) or {}) do
+            if wasSeen and not seenUnits[uKey] then
+                seenUnits[uKey] = true
+                seenCount = seenCount + 1
+            end
+        end
+        for uKey, msVal in pairs((enc.groupBuffUnitTimeMs and enc.groupBuffUnitTimeMs[bLower]) or {}) do
+            if Num(msVal, 0) > 0 and not seenUnits[uKey] then
+                seenUnits[uKey] = true
+                seenCount = seenCount + 1
+            end
+        end
+        if seenCount >= 2 then
+            return true
+        end
+    end
+    return false
+end
+
+function K.GetSelfDeathCount(enc)
+    if type(enc) ~= "table" then return 0 end
+    if type(enc.selfDeaths) == "number" then
+        return math.max(0, enc.selfDeaths)
+    end
+    local count = 0
+    for _, recap in ipairs(enc.deathRecaps or {}) do
+        if type(recap) == "table" and recap.unitKey == "player" then
+            count = count + 1
+        end
+    end
+    return count
+end
+
+function K.ComputeGradeBreakdown(enc, skipPrevDelta, roleOverride)
+    enc = K.SanitizeEncounterSnapshot(enc)
+    local encRole = (roleOverride == "tank" or roleOverride == "healer") and roleOverride or K.InferEffectiveRole(enc)
     local modeTag = K.GetEncounterMode(enc)
     local checklist, kind = K.GetActiveChecklist(modeTag, encRole)
+    if encRole == "healer" and modeTag == "4-Man" and not K.HasGroupHealerActivity(enc) then
+        return {
+            role = encRole,
+            modeTag = modeTag,
+            finalPct = 0,
+            grade = "N/A",
+            isNA = true,
+            noHealer = true,
+            items = {},
+            topFixes = { "No Healer / 3-DPS detected (no LFG_ROLE_HEAL, Resto staff, or Combat Prayer).", "Switch to the [Tank] tab to view Tank grading for this pull." },
+            prevGrade = nil,
+            prevPct = nil,
+            deltaPct = nil,
+        }
+    end
     local items = {}
     local weightSum, scoreSum = 0, 0
     if encRole == "healer" and (modeTag == "4-Man" or modeTag == "12-Man") then
-        -- Group healer responsibilities only: never penalize for Tank/DPS debuffs.
+        -- Scale group healer targets sensibly between 4-Man dungeons and 12-Man trials.
+        local isFourMan = (modeTag == "4-Man")
         local healerMetrics = {
-            { label = "Major Courage", kind = "buff", target = 80, weight = 30 },
-            { label = "Minor Berserk", kind = "buff", target = 80, weight = 25 },
-            { label = "Major Force",   kind = "buff", target = 40, weight = 20 },
+            { label = "Major Courage", kind = "buff", target = isFourMan and 65 or 80, weight = 30 },
+            { label = "Minor Berserk", kind = "buff", target = isFourMan and 60 or 80, weight = 25 },
+            { label = "Major Force",   kind = "buff", target = isFourMan and 20 or 40, weight = 20 },
             { label = "Combat Prayer", kind = "buff", target = 1,  weight = 15, castCheck = true },
             { label = "Survival", kind = "deaths", target = 0, weight = 10 },
         }
-        local deaths = Num(enc.deathCount, #(enc.deathRecaps or {}))
+        local selfDeaths = K.GetSelfDeathCount(enc)
+        local groupDeaths = math.max(selfDeaths, Num(enc.deathCount, #(enc.deathRecaps or {})))
         for _, m in ipairs(healerMetrics) do
             local actualPct, displayActual = 0, "0%"
             if m.kind == "deaths" then
-                actualPct = math.max(0, 100 - (deaths * 50))
-                displayActual = string.format("%d death(s)", deaths)
+                actualPct = math.max(0, 100 - (selfDeaths * 50))
+                displayActual = (groupDeaths > selfDeaths) and string.format("%d self (%d grp)", selfDeaths, groupDeaths) or string.format("%d self", selfDeaths)
             elseif m.castCheck then
                 local cpCast = false
                 for skName, sk in pairs(enc.skillStats or {}) do
-                    if string.lower(tostring(skName or "")) == "combat prayer" and type(sk) == "table" and (Num(sk.healTicks, 0) > 0 or Num(sk.effHeal, 0) > 0 or Num(sk.rawHeal, 0) > 0) then
+                    if string.lower(tostring(skName or "")) == "combat prayer" and type(sk) == "table" and (Num(sk.casts, 0) > 0 or Num(sk.healTicks, 0) > 0 or Num(sk.effHeal, 0) > 0 or Num(sk.rawHeal, 0) > 0) then
                         cpCast = true
                         break
                     end
@@ -2437,30 +2606,79 @@ function K.ComputeGradeBreakdown(enc, skipPrevDelta)
             local pts = (actualPct / 100) * m.weight
             weightSum = weightSum + m.weight
             scoreSum = scoreSum + pts
-            local tgtTxt = m.castCheck and "Cast 1+" or ((m.kind == "deaths") and "0 deaths" or (tostring(m.target) .. "%+"))
+            local tgtTxt = m.castCheck and "Cast 1+" or ((m.kind == "deaths") and "0 self" or (tostring(m.target) .. "%+"))
+            items[#items + 1] = { label = m.label, actual = displayActual, target = tgtTxt, score = pts, weight = m.weight, missed = math.max(0, m.weight - pts) }
+        end
+    elseif encRole == "tank" and (modeTag == "4-Man" or modeTag == "12-Man") then
+        -- Balanced 100-point Tank rubric: 85 core points + 15 optional/group-dependent bonus points.
+        local isFourMan = (modeTag == "4-Man")
+        local tankMetrics = {
+            { label = "Major Breach",        kind = "debuff", target = 85, weight = 20 },
+            { label = "Minor Breach",        kind = "debuff", target = 80, weight = 15 },
+            { label = "Crusher",             kind = "debuff", target = isFourMan and 70 or 80, weight = 20 },
+            { label = "Taunt Control",       kind = "taunts", target = 0,  weight = 15 },
+            { label = "Survival",            kind = "deaths", target = 0,  weight = 15 },
+            { label = "Major Vulnerability", kind = "debuff", target = 20, weight = 5 },
+            { label = "Minor Brittle",       kind = "debuff", target = 40, weight = 5 },
+            { label = "Off Balance",         kind = "debuff", target = 20, weight = 5 },
+        }
+        local selfDeaths = K.GetSelfDeathCount(enc)
+        local groupDeaths = math.max(selfDeaths, Num(enc.deathCount, #(enc.deathRecaps or {})))
+        local tauntHits = Num(enc.tauntHits, 0)
+        local tauntDrops = Num(enc.tauntDropCount, 0)
+        local activeMs = Num(enc.activeTimeMs, 0)
+        for _, m in ipairs(tankMetrics) do
+            local actualPct, displayActual, tgtTxt = 0, "0%", ""
+            if m.kind == "deaths" then
+                actualPct = math.max(0, 100 - (selfDeaths * 50))
+                displayActual = (groupDeaths > selfDeaths) and string.format("%d self (%d grp)", selfDeaths, groupDeaths) or string.format("%d self", selfDeaths)
+                tgtTxt = "0 self"
+            elseif m.kind == "taunts" then
+                if tauntHits <= 0 and activeMs >= 10000 then
+                    actualPct = 0
+                else
+                    actualPct = math.max(0, 100 - (tauntDrops * 35))
+                end
+                displayActual = string.format("%d drop(s)", tauntDrops)
+                tgtTxt = "0 drops"
+            else
+                local _, p = K.LookupEffectTiming(enc, m.kind, m.label)
+                local rawP = math.max(0, math.min(100, Num(p, 0)))
+                actualPct = math.min(100, (rawP / m.target) * 100)
+                displayActual = string.format("%.0f%%", rawP)
+                tgtTxt = tostring(m.target) .. "%+"
+            end
+            local pts = (actualPct / 100) * m.weight
+            weightSum = weightSum + m.weight
+            scoreSum = scoreSum + pts
             items[#items + 1] = { label = m.label, actual = displayActual, target = tgtTxt, score = pts, weight = m.weight, missed = math.max(0, m.weight - pts) }
         end
     else
-        -- Tank responsibilities: taunt/debuffs/mitigation/Horn
+        -- Solo / PvP fallback checklist normalized to 100 total points
+        local nChk = #(checklist or {})
+        local itemWeightSum = (nChk > 0) and 85 or 0
+        local perItemW = (nChk > 0) and (itemWeightSum / nChk) or 0
         for _, effectName in ipairs(checklist or {}) do
             local _, p = K.LookupEffectTiming(enc, kind, effectName)
             local rawP = math.max(0, math.min(100, Num(p, 0)))
-            local w = 20
-            local pts = (rawP / 100) * w
-            weightSum = weightSum + w
+            local pts = (rawP / 100) * perItemW
+            weightSum = weightSum + perItemW
             scoreSum = scoreSum + pts
-            items[#items + 1] = { label = effectName, actual = string.format("%.0f%%", rawP), target = "85%+", score = pts, weight = w, missed = math.max(0, w - pts) }
+            items[#items + 1] = { label = effectName, actual = string.format("%.0f%%", rawP), target = "85%+", score = pts, weight = perItemW, missed = math.max(0, perItemW - pts) }
         end
-        local deaths = Num(enc.deathCount, #(enc.deathRecaps or {}))
-        local dPts = math.max(0, 100 - (deaths * 50)) / 100 * 15
+        local selfDeaths = K.GetSelfDeathCount(enc)
+        local groupDeaths = math.max(selfDeaths, Num(enc.deathCount, #(enc.deathRecaps or {})))
+        local dPts = math.max(0, 100 - (selfDeaths * 50)) / 100 * 15
+        local dAct = (groupDeaths > selfDeaths) and string.format("%d self (%d grp)", selfDeaths, groupDeaths) or string.format("%d self", selfDeaths)
         weightSum = weightSum + 15
         scoreSum = scoreSum + dPts
-        items[#items + 1] = { label = "Survival (Deaths)", actual = string.format("%d", deaths), target = "0 deaths", score = dPts, weight = 15, missed = math.max(0, 15 - dPts) }
+        items[#items + 1] = { label = "Survival", actual = dAct, target = "0 self", score = dPts, weight = 15, missed = math.max(0, 15 - dPts) }
     end
-    local finalPct = (weightSum > 0) and math.max(0, math.min(100, (scoreSum / weightSum) * 100)) or 0
+    local rawFinalPct = (weightSum > 0) and math.max(0, math.min(100, (scoreSum / weightSum) * 100)) or 0
+    local finalPct = math.floor(rawFinalPct + 0.5)
     local grade = K.GetTrackedCoverageGrade(finalPct)
     -- Find previous pull on same boss prior to the viewed encounter for delta comparison
-    local prevGrade, prevPct, deltaPct = nil, nil, nil
+    local prevGrade, prevPct, deltaPct, prevEncRef = nil, nil, nil, nil
     local curBoss = string.lower(tostring(enc.bossName or ""))
     if (not skipPrevDelta) and curBoss ~= "" and type(state.encounters) == "table" then
         local startIdx = #state.encounters
@@ -2476,11 +2694,15 @@ function K.ComputeGradeBreakdown(enc, skipPrevDelta)
         for i = startIdx, 1, -1 do
             local cand = state.encounters[i]
             if cand and cand ~= enc and string.lower(tostring(cand.bossName or "")) == curBoss then
-                local cp = K.GetTrackedCoverageSummary and K.GetTrackedCoverageSummary(cand) or nil
-                if type(cp) == "number" and math.abs(Num(cand.activeTimeMs, 0) - Num(enc.activeTimeMs, 0)) > 500 then
-                    prevPct = cp
-                    prevGrade = K.GetTrackedCoverageGrade(cp)
-                    deltaPct = finalPct - cp
+                local cp, cg = nil, nil
+                if K.GetTrackedCoverageSummary then
+                    cp, cg = K.GetTrackedCoverageSummary(cand, encRole)
+                end
+                if type(cp) == "number" and cg ~= "N/A" and math.abs(Num(cand.activeTimeMs, 0) - Num(enc.activeTimeMs, 0)) > 500 then
+                    prevPct = math.floor(cp + 0.5)
+                    prevGrade = K.GetTrackedCoverageGrade(prevPct)
+                    deltaPct = finalPct - prevPct
+                    prevEncRef = cand
                     break
                 end
             end
@@ -2488,13 +2710,17 @@ function K.ComputeGradeBreakdown(enc, skipPrevDelta)
     end
     return {
         role = encRole,
+        modeTag = modeTag,
         finalPct = finalPct,
         grade = grade,
+        isNA = false,
+        noHealer = false,
         items = items,
-        topFixes = K.BuildNextPullFixes and K.BuildNextPullFixes(enc) or {},
+        topFixes = K.BuildNextPullFixes and K.BuildNextPullFixes(enc, encRole) or {},
         prevGrade = prevGrade,
         prevPct = prevPct,
         deltaPct = deltaPct,
+        prevEnc = prevEncRef,
     }
 end
 
@@ -2507,7 +2733,8 @@ function K.UpdateBossBestRecord(enc)
     if enc.outcome == "wipe" then return nil end
     local key = BossProgressKey(enc)
     if not key or Num(enc.activeTimeMs, 0) < 20000 then return nil end
-    local coverage, _, checklistUptimes = K.GetTrackedCoverageSummary(enc)
+    local coverage, covGrade, checklistUptimes = K.GetTrackedCoverageSummary(enc)
+    if covGrade == "N/A" then return nil end
     local record = {
         bossName = enc.bossName,
         mode = K.GetEncounterMode(enc),
@@ -2532,11 +2759,11 @@ function K.GetBossBestRecord(enc)
     return key and type(records) == "table" and records[key] or nil
 end
 
-function K.GetTrackedCoverageSummary(enc)
+function K.GetTrackedCoverageSummary(enc, roleOverride)
     enc = K.SanitizeEncounterSnapshot(enc)
-    local pct, uptimes, checklist = GetTrackedCoverage(enc)
+    local pct, uptimes, checklist = GetTrackedCoverage(enc, roleOverride)
     if K.ComputeGradeBreakdown then
-        local bd = K.ComputeGradeBreakdown(enc, true)
+        local bd = K.ComputeGradeBreakdown(enc, true, roleOverride)
         if bd and type(bd.finalPct) == "number" then
             return bd.finalPct, bd.grade, uptimes, checklist
         end
@@ -2570,7 +2797,7 @@ function K.ClearAllFights()
     if K.UpdateLiveHUD then K.UpdateLiveHUD() end
     if K.UpdateDetailWindow then K.UpdateDetailWindow() end
     if K.UpdateFightBrowser then K.UpdateFightBrowser() end
-    d("|cE05252[KoS Support Tracker]|r Cleared saved & persistent fight history (0/" .. tostring(K.MAX_SAVED_FIGHTS or 50) .. ").")
+    d("|cC90D0E[KoS Support Tracker]|r Cleared saved & persistent fight history (0/" .. tostring(K.MAX_SAVED_FIGHTS or 50) .. ").")
 end
 
 function K.RestoreSavedFights(sv)
@@ -2933,7 +3160,7 @@ function K.GetTopMetaSets(enc, maxRows)
     return sliced
 end
 
-function K.BuildNextPullFixes(enc)
+function K.BuildNextPullFixes(enc, roleOverride)
     enc = K.SanitizeEncounterSnapshot(enc)
     local scored = {}
     local function addFix(priority, text)
@@ -2942,7 +3169,7 @@ function K.BuildNextPullFixes(enc)
 
     local activeMs = math.max(1, Num(enc.activeTimeMs, 0))
     local elapsedSec = math.max(1, activeMs / 1000)
-    local encRole = enc.role or state.role
+    local encRole = (roleOverride == "tank" or roleOverride == "healer") and roleOverride or K.InferEffectiveRole(enc)
     local modeTag = K.GetEncounterMode(enc)
     local rawHeal = Num(enc.rawHealing, 0)
     local effHeal = Num(enc.effectiveHealing, 0)
@@ -2965,17 +3192,21 @@ function K.BuildNextPullFixes(enc)
             end
             return math.max(0, math.min(100, outP))
         end
+        local isFourMan = (modeTag == "4-Man")
+        local mcGoal = isFourMan and 65 or 80
+        local mbGoal = isFourMan and 60 or 80
+        local mfGoal = isFourMan and 20 or 40
         local mcPct = grpBuffPct("Major Courage")
-        if mcPct < 75 then
-            addFix(90 - mcPct, string.format("Major Courage %.0f%% (goal 80%%+): keep allies topped for SPC or place Olorime under stack.", mcPct))
+        if mcPct < (mcGoal - 5) then
+            addFix(90 - mcPct, string.format("Major Courage %.0f%% (goal %d%%+): keep allies topped for SPC or place Olorime under stack.", mcPct, mcGoal))
         end
         local mbPct = grpBuffPct("Minor Berserk")
-        if mbPct < 75 then
-            addFix(85 - mbPct, string.format("Minor Berserk %.0f%% (goal 80%%+): recast Combat Prayer every ~8-10s across the group.", mbPct))
+        if mbPct < (mbGoal - 5) then
+            addFix(85 - mbPct, string.format("Minor Berserk %.0f%% (goal %d%%+): recast Combat Prayer every ~8-10s across the group.", mbPct, mbGoal))
         end
         local mfPct = grpBuffPct("Major Force")
-        if modeTag ~= "Solo" and mfPct < 35 then
-            addFix(70 - mfPct, string.format("Major Force %.0f%% (goal 40%%+): cast War Horn on cooldown when Force drops.", mfPct))
+        if modeTag ~= "Solo" and mfPct < (mfGoal - 5) then
+            addFix(70 - mfPct, string.format("Major Force %.0f%% (goal %d%%+): cast War Horn on cooldown when Force drops.", mfPct, mfGoal))
         end
         local orbUsed = false
         for skName, sk in pairs(enc.skillStats or {}) do
@@ -2992,31 +3223,53 @@ function K.BuildNextPullFixes(enc)
             addFix(40, string.format("Overheal %.0f%%: swap extra HoTs for buff, orb, or damage casts.", ovhPct))
         end
     else
+        local isFourMan = (modeTag == "4-Man")
+        local crGoal = isFourMan and 70 or 80
         if Num(enc.tauntDropCount, 0) > 0 then
             addFix(95, string.format("Taunt dropped %dx (>15.5s gap): refresh Pierce Armor / Inner Fire by ~2s left.", Num(enc.tauntDropCount, 0)))
         end
         local _, brPct = K.LookupEffectTiming(enc, "debuff", "Major Breach")
-        if brPct < 80 then
-            addFix(90 - brPct, string.format("Major Breach %.0f%% (goal 85%%+): maintain Pierce Armor / Ele Drain.", brPct))
+        if brPct < 85 then
+            addFix(90 - (brPct * 0.8), string.format("Major Breach %.0f%% (goal 85%%+): maintain Pierce Armor / Ele Drain.", brPct))
+        end
+        local _, mBrPct = K.LookupEffectTiming(enc, "debuff", "Minor Breach")
+        if mBrPct < 80 then
+            addFix(80 - (mBrPct * 0.7), string.format("Minor Breach %.0f%% (goal 80%%+): keep Pierce Armor / Razor Caltrops active.", mBrPct))
         end
         local _, crPct = K.LookupEffectTiming(enc, "debuff", "Crusher")
-        if crPct < 75 then
-            addFix(85 - crPct, string.format("Crusher %.0f%% (goal 80%%+): keep Infused Wall/Blockade down on boss.", crPct))
+        if crPct < crGoal then
+            addFix(88 - (crPct * 0.8), string.format("Crusher %.0f%% (goal %d%%+): keep Infused Wall/Blockade down on boss.", crPct, crGoal))
         end
         local _, mbritPct = K.LookupEffectTiming(enc, "debuff", "Minor Brittle")
-        if modeTag ~= "Solo" and mbritPct < 50 then
-            addFix(60 - mbritPct, string.format("Minor Brittle %.0f%%: block/heavy or cast frost skill on Ice Staff.", mbritPct))
+        if modeTag ~= "Solo" and mbritPct < 40 then
+            addFix(45 - (mbritPct * 0.5), string.format("Minor Brittle %.0f%% (bonus 40%%+): block/heavy or cast frost skill on Ice Staff.", mbritPct))
+        end
+        local _, mvPct = K.LookupEffectTiming(enc, "debuff", "Major Vulnerability")
+        if modeTag ~= "Solo" and mvPct < 20 then
+            addFix(40 - (mvPct * 0.5), string.format("Major Vulnerability %.0f%% (bonus 20%%+): optional via Turning Tide / Colossus.", mvPct))
+        end
+        local _, obPct = K.LookupEffectTiming(enc, "debuff", "Off Balance")
+        if modeTag ~= "Solo" and obPct < 20 then
+            addFix(38 - (obPct * 0.5), string.format("Off Balance %.0f%% (bonus 20%%+): coordinate lightning/CC procs with group.", obPct))
         end
     end
 
     if hornOverlapSec >= 5.0 then
         addFix(75, string.format("Horn/Force overlapped %.1fs (%d casts): stagger Ult calls with co-support.", hornOverlapSec, Num(enc.hornOverlapCount, 0)))
     end
-    if lowName and lowPct and lowPct < 70 then
-        addFix(65 - lowPct * 0.5, string.format("%s dropped to %.0f%% on %s: tighten positioning/cone aim.", tostring(lowName), lowPct, tostring(lowBuff or "core buff")))
+    if encRole == "healer" and lowName and lowPct and lowPct < 70 then
+        local posTip = IsDirectionalConeBuff(lowBuff) and "tighten positioning/cone aim." or "tighten group stack/range."
+        addFix(65 - lowPct * 0.5, string.format("%s dropped to %.0f%% on %s: %s", tostring(lowName), lowPct, tostring(lowBuff or "core buff"), posTip))
     end
-    if Num(enc.deathCount, 0) > 0 then
-        addFix(80, string.format("%d death(s) recorded (-%d survival pts): check Group tab (Death Recaps).", Num(enc.deathCount, 0), math.min(10, Num(enc.deathCount, 0) * 5)))
+    local selfDeathsFix = K.GetSelfDeathCount(enc)
+    local groupDeathsFix = math.max(selfDeathsFix, Num(enc.deathCount, #(enc.deathRecaps or {})))
+    if selfDeathsFix > 0 then
+        local survWeight = (encRole == "healer" and (modeTag == "4-Man" or modeTag == "12-Man")) and 10 or 15
+        local survLost = math.min(survWeight, (selfDeathsFix * 0.5) * survWeight)
+        local lostStr = (math.floor(survLost) == survLost) and string.format("%.0f", survLost) or string.format("%.1f", survLost)
+        addFix(80, string.format("%d self death(s) (-%s pts): check Group tab.", selfDeathsFix, lostStr))
+    elseif groupDeathsFix > 0 then
+        addFix(10, string.format("%d group death(s) logged (0 self, no grade penalty).", groupDeathsFix))
     end
 
     table.sort(scored, function(a, b) return a.prio > b.prio end)
@@ -3080,7 +3333,8 @@ function K.BuildNextPullCoachingLine(enc)
             end
         end
         if worstReachName then
-            return string.format("Next Pull: %s hitting %.1f/%d allies — check cone.", worstReachName, worstAvg, worstCap)
+            local reachTip = IsDirectionalConeBuff(worstReachName) and "check cone." or "check stack/range."
+            return string.format("Next Pull: %s hitting %.1f/%d allies - %s", worstReachName, worstAvg, worstCap, reachTip)
         end
     end
 
@@ -3312,34 +3566,21 @@ end
 -- v3.5.1 INSTANT ESO ROLE SYNC (VERIFIED PREFERRED_ROLES API), TIMELINE & INCOMING
 -- ============================================================================
 function K.GetCurrentEsoSelectedRole()
-    -- Primary when grouped: player's actual assigned group role (Tank/Healer)
-    local groupSize = (GetGroupSize and Num(GetGroupSize(), 0)) or 0
-    local isGrouped = (IsUnitGrouped and IsUnitGrouped("player")) or (groupSize >= 2)
-    if isGrouped and type(GetGroupMemberSelectedRole) == "function" then
+    -- Grouped: the assigned group role wins (Tank / Healer / DPS)
+    if IsUnitGrouped and IsUnitGrouped("player") and GetGroupMemberSelectedRole then
         local gRole = GetGroupMemberSelectedRole("player")
-        if (LFG_ROLE_TANK and gRole == LFG_ROLE_TANK) or (LFG_ROLE_HEAL and gRole == LFG_ROLE_HEAL) then
-            return gRole
-        end
+        if gRole and gRole ~= LFG_ROLE_INVALID then return gRole end
     end
-    -- Secondary: ESO's live Group/Activity Finder role bar (updates immediately even solo/unqueued)
-    if PREFERRED_ROLES and type(PREFERRED_ROLES.IsRoleSelected) == "function" then
-        local isTank = PREFERRED_ROLES:IsRoleSelected(LFG_ROLE_TANK)
-        local isHeal = PREFERRED_ROLES:IsRoleSelected(LFG_ROLE_HEAL)
-        if isTank and not isHeal then return LFG_ROLE_TANK end
-        if isHeal and not isTank then return LFG_ROLE_HEAL end
-        if isTank and isHeal then return "BOTH" end
-    end
-    -- Fallback: group role even if DPS / non-grouped cached role
-    if type(GetGroupMemberSelectedRole) == "function" and LFG_ROLE_INVALID then
-        local gRole = GetGroupMemberSelectedRole("player")
-        if gRole and gRole ~= LFG_ROLE_INVALID then
-            return gRole
-        end
-    end
-    if PREFERRED_ROLES and type(PREFERRED_ROLES.IsRoleSelected) == "function" then
-        return LFG_ROLE_DPS
-    end
+    -- Solo: the role picked in ESO's Group & Activity Finder
+    if GetSelectedLFGRole then return GetSelectedLFGRole() end
     return nil
+end
+
+function K.IsPlayerSupportRole()
+    local esoRole = K.GetCurrentEsoSelectedRole()
+    if esoRole == "BOTH" then return true end
+    if esoRole == LFG_ROLE_TANK or esoRole == LFG_ROLE_HEAL then return true end
+    return false
 end
 
 function K.SyncRoleFromESO(explicitRole, announce, forceSync)
@@ -3361,9 +3602,12 @@ function K.SyncRoleFromESO(explicitRole, announce, forceSync)
     end
     if not mapped then
         K.state._lastEsoSelectedRole = esoRole
+        if K.ApplyVisibility then K.ApplyVisibility() end
         return false
     end
     if not forceSync and K.savedVars and K.savedVars.roleMode == "manual" then
+        K.state._lastEsoSelectedRole = esoRole
+        if K.ApplyVisibility then K.ApplyVisibility() end
         return false
     end
     K.state._lastEsoSelectedRole = esoRole
@@ -3380,10 +3624,11 @@ function K.SyncRoleFromESO(explicitRole, announce, forceSync)
         if K.state.consoleTab == "tank" or K.state.consoleTab == "healer" then
             K.state.consoleTab = mapped
         end
+        if K.ApplyVisibility then K.ApplyVisibility() end
         if K.UpdateLiveHUD then K.UpdateLiveHUD() end
         if K.UpdateDetailWindow then K.UpdateDetailWindow() end
         if announce and type(d) == "function" then
-            d("|cE0B229[KoS]|r Synced role from ESO UI: " .. ((mapped == "tank") and "|cE05252Tank|r" or "|cE0B229Healer|r") .. ".")
+            d("|cE0B229[KoS]|r Synced role from ESO UI: " .. ((mapped == "tank") and "|cC90D0ETank|r" or "|cE0B229Healer|r") .. ".")
         end
     end
     return changed
@@ -3681,7 +3926,7 @@ function K.BuildDiscordSummaryBlock(enc)
 
     local lines = {
         "```ini",
-        string.format("[%s] KoS Support Console v%s — %s Review | Grade %s (%.0f%%)", modeTag, K.VERSION, roleName, covGrade, covPct),
+        string.format("[%s] KoS Support Console v%s — %s Review | Grade %s", modeTag, K.VERSION, roleName, (covGrade == "N/A") and "N/A (No Healer / 3-DPS)" or string.format("%s (%.0f%%)", covGrade, covPct)),
         string.format("Encounter: %s | %.1fs | %s%s", K.NormalizeEncounterLabelMode(enc.label, modeTag), elapsedSec, zoneText, (whenText ~= "") and (" | " .. whenText) or ""),
         string.format("Eff HPS: %s/s (Dir %s | HoT %s) | OH: %.1f%% | Shields: %s",
             K.FormatCompactNumber(effHeal / elapsedSec),
@@ -3768,7 +4013,8 @@ function K.BuildDiscordSummaryBlock(enc)
         for i = 1, math.min(4, #peerList) do
             local p = peerList[i]
             local ohStr = (p.hps + p.overheal > 0) and string.format("%.0f%% OH", (p.overheal / math.max(1, p.hps + p.overheal)) * 100) or "-"
-            local ultTag = p.hornReady and "HORN RDY" or string.format("%d Ult", p.ultValue)
+            local ultLabel = (p.hasHorn and "Horn") or ((type(p.ultName) == "string" and p.ultName ~= "") and p.ultName) or "Ult"
+            local ultTag = (p.hasHorn and p.hornReady and "HORN RDY") or string.format("%s %d/%d", ultLabel, p.ultValue, math.max(1, Num(p.ultCost, 250)))
             lines[#lines + 1] = string.format("  [%s] %s | %s/s (%s) | %s",
                 p.roleTag, p.accountName, K.FormatCompactNumber(p.hps), ohStr, ultTag)
         end
@@ -3948,7 +4194,7 @@ function K.ExportCurrentEncounterReport()
     end
 
     if truncated then
-        d("|cC83232[KoS Export]|r Saved #" .. tostring(savedIdx) .. " in " .. SAVED_VARS_DISK_HINT .. " (too long for copy box - choose a single fight).")
+        d("|cA90102[KoS Export]|r Saved #" .. tostring(savedIdx) .. " in " .. SAVED_VARS_DISK_HINT .. " (too long for copy box - choose a single fight).")
     else
         d("|cE0B229[KoS Export]|r Saved #" .. tostring(savedIdx) .. " in " .. SAVED_VARS_DISK_HINT .. " (press Ctrl+C to copy now).")
     end
@@ -3999,7 +4245,7 @@ function K.ExportMultiEncounterReport()
         _, truncated = K.ShowExportText(multiText, "Multi-Fight Export", hintText)
     end
     if truncated then
-        d("|cC83232[KoS Export Multi]|r Saved #" .. tostring(savedIdx) .. " in " .. SAVED_VARS_DISK_HINT .. " (" .. tostring(count) .. " entries; too long for copy box).")
+        d("|cA90102[KoS Export Multi]|r Saved #" .. tostring(savedIdx) .. " in " .. SAVED_VARS_DISK_HINT .. " (" .. tostring(count) .. " entries; too long for copy box).")
     else
         d("|cE0B229[KoS Export Multi]|r Saved #" .. tostring(savedIdx) .. " in " .. SAVED_VARS_DISK_HINT .. " (" .. tostring(count) .. " entries; press Ctrl+C to copy now).")
     end
@@ -4055,6 +4301,7 @@ local function UpsertSyncedPeer(unitTag, kind, data)
             peakHps = 0,
             ultValue = 0,
             ultCost = 250,
+            ultName = "",
             hasHorn = false,
             hornReady = false,
             updatedAtMs = K.NowMs(),
@@ -4077,15 +4324,36 @@ local function UpsertSyncedPeer(unitTag, kind, data)
         local u2 = Num(data.ult2ID, 0)
         local hasHorn = (HORN_ABILITY_IDS[u1] == true) or (HORN_ABILITY_IDS[u2] == true)
         local cost = 250
-        if HORN_ABILITY_IDS[u1] and Num(data.ult1Cost, 0) > 0 then
-            cost = Num(data.ult1Cost, 250)
-        elseif HORN_ABILITY_IDS[u2] and Num(data.ult2Cost, 0) > 0 then
-            cost = Num(data.ult2Cost, 250)
-        elseif Num(data.ult1Cost, 0) > 0 then
-            cost = Num(data.ult1Cost, 250)
+        local chosenUltId = 0
+        if HORN_ABILITY_IDS[u1] then
+            chosenUltId = u1
+            if Num(data.ult1Cost, 0) > 0 then cost = Num(data.ult1Cost, 250) end
+        elseif HORN_ABILITY_IDS[u2] then
+            chosenUltId = u2
+            if Num(data.ult2Cost, 0) > 0 then cost = Num(data.ult2Cost, 250) end
+        elseif u1 > 0 then
+            chosenUltId = u1
+            if Num(data.ult1Cost, 0) > 0 then cost = Num(data.ult1Cost, 250) end
+        elseif u2 > 0 then
+            chosenUltId = u2
+            if Num(data.ult2Cost, 0) > 0 then cost = Num(data.ult2Cost, 250) end
+        end
+        local ultName = ""
+        if hasHorn then
+            ultName = "Horn"
+        elseif chosenUltId > 0 and type(GetAbilityName) == "function" then
+            local rawNm = tostring(GetAbilityName(chosenUltId))
+            rawNm = string.gsub(rawNm, "%^.*$", "")
+            rawNm = string.gsub(rawNm, "^%s+", "")
+            rawNm = string.gsub(rawNm, "%s+$", "")
+            if string.len(rawNm) > 10 then
+                rawNm = string.sub(rawNm, 1, 10)
+            end
+            ultName = rawNm
         end
         p.ultValue = ultVal
         p.ultCost = cost
+        p.ultName = ultName
         p.hasHorn = hasHorn
         p.hornReady = hasHorn and ultVal >= cost
     end
@@ -4132,6 +4400,7 @@ function K.GetSyncedPeerRows(enc, supportOnly)
                     overheal = Num(p.overheal, 0),
                     ultValue = Num(p.ultValue, 0),
                     ultCost = Num(p.ultCost, 250),
+                    ultName = tostring(p.ultName or ""),
                     hasHorn = p.hasHorn == true,
                     hornReady = p.hornReady == true,
                     updatedAtMs = Num(p.updatedAtMs, 0),

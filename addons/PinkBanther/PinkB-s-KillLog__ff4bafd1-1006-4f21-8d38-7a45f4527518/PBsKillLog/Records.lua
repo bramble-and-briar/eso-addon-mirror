@@ -426,7 +426,7 @@ end
 
 function records:ClearDays()
     sv.records = {}
-    self.pendingKill, self.pendingDeath, self.lastBlow = nil, nil, nil
+    self.pendingKills, self.blows, self.pendingDeath = {}, {}, nil
 end
 
 -- Everything, the totals and so the ranks too.
@@ -524,8 +524,34 @@ end
 -- Counting
 ---------------------------------------------------------------------------------------------------
 
-local function SameName(a, b)
-    return a == "" or b == "" or a == b
+-- Kills waiting for their killing blow, and killing blows waiting for their kill. Lists, because one
+-- shot of a siege weapon (or one ultimate) can kill several players in the same moment, and then all
+-- the blows may come before all the feed lines or the other way round.
+records.pendingKills = {}
+records.blows = {}
+
+-- Takes the entry that belongs to this player out of a list, the oldest first; entries too old to
+-- belong to anything are dropped. An entry of the same name comes first. Failing that a missing name
+-- on either side fits any -- but only for a blow the client says is the player's own.
+local function TakeMatch(list, name, own, now)
+    for index = #list, 1, -1 do
+        if now - list[index].time > PAIRING_WINDOW_MS then
+            table.remove(list, index)
+        end
+    end
+    if name ~= "" then
+        for index, entry in ipairs(list) do
+            if entry.name == name then
+                return table.remove(list, index)
+            end
+        end
+    end
+    for index, entry in ipairs(list) do
+        if own and entry.own and (name == "" or entry.name == "") then
+            return table.remove(list, index)
+        end
+    end
+    return nil
 end
 
 local function AbilityText(name)
@@ -544,9 +570,8 @@ local function RefreshRanking()
 end
 
 function records:AttributeKill(pending, blow)
-    self:AddAbility(self:Day(pending.day, true).killedWith, blow.id, blow.name)
-    pending.done = true
-    pending.abilityName = blow.name
+    self:AddAbility(self:Day(pending.day, true).killedWith, blow.id, blow.ability)
+    pending.abilityName = blow.ability
     RefreshRanking()
     -- the kill banner may already be up for this kill, waiting for its skill
     if ADDON.banner then
@@ -588,14 +613,14 @@ function records:OnKill(victimDisplayName, victimCharacterName)
     self:AddPlayer(day.killedPlayers, victimDisplayName, victimCharacterName)
 
     local now = GetFrameTimeMilliseconds()
-    local pending = { day = dayKey, time = now, victim = Plain(victimCharacterName), done = false }
-    self.pendingKill = pending
+    local pending = { day = dayKey, time = now, name = Plain(victimCharacterName), own = true }
 
     -- The combat event may have come first.
-    local blow = self.lastBlow
-    if blow and now - blow.time <= PAIRING_WINDOW_MS and SameName(blow.target, pending.victim) then
+    local blow = TakeMatch(self.blows, pending.name, true, now)
+    if blow then
         self:AttributeKill(pending, blow)
-        self.lastBlow = nil
+    else
+        self.pendingKills[#self.pendingKills + 1] = pending
     end
     RefreshRanking()
     return pending
@@ -613,18 +638,27 @@ function records:OnDeath(killerDisplayName, killerCharacterName)
     RefreshRanking()
 end
 
--- EVENT_COMBAT_EVENT, already narrowed by the engine to the player's own killing blows.
+-- EVENT_COMBAT_EVENT, already narrowed by the engine to killing blows -- anybody's, not only those whose
+-- source is the player: the documentation does not say what the source of a siege weapon's hit is. The
+-- kill feed is what says whose kill it was, so a blow by another source is used only when the player
+-- it killed is, by name, one the feed gives to the player.
 local function OnKillingBlow(_, result, isError, abilityName, _, _, sourceName, sourceType, targetName, targetType, _, _, _, _, _, _, abilityId)
     local now = GetFrameTimeMilliseconds()
-    local blow = { time = now, target = Plain(targetName), id = abilityId, name = AbilityText(abilityName) }
+    local blow = {
+        time = now,
+        name = Plain(targetName),
+        own = sourceType == COMBAT_UNIT_TYPE_PLAYER,
+        id = abilityId,
+        ability = AbilityText(abilityName),
+    }
 
     -- The kill feed line may have come first.
-    local pending = records.pendingKill
-    if pending and not pending.done and now - pending.time <= PAIRING_WINDOW_MS and SameName(pending.victim, blow.target) then
+    local pending = TakeMatch(records.pendingKills, blow.name, blow.own, now)
+    if pending then
         records:AttributeKill(pending, blow)
-        return
+    else
+        records.blows[#records.blows + 1] = blow
     end
-    records.lastBlow = blow
 end
 
 -- The client's own death recap names the attack that killed the player, but only a moment after
@@ -670,11 +704,10 @@ function records:Initialize(savedVars)
         end
     end
 
-    -- Only the player's own killing blows reach OnKillingBlow: the engine drops everything else.
+    -- Only killing blows reach OnKillingBlow: the engine drops everything else.
     EVENT_MANAGER:RegisterForEvent(NAMESPACE .. "Blow", EVENT_COMBAT_EVENT, OnKillingBlow)
     EVENT_MANAGER:AddFilterForEvent(NAMESPACE .. "Blow", EVENT_COMBAT_EVENT,
-        REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_KILLING_BLOW,
-        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+        REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_KILLING_BLOW)
     EVENT_MANAGER:RegisterForEvent(NAMESPACE .. "Dead", EVENT_PLAYER_DEAD, OnPlayerDead)
 end
 

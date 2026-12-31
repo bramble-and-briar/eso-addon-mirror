@@ -527,15 +527,29 @@ local function Begin(fresh, heaps)
     EVENT_MANAGER:RegisterForUpdate(EV, TICK_MS, Tick)
 end
 
-function P.Ask()
+function P.Ask(first)           -- first: true when you have heard about the chests already
     local house = Here()
     if not house or HQ.Yard.IsBusy() then return end
     HQ.PickUp.Hide()
-    if not HQ.Setup.IsDone() then return HQ.Setup.Ask(P.Ask) end
+    if not HQ.Setup.IsDone() then return HQ.Setup.Ask(function() P.Ask() end) end
+    first = first == true          -- a button passes itself along
     local _, pieces = Carried()
     if pieces == 0 then return end
     local function Layout()
         HQ.Yard.Show(HQ.Say("pileask", { n = Pieces(pieces) }), "Rows", function() Begin(true) end, "Heaps", function() Begin(true, true) end, "Not now", HQ.Yard.Hide)
+    end
+    -- several of a kind belong in a chest, where they share one space: he says so before he covers the floor with them
+    local stores = HQ.sv.stores
+    if not first and stores and (stores.open or 0) + (stores.swaps or 0) > 0 then
+        -- real stacks only: a bound and an unbound copy look alike, but they can't share a space
+        local many, names = 0, {}
+        for _, item in ipairs(HQ.ListPack(false)) do
+            if item.count > 1 then many = many + item.count; names[#names + 1] = item.name .. " (" .. item.count .. ")" end
+        end
+        if many > 0 then
+            local shown = table.concat(names, ", ", 1, math.min(4, #names)) .. (#names > 4 and " and " .. HQ.Plural(#names - 4, "more kind", "more kinds") or "")
+            return HQ.Yard.Show(HQ.Say("pilemany", { n = Pieces(many), list = shown }), "Very good", HQ.Yard.Hide, "Set it all out", function() P.Ask(true) end)
+        end
     end
     local yard = (HQ.sv.piles or {})[house]
     -- anything of the last time still standing?

@@ -48,17 +48,34 @@ local routeFilterLabels = {
     MONSTER = "Monsters",
     SPECIAL = "Other methods",
 }
+local sourceEvidenceLabels = {
+    ["plan-specific"] = "Plan-specific note",
+    ["uesp-plan"] = "UESP plan listing",
+    folio = "Folio contents",
+    ["style-group"] = "Style-group guidance (general)",
+    combined = "Folio contents + style guidance",
+    ["guidance"] = "Unverified guidance",
+    unverified = "Unverified",
+}
+local sourceEvidenceBadges = {
+    ["plan-specific"] = "Plan-specific",
+    ["uesp-plan"] = "UESP-listed",
+    folio = "Folio",
+    ["style-group"] = "Style-group",
+    combined = "Mixed",
+    ["guidance"] = "Unverified",
+    unverified = "Unverified",
+}
 local sourceZoneNames = {
     "auridon", "grahtwood", "greenshade", "malabal tor", "reaper's march",
     "glenumbra", "stormhaven", "rivenspire", "alik'r desert", "bangkorai",
     "stonefalls", "deshaan", "shadowfen", "eastmarch", "the rift", "coldharbour",
     "craglorn", "wrothgar", "hew's bane", "gold coast", "vvardenfell", "clockwork city",
-    "summerset", "murkmire", "northern elsweyr", "southern elsweyr", "blackreach",
+    "summerset", "murkmire", "northern elsweyr", "southern elsweyr", "elsweyr", "blackreach",
     "western skyrim", "blackwood", "the reach", "markarth", "deadlands", "fargrave",
     "high isle", "amenos", "galen", "telvanni peninsula", "apocrypha", "necrom",
-    "west weald", "solstice", "artaeum", "cyrodiil", "imperial city", "malabal tor",
+    "west weald", "solstice", "artaeum", "cyrodiil", "imperial city",
 }
-
 local skillTypeToPlanType = {}
 if CRAFTING_TYPE_WOODWORKING then skillTypeToPlanType[CRAFTING_TYPE_WOODWORKING] = "BLUEPRINT" end
 if CRAFTING_TYPE_BLACKSMITHING then skillTypeToPlanType[CRAFTING_TYPE_BLACKSMITHING] = "DIAGRAM" end
@@ -107,7 +124,8 @@ local sourceDropdown
 local routeDropdown
 local scrollList
 local expandedPlanId
-local DETAIL_LINE_COUNT = 24
+local expandedDetailPage = 1
+local DETAIL_LINE_COUNT = 16
 local DETAIL_LINE_HEIGHT = 20
 
 local function wrapTextLines(text, maxLength)
@@ -211,13 +229,13 @@ end
 
 local function sourceForPlan(planId)
     local curated = FurnishingPlanHunterSources and FurnishingPlanHunterSources[planId]
-    if curated and curated.text then return curated.text, curated.reference, curated.url, "plan-specific" end
+    if curated and curated.text and not curated.guidance then return curated.text, curated.reference, curated.url, "plan-specific" end
 
     local itemName = lck.GetItemName(planId)
     local itemLink = lck.GetItemLinkFromItemId(planId)
     itemName = itemName or (itemLink and GetItemLinkName(itemLink)) or ""
     local exact = FurnishingPlanHunterNameSources and FurnishingPlanHunterNameSources[itemName]
-    if exact and exact.text then return exact.text, exact.reference, exact.url, "plan-specific" end
+    if exact and exact.text and not exact.guidance then return exact.text, exact.reference, exact.url, "plan-specific" end
 
     local recipeName = itemName
     -- Some library records can carry a plan-type prefix more than once;
@@ -227,7 +245,8 @@ local function sourceForPlan(planId)
         if not unwrapped or unwrapped == recipeName then break end
         recipeName = unwrapped
     end
-    local uespExact = FurnishingPlanHunterUESPNameSources and FurnishingPlanHunterUESPNameSources[recipeName]
+    local sourceName = (FurnishingPlanHunterUESPAliases and FurnishingPlanHunterUESPAliases[recipeName]) or recipeName
+    local uespExact = FurnishingPlanHunterUESPNameSources and (FurnishingPlanHunterUESPNameSources[recipeName] or FurnishingPlanHunterUESPNameSources[sourceName])
     if uespExact then
         local sourceParts = {}
         for source in string.gmatch(uespExact .. ";", "(.-);") do
@@ -240,6 +259,9 @@ local function sourceForPlan(planId)
             "UESP Furnishing Plans list + Furnisher Documents (Update 51.2)",
             "https://en.uesp.net/wiki/Online:Furnishing_Plans/all", "uesp-plan"
     end
+    if curated and curated.guidance then return curated.text, curated.reference, nil, "guidance" end
+    if exact and exact.guidance then return exact.text, exact.reference, nil, "guidance" end
+
     local styleSource
     -- Style-level source rules apply only to plan records in LibCharacterKnowledge.
     -- Finished furnishings are not in this list and are never given a source here.
@@ -265,9 +287,10 @@ local function sourceForPlan(planId)
         if #sources > 0 and not reference then reference = "LibFurnitureCatalogue" end
     end
     if #combined > 0 then
-        return table.concat(combined, " | "), reference, url, styleSource and "style-group" or "folio"
+        local sourceLevel = styleSource and sources and "combined" or (styleSource and "style-group" or "folio")
+        return table.concat(combined, " | "), reference, url, sourceLevel
     end
-    return nil, nil, nil
+    return nil, nil, nil, "unverified"
 end
 
 local function getPlanType(planId)
@@ -375,7 +398,7 @@ end
 
 local function sourceGroupsForRow(row)
     local groups = {}
-    if not row.source then
+    if not row.source or row.sourceLevel == "guidance" then
         groups.UNVERIFIED = true
         return groups
     end
@@ -414,6 +437,7 @@ end
 
 local function routeGroupsForRow(row)
     local groups = {}
+    if row.sourceLevel == "guidance" then return groups end
     local source = string.lower(row.source or "")
     if source == "" then return groups end
 
@@ -501,12 +525,12 @@ local function rebuildRows()
         local name = lck.GetItemName(planId) or (itemLink and GetItemLinkName(itemLink)) or ("Plan " .. tostring(planId))
         local category = getPlanType(planId)
         local source, reference, url, sourceLevel = sourceForPlan(planId)
-        local row = { id = planId, name = name, type = category, source = source, reference = reference, sourceUrl = url, sourceLevel = sourceLevel, known = known }
+        local row = { id = planId, name = name, itemLink = itemLink, type = category, source = source, reference = reference, sourceUrl = url, sourceLevel = sourceLevel, known = known }
         row.sourceGroups = sourceGroupsForRow(row)
         row.routeGroups = routeGroupsForRow(row)
         allRowsByType[category][#allRowsByType[category] + 1] = row
         allPlanRows[#allPlanRows + 1] = row
-        if source then
+        if source and sourceLevel ~= "guidance" then
             totals.covered = totals.covered + 1
         else
             totals.uncovered = totals.uncovered + 1
@@ -522,6 +546,7 @@ local function rebuildRows()
     for _, category in ipairs(typeOrder) do
         sortRows(rowsByType[category])
         sortRows(allRowsByType[category])
+        sortRows(uncoveredRowsByType[category])
     end
     sortRows(allMissingRows)
     sortRows(allPlanRows)
@@ -576,20 +601,110 @@ local function openGoogleSearch(row)
     RequestOpenUnsafeURL(url)
 end
 
+local function openTTCSearch(row)
+    if not RequestOpenUnsafeURL then return end
+    -- TTC searches the plan item, including its Blueprint/Diagram/etc. prefix.
+    local planName = (row.name or ""):gsub("%^.*$", "")
+    if planName == "" then return end
+    local url = "https://eu.tamrieltradecentre.com/pc/Trade/SearchResult?SearchType=Sell&ItemNamePattern=" .. encodeUrl(planName)
+    RequestOpenUnsafeURL(url)
+end
+
 local function openSourcePage(row)
     if row.sourceUrl and RequestOpenUnsafeURL then RequestOpenUnsafeURL(row.sourceUrl) end
+end
+
+local function trimSource(text)
+    return (string.gsub(string.gsub(text or "", "^%s+", ""), "%s+$", ""))
+end
+
+-- Only summarize locations and methods that are explicitly stated in the note.
+local function sourceHighlights(row)
+    if row.sourceLevel == "guidance" then return nil, nil end
+    if not row.source then return nil, nil end
+    local note = trimSource((string.gsub(row.source, "^UESP lists:%s*", "")))
+    -- A combined note may contain routes with different locations.
+    if string.find(note, " | ", 1, true) then return nil, nil end
+    local lower = string.lower(note)
+    local function has(term) return string.find(lower, term, 1, true) ~= nil end
+    local globalNote = string.match(lower, "^global") or string.match(lower, "^tamriel%-wide")
+    if globalNote and not string.find(note, ";", 1, true)
+        and (has("across all zones") or has("across tamriel") or has("tamriel-wide")) then
+        local methods = {}
+        if has("stolen") or has("steal") then methods[#methods + 1] = "Steal" end
+        if has("pickpocket") then methods[#methods + 1] = "Pickpocket" end
+        if has("container") then methods[#methods + 1] = "Loot containers" end
+        if has("monster") then methods[#methods + 1] = "Loot monsters" end
+        if has("other sources") then methods[#methods + 1] = "Other sources" end
+        if #methods > 0 then return "All zones", table.concat(methods, ", ") end
+    end
+    local purchaseNote = (string.gsub(note, ";%s*requires achievement:.*$", ""))
+    purchaseNote = (string.gsub(purchaseNote, ";%s*no achievement required.*$", ""))
+    local doc, vendor, price = string.match(purchaseNote, "^([^;|]+)%s+—%s+buy from%s+([^;|]+)%s+for%s+([%d,]+%s+Writ Vouchers)")
+    if doc and vendor and price and not string.find(purchaseNote, ";", 1, true) then
+        return trimSource(vendor), "Buy " .. trimSource(doc) .. " (" .. price .. ")"
+    end
+    local seller, cost = string.match(purchaseNote, "^[Cc]an buy from%s+([^;|]+)%s+for%s+([%d,]+%s+Writ Vouchers)")
+    if seller and cost and not string.find(purchaseNote, ";", 1, true) then
+        return trimSource(seller), "Buy for " .. cost
+    end
+    -- Multiple routes need the full note to preserve which location belongs to each.
+    if string.find(note, ";", 1, true) then return nil, nil end
+    local method, place = string.match(note, "^([Pp]ickpocket%s+.-)%s+in%s+([^%.]+)")
+    if method and place then return trimSource(place), trimSource(method) end
+    for _, zone in ipairs(sourceZoneNames) do
+        if string.sub(lower, 1, #zone + 5) == zone .. " — " then
+            local placeName = string.sub(note, 1, #zone)
+            local route = trimSource(string.sub(note, #zone + 6))
+            if has("container") or has("world boss") or has("delve") or has("monster")
+                or has("pickpocket") or has("ruins") or has("fishing") then
+                return placeName, (string.gsub(route, "%.$", ""))
+            end
+        end
+        if string.sub(lower, 1, #zone + 15) == zone .. " reward coffers" then
+            return string.sub(note, 1, #zone), (string.gsub(note, "%.$", ""))
+        end
+    end
+    return nil, nil
 end
 
 local function detailLinesForRow(row)
     local detailText
     if row.source then
-        local sourceLabel = row.sourceLevel == "style-group" and "Style-group source: " or "Plan source: "
-        detailText = sourceLabel .. row.source
+        local evidence = sourceEvidenceLabels[row.sourceLevel] or "Source detail not classified"
+        local sourceLabel = row.sourceLevel == "guidance" and "Unverified guidance: " or (row.sourceLevel == "style-group" and "Style-group source: " or "Plan source: ")
+        local place, method = sourceHighlights(row)
+        local highlights = place and ("Where: " .. place .. "\nHow: " .. method .. "\n") or ""
+        local note = (string.gsub(row.source, ";%s*", "\n"))
+        note = (string.gsub(note, " | ", "\n"))
+        detailText = highlights .. "Source basis: " .. evidence .. "\n" .. sourceLabel .. note
         if row.reference then detailText = detailText .. "\nEvidence: " .. row.reference end
     else
         detailText = "No verified plan source is recorded yet.\nUse Google to research this plan."
     end
-    return wrapTextLines(detailText, 76)
+    return wrapTextLines(detailText, 64)
+end
+
+-- Keep all detail lines available, including the final evidence reference.
+local function detailPageForRow(row)
+    local allLines = detailLinesForRow(row)
+    local pageCount = math.max(1, math.ceil(#allLines / DETAIL_LINE_COUNT))
+    local page = math.max(1, math.min(expandedDetailPage, pageCount))
+    local lines = {}
+    local first = (page - 1) * DETAIL_LINE_COUNT + 1
+    for index = first, math.min(first + DETAIL_LINE_COUNT - 1, #allLines) do
+        lines[#lines + 1] = allLines[index]
+    end
+    return lines, page, pageCount
+end
+
+local planTooltipOwner
+
+local function clearPlanTooltip(control)
+    if planTooltipOwner == control then
+        ClearTooltip(ItemTooltip)
+        planTooltipOwner = nil
+    end
 end
 
 local function setupListRow(control, row)
@@ -597,17 +712,51 @@ local function setupListRow(control, row)
     local source = control:GetNamedChild("Source")
     local expand = control:GetNamedChild("Expand")
     local search = control:GetNamedChild("Search")
+    local ttc = control:GetNamedChild("TTC")
     local expanded = expandedPlanId == row.id
     local shortSource = row.source and string.match(row.source, "^([^;%.]+)") or "not covered yet"
+    local shortEvidence = sourceEvidenceBadges[row.sourceLevel] or sourceEvidenceBadges.unverified
     if row.source and row.sourceLevel == "uesp-plan" then
         shortSource = string.match(row.source, "^UESP lists: ([^;]+)") or shortSource
         shortSource = string.match(shortSource, "^(.-) — ") or shortSource
-        if #shortSource > 56 then shortSource = string.sub(shortSource, 1, 53) .. "..." end
+        if #shortSource > 44 then shortSource = string.sub(shortSource, 1, 41) .. "..." end
     end
-    name:SetText((expanded and "[-] " or "[+] ") .. row.name .. (row.known and "  [Known]" or ""))
-    source:SetText(row.source and ("Source: " .. shortSource .. " | click name for details") or "Source: not covered yet | click Google")
+    clearPlanTooltip(name)
+    local itemLink = row.itemLink
+    local hasLink = type(itemLink) == "string" and itemLink ~= ""
+    name:SetText((hasLink and itemLink or row.name) .. (row.known and "  [Known]" or ""))
+    name:SetMouseEnabled(hasLink)
+    name:SetHandler("OnMouseEnter", function(self)
+        if hasLink and ItemTooltip and InitializeTooltip then
+            planTooltipOwner = self
+            InitializeTooltip(ItemTooltip, self, RIGHT, -10, 0, LEFT)
+            ItemTooltip:SetLink(itemLink)
+        end
+    end)
+    name:SetHandler("OnMouseExit", clearPlanTooltip)
+    name:SetHandler("OnMouseUp", function(self, button, upInside)
+        if upInside and hasLink and ZO_LinkHandler_OnLinkClicked then
+            clearPlanTooltip(self)
+            ZO_LinkHandler_OnLinkClicked(itemLink, button, self)
+        end
+    end)
+    local place, method = sourceHighlights(row)
+    local summary = place and ("Where: " .. place .. " | How: " .. method)
+    if summary and (row.sourceLevel == "style-group" or row.sourceLevel == "combined") then
+        summary = "[General guidance] " .. summary
+    end
+    if row.source and string.find(row.source, " | ", 1, true) then
+        summary = row.sourceLevel == "combined" and "[General guidance + folio] Expand to see both sources"
+            or "[Multiple sources] Expand to see all routes"
+    end
+    source:SetText(summary or (row.source and ("[" .. shortEvidence .. "] Source: " .. shortSource) or "[Unverified] No plan source yet | click Google"))
     local function toggleExpanded()
-        expandedPlanId = expandedPlanId == row.id and nil or row.id
+        if expandedPlanId == row.id then
+            expandedPlanId = nil
+        else
+            expandedPlanId = row.id
+        end
+        expandedDetailPage = 1
         if zo_callLater then
             zo_callLater(refreshScrollRows, 0)
         else
@@ -615,16 +764,17 @@ local function setupListRow(control, row)
         end
     end
     if expand then
+        expand:SetText(expanded and "-" or "+")
         expand:SetHandler("OnClicked", toggleExpanded)
         expand:SetHidden(false)
-    else
-        name:SetMouseEnabled(true)
-        name:SetHandler("OnMouseUp", toggleExpanded)
-        source:SetMouseEnabled(true)
-        source:SetHandler("OnMouseUp", toggleExpanded)
     end
+    source:SetMouseEnabled(true)
+    source:SetHandler("OnMouseUp", function(_, button, upInside)
+        if button == MOUSE_BUTTON_INDEX_LEFT and upInside then toggleExpanded() end
+    end)
 
-    local detailLines = detailLinesForRow(row)
+    local detailLines, page, pageCount = {}, 1, 1
+    if expanded then detailLines, page, pageCount = detailPageForRow(row) end
     for index = 1, DETAIL_LINE_COUNT do
         local detail = control:GetNamedChild("Detail" .. index)
         if detail then
@@ -633,12 +783,42 @@ local function setupListRow(control, row)
         end
     end
 
-    local needsSource = row.source == nil
-    search:SetHidden(not needsSource and not row.sourceUrl)
+    local prev = control:GetNamedChild("PrevPage")
+    local nextButton = control:GetNamedChild("NextPage")
+    local pageLabel = control:GetNamedChild("PageLabel")
+    local showPages = expanded and pageCount > 1
+    local navY = 52 + #detailLines * DETAIL_LINE_HEIGHT
+    for _, widget in ipairs({prev, nextButton, pageLabel}) do
+        if widget then widget:SetHidden(not showPages) end
+    end
+    if showPages and prev and nextButton and pageLabel then
+        prev:ClearAnchors()
+        prev:SetAnchor(TOPLEFT, control, TOPLEFT, 0, navY)
+        nextButton:ClearAnchors()
+        nextButton:SetAnchor(TOPLEFT, control, TOPLEFT, 152, navY)
+        pageLabel:ClearAnchors()
+        pageLabel:SetAnchor(TOPLEFT, control, TOPLEFT, 76, navY)
+        pageLabel:SetText(page .. " / " .. pageCount)
+        prev:SetEnabled(page > 1)
+        nextButton:SetEnabled(page < pageCount)
+        local function changePage(target)
+            if expandedPlanId ~= row.id or target < 1 or target > pageCount then return end
+            expandedDetailPage = target
+            if zo_callLater then zo_callLater(refreshScrollRows, 0) else refreshScrollRows() end
+        end
+        prev:SetHandler("OnClicked", function() changePage(page - 1) end)
+        nextButton:SetHandler("OnClicked", function() changePage(page + 1) end)
+    end
+
+    local needsSource = not row.sourceUrl
+    search:SetHidden(false)
     search:SetText(needsSource and "Google" or "Source")
     search:SetHandler("OnClicked", function()
         if needsSource then openGoogleSearch(row) else openSourcePage(row) end
     end)
+    if ttc then
+        ttc:SetHandler("OnClicked", function() openTTCSearch(row) end)
+    end
 end
 
 refreshScrollRows = function()
@@ -649,8 +829,10 @@ refreshScrollRows = function()
     for _, row in ipairs(rows) do
         local dataType = 1
         if expandedPlanId == row.id then
-            local lineCount = math.min(#detailLinesForRow(row), DETAIL_LINE_COUNT)
+            local lines, _, pageCount = detailPageForRow(row)
+            local lineCount = #lines
             dataType = lineCount + 1
+            if pageCount > 1 then dataType = dataType + DETAIL_LINE_COUNT end
         end
         entries[#entries + 1] = ZO_ScrollList_CreateDataEntry(dataType, row)
     end
@@ -660,35 +842,39 @@ end
 local renderWindow
 local function selectType(category)
     saved.typeFilter = category
+    expandedPlanId = nil
+    expandedDetailPage = 1
     renderWindow()
 end
 
 local function selectSource(filter)
     saved.sourceFilter = filter
     expandedPlanId = nil
+    expandedDetailPage = 1
     renderWindow()
 end
 
 local function selectRoute(filter)
     saved.routeFilter = filter
     expandedPlanId = nil
+    expandedDetailPage = 1
     renderWindow()
 end
 
-local function populateFilterDropdown(control, title, keys, selectedKey, getCount, onSelect)
+local function populateFilterDropdown(control, keys, keyLabels, selectedKey, getCount, onSelect)
     if not control or not control.m_comboBox then return end
     local combo = control.m_comboBox
     combo:ClearItems()
     for _, key in ipairs(keys) do
         local itemKey = key
-        local itemText = (typeLabels[itemKey] or sourceFilterLabels[itemKey] or routeFilterLabels[itemKey]) .. " (" .. getCount(itemKey) .. ")"
+        local itemText = keyLabels[itemKey] .. " (" .. getCount(itemKey) .. ")"
         combo:AddItem(ZO_ComboBox:CreateItemEntry(itemText, function()
             onSelect(itemKey)
         end))
     end
-    local selectedLabel = typeLabels[selectedKey] or sourceFilterLabels[selectedKey] or routeFilterLabels[selectedKey]
+    local selectedLabel = keyLabels[selectedKey] or keyLabels.ALL
     local selectedCount = getCount(selectedKey)
-    combo:SetSelectedItemText(title .. ": " .. selectedLabel .. " (" .. selectedCount .. ")")
+    combo:SetSelectedItemText(selectedLabel .. " (" .. selectedCount .. ")")
 end
 
 renderWindow = function()
@@ -712,13 +898,13 @@ renderWindow = function()
     auditButton:SetText(saved.coverageAudit and "Show my missing plans" or "Coverage audit: all plans")
     noSourceButton:SetText(saved.uncoveredOnly and "Full coverage audit" or ("Only plans without source (" .. totals.uncovered .. ")"))
     noSourceButton:SetNormalFontColor(saved.uncoveredOnly and 0.45 or 0.92, saved.uncoveredOnly and 1 or 0.9, saved.uncoveredOnly and 0.45 or 0.82, 1)
-    populateFilterDropdown(typeDropdown, "Plan type", typeOrder, saved.typeFilter or "ALL", function(key)
+    populateFilterDropdown(typeDropdown, typeOrder, typeLabels, saved.typeFilter or "ALL", function(key)
         return countRowsForTypeAndFilters(key, saved.sourceFilter or "ALL", saved.routeFilter or "ALL")
     end, selectType)
-    populateFilterDropdown(sourceDropdown, "Source", sourceFilterOrder, saved.sourceFilter or "ALL", function(key)
+    populateFilterDropdown(sourceDropdown, sourceFilterOrder, sourceFilterLabels, saved.sourceFilter or "ALL", function(key)
         return countRowsForTypeAndFilters(saved.typeFilter or "ALL", key, saved.routeFilter or "ALL")
     end, selectSource)
-    populateFilterDropdown(routeDropdown, "Farm method", routeFilterOrder, saved.routeFilter or "ALL", function(key)
+    populateFilterDropdown(routeDropdown, routeFilterOrder, routeFilterLabels, saved.routeFilter or "ALL", function(key)
         return countRowsForTypeAndFilters(saved.typeFilter or "ALL", saved.sourceFilter or "ALL", key)
     end, selectRoute)
     refreshScrollRows()
@@ -732,6 +918,7 @@ local function createWindow()
     window:SetMovable(true)
     window:SetClampedToScreen(true)
     window:SetHidden(true)
+    SCENE_MANAGER:RegisterTopLevel(window, false)
     if saved.windowLeft and saved.windowTop then
         window:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, saved.windowLeft, saved.windowTop)
     else
@@ -745,10 +932,10 @@ local function createWindow()
     background:SetAnchorFill()
     background:SetCenterColor(0.035, 0.045, 0.055, 0.97)
     background:SetEdgeColor(0.25, 0.3, 0.32, 1)
-    local title = createLabel(window, "FurnishingPlanHunterTitle", "Furnishing Plan Hunter v0.9.14-alpha", "ZoFontWinH2")
+    local title = createLabel(window, "FurnishingPlanHunterTitle", "Furnishing Plan Hunter v0.9.26-alpha", "ZoFontWinH2")
     title:SetAnchor(TOPLEFT, window, TOPLEFT, 20, 14)
     title:SetDimensions(700, 30)
-    local closeButton = createButton(window, "FurnishingPlanHunterClose", "X", 30, 30, function() window:SetHidden(true) end)
+    local closeButton = createButton(window, "FurnishingPlanHunterClose", "X", 30, 30, function() SCENE_MANAGER:HideTopLevel(window) end)
     closeButton:SetAnchor(TOPRIGHT, window, TOPRIGHT, -10, 10)
     statusLabel = createLabel(window, "FurnishingPlanHunterStatus", "Loading character data...", "ZoFontGameLarge")
     statusLabel:SetAnchor(TOPLEFT, window, TOPLEFT, 20, 52)
@@ -767,8 +954,10 @@ local function createWindow()
         if saved.uncoveredOnly then
             saved.coverageAudit = true
             saved.sourceFilter = "ALL"
+            saved.routeFilter = "ALL"
         end
         expandedPlanId = nil
+        expandedDetailPage = 1
         renderWindow()
     end)
     noSourceButton:SetAnchor(TOPRIGHT, window, TOPRIGHT, -250, 75)
@@ -776,7 +965,7 @@ local function createWindow()
     local dropdownNames = { "FurnishingPlanHunterTypeDropdown", "FurnishingPlanHunterSourceDropdown", "FurnishingPlanHunterRouteDropdown" }
     local dropdownRefs = {}
     for index = 1, 3 do
-        local x = 18 + ((index - 1) * 267)
+        local x = 18 + ((index - 1) * 260)
         local label = createLabel(window, dropdownNames[index] .. "Label", dropdownTitles[index], "ZoFontGame")
         label:SetAnchor(TOPLEFT, window, TOPLEFT, x + 3, 104)
         label:SetDimensions(250, 22)
@@ -793,9 +982,13 @@ local function createWindow()
     scrollList = WINDOW_MANAGER:CreateControlFromVirtual("FurnishingPlanHunterScrollList", window, "ZO_ScrollList")
     scrollList:SetAnchor(TOPLEFT, window, TOPLEFT, 18, 168)
     scrollList:SetAnchor(BOTTOMRIGHT, window, BOTTOMRIGHT, -18, -18)
-    for dataType = 1, DETAIL_LINE_COUNT + 1 do
+    for dataType = 1, 2 * DETAIL_LINE_COUNT + 1 do
         local height = 52
-        if dataType > 1 then height = 52 + ((dataType - 1) * DETAIL_LINE_HEIGHT) end
+        if dataType > 1 and dataType <= DETAIL_LINE_COUNT + 1 then
+            height = 52 + (dataType - 1) * DETAIL_LINE_HEIGHT
+        elseif dataType > DETAIL_LINE_COUNT + 1 then
+            height = 52 + (dataType - DETAIL_LINE_COUNT - 1) * DETAIL_LINE_HEIGHT + 30
+        end
         ZO_ScrollList_AddDataType(scrollList, dataType, "FurnishingPlanHunterRowTemplate", height, setupListRow)
     end
     ZO_ScrollList_EnableHighlight(scrollList, "ZO_ThinListHighlight")
@@ -804,8 +997,12 @@ end
 
 local function toggleWindow()
     if not window then createWindow() end
-    window:SetHidden(not window:IsHidden())
-    if not window:IsHidden() then renderWindow() end
+    if window:IsHidden() then
+        renderWindow()
+        SCENE_MANAGER:ShowTopLevel(window)
+    else
+        SCENE_MANAGER:HideTopLevel(window)
+    end
 end
 
 local function createToggleButton()
@@ -823,6 +1020,11 @@ local function createToggleButton()
     toggleButtonWindow:SetDrawTier(DT_HIGH)
     toggleButtonWindow:SetDrawLayer(DL_OVERLAY)
     toggleButtonWindow:SetHidden(false)
+    local dragStartLeft, dragStartTop
+    toggleButtonWindow:SetHandler("OnMoveStart", function(control)
+        dragStartLeft = control:GetLeft()
+        dragStartTop = control:GetTop()
+    end)
     toggleButtonWindow:SetHandler("OnMoveStop", function(control)
         saved.toggleLeft = control:GetLeft()
         saved.toggleTop = control:GetTop()
@@ -840,17 +1042,14 @@ local function createToggleButton()
     document:SetTexture("/esoui/art/icons/store_experiencescroll_001.dds")
     document:SetMouseEnabled(false)
 
-    local dragStartLeft, dragStartTop
     toggleButtonWindow:SetHandler("OnMouseDown", function(control, mouseButton)
         if mouseButton == MOUSE_BUTTON_INDEX_LEFT then
             dragStartLeft = control:GetLeft()
             dragStartTop = control:GetTop()
-            control:StartMovingOrResizing()
         end
     end)
     toggleButtonWindow:SetHandler("OnMouseUp", function(control, mouseButton)
         if mouseButton == MOUSE_BUTTON_INDEX_LEFT then
-            control:StopMovingOrResizing()
             local left = control:GetLeft()
             local top = control:GetTop()
             local moved = math.abs((dragStartLeft or left) - left) > 2 or math.abs((dragStartTop or top) - top) > 2
@@ -859,12 +1058,6 @@ local function createToggleButton()
             if not moved then toggleWindow() end
         end
     end)
-    toggleButtonWindow:SetHandler("OnMouseEnter", function(control)
-        InitializeTooltip(InformationTooltip, control, BOTTOM, 0, 8)
-        InformationTooltip:AddLine("Furnishing Plan Hunter — show/hide", "ZoFontGame")
-        InformationTooltip:AddLine("Drag to move the button", "ZoFontGameSmall")
-    end)
-    toggleButtonWindow:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
 end
 
 local function registerSettings()
@@ -876,7 +1069,7 @@ local function registerSettings()
         name = "Furnishing Plan Hunter",
         displayName = "Furnishing Plan Hunter",
         author = "Punk",
-        version = "0.9.14-alpha",
+        version = "0.9.26-alpha",
         registerForRefresh = true,
         registerForDefaults = true,
     })
@@ -912,8 +1105,9 @@ local function registerSettings()
 end
 
 local function onLCKReady()
-    if not lck then return end
+    if not lck or lckReady then return end
     lckReady = true
+    EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "PlayerActivated", EVENT_PLAYER_ACTIVATED)
     ensureCrafterSelection()
     refreshCrafterChoices()
     registerSettings()

@@ -1,4 +1,5 @@
--- /irh show : draws each saved protector spot in the room so you can check it
+-- Things drawn in the room itself: a CONE marker over the teammate Llothis is
+-- coning, and (/irh show) each saved protector spot so you can check it.
 local IRH = IRHelper
 local Markers = {}
 IRH.Markers = Markers
@@ -80,4 +81,47 @@ function Markers.Toggle()
     Update()
     EVENT_MANAGER:RegisterForUpdate(UPDATE, 50, Update)
     d("[IRH] Markers on. To fix one: stand on the right place, /irh setspot <code>. /irh show hides them.")
+end
+
+---------------------------------------------------------------------------
+-- CONE marker: follows the targeted teammate until the cone is over.
+-- The idea comes from ExoY's Support Icon Extention; the code is our own.
+---------------------------------------------------------------------------
+local coneWin, coneLabel, coneTag
+local CONE = IRH.name .. "Cone"
+
+local function HideCone()
+    EVENT_MANAGER:UnregisterForUpdate(CONE)
+    coneLabel:SetHidden(true)
+end
+
+local function FollowCone()
+    local S = IRH.S
+    if IRH.Now() >= S.coneUntil or S.coneOnMe or IRH.sv.coneMarker == false
+        or not IRH.Shows("llothis") or not DoesUnitExist(coneTag) then
+        return HideCone()
+    end
+    local _, x, y, z = GetUnitRawWorldPosition(coneTag)
+    coneLabel:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(x, y + 320, z)) -- cm
+    coneLabel:Set3DRenderSpaceOrientation(0, GetPlayerCameraHeading(), 0)
+    coneLabel:SetHidden(false)
+end
+
+function Markers.Cone(tag)
+    if IRH.sv.coneMarker == false or not IRH.Shows("llothis") then return end
+    if not coneWin then
+        coneWin = WINDOW_MANAGER:CreateTopLevelWindow("IRHelperCone")
+        coneLabel = WINDOW_MANAGER:CreateControl(nil, coneWin, CT_LABEL)
+        coneLabel:SetFont("$(BOLD_FONT)|72|thick-outline")
+        coneLabel:SetDimensions(400, 180)
+        coneLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+        coneLabel:SetColor(1, .2, .15)
+        coneLabel:SetText("CONE")
+        coneLabel:Create3DRenderSpace()
+        coneLabel:SetScale(0.01)
+        coneLabel:Set3DRenderSpaceUsesDepthBuffer(false)
+    end
+    coneTag = tag
+    FollowCone()
+    EVENT_MANAGER:RegisterForUpdate(CONE, 20, FollowCone)
 end

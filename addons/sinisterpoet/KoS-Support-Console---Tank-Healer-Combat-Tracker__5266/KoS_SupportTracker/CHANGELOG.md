@@ -1,5 +1,74 @@
 # KoS Support Console — Changelog
 
+## v4.1.6 (AddOnVersion 40106)
+- Fixed right-side header subtitle truncation (`Squall FIGHT 17/19 179.0s [B ...`) at 140% UI scale by rebalancing `DetailWindow_Title` (`490px`) and `DetailWindow_Subtitle` (`250px`), shortening `FIGHT %d/%d` to `#%d/%d`, and omitting the boss prefix when space is tight so `@account` and the full grade badge (`[B 72%]`) both stay completely visible.
+- Updated `README.md` to document `/koshud [auto|on|off]` and `/kost hud [auto|on|off]`.
+- Preserved all v4.1.5 fixes intact (solo `GetSelectedLFGRole()`, grouped role priority, manual role persistence across `/reloadui`, non-closing `/kost summary`, self-event double-count fix, and `hudHidden` migration to `Off`).
+
+## v4.1.5 (AddOnVersion 40105)
+- Fixed solo Tank/Healer role detection (now uses `GetSelectedLFGRole()`); assigned group role takes priority.
+- Fixed `/kost summary` closing again on DPS or `Off`.
+- Fixed self-heals and other self-events being counted twice.
+- A previously hidden HUD now migrates to `Off` (only for users who had not loaded 4.1.4).
+- Manual Tank/Healer choice now survives `/reloadui`.
+
+## v4.1.4 (AddOnVersion 40104)
+- Added 3-state LiveHUD mini-bar & post-fight summary/advice card visibility (`hudMode`: `Auto` / `On` / `Off`, default `Auto`): automatically shown on Tank/Healer and hidden (including suppressing the post-fight advice card) on DPS or when set to `Off`, while background group sync and combat tracking always stay active. (`/kost summary` still opens it manually anytime.)
+- Added a clickable `HUD: Auto` / `HUD: On` / `HUD: Off` button in the main console footer (left-click cycles, right-click resets to `Auto`), added `/koshud [auto|on|off]` and `/kost hud [auto|on|off]`, and added the native `KOS_SUPPORT_TRACKER_TOGGLE_HUD` keybind action.
+- Fixed main console header truncation (`@siniste...` → full `@account`) by widening `DetailWindow_Title` from `446px` to `520px` and tuning `DetailWindow_Subtitle` to `220px` (`maxBossChars` 30) so both fit cleanly inside the 748px header space.
+- Fixed 4-Man Checklist truncation of `Radiating Regeneration [N...` by displaying `Radiating Regen` and reserving width for the `[NS]` unslotted suffix.
+- Restored the pixel-sampled KoS Gaming Hub crimson/red palette (`#A90102` / `#C90D0E`, Lua `0.66, 0.00, 0.01`) across manifest, XML, Lua, and UI backdrops, and cleaned up minor ESOUI audit items (`GetAbilityName`, `offsetY` fallback `20`, redundant `ZO_PreHook`/`PREFERRED_ROLES` guards).
+
+## v4.1.3 (AddOnVersion 40103)
+- Fixed instant LiveHUD mini-bar role sync when switching roles in ESO's Group UI while out of combat: the mini-bar now always reflects your active role (`state.role`) when idle instead of staying locked to a previously viewed saved fight's opposite role.
+- Added the active role badge (`[Tank]` / `[Healer]`) right next to the mode tag in the main console header title (`KoS Support Console v4.1.3 [4-Man] [Healer] @account`), using existing KoS role colors.
+- Balanced `DetailWindow_Title` (`446`px) and `DetailWindow_Subtitle` (`294`px) inside the 748px header space (8px gap) so both fit cleanly on one line at 140% UI scale without overlapping.
+
+## v4.1.2 (AddOnVersion 40102)
+- Populated the empty middle column on the 4-Man [Group] tab with `HEALER OUTPUT (PEER SYNC)`, showing each synced support peer's role, `HPS`, `OH%`, and dynamic Ultimate charge/cost (with a clear 1-line note when no peer healer is synced explaining that ESO hides other players' outgoing HPS without peer sync).
+- Fixed the confusing unlabeled `5/s` readout on `LIVE SUPPORT SYNC (@NAMES)` to explicitly show `HPS: <val>/s` so peer healing per second is never confused with Ult/s.
+- Replaced hardcoded `Horn:` peer labels with dynamic ultimate name detection from `LibGroupCombatStats` (`ult1ID`/`ult2ID`), showing `Horn:` only when the peer actually has a Horn slotted and otherwise their resolved ultimate name (or `Ult:`).
+- Fixed 4-Man [Group] tab `TRACKED BUFFS (1-4)` row 4 clipping at 140% scale by rebalancing `Row1`/`Row2` heights (`166`/`166` instead of `204`/`124`) and tightening the missing-buff suffix on line 2 so all 4 rows render cleanly on two lines.
+
+## v4.1.1 (AddOnVersion 40101)
+- Fixed GradePopup Tank snapshot shield percentage to read the exact same `mr.shieldPct` field as the left Tank panel instead of returning `0%`.
+- Fixed GradePopup Tank snapshot resistances to read `peakPhysResist`/`physResist` and `peakSpellResist`/`spellResist` with `K.PVE_RESIST_CAP` (33,100) so capped pulls show `Res: CAP` accurately instead of `0/33.1k`.
+- Adjusted header layout widths in `KoS_SupportTracker.xml`: trimmed `DetailWindow_Title` from `460`px to `410`px and widened `DetailWindow_Subtitle` from `300`px to `350`px so longer boss names fit more comfortably at 140% UI scale without overlapping.
+- Preserved user-positioned floating KoS button and `LiveHUD` layout untouched.
+
+## v4.1.0 (AddOnVersion 40100)
+- **Round Before Letter Grade:** `K.GetTrackedCoverageGrade` and `K.ComputeGradeBreakdown` now round the final percentage before applying A/B/C/D/F cutoffs, so displayed percentage and letter grade always match (for example `67.9` rounds to `68%` and always assigns `B` instead of `C`).
+- **Role-Clean Coaching Tips:** Moved the low-ally buff/cone-aim tip (`Minor Berserk` / `Combat Prayer`) strictly inside the Healer coaching branch so Tank Grade cards never display Healer cone tips.
+- **Role-Specific Snapshot in GradePopup:** Added a concise 1-line snapshot right above `vs. Last Pull` (Tank: `Block %`, `Shd %`, `Resist cap`, `Ult/s`; Healer: `Eff HPS`, `OH %`, `Horn casts`, `Ult/s`) and expanded popup height (`428x446`, body `404x400`) for clean 140% scale spacing.
+- **Rich Gold-Bordered Grade Tooltip:** Added `K.BuildGradeTooltipLines` and `K.ShowGradeTooltip` on both the top-right Grade badge and GradePopup title explaining the 100-point scale, Core vs. Bonus split for the active role, and pull-to-pull metric shifts when a previous pull exists.
+
+## v4.0.9 (AddOnVersion 40009)
+- **Self Deaths vs. Group Deaths in All Grades:** Added `enc.selfDeaths` (incremented only when `unitTag == "player"`) alongside existing `enc.deathCount` (total group deaths for Group Death Recaps). Added `K.GetSelfDeathCount(enc)` with safe legacy fallback (scans `deathRecaps` for `unitKey == "player"`, or returns `0` rather than penalizing teammate deaths on older saved fights).
+- **Fair Survival Scoring & Coaching:** Updated Tank, Healer, Solo, and PvP rubrics so only your own deaths deduct Survival points. Teammate deaths display purely as informational context (for example `0 self (5 grp)`). Updated `BuildNextPullFixes` so survival penalty tips fire only on `selfDeaths > 0` with concise phrasing (`check Group tab.`).
+- **GradePopup Body Resize (140% Scale):** Updated `KoS_SupportTracker_GradePopup_Body` dimensions from `352x294` to `404x374` to match the enlarged `428x420` popup frame, eliminating the Tip #3 bottom-right clipping.
+
+## v4.0.8 (AddOnVersion 40008)
+- **Tank Grade Popup Polish (140% Scale):** Enlarged `KoS_SupportTracker_GradePopup` to `428x420` (title `364`), widened metric label formatting from `18` to `20` chars so `"Major Vulnerability"` fits in full, and fixed the hardcoded `-10 survival pts` coaching string in `BuildNextPullFixes` to dynamically reflect the active rubric (`-15` max / `-7.5` per death on Tank, `-10` max / `-5` per death on Healer).
+- **Group Tab Tracked Buffs Formatting:** Tightened the missing-buff tag to `(-...)` and trimmed the 4-Man name cap from `26` to `24` so all 4 two-line entries fit cleanly without overflow or right-edge clipping at 140% scale.
+- **Death Recap Transparency:** Confirmed `OnUnitDeathStateChanged` filters strictly to player/group unit tags with 2.5s per-unit debouncing (no pets, NPCs, or companions counted). Added `(showing latest X of N deaths)` to `FormatDeathRecapLines` whenever death count exceeds the displayed recap cap.
+- **Support Buff Uptimes Bar Spacing:** Widened right-side value labels (`112 -> 128` on wide pools, `92 -> 100` on narrow pools), shortened reach tags from `1.5/3 hit` to `1.5/3`, and trimmed bar labels to `17` chars to eliminate overlap at 140% scale.
+- **Header Boss Label Room:** Increased header boss name budget from `33` to `40` minus suffix length so `"Executioner"` displays cleanly without trimming the final letter.
+- **Checklist vs Boss Debuff Sync & Crusher Aliases:** Synced `BuildChecklistBarItems` debuff lookups with `state.selectedBossFilter` so Checklist and Boss Debuff Audit agree when boss-scoped, and added canonical `"Crusher"` matching for `abilityId == 17906`, `"crushing"`, and `"glyph of crushing"`.
+
+## v4.0.7 (AddOnVersion 40007)
+- **Balanced 100-Point Tank Grade Math:** Fixed `weightSum` overflowing to `135` in `K.ComputeGradeBreakdown`. Tank grading now totals exactly `100` points: `85` core points (`Major Breach` 20 @ 85%+, `Minor Breach` 15 @ 80%+, `Crusher` 20 @ 70%+ in 4-Man / 80%+ in 12-Man, `Taunt Control` 15 @ 0 drops, `Survival` 15 @ 0 deaths) and `15` bonus points for optional/group-dependent debuffs (`Major Vulnerability` 5 @ 20%+, `Minor Brittle` 5 @ 40%+, `Off Balance` 5 @ 20%+).
+- **Combat Prayer Cast Credit:** Added `Num(sk.casts, 0) > 0` to `K.ComputeGradeBreakdown`'s Healer Combat Prayer check so logged casts always get credit even on 0-tick overheals.
+- **Tighter Group Healer Detection:** Tightened `K.HasGroupHealerActivity(enc)` so DPS Vigor/Altar or Tank self-skills no longer trigger false positives. It now checks assigned healer role (`rTag == "H"` / `LFG_ROLE_HEAL`) or multi-member (`>= 2`) coverage of `Combat Prayer`, `Major Courage`, or `Radiating Regeneration`.
+- **Role Fallback & Coaching Alignment:** Updated `K.InferEffectiveRole(enc)` to fall back to `state.role` on short pulls (`< 3` taunts) when role is unlocked, passed the resolved fallback cleanly in `UpdateDetailWindow`, and aligned `BuildNextPullFixes` Tank coaching priorities with the new 100-point rubric.
+
+## v4.0.6 (AddOnVersion 40006)
+- **Tab-Aware Grading Badge & Popup:** Bound the header grade badge and breakdown popup to the active tab (`[Tank]` grades as Tank Grade, `[Healer]` grades as Healer Grade) and added the active mode tag (`[4-Man]` / `[12-Man]`) to the popup title.
+- **No Healer / 3-DPS Fallback:** Added `K.HasGroupHealerActivity(enc)` so 4-Man runs with no `LFG_ROLE_HEAL` member, Restoration Staff skill, or Combat Prayer activity show `N/A` instead of a failing `F` grade.
+- **Scaled 4-Man vs 12-Man Healer Rubric:** Lowered 4-Man Healer targets to Major Courage 65%+, Minor Berserk 60%+, and Major Force 20%+ (keeping 12-Man Trial targets at 80% / 80% / 40%), mirrored in Next Pull coaching tips.
+- **Group Tab Tracked Buffs Fix:** Persisted `groupBuffUnitEverSeen` and `groupBuffUnitMaxGapMs` in `CloneEncounterForPersistence` and added a `groupBuffUnitTimeMs > 0` fallback so saved fights show real per-player buff coverage instead of `"No tracked buffs observed yet"`.
+- **140% UI Scale Polish:** Wrapped long `DEBUFF SOURCES & STAMINA` rows (`Minor Vulnerability`) onto a clean second indented line, increased Group/Col1 `Row2` height to prevent row-4 line folding, shortened empty tracked-buffs text, and displayed `"Radiating Regen"` in `SUPPORT BUFF UPTIMES` so nothing clips at 140% scale.
+- **Radial vs Cone Coaching Wording:** Only directional cone buffs (`Combat Prayer`, `Minor Berserk`, `Minor Resolve`) suggest aiming/checking a cone; radial buffs such as `Major Force` and `Major Courage` now suggest tightening group stack/range.
+
 ## v4.0.4 (AddOnVersion 40004)
 - **API 101051/101052 Power Constants:** Replaced all legacy `POWERTYPE_HEALTH`, `POWERTYPE_MAGICKA`, `POWERTYPE_STAMINA`, and `POWERTYPE_ULTIMATE` references with `COMBAT_MECHANIC_FLAGS_*` equivalents across all Lua modules.
 - **Clean Optional Comms Hook:** Removed non-existent `LibAddonMessage` calls while keeping the optional `K.commsBridge` hook (zero errors when absent) and preserving `LibGroupCombatStats` live sync untouched.

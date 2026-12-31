@@ -153,11 +153,11 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Ritter der Ananas - Gildenhalle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TQSkull/Ritter-der-Ananas---Gildenhalle__3457) | TQSkull | PC / Mac | 1.0.3 |
 | [RNG Hate Counter (NPC/Mob Kill Tracker)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Complicative/RNG-Hate-Counter-NPC-Mob-Kill-Tracker__3425) | Complicative | PC / Mac | 1.6.3 |
 | [RO Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kalinfe/RO-Tracker__2845) | Kalinfe | PC / Mac | 1.2.3 |
-| [Road Routes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Road-Routes__5319) | dragonskaterxx | PC / Mac | 0.3.1 |
+| [Road Routes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Road-Routes__5319) | dragonskaterxx | PC / Mac | 0.4.13 |
 | [Roam Home](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mutiny/Roam-Home__1606) | mutiny | PC / Mac | 1.7.2 |
 | [RoaringOpportunist](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tmbrinks/RoaringOpportunist__f8e59501-116b-422a-90e9-f57cf2dc7b9d) | tmbrinks | Console | — |
 | [RoaringOpportunist](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tmbrinks/RoaringOpportunist__2599) | tmbrinks | PC / Mac | 2.5.1 |
-| [Robus´Matrixschrank](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Robustum/Robus-Matrixschrank__5262) | Robustum | PC / Mac | 0.0.7 |
+| [Robus´Matrixschrank](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Robustum/Robus-Matrixschrank__5262) | Robustum | PC / Mac | 0.0.8 |
 | [RockGrove Alkosh Timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Phamo1000/RockGrove-Alkosh-Timer__d8edb913-8af4-455a-939f-5bbd598eeff7) | Phamo1000 | Console | — |
 | [RodZilla's Trader Stats](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TeamRodZillaLLC/RodZilla-s-Trader-Stats__910cac85-d8d4-4788-949b-2954e8ee9215) | TeamRodZillaLLC | Console | — |
 | [Role-Play Town Portals](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Baene/Role-Play-Town-Portals__3471) | Baene | PC / Mac | 2.9 |

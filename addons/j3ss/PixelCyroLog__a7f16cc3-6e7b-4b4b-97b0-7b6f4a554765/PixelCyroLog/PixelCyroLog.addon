@@ -1,8 +1,8 @@
 ## Title: Pixel Cyro Log
 ## Description: A small pixel log for Cyrodiil. Live flag bars, siege, players, ticks, flips, scrolls, hammer and emperor.
 ## Author: YOUR NAME
-## Version: 3.2.0
-## AddOnVersion: 320
+## Version: 3.12.0
+## AddOnVersion: 3120
 ## APIVersion: 101051 101052
 ## SavedVariables: PixelCyroLogSV
 ## OptionalDependsOn: LibHarvensAddonSettings LibVotans
@@ -15,4 +15,5 @@ Atlas.lua
 PixelCyroLog.lua
 Draw.lua
 Events.lua
+Callouts.lua
 Settings.lua

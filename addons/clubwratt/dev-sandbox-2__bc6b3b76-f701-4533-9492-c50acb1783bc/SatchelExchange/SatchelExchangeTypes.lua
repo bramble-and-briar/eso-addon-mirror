@@ -2,12 +2,13 @@
 -- SatchelExchangeTypes.lua: Centralized type definitions for SatchelExchange
 
 ---@class SatchelExchangeSavedVars
----@field enabled boolean Master switch for all automation
+---@field enabled boolean Master switch for everything the addon does
 ---@field watchdogMs integer Time allowed in the buying phase before aborting
 ---@field autoCloseStore boolean Exit the vendor interaction automatically after the buy
 ---@field resumeWindowMs integer How long the auto-resume arm survives between visits
 ---@field autoUnbox boolean Use the satchel and take all after leaving the vendor
 ---@field unboxTimeoutMs integer Stop waiting for a bought satchel to arrive this long after the interaction ends
+---@field fasterQuantity boolean Holding left or right on a vendor's quantity changes it by 1s, then 10s, then 100s
 ---@field autoOpenMode string "all" | "bound" | "off": which containers are opened the moment they arrive
 ---@field openGeodes boolean Transmute geodes count as openable (off keeps a hoard intact)
 ---@field openSurveyAlchemist boolean Unidentified Alchemist Survey Reports count as openable (off keeps the stack; the same for every switch down to openUnopenedOther)

@@ -1,0 +1,14 @@
+## Title: Where's My Stuff?
+## Description: A pixel pop-up that searches every toon, bank, chest, house and guild bank. Sets, armour, food, potions, furniture and more: it tells you the trait, the color and which toon it's on. Open it from your Journal or with /wms.
+## Version: 3.2.1
+## AddOnVersion: 30201
+## APIVersion: 101051 101052
+## OptionalDependsOn: LibHarvensAddonSettings LibAddonMenu-2.0
+## SavedVariables: WheresMyStuff_Data
+
+Core.lua
+Font.lua
+Letters.lua
+Options.lua
+Blurb.lua
+Bindings.xml

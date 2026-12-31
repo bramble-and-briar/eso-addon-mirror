@@ -16,6 +16,8 @@
 -- they hold no Scan Trader to press: his empty search is the one full scan such a store can have there.
 --
 --   Search.Item(link) -> true or false   sends the game's own search of one item at the trader that is open
+--   Search.Reading(search) -> job or nothing   the job (work/Work) that reads the page of that search that came, until it
+--                                        ends: what waits for "search read" awaits it. Nothing: no read of it is under way
 -- A page of the add-on's own that lands after what asked for it ended (TradingHouse.Unawaited: a scan or a buy
 -- he backed out of; James, 20:41, "it's as if our market screen was still there but invisible") is not read: no
 -- one awaits it, and src/features/trader/Stock.lua gives his list back from it.
@@ -206,6 +208,10 @@ function Search.Item(link)
     Scan.Stop("his search")
   end
   return TradingHouse.SearchItem(link)
+end
+
+function Search.Reading(search)
+  return s.search == search and job or nil
 end
 
 -- A flow that sends the add-on's own search of an item lists this step before it: the Browse tab's filters are

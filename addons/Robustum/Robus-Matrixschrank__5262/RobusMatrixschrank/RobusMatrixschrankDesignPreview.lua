@@ -28,19 +28,27 @@ local activeStyle="original"
 local closeStandard, closeBlue
 local pageStripBackground
 local blueSymbols = {}
-local mainCategoryCover, mainClickHint
+local mainCategoryCover, mainClickHint, mainMouse27
 local mainCategoryArt={}
 local function RefreshMainSymbolStrip()
-    local blue=true
+    local blue=false
     if pageStripBackground then pageStripBackground:SetHidden(blue) end
     for _, art in ipairs(blueSymbols) do art:SetHidden(not blue) end
-    if mainCategoryCover then mainCategoryCover:SetHidden(blue) end
-    if mainClickHint then mainClickHint:SetHidden(blue) end
+    if mainCategoryCover then mainCategoryCover:SetHidden(true) end
+    if mainClickHint then
+        mainClickHint:SetHidden(blue)
+        mainClickHint:SetTexture("RobusMatrixschrank/Textures/ClickHint_"..activeStyle..".dds")
+    end
+    if mainMouse27 then
+        mainMouse27:SetHidden(blue)
+        mainMouse27:SetTexture("RobusMatrixschrank/Textures/Mouse27_"..activeStyle..".dds")
+    end
     for _,art in ipairs(mainCategoryArt) do art:SetHidden(blue) end
 end
-local validStyles={original=true,parchment=true,blue=true,brown=true,muted=true}
+local validStyles={original=true,parchment=true,blue=true,brown=true,muted=true,mono=true}
 local themedBackdrops, themedCategories = {}, {}
 local interiorColors = {
+    mono={0,0,0},
     original={0.19,0.12,0.29},
     bronze={0.2706,0.1922,0.1255},
     rainbow={0.1686,0.2549,0.2941},
@@ -96,13 +104,14 @@ local translations={
     ["Anwenden"]="Apply",
     ["Deutsch"]="German",
     ["Englisch"]="English",
-    ["Original (Lila / Gold)"]="Original (Purple / Gold)",
+    ["Violett"]="Original (Purple / Gold)",
     ["Schwarz / Bronze"]="Black / Bronze",
     ["Bunt"]="Colorful",
-    ["Hell / Pergament"]="Light / Parchment",
-    ["Bunt (gedeckt)"]="Colorful (muted)",
-    ["Braun dunkel"]="Dark brown",
-    ["Blau / Silber"]="Blue / Silver",
+    ["Orange"]="Light / Parchment",
+    ["Grün"]="Colorful (muted)",
+    ["Rot"]="Dark brown",
+    ["Cyan"]="Blue / Silver",
+    ["Schwarz / Weiß"]="Black / White",
     ["SEITE LÖSCHEN"]="DELETE PAGE",
     ["Abbrechen"]="Cancel",
     ["Löschen"]="Delete",
@@ -207,6 +216,15 @@ local function CreateControl(parent,controlType)
     return WM:CreateControl("RMSHDControl"..RMS.hdPreviewControlId,parent,controlType)
 end
 
+-- Clean, fixed-width auxiliary window borders matching the five HD themes.
+local auxiliaryColors={mono={1,1,1},original={.94,.45,1},muted={.58,1,.28},brown={1,.30,.32},parchment={1,.65,.22},blue={.30,.85,1}}
+local function StyleAuxiliary(frame)
+    local c=auxiliaryColors[activeStyle] or auxiliaryColors.original
+    if activeStyle=="mono" then frame:SetCenterColor(0,0,0,1) else frame:SetCenterColor(.075,.085,.12,1) end
+    frame:SetEdgeTexture(nil,1,1,2)
+    frame:SetEdgeColor(c[1],c[2],c[3],1)
+end
+
 local function ApplyPlacement(data)
     local control=data.control
     local x,w=data.x,data.w
@@ -215,7 +233,47 @@ local function ApplyPlacement(data)
         local r=data.gridRect
         x,y,w,h=r[1],r[2],r[3],r[4]
     end
-    if control==scrollBar then x,w=1539,6 end
+    if data.parent==window and not data.gridRect then
+        local function rect(a,b,c,d) x,y,w,h=a*WIDTH/900,b*HEIGHT/515,c*WIDTH/900,d*HEIGHT/515 end
+        local ox,oy,ow,oh=x,y,w,h
+        if ox==0 and oy==0 then -- full-window layers
+        elseif oy==326 or oy==556 or (oy>=327 and oy<=335) or (oy>=557 and oy<=565) then
+            local right=ox>=800; local lower=oy>=550
+            local cx=right and 455 or 18; local cy=lower and 262 or 137
+            local dx=ox-(right and 815 or 42)
+            if ow==425 then rect(cx+5,cy+3,230,30)
+            elseif dx==8 then rect(cx+12,cy+3,155,30)
+            elseif dx==235 then rect(cx+168,cy+3,30,27)
+            elseif dx==290 then rect(cx+198,cy+3,26,27)
+            elseif dx==339 then rect(cx+225,cy+3,22,27)
+            elseif dx==379 then rect(cx+247,cy+3,25,27)
+            elseif ow==57 then
+                local first=right and 1247 or 474
+                local col=math.floor((ox-first)/70+.5)
+                rect(cx+286+col*33,cy+4,28,25)
+            end
+        elseif ox==1170 and oy==155 then rect(779,65,98,43)
+        elseif ox==630 and oy==190 then rect(350,82,57,27)
+        elseif ox==600 and oy==185 then rect(350,82,57,27)
+        elseif ox==585 and oy==190 then rect(325,82,23,25)
+        elseif ox==858 and oy==190 then rect(410,85,25,24)
+        elseif ox==904 and oy==190 then rect(443,85,25,24)
+        elseif ox==660 and oy==256 then rect(492,84,105,25)
+        elseif ox==638 and oy==247 then rect(488,84,115,25)
+        elseif ox==40 and oy==240 then rect(20,112,28,20)
+        elseif ox==1450 and oy==240 then rect(850,112,28,20)
+        elseif ox==238 and oy==895 then rect(30,452,48,35)
+        elseif ox==715 and oy==795 then rect(415,379,71,34)
+        elseif ox==1480 and oy==20 then rect(857,12,30,28)
+        elseif oy==117 and ow==76 then rect(26+math.floor((ox-548)/128+.5)*51,78,35,31)
+        elseif oy==115 and ox==1010 then rect(240,80,85,32)
+        elseif ox==1069 and oy==106 then rect(282,74,40,44)
+        elseif ox>1100 and oy>850 and ow>200 then rect(680,452,185,35)
+        end
+    elseif data.parent==automationButton then
+        x,y,w,h=0,0,98*WIDTH/900,43*HEIGHT/515
+    end
+    if control==scrollBar then x,w=1520,3; y,h=137*HEIGHT/515,240*HEIGHT/515 end
     control:SetDimensions(w*scale,h*scale)
     control:ClearAnchors()
     control:SetAnchor(TOPLEFT,data.parent,TOPLEFT,
@@ -243,7 +301,7 @@ end
 local function ApplyLabelFont(label,size)
     label:SetFont("$(BOLD_FONT)|"..
         math.max(9,math.floor(size*scale))..
-        "|soft-shadow-thick")
+        "|soft-shadow")
 end
 
 local function Label(parent,x,y,w,h,size,centered)
@@ -296,9 +354,9 @@ local function ShowActionTip(control,text)
         local bg=CreateControl(actionTip,CT_BACKDROP)
         bg:SetAnchorFill(actionTip); bg:SetCenterColor(.025,.035,.055,1)
         bg:SetEdgeColor(0,0,0,0); bg:SetMouseEnabled(false)
-        actionArt=CreateControl(actionTip,CT_TEXTURE)
+        actionArt=CreateControl(actionTip,CT_BACKDROP)
         actionArt:SetAnchorFill(actionTip)
-        actionArt:SetTexture("RobusMatrixschrank/Textures/HDTooltipFrame.dds")
+        StyleAuxiliary(actionArt)
         actionArt:SetDrawLayer(DL_OVERLAY); actionArt:SetDrawLevel(1)
         actionArt:SetMouseEnabled(false)
         actionText=CreateControl(actionTip,CT_LABEL)
@@ -307,9 +365,7 @@ local function ShowActionTip(control,text)
         actionText:SetFont("$(BOLD_FONT)|17|soft-shadow-thick")
         actionText:SetColor(1,.96,.85,1); actionText:SetMouseEnabled(false)
     end
-    local colors={original={.72,.47,.86},bronze={.65,.43,.24},rainbow={.65,.48,.85},parchment={.82,.74,.53},muted={.35,.65,.55},brown={.65,.39,.22},blue={.35,.68,.95}}
-    local c=colors[activeStyle] or colors.original
-    actionArt:SetColor(c[1],c[2],c[3],1)
+    StyleAuxiliary(actionArt)
     actionText:SetDimensions(0,0); actionText:SetText(text)
     local w=math.min(420,math.max(140,actionText:GetTextWidth()+36))
     actionText:SetDimensions(w-36,0)
@@ -775,10 +831,16 @@ local function CreateHDClickHint()
     local icon=CreateControl(window,CT_TEXTURE)
     mainClickHint=icon
     Place(icon,window,1010,115,126,63)
-    icon:SetTexture("RobusMatrixschrank/Textures/HDClickHint.dds")
+    icon:SetTexture("RobusMatrixschrank/Textures/ClickHint_"..activeStyle..".dds")
     icon:SetDrawLayer(DL_OVERLAY)
     icon:SetDrawLevel(112)
     icon:SetMouseEnabled(false)
+    mainMouse27=CreateControl(window,CT_TEXTURE)
+    Place(mainMouse27,window,1069,106,82,82)
+    mainMouse27:SetTexture("RobusMatrixschrank/Textures/Mouse27_"..activeStyle..".dds")
+    mainMouse27:SetDrawLayer(DL_OVERLAY)
+    mainMouse27:SetDrawLevel(113)
+    mainMouse27:SetMouseEnabled(false)
 end
 
 -- SCHRITT 22.8.6
@@ -849,12 +911,10 @@ local STATUS_KEYS={"food","equipment","skills","champion"}
 -- Shared grid measured against the common five-theme background tile atlas.
 -- Coordinates are in the same design space as the window, not screen pixels.
 local function SharedGridRect(right,lower,row,column)
-    local left={80,122,165,207,250,292,337,375,413,451}
-    local other={576,618,660,703,745,788,833,871,909,947}
-    local starts=right and other or left
-    local top=(lower and 403 or 255)+(row-1)*42
-    return (starts[column]+4)*WIDTH/1000,(top+4)*HEIGHT/649,
-        30*WIDTH/1000,30*HEIGHT/649
+    local x=(right and 455 or 18)
+    local y=(lower and 262 or 137)+43+(row-1)*32
+    local xx=column<=6 and (x+70+(column-1)*36) or (x+286+(column-7)*33)
+    return xx*WIDTH/900,y*HEIGHT/515,28*WIDTH/900,28*HEIGHT/515
 end
 local function CreateStatusIcons(card,right,rows)
     card.statusIcons={}
@@ -867,7 +927,7 @@ local function CreateStatusIcons(card,right,rows)
             local entry={key=key,parts={}}
             -- Independent blue-theme frame: no dependency on baked tile borders.
             local bx,by,bw,bh=SharedGridRect(right,rows[1][1]>500,row,column+6)
-            local padX,padY=3*WIDTH/1000,3*HEIGHT/649
+            local padX,padY=0,0
             local frame=CreateControl(window,CT_BACKDROP)
             Place(frame,window,bx-padX,by-padY,bw+2*padX,bh+2*padY)
             frame:SetCenterColor(.045,.13,.19,1)
@@ -888,30 +948,15 @@ local function CreateStatusIcons(card,right,rows)
             border:SetMouseEnabled(false)
             border:SetHidden(false)
             entry.blueBorder=border
-            for ty=0,1 do
-                for tx=0,3 do
-                    local l,t=math.max(x,tx*tw),math.max(y,ty*th)
-                    local r,b=math.min(x+w,(tx+1)*tw),math.min(y+h,(ty+1)*th)
-                    if r>l and b>t then
-                        local icon=CreateControl(window,CT_TEXTURE)
-                        Place(icon,window,l,t,r-l,b-t)
-                        local bx,by,bw,bh=SharedGridRect(right,rows[1][1]>500,row,column+6)
-                        local placement=placedControls[#placedControls]
-                        -- Map every tile fragment, including split symbols, together.
-                        placement.gridRect={bx+(l-x)*bw/w,by+(t-y)*bh/h,
-                            (r-l)*bw/w,(b-t)*bh/h}
-                        ApplyPlacement(placement)
-                        icon:SetTexture("RobusMatrixschrank/Textures/RMSStatusTile"..(ty*4+tx+1)..".dds")
-                        icon:SetTextureCoords((l-tx*tw)/tw,(r-tx*tw)/tw,
-                            (t-ty*th)/th,(b-ty*th)/th)
-                        icon:SetDrawLayer(DL_OVERLAY)
-                        icon:SetDrawLevel(112)
-                        icon:SetMouseEnabled(false)
-                        icon:SetColor(1,.15,.15,1)
-                        entry.parts[#entry.parts+1]=icon
-                    end
-                end
-            end
+            local icon=CreateControl(window,CT_TEXTURE)
+            Place(icon,window,bx+bw*.10,by+bh*.10,bw*.80,bh*.80)
+            placedControls[#placedControls].gridRect={bx+bw*.10,by+bh*.10,bw*.80,bh*.80}
+            ApplyPlacement(placedControls[#placedControls])
+            icon:SetTexture("RobusMatrixschrank/Textures/RMSCleanStatus_"..key..".dds")
+            icon:SetDrawLayer(DL_OVERLAY)
+            icon:SetDrawLevel(112)
+            icon:SetMouseEnabled(false)
+            entry.parts[1]=icon
             card.statusIcons[#card.statusIcons+1]=entry
         end
     end
@@ -941,11 +986,11 @@ local function RefreshHDStatus()
                 entry.blueFrame:SetHidden(false)
                 if activeStyle=="blue" then
                     entry.blueFrame:SetCenterColor(.045,.13,.19,1)
-                    entry.blueFrame:SetEdgeColor(.68,.82,.92,1)
+                    entry.blueFrame:SetEdgeColor(0,0,0,0)
                 else
                     local c=interiorColors[activeStyle] or interiorColors.original
                     entry.blueFrame:SetCenterColor(c[1]*.45,c[2]*.45,c[3]*.45,1)
-                    entry.blueFrame:SetEdgeColor(.78,.65,.38,1)
+                    entry.blueFrame:SetEdgeColor(0,0,0,0)
                 end
             end
             if entry.blueBorder then
@@ -1643,9 +1688,9 @@ local function ShowCPTip(cardIndex, equipmentMode, foodMode, skillsMode, skillRo
         cpBorder:SetAnchorFill(cpTip)
         cpBorder:SetCenterColor(.025,.035,.055,1)
         cpBorder:SetMouseEnabled(false)
-        cpArt=CreateControl(cpTip,CT_TEXTURE)
+        cpArt=CreateControl(cpTip,CT_BACKDROP)
         cpArt:SetAnchorFill(cpTip)
-        cpArt:SetTexture("RobusMatrixschrank/Textures/HDTooltipFrame.dds")
+        StyleAuxiliary(cpArt)
         cpArt:SetDrawLayer(DL_OVERLAY)
         cpArt:SetDrawLevel(1)
         cpArt:SetMouseEnabled(false)
@@ -1664,10 +1709,8 @@ local function ShowCPTip(cardIndex, equipmentMode, foodMode, skillsMode, skillRo
         equipmentFooter:SetColor(1,.85,.55,1)
         equipmentFooter:SetMouseEnabled(false)
     end
-    local colors={original={.72,.47,.86},bronze={.65,.43,.24},rainbow={.65,.48,.85},parchment={.82,.74,.53},muted={.35,.65,.55},brown={.65,.39,.22},blue={.35,.68,.95}}
-    local c=colors[activeStyle] or colors.original
-    cpArt:SetColor(c[1],c[2],c[3],1)
-    cpBorder:SetEdgeColor(c[1],c[2],c[3],0)
+    StyleAuxiliary(cpArt)
+    cpBorder:SetEdgeColor(0,0,0,0)
     cpBorder:SetEdgeTexture(nil,1,1,2)
     local w=math.min((equipmentMode or skillsMode) and 620 or 440,GuiRoot:GetWidth()*.40)
     local font=math.max(12,math.min(17,math.floor(GuiRoot:GetHeight()/58)))
@@ -2165,8 +2208,8 @@ local function CreateWindowInteraction()
     local moveArea=CreateInteractionArea(766,15,26,27,"move")
     local moveArt=CreateControl(window,CT_TEXTURE)
     Place(moveArt,window,766,15,26,27)
-    moveArt:SetHidden(true)
-    moveArt:SetTexture("RobusMatrixschrank/Textures/HDMoveDiamond.dds")
+    moveArt:SetHidden(false)
+    moveArt:SetTexture("RobusMatrixschrank/Textures/CleanHandleMove.dds")
     moveArt:SetDrawLayer(DL_OVERLAY)
     moveArt:SetDrawLevel(131)
     moveArt:SetMouseEnabled(false)
@@ -2175,14 +2218,14 @@ local function CreateWindowInteraction()
     end)
     moveArea:SetHandler("OnMouseExit",function() HideActionTip(moveArea) end)
     moveArea:SetHandler("OnEffectivelyHidden",function() HideActionTip(moveArea) end)
-    local resizeArea=CreateInteractionArea(WIDTH-75,HEIGHT-89,70,65,"resize")
+    local resizeArea=CreateInteractionArea(WIDTH-94,HEIGHT-105,40,40,"resize")
     resizeArt=CreateControl(window,CT_TEXTURE)
-    Place(resizeArt,window,WIDTH-224*WIDTH/4096,HEIGHT-224*HEIGHT/2048,224*WIDTH/4096,224*HEIGHT/2048)
-    resizeArt:SetTexture(ThemePath("HDResizeCorner"))
+    Place(resizeArt,window,WIDTH-90,HEIGHT-101,32,32)
+    resizeArt:SetTexture("RobusMatrixschrank/Textures/CleanHandleResize.dds")
     resizeArt:SetDrawLayer(DL_OVERLAY)
     resizeArt:SetDrawLevel(131)
     resizeArt:SetMouseEnabled(false)
-    resizeArt:SetHidden(true)
+    resizeArt:SetHidden(false)
     resizeArea:SetHandler("OnMouseEnter",function()
         ShowActionTip(resizeArea,CPWord("Fenstergröße durch Ziehen ändern","Drag to resize the window"))
     end)
@@ -2226,7 +2269,7 @@ local function CreateHDMainCategories()
     RefreshMainSymbolStrip()
 end
 
-local renamePanel,renameEdit,renameData,renameTitle,renameSave,renameCancel,renameError
+local renamePanel,renameEdit,renameData,renameTitle,renameSave,renameCancel,renameError,renameFrame
 local function CloseHDRename()
     if renameEdit then renameEdit:LoseFocus() end
     if renamePanel then renamePanel:SetHidden(true) end
@@ -2245,9 +2288,10 @@ local function OpenHDRename(card)
         renamePanel:SetDrawLayer(DL_OVERLAY)
         renamePanel:SetDrawLevel(200)
         renamePanel:SetMouseEnabled(true)
-        local panel=CreateControl(renamePanel,CT_TEXTURE)
+        local panel=CreateControl(renamePanel,CT_BACKDROP)
+        renameFrame=panel
         Place(panel,renamePanel,478,355,600,300)
-        panel:SetTexture("RobusMatrixschrank/Textures/HDTooltipFrame.dds")
+        StyleAuxiliary(panel)
         panel:SetDrawLayer(DL_OVERLAY); panel:SetDrawLevel(201); panel:SetMouseEnabled(false)
         renameTitle=Label(renamePanel,500,370,556,50,30,true); renameTitle:SetDrawLevel(202)
         local bg=Background(renamePanel,520,438,516,55); bg:SetDrawLevel(202)
@@ -2295,6 +2339,7 @@ local function OpenHDRename(card)
         renameEdit:SetHandler("OnEnter",confirm)
         renameEdit:SetHandler("OnEscape",CloseHDRename)
     end
+    StyleAuxiliary(renameFrame)
     renameData={raidKey=RaidKey(),page=page,isPage=not card,index=card and card.setupIndex,setup=card and card.setupReference}
     renameEdit:SetMaxInputChars(card and (RMS.RaidPageSettings.maxSetupNameLength or 100) or 60)
     renameTitle:SetText(card and CPWord("Setup umbenennen","Rename setup") or CPWord("Seite umbenennen","Rename page"))
@@ -2408,6 +2453,8 @@ end
 -- SCHRITT 22.8.10b: Einstellungsdialog (Auswahl und Speicherung)
 local settingsPanel, settingsList, settingsLanguage, settingsStyle
 local pendingLanguage, pendingStyle
+local pendingFoodRenewal, foodRenewalChoice
+local foodRenewalOptions={0,1,3,5,10}
 local pendingSound, pendingSoundEnabled, pendingWarningEnabled
 local soundToggle, soundChoice, releaseInfo, apiInfo, warningToggle
 local warningSounds={"GENERAL_ALERT_ERROR","DUEL_START","INSTANCE_SHUTDOWN","ANTIQUITIES_FANFARE_FAILURE","AVA_GATE_CLOSED"}
@@ -2421,7 +2468,7 @@ local function PlayWarningSound(index)
 end
 local settingsMarks = {}
 local languages={{"de","Deutsch"},{"en","English"}}
-local styles={{"blue","Eisblau / Silber"},{"parchment","Pergament / Gold"},{"brown","Feuerrot / Gold"},{"original","Mystisch Lila / Türkis"},{"muted","Schwarz / Smaragdgrün"}}
+local styles={{"blue","Cyan"},{"parchment","Orange"},{"brown","Rot"},{"original","Violett"},{"muted","Grün"},{"mono","Schwarz / Weiß"}}
 local function SettingName(options,key)
     for _,entry in ipairs(options) do
         if entry[1]==key then return entry[2] end
@@ -2430,6 +2477,7 @@ local function SettingName(options,key)
 end
 local function CloseSettings()
     pendingLanguage,pendingStyle=nil,nil
+    pendingFoodRenewal=nil
     pendingSound,pendingSoundEnabled,pendingWarningEnabled=nil,nil,nil
     if settingsList then settingsList:SetHidden(true) end
     if settingsPanel then settingsPanel:SetHidden(true) end
@@ -2482,6 +2530,7 @@ local function OpenSettings()
         soundToggle:SetText(pendingSoundEnabled and (English() and "ON" or "AN") or (English() and "OFF" or "AUS"))
         warningToggle:SetText(pendingWarningEnabled and (English() and "ON" or "AN") or (English() and "OFF" or "AUS"))
         soundChoice:SetText(Tr("Warnton").." "..tostring(pendingSound))
+        foodRenewalChoice:SetText(pendingFoodRenewal==0 and CPWord("Bei Ablauf","On expiry") or tostring(pendingFoodRenewal).." min")
         for _, mark in ipairs(settingsMarks) do
             local selected = mark.which == "language" and pendingLanguage or pendingStyle
             mark.control:SetHidden(mark.key ~= selected)
@@ -2495,9 +2544,9 @@ local function OpenSettings()
         settingsPanel:SetDrawLayer(DL_OVERLAY)
         settingsPanel:SetDrawLevel(230)
         settingsPanel:SetMouseEnabled(true)
-        local box=Frame(settingsPanel,503,208,551,604,231,.02,.055,.09,1)
+        local box=Frame(settingsPanel,503,176,551,668,231,.02,.055,.09,1)
         box:SetMouseEnabled(true)
-        Art(box,0,0,551,604,232,"Frame")
+        Art(box,0,0,551,668,232,"Frame")
         Art(box,143,19,35,35,233,"Gear")
         Text(box,180,12,230,50,30,234,"Einstellungen",true)
         Action(box,490,17,40,40,"X",CloseSettings,233)
@@ -2543,9 +2592,19 @@ local function OpenSettings()
             end
         end,233)
         Action(box,24,417,220,45,"HUD Fenster",function() if RMS.ActiveHUD then CloseSettings(); RMS.ActiveHUD.OpenSettings() end end,233)
-        releaseInfo=Text(box,24,469,503,28,18,234,"",true)
-        apiInfo=Text(box,24,497,503,30,17,234,"",true)
-        Action(box,150,538,251,45,"Anwenden",function()
+        Text(box,34,469,220,42,19,234,CPWord("Bufffood erneuern bei\nRestlaufzeit:","Renew buff food at\nremaining time:"),false)
+        foodRenewalChoice=Action(box,260,469,255,42,"",function()
+            for i,value in ipairs(foodRenewalOptions) do
+                if value==pendingFoodRenewal then
+                    pendingFoodRenewal=foodRenewalOptions[i%#foodRenewalOptions+1]
+                    break
+                end
+            end
+            UpdateSelection()
+        end,233)
+        releaseInfo=Text(box,24,533,503,28,18,234,"",true)
+        apiInfo=Text(box,24,561,503,30,17,234,"",true)
+        Action(box,150,602,251,45,"Anwenden",function()
             if not pendingLanguage or not pendingStyle then return end
             local prefs=RMS.savedVariables.hdPreferences
             if type(prefs)~="table" then prefs={} end
@@ -2553,17 +2612,18 @@ local function OpenSettings()
             prefs.warningSound,prefs.warningSoundEnabled=pendingSound,pendingSoundEnabled
             prefs.warningWindowEnabled=pendingWarningEnabled
             prefs.warningVolume=nil
+            prefs.foodRenewalMinutes=pendingFoodRenewal
             RMS.savedVariables.hdPreferences=prefs
             activeStyle=ReadStyle()
-            if closeStandard then closeStandard:SetHidden(activeStyle=="blue") end
-            if closeBlue then closeBlue:SetHidden(activeStyle~="blue") end
+            if closeStandard then closeStandard:SetHidden(false) end
+            if closeBlue then closeBlue:SetHidden(true) end
             RefreshInteriors()
             for _,data in ipairs(placedControls) do ApplyPlacement(data) end
             RefreshMainSymbolStrip()
             if characterCover then characterCover:SetTexture(ThemePath("DesignTile8")) end
-            if resizeArt then resizeArt:SetTexture(ThemePath("HDResizeCorner")) end
+            if resizeArt then resizeArt:SetTexture("RobusMatrixschrank/Textures/CleanHandleResize.dds") end
             for i,texture in ipairs(themeTiles) do
-                texture:SetTexture(ThemePath("DesignTile"..i))
+                texture:SetTexture("RobusMatrixschrank/Textures/Clean_"..activeStyle..".dds")
             end
             if themeCover then themeCover:SetTexture(ThemePath("DesignTile3")) end
             RefreshHDAutomation()
@@ -2572,7 +2632,7 @@ local function OpenSettings()
             Refresh()
             Report("Einstellungen gespeichert.")
         end,233)
-        Art(box,170,549,23,23,236,"Check")
+        Art(box,170,613,23,23,236,"Check")
         local function MakeList(which,options,y)
             local list=Frame(box,180,y,335,#options*37,240,.02,.035,.05,1)
             list:SetMouseEnabled(true)
@@ -2609,6 +2669,7 @@ local function OpenSettings()
     if type(saved)~="table" then saved={} end
     pendingLanguage=saved.language=="en" and "en" or "de"
     pendingStyle=saved.style or "original"
+    pendingFoodRenewal=RMS.GetFoodRenewalMinutes()
     pendingSound=ValidWarningSound(saved.warningSound)
     pendingSoundEnabled=saved.warningSoundEnabled~=false
     pendingWarningEnabled=saved.warningWindowEnabled~=false
@@ -2666,24 +2727,24 @@ local function CreatePreview()
 
     RestoreWindowPosition()
 
-    for row=0,1 do
-        for column=0,3 do
-            local index=row*4+column+1
-            local texture=CreateControl(window,CT_TEXTURE)
+    local backing=CreateControl(window,CT_BACKDROP)
+    backing:SetAnchor(TOPLEFT,window,TOPLEFT,12,12)
+    backing:SetAnchor(BOTTOMRIGHT,window,BOTTOMRIGHT,-12,-12)
+    backing:SetCenterColor(0,0,0,1)
+    backing:SetEdgeColor(0,0,0,0)
+    backing:SetDrawLayer(DL_OVERLAY)
+    backing:SetDrawLevel(100)
+    backing:SetMouseEnabled(false)
 
-            Place(texture,window,column*WIDTH/4,row*HEIGHT/2,
-                WIDTH/4,HEIGHT/2)
-
-            themeTiles[index]=texture
-            texture:SetTexture(ThemePath("DesignTile"..index))
-
-            texture:SetTextureCoords(0,1,0,1)
-            texture:SetColor(.82,.82,.82,1)
-            texture:SetDrawLayer(DL_OVERLAY)
-            texture:SetDrawLevel(101)
-            texture:SetMouseEnabled(false)
-        end
-    end
+    local texture=CreateControl(window,CT_TEXTURE)
+    Place(texture,window,0,0,WIDTH,HEIGHT)
+    themeTiles[1]=texture
+    texture:SetTextureCoords(0,1,0,1)
+    texture:SetColor(1,1,1,1)
+    texture:SetTexture("RobusMatrixschrank/Textures/Clean_"..activeStyle..".dds")
+    texture:SetDrawLayer(DL_OVERLAY)
+    texture:SetDrawLevel(101)
+    texture:SetMouseEnabled(false)
 
     -- The old name and arrow are baked into tile 8. Cover only its
     -- interior using a clean strip from the same themed texture.
@@ -2695,10 +2756,10 @@ local function CreatePreview()
     characterCover:SetDrawLayer(DL_OVERLAY)
     characterCover:SetDrawLevel(110)
     characterCover:SetMouseEnabled(false)
-    characterLabel=Label(window,WIDTH*3/4+90*WIDTH/4096,
-        HEIGHT/2+820*HEIGHT/2048,765*WIDTH/4096,76*HEIGHT/2048,22,true)
+    characterLabel=Label(window,0.850*WIDTH,0.894*HEIGHT,0.093*WIDTH,0.061*HEIGHT,20,true)
     characterLabel:SetText(GetUnitName("player"))
     characterLabel:SetColor(1,1,1,1)
+    characterLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
 
     CreateHDAutomationButton()
 
@@ -2848,10 +2909,6 @@ CreateHDApplyButton(card,x,y)
                     HideCPTip()
                     EVENT_MANAGER:UnregisterForUpdate("RMSSkillDrag")
                     EVENT_MANAGER:RegisterForUpdate("RMSSkillDrag",50,function()
-                        if type(IsMouseButtonDown) ~= "function" then
-                            EVENT_MANAGER:UnregisterForUpdate("RMSSkillDrag")
-                            return
-                        end
                         if IsMouseButtonDown(MOUSE_BUTTON_INDEX_LEFT) then return end
                         EVENT_MANAGER:UnregisterForUpdate("RMSSkillDrag")
                         if not valid() or c.setupIndex~=index or c.setupReference~=original or window:IsHidden() then return end
@@ -2865,12 +2922,28 @@ CreateHDApplyButton(card,x,y)
     end
 
     CreateScrollBar()
-    Hint(Button(window,238,895,64,70,OpenSettings),"Einstellungen","Settings")
-    Hint(Button(window,715,795,130,70,AddSetup),"Neues Setup hinzufügen","Add new setup")
-    closeStandard=Hint(Button(window,1480,60,65,65,ClosePreview),"Fenster schließen","Close window")
+    Hint(Button(window,52,902,84,62,OpenSettings),"Einstellungen","Settings")
+    Hint(Button(window,715,799,130,70,AddSetup),"Neues Setup hinzufügen","Add new setup")
+    closeStandard=Hint(Button(window,1480,20,55,55,ClosePreview),"Fenster schließen","Close window")
     closeBlue=Hint(Button(window,1443,61,65,66,ClosePreview),"Fenster schließen","Close window")
-    closeStandard:SetHidden(activeStyle=="blue")
-    closeBlue:SetHidden(activeStyle~="blue")
+    closeStandard:SetHidden(false)
+    closeBlue:SetHidden(true)
+    local function static(x,y,w,h,text,size)
+        local l=Label(window,x*WIDTH/900,y*HEIGHT/515,w*WIDTH/900,h*HEIGHT/515,size,true)
+        l:SetText(text); l:SetColor(1,1,1,1); l:SetDrawLevel(119)
+        return l
+    end
+    static(857,12,30,28,"X",30)
+    static(20,112,28,20,"<",24); static(850,112,28,20,">",24)
+    static(415,381,71,34,"+",42)
+    local gear=CreateControl(window,CT_TEXTURE)
+    Place(gear,window,0.043*WIDTH,0.906*HEIGHT,0.034*WIDTH,0.038*HEIGHT)
+    gear:SetTexture("RobusMatrixschrank/Textures/HDSettingsGear.dds")
+    gear:SetDrawLayer(DL_OVERLAY); gear:SetDrawLevel(119); gear:SetMouseEnabled(false)
+    for _,x in ipairs({18,455}) do for _,y in ipairs({137,262}) do
+        static(x+12,y+43,46,26,"Bar 1",20)
+        static(x+12,y+75,46,26,"Bar 2",20)
+    end end
     CreateWindowInteraction()
 
     ready=true
@@ -3194,7 +3267,7 @@ end)
                         up=arrow("Up",-1); down=arrow("Down",1)
 
                     end
-                    local colors={original={.72,.47,.86},bronze={.65,.43,.24},rainbow={.65,.48,.85},parchment={.82,.74,.53},muted={.35,.65,.55},brown={.65,.39,.22},blue={.35,.68,.95}}
+                    local colors={mono={1,1,1},original={.72,.47,.86},bronze={.65,.43,.24},rainbow={.65,.48,.85},parchment={.82,.74,.53},muted={.35,.65,.55},brown={.65,.39,.22},blue={.35,.68,.95}}
                     local p=R.savedVariables and R.savedVariables.hdPreferences
                     local c=colors[(p and p.style) or activeStyle] or colors.original
                     local status=worn[id] and (en() and "|c55FF88Currently equipped|r" or "|c55FF88Aktuell ausgerüstet|r") or (en() and "|cFF5555Not equipped|r" or "|cFF5555Nicht ausgerüstet|r")

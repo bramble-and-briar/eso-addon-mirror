@@ -1,5 +1,5 @@
 -- Writ Ledger. Pure Alchemy recipe and inventory allocation logic.
-WritLedger = { name = "WritLedger", version = "1.3.0" }
+WritLedger = { name = "WritLedger", version = "1.4.1" }
 local W = WritLedger
 local ceil, min, max = math.ceil, math.min, math.max
 W.solvent = { [199] = 64501, [239] = 75365 }
@@ -158,13 +158,19 @@ function W.plan(writs,stock,products,yields)
         if n~=m then return n<m end
         return a.key<b.key
     end)
-    local function reserve(g,id,n)
+    local function reserve(g,id,n,upgrade)
         plan.need[id]=(plan.need[id] or 0)+n
-        if W.sv[g.craft.."Shop"] and (not g.spec or g.spec.known) then
+        if W.sv[g.craft.."Shop"] and (upgrade or not g.spec or g.spec.known) then
             plan.shopNeed[id]=(plan.shopNeed[id] or 0)+n
         end
     end
     for _,g in ipairs(plan.groups) do
+        if g.spec and g.spec.gear then
+            table.sort(g.writs,function(a,b)
+                if (a.piece~=nil)~=(b.piece~=nil) then return not a.piece end
+                return a.slot<b.slot
+            end)
+        end
         local made=products[g.key] or 0
         local filled=min(#g.writs,math.floor(made/g.units))
         for i=1,filled do plan.ready[#plan.ready+1]=g.writs[i] end
@@ -172,7 +178,13 @@ function W.plan(writs,stock,products,yields)
         plan.pending=plan.pending+pending
         if pending>0 then plan.todo[g.craft]=(plan.todo[g.craft] or 0)+pending end
         local times=max(0,ceil((#g.writs*g.units-made)/g.yield))
-        if times>0 and g.spec then
+        if times>0 and g.spec and g.spec.gear then
+            -- Assign a partially upgraded piece only to its original seal.
+            -- Finished pieces cover the remaining seals first.
+            for i=filled+1,#g.writs do
+                W.planGear(plan,g,g.writs[i],reserve)
+            end
+        elseif times>0 and g.spec then
             if g.spec.warning then plan.warnings[#plan.warnings+1]=g.spec.warning end
             for _,part in ipairs(g.spec.parts) do reserve(g,part.id,part.n*times) end
             if g.spec.known then plan.jobs[#plan.jobs+1]={group=g,count=times} end

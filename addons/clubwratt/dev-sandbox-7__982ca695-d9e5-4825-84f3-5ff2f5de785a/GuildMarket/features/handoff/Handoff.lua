@@ -33,7 +33,9 @@
 --                         taken off (TradingHouse.SearchItem: a wrong one found nothing), and waits for its
 --                         page, ANSWER_MS at most
 --                         from its handing, then for capture's read of that page to be over (its "search read"
---                         or "search not read", READ_MS at most: context.read says whether it was read); then the
+--                         or "search not read", READ_MS at most: context.read says whether it was read), which goes
+--                         ahead of the other work meanwhile (Work.Await), or no longer than its coming where
+--                         capture took it up in no read (the page before it was still being taken); then the
 --                         next step (context.searched is true). Else context.verdict = "refused", "no answer",
 --                         "given up" (the search was cancelled before it was sent: the player's Back on the
 --                         results), "withdrawn", or "not sent" (the game ended it unsent, or still held it unsent
@@ -53,6 +55,7 @@ local GM = GuildMarket
 local Clock = GM.Clock
 local Signal = GM.Signal
 local Flow = GM.Flow
+local Work = GM.Work
 local TradingHouse = GM.TradingHouse
 local Saved = GM.Saved
 local Items = GM.Items
@@ -186,17 +189,22 @@ Flow.Step("handoff: search", function(flow, context, signal, first, why, ...)
   end
   if context.came then
     -- (its page came: the next step waits for capture's read of it to be over, READ_MS from its coming)
-    if signal == "search read" and select(5, ...) == context.came then
-      context.read = true
-      return Flow.NEXT
-    elseif (signal == "search not read" and first == context.came) or now >= context.readBy then
+    context.read = signal == "search read" and select(5, ...) == context.came
+    if context.read or (signal == "search not read" and first == context.came) or now >= context.readBy then
+      Flow.Give(flow, context.awaits)
       return Flow.NEXT
     end
     return Flow.Wait(context.readBy - now, "search read", "search not read")
   end
   local search, kind = TradingHouse.Search()
   if signal == "page came" and kind == TradingHouse.ITEM and TradingHouse.Item() == context.link then
+    local reading = Search.Reading(search)
+    if not reading then
+      return Flow.NEXT          -- (capture, which heard the page first, reads it not)
+    end
     context.came, context.readBy = search, now + READ_MS
+    Work.Await(reading)
+    context.awaits = Flow.Took(flow, Work.Release, reading)
     return Flow.Wait(READ_MS, "search read", "search not read")
   elseif signal == "search failed" then
     return Missed(context, why == "timed out" and "no answer" or why)

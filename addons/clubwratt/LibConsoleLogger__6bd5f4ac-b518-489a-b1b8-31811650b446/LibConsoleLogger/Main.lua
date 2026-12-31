@@ -60,6 +60,9 @@ local function OnAddonLoaded(_eventId, addonName)
     -- coming early: an add-on that loads ahead of the library holds its lines until this is set.
     LibConsoleLogger.loaded = true
 
+    -- The memory step log, where the saved setting has it on (LibConsoleLoggerMemorySteps.lua).
+    LibConsoleLogger.MemorySteps.Apply(true)
+
     if EVENT_MANAGER and EVENT_MANAGER.UnregisterForEvent then
         EVENT_MANAGER:UnregisterForEvent(LibConsoleLogger.name, EVENT_ADD_ON_LOADED)
     end

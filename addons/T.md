@@ -158,6 +158,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Thresholds](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Pissbirne/Thresholds__4683) | Pissbirne | PC / Mac | 1.4.1 |
 | [Thurisaz Guild Info](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/calia1120/Thurisaz-Guild-Info__807) | calia1120 | PC / Mac | 1.5 |
 | [Tic Tac Toe](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Colligation/Tic-Tac-Toe__4757) | Colligation | PC / Mac | 1.0 |
+| [TidyAuras](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Melancholy/TidyAuras__2ac85f38-ad52-4798-9ed8-5f22ceef2185) | Melancholy | Console | — |
 | [TiEmote Extended](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Khrill/TiEmote-Extended__763) | Khrill | PC / Mac | 1.83 |
 | [Tim's Collectibles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim-p/Tim-s-Collectibles__4822) | tim-p | PC / Mac | 1.0 |
 | [tim99s ColoredLists](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim99/tim99s-ColoredLists__3373) | tim99 | PC / Mac | 10.2 |
@@ -239,12 +240,13 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Trial Completion Counter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Trial-Completion-Counter__3186) | MrPikPik | PC / Mac | 1.5 |
 | [Trial Finder Scanner](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cepheus74/Trial-Finder-Scanner__5241) | Cepheus74 | PC / Mac | 0.51.227 |
 | [Trial Recorder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BMGxSancho/Trial-Recorder__62be4a00-fcc8-465b-a269-616f2b5c1134) | BMGxSancho | Console | — |
-| [TrialPositions – Create, Edit, Import & Export Trial Positions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AlexMoin/TrialPositions-Create-Edit-Import-Export-Trial-Positions__5252) | AlexMoin | PC / Mac | 2.4.1 |
+| [TrialPositions – Create, Edit, Import & Export Trial Positions (Tank, Healer & DD Positions) - TPOS](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AlexMoin/TrialPositions-Create-Edit-Import-Export-Trial-Positions-Tank-Healer-DD-Position__5252) | AlexMoin | PC / Mac | 2.5.0 |
 | [Trials & Arenas Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Trials-Arenas-Tracker__49b41fa8-a5b3-4249-ae8d-44d7381651f4) | Eldibabalo | Console | — |
 | [Trials Weekly Reset Tracker Extended](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/simarsenault/Trials-Weekly-Reset-Tracker-Extended__1826) | simarsenault | PC / Mac | 1.9.0 |
 | [Tribute Improved Leaderboard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/Tribute-Improved-Leaderboard__3413) | andy.s | PC / Mac | 1.0 |
 | [Triple Triad - A Collectable Card Game for ESO](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Thurderan/Triple-Triad---A-Collectable-Card-Game-for-ESO__4407) | Thurderan | PC / Mac | 1.0 |
 | [Troop Transport - Group Travel Simplified](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KermitTheFrog88/Troop-Transport---Group-Travel-Simplified__3312) | KermitTheFrog88 | PC / Mac | 0.11 |
+| [TrophyTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/moo.cifer/TrophyTracker__5341) | moo.cifer | PC / Mac | 1.2.3 |
 | [Troublemaker (French version - Unofficial)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Provision/Troublemaker-French-version---Unofficial__1087) | Provision | PC / Mac | 0.3.3 |
 | [True (De)Buffs Bars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-De-Buffs-Bars__c3d7fa6e-9024-4480-a02b-a9672c9da86e) | Toudidef | Console | — |
 | [True Bounty](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/True-Bounty__3008) | kawamonkey | PC / Mac | 1.0 |

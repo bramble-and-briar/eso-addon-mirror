@@ -38,12 +38,18 @@ local function Take()
     t:SetHidden(true)
     return t
 end
-local function Give(p)
+local Give
+function Give(p)
     local t = p.ctl
     if t then
         t:SetHidden(true)
         p.ctl = nil
         pool[#pool + 1] = t
+    end
+    if p.burst then
+        local b = p.burst
+        p.burst = nil
+        Give(b)
     end
 end
 
@@ -55,23 +61,57 @@ local function Visible(p)
     return mode == "ALL" or (mode == "UNFOUND" and p.todo)
 end
 
+local function Side(alliance)
+    local c = PMM.ALLIANCE[alliance]
+    if c then return c[1], c[2], c[3], 1 end
+    return 0.86, 0.86, 0.88, 1                      -- nobody holds it
+end
+local function GameArt(t, file, frames)
+    t:SetTexture(file)
+    t:SetTextureCoords(0, 1 / (frames or 1), 0, 1)
+end
+
 local function Dress(p, t)
-    if p.kind == "shops" or (sv.gameIcons and p.gameIcon and p.gameIcon ~= "" and not (p.todo and p.gameIcon:find("missing"))) then
-        t:SetTexture(p.gameIcon)
-        t:SetTextureCoords(0, 1, 0, 1)
-        t:SetColor(1, 1, 1, 1)
-        p.scale = 1.1
+    local known = p.gameIcon and p.gameIcon ~= "" and not p.gameIcon:find("icon_missing", 1, true)
+    if p.kind == "shops" or (sv.gameIcons and known) then
+        GameArt(t, p.gameIcon)
+        t:SetColor(1, 1, 1, 1)                      -- the game's war icons already come in faction colours
+        p.scale = p.kind == "keeps" and (p.small and 1.3 or 2.3) * sv.keepSize / 100 or 1.1
     else
         P.SetIcon(t, p.icon)
-        if p.alliance then
-            local c = PMM.ALLIANCE[p.alliance]
-            if c then t:SetColor(c[1], c[2], c[3], 1) else t:SetColor(PMM.Color("found")) end
-        elseif p.todo then t:SetColor(PMM.Color(PMM.Data.COLOR[p.kind]))
-        else t:SetColor(PMM.Color("found")) end
-        p.scale = p.todo and 1 or 0.85
+        if p.kind == "keeps" then
+            t:SetColor(Side(p.alliance))
+            p.scale = (p.small and 1.15 or 1.5) * sv.keepSize / 100
+        else
+            t:SetColor(PMM.Color(p.todo and PMM.Data.COLOR[p.kind] or "found"))
+            p.scale = p.todo and 1 or 0.85
+        end
     end
     t:SetTextureRotation(0, 0.5, 0.5)
-    t:SetDrawLevel(p.todo and 24 or 20)
+    t:SetDrawLevel(p.todo and 24 or p.kind == "keeps" and 22 or 20)
+
+    -- flagged: a burst behind the icon, like on the big map
+    if p.kind == "keeps" and p.flagged and sv.flagged then
+        local b = p.burst or { x = p.x, y = p.y }
+        b.ctl = b.ctl or Take()
+        if sv.gameIcons and known then
+            GameArt(b.ctl, p.small and "EsoUI/Art/MapPins/AvA_attackBurst_32.dds" or "EsoUI/Art/MapPins/AvA_attackBurst_64.dds")
+            b.ctl:SetColor(1, 1, 1, 1)
+            b.scale = p.scale * 1.32
+        else
+            P.SetIcon(b.ctl, "burst")
+            b.ctl:SetColor(PMM.Color("flagged"))
+            b.scale = p.scale * 1.6
+        end
+        b.ctl:SetTextureRotation(0, 0.5, 0.5)
+        b.ctl:SetDrawLevel(18)
+        p.burst = b
+    elseif p.burst then
+        local b = p.burst
+        p.burst = nil
+        Give(b)
+    end
+    p.placed = nil
 end
 
 local function ClearNear()
@@ -99,36 +139,110 @@ local function RefreshNear(x, y)
 end
 
 ---------------------------------------------------------------- live targets
-local function Dyn(i, x, y, icon, colorKey, edge, size, ease, id)
+local function Dyn(i, x, y, icon, colorKey, edge, size, ease, id, game, frames, gameSize, own)
     local d = dyn[i]
     if not d then d = {} dyn[i] = d end
     if not d.ctl then d.ctl = Take() d.icon = nil end
-    if d.icon ~= icon or d.colorKey ~= colorKey then
-        d.icon, d.colorKey = icon, colorKey
-        P.SetIcon(d.ctl, icon)
-        d.ctl:SetColor(PMM.Color(colorKey))
+    if not sv.gameIcons and not own then game = nil end          -- own: this one picks its art itself
+    if d.icon ~= icon or d.colorKey ~= colorKey or d.game ~= game then
+        d.icon, d.colorKey, d.game = icon, colorKey, game
+        if game then
+            GameArt(d.ctl, game, frames)
+            if icon == "flag" then d.ctl:SetColor(PMM.Color(colorKey)) else d.ctl:SetColor(1, 1, 1, 1) end
+        else
+            P.SetIcon(d.ctl, icon)
+            if colorKey == "asis" then d.ctl:SetColor(1, 1, 1, 1) elseif type(colorKey) == "number" or PMM.ALLIANCE[colorKey] then d.ctl:SetColor(Side(colorKey)) else d.ctl:SetColor(PMM.Color(colorKey)) end
+        end
         d.ctl:SetTextureRotation(0, 0.5, 0.5)
-        d.ctl:SetDrawLevel(colorKey == "group" and 26 or 28)
+        d.ctl:SetDrawLevel(colorKey == "asis" and 21 or colorKey == "group" and 26 or 28)      -- fights lie under keeps, as on the big map
+        d.placed = nil
     end
-    d.tx, d.ty, d.edge, d.scale, d.ease = x, y, edge, size, ease
+    d.tx, d.ty, d.edge, d.scale, d.ease = x, y, edge, game and gameSize or size, ease
     if not d.x or d.id ~= id or not ease or abs(d.x - x) + abs(d.y - y) > 0.1 then d.x, d.y = x, y end
     d.id = id
+end
+
+local ART = "EsoUI/Art/"
+-- Camp ranges lie on the map picture itself, drawn to the game's own radius.
+local ranges, rangeN = {}, 0
+local function RefreshRanges()
+    local camps = PMM.Data.camps
+    rangeN = (sv.icons and sv.camps and sv.campRange) and #camps or 0
+    for i = 1, rangeN do
+        local t = ranges[i]
+        if not t then
+            t = P.Texture(inner, "range.dds", 8)
+            t:SetPixelRoundingEnabled(false)
+            ranges[i] = t
+        end
+        ClipTo(t)
+        t.inside, t.off = nil, nil
+    end
+    for i = rangeN + 1, #ranges do ranges[i]:SetHidden(true) ranges[i].off = true end
+    drawnX = nil
+end
+local function MoveRanges(x, y, w, h, c, s)
+    for i = 1, rangeN do
+        local t, camp = ranges[i], PMM.Data.camps[i]
+        if camp then
+            local dx, dy = (camp.x - x) * w, (camp.y - y) * h
+            local r = camp.r * w
+            local inside = dx * dx + dy * dy <= r * r
+            if inside ~= t.inside then                      -- brighter while you stand in it
+                t.inside = inside
+                local cr, cg, cb = Side(camp.side)
+                t:SetColor(cr, cg, cb, inside and 1 or 0.7)
+            end
+            if c then dx, dy = dx * c - dy * s, dx * s + dy * c end
+            local off = r <= 0 or abs(dx) > viewW / 2 + r or abs(dy) > viewH / 2 + r
+            if off ~= t.off then t.off = off t:SetHidden(off) end
+            if not off then
+                local size = 2 * r / 0.99
+                t:SetDimensions(size, size)
+                t:SetSimpleAnchorParent(viewW / 2 + dx - size / 2, viewH / 2 + dy - size / 2)
+            end
+        end
+    end
 end
 
 local quests = {}
 local function RefreshDynamic()
     local n = 0
+    if sv.icons and sv.hammer then
+        local x, y, side, game = PMM.Data.Hammer(GetFrameTimeSeconds())
+        if x then
+            n = n + 1
+            Dyn(n, x, y, "hammer", side, sv.hammerEdge, 1.7 * sv.keepSize / 100, true, "hammer", game, 1, 2 * sv.keepSize / 100)
+        end
+    end
+    if sv.icons and sv.camps then
+        for i, c in ipairs(PMM.Data.camps) do
+            n = n + 1
+            Dyn(n, c.x, c.y, "camp", c.side, false, 1.4 * sv.keepSize / 100, false, "camp" .. i, c.game, 1, 2.3 * sv.keepSize / 100)
+        end
+    end
+    if sv.icons and sv.fights and M.x and zoomNow then
+        local reach = zoomNow * max(viewW, viewH) / viewW * 0.75 + 20
+        local rx, ry = reach / PMM.Data.metresX, reach / PMM.Data.metresY
+        for i, f in ipairs(PMM.Data.fights) do
+            if abs(f.x - M.x) < rx and abs(f.y - M.y) < ry then
+                n = n + 1
+                local size = f.size * sv.fightSize / 100
+                Dyn(n, f.x, f.y, f.icon, "asis", false, 1.2 * size, false, "fight" .. i, sv.fightArt == "ESO" and f.game or nil, 1, 1.2 * size, true)
+            end
+        end
+    end
     if sv.icons and sv.quest then
         for i = 1, min(8, PMM.Data.QuestTargets(quests)) do
             n = n + 1
-            Dyn(n, quests[i].x, quests[i].y, "quest", "quest", sv.edge, 1.05, false, "q" .. i)
+            Dyn(n, quests[i].x, quests[i].y, "quest", "quest", sv.edge, 1.05, false, "q" .. i, ART .. "Compass/quest_icon_assisted.dds", 1, 1.6)
         end
     end
     if sv.icons and sv.waypoint then
         local x, y = GetMapPlayerWaypoint()
-        if x and (x ~= 0 or y ~= 0) then n = n + 1 Dyn(n, x, y, "flag", "waypoint", sv.edge, 1.05, false, "way") end
+        if x and (x ~= 0 or y ~= 0) then n = n + 1 Dyn(n, x, y, "flag", "waypoint", sv.edge, 1.05, false, "way", ART .. "MapPins/UI_Worldmap_pin_customDestination_white.dds", 1, 1.5) end
         x, y = GetMapRallyPoint()
-        if x and (x ~= 0 or y ~= 0) then n = n + 1 Dyn(n, x, y, "rally", "leader", sv.edge, 1.05, false, "rally") end
+        if x and (x ~= 0 or y ~= 0) then n = n + 1 Dyn(n, x, y, "rally", "leader", sv.edge, 1.05, false, "rally", ART .. "MapPins/MapRallyPoint.dds", 32, 2.6) end
     end
     if sv.icons and sv.group and IsUnitGrouped("player") then
         for i = 1, GetGroupSize() do
@@ -138,7 +252,8 @@ local function RefreshDynamic()
                 if shown and (x ~= 0 or y ~= 0) then
                     n = n + 1
                     local leader = IsUnitGroupLeader(tag)
-                    Dyn(n, x, y, leader and "crown" or "dot", leader and "leader" or "group", sv.edge, leader and 1 or 0.7, true, tag)
+                    Dyn(n, x, y, leader and "crown" or "dot", leader and "leader" or "group", sv.edge, leader and 1 or 0.7, true, tag,
+                        ART .. (leader and "Compass/groupLeader.dds" or "MapPins/UI-WorldMapGroupPip.dds"), 1, 1.2)
                 end
             end
         end
@@ -235,6 +350,7 @@ local function Step(now)
         lastTick = now
         PMM.Data.Tick(now)
     end
+    PMM.Data.Work()
     if now - (M.lastText or 0) > 0.25 then
         M.lastText = now
         M.RefreshText()
@@ -272,7 +388,7 @@ local function Step(now)
         M.titleText:Effect(sv.titleFx, now)
     end
 
-    local want = IsMounted() and sv.zoomMount or sv.zoom
+    local want = PMM.Data.war and sv.zoomWar or IsMounted() and sv.zoomMount or sv.zoom
     if sv.sharp then
         -- never stretch the game's map picture so far that it blurs
         if not M.texels and now - (M.lastLook or 0) > 0.5 then
@@ -282,7 +398,7 @@ local function Step(now)
                 if tw and tw > 0 then M.texels = tw * numH end
             end
         end
-        if M.texels then want = max(want, min(want * 2.5, viewW * PMM.Data.metresX / (M.texels * 1.6))) end
+        if M.texels then want = max(want, min(want * (PMM.Data.war and 1.5 or 2.5), viewW * PMM.Data.metresX / (M.texels * 1.6))) end
     end
     if not zoomNow or not sv.zoomSmooth then zoomNow = want
     elseif zoomNow ~= want then
@@ -318,6 +434,7 @@ local function Step(now)
             end
         end
     end
+    if moved and rangeN > 0 then MoveRanges(x, y, w, h, c, s) end
     local turned = moved and rot ~= drawnRot or drawnFacing == nil
     drawnRot = rot
 
@@ -343,6 +460,8 @@ local function Step(now)
             MovePin(p, p.ctl, (p.x - x) * w, (p.y - y) * h, c, s, half, beat and sv.nPulse and 1.15 + 0.2 * sin(now * 6) or nil)
         elseif p.beat then MovePin(p, p.ctl, (p.x - x) * w, (p.y - y) * h, c, s, half, nil) end
         p.beat = beat
+        local b = p.burst
+        if b then MovePin(b, b.ctl, (p.x - x) * w, (p.y - y) * h, c, s, half, 1 + 0.1 * sin(now * 5)) end
     end
     for i = 1, dynN do
         local d = dyn[i]
@@ -449,6 +568,7 @@ function M.Reclip()
     for i = 1, dynN do ClipTo(dyn[i].ctl) end
     ClipTo(M.cone)
     ClipTo(M.shade)
+    for i = 1, rangeN do ClipTo(ranges[i]) end
 end
 
 function M.Place()
@@ -594,6 +714,7 @@ function M.Layout()
     M.noMap:Color(tr, tg, tb)
 
     -- repaint pins
+    RefreshRanges()
     ClearNear()
     for i = 1, dynN do if dyn[i].ctl then Give(dyn[i]) end end
     dynN = 0
@@ -707,6 +828,13 @@ function M.Init()
         M.cone:SetHidden(numH == 0 or not sv.cone)
     end)
     PMM.On("pins", function() ClearNear() lastNear = 0 end)
+    PMM.On("camps", function()
+        RefreshRanges()
+        lastSlow = 0
+    end)
+    PMM.On("keep", function(p)
+        if p.ctl then Dress(p, p.ctl) end
+    end)
     PMM.On("layout", M.Layout)
     PMM.On("hot", M.Hot)
 
@@ -720,5 +848,10 @@ function M.Init()
     EVENT_MANAGER:RegisterForEvent("PixelMiniMapMap", EVENT_PLAYER_COMBAT_STATE, M.Refresh)
     EVENT_MANAGER:RegisterForEvent("PixelMiniMapMap", EVENT_SCREEN_RESIZED, M.Layout)
     tlw:SetHandler("OnUpdate", OnUpdate)
-    tlw:SetHandler("OnEffectivelyShown", function() lastTick = 0 M.FadeIn() end)
+    tlw:SetHandler("OnEffectivelyShown", function()
+        lastTick = 0
+        PMM.Data.shownAt = GetFrameTimeSeconds()
+        -- straight back after the big map, no fade on top of it
+        if PMM.Data.sawBigMap then PMM.Data.sawBigMap = false else M.FadeIn() end
+    end)
 end

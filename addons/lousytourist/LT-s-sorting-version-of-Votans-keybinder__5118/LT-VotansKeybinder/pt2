@@ -1,0 +1,402 @@
+	keybindList.list.dataTypes[KEYBIND_DATA_TYPE].setupCallback = SetupRow
+
+	local orgFactory = keybindList.list.dataTypes[KEYBIND_DATA_TYPE].pool.m_Factory
+	local function Factory(pool, ...)
+		local control, b = orgFactory(pool, ...)
+		CreateCheckBox(control)
+		return control
+	end
+	keybindList.list.dataTypes[KEYBIND_DATA_TYPE].pool.m_Factory = Factory
+	keybindList:SetLockedForUpdates(true)
+end
+
+function addon:CreateBindingList()
+	self.masterList = {}
+	local masterList = self.masterList
+	local accountList = self.account.Keybindings
+
+	local GetActionLayerInfo, GetActionLayerCategoryInfo, GetActionInfo = GetActionLayerInfo, GetActionLayerCategoryInfo, GetActionInfo
+	for layerIndex = 1, GetNumActionLayers() do
+		local _, numCategories = GetActionLayerInfo(layerIndex)
+		for categoryIndex = 1, numCategories do
+			local _, numActions = GetActionLayerCategoryInfo(layerIndex, categoryIndex)
+			for actionIndex = 1, numActions do
+				local actionName = GetActionInfo(layerIndex, categoryIndex, actionIndex)
+				masterList[actionName] = KeybindingsOfActionName(layerIndex, categoryIndex, actionIndex)
+			end
+		end
+	end
+end
+
+local hookInstalled = false
+
+function addon:HandleControlsPageOpened()
+	local function OnStateChanged(oldState, newState)
+		if newState == SCENE_FRAGMENT_SHOWING then
+			if not hookInstalled then
+				HookBuildMasterList()
+				hookInstalled = true
+				addon.isDirty = true
+			end
+			keybindList:SetLockedForUpdates(false)
+			if addon.isDirty then
+				local mgr = KEYBOARD_KEYBINDING_MANAGER or KEYBINDING_MANAGER
+				mgr.list:BuildMasterList()
+				mgr:RefreshList()
+				addon.isDirty = false
+			end
+
+
+
+			addon:CreateBindingList()
+			addon.editMode = true
+		elseif newState == SCENE_FRAGMENT_HIDING then
+			keybindList:SetLockedForUpdates(true)
+			HookKeybindingEventsHiding()
+		end
+	end
+
+	KEYBINDINGS_FRAGMENT:RegisterCallback("StateChange", OnStateChanged)
+end
+
+function addon:FirstRun()
+
+	em:UnregisterForEvent(self.name, EVENT_PLAYER_ACTIVATED)
+	local defaults = self.DefaultGlobalActionName
+	local globalKeybindings = self.account.Keybindings
+
+	local GetNumActionLayers, GetActionLayerInfo, GetActionLayerCategoryInfo, GetActionInfo, KeybindingsOfActionName = GetNumActionLayers, GetActionLayerInfo, GetActionLayerCategoryInfo, GetActionInfo, KeybindingsOfActionName
+
+	for layerIndex = 1, GetNumActionLayers() do
+		local _, numCategories = GetActionLayerInfo(layerIndex)
+		for categoryIndex = 1, numCategories do
+			local _, numActions = GetActionLayerCategoryInfo(layerIndex, categoryIndex)
+			for actionIndex = 1, numActions do
+				local actionName = GetActionInfo(layerIndex, categoryIndex, actionIndex)
+				if defaults[actionName] then
+					globalKeybindings[actionName] = KeybindingsOfActionName(layerIndex, categoryIndex, actionIndex)
+				end
+			end
+		end
+	end
+	addon.bindingsSyncronized = true
+end
+
+do
+	local identifier = "LT-VOTANS_SYNCKEYBINDINGS"
+
+	local function doSync()
+		em:UnregisterForUpdate(identifier)
+		local self = addon
+		local globalKeybindings = self.account.Keybindings
+		local GetActionInfo, GetNumActionLayers, GetActionLayerInfo, GetActionLayerCategoryInfo = GetActionInfo, GetNumActionLayers, GetActionLayerInfo, GetActionLayerCategoryInfo
+
+		local current = {}
+		local function CheckSync()
+			local actionName, _, isHidden = GetActionInfo(current.layerIndex, current.categoryIndex, current.actionIndex)
+			local bind
+			if not isHidden and globalKeybindings[actionName] then
+				local target = globalKeybindings[actionName]
+				if not CompareBinding(target, current) then
+					unbindAllKeysFromAction(current.layerIndex, current.categoryIndex, current.actionIndex)
+					for bindingIndex = 1, #target do
+						bind = target[bindingIndex]
+						if bind.keyCode ~= 0 then
+							bindKeyToAction(current.layerIndex, current.categoryIndex, current.actionIndex, bindingIndex, bind.keyCode, bind.mod1, bind.mod2, bind.mod3, bind.mod4)
+						end
+					end
+				end
+			end
+		end
+
+		for layerIndex = 1, GetNumActionLayers() do
+			current.layerIndex = layerIndex
+			local _, numCategories = GetActionLayerInfo(layerIndex)
+			for categoryIndex = 1, numCategories do
+				current.categoryIndex = categoryIndex
+				local _, numActions = GetActionLayerCategoryInfo(layerIndex, categoryIndex)
+				for actionIndex = 1, numActions do
+					current.actionIndex = actionIndex
+					CheckSync()
+				end
+			end
+		end
+		self.bindingsSyncronized = true
+	end
+	function addon:SyncKeybindings()
+		em:UnregisterForUpdate(identifier)
+		em:RegisterForUpdate(identifier, 0, doSync)
+	end
+end
+
+function addon:ToggleShareState()
+	local function AllShared(accountList, visibleActions)
+		for i = 1, #visibleActions do
+			if accountList[visibleActions[i]] == nil then
+				return false
+			end
+		end
+		return true
+	end
+	local list = ZO_ScrollList_GetDataList(keybindList.list)
+	local visibleActions = {}
+	for i = 1, #list do
+		local entry = list[i]
+		if entry.typeId >= KEYBIND_DATA_TYPE then
+			local data = entry.data:GetDataSource()
+			if data.actionName and HasBinding(data) then
+				visibleActions[#visibleActions + 1] = data.actionName
+			end
+		end
+	end
+
+	if #visibleActions == 0 then
+		return
+	end
+
+	local accountList = self.account.Keybindings
+	if AllShared(accountList, visibleActions) then
+		for i = 1, #visibleActions do
+			accountList[visibleActions[i]] = nil
+		end
+	else
+		local masterList = self.masterList
+
+		local bind
+		for i = 1, #list do
+			bind = list[i]
+			if bind.typeId >= KEYBIND_DATA_TYPE then
+				bind = bind.data:GetDataSource()
+				if bind.actionName and (HasBinding(bind) or self.DefaultGlobalActionName[bind.actionName]) then
+					masterList[bind.actionName] = KeybindingsOfActionName(bind.layerIndex, bind.categoryIndex, bind.actionIndex)
+					accountList[bind.actionName] = masterList[bind.actionName]
+				end
+			end
+		end
+	end
+	keybindList:RefreshVisible()
+end
+
+do
+	local identifier = "LT_VOTANS_KEYBINDER_FILTER_CHANGED"
+	local function DoUpdate()
+		em:UnregisterForUpdate(identifier)
+		filterText = zo_strupper(addon.searchBox:GetText())
+		local mgr = KEYBOARD_KEYBINDING_MANAGER or KEYBINDING_MANAGER
+		mgr.list:BuildMasterList()
+		mgr.list:RefreshFilters()
+	end
+
+	function addon:FilterTextChanged()
+		em:UnregisterForUpdate(identifier)
+		em:RegisterForUpdate(identifier, 200, DoUpdate)
+	end
+end
+
+local glass = " |t40:40:/esoui/art/tutorial/gamepad/gp_inventory_trait_not_researched_icon.dds|t"
+local function setDefaultText(control, text)
+	control:SetDefaultText(text)
+end
+
+local function SetupControl()
+	local templateName = "ZO_InventorySearchTemplate"
+	local bagSearchBg = WINDOW_MANAGER:CreateControlFromVirtual("$(parent)LT_VotansKeybinderSearch", ZO_Keybindings, templateName)
+
+	local bagSearch = bagSearchBg:GetNamedChild("Box")
+	local bagSearchTx = bagSearch:GetNamedChild("Text")
+	addon.searchBox = bagSearch
+
+	local textWidth = 264
+	bagSearchBg:ClearAnchors()
+	bagSearchBg:SetAnchor(TOPLEFT, ZO_Keybindings, TOPLEFT, 74, 38)
+	bagSearchBg:SetDimensions(textWidth, 31)
+
+	local closeButton = WINDOW_MANAGER:CreateControlFromVirtual(nil, bagSearchBg, "ZO_CloseButton")
+	local function LT_VotansKeybinderFocusGained(bagSearch, ...)
+		setDefaultText(bagSearch, "")
+		bagSearchBg:SetAlpha(0.25)
+		bagSearchBg:SetWidth(textWidth)
+		closeButton:SetDimensions(16, 16)
+		closeButton:SetHidden(false)
+		return false
+	end
+	local function LT_VotansKeybinderFocusLost(bagSearch, ...)
+		if bagSearch:GetText() ~= "" then
+			bagSearchBg:SetAlpha(0.25)
+			bagSearchBg:SetWidth(textWidth)
+		else
+			bagSearchBg:SetAlpha(0)
+			bagSearchBg:SetWidth(64)
+			closeButton:SetHidden(true)
+		end
+		setDefaultText(bagSearch, glass)
+		return false
+	end
+	local function LT_VotansKeybinderTextChanged(control, ...)
+		if WINDOW_MANAGER:GetFocusControl() ~= bagSearch then
+			return LT_VotansKeybinderFocusLost(control, ...)
+		end
+		return false
+	end
+	local function LT_VotansKeybinderCloseClick(control, ...)
+		bagSearch:SetText("")
+		PlaySound(SOUNDS.DEFAULT_CLICK)
+	end
+
+	closeButton:ClearAnchors()
+	closeButton:SetAnchor(TOPLEFT, bagSearch, TOPRIGHT, 0, 4)
+	closeButton:SetHidden(true)
+	closeButton:SetHandler("OnMouseDown", LT_VotansKeybinderCloseClick)
+	closeButton:SetInheritAlpha(false)
+
+	bagSearchBg:SetEdgeTexture("EsoUI/Art/Tooltips/UI-SliderBackdrop.dds", 32, 4)
+	bagSearchBg:SetInsets(1, 1, 1, 1)
+	bagSearch:ClearAnchors()
+	bagSearch:SetAnchor(TOPLEFT, nil, TOPLEFT, 4, 4)
+	bagSearch:SetAnchor(BOTTOMRIGHT, nil, BOTTOMRIGHT, -20, -4)
+	bagSearch:SetInheritAlpha(false)
+	bagSearch:SetEditEnabled(true)
+	setDefaultText(bagSearch, glass)
+	if bagSearchTx then
+		bagSearchTx:ClearAnchors()
+		bagSearchTx:SetAnchorFill()
+	else
+		bagSearch:SetDefaultTextColor(1, 1, 1, 1)
+	end
+	LT_VotansKeybinderFocusLost(bagSearch)
+
+	bagSearch:SetHandler(
+		"OnEscape",
+		function(control)
+			control:LoseFocus()
+			control:SetText("")
+		end
+	)
+
+	bagSearch:SetHandler(
+		"OnTextChanged",
+		function(control)
+			ZO_EditDefaultText_OnTextChanged(control)
+			addon:FilterTextChanged()
+		end
+	)
+
+	bagSearch:SetHandler(
+		"OnEnter",
+		function(control)
+			control:LoseFocus()
+		end
+	)
+
+	ZO_PreHookHandler(bagSearch, "OnFocusGained", LT_VotansKeybinderFocusGained)
+	ZO_PreHookHandler(bagSearch, "OnFocusLost", LT_VotansKeybinderFocusLost)
+	ZO_PreHookHandler(bagSearch, "OnTextChanged", LT_VotansKeybinderTextChanged)
+		local assignedCheck = WINDOW_MANAGER:CreateControlFromVirtual("$(parent)LT_VotansKeybinderAssignedOnly", ZO_Keybindings, "ZO_CheckButton")
+	assignedCheck:ClearAnchors()
+	assignedCheck:SetAnchor(TOPLEFT, ZO_Keybindings, TOPLEFT, 240, 44)
+	local assignedLabel = WINDOW_MANAGER:CreateControl("$(parent)Label", assignedCheck, CT_LABEL)
+	assignedLabel:SetFont("ZoFontWinH4")
+	assignedLabel:SetColor(ZO_NORMAL_TEXT:UnpackRGBA())
+	assignedLabel:SetAnchor(LEFT, assignedCheck, RIGHT, 6, 0)
+	assignedLabel:SetText("Assigned only")
+	ZO_CheckButton_SetToggleFunction(assignedCheck, function(button, checked)
+		assignedOnly = checked
+		local mgr = KEYBOARD_KEYBINDING_MANAGER or KEYBINDING_MANAGER
+		mgr.list:BuildMasterList()
+		mgr.list:RefreshFilters()
+	end)
+
+end
+
+function addon:KeepBindButtonEnabled()
+	local orgEnabled = BIND_KEY_DIALOG.control.bindButton.SetEnabled
+	function BIND_KEY_DIALOG.control.bindButton.SetEnabled(self, enabled)
+		return orgEnabled(self, true)
+	end
+end
+
+
+function addon:Initialize()
+
+	addon.isDirty = true
+	self:HandleControlsPageOpened()
+		em:RegisterForEvent(self.name .. "_SORT_HOOK", EVENT_PLAYER_ACTIVATED, function()
+		em:UnregisterForEvent(self.name .. "_SORT_HOOK", EVENT_PLAYER_ACTIVATED)
+		if not hookInstalled then
+			HookBuildMasterList()
+			hookInstalled = true
+			addon.isDirty = true
+		end
+	end)
+
+	if next(addon.account.Keybindings) == nil then
+
+		em:RegisterForEvent(
+			self.name,
+			EVENT_PLAYER_ACTIVATED,
+			function()
+				self:FirstRun()
+			end
+		)
+	elseif IsUnitInCombat("player") then 
+		em:RegisterForEvent(
+			self.name,
+			EVENT_PLAYER_COMBAT_STATE,
+			function(eventCode, inCombat)
+				if not inCombat then
+					em:UnregisterForEvent(self.name, EVENT_PLAYER_COMBAT_STATE)
+					self:SyncKeybindings()
+				end
+			end
+		)
+	else
+		self:SyncKeybindings()
+	end
+
+	local control = wm:CreateControlFromVirtual("$(parent)KeybinderToggle", ZO_Keybindings, "ZO_DialogButton")
+	control:SetAnchor(TOPLEFT, ZO_KeybindingsLoadGamepadDefaults, TOPRIGHT, 15, 0)
+	control.nameLabel:SetDimensionConstraints(0, 0, 200, 0)
+	ZO_KeybindButtonTemplate_Setup(
+		control,
+		"LT_VOTANS_KEYBINDER_TOGGLE",
+		function()
+			self:ToggleShareState()
+		end,
+		GetString(SI_VOTANS_KEYBINDER_TOGGLE)
+	)
+
+	SetupControl()
+	HookKeybindsScrollList()
+
+	local function limitWidth(keybindButton)
+		if not keybindButton then
+			return
+		end
+		keybindButton.nameLabel:SetDimensionConstraints(0, 0, 200, 0)
+	end
+	limitWidth(ZO_KeybindingsLoadKeyboardDefaults)
+	limitWidth(ZO_KeybindingsLoadGamepadDefaults)
+
+	local function OnStateChanged(oldState, newState)
+		if newState == SCENE_FRAGMENT_HIDING then
+			RemoveActionLayerByName("KeybindWindow")
+		end
+	end
+	KEYBINDINGS_FRAGMENT:RegisterCallback("StateChange", OnStateChanged)
+
+	self:KeepBindButtonEnabled()
+end
+
+local function OnAddonLoaded(event, name)
+	if name == addon.name then
+		EVENT_MANAGER:UnregisterForEvent(addon.name, EVENT_ADD_ON_LOADED)
+		addon.account = ZO_SavedVars:New("LT_VotansKeybinder_Data", 1, nil, addon.accountDefaults, "Default", "$Machine", "$UserProfileWide")
+		addon:Initialize()
+	end
+end
+
+
+EVENT_MANAGER:RegisterForEvent(addon.name, EVENT_ADD_ON_LOADED, OnAddonLoaded)
+
+LT_VOTANS_KEYBINDER = addon
+

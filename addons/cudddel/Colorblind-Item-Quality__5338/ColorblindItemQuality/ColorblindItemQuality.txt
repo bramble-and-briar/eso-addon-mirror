@@ -1,0 +1,12 @@
+## Title: Colorblind Item Quality
+## Author: cudddel
+## Version: 0.6.0
+## AddOnVersion: 6
+## APIVersion: 101051 101052
+## Description: Replaces item quality colors that are hard to tell apart (default: purple = dark green, gold = red) and shows the quality as number or stars in item lists and tooltips.
+## SavedVariables: ColorblindItemQuality_Saved
+## OptionalDependsOn: LibAddonMenu-2.0
+
+lang/en.lua
+lang/$(language).lua
+ColorblindItemQuality.lua

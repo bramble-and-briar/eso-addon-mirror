@@ -49,14 +49,7 @@ function KelaPadUI.IsRaidificatorAvailable()
 		and KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_RAIDIFICATOR)
 end
 
-local function GetLabel(options, value)
-	for _, option in ipairs(options) do
-		if option.value == value then
-			return option.label
-		end
-	end
-	return ""
-end
+local GetLabel = KelaPadUI.GamepadBrowser.GetOptionLabel
 
 -- A ratio of 0 to 1 as a colour: done, in progress, not started.
 local function ColorizeByRatio(text, ratio)
@@ -375,27 +368,18 @@ local function HasFlag(flags, letter)
 	return flag ~= nil and BitAnd(flags, flag) == flag
 end
 
-local failureLogged = false
-
 -- The static part of each record: the zone and its achievements.
 local function BuildAchievements()
-	local ok, data = pcall(Raidificator.GetAchievementData)
-	if not ok or type(data) ~= "table" then
-		if not failureLogged and KelaPadUI.log then
-			failureLogged = true
-			KelaPadUI.log:Warn("Raidificator achievement data unavailable: %s", tostring(data))
-		end
-		return {}
-	end
 	local records = {}
-	for index, entry in ipairs(data) do
+	for index, entry in ipairs(Raidificator.GetAchievementData()) do
 		local names = {}
 		for _, achievement in ipairs(entry.achs) do
 			names[#names + 1] = GetAchievementName(achievement.id)
 		end
 		records[#records + 1] =
 		{
-			release = index,
+			-- Sorts by the year shown, then by Raidificator's order: its list is not in year order.
+			release = entry.year * 1000 + index,
 			category = entry.category,
 			year = entry.year,
 			name = entry.name,
@@ -470,7 +454,7 @@ function achievements:GetColumns()
 	}
 end
 
--- Newest zone first, as Raidificator lists them.
+-- Newest zone first.
 function achievements:GetSortState()
 	return "release", ZO_SORT_ORDER_DOWN
 end

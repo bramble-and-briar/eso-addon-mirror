@@ -13,33 +13,40 @@ local URGENCY_COLOR = {
     [ACUR.URGENCY_OK]      = ACUR.COLOR.value,
 }
 
+-- Where the game has the same word, these tables, the column headers and the
+-- tooltip use its string, so it is right in every language the game has. Only
+-- what the game does not say is in Localization/.
 local REWARD_LABEL = {
-    [ACUR.REWARD_FURNISHING]  = SI_ACUR_REWARD_FURNISHING,
-    [ACUR.REWARD_TREASURE]    = SI_ACUR_REWARD_TREASURE,
-    [ACUR.REWARD_MYTHIC]      = SI_ACUR_REWARD_MYTHIC,
-    [ACUR.REWARD_GEAR]        = SI_ACUR_REWARD_GEAR,
-    [ACUR.REWARD_MOTIF]       = SI_ACUR_REWARD_MOTIF,
-    [ACUR.REWARD_RECIPE]      = SI_ACUR_REWARD_RECIPE,
-    [ACUR.REWARD_COLLECTIBLE] = SI_ACUR_REWARD_COLLECTIBLE,
-    [ACUR.REWARD_CURRENCY]    = SI_ACUR_REWARD_CURRENCY,
-    [ACUR.REWARD_OTHER]       = SI_ACUR_REWARD_OTHER,
-    [ACUR.REWARD_NONE]        = SI_ACUR_REWARD_NONE,
+    [ACUR.REWARD_FURNISHING]  = GetString("SI_ITEMTYPE", ITEMTYPE_FURNISHING),
+    [ACUR.REWARD_TREASURE]    = GetString("SI_SPECIALIZEDITEMTYPE", SPECIALIZED_ITEMTYPE_TREASURE),
+    [ACUR.REWARD_MYTHIC]      = GetString("SI_ITEMDISPLAYQUALITY", ITEM_DISPLAY_QUALITY_MYTHIC_OVERRIDE),
+    [ACUR.REWARD_GEAR]        = GetString(SI_ARMORY_EQUIPMENT_LABEL),
+    [ACUR.REWARD_MOTIF]       = GetString("SI_ITEMTYPE", ITEMTYPE_RACIAL_STYLE_MOTIF),
+    -- Formatted to drop the grammar mark in the French "Recette^f".
+    [ACUR.REWARD_RECIPE]      = zo_strformat(GetString("SI_ITEMTYPE", ITEMTYPE_RECIPE)),
+    [ACUR.REWARD_COLLECTIBLE] = GetString(SI_ITEM_FORMAT_STR_COLLECTIBLE),
+    [ACUR.REWARD_CURRENCY]    = GetString(SI_INVENTORY_MODE_CURRENCY),
+    -- The game has many "Other" and "None": these two read right on their own
+    -- in every language, and this "None" is feminine, like "reward".
+    [ACUR.REWARD_OTHER]       = GetString(SI_GAMEPAD_HOUSING_PERMISSIONS_GUILD_OTHER),
+    [ACUR.REWARD_NONE]        = GetString(SI_HOUSE_TOURS_LISTING_TAGS_NONE),
 }
 
 local FILTER_LABEL = {
-    [ACUR.FILTER_ALL]          = SI_ACUR_FILTER_ALL,
-    [ACUR.FILTER_CURRENT_ZONE] = SI_ACUR_FILTER_ZONE,
-    [ACUR.FILTER_EXPIRING]     = SI_ACUR_FILTER_EXPIRING,
-    [ACUR.FILTER_FURNISHING]   = SI_ACUR_FILTER_FURNISHING,
-    [ACUR.FILTER_TREASURE]     = SI_ACUR_FILTER_TREASURE,
-    [ACUR.FILTER_MOTIFS]       = SI_ACUR_FILTER_MOTIFS,
-    [ACUR.FILTER_FRAGMENTS]    = SI_ACUR_FILTER_FRAGMENTS,
-    [ACUR.FILTER_NEVER_DONE]   = SI_ACUR_FILTER_NEVER,
+    [ACUR.FILTER_ALL]          = GetString(SI_ANTIQUITY_SCRYABLE_ALL_LEADS_SUBCATEGORY),
+    [ACUR.FILTER_CURRENT_ZONE] = GetString(SI_ACUR_FILTER_ZONE),
+    [ACUR.FILTER_EXPIRING]     = GetString(SI_ACUR_FILTER_EXPIRING),
+    [ACUR.FILTER_FURNISHING]   = GetString("SI_ITEMFILTERTYPE", ITEMFILTERTYPE_FURNISHING),
+    -- Plural in French, unlike the reward's own label.
+    [ACUR.FILTER_TREASURE]     = GetString("SI_ITEMTYPE", ITEMTYPE_TREASURE),
+    [ACUR.FILTER_MOTIFS]       = GetString("SI_ITEMTYPEDISPLAYCATEGORY", ITEM_TYPE_DISPLAY_CATEGORY_STYLE_MOTIF),
+    [ACUR.FILTER_FRAGMENTS]    = GetString(SI_ANTIQUITY_FRAGMENTS),
+    [ACUR.FILTER_NEVER_DONE]   = GetString(SI_ACUR_FILTER_NEVER),
 }
 
 -- The floating window and its list, and the Journal tab's list. Each list is
--- its own LeadList over its own copy of AntiquityCuratorContents; filter and
--- sort are shared through the saved variables, search is per list.
+-- its own LeadList over its own copy of AntiquityCuratorContents; filter,
+-- checkbox and sort are shared through the saved variables, search is per list.
 local window, windowView, journalView
 
 --------------------------------------------------------------------------------
@@ -55,15 +62,15 @@ local function ExpiresText(entry, now)
     if urgency == ACUR.URGENCY_EXPIRED then
         return ACUR.COLOR.urgent .. GetString(SI_ACUR_EXPIRED) .. ACUR.COLOR.r
     end
-    local text = ZO_FormatTimeLargestTwo(secondsLeft, TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL_HIDE_ZEROES)
+    local text = ACUR.Classify.TidySpaces(ZO_FormatTimeLargestTwo(secondsLeft, TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL_HIDE_ZEROES))
     return URGENCY_COLOR[urgency] .. text .. ACUR.COLOR.r
 end
 
 local function RewardText(entry)
-    local kind = GetString(REWARD_LABEL[entry.rewardKind])
+    local kind = REWARD_LABEL[entry.rewardKind]
     local detail = entry.rewardName
     if entry.rewardKind == ACUR.REWARD_TREASURE and entry.rewardValue > 0 then
-        detail = zo_strformat(SI_ACUR_GOLD, ZO_CommaDelimitNumber(entry.rewardValue))
+        detail = zo_strformat(SI_MONEY_FORMAT, ZO_CommaDelimitNumber(entry.rewardValue))
     end
     if entry.isFragment then
         kind = zo_strformat(SI_ACUR_FRAGMENT_OF, entry.setFound or 0, entry.setTotal or 0, kind)
@@ -99,6 +106,24 @@ end
 -- The list
 --------------------------------------------------------------------------------
 
+-- Languages whose countdown does not fit the Expires column of UI.xml (90): the
+-- game writes "33 Tage 12 h" in German for "33d 12h", and "23小时 59分钟" in
+-- Chinese for "23h 59m". The room comes from the antiquity name (262), so the
+-- two must add up to 352.
+local COLUMN_WIDTHS = {
+    de = { Name = 236, Expires = 116 },
+    zh = { Name = 236, Expires = 116 },
+}
+
+-- `parent` holds the columns: a row, or the headers.
+local function ApplyColumnWidths(parent)
+    local widths = COLUMN_WIDTHS[GetCVar("Language.2")]
+    if not widths then return end
+    for column, width in pairs(widths) do
+        parent:GetNamedChild(column):SetWidth(width)
+    end
+end
+
 local LeadList = ZO_SortFilterList:Subclass()
 
 function LeadList:New(...)
@@ -115,9 +140,11 @@ function LeadList:Initialize(control)
     self:SetAlternateRowBackgrounds(true)
     self:SetAutomaticallyColorRows(false)
     self:SetEmptyText(GetString(SI_ACUR_EMPTY))
+    ApplyColumnWidths(control:GetNamedChild("Headers"))
 
     self.masterList = {}
     self.searchText = ""
+    self.numHiddenBySkill = 0
     self.summaryLabel = control:GetNamedChild("Summary")
     self.sortFunction = function(a, b)
         return ZO_TableOrderingFunction(a.data, b.data, self.currentSortKey, ACUR.Classify.SORT_KEYS, self.currentSortOrder)
@@ -126,6 +153,7 @@ function LeadList:Initialize(control)
     control.view = self
 
     self:InitializeFilter()
+    self:InitializeSkillCheckBox()
     self:ApplySavedState()
 
     -- Redraws the visible rows, not the data, so the countdowns tick.
@@ -144,21 +172,34 @@ function LeadList:InitializeFilter()
     end
 
     for _, filterId in ipairs(ACUR.FILTERS) do
-        local item = comboBox:CreateItemEntry(GetString(FILTER_LABEL[filterId]), OnSelected)
+        local item = comboBox:CreateItemEntry(FILTER_LABEL[filterId], OnSelected)
         item.filterId = filterId
         comboBox:AddItem(item, ZO_COMBOBOX_SUPPRESS_UPDATE)
         self.filterItems[filterId] = item
     end
 end
 
--- Filter and sort live in the saved variables, so the window and the Journal
--- tab agree. Each list re-reads them when it is about to show.
+function LeadList:InitializeSkillCheckBox()
+    self.skillCheckBox = self.control:GetNamedChild("HideSkillTooLow")
+    ZO_CheckButton_SetLabelText(self.skillCheckBox, GetString(SI_ACUR_HIDE_SKILL_LOW))
+    ZO_CheckButton_SetToggleFunction(self.skillCheckBox, function(_, checked)
+        UI.SetHideSkillTooLow(checked)
+    end)
+end
+
+function LeadList:ApplySkillCheckBox()
+    ZO_CheckButton_SetCheckState(self.skillCheckBox, ACUR.db.hideSkillTooLow)
+end
+
+-- Filter, checkbox and sort live in the saved variables, so the window and the
+-- Journal tab agree. Each list re-reads them when it is about to show.
 function LeadList:ApplySavedState()
     local filterId = ACUR.db.lastFilter
     if not self.filterItems[filterId] then filterId = ACUR.FILTER_ALL end
     self.filterId = filterId
     local IGNORE_CALLBACK = true
     self.filterComboBox:SelectItem(self.filterItems[filterId], IGNORE_CALLBACK)
+    self:ApplySkillCheckBox()
 
     -- 0.1.0 saved "secondsLeft", which no column uses.
     if not ACUR.Classify.SORT_KEYS[ACUR.db.sortKey] then
@@ -180,10 +221,16 @@ function LeadList:Open()
     self:RefreshData()
 end
 
+-- The counts are of every lead held, whatever is filtered out, so an expiring
+-- lead the checkbox hides still shows up in them.
 function LeadList:RefreshSummary()
     local summary = ACUR.Classify.Summarize(self.masterList, GetTimeStamp(), ACUR.db.urgentDays, ACUR.db.soonDays)
-    self.summaryLabel:SetText(zo_strformat(SI_ACUR_SUMMARY, summary.total, summary.urgent, summary.soon,
-        ACUR.db.urgentDays, ACUR.db.soonDays))
+    local text = zo_strformat(SI_ACUR_SUMMARY, summary.total, summary.urgent, summary.soon,
+        ACUR.db.urgentDays, ACUR.db.soonDays)
+    if self.numHiddenBySkill > 0 then
+        text = text .. "  ·  " .. zo_strformat(SI_ACUR_SUMMARY_HIDDEN, self.numHiddenBySkill)
+    end
+    self.summaryLabel:SetText(text)
 end
 
 function LeadList:SetSearch(text)
@@ -199,16 +246,19 @@ function LeadList:FilterScrollList()
     local scrollData = ZO_ScrollList_GetDataList(self.list)
     ZO_ClearNumericallyIndexedTable(scrollData)
 
-    local context = {
-        zoneId   = ACUR.Model.CurrentZoneId(),
-        soonDays = ACUR.db.soonDays,
-        now      = GetTimeStamp(),
-    }
-    for _, entry in ipairs(self.masterList) do
-        if ACUR.Classify.PassesFilter(entry, self.filterId, context)
-            and ACUR.Classify.MatchesSearch(entry, self.searchText) then
-            table.insert(scrollData, ZO_ScrollList_CreateDataEntry(ROW_TYPE, entry))
-        end
+    local shown
+    shown, self.numHiddenBySkill = ACUR.Classify.SelectEntries(self.masterList, {
+        filterId        = self.filterId,
+        search          = self.searchText,
+        hideSkillTooLow = ACUR.db.hideSkillTooLow,
+        context = {
+            zoneId   = ACUR.Model.CurrentZoneId(),
+            soonDays = ACUR.db.soonDays,
+            now      = GetTimeStamp(),
+        },
+    })
+    for _, entry in ipairs(shown) do
+        table.insert(scrollData, ZO_ScrollList_CreateDataEntry(ROW_TYPE, entry))
     end
 end
 
@@ -230,6 +280,9 @@ end
 
 function LeadList:SetupRow(row, data)
     local now = GetTimeStamp()
+    if not row.view then
+        ApplyColumnWidths(row)
+    end
     row.data = data
     row.view = self
 
@@ -276,11 +329,56 @@ local function TooltipText(entry)
         table.insert(lines, zo_strformat(SI_ACUR_TT_PROGRESS, entry.goalsDone, entry.goalsTotal))
     end
     if entry.loreTotal > 0 then
-        table.insert(lines, zo_strformat(SI_ACUR_TT_LORE, entry.loreFound, entry.loreTotal))
+        table.insert(lines, zo_strformat(SI_ANTIQUITY_CODEX_ENTRIES_FOUND, entry.loreFound, entry.loreTotal))
     end
     table.insert(lines, zo_strformat(SI_ACUR_TT_RECOVERED, entry.numRecovered))
 
     return table.concat(lines, "\n")
+end
+
+-- Both tooltips go to the left of the row, clear of the list.
+local function ShowLeadTooltip(row)
+    InitializeTooltip(InformationTooltip, row, RIGHT, -10, 0, LEFT)
+    SetTooltipText(InformationTooltip, TooltipText(row.data))
+end
+
+-- Whether the character knows the motif, in the words of the game's gamepad
+-- tooltip (ZO_Tooltip:LayoutBook in itemtooltips.lua). What the keyboard one
+-- says is not in the game's Lua, so this may repeat it. Read on each hover, as
+-- learning the motif changes it.
+local function AddMotifKnowledge(itemLink)
+    if not IsItemLinkBookPartOfCollection(itemLink) then return end
+    local text
+    if IsItemLinkBookKnown(itemLink) then
+        text = GetString(SI_LORE_LIBRARY_IN_LIBRARY)
+    else
+        text = ZO_SUCCEEDED_TEXT:Colorize(GetString(SI_LORE_LIBRARY_USE_TO_LEARN))
+    end
+    ItemTooltip:AddVerticalPadding(18)
+    ItemTooltip:AddLine(text, "ZoFontGameMedium", ZO_TOOLTIP_DEFAULT_COLOR:UnpackRGB())
+end
+
+-- The game's own tooltip for the reward, as its Antiquities tab shows it
+-- (ZO_Rewards_Shared_ShowRewardTooltip in rewards_manager.lua), but without the
+-- comparison with equipped gear: there is no room for it left of the list.
+-- Returns false when there is no reward to show.
+local function ShowRewardTooltip(row)
+    local entry = row.data
+    local rewardType = entry.rewardId ~= 0 and GetRewardType(entry.rewardId)
+    if not rewardType then return false end
+
+    local isList = rewardType == REWARD_ENTRY_TYPE_REWARD_LIST or rewardType == REWARD_ENTRY_TYPE_CHOICE
+    local tooltip = isList and InformationTooltip or ItemTooltip
+    local QUANTITY = 1
+    InitializeTooltip(tooltip, row, RIGHT, -10, 0, LEFT)
+    tooltip:SetReward(entry.rewardId, QUANTITY)
+    if not isList then
+        ItemTooltip:HideComparativeTooltips()
+        if entry.rewardKind == ACUR.REWARD_MOTIF then
+            AddMotifKnowledge(entry.reward.link)
+        end
+    end
+    return true
 end
 
 local function TrackOnMap(entry)
@@ -293,7 +391,7 @@ local function ShowRowMenu(row)
     ClearMenu()
     AddMenuItem(GetString(SI_ACUR_MENU_TRACK), function() TrackOnMap(entry) end)
     if CanScryForAntiquity(entry.antiquityId) == ANTIQUITY_SCRYING_RESULT_SUCCESS then
-        AddMenuItem(GetString(SI_ACUR_MENU_SCRY), function() ScryForAntiquity(entry.antiquityId) end)
+        AddMenuItem(GetString(SI_ANTIQUITY_SCRY), function() ScryForAntiquity(entry.antiquityId) end)
     end
     if entry.reward.link then
         AddMenuItem(GetString(SI_ITEM_ACTION_LINK_TO_CHAT), function()
@@ -306,8 +404,7 @@ end
 function UI.Row_OnMouseEnter(row)
     if not row.view then return end
     row.view:Row_OnMouseEnter(row)
-    InitializeTooltip(InformationTooltip, row, RIGHT, -10, 0, LEFT)
-    SetTooltipText(InformationTooltip, TooltipText(row.data))
+    ShowLeadTooltip(row)
 end
 
 function UI.Row_OnMouseExit(row)
@@ -322,6 +419,26 @@ function UI.Row_OnMouseUp(row, button, upInside)
     elseif button == MOUSE_BUTTON_INDEX_RIGHT then
         ShowRowMenu(row)
     end
+end
+
+-- The Reward column is a control of its own over the row: the row gets an exit
+-- when the mouse enters it, so it highlights the row again.
+function UI.Reward_OnMouseEnter(label)
+    local row = label:GetParent()
+    if not row.view then return end
+    row.view:Row_OnMouseEnter(row)
+    if not ShowRewardTooltip(row) then
+        ShowLeadTooltip(row)
+    end
+end
+
+function UI.Reward_OnMouseExit(label)
+    UI.Row_OnMouseExit(label:GetParent())
+    ClearTooltip(ItemTooltip)
+end
+
+function UI.Reward_OnMouseUp(label, button, upInside)
+    UI.Row_OnMouseUp(label:GetParent(), button, upInside)
 end
 
 -- Box -> Search backdrop -> Contents, which carries its list as `view`.
@@ -351,11 +468,21 @@ local function EachView(callback)
     if journalView then callback(journalView) end
 end
 
--- Lead and dig events call this: rebuild whichever list is on screen; a
+-- Lead, dig and skill events call this: rebuild whichever list is on screen; a
 -- hidden one rebuilds when it next opens.
 function UI.Refresh()
     EachView(function(view)
         if view:IsShown() then view:RefreshData() end
+    end)
+end
+
+-- The checkbox above either list. Both follow it at once, in case the window is
+-- open along with the Journal.
+function UI.SetHideSkillTooLow(hide)
+    ACUR.db.hideSkillTooLow = hide
+    EachView(function(view)
+        view:ApplySkillCheckBox()
+        if view:IsShown() then view:RefreshFilters() end
     end)
 end
 

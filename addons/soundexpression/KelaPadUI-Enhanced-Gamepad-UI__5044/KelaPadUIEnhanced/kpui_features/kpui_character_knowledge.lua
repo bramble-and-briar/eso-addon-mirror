@@ -14,17 +14,7 @@ local KelaPadUI = KelaPadUI
 local SCENE_NAME = "KelaCharacterKnowledge"
 local CALLBACK_NAME = "KelaPadUI_CharacterKnowledge"
 
-local KNOWN_ALL, KNOWN_YES, KNOWN_NO = 1, 2, 3
-
--- Qualities offered by the Quality filter, after "All".
-local QUALITIES =
-{
-	ITEM_DISPLAY_QUALITY_NORMAL,
-	ITEM_DISPLAY_QUALITY_MAGIC,
-	ITEM_DISPLAY_QUALITY_ARCANE,
-	ITEM_DISPLAY_QUALITY_ARTIFACT,
-	ITEM_DISPLAY_QUALITY_LEGENDARY,
-}
+local Filter = KelaPadUI.GamepadBrowser
 
 -- The library's item categories in the order shown.
 local function GetCategories()
@@ -169,14 +159,12 @@ local function GetCharacterCount(server, itemId)
 	return count[1], count[2]
 end
 
--- The source: filter state and the rows it produces.
+-- The source: filter state and the rows it produces. Its server, charId, category, quality and
+-- known hold the filters' values; nil is all.
 local source =
 {
 	name = function() return GetString(KELA_MAINMENU_CHARACTER_KNOWLEDGE) end,
 	search = "",
-	typeIndex = 1,       -- 1 = all types, then GetCategories() order
-	knownIndex = KNOWN_ALL,
-	qualityIndex = 1,    -- 1 = all qualities, then QUALITIES order
 }
 
 local function GetServers()
@@ -218,6 +206,40 @@ local function EnsureSelection()
 	end
 end
 
+local function GetServerOptions()
+	local options = {}
+	for index, server in ipairs(GetServers()) do
+		options[index] = { label = server, value = server }
+	end
+	return options
+end
+
+local function GetCharacterOptions()
+	local options = {}
+	for index, character in ipairs(GetCharacters()) do
+		options[index] = { label = zo_strformat(SI_UNIT_NAME, character.name), value = character.id }
+	end
+	return options
+end
+
+local function GetTypeOptions()
+	local options = { { label = GetString(KELA_ACHIEVEMENT_FILTER_ALL) } }
+	for _, category in ipairs(GetCategories()) do
+		options[#options + 1] = { label = LibCharacterKnowledge.ITEM_CATEGORIES[category] or tostring(category), value = category }
+	end
+	return options
+end
+
+local function GetKnownOptions()
+	local LCK = LibCharacterKnowledge
+	return
+	{
+		{ label = GetString(KELA_ACHIEVEMENT_FILTER_ALL) },
+		{ label = GetString(SI_YES), value = LCK.KNOWLEDGE_KNOWN },
+		{ label = GetString(SI_NO), value = LCK.KNOWLEDGE_UNKNOWN },
+	}
+end
+
 local function GetKnowledgeText(knowledge)
 	local LCK = LibCharacterKnowledge
 	if knowledge == LCK.KNOWLEDGE_KNOWN then
@@ -248,22 +270,19 @@ end
 function source:GetRows()
 	local LCK = LibCharacterKnowledge
 	local rows = {}
+	-- Another server has other characters.
+	EnsureSelection()
 	if not (self.server and self.charId) then
 		return rows
 	end
-	local categories = GetCategories()
-	local wanted = self.typeIndex > 1 and { categories[self.typeIndex - 1] } or categories
+	local wanted = self.category and { self.category } or GetCategories()
 	local needle = zo_strlower(self.search)
-	local wantedQuality = self.qualityIndex > 1 and QUALITIES[self.qualityIndex - 1] or nil
 	for _, category in ipairs(wanted) do
 		for _, item in ipairs(GetItems(category)) do
 			if (needle == "" or zo_plainstrfind(item.lowerName, needle))
-				and (not wantedQuality or item.quality == wantedQuality) then
+				and (self.quality == nil or item.quality == self.quality) then
 				local knowledge = LCK.GetItemKnowledgeForCharacter(item.itemId, self.server, self.charId)
-				local keep = self.knownIndex == KNOWN_ALL
-					or (self.knownIndex == KNOWN_YES and knowledge == LCK.KNOWLEDGE_KNOWN)
-					or (self.knownIndex == KNOWN_NO and knowledge == LCK.KNOWLEDGE_UNKNOWN)
-				if keep then
+				if self.known == nil or knowledge == self.known then
 					local knownText, knownPlain = GetKnowledgeText(knowledge)
 					local knownCount, totalCount = GetCharacterCount(self.server, item.itemId)
 					rows[#rows + 1] =
@@ -310,27 +329,17 @@ end
 
 -- The filters in use, above the table.
 function source:GetSummary()
-	local characterName = ""
-	for _, character in ipairs(GetCharacters()) do
-		if character.id == self.charId then
-			characterName = zo_strformat(SI_UNIT_NAME, character.name)
-		end
-	end
-	local categories = GetCategories()
-	local typeText = self.typeIndex > 1 and (LibCharacterKnowledge.ITEM_CATEGORIES[categories[self.typeIndex - 1]] or "")
-		or GetString(KELA_ACHIEVEMENT_FILTER_ALL)
+	local typeText = Filter.GetOptionLabel(GetTypeOptions(), self.category)
 	-- The header has four places; a chosen quality joins the type.
-	if self.qualityIndex > 1 then
-		local quality = QUALITIES[self.qualityIndex - 1]
-		typeText = typeText .. ", " .. GetItemQualityColor(quality):Colorize(GetString("SI_ITEMDISPLAYQUALITY", quality))
+	if self.quality then
+		typeText = typeText .. ", " .. Filter.GetOptionLabel(Filter.GetQualityOptions(), self.quality)
 	end
-	local knownLabels = { GetString(KELA_ACHIEVEMENT_FILTER_ALL), GetString(SI_YES), GetString(SI_NO) }
 	return
 	{
-		{ GetString(KELA_CHARACTER_KNOWLEDGE_CHARACTER), characterName },
+		{ GetString(KELA_CHARACTER_KNOWLEDGE_CHARACTER), Filter.GetOptionLabel(GetCharacterOptions(), self.charId) },
 		{ GetString(KELA_CHARACTER_KNOWLEDGE_SERVER), self.server or "" },
 		{ GetString(KELA_CHARACTER_KNOWLEDGE_TYPE), typeText },
-		{ GetString(KELA_CHARACTER_KNOWLEDGE_KNOWN), knownLabels[self.knownIndex] or "" },
+		{ GetString(KELA_CHARACTER_KNOWLEDGE_KNOWN), Filter.GetOptionLabel(GetKnownOptions(), self.known) },
 	}
 end
 
@@ -338,132 +347,24 @@ end
 -- Filters
 -- ---------------------------------------------------------------------------
 
-local browser
-
-local function Refresh()
-	if browser then
-		browser:RefreshSource(source)
-	end
-end
-
 function source:GetFilters()
-	local LCK = LibCharacterKnowledge
+	local IS_REQUIRED = true
 	return
 	{
-		{
-			kind = "search",
-			Get = function() return source.search end,
-			Set = function(text)
-				source.search = text or ""
-				Refresh()
-			end,
-		},
-		{
-			kind = "choice",
-			caption = GetString(KELA_CHARACTER_KNOWLEDGE_SERVER),
-			GetChoices = function()
-				return GetServers()
-			end,
-			GetSelected = function()
-				for index, server in ipairs(GetServers()) do
-					if server == source.server then
-						return index
-					end
-				end
-				return 1
-			end,
-			Select = function(index)
-				local server = GetServers()[index]
-				if server and server ~= source.server then
-					source.server = server
-					source.charId = nil
-					EnsureSelection()
-					Refresh()
-				end
-			end,
-		},
-		{
-			kind = "choice",
-			caption = GetString(KELA_CHARACTER_KNOWLEDGE_CHARACTER),
-			GetChoices = function()
-				local labels = {}
-				for index, character in ipairs(GetCharacters()) do
-					labels[index] = zo_strformat(SI_UNIT_NAME, character.name)
-				end
-				return labels
-			end,
-			GetSelected = function()
-				for index, character in ipairs(GetCharacters()) do
-					if character.id == source.charId then
-						return index
-					end
-				end
-				return 1
-			end,
-			Select = function(index)
-				local character = GetCharacters()[index]
-				if character and character.id ~= source.charId then
-					source.charId = character.id
-					Refresh()
-				end
-			end,
-		},
-		{
-			kind = "choice",
-			caption = GetString(KELA_CHARACTER_KNOWLEDGE_TYPE),
-			GetChoices = function()
-				local labels = { GetString(KELA_ACHIEVEMENT_FILTER_ALL) }
-				for _, category in ipairs(GetCategories()) do
-					labels[#labels + 1] = LCK.ITEM_CATEGORIES[category] or tostring(category)
-				end
-				return labels
-			end,
-			GetSelected = function() return source.typeIndex end,
-			Select = function(index)
-				if index ~= source.typeIndex then
-					source.typeIndex = index
-					Refresh()
-				end
-			end,
-		},
-		{
-			kind = "choice",
-			caption = GetString(KELA_CHARACTER_KNOWLEDGE_QUALITY),
-			GetChoices = function()
-				local labels = { GetString(KELA_ACHIEVEMENT_FILTER_ALL) }
-				for _, quality in ipairs(QUALITIES) do
-					labels[#labels + 1] = GetItemQualityColor(quality):Colorize(GetString("SI_ITEMDISPLAYQUALITY", quality))
-				end
-				return labels
-			end,
-			GetSelected = function() return source.qualityIndex end,
-			Select = function(index)
-				if index ~= source.qualityIndex then
-					source.qualityIndex = index
-					Refresh()
-				end
-			end,
-		},
-		{
-			kind = "choice",
-			caption = GetString(KELA_CHARACTER_KNOWLEDGE_KNOWN),
-			GetChoices = function()
-				return { GetString(KELA_ACHIEVEMENT_FILTER_ALL), GetString(SI_YES), GetString(SI_NO) }
-			end,
-			GetSelected = function() return source.knownIndex end,
-			Select = function(index)
-				if index ~= source.knownIndex then
-					source.knownIndex = index
-					Refresh()
-				end
-			end,
-		},
+		Filter.SearchFilter(self, "search"),
+		Filter.ChoiceFilter(self, "server", GetString(KELA_CHARACTER_KNOWLEDGE_SERVER), GetServerOptions, IS_REQUIRED),
+		Filter.ChoiceFilter(self, "charId", GetString(KELA_CHARACTER_KNOWLEDGE_CHARACTER), GetCharacterOptions, IS_REQUIRED),
+		Filter.ChoiceFilter(self, "category", GetString(KELA_CHARACTER_KNOWLEDGE_TYPE), GetTypeOptions),
+		Filter.ChoiceFilter(self, "quality", GetString(KELA_CHARACTER_KNOWLEDGE_QUALITY), Filter.GetQualityOptions),
+		Filter.ChoiceFilter(self, "known", GetString(KELA_CHARACTER_KNOWLEDGE_KNOWN), GetKnownOptions),
 	}
 end
 
 -- ---------------------------------------------------------------------------
 -- Screen
 -- ---------------------------------------------------------------------------
+
+local browser
 
 function KelaPadUI.ShowCharacterKnowledge()
 	if not KelaPadUI.IsCharacterKnowledgeAvailable() then
@@ -489,7 +390,7 @@ function KelaPadUI.SetupCharacterKnowledge()
 	local function OnLibraryUpdate()
 		-- A rescan can change any character's knowledge.
 		characterCounts = {}
-		Refresh()
+		Filter.Changed(source)
 	end
 	LCK.RegisterForCallback(CALLBACK_NAME, LCK.EVENT_INITIALIZED, OnLibraryUpdate)
 	LCK.RegisterForCallback(CALLBACK_NAME, LCK.EVENT_UPDATE_REFRESH, OnLibraryUpdate)

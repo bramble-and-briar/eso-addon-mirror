@@ -1,99 +1,53 @@
-# Alduin Rotation 0.5.1 - Skill-HUD
+# Alduin Rotation 0.6.0
 
-0.5.1: Eigenes Top-Level-HUD-Fenster statt einfachem GuiRoot-Untercontrol mit
-zusaetzlicher Scene-Fragment-Steuerung. Die Anzeige besitzt jetzt genau einen
-Sichtbarkeitspfad. Szenenwechsel zeichnen neu; einmalig 50 ms spaeter wird
-erneut geprueft, falls der Szenenmanager den Wechsel erst nach dem Callback
-meldet. Auch ohne laufenden Kampf/angepeiltes Ziel wird das HUD nach Chat oder
-Menue wieder gezeichnet. Wiederbelebung aktualisiert die Anzeige ebenfalls.
-Der Szenen-Timer beendet sich nach einem Aufruf; AUS beendet auch diesen Timer.
+Deine vollstaendige Reihenfolge ist jetzt mit 101 Schritten hinterlegt.
+Alle Wiederholungen und beide Ultis bleiben erhalten. Die Zeitangaben sind
+entfernt. Ansturm = Kritisches Toben, Begleiter = Skelett-Schuetze,
+Schaedel = Giftschaedel. Die komplette lesbare Abfolge steht in Reihenfolge.txt.
+Diese Textdatei dient zur Kontrolle; das Spiel verwendet die Lua-Datei.
 
-Der Screenshot aus 0.5.0 bestaetigt geladen/aktiv und 9/9 erkannte Profil-Skills.
-HUD: nein ist bei geoeffnetem Chat erwartbar und beweist allein keinen Fehler
-der Anzeige im eigentlichen Spiel. /alduin status nennt zusaetzlich den
-aktuellen Szenennamen und den Ausblendungszustand des Fensters. Nach /alduin
-den Konsolenchat vollstaendig verlassen, um das HUD im Spiel zu pruefen.
-Skill-Zuordnungen und Reihenfolge wurden in 0.5.1 nicht geaendert.
+Die vorher geschaetzte 42-Schritt-Abfolge wurde ersetzt. Es werden keine
+zusaetzlichen Skills eingefuegt und kein Wiederholungspunkt geraten. Nach dem
+letzten gelieferten Schritt endet die Abfolge; /alduin startet ab Vorbereitung.
 
-Das HUD zeigt nur Skills: den naechsten Skill gross und drei weitere als
-Vorschau. Die Beschriftung nennt die vordere/hintere Leiste und Slotnummer.
-Leichte Angriffe fuehrt der Spieler selbst zwischen den Skills aus. Es gibt
-keine LA-Symbole, LA-Pflichtpruefung oder automatische Eingaben.
+## HUD und Position
 
-Der passende Skillbenutzungs-Event schaltet zum naechsten Schritt. Reines
-Warten, leichte/schwere Angriffe und der Videozeitstempel schalten nicht weiter.
-Wenn ein vorheriger Profil-Skill fehlt, startet auch der erste tatsaechlich
-erkannte Skill das Weiterschalten.
+Breites, flaches HUD (900 x 148 UI-Einheiten), sechs kommende Skill-Symbole.
+Der naechste Skill ist groesser. V/H und Slotnummer werden aus den tatsaechlich
+belegten Leisten abgelesen. Leistenwechsel werden entsprechend angezeigt.
 
-Unter den Icons steht die vom Spiel gemeldete verbleibende globale Abklingzeit.
-Bei einem Leistenwechsel oder aktuell nicht benutzbarem Skill steht ein Hinweis.
-Nur falls die Cooldown-API fehlt, wird ein als ungefaehr gekennzeichneter
-Ein-Sekunden-Rhythmus verwendet. Ein gemeldeter Null-Cooldown wird nicht ersetzt.
-Das laufende HUD aktualisiert alle 100 ms; ausgeschaltet, bei Tod und beim
-Verlassen der Spielwelt endet dieses Update. Der begrenzte Start-Check bleibt.
+PC: Mit aktivem Mauszeiger am HUD mit linker Maustaste ziehen.
+Konsole: Einstellungen > Alduin Rotation > HUD-Position X / HUD-Position Y.
+Nach dem Schliessen des Menues wird die neue Position sichtbar.
+Die Position wird in AlduinRotationSaved gespeichert. Normal abmelden, damit
+ESO die Einstellungen schreiben kann. Zuruecksetzen im Menue oder mit
+/alduin resetpos. Das Fenster wird an den Bildschirmraendern begrenzt.
 
-Beim ersten Laden dieser HUD-Fassung wird sie einmal aktiviert. Spaeteres
-ausdrueckliches Ausschalten wird gespeichert und respektiert.
-Nach Uebernahme /reloadui bzw. aktualisierte Konsolenfassung laden.
-/alduin startet ab dem ersten erkannten Schritt; /alduin status nennt Version,
-Aktivierung, HUD-Zustand und Anzahl erkannter Profil-Skills.
+## Bedienung
 
-Die bisherige Abfolge mit 42 Schritten bis 60,7 s wurde nicht umgeschrieben.
-Sie verwendet acht der neun erkannten Profil-Skills, keinen Filler zwischen
-den beobachteten Schritten. Zehn Schritte bleiben als unsicher gekennzeichnet.
-Dies ist weiterhin kein vollstaendig bestaetigtes oder endlos wiederholtes
-Alduin-Rotationsprofil. Das HUD zeigt diese vorhandene Abfolge an.
+/alduin: aktivieren und Reihenfolge von vorne starten.
+/alduin on bzw. off: aktivieren bzw. deaktivieren.
+/alduin status: Version, Profil-Skills, Szene, Fensterzustand und naechster Skill.
+Nur diese Fassung installieren und nach Uebernahme UI bzw. Konsole neu laden.
+Den Konsolenchat schliessen, um das HUD im eigentlichen Spiel zu sehen.
 
-Lokale Lua-5.1-Tests: Vier-Skill-Vorschau, Fortschritt ohne LA, ignorierte LA,
-echter Null-Cooldown, GCD-Countdown und ungefaehrer Fallback, fehlende Vorbereitung,
-spaete Leisten/Texturen/HUD, Szenenwechsel, Migration, AUS und Timer-Ende.
-Die Darstellung auf PS5 wurde nicht im Spiel geprueft.
+Die Anzeige enthaelt nur Skills. LA wird selbst dazwischen ausgefuehrt und
+weder angezeigt noch als Pflichtbedingung fuer den Fortschritt ausgewertet.
+Nur die Benutzung des passenden naechsten Skills schaltet weiter. Warten allein
+schaltet nicht weiter. Bei der Schaedel-Kette erkannte IDs werden derselben
+Giftschaedel-Aktion zugeordnet; eine Drei-Stapel-Bedingung wird nicht erzwungen.
+Der GCD-Hinweis kommt aus der Spiel-API. Nur bei fehlender API wird ein als
+ungefaehr gekennzeichneter Rhythmus verwendet. Keine automatischen Eingaben.
 
-## Archiv: Start- und Ladefixes aus 0.4.1
-
-Desktop-Arbeitsordner: AlduinRotation. Kompletten Ordner mit Manifest und Lua
-uebernehmen; nur eine Fassung dieses Addons gleichzeitig installieren.
-
-## Anzeige starten
-
-- /alduin: Anzeige aktivieren und ab Vorbereitung starten, auch ohne Gegnerziel.
-- /alduin on: aktivieren und aktuelle Vorbereitung anzeigen.
-- /alduin off: deaktivieren und Anzeige/Updates beenden.
-- /alduin status: Version, Aktivierung, HUD-Sichtbarkeit, Anzahl erkannter
-  Profil-Skills und naechsten erkannten Schritt im Chat anzeigen.
-
-Nach einem Datei-Update UI neu laden bzw. aktualisierte Konsolenfassung laden.
-Im Menue wird die HUD-Anzeige ausgeblendet. Ohne erkannte Profil-Skills steht
-eine entsprechende Meldung statt einer leeren oder bereits beendeten Rotation.
-
-## Korrekturen
-
-0.4.0 konnte beim Zeichnen alle Schritte ueberspringen, wenn ESO die Leisten
-noch nicht geliefert hatte. Das Zeichnen veraendert jetzt nicht mehr den
-Rotationsfortschritt. Nur die Benutzung des naechsten erkannten Skills schaltet
-weiter. Fehlende Profil-Skills werden bei der Vorschau uebersprungen; spaetere
-Leistendaten koennen die Anzeige wiederherstellen.
-
-Nach PLAYER_ACTIVATED werden noch nicht bereites HUD, Leisten und erste Textur
-begrenzt nachgeprueft: alle 250 ms, hoechstens fuenf Sekunden. Danach endet
-dieser Start-Timer. Laden die Daten spaeter, werden die normalen Leisten-/HUD-
-Ereignisse weiterhin verarbeitet. Kein endloser Scan im Hintergrund.
-
-Nachladende Texturpfade werden auch bei gleicher Skill-ID aktualisiert.
-Beschriftung hat explizite Abmessungen. Initialisierung ist gegen doppelte
-Aufrufe abgesichert. Ein gespeichertes AUS wird respektiert; /alduin startet
-die Anzeige ausdruecklich wieder.
-
-Die bestehende Abfolge, Skill-Zuordnungen und als unsicher markierten Schritte
-aus 0.4.0 sind beibehalten. Dies ist ein endlicher Video-Ausschnitt, keine
-vollstaendige dynamische Rotation: nach dem letzten vorhandenen Schritt endet
-die Anzeige. Die Profile muessen zu den ausgeruesteten Skills passen.
+Die Skill-Erkennung und die Start-/Szenenfixes bleiben erhalten: Top-Level-HUD,
+Neuzeichnen nach Chat/Menue und Wiederbelebung, begrenzter Start-Check.
+Keine gespeicherten Kampfverlaeufe oder fortlaufend wachsenden Trefferlisten.
 
 ## Pruefung
 
-tests/display.lua fuehrt die echten Addon-Handler mit simulierten ESO-APIs aus.
-Nachgestellt: Der alte Code beendet die Rotation bei leeren Start-Leisten ohne
-Skillbenutzung. Geprueft: spaetes HUD/Leisten/Texturen, Fallback-Start, doppelte
-Initialisierung, Fortschritt, fehlende Vorbereitung, Leistenwechsel, Menue-
-Rueckkehr, Befehle, gespeichertes AUS und begrenzte/beendete Timer.
-Kein Test auf einer PS5; dies bestaetigt noch keine Darstellung im Spiel.
+Lokale Lua-5.1-Tests spielen alle 101 Benutzungen auf deiner Front-/Backbar-
+Belegung durch und pruefen an jedem Schritt die sechs Vorschau-Symbole.
+Zusaetzlich geprueft: beide Ultis, wiederholte Siphons und Schaedel, GCD,
+spaetes Laden, Chat-Rueckkehr, AUS, Draggen, Konsolenregler, Positionsspeicherung
+und Zuruecksetzen. Die Abfolge wurde direkt mit deiner normalisierten Eingabe
+verglichen. Kein Test der Anzeige auf einer PS5.

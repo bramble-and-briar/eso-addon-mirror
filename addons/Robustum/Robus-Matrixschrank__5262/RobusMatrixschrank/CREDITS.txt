@@ -5,7 +5,7 @@ Autor / Author: Robustum
 DE: Dieses Addon wurde von Robustum mit Unterstützung von ChatGPT entwickelt. KI wurde bei der Programmierung, Gestaltung, Fehlerbehebung, Optimierung und Dokumentation eingesetzt. Die Funktionsprüfung im Spiel erfolgt durch Robustum.
 EN: This add-on was developed by Robustum with assistance from ChatGPT. AI was used for programming, design, debugging, optimization and documentation. In-game functionality is tested by Robustum.
 
-LibFoodDrinkBuff – Baertram (separate dependency, version 19+)
+LibFoodDrinkBuff – Scootworks, Baertram (separate dependency, version 19+)
 https://www.esoui.com/downloads/info1902-LibFoodDrinkBuff.html
 
 DE: Vielen Dank an Baertram für die Hinweise beim ESOUI-Review. ESO-Spielinhalte, Symbole und Sounds gehören ihren jeweiligen Rechteinhabern.
@@ -13,3 +13,14 @@ EN: Thanks to Baertram for the ESOUI review feedback. ESO game content, icons an
 
 DE: Wizard’s Wardrobe diente als Inspiration für das Setup-Management.
 EN: Wizard’s Wardrobe served as inspiration for setup management.
+
+CREDITS / DANKSAGUNG
+EN: Special thanks to the developers of Wizard’s Wardrobe for inspiring setup management and automatic setup switching.
+DE: Besonderer Dank an die Entwickler von Wizard’s Wardrobe für die Inspiration zur Setup-Verwaltung und zum automatischen Setup-Wechsel.
+EN: Thanks to Scootworks and Baertram for LibFoodDrinkBuff (separate dependency, version 19+) and ESOUI review feedback.
+DE: Vielen Dank an Scootworks und Baertram für LibFoodDrinkBuff (separate Abhängigkeit, Version 19+) und die ESOUI-Prüfhinweise.
+EN: ChatGPT (OpenAI) assisted with programming, debugging, optimization, documentation and graphic design.
+DE: ChatGPT (OpenAI) unterstützte Programmierung, Fehlerbehebung, Optimierung, Dokumentation und Grafikgestaltung.
+
+DE: Die sechs unteren Fantasy-Banner wurden mit ChatGPT neu generiert, ohne offizielle ESO-Logos oder Schriftzuege.
+EN: The six lower fantasy banners were newly generated with ChatGPT, without official ESO logos or wordmarks.

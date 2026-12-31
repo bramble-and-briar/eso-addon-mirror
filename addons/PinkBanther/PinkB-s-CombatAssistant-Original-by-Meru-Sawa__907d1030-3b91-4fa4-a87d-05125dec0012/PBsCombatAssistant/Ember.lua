@@ -982,13 +982,14 @@ function A:SetPreview(on)
 	if self.SkillsPreview then
 		self:SkillsPreview(on)
 	end
-	-- the crowd-control face is the Meru-Sawa Style's (CcFace.lua); in the Ember Style she says it
+	-- the crowd-control face (CcFace.lua): the blue one is the Meru-Sawa Style's (in the Ember Style she says
+	-- it), the red one of the dangerous skills both designs'; it shows what is wanted
 	if self.CcPreview then
-		self:CcPreview(on and A.sv.style == 2)
+		self:CcPreview(on)
 	end
-	-- Seething Fury's crystals: both designs (Fury.lua)
-	if self.FuryPreview then
-		self:FuryPreview(on)
+	-- the stack crystals: both designs (Crystals.lua)
+	if self.StacksPreview then
+		self:StacksPreview(on)
 	end
 	-- the preview of the chosen style: Ember here, the tiles in Tiles.lua
 	if self.TilesPreview then
@@ -1021,11 +1022,11 @@ function A:StartTest()
 	if self.SkillsTest then
 		self:SkillsTest()
 	end
-	if self.CcTest and A.sv.style == 2 then
+	if self.CcTest then
 		self:CcTest()
 	end
-	if self.FuryTest then
-		self:FuryTest()
+	if self.StacksTest then
+		self:StacksTest()
 	end
 	if A.sv.style == 2 then
 		return self:TilesTest()
@@ -1054,8 +1055,8 @@ function A:ApplyEnabled()
 	if self.CcLayout then
 		self:CcLayout()
 	end
-	if self.FuryLayout then
-		self:FuryLayout()
+	if self.StacksLayout then
+		self:StacksLayout()
 	end
 end
 
@@ -1070,8 +1071,8 @@ function A:ApplyStyle()
 	if self.CcLayout then
 		self:CcLayout()
 	end
-	if self.FuryLayout then
-		self:FuryLayout()
+	if self.StacksLayout then
+		self:StacksLayout()
 	end
 end
 

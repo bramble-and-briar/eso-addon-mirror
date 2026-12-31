@@ -121,7 +121,7 @@ local function Hotbar(slot)
 	end
 	return HOTBAR_CATEGORY_PRIMARY or 0
 end
-A.SkillSlotIndex, A.SkillHotbar = SlotIndex, Hotbar -- Fury.lua looks for Molten Whip on the bars
+A.SkillSlotIndex, A.SkillHotbar = SlotIndex, Hotbar -- Crystals.lua looks for Molten Whip and Bound Armaments on the bars
 
 -- Seconds of cooldown left on the slot (the global cooldown left out), nil = none.
 local function CooldownLeft(index, bar)

@@ -1,8 +1,8 @@
 ## Title: Road Route
 ## Author: Road Route
 ## Description: Draws a road route to your map marker or tracked quest on overland and city maps.
-## Version: 0.3.1
-## AddOnVersion: 31
+## Version: 0.4.13
+## AddOnVersion: 53
 ## APIVersion: 101050 101051
 ## SavedVariables: RoadRoute_SavedVariables
 ## OptionalDependsOn: LibAddonMenu-2.0>=32

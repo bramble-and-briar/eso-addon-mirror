@@ -66,7 +66,7 @@ local function IdentifyByStock(setIds)
 end
 
 local function IdentifyByName()
-    local npcName = zo_strlower(zo_strformat(SI_UNIT_NAME, GetUnitName("interact") or ""))
+    local npcName = zo_strlower(zo_strformat(SI_UNIT_NAME, GetUnitName("interact")))
     if npcName == "" then return nil end
 
     for _, vendorId in ipairs(MCH.VENDOR_IDS) do
@@ -240,9 +240,9 @@ function Store.Dump()
         local cleanName = zo_strformat(SI_TOOLTIP_ITEM_NAME, name or "")
         local cost = "-"
         if currencyType1 == CURT_UNDAUNTED_KEYS then
-            cost = currencyQuantity1 .. " keys"
+            cost = currencyQuantity1 .. (currencyQuantity1 == 1 and " key" or " keys")
         elseif currencyType2 == CURT_UNDAUNTED_KEYS then
-            cost = currencyQuantity2 .. " keys(2)"
+            cost = currencyQuantity2 .. (currencyQuantity2 == 1 and " key(2)" or " keys(2)")
         elseif price and price > 0 then
             cost = price .. " gold"
         end
@@ -330,7 +330,11 @@ local function OnOpenStore()
     if MCH.db.chatMessage then
         MCH.Format.PrintToChat(result)
     end
-    if MCH.db.showPanel then
+    if IsInGamepadPreferredMode() then
+        -- The window would sit on top of the gamepad store.
+        MCH.UI.Hide()
+        MCH.Gamepad.OnOpenStore()
+    elseif MCH.db.showPanel then
         MCH.UI.Show(result, scan.vendorId)
     end
 end

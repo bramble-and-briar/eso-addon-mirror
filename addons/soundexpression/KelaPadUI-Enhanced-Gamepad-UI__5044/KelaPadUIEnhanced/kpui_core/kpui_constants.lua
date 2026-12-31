@@ -6,6 +6,7 @@ KelaPadUI = {
 	name = "KelaPadUIEnhanced",
 	displayName = "|cFF00FF" .. "KelaPadUI Enhanced interface for Gamepad UI" .. "|r",
 }
+local KelaPadUI = KelaPadUI
 
 KelaPadUI.Const = {}
 -- Starts every line this add-on writes to system chat.
@@ -77,7 +78,7 @@ end
 -- Shared text styles.  Every user-facing label in KelaPadUI should take one of
 -- these so the add-on reads consistently: bold gold section titles, white body
 -- text, and one semantic colour per value state.  Apply a style with
--- KelaPadUI.ApplyTextStyle (plain labels) or KelaPadUI.ApplyEntryTextStyle (gamepad rows).
+-- KelaPadUI.ApplyTextStyle.
 KelaPadUI.Const.TextStyles = {
 	-- Screen and page titles.
 	Title 					= { font = "ZoFontGamepadCondensed54", color = KelaPadUI.Const.Colors.COLOR_WHITE },
@@ -103,8 +104,7 @@ KelaPadUI.Const.TextStyles = {
 	ValueTimer 				= { color = KelaPadUI.Const.Colors.COLOR_GOLD },
 }
 
--- Tooltip size. kpui_tradinghouse_gamepad.xml repeats CONTENT_WIDTH as the
--- literal 390 (XML reads only plain globals), so change both together.
+-- Tooltip size.
 KelaPadUI.TooltipSize = {
 	WIDTH = 470, --650
 	CONTENT_WIDTH = 470 - 2 * 40,

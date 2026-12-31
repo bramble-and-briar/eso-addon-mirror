@@ -137,14 +137,7 @@ end
 -- A list as a browser source
 -- ---------------------------------------------------------------------------
 
-local function GetLabel(options, value)
-	for _, option in ipairs(options) do
-		if option.value == value then
-			return option.label
-		end
-	end
-	return ""
-end
+local GetLabel = KelaPadUI.GamepadBrowser.GetOptionLabel
 
 local function GetStatusOptions()
 	return

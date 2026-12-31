@@ -73,7 +73,7 @@ local function KelaRunDiagnostics()
 	end
 
 	log("KelaPadUI diagnostics start | diag=2 | time=%s | gamepad=%s | api=%s",
-		tostring(GetTimeString() or "?"),
+		GetTimeString(),
 		tostring(IsInGamepadPreferredMode()),
 		tostring(GetAPIVersion()))
 
@@ -111,7 +111,7 @@ local function KelaRunDiagnostics()
 	end)
 
 	section("dashboard state", function()
-		local dashboard = Kela_MainMenuDashboard
+		local dashboard = GetControl("Kela_MainMenuDashboard")
 		log("control=%s | hidden=%s | children=%s | sceneShowing=%s",
 			tostring(dashboard ~= nil),
 			tostring(dashboard and dashboard:IsHidden()),
@@ -148,9 +148,9 @@ local function KelaRunDiagnostics()
 	end)
 
 	section("dashboard rows", function()
-		local dashboard = Kela_MainMenuDashboard
+		local dashboard = GetControl("Kela_MainMenuDashboard")
 		if not dashboard then
-			log("Kela_MainMenuDashboard is nil")
+			log("the dashboard is not built")
 			return
 		end
 		local title = dashboard:GetNamedChild("Title")
@@ -230,7 +230,7 @@ local function KelaRunDiagnostics()
 					log("C%d|name=%s|step=%s|stepType=%s|override=%s|ending=%s",
 						i, tostring(name), tostring(stepText), tostring(stepType),
 						tostring(override), tostring(IsJournalQuestStepEnding(i, 1)))
-					local numConditions = GetJournalQuestNumConditions(i, 1) or 0
+					local numConditions = GetJournalQuestNumConditions(i, 1)
 					for j = 1, numConditions do
 						local text, current, max, isFail, isComplete, isShared, isVisible, conditionType = GetJournalQuestConditionInfo(i, 1, j)
 						log("  c%d|text=%s|cur=%s|max=%s|fail=%s|complete=%s|shared=%s|visible=%s|type=%s",
@@ -276,7 +276,7 @@ local function KelaRunDiagnostics()
 	end)
 
 	section("daily writ tracking", function()
-		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyWrits or nil
+		local all = KelaPadUIEnhanced_SV.dailyWrits
 		local characterId = (GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 
@@ -310,7 +310,7 @@ local function KelaRunDiagnostics()
 	end)
 
 	section("daily archive tracking", function()
-		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyArchive or nil
+		local all = KelaPadUIEnhanced_SV.dailyArchive
 		local characterId = (GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 
@@ -341,7 +341,7 @@ local function KelaRunDiagnostics()
 	end)
 
 	section("daily pledge tracking", function()
-		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyPledges or nil
+		local all = KelaPadUIEnhanced_SV.dailyPledges
 		local characterId = (GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 
@@ -378,10 +378,6 @@ local function KelaRunDiagnostics()
 	-- armor sets, and the achievements. Read it to check the style matches by eye.
 	section("dungeon finder data", function()
 		local info = KelaPadUI.DungeonInfo
-		if not info or not LibSets or not LibSets.GetAllDungeonZoneIdData then
-			log("DungeonInfo or LibSets is missing")
-			return
-		end
 		local headCategory = GetOutfitSlotDataCollectibleCategoryId(OUTFIT_SLOT_HEAD)
 		local shoulderCategory = GetOutfitSlotDataCollectibleCategoryId(OUTFIT_SLOT_SHOULDERS)
 		local headCount, shoulderCount = info.CountStyles()
@@ -391,7 +387,7 @@ local function KelaRunDiagnostics()
 
 		local zones = {}
 		for zoneId, data in pairs(LibSets.GetAllDungeonZoneIdData()) do
-			if type(data) == "table" and not data.isTrial and data.dungeonFinderId then
+			if not data.isTrial and data.dungeonFinderId then
 				zones[#zones + 1] = zoneId
 			end
 		end

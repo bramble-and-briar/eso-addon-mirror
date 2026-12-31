@@ -39,9 +39,6 @@ local WEAVE_MAX_MS = 1000
 -- String ids for those choices are KELA_GCD_WEAVE<ms>, made at setup.
 local WEAVE_STRING_PREFIX = "KELA_GCD_WEAVE"
 
-local FIRST_SLOT = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1
-local LAST_NORMAL_SLOT = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + ACTION_BAR_SLOTS_PER_PAGE - 1
-local ULTIMATE_SLOT = ACTION_BAR_ULTIMATE_SLOT_INDEX + 1
 
 -- The gamepad medium status bar art is drawn at this thickness.
 local BAR_THICKNESS = 12
@@ -69,10 +66,7 @@ local WEAVE_COLOR = ZO_SUCCEEDED_TEXT
 
 -- Diagnostics go to LibDebugLogger (read in SavedVariables/LibDebugLogger.lua).
 local function Log(message, ...)
-	local logger = KelaPadUI.log
-	if logger then
-		logger:Info("GCD bar: " .. message, ...)
-	end
+	KelaPadUI.LogMessage("Info", "GCD bar: " .. message, ...)
 end
 
 local inCombat = false
@@ -247,20 +241,13 @@ local function StartCooldown(remainMs, durationMs)
 	holder:SetHandler("OnUpdate", OnBarUpdate)
 end
 
-local function ForEachSlot(callback)
-	for slot = FIRST_SLOT, LAST_NORMAL_SLOT do
-		callback(slot)
-	end
-	callback(ULTIMATE_SLOT)
-end
-
 -- The time left and the length of the global cooldown on the active bar, or nil
 -- when none runs. Several slots can report it; the longest time left wins.
 local function ReadGlobalCooldown()
 	local category = GetActiveHotbarCategory()
 	local bestRemain = 0
 	local bestDuration = 0
-	ForEachSlot(function(slot)
+	KelaPadUI.ForEachActionSlot(function(slot)
 		local remain, duration, isGlobal = GetSlotCooldownInfo(slot, category)
 		if isGlobal and duration > 0 and remain > bestRemain then
 			bestRemain = remain

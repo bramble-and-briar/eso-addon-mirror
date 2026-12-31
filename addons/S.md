@@ -216,6 +216,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Skyrim Merchant Marines Guildhall teleport button](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Doomzday/Skyrim-Merchant-Marines-Guildhall-teleport-button__3847) | Doomzday | PC / Mac | 1.0 |
 | [Skyrim Style UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Half-Dead/Skyrim-Style-UI__1511) | Half-Dead | PC / Mac | 1.34 |
 | [Skyrim Style Vibration](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Doodlezoid/Skyrim-Style-Vibration__2448) | Doodlezoid | PC / Mac | 1.0 |
+| [Skyrim-Like Dialogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Melancholy/Skyrim-Like-Dialogue__1e7589f7-67e5-453f-83b5-dd13f739128f) | Melancholy | Console | — |
 | [SkyShard Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cepheus74/SkyShard-Tracker__5169) | Cepheus74 | PC / Mac | 0.51.49 |
 | [SkyShards](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AssemblerManiac/SkyShards__128) | AssemblerManiac | PC / Mac | 10.64 |
 | [Skyshards](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sharlikran/Skyshards__e0335eb7-8445-4bde-9db4-1a4ace8ee8b1) | Sharlikran | Console | — |
@@ -335,7 +336,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Static's Furnishing Improvements](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Furnishing-Improvements__4447) | static_recharge | PC / Mac | 1.1.2 |
 | [Static's Letter Opener](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Letter-Opener__4368) | static_recharge | PC / Mac | 1.3.0 |
 | [Static's Quickslot Profiles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Quickslot-Profiles__1775) | static_recharge | PC / Mac | 2.3.0 |
-| [Static's Recruiter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Recruiter__3836) | static_recharge | PC / Mac | 4.0.0 |
+| [Static's Recruiter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Recruiter__3836) | static_recharge | PC / Mac | 4.0.1 |
 | [Static's Social Features](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Social-Features__4239) | static_recharge | PC / Mac | 2.0.2 |
 | [Statistically - keeping record of odds](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ek1/Statistically---keeping-record-of-odds__3042) | Ek1 | PC / Mac | 34.210422 |
 | [StatsForNerds](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/StatsForNerds__b9de0194-bc49-4ea7-9c65-b2db1caecca7) | Vixen_Hunny | Console | — |
@@ -380,6 +381,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Sul-Xan's Soul Catcher](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lykeion/Sul-Xan-s-Soul-Catcher__aa271fb4-3ce5-4584-ac5c-338617e92f62) | Lykeion+ | Console | — |
 | [SuMech](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/burito/SuMech__3467) | burito | PC / Mac | cdaefe9dfe5ba5531fb6b0a6eb0c1757b7b246a1 |
 | [SummonAlly - manage companions and assistants](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheMikrobe/SummonAlly---manage-companions-and-assistants__3610) | TheMikrobe | PC / Mac | 2.0.0 |
+| [SuperSensitivity](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/SuperSensitivity__bf734be7-4e52-4216-9152-1c36059ad045) | j3ss. | Console | — |
 | [SuperStar - Seasonal Update](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lykeion/SuperStar---Seasonal-Update__3648) | Lykeion | PC / Mac | 8.0.1 |
 | [Surging Waters Synergy Warning (Dreadsail Reef)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AlekWithK/Surging-Waters-Synergy-Warning-Dreadsail-Reef__3519) | AlekWithK | PC / Mac | 1.0.0 |
 | [Survey And Writ Count Warnings](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mccalli/Survey-And-Writ-Count-Warnings__3835) | mccalli | PC / Mac | 1.0.2 |

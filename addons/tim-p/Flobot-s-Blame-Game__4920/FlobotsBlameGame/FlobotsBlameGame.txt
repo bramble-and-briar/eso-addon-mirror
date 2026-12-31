@@ -7,12 +7,15 @@
 ## Title: Flobot's Blame Game
 ## Description: Never be in any doubt as to who was to blame again!
 ## Author: @tim-p
-## Version: 2026-09-26
-## SavedVariables: FlobotsBlameGame_SavedVariables
+## Version: 1.2.0
+## AddOnVersion: 10200
+## SavedVariables: FlobotsBlameGame_Diagnostics
 ## APIVersion: 101050 101051
+## OptionalDependsOn: LibTimsUtilities
 
 Bindings.xml
 FlobotsBlameGame_Init.lua
 FlobotsBlameGame.lua
 FlobotsBlameGame_Variables.lua
 FlobotsBlameGame_Utils.lua
+FlobotsBlameGame_UnitTests.lua

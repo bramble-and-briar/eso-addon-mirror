@@ -46,13 +46,17 @@ local function Project(pool, mysteryCost, curatedCost)
     local allCurated = curatedCost * M
 
     local switchAt = math.floor(mysteryCost * N / curatedCost)
-    local optimal
+    local optimal, mysteryCoffers
     if switchAt >= M then
         -- Already past the break-even point; curated all the way.
-        switchAt = M
-        optimal  = allCurated
+        switchAt       = M
+        optimal        = allCurated
+        mysteryCoffers = 0
     else
-        optimal = mysteryCost * N * (Harmonic(M) - Harmonic(switchAt)) + curatedCost * switchAt
+        -- How many Mystery Coffers it takes, on average, to get from M missing
+        -- down to the switch point.
+        mysteryCoffers = N * (Harmonic(M) - Harmonic(switchAt))
+        optimal        = mysteryCost * mysteryCoffers + curatedCost * switchAt
     end
 
     return {
@@ -61,6 +65,7 @@ local function Project(pool, mysteryCost, curatedCost)
         allCurated = allCurated,
         switchAt   = switchAt,
         switchToGo = M - switchAt,
+        mysteryCoffersToSwitch = mysteryCoffers,
     }
 end
 
@@ -103,6 +108,27 @@ function Advisor.Evaluate(pool, mysteryCost, curatedCost)
     return r
 end
 
+-- How many new shoulders `keys` buy at this vendor, on average, spent the smart
+-- way. Each new shoulder costs whichever is cheaper at that point: a curated
+-- coffer, or the cost of finding one with Mystery Coffers, which grows as
+-- fewer are missing. The same sums as the projection, so having
+-- projection.optimal keys finishes the vendor.
+-- Pure, so it can be tested outside the game.
+function Advisor.ShouldersForKeys(result, keys)
+    if not result or not keys or result.missing == 0 then return 0 end
+
+    local N = result.total
+    local spent, bought = 0, 0
+    for m = result.missing, 1, -1 do
+        local cost = math.min(result.mysteryCost * N / m, result.curatedCost)
+        -- A little slack, so keys that match a total exactly are enough.
+        if spent + cost > keys + 1e-9 then break end
+        spent  = spent + cost
+        bought = bought + 1
+    end
+    return bought
+end
+
 -- A curated coffer covers several sets. Adds them up from the pool the advisor
 -- already built, so the tooltip and the purchase check reuse the numbers the
 -- panel is showing rather than rescanning. Returns nil when none of the
@@ -121,6 +147,27 @@ function Advisor.CofferCounts(pool, setIds)
     end
     if not found then return nil end
     return missing, total
+end
+
+-- What finishing every quartermaster comes to: the vendors' results added up.
+-- A vendor with nothing missing adds its shoulders but no keys. Vendors with no
+-- data at all have no result and are left out.
+-- Pure, so it can be tested outside the game.
+function Advisor.Total(results)
+    local sum = { vendors = 0, total = 0, owned = 0, missing = 0, optimal = 0, allMystery = 0, allCurated = 0 }
+    for _, result in ipairs(results) do
+        sum.vendors = sum.vendors + 1
+        sum.total   = sum.total + result.total
+        sum.owned   = sum.owned + result.owned
+        sum.missing = sum.missing + result.missing
+        local projection = result.projection
+        if projection then
+            sum.optimal    = sum.optimal + projection.optimal
+            sum.allMystery = sum.allMystery + projection.allMystery
+            sum.allCurated = sum.allCurated + projection.allCurated
+        end
+    end
+    return sum
 end
 
 -- Convenience wrapper used by everything that just wants "what about vendor N".
@@ -142,6 +189,16 @@ function Advisor.ForVendor(vendorId)
         resultCache[vendorId] = result
     end
     return result
+end
+
+-- The total across every quartermaster, from the same cached results.
+function Advisor.ForAllVendors()
+    local results = {}
+    for _, vendorId in ipairs(MCH.VENDOR_IDS) do
+        local result = Advisor.ForVendor(vendorId)
+        if result then results[#results + 1] = result end
+    end
+    return Advisor.Total(results)
 end
 
 function Advisor.Invalidate(vendorId)

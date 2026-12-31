@@ -14,6 +14,7 @@ local BUFFS = KelaPadUI.FightEffects.buffs
 local function GetAbilityText(id)
 	return zo_strformat(SI_ABILITY_NAME, GetAbilityName(id))
 end
+KelaPadUI.FightStats.GetAbilityText = GetAbilityText
 
 local Effects = {}
 KelaPadUI.FightStats.Effects = Effects

@@ -129,12 +129,7 @@ local settings =
 	alwaysShow = false,
 }
 
-local function Log(level, message)
-	local logger = KelaPadUI and KelaPadUI.log
-	if logger then
-		logger[level](logger, message)
-	end
-end
+local Log = KelaPadUI.LogMessage
 
 local function IsGamepad()
 	return IsInGamepadPreferredMode()
@@ -149,12 +144,14 @@ local function RefreshSettings()
 	settings.alwaysShow = KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_ACTIONBAR_ALWAYS_SHOW)
 end
 
+-- Calls callback(slot) for the five skills and the ultimate. The global cooldown bar uses it too.
 local function ForEachSlot(callback)
 	for slot = FIRST_SLOT, LAST_NORMAL_SLOT do
 		callback(slot)
 	end
 	callback(ULTIMATE_SLOT)
 end
+KelaPadUI.ForEachActionSlot = ForEachSlot
 
 local function GetBackHotbarCategory()
 	local active = GetActiveHotbarCategory()
@@ -236,7 +233,7 @@ local function FitBackStackFont(label, slotWidth)
 		end
 	end
 	label:SetFont(chosen)
-	Log("Info", string.format("Action bar: back row text: countdown %.1f px, count %.1f px (%s), room %.1f px", timerWidth, chosenWidth, chosen, room))
+	Log("Info", "Action bar: back row text: countdown %.1f px, count %.1f px (%s), room %.1f px", timerWidth, chosenWidth, chosen, room)
 	return chosen
 end
 
@@ -451,7 +448,7 @@ local function SetBuffStacks(buffId, stackCount, buffName)
 	buffStacks[buffId] = stackCount
 	if stackCount > 0 and not loggedBuffs[buffId] then
 		loggedBuffs[buffId] = true
-		Log("Debug", string.format("Action bar: stacking buff %d (%s) at %d", buffId, tostring(buffName), stackCount))
+		Log("Debug", "Action bar: stacking buff %d (%s) at %d", buffId, tostring(buffName), stackCount)
 	end
 end
 
@@ -828,7 +825,7 @@ end
 local function OnPlayerActivated()
 	local conflict = GetConflictingAddOnName()
 	if conflict then
-		Log("Info", string.format("Action bar: %s is loaded, so KelaPadUI's action bar changes stay off", conflict))
+		Log("Info", "Action bar: %s is loaded, so KelaPadUI's action bar changes stay off", conflict)
 		EVENT_MANAGER:UnregisterForEvent(NAMESPACE, EVENT_PLAYER_ACTIVATED)
 		return
 	end

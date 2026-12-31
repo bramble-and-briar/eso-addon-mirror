@@ -1,7 +1,7 @@
-local A = { name = "CZMapStyles", version = "1.3.12" }
+local A = { name = "CZMapStyles", version = "1.3.15" }
 CZMapStyles = A
 local TAMRIEL_ID = 27
-local defaults = { enabled=true, style="satellite", aurbisStyle="celestial", fx=true, dragon=true, dragonMotion="legacy", ocean=true, clouds=true, volcano=true, lighting=true, stars=true, meteors=true, tamrielClouds=true, aurbisClouds=true, cloudOpacity=38, language="auto" }
+local defaults = { enabled=true, style="satellite", aurbisStyle="celestial", aurbisBackground="original", tamrielTexture="dense", fx=true, dragon=true, dragonMotion="legacy", ocean=true, clouds=true, volcano=true, lighting=true, stars=true, meteors=true, tamrielClouds=true, aurbisClouds=true, cloudOpacity=38, language="auto" }
 local styleList, styleById = {}, {}
 -- Extend this registry with additional packaged, aligned 4x4 art themes.
 -- A classic style has no texture prefix; only approved local paths are used.
@@ -20,6 +20,25 @@ local aurbisStyles={
 local aurbisById={}
 for _,style in ipairs(aurbisStyles) do aurbisById[style.id]=style end
 A.aurbisStyles=aurbisStyles
+-- One shared artistic terrain choice for the satellite styles on both layers.
+-- The native classic maps remain entirely independent.
+local terrainVariants={
+    original={id="original",prefix="CZMapStyles/art/tamriel_",globe="aurbis_foreground.dds"},
+    dense={id="dense",prefix="CZMapStyles/art/tamriel_hd_dense_",globe="aurbis_foreground_hd_dense.dds"},
+    regional={id="regional",prefix="CZMapStyles/art/tamriel_hd_regional_",globe="aurbis_foreground_hd_regional.dds"},
+}
+function A.terrainVariant()
+    return terrainVariants[A.saved.tamrielTexture] or terrainVariants.dense
+end
+local function applyTamrielTexture()
+    if not A.skinTiles then return end
+    local terrain=A.terrainVariant()
+    if A.skinTerrain==terrain.id then return end
+    for i=0,15 do
+        A.skinTiles[i]:SetTexture(terrain.prefix..i..".dds")
+    end
+    A.skinTerrain=terrain.id
+end
 
 local languageValues={auto=true,en=true,zh=true}
 local function resolveLanguage(selected)
@@ -87,9 +106,9 @@ local function buildSkin(tiles,style)
         local c=A.skinTiles[i]
         c:ClearAnchors();c:SetAnchorFill(tiles[i])
         c:SetDrawTier(tier);c:SetDrawLayer(layer);c:SetDrawLevel(level)
-        c:SetTexture(style.prefix..i..".dds")
         c:SetHidden(false)
     end
+    applyTamrielTexture()
     A.skinStyle=style.id
     A.skinRoot:SetHidden(false)
     A.skinActive=true
@@ -139,6 +158,56 @@ local function selectStyle(id,fromCombo,kind)
 end
 A.selectStyle=selectStyle
 
+-- The second selector is contextual. Native classic maps have no satellite
+-- controls, Tamriel only exposes terrain, Aurbis only exposes space background.
+local terrainOrder={"original","dense","regional"}
+local backgroundOrder={"original","bright"}
+local function updateVariantSelector(kind)
+    if not A.variantCombo then return end
+    local available=kind~=nil and getStyle(kind)~="classic"
+    -- The keyboard combo's popup is drawn by ESO in a separate shared window.
+    -- Never raise/change that shared window (it belongs to other addons too).
+    -- Temporarily conceal our lower controls while the primary popup is open
+    -- so they cannot obscure its entries or capture clicks through the list.
+    local visible=available and not A.combo:IsDropdownVisible()
+    if A.variantAvailable~=available then
+        A.panel:SetDimensions(224,available and 126 or 62)
+        A.variantAvailable=available
+    end
+    if A.variantVisible~=visible then
+        if not visible then A.variantCombo:HideDropdown() end
+        A.variantTitle:SetHidden(not visible)
+        A.variantControl:SetHidden(not visible)
+        A.variantVisible=visible
+    end
+    if not visible then return end
+    local order=kind=="aurbis" and backgroundOrder or terrainOrder
+    local selected=kind=="aurbis" and A.saved.aurbisBackground or A.terrainVariant().id
+    if A.variantKind~=kind then
+        local combo=A.variantCombo
+        combo:HideDropdown();combo:ClearItems()
+        A.variantKind=kind;A.variantValue=nil
+        A.variantTitle:SetText(kind=="aurbis" and tr("Space Background","宇宙背景") or tr("Continent","大陆"))
+        local labels=kind=="aurbis" and {tr("Original","原版背景"),tr("Softly brightened","柔和提亮背景")} or
+            {tr("Original","原版卫星贴图"),tr("4K HD - Dense","4K 高清 · 茂密森林"),tr("4K HD - Regional","4K 高清 · 分区植被")}
+        for i,id in ipairs(order) do
+            local value=id
+            combo:AddItem(combo:CreateItemEntry(labels[i],function()
+                if mapKind()~=kind or getStyle(kind)=="classic" then return end
+                if kind=="aurbis" then A.setAurbisBackground(value) else A.setTamrielTexture(value) end
+            end))
+        end
+    end
+    if A.variantValue~=selected then
+        for i,id in ipairs(order) do
+            if id==selected then
+                A.variantCombo:SelectItemByIndex(i,true)
+                A.variantValue=id
+                return
+            end
+        end
+    end
+end
 local function createSelector()
     if A.panel then return end
     local panel=WINDOW_MANAGER:CreateTopLevelWindow("CZMapStylesSelector")
@@ -160,17 +229,46 @@ local function createSelector()
     local combo=ZO_ComboBox_ObjectFromContainer(container)
     A.combo=combo;A.comboControl=container
     combo:SetSortsItems(false)
+
+    local variantTitle=WINDOW_MANAGER:CreateControl("CZMapStylesVariantTitle",panel,CT_LABEL)
+    variantTitle:SetAnchor(TOPLEFT,panel,TOPLEFT,0,65)
+    variantTitle:SetDrawTier(DT_HIGH)
+    variantTitle:SetFont("ZoFontGame");variantTitle:SetColor(.88,.84,.69,1)
+    variantTitle:SetHidden(true)
+    local variantControl=WINDOW_MANAGER:CreateControlFromVirtual("CZMapStylesVariantCombo",panel,"ZO_ComboBox")
+    variantControl:SetAnchor(TOPLEFT,panel,TOPLEFT,0,90)
+    variantControl:SetDimensions(224,30)
+    variantControl:SetDrawTier(DT_HIGH);variantControl:SetHidden(true)
+    local variantCombo=ZO_ComboBox_ObjectFromContainer(variantControl)
+    A.variantTitle=variantTitle;A.variantControl=variantControl;A.variantCombo=variantCombo
+    variantCombo:SetSortsItems(false)
+    A.variantVisible=false;A.variantAvailable=false
+    -- Keyboard dropdowns actually open on the global mouse-up, not the
+    -- request to open. Observe the native lifecycle on this instance only:
+    -- synchronously remove overlap on open, restore on dismissal/selection.
+    -- The existing map refresh also reconciles visibility if another
+    -- control claims the shared popup or the scene changes.
+    ZO_PostHook(combo,"ShowDropdownOnMouseUp",function()
+        updateVariantSelector(mapKind())
+    end)
+    ZO_PostHook(combo,"HideDropdownInternal",function()
+        updateVariantSelector(mapKind())
+    end)
 end
 
 local function updateSelector(kind)
     if not kind then
-        if A.panel then A.panel:SetHidden(true) end
+        if A.panel then
+            A.combo:HideDropdown();updateVariantSelector(nil)
+            A.panel:SetHidden(true)
+        end
         return
     end
     createSelector()
     if A.comboKind~=kind then
         local combo=A.combo
         combo:HideDropdown();combo:ClearItems()
+        A.variantCombo:HideDropdown()
         A.comboKind=kind
         A.selectorTitle:SetText(kind=="aurbis" and tr("Aurbis Map Style","奥比斯地图样式") or tr("Tamriel Map Style","泰姆瑞尔地图样式"))
         local selected=2
@@ -181,6 +279,7 @@ local function updateSelector(kind)
         end
         combo:SelectItemByIndex(selected,true)
     end
+    updateVariantSelector(kind)
     -- Anchor directly beneath the native zoom slider rather than the
     -- zoom fragment's (potentially stale) bounding rectangle or gap test.
     -- A top-level window prevents the full-screen map scene occluding it.
@@ -203,7 +302,7 @@ function A.refresh()
     local kind=mapKind()
     if not kind then
         hideSkin();A.reason="not on Tamriel or Aurbis"
-        if A.panel then A.panel:SetHidden(true) end
+        updateSelector(nil)
         A.effects.stop();return
     elseif kind=="aurbis" then
         hideTamriel();A.effects.stop()
@@ -221,6 +320,7 @@ function A.refresh()
             if tiles then buildSkin(tiles,style)
             else hideTamriel();A.reason=reason end
         end
+        if A.skinActive then applyTamrielTexture() end
         A.effects.refresh()
         A.hover.refresh()
     end
@@ -235,10 +335,26 @@ local function onScene(_,newState)
     elseif newState==SCENE_HIDING or newState==SCENE_HIDDEN then
         EVENT_MANAGER:UnregisterForUpdate(A.name.."_Visible")
         hideSkin();A.effects.stop()
-        if A.panel then A.panel:SetHidden(true) end
+        updateSelector(nil)
     end
 end
 local effectKeys={fx=true,dragon=true,ocean=true,clouds=true,volcano=true,lighting=true,stars=true,meteors=true,tamrielclouds="tamrielClouds",aurbisclouds="aurbisClouds"}
+function A.setTamrielTexture(value)
+    if not terrainVariants[value] then return false end
+    A.saved.tamrielTexture=value
+    -- Switch the texture files only. Do not rebuild anchors or restart any
+    -- animation, hover logic, starfield, or atlas controls.
+    applyTamrielTexture()
+    A.aurbis.applyForeground()
+    updateVariantSelector(mapKind())
+    return true
+end
+function A.setAurbisBackground(value)
+    if value~="original" and value~="bright" then return end
+    A.saved.aurbisBackground=value
+    A.aurbis.applyBackground()
+    updateVariantSelector(mapKind())
+end
 function A.setEffect(key,value)
     A.saved[key]=value
     A.refresh()
@@ -264,7 +380,7 @@ function A.command(arg)
             message(key..": "..setting,key..": "..setting)
         else message("Use /czmap for available commands.","输入 /czmap 查看可用指令。") end
     elseif arg=="status" then
-        local s="v"..A.version.." | "..A.saved.style.." / "..A.saved.aurbisStyle.." | "..(A.reason or "idle").." | FX="..tostring(A.effects.running).." | selector="..tostring(A.panel~=nil and not A.panel:IsHidden()).." | scale="..tostring(A.effects.scale or "-")
+        local s="v"..A.version.." | "..A.saved.style.." / "..A.saved.aurbisStyle.." | terrain="..A.terrainVariant().id.." | "..(A.reason or "idle").." | FX="..tostring(A.effects.running).." | selector="..tostring(A.panel~=nil and not A.panel:IsHidden()).." | scale="..tostring(A.effects.scale or "-")
         local e,c=A.effects,A.aurbis
         s=s..string.format(" | ticks T/A=%d/%d | cloud T=%.4f,%.4f | stars V=%.4f | ash=%.3f | dragon=%.3f pose=%d",e.ticks or 0,c.ticks or 0,e.cloudU or 0,e.cloudV or 0,c.scrollV or 0,e.ashWisps and e.ashWisps[1].czPhase or 0,e.dragonPhase or 0,e.dragonPose or 0)
         s=s..string.format(" | fx=%s clouds=%s T=%s A=%s stars=%s meteors=%s opacity=%d",tostring(A.saved.fx),tostring(A.saved.clouds),tostring(A.saved.tamrielClouds),tostring(A.saved.aurbisClouds),tostring(A.saved.stars),tostring(A.saved.meteors),A.saved.cloudOpacity)
@@ -285,6 +401,8 @@ local function loaded(_,name)
     if not A.saved.enabled then A.saved.style="classic" end
     if not styleById[A.saved.style] then A.saved.style="satellite" end
     if not aurbisById[A.saved.aurbisStyle] then A.saved.aurbisStyle="celestial" end
+    if A.saved.aurbisBackground~="bright" then A.saved.aurbisBackground="original" end
+    if not terrainVariants[A.saved.tamrielTexture] then A.saved.tamrielTexture="dense" end
     A.saved.cloudOpacity=math.max(10,math.min(80,tonumber(A.saved.cloudOpacity) or 38))
     if not languageValues[A.saved.language] then A.saved.language="auto" end
     -- Apply language once per UI load; LAM handles the reload prompt.

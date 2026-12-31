@@ -102,9 +102,7 @@ end
 
 -- Detail helpers: skills, damage profile, effects, caps ------------------------
 
-local function GetAbilityText(id)
-	return zo_strformat(SI_ABILITY_NAME, GetAbilityName(id))
-end
+local GetAbilityText = KelaPadUI.FightStats.GetAbilityText
 
 -- A skill that hits an area (a radius or a cone) rather than a single target.
 local function IsAreaAbility(id)
@@ -1274,13 +1272,13 @@ end
 -- they wear, so it says so.
 local function AddSetsSeen(sheet, detail, name)
 	local setIds = detail.memberSets and detail.memberSets[name]
-	if not setIds or #setIds == 0 or type(LibSets) ~= "table" then
+	if not setIds or #setIds == 0 then
 		return false
 	end
 	local names = {}
 	for _, setId in ipairs(setIds) do
 		local setName = LibSets.GetSetName(setId)
-		if type(setName) == "string" and setName ~= "" then
+		if setName then
 			names[#names + 1] = zo_strformat(SI_TOOLTIP_ITEM_NAME, setName)
 		end
 	end

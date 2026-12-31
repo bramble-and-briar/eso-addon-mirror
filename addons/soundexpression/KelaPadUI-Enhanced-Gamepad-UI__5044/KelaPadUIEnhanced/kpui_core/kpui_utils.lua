@@ -1,7 +1,5 @@
 local KelaPadUI = KelaPadUI
 
-local KELA_CLOCK_FORMAT = (GetCVar("Language.2") == "en") and TIME_FORMAT_PRECISION_TWELVE_HOUR or TIME_FORMAT_PRECISION_TWENTY_FOUR_HOUR
-
 -- Text styling helpers.  KelaPadUI.Const.TextStyles is the single source of truth for
 -- how KelaPadUI text looks, so modules pick a style rather than hardcoding a
 -- font or a colour.
@@ -17,18 +15,46 @@ function KelaPadUI.ApplyTextStyle(label, style)
 	end
 end
 
--- Gamepad list rows take their label colour from the row's entry data, and the
--- core setup re-applies it on every refresh, so a colour set straight on the
--- label would be overwritten.
-function KelaPadUI.ApplyEntryTextStyle(entryData, style)
-	if not entryData or not style or not style.color then
-		return
+-- A text given as a string, a string id or a function that returns the text.
+function KelaPadUI.ResolveText(value, ...)
+	if type(value) == "function" then
+		return value(...)
+	elseif type(value) == "number" then
+		return GetString(value)
 	end
-	entryData:SetNameColors(style.color, style.color)
-	entryData:SetSubLabelColors(style.color, style.color)
+	return value or ""
 end
 
---local functions
+-- Writes to LibDebugLogger when it is installed. `level` is "Debug", "Info", "Warn" or "Error"; the
+-- message takes string.format arguments.
+function KelaPadUI.LogMessage(level, message, ...)
+	local logger = KelaPadUI.log
+	if logger then
+		logger[level](logger, message, ...)
+	end
+end
+
+-- The controls of a full-screen gamepad screen: a top-level window and the parametric list in it.
+function KelaPadUI.CreateScreenControls(name)
+	local root = CreateTopLevelWindow(name .. "Root")
+	root:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 0, 0)
+	root:SetAnchor(BOTTOMRIGHT, GuiRoot, BOTTOMRIGHT, 0, 0)
+	return root, CreateControlFromVirtual(name, root, "ZO_Gamepad_ParametricList_Screen")
+end
+
+-- The fragments every full-screen gamepad screen shares, after the screen's own.
+function KelaPadUI.AddScreenFragments(scene, ...)
+	-- select, not ipairs: a nil argument must not hide the ones after it.
+	for index = 1, select("#", ...) do
+		scene:AddFragment((select(index, ...)))
+	end
+	scene:AddFragmentGroup(FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW)
+	scene:AddFragmentGroup(FRAGMENT_GROUP.FRAME_TARGET_GAMEPAD_RIGHT)
+	scene:AddFragment(GAMEPAD_NAV_QUADRANT_1_BACKGROUND_FRAGMENT)
+	scene:AddFragment(MINIMIZE_CHAT_FRAGMENT)
+	scene:AddFragment(GAMEPAD_MENU_SOUND_FRAGMENT)
+end
+
 -- Used by the item tooltip's style line (kpui_info_tooltip.lua).
 function KelaPadUI.GetStyleHeaderLine(styleIndex)
 	local style = zo_strformat("<<1>>", GetItemStyleName(styleIndex))
@@ -46,25 +72,12 @@ function KelaPadUI.GetStyleHeaderLine(styleIndex)
 
 	return color, style
 end
-function KelaPadUI.GetTableCopy(t)
-	local t2 = {}
-	for k,v in pairs(t) do
-		if type(v) == "table" then
-			t2[k] = KelaPadUI.GetTableCopy(v)
-		else
-			t2[k] = v
-		end
-	end
-	return t2
-end
+
 -- Data that belongs to one megaserver (NA, EU, PTS) is kept under KelaPadUIEnhanced_SV.servers[world],
 -- not at the top of the account-wide saved variables, which every server shares: trade history and
 -- guilds, companion progress and the daily reset time all differ between servers. Character ids are
 -- unique across the account, so data keyed by character id does not need this.
 function KelaPadUI.GetServerSaved()
-	if type(KelaPadUIEnhanced_SV) ~= "table" then
-		KelaPadUIEnhanced_SV = {}
-	end
 	local servers = KelaPadUIEnhanced_SV.servers
 	if type(servers) ~= "table" then
 		servers = {}
@@ -102,47 +115,6 @@ function KelaPadUI.GetServerSavedTable(key, legacyKey)
 	return value
 end
 
-function KelaPadUI.SetValueIfNil(tab, name, defaultValue)
-	if tab[name] == nil then
-		tab[name] = defaultValue
-		return true
-	end
-	return false
-end
-
-
-function KelaPadUI.RemoveValueByKey(tbl, key, byIndex)
-    if tbl[key] ~= nil then 		
-		if byIndex then 
-			table.remove(tbl, key)			
-		else
-			tbl[key] = nil 
-		end
-	end
-end
-function KelaPadUI.DeepCompare(t1,t2,ignore_mt)
-	local ty1 = type(t1)
-	local ty2 = type(t2)
-	if ty1 ~= ty2 then return false end
-	-- non-table types can be directly compared
-	if ty1 ~= 'table' and ty2 ~= 'table' then return t1 == t2 end
-	-- as well as tables which have the metamethod __eq
-	local mt = getmetatable(t1)
-	if not ignore_mt and mt and mt.__eq then return t1 == t2 end
-	for k1,v1 in pairs(t1) do
-		local v2 = t2[k1]
-		if v2 == nil or not KelaPadUI.DeepCompare(v1,v2) then 
-			return false 
-		end
-	end
-	for k2,v2 in pairs(t2) do
-		local v1 = t1[k2]
-		if v1 == nil or not KelaPadUI.DeepCompare(v1,v2) then 
-			return false 
-		end
-	end
-	return true
-end
 -- sorting helper for pairs
 function KelaPadUI.SortedPairs(t, order)
     -- collect the keys
@@ -200,38 +172,6 @@ function KelaPadUI.CompareLink(l1, l2)
 	return l1 == l2 or KelaGetLinkKey(l1) == KelaGetLinkKey(l2)
 end
 
-
-local function KelaGetLocalTimeShift()
-  local timeShift = GetSecondsSinceMidnight() - (GetTimeStamp() % 86400)
-
-  if (timeShift < -12 * 60 * 60) then
-    timeShift = timeShift + 86400
-  end
-
-  return timeShift
-end
-function KelaPadUI.TimeStampToDateTimeString(timeStamp)
-	if timeStamp then
-		local timeShift = KelaGetLocalTimeShift()
-		-- It looks like GetDateStringFromTimestamp already uses local time zones, so we substract it here --
-		local dateString = GetDateStringFromTimestamp(timeStamp - timeShift)
-		local timeString = ZO_FormatTime(timeStamp % 86400, TIME_FORMAT_STYLE_CLOCK_TIME, KELA_CLOCK_FORMAT)
-		return dateString, timeString
-	else
-		return "", ""
-	end
-end
-
-
-function KelaPadUI.RoundNumber(number, decimal)
-	-- expects numbers and returns a number
-	local mult = 10 ^ (decimal or 0)
-	if mult == 1 then
-	    return math.floor(number)
-	end
-	return math.floor(number * mult + 0.5) / mult
-end
-
 function KelaPadUI.LocalizedFormatNumber(number, decimal)
 	if number == math.huge then
 		return "∞"
@@ -239,7 +179,7 @@ function KelaPadUI.LocalizedFormatNumber(number, decimal)
 	if number then 
 		if type(number) ~= "number" then return number end --number = tonumber(number) end
 		local mult = 10 ^ (decimal or 0)
-		local sep = GetString(KELA_THOUSANDS_SEPARATOR) or ","
+		local sep = GetString(KELA_THOUSANDS_SEPARATOR)
 		local newNum = math.floor(number * mult + 0.5) / mult
 		local i, j, minus, int, fraction = tostring(newNum):find('([-]?)(%d+)([.]?%d*)')
 		if not decimal or decimal < 1 then

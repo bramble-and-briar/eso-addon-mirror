@@ -8,11 +8,11 @@
 
 ## APIVersion: 101051
 ## Title: KelaPadUI Enhanced - Gamepad UI
-## Version: 3.2.1
-## AddOnVersion: 30201
+## Version: 3.2.2
+## AddOnVersion: 30202
 ## Author: @slice_o'life
 ## Description: Requires LibSets. This addon improves the gamepad's UI by adding additional information and features. Maintained successor to KelaPadUI by @rkirgizov; delete the original KelaPadUI folder before installing.
-## SavedVariables: KelaPadUIEnhanced_SV kpuiSavedVariables
+## SavedVariables: KelaPadUIEnhanced_SV
 ## DependsOn: LibSets>=9040
 ## OptionalDependsOn: TamrielTradeCentre ArkadiusTradeTools MasterMerchant LibCustomMenu LibItemLink USPF LibDebugLogger LibCharacterKnowledge PersonalAssistant LootLog CollectiblesTracker Raidificator LibCombat LibGroupCombatStats LibFoodDrinkBuff
 
@@ -26,17 +26,11 @@ kpui_core/kpui_gamepad_browser.lua
 kpui_core/kpui_gamepad_sheet.lua
 kpui_core/kpui_tooltip_styles.lua
 
-kpui_core/kpui_templates.xml
-
 kpui_core/kpui_settings_gamepad.lua
-kpui_core/kpui_settings_gamepad.xml
 
 kpui_core/kpui_tooltip_gamepad.lua
-kpui_core/kpui_tooltip_gamepad.xml
 
 kpui_features/sets/kpui_sets_gamepad.lua
-kpui_features/sets/kpui_sets_gamepad.xml
-kpui_features/sets/kpui_sets_list_gamepad.xml
 
 kpui_features/kpui_trait_research_gamepad.lua
 
@@ -46,11 +40,10 @@ kpui_features/antiquities/kpui_antiquityleads_gamepad.lua
 
 kpui_features/tradinghouse/kpui_trading_history.lua
 kpui_features/tradinghouse/kpui_tradinghouse_shared.lua
-kpui_features/tradinghouse/kpui_tradinghouse_hooks.lua
-kpui_features/tradinghouse/kpui_tradinghouse_tooltips.lua
-kpui_features/tradinghouse/kpui_tradinghouse_data.lua
 kpui_features/tradinghouse/kpui_tradinghouse_controls.lua
-kpui_features/tradinghouse/kpui_tradinghouse_gamepad.xml
+kpui_features/tradinghouse/kpui_tradinghouse_data.lua
+kpui_features/tradinghouse/kpui_tradinghouse_tooltips.lua
+kpui_features/tradinghouse/kpui_tradinghouse_hooks.lua
 
 kpui_data/kpui_data.lua
 kpui_data/kpui_fight_effects.lua
@@ -58,7 +51,6 @@ kpui_features/kpui_info_tooltip.lua
 kpui_features/mainmenu/kpui_main_menu.lua
 kpui_data/kpui_event_schedule.lua
 kpui_features/mainmenu/kpui_seasonal_events.lua
-kpui_features/mainmenu/kpui_main_menu_dashboard.xml
 kpui_features/mainmenu/kpui_main_menu_dashboard.lua
 kpui_features/mainmenu/kpui_main_menu_shortcuts.lua
 kpui_features/kpui_character_knowledge.lua
@@ -90,6 +82,11 @@ kpui_features/companion/kpui_companion_collections.lua
 kpui_features/dungeon_finder/kpui_dungeon_info.lua
 kpui_features/dungeon_finder/kpui_dungeon_panel.lua
 kpui_features/dungeon_finder/kpui_dungeon_finder.lua
+kpui_features/groupfinder/kpui_group_finder_search.lua
+kpui_features/groupfinder/kpui_group_finder_watches.lua
+kpui_features/groupfinder/kpui_group_finder_join.lua
+kpui_features/groupfinder/kpui_group_finder_alerts.lua
+kpui_features/groupfinder/kpui_group_finder_menu.lua
 kpui_features/kpui_chat_tools.lua
 kpui_features/kpui_tome_claim.lua
 kpui_features/kpui_map_rally.lua

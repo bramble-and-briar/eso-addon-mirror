@@ -2,7 +2,7 @@
     <Controls>
         <Label name="AntiquityCuratorRowLabel" font="ZoFontGame" verticalAlignment="CENTER" wrapMode="ELLIPSIS" virtual="true" />
 
-        <!-- One lead. Column widths must match the headers below. -->
+        <!-- One lead. Column widths must match the headers below. UI.lua changes both for some languages. -->
         <Control name="AntiquityCuratorRow" mouseEnabled="true" virtual="true">
             <Dimensions y="34" />
             <OnMouseEnter>AntiquityCurator.UI.Row_OnMouseEnter(self)</OnMouseEnter>
@@ -27,9 +27,13 @@
                     <Dimensions x="90" y="34" />
                     <Anchor point="LEFT" relativeTo="$(parent)Zone" relativePoint="RIGHT" offsetX="8" />
                 </Label>
-                <Label name="$(parent)Reward" inherits="AntiquityCuratorRowLabel">
+                <!-- Takes the mouse from the row to show the reward's own tooltip, and passes the rest on to it. -->
+                <Label name="$(parent)Reward" inherits="AntiquityCuratorRowLabel" mouseEnabled="true">
                     <Dimensions x="236" y="34" />
                     <Anchor point="LEFT" relativeTo="$(parent)Expires" relativePoint="RIGHT" offsetX="8" />
+                    <OnMouseEnter>AntiquityCurator.UI.Reward_OnMouseEnter(self)</OnMouseEnter>
+                    <OnMouseExit>AntiquityCurator.UI.Reward_OnMouseExit(self)</OnMouseExit>
+                    <OnMouseUp>AntiquityCurator.UI.Reward_OnMouseUp(self, button, upInside)</OnMouseUp>
                 </Label>
                 <Label name="$(parent)Done" inherits="AntiquityCuratorRowLabel" horizontalAlignment="RIGHT">
                     <Dimensions x="56" y="34" />
@@ -39,7 +43,7 @@
         </Control>
 
         <!--
-            The list and everything around it: filter, search, sortable headers,
+            The list and everything around it: filter, checkbox, search, sortable headers,
             rows, summary. Used twice, by the floating window and by the Journal
             tab, each with its own copy. About 900 wide; the columns need 868,
             which leaves room for the scroll bar and a margin on the right.
@@ -47,9 +51,14 @@
         <Control name="AntiquityCuratorContents" virtual="true">
             <Controls>
                 <Control name="$(parent)Filter" inherits="ZO_ComboBox">
-                    <Dimensions x="220" />
+                    <Dimensions x="240" />
                     <Anchor point="TOPLEFT" />
                 </Control>
+
+                <!-- UI.lua gives it its label, which has about 310 up to the search box. -->
+                <Button name="$(parent)HideSkillTooLow" inherits="ZO_CheckButton">
+                    <Anchor point="LEFT" relativeTo="$(parent)Filter" relativePoint="RIGHT" offsetX="16" />
+                </Button>
 
                 <!-- Hidden without LibAddonMenu, which draws the settings panel. -->
                 <Button name="$(parent)Settings" mouseOverBlendMode="ADD" inherits="ZO_ButtonBehaviorClickSound">
@@ -79,12 +88,12 @@
                     <Dimensions y="32" />
                     <Controls>
                         <Control name="$(parent)Name" inherits="ZO_SortHeader">
-                            <OnInitialized>ZO_SortHeader_Initialize(self, GetString(SI_ACUR_COL_NAME), "name", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGameLargeBold")</OnInitialized>
+                            <OnInitialized>ZO_SortHeader_Initialize(self, GetString(SI_ANTIQUITY_TOOLTIP_TAG), "name", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGameLargeBold")</OnInitialized>
                             <Anchor point="TOPLEFT" offsetX="42" />
                             <Dimensions x="262" y="32" />
                         </Control>
                         <Control name="$(parent)Zone" inherits="ZO_SortHeader">
-                            <OnInitialized>ZO_SortHeader_Initialize(self, GetString(SI_ACUR_COL_ZONE), "zoneName", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGameLargeBold")</OnInitialized>
+                            <OnInitialized>ZO_SortHeader_Initialize(self, GetString(SI_CHAT_CHANNEL_NAME_ZONE), "zoneName", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGameLargeBold")</OnInitialized>
                             <Anchor point="LEFT" relativeTo="$(parent)Name" relativePoint="RIGHT" offsetX="8" />
                             <Dimensions x="150" y="32" />
                         </Control>
@@ -94,7 +103,7 @@
                             <Dimensions x="90" y="32" />
                         </Control>
                         <Control name="$(parent)Reward" inherits="ZO_SortHeader">
-                            <OnInitialized>ZO_SortHeader_Initialize(self, GetString(SI_ACUR_COL_REWARD), "rewardOrder", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGameLargeBold")</OnInitialized>
+                            <OnInitialized>ZO_SortHeader_Initialize(self, GetString(SI_LEVEL_UP_REWARDS_GAMEPAD_REWARD_SECTION_HEADER_SINGULAR), "rewardOrder", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGameLargeBold")</OnInitialized>
                             <Anchor point="LEFT" relativeTo="$(parent)Expires" relativePoint="RIGHT" offsetX="8" />
                             <Dimensions x="236" y="32" />
                         </Control>
@@ -114,7 +123,9 @@
                 <Label name="$(parent)Summary" font="ZoFontGame" color="9A9A9A">
                     <Anchor point="BOTTOMLEFT" offsetX="2" />
                 </Label>
-                <Label name="$(parent)Hint" font="ZoFontGameSmall" color="9A9A9A" text="SI_ACUR_HINT">
+                <!-- Takes the room the summary leaves, and is the one cut short if that is too little. -->
+                <Label name="$(parent)Hint" font="ZoFontGameSmall" color="9A9A9A" text="SI_ACUR_HINT" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS" maxLineCount="1">
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Summary" relativePoint="BOTTOMRIGHT" offsetX="20" offsetY="-2" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-4" offsetY="-2" />
                 </Label>
             </Controls>

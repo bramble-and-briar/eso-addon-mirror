@@ -241,8 +241,9 @@ function A:InitSettings()
 		refresh()
 	end, tilesOnly)
 	-- the face and its look: the Meru-Sawa Style's; slows: the face's there, Ember's line here
+	-- size and place: the blue face's (the Meru-Sawa Style's) and the red one's (both designs)
 	local function noFace()
-		return self.sv.style ~= 2 or not self.sv.ccFace
+		return not ((self.sv.style == 2 and self.sv.ccFace) or self.sv.danger)
 	end
 	local function noSlows()
 		if self.sv.style == 2 then
@@ -254,6 +255,33 @@ function A:InitSettings()
 	slider("ccSize", " %", 10, ccLayout, noFace)
 	slider("ccX", " px", 10, ccLayout, noFace)
 	slider("ccY", " px", 10, ccLayout, noFace)
+	-- the dangerous skills: the red face and its own sound, both designs (CcFace.lua)
+	toggle("danger", function()
+		ccLayout()
+		refresh()
+	end)
+	local dangerItems = { { name = S.ccSoundNone, data = 0 } }
+	for i = 1, #self.DANGER_SOUNDS do
+		dangerItems[#dangerItems + 1] = { name = S["dangerSound" .. i], data = i }
+	end
+	panel:AddSetting({
+		type = L.ST_DROPDOWN,
+		label = S.dangerSound,
+		tooltip = S.dangerSoundTip,
+		disable = function()
+			return not self.sv.danger
+		end,
+		items = dangerItems,
+		getFunction = function()
+			return (dangerItems[(self.sv.dangerSound or 0) + 1] or dangerItems[1]).name
+		end,
+		setFunction = function(_, _, item)
+			if item and item.data then
+				self:Set("dangerSound", item.data)
+				self:PlayDangerSound()
+			end
+		end,
+	})
 	toggle("combatOnly", function()
 		self:WatchUpdateState()
 		self:TilesUpdateState()
@@ -299,23 +327,25 @@ function A:InitSettings()
 	slider("skillX", " px", 10, skillsLayout)
 	slider("skillY", " px", 10, skillsLayout)
 
-	-- Seething Fury's crystals, both designs (Fury.lua)
-	panel:AddSetting({ type = SECTION, label = S.furySection })
-	local function furyLayout()
-		self:FuryLayout()
+	-- the stack crystals, both designs (Crystals.lua): Seething Fury, then Bound Armaments
+	local function stacksLayout()
+		self:StacksLayout()
 	end
-	local function noFury()
-		return not self.sv.fury
+	for _, key in ipairs({ "fury", "bound" }) do
+		panel:AddSetting({ type = SECTION, label = S[key .. "Section"] })
+		local function off()
+			return not self.sv[key]
+		end
+		toggle(key, function()
+			stacksLayout()
+			refresh()
+		end)
+		toggle(key .. "Empty", stacksLayout, off)
+		slider(key .. "Warn", " s", 1, stacksLayout, off)
+		slider(key .. "Size", " %", 10, stacksLayout, off)
+		slider(key .. "X", " px", 10, stacksLayout, off)
+		slider(key .. "Y", " px", 10, stacksLayout, off)
 	end
-	toggle("fury", function()
-		furyLayout()
-		refresh()
-	end)
-	toggle("furyEmpty", furyLayout, noFury)
-	slider("furyWarn", " s", 1, furyLayout, noFury)
-	slider("furySize", " %", 10, furyLayout, noFury)
-	slider("furyX", " px", 10, furyLayout, noFury)
-	slider("furyY", " px", 10, furyLayout, noFury)
 
 	panel:AddSetting({ type = SECTION, label = S.emberSection })
 	slider("size", " %", 10, layout, emberOnly)

@@ -65,18 +65,58 @@ local function Rect(x, y, w, h, color, alpha, s)
     end
 end
 
-local function Begin()
-    rowCount = rowCount + 1
-    local row = rows[rowCount]
-    if not row then
-        row = { control = WINDOW_MANAGER:CreateControl(nil, win, CT_CONTROL), cells = {}, used = 0 }
-        row.control:SetDrawLevel(6)
-        row.control:SetDimensions(1, 1)
-        rows[rowCount] = row
-    end
-    row.used = 0
-    row.control:SetAlpha(1)
+-- Every line on the panel keeps its own row. When a new line pushes the others down, the
+-- others only move: their letters are not written again.
+local keyed, free = {}, {}
+local drawId, looseCount = 0, 0
+
+local function NewRow()
+    local row = { control = WINDOW_MANAGER:CreateControl(nil, win, CT_CONTROL), cells = {}, used = 0 }
+    row.control:SetDrawLevel(6)
+    row.control:SetDimensions(1, 1)
+    row.control:SetHidden(true)
+    rows[#rows + 1] = row
     return row
+end
+
+local function RowAlpha(row, alpha)
+    if row.alpha ~= alpha then
+        row.alpha = alpha
+        row.control:SetAlpha(alpha)
+    end
+end
+
+-- "key" says which line this is. Without one, lines are told apart by their order.
+local function Begin(key)
+    rowCount = rowCount + 1
+    if not key then
+        looseCount = looseCount + 1
+        key = looseCount
+    end
+    local row = keyed[key]
+    if row and row.drawId == drawId then row, key = nil, {} end        -- the same line twice
+    if not row then
+        row = table.remove(free) or NewRow()
+        row.key = key
+        keyed[key] = row
+    end
+    row.drawId, row.used = drawId, 0
+    RowAlpha(row, 1)
+    return row
+end
+
+-- Lines that are gone give their row back
+local function FreeRows()
+    for _, row in ipairs(rows) do
+        if row.key and row.drawId ~= drawId then
+            keyed[row.key], row.key = nil, nil
+            if row.shown then
+                row.shown = false
+                row.control:SetHidden(true)
+            end
+            free[#free + 1] = row
+        end
+    end
 end
 
 local function Finish(row, y, s)
@@ -298,15 +338,20 @@ end
 -- Kill rows get dimmer in small steps while a fight dies out. Only their brightness changes.
 local killRows = {}
 local function Fade()
-    local busy = false
+    local busy, over = false, false
     for _, fading in ipairs(killRows) do
-        local alpha = P.KillsAlpha(fading.keepId)
-        fading.control:SetAlpha(alpha)
-        if alpha > 0 and alpha < 1 then busy = true end
+        local alpha, soon = P.KillsAlpha(fading.keepId)
+        RowAlpha(fading.row, alpha)
+        if alpha <= 0 then over = true elseif soon then busy = true end
     end
     if not busy or win:IsHidden() then
         EVENT_MANAGER:UnregisterForUpdate(FADE)
         P.fading = false
+    end
+    -- take the empty line away at once instead of leaving a gap until the next check
+    if over then
+        P.TidyKills()
+        if P.cardsDirty then P.BuildCards() end
     end
 end
 
@@ -364,7 +409,7 @@ end
 
 -- Coloured name on the left, value on the right, like the stats panel
 local function StatRow(icon, iconColor, label, labelColor, value, valueColor, y, s, inner)
-    local row = Begin()
+    local row = Begin(icon .. label)
     if icon == "hammer" and ICON + (#label + #value + 1) * ADVANCE > inner then label = "" end
     PutIcon(row, 0, icon, iconColor, s)
     local x = PutText(row, ICON, label, labelColor, s, inner)
@@ -521,10 +566,10 @@ end
 -- "keepId" is nil for the total
 local function KillRow(kills, keepId, y, s, inner)
     if not next(kills) then return y end
-    local row = Begin()
+    local row = Begin("kills" .. (keepId or ""))
     if not P.preview then
-        row.control:SetAlpha(P.KillsAlpha(keepId))
-        killRows[#killRows + 1] = { control = row.control, keepId = keepId }
+        RowAlpha(row, (P.KillsAlpha(keepId)))
+        killRows[#killRows + 1] = { row = row, keepId = keepId }
     end
     PutIcon(row, 0, "swords", P.sv.colAttack, s)
     local x = PutText(row, ICON, "KILLS", P.sv.colAttack, s, inner)
@@ -536,7 +581,7 @@ end
 -- Only there while somebody has the bonus
 local function LowPopRow(list, y, s, inner)
     if #list == 0 then return y end
-    local row = Begin()
+    local row = Begin("low")
     local x = PutText(row, 0, "LOW POP", P.sv.colLowPop, s, inner)
     local right = inner
     for i = #list, 1, -1 do
@@ -554,7 +599,7 @@ end
 local BAR_EMPTY = { 0.3, 0.28, 0.36 }
 local function PopRow(pop, lowPop, label, y, s, inner)
     local sv = P.sv
-    local row = Begin()
+    local row = Begin("pop")
     local left = label and PutText(row, 0, "POP", sv.colLowPop, s, inner) + 3 or 0
     local low = {}
     for _, alliance in ipairs(sv.rowLowPop and lowPop or {}) do low[alliance] = true end
@@ -582,7 +627,7 @@ end
 -- Different players seen in the last 10 minutes, so the real number is higher
 local function ActiveRow(active, y, s, inner)
     if not next(active) then return y end
-    local row = Begin()
+    local row = Begin("seen")
     PutIcon(row, 0, "person", P.sv.colLowPop, s)
     local x = PutText(row, ICON, "SEEN", P.sv.colLowPop, s, inner) + 3
     local right = inner
@@ -600,7 +645,8 @@ local function Field(field, compact, y, s, inner)
     local sv = P.sv
     local kills = {}
     for _, side in ipairs(field.sides) do kills[side.alliance] = side.count end
-    local row = Begin()
+    local key = "field" .. (field.key or field.place)
+    local row = Begin(key)
     PutIcon(row, 0, field.icon, WHITE, s)
     if compact then
         local x = PutKills(row, kills, sv.colValue, s, ICON + 6 * ADVANCE, inner, true)
@@ -610,7 +656,7 @@ local function Field(field, compact, y, s, inner)
         if x + 3 + #field.sizeText * ADVANCE <= inner then PutRight(row, field.sizeText, sv.colFlag, s, inner) end
         Finish(row, y, s)
         y = y + LINE
-        row = Begin()
+        row = Begin(key .. "place")
         x = PutKills(row, kills, sv.colValue, s, ICON + 6 * ADVANCE, inner, true)
         PutText(row, ICON, field.place, sv.colText, s, x - 3)
     end
@@ -621,7 +667,8 @@ end
 local function Card(card, y, s, inner)
     local sv = P.sv
     local owner = P.Alliance(card.owner)
-    local row = Begin()
+    local key = "card" .. (card.keepId or card.name)
+    local row = Begin(key)
     PutIcon(row, 0, card.icon, owner.color, s)
     local status = sv.showWords and card.status or ""
     local statusColor = P.ALLIANCE[card.side] and P.ALLIANCE[card.side].color or sv.colFlag
@@ -630,7 +677,7 @@ local function Card(card, y, s, inner)
         if status ~= "" then
             Finish(row, y, s)
             y = y + LINE
-            row = Begin()
+            row = Begin(key .. "status")
             PutText(row, 0, status, statusColor, s, inner)
         end
     else
@@ -651,7 +698,7 @@ local function Card(card, y, s, inner)
     end
 
     if sv.showSiege and card.siege and #card.siege > 0 then
-        row = Begin()
+        row = Begin(key .. "siege")
         local x = 0
         for _, side in ipairs(card.siege) do
             local color = P.Alliance(side.alliance).color
@@ -668,7 +715,7 @@ local function Card(card, y, s, inner)
     local people, onFlag = sv.showPeople and card.people or {}, sv.showOnFlag and card.onFlag
     if onFlag and (#tostring(onFlag.holding) + #tostring(onFlag.against) + 3) * ADVANCE > inner then onFlag = nil end
     if #people > 0 or onFlag then
-        row = Begin()
+        row = Begin(key .. "people")
         local limit = inner
         if onFlag then
             local f = onFlag
@@ -765,7 +812,8 @@ end
 local function CompactCard(card, y, s, inner)
     local sv = P.sv
     local color = P.Alliance(card.owner).color
-    local row = Begin()
+    local key = "small" .. (card.keepId or card.name)
+    local row = Begin(key)
     PutIcon(row, 0, card.icon, color, s)
     local x = PutText(row, ICON, card.name, sv.colText, s, inner)
     local status = sv.showWords and CompactStatus(card.status or "") or ""
@@ -784,7 +832,7 @@ local function CompactCard(card, y, s, inner)
     end
     local siege, people, kills = sv.showSiege and card.siege or {}, sv.showPeople and card.people or {}, sv.showKills and next(card.kills)
     if #siege > 0 or #people > 0 or kills then
-        row = Begin()
+        row = Begin(key .. "more")
         local right = inner
         if kills then
             right = PutKills(row, card.kills, sv.colValue, s, ICON, inner, true) - ICON
@@ -820,8 +868,8 @@ local previewDefend = {
 P.previewPop = { [ALLIANCE_ALDMERI_DOMINION] = 3, [ALLIANCE_EBONHEART_PACT] = 1, [ALLIANCE_DAGGERFALL_COVENANT] = 2 }
 P.previewActive = { [ALLIANCE_ALDMERI_DOMINION] = 84, [ALLIANCE_EBONHEART_PACT] = 31, [ALLIANCE_DAGGERFALL_COVENANT] = 62 }
 P.previewFields = {
-    { icon = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT }, size = 3, sizeText = "HUGE FIGHT", place = "BRUMA OUTSKIRTS", sides = { { alliance = ALLIANCE_EBONHEART_PACT, count = 41 }, { alliance = ALLIANCE_DAGGERFALL_COVENANT, count = 33 }, { alliance = ALLIANCE_ALDMERI_DOMINION, count = 27 } } },
-    { icon = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT }, size = 2, sizeText = "BIG FIGHT", place = "ALESSIA OUTSKIRTS", sides = { { alliance = ALLIANCE_ALDMERI_DOMINION, count = 18 }, { alliance = ALLIANCE_EBONHEART_PACT, count = 11 } } },
+    { icon = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT }, size = 5, sizeText = "ZERG FIGHT", place = "BRUMA OUTSKIRTS", sides = { { alliance = ALLIANCE_EBONHEART_PACT, count = 41 }, { alliance = ALLIANCE_DAGGERFALL_COVENANT, count = 33 }, { alliance = ALLIANCE_ALDMERI_DOMINION, count = 27 } } },
+    { icon = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT }, size = 3, sizeText = "BIG FIGHT", place = "ALESSIA OUTSKIRTS", sides = { { alliance = ALLIANCE_ALDMERI_DOMINION, count = 7 }, { alliance = ALLIANCE_EBONHEART_PACT, count = 5 } } },
     { icon = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_DAGGERFALL_COVENANT }, size = 1, sizeText = "SMALL FIGHT", place = "CROPSFORD", sides = { { alliance = ALLIANCE_DAGGERFALL_COVENANT, count = 5 }, { alliance = ALLIANCE_ALDMERI_DOMINION, count = 2 } } },
 }
 local function Preview()
@@ -834,7 +882,7 @@ local function Preview()
         { "logPop", "person", a.color, { { "AD", a.color }, { " HAS GAINED A BAR", T } }, nil, "REINFORCEMENTS HAVE ARRIVED!" },
         { "logAttack", "swords", sv.colAttack, { { "ROEBECK", a.color }, { " UNDER ATTACK", sv.colAttack } } },
         { "logOff", "tick", P.TICK_GREEN, { { "O-TICK +6,000 ", sv.colOff }, { "ASH", T } } },
-        { "logField", P.previewFields[1].icon, e.color, { { "EP", e.color }, { " V ", sv.colAge }, { "DC", d.color }, { " V ", sv.colAge }, { "AD", a.color }, { " HUGE FIGHT", sv.colFlag } }, nil, "IN BRUMA OUTSKIRTS" },
+        { "logField", P.previewFields[1].icon, e.color, { { "EP", e.color }, { " V ", sv.colAge }, { "DC", d.color }, { " V ", sv.colAge }, { "AD", a.color }, { " ZERG FIGHT", sv.colFlag } }, nil, "IN BRUMA OUTSKIRTS" },
         { "logKeeps", "keep", d.color, { { "DC", d.color }, { " TOOK ASH FROM ", T }, { "AD", a.color } }, D },
         { "logScrolls", nil, a.color, { { "@METRO", e.color }, { " HAS TAKEN ", T }, { "", a.color, icon = "scroll" }, { "MNEM", a.color } } },
         { "logHammer", "hammer", a.color, { { "@SMASHY", a.color }, { " HAS HAMMER", sv.colHammer } } },
@@ -842,10 +890,13 @@ local function Preview()
         { "logFight", "swords", sv.colValue, { { "ASH KILLS ", T }, { "64 DC ", d.color }, { "41 AD", a.color } } },
         { "logResources", "mill", a.color, { { "AD", a.color }, { " TOOK ALESSIA MILL FROM ", T }, { "EP", e.color } }, AD },
         { "logHeld", "shield", e.color, { { "EP", e.color }, { " HELD ARRIUS", T } }, E },
-        { "logEmperor", "crown", d.color, { { "@KINGPIXEL", d.color }, { " IS EMPEROR", T } } },
+        { "logEmperor", "crown", d.color, { { "BURRITO633", d.color }, { " CROWNED EMP! GGS", sv.colFlag } } },
         { "logOutposts", "outpost", e.color, { { "EP", e.color }, { " TOOK SEJANUS FROM ", T }, { "DC", d.color } }, E },
         { "logTowns", "town", a.color, { { "AD", a.color }, { " TOOK VLASTARUS FROM ", T }, { "EP", e.color } }, AD },
         { "logScrollCaps", nil, e.color, { { "DC", d.color }, { " CAPPED ", T }, { "", e.color, icon = "scroll" }, { "GHARTOK", e.color }, { " AT ASH", T } } },
+        { "logCallouts", "callout", e.color, { { "@MINA", sv.colValue }, { " HAS SPOTTED", sv.colAge }, { " 3 EP", e.color }, { " FD", sv.colFlag }, { " GLADE!", T } } },
+        { "logCrossings", "bridge", sv.colAttack, { { "ALESSIA BRIDGE", T }, { " DESTROYED!", sv.colAttack } } },
+        { "logCamps", "camp", d.color, { { "ALESWELL CAMP", d.color }, { " PLACED!", T } } },
         { "logLowPop", "lowpop", e.color, { { "EP", e.color }, { " HAS LOW POP BONUS", T } } },
         { "logGates", "gate", T, { { "GATE OF ALTADOON OPEN", T } } },
     }
@@ -903,6 +954,7 @@ function P.Draw()
     local inner = innerUnits / s
     LINE, BAR_H, SIEGE, PAD = 13 + sv.spacing, compact and math.max(6, math.floor(sv.barHeight * 0.6)) or sv.barHeight, sv.siegeSize, EDGE
     rowCount, solidCount, barCount = 0, 0, 0
+    drawId, looseCount = drawId + 1, 0
     killRows = {}
     P.wantGlide = false
     P.alertRow = nil
@@ -923,7 +975,7 @@ function P.Draw()
         local parts = P.alertNow and P.alertNow.parts
         if not parts then return end
         Use(math.min(sv.sizeAlert, 100 * innerUnits / base / PartsWidth(parts)))
-        local row = Begin()
+        local row = Begin("alert")
         PutParts(row, math.max(0, (inner - PartsWidth(parts)) / 2), parts, s, inner + 1)
         Finish(row, y, s)
         P.alertRow = row
@@ -935,7 +987,7 @@ function P.Draw()
     if sv.showTitle and not compact then
         local title = P.TITLES[sv.title] or P.TITLES[1]
         Use(math.min(sv.sizeTitle, 100 * innerUnits / base / (#title * ADVANCE + 1)))
-        local row = Begin()
+        local row = Begin("title")
         PutText(row, math.floor((inner - #title * ADVANCE) / 2), title, sv.colTitle, s, inner, 0)
         Finish(row, y, s)
         y = y + 11
@@ -1020,7 +1072,7 @@ function P.Draw()
     if not sv.newestTop then first, last, step = #show, 1, -1 end
     for i = first, last, step do
         local entry = show[i]
-        local row = Begin()
+        local row = Begin(entry)
         local x = 0
         if sv.showAge and not compact then
             PutText(row, 0, Age(entry, now), sv.colAge, s, inner)
@@ -1035,7 +1087,7 @@ function P.Draw()
         Finish(row, y, s)
         y = y + LINE
         if noted[entry] then
-            row = Begin()
+            row = Begin(entry.parts)
             PutText(row, x, entry.note, sv.colAge, s, inner)
             Finish(row, y, s)
             y = y + LINE
@@ -1070,11 +1122,7 @@ function P.Draw()
         end
     end
 
-    for i = rowCount + 1, #rows do
-        if not rows[i].shown then break end
-        rows[i].shown = false
-        rows[i].control:SetHidden(true)
-    end
+    FreeRows()
     for i = solidCount + 1, #solids do
         if not solids[i].shown then break end
         solids[i].shown = false
@@ -1105,6 +1153,7 @@ function P.Draw()
         win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, left, up)
     end
     P.drawnAt = GetFrameTimeSeconds()
+    P.drawnReal, P.stale = not P.preview, false     -- what is on screen now is not the example
     if P.wantGlide then P.StartGlide() end
 end
 
@@ -1142,13 +1191,14 @@ local function BlinkAlert()
         count = count + 1
         local alpha = (count % 2 == 1 and count < 6) and 0.25 or 1
         alert:SetAlpha(alpha)
-        if P.alertRow then P.alertRow.control:SetAlpha(alpha) end
+        if P.alertRow then RowAlpha(P.alertRow, alpha) end
         if count >= 6 then EVENT_MANAGER:UnregisterForUpdate(id) end
     end)
 end
 
 local function NextAlert()
-    P.alertNow = table.remove(queue, 1)
+    -- with the map or a menu open the rest waits until you are back
+    P.alertNow = queue[1] and (P.hudShown or queue[1].test) and table.remove(queue, 1) or nil
     P.alertId = (P.alertId or 0) + 1
     alert:SetHidden(true)
     local now, mine = P.alertNow, P.alertId
@@ -1162,13 +1212,23 @@ local function NextAlert()
     if not win:IsHidden() then P.Draw() end
 end
 
--- "setting" is the switch that turns this kind of warning on or off
-function P.Alert(setting, parts, test)
+-- "setting" is the switch that turns this kind of warning on or off. A warning with the same
+-- "key" as an older one replaces it, so you never read old news about the same thing.
+function P.Alert(setting, parts, test, key)
     if not alert or not P.sv[setting] then return end
     if parts[1].icon == nil and parts[1][1]:sub(1, 1) == "@" then parts[1].shrink = true end
     if test then queue, P.alertNow = {}, nil end
+    for i = #queue, 1, -1 do
+        if key and queue[i].key == key then table.remove(queue, i) end
+    end
     if #queue >= 4 then table.remove(queue, 1) end
-    queue[#queue + 1] = { parts = parts, test = test, time = GetFrameTimeSeconds() }
+    local new = { parts = parts, test = test, key = key, time = GetFrameTimeSeconds() }
+    if key and P.alertNow and P.alertNow.key == key and P.hudShown then
+        table.insert(queue, 1, new)
+        NextAlert()
+        return
+    end
+    queue[#queue + 1] = new
     -- with the map or a menu open it waits until you are back
     if not P.alertNow and (P.hudShown or test) then NextAlert() end
 end
@@ -1182,26 +1242,30 @@ end
 local function Blink()
     local id = P.name .. "Blink"
     EVENT_MANAGER:UnregisterForUpdate(id)
-    if P.blinkRow then P.blinkRow.control:SetAlpha(1) end
+    if P.blinkRow and P.blinkRow ~= P.newestRow then RowAlpha(P.blinkRow, 1) end
     P.blinkRow = P.newestRow
     if not P.blinkRow then return end
     local count = 0
     EVENT_MANAGER:RegisterForUpdate(id, 120, function()
         count = count + 1
-        -- the line can move to another row while it blinks
-        if P.blinkRow ~= P.newestRow then
-            P.blinkRow.control:SetAlpha(1)
-            P.blinkRow = P.newestRow or P.blinkRow
+        local row = P.blinkRow
+        -- the line is gone or a newer one took over
+        if row ~= P.newestRow or count >= 6 then
+            EVENT_MANAGER:UnregisterForUpdate(id)
+            if row.drawId == drawId then RowAlpha(row, 1) end
+            return
         end
-        P.blinkRow.control:SetAlpha((count % 2 == 1 and count < 6) and 0.25 or 1)
-        if count >= 6 then EVENT_MANAGER:UnregisterForUpdate(id) end
+        RowAlpha(row, count % 2 == 1 and 0.25 or 1)
     end)
 end
 
 -- However many things happen at once, the panel redraws at most 5 times a second
 function P.Redraw(isNew)
     if not win then return end
-    if win:IsHidden() then return end
+    if win:IsHidden() then
+        P.stale = true          -- drawn when you are back
+        return
+    end
     P.wantBlink = P.wantBlink or isNew
     if P.pending then return end
     P.pending = true
@@ -1211,16 +1275,45 @@ function P.Redraw(isNew)
         P.pending = false
         local blink = P.wantBlink
         P.wantBlink = false
-        if win:IsHidden() then return end
+        if win:IsHidden() then
+            P.stale = true
+            return
+        end
         P.Draw()
         if blink and P.sv.blink and not P.preview then Blink() end
     end, math.max(20, math.min(200, wait)))
 end
 
-function P.UpdateVisible()
+-- Closing the map is the busiest moment there is: the game saves your profile right then. So the
+-- panel comes back as it was, and what changed in the meantime is drawn a moment later.
+local BACK_MS = 400
+local function ComeBack()
+    if P.comingBack then return end
+    P.comingBack = true
+    zo_callLater(function()
+        P.comingBack = false
+        if win:IsHidden() or P.preview then return end
+        if P.cardsDirty then P.BuildCards() end
+        if not P.alertNow then ShowWaiting() end
+        if P.stale then P.Draw() end
+        P.StartFade()
+    end, BACK_MS)
+end
+
+function P.IsHidden() return not win or win:IsHidden() end
+
+-- "back" means a map or menu just closed
+function P.UpdateVisible(back)
     local show = P.preview or (P.sv.enabled and P.active and P.hudShown)
     win:SetHidden(not show)
-    if show then
+    -- the one outside the box goes away and comes back together with it
+    if alert and P.alertNow and not P.alertNow.test and P.sv.alertPlace >= 3 then
+        if show then ShowOutside(P.alertNow.parts) else alert:SetHidden(true) end
+    end
+    if show and back and P.drawnReal and not P.preview then
+        ComeBack()
+    elseif show then
+        if P.cardsDirty and P.active then P.BuildCards() end
         P.Draw()
         if not P.preview then P.StartFade() end
     elseif P.gliding then
@@ -1236,6 +1329,29 @@ function P.SetPreview(on)
     end
     P.preview = on
     P.UpdateVisible()
+end
+
+-- Makes the pieces for a full panel behind the loading screen, so none have to be made in a fight
+function P.Warm()
+    if P.warm then return end
+    P.warm = true
+    local sv = P.sv
+    local letters = math.min(45, math.ceil(sv.compact and sv.compactWidth or sv.width))
+    for _ = #rows + 1, sv.compact and 14 or 30 do
+        local row = NewRow()
+        for i = 1, letters - 8 do
+            row.cells[i] = { t = NewTexture(row.control, 7) }
+            row.cells[i].t:SetHidden(true)
+        end
+        free[#free + 1] = row
+    end
+end
+
+-- How many letters fit on one log line
+function P.LogRoom()
+    local sv = P.sv
+    local width = (sv.compact and sv.compactWidth or sv.width) * 100 / sv.sizeLog
+    return math.floor(width - (sv.showAge and not sv.compact and 3.5 or 0) - (sv.showIcons and ICON / ADVANCE or 0))
 end
 
 function P.InitDraw()
@@ -1263,8 +1379,8 @@ function P.InitDraw()
         else
             return
         end
-        P.UpdateVisible()
-        if P.hudShown then ShowWaiting() end
+        P.UpdateVisible(true)
+        if P.hudShown and not P.comingBack then ShowWaiting() end
     end
     HUD_SCENE:RegisterCallback("StateChange", OnScene)
     HUD_UI_SCENE:RegisterCallback("StateChange", OnScene)

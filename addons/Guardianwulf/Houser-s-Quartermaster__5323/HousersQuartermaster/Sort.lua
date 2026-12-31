@@ -139,7 +139,7 @@ function S.Plan(quiet)          -- quiet: a look only, nothing is written down
     end
     S.AddPack(moves, homes, kinds)
     if not quiet and S.CanRead() then         -- away from home the chests can't be read: his notes stay as they were
-        HQ.Yard.NoteStores(homes, kinds, S.open)
+        HQ.Yard.NoteStores(homes, kinds, S.open, S.swaps)
         S.NoteSpill()
     end
     return moves, homes
@@ -211,6 +211,39 @@ local function NoRoom() return S.NoRoom() end
 -- Furnishings you carry yourself: beside their own kind if there is any, otherwise into the
 -- chest with the most room. Never food, potions or anything else of yours.
 function S.PackList() return HQ.ListPack(false) end
+-- A stack takes one space in a chest however many are in it, but on the floor of a storehouse every piece takes its own.
+-- So a kind you have only one of may step out for a kind you have several of. Chests and bank only: the vault is left as it is.
+local function Singles()
+    local total, list, inBag = {}, {}, {}
+    for _, bag in ipairs(HomeBags()) do
+        HQ.EachSlot(bag, function(slot)
+            local stack = GetSlotStackSize(bag, slot)
+            if stack > 0 then local key = HQ.ItemKey(bag, slot); total[key] = (total[key] or 0) + stack end
+        end)
+    end
+    for _, bag in ipairs(HomeBags()) do
+        local set = HQ.sv.chests[bag]
+        if bag ~= BAG_FURNITURE_VAULT and (not set or set.furnishings) then
+            HQ.EachSlot(bag, function(slot)
+                if GetSlotStackSize(bag, slot) == 1 and IsItemPlaceableFurniture(bag, slot) and not IsItemPlayerLocked(bag, slot) then
+                    local key = HQ.ItemKey(bag, slot)
+                    if total[key] == 1 and PackCount(key) == 0 then
+                        list[#list + 1] = { bag = bag, slot = slot, key = key, name = zo_strformat("<<1>>", GetItemName(bag, slot)),
+                            boundOnly = set and set.boundOnly or false }
+                        inBag[bag] = (inBag[bag] or 0) + 1
+                    end
+                end
+            end)
+        end
+    end
+    table.sort(list, function(a, b)       -- the store with the most of them first: fewer to open
+        if inBag[a.bag] ~= inBag[b.bag] then return inBag[a.bag] > inBag[b.bag] end
+        if a.bag ~= b.bag then return a.bag < b.bag end
+        return a.slot < b.slot
+    end)
+    return list
+end
+
 S.BANK_KEEP = 10            -- bank spaces he never fills with new kinds of furnishings
 function S.AddPack(moves, homes, kinds)
     -- homeless: bound, or no guild warehouse. spill: the warehouse has a space for it. over: it has not.
@@ -225,10 +258,14 @@ function S.AddPack(moves, homes, kinds)
     local function VaultTakes()
         return IsESOPlusSubscriber() and IsCollectibleUnlocked(GetCollectibleForBag(BAG_FURNITURE_VAULT))
     end
-    -- bound pieces first, because only your home can take them; then the biggest piles
+    local singles = Singles()
+    local floor = HQ.Yard.Here()           -- only where the single pieces can be set down afterwards
+    if floor and IsHouseListed(floor) then floor = nil end
+    -- what you have several of comes first; then bound pieces, because only your home can take them; then the biggest piles
     local mine = {}
     for i, item in ipairs(S.leavePack and {} or S.PackList()) do mine[i] = item; item.at = i end
     table.sort(mine, function(a, b)
+        if (a.count > 1) ~= (b.count > 1) then return a.count > 1 end
         if (a.bound == true) ~= (b.bound == true) then return a.bound == true end
         if a.count ~= b.count then return a.count > b.count end
         return a.at < b.at
@@ -236,9 +273,9 @@ function S.AddPack(moves, homes, kinds)
     for _, item in ipairs(mine) do
         local key = HQ.ItemKey(BAG_BACKPACK, item.slot)
         local _, max = GetSlotStackSize(BAG_BACKPACK, item.slot)
-        local home, to = homes[key] or now[key], nil
+        local home, to, after = homes[key] or now[key], nil, nil
         if home and item.count <= home.room then
-            to = home.to
+            to, after = home.to, home.after
             home.room = home.room - item.count
         else
             local best = 0
@@ -270,6 +307,19 @@ function S.AddPack(moves, homes, kinds)
                 now[key] = { to = to, room = max - item.count }
             end
         end
+        if not to and floor and item.count > 1 then
+            for i, one in ipairs(singles) do
+                if item.bound or not one.boundOnly then
+                    table.remove(singles, i)
+                    to = one.bag
+                    after = { key = one.key, name = one.name, count = 1, out = true,
+                        from = one.bag, slot = one.slot, to = BAG_BACKPACK, state = "waiting" }
+                    moves[#moves + 1] = after
+                    now[key] = { to = to, room = max - item.count, after = after }
+                    break
+                end
+            end
+        end
         if not to then
             -- home first; only what fits nowhere at home may go to your own guild warehouse, and never a bound piece
             if HQ.Warehouse.GuildName() and not item.bound then
@@ -287,10 +337,11 @@ function S.AddPack(moves, homes, kinds)
         if to then
             moves[#moves + 1] = {
                 key = key, name = item.name, count = item.count, pack = true,
-                from = BAG_BACKPACK, slot = item.slot, to = to, state = "carried",
+                from = BAG_BACKPACK, slot = item.slot, to = to, state = "carried", after = after,
             }
         end
     end
+    S.swaps = #singles
     -- spaces still open for a new kind of furnishing afterwards; the bank is left out on purpose
     S.open = VaultTakes() and GetBagSize(BAG_FURNITURE_VAULT) > 0 and Free(BAG_FURNITURE_VAULT) or 0
     for _, bag in ipairs(HQ.HOUSE_BAGS) do
@@ -376,9 +427,10 @@ function S.Offer()
     S.offered, S.standing = nil, true
     local moves, homes = S.Plan()
     S.homeSpaces, S.otherMoves, S.packPieces = 0, 0, 0
-    local such, told = {}, {}
+    local such, told, step = {}, {}, {}
     for _, m in ipairs(moves) do
-        if m.pack then S.packPieces = S.packPieces + m.count else S.homeSpaces = S.homeSpaces + 1 end
+        if m.out then step[#step + 1] = m.name
+        elseif m.pack then S.packPieces = S.packPieces + m.count else S.homeSpaces = S.homeSpaces + 1 end
         if m.other then
             S.otherMoves = S.otherMoves + 1
             if not told[m.key] and #such < 3 then told[m.key] = true; such[#such + 1] = m.name end
@@ -408,6 +460,10 @@ function S.Offer()
             .. (S.packPieces > 0 and "\n\n" .. HQ.Say("offerpacktoo", { n = Pieces(S.packPieces) }) or "")
     else
         S.offered = HQ.Say("offerpack", { n = Pieces(S.packPieces), list = visits })
+    end
+    if #step > 0 then
+        local names = table.concat(step, ", ", 1, math.min(3, #step)) .. (#step > 3 and " and " .. (#step - 3) .. " more" or "")
+        S.offered = S.offered .. "\n\n" .. HQ.Say("offerswap", { n = HQ.Plural(#step, "single piece", "single pieces"), list = names })
     end
     S.offered = S.offered .. (S.otherMoves > 0 and "\n\n" .. HQ.Say("offerothers", { free = Spaces(S.otherMoves), list = table.concat(such, ", ") }) or "")
         .. (NoRoom() and "\n\n" .. NoRoom() or "")
@@ -572,6 +628,12 @@ local function End(line)
     for _, m in ipairs(HQ.sort.moves) do
         if m.state == "carried" or m.state == "left" then left[#left + 1] = m.count .. " " .. m.name end
     end
+    local out = {}
+    for _, m in ipairs(HQ.sort.moves) do if m.state == "out" then out[#out + 1] = m.name end end
+    if #out > 0 then
+        Say("Taken out to make room, and in your pack now: " .. table.concat(out, ", ") .. ".")
+        line = line .. " " .. HQ.Say("swapped", { n = HQ.Plural(#out, "single piece", "single pieces") })
+    end
     -- a few by name; the whole list goes to the chat window, or it would fill the screen
     if #left > LEFT_NAMED then
         Say("Still in your pack: " .. table.concat(left, ", ") .. ".")
@@ -639,6 +701,11 @@ function Pause()
         end
         if #wont > 0 then line = (line and line .. " " or "") .. HQ.Say("wontstack", { list = table.concat(wont, ", ") }) end
         if #no > 0 then line = (line and line .. " " or "") .. HQ.Say("wontmove", { list = table.concat(no, ", ") }) end
+        -- only when all went well and nothing is left to do
+        if line and #wont + #no == 0 and not errand and not job.gaveUp and Count("left") == 0 then
+            local game = HQ.GameWord()
+            if game then line = line .. "\n\n" .. game end
+        end
         line = line or HQ.Say(job.gaveUp and "sortrefused" or Count("left") > 0 and "sortpart" or "sortnothing")
         return End(line .. (errand and "\n\n" .. errand or ""))
     end
@@ -659,6 +726,7 @@ function Pause()
     if job.saidBag ~= nextBag or job.saidStopping ~= job.stopping then
         job.saidBag, job.saidStopping = nextBag, job.stopping
         local line = HQ.Say(job.stopping and "sortstopping" or "nextchest", { chest = HQ.PlaceName(nextBag) })
+        if nextBag == BAG_BANK and HQ.Circle.BankerWaits() then line = line .. " " .. HQ.Say("bankercall") end
         -- his first words stay above the first store, or they would be gone before you could read them
         if job.opening and not job.stopping then line = job.opening .. "\n\n" .. line end
         job.opening = nil
@@ -718,7 +786,11 @@ local function Settle(w)
                 end
                 return true
             end
-        elseif Holds(BAG_BACKPACK, w.toSlot, m.key, m.count) then m.state = "carried"; return true end
+        elseif Holds(BAG_BACKPACK, w.toSlot, m.key, m.count) then
+            if m.out and GetSlotStackSize(m.from, m.slot) > 0 then return false end      -- its space is needed next
+            m.state = m.out and "out" or "carried"
+            return true
+        end
     elseif w.kind == "put" then
         if GetSlotStackSize(BAG_BACKPACK, w.fromSlot) < w.before and GetSlotStackSize(w.toBag, w.toSlot) > w.destBefore then
             m.state = "done"
@@ -750,7 +822,7 @@ end
 -- one step for the open chest; false when there is nothing left to do at it
 local function Step(bag)
     for _, m in ipairs(HQ.sort.moves) do                         -- 1. put down what belongs here
-        if m.state == "carried" and HQ.Place(m.to) == bag then
+        if m.state == "carried" and HQ.Place(m.to) == bag and not (m.after and m.after.state == "waiting") then
             local from = PackSlot(m)
             if m.to == BAG_GUILDBANK then
                 if from and GetSlotStackSize(BAG_BACKPACK, from) == m.count and GetNumBagFreeSlots(BAG_GUILDBANK) > 0 then

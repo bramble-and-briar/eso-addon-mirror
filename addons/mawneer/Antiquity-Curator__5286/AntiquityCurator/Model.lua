@@ -92,7 +92,7 @@ end
 
 local function ZoneName(zoneId)
     if zoneId == 0 then
-        return GetString(SI_ACUR_ANY_ZONE)
+        return GetString(SI_GROUP_FINDER_ENTRY_ANY_ZONE)
     end
     return zo_strformat(SI_ZONE_NAME, GetZoneNameById(zoneId))
 end
@@ -106,6 +106,7 @@ local function GetStatic(antiquityId)
     local isFragment = setId ~= 0
 
     -- A fragment's own reward is empty; what it works towards is the set's.
+    -- 0 when there is none.
     local rewardId = isFragment and GetAntiquitySetRewardId(setId) or GetAntiquityRewardId(antiquityId)
     local reward = Model.DescribeReward(rewardId)
 
@@ -121,6 +122,7 @@ local function GetStatic(antiquityId)
         isFragment   = isFragment,
         setId        = setId,
         setName      = isFragment and zo_strformat(SI_ANTIQUITY_SET_NAME_FORMATTER, GetAntiquitySetName(setId)) or "",
+        rewardId     = rewardId,
         reward       = reward,
         rewardKind   = ACUR.Classify.RewardKind(reward),
         rewardName   = reward.name or "",

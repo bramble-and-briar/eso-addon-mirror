@@ -18,7 +18,7 @@
     "FlobotsBlameGame"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4920/",
-  "fingerprint": "1be8cc65643c5392de59069b3d0bdf36ce66b1e37c5bb5699768772ab181851f",
+  "fingerprint": "31423df9b5ddc027ecf7dd6d73f272529ec2d0ed924f71ee58babbe1fc7ed728",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +26,11 @@
   "source_id": "4920",
   "source_url": "https://www.esoui.com/downloads/info4920-FlobotsBlameGame.html",
   "stats": {
-    "downloads": 8,
+    "downloads": 96,
     "favorites": 0,
-    "monthly_downloads": 4
+    "monthly_downloads": 26
   },
   "title": "Flobot's Blame Game",
-  "updated_at": 1791306287000,
-  "version": "2026-10-06"
+  "updated_at": 1798640542000,
+  "version": "1.2.0"
 }

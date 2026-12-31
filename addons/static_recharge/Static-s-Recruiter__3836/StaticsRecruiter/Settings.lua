@@ -31,7 +31,6 @@ Description:	Initializes all of the variables and tables.
 function Settings.Initialize()
   Settings.eventSpace = "SRSettings"
 
-  Settings.LoadProfile(SR.SV.selectedProfile)
 	Settings.CreateSettingsPanel()
 
 	-- Event Registrations
@@ -229,7 +228,7 @@ function Settings.CreateSettingsPanel()
 		choices = Settings.GetProfileNamesList(),
     choicesValues = Settings.GetProfilesList(),
     getFunc = function() return SR.SV.selectedProfile end,
-    setFunc = function(value) Settings.LoadProfile(value) SR.SV.selectedProfile = value end,
+    setFunc = function(value) SR.SV.selectedProfile = value end,
     width = "half",
 		disabled = function() return SR.autoStarted end,
 		reference = "StaticsRecruiter_SelectedProfileDropdownSelectionBox",
@@ -295,7 +294,6 @@ function Settings.CreateSettingsPanel()
         for index, value in pairs(SR.Zones.Data) do
           SR.SV.Profiles[SR.SV.selectedProfile].Zones[value.zoneID] = var
         end
-        Settings.Update()
       end
     end,
     tooltip = "Force all of the below options to either on or off. Select '-' to do nothing.", -- or string id or function returning a string (optional)
@@ -460,19 +458,6 @@ end
 
 
 --[[------------------------------------------------------------------------------------------------
-Settings.LoadProfile(profile)
-Inputs:				profile 				- The profile to load.
-Outputs:			None
-Description:	Loads the selected profile.
-------------------------------------------------------------------------------------------------]]--
-function Settings.LoadProfile(profile)
-	for i,v in pairs(SR.Zones.Data) do
-		SR.Zones[v.zoneID] = SR.SV.Profiles[profile].Zones[v.zoneID]
-	end
-end
-
-
---[[------------------------------------------------------------------------------------------------
 Settings.CreateProfile()
 Inputs:				None
 Outputs:			None
@@ -487,7 +472,6 @@ function Settings.CreateProfile()
   }
 	table.insert(SR.SV.Profiles, new)
 	SR.SV.selectedProfile = #SR.SV.Profiles
-	Settings.LoadProfile(SR.SV.selectedProfile)
 	Settings.Update()
 end
 
@@ -502,7 +486,6 @@ function Settings.DeleteProfile(profile)
 	if #SR.SV.Profiles == 1 then SR.Chat:Msg("Cannot delete last profile. Create another profile first.") return end
 	table.remove(SR.SV.Profiles, profile)
 	SR.SV.selectedProfile = 1
-	Settings.LoadProfile(SR.SV.selectedProfile)
 	Settings.Update()
 end
 

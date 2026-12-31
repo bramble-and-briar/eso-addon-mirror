@@ -1,0 +1,66 @@
+CZ COMPANION RAPPORT — COPYRIGHT, CREDITS & DISCLAIMER
+Author: @CZminus | Version 1.0.9
+
+ZOS REQUIRED COPYRIGHT DISCLOSURE
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+INDEPENDENT FAN PROJECT / THIRD-PARTY RIGHTS
+CZ Companion Rapport is an independently developed, free, non-commercial
+fan-made ESO user-interface add-on. It is not endorsed, approved, sponsored
+by, or affiliated with ZeniMax Online Studios, ZeniMax Media Inc., Bethesda,
+Warhorse Studios, or any other rights holder.
+
+The medieval notification concept pays homage to the reputation notification
+aesthetic of Kingdom Come: Deliverance II by Warhorse Studios. Kingdom Come:
+Deliverance II and its associated names, trademarks, logos, and characters
+belong to their respective rights holders. No proprietary game sprites,
+textures, source code, logos, in-game fonts, music, or sound recordings
+from that game are included. The two face illustrations were created
+specifically for this independent add-on using AI-assisted artwork.
+The resemblance is a visual homage, not a claim to official assets.
+This notice does not grant any third-party intellectual property rights.
+
+AI DISCLOSURE AND CREDITS
+AI-assisted development: AI was used for reference research, Lua code
+generation and refinement, original face illustration, text texture production
+and automated regression checks. The author is responsible for the add-on and
+its maintenance; feedback and corrections are welcome.
+
+- ZeniMax Online Studios: ESO public UI API and native loot history behavior,
+  consulted for the rapport-event signature and the presentation-only hook.
+  https://github.com/esoui/esoui/blob/live/ESOUIDocumentation.txt
+  https://github.com/esoui/esoui/blob/live/esoui/ingame/zo_loot/loothistory_shared.lua
+  https://github.com/esoui/esoui/blob/live/esoui/ingame/zo_loot/loothistory_manager.lua
+  No native game source files are redistributed.
+- Warhorse Studios: aesthetic inspiration from Kingdom Come: Deliverance II.
+  https://www.kingdomcomerpg.com/
+  Visual references from gameplay screenshots were used for design research,
+  including the comparison screenshot supplied by the author. No reference
+  screenshots are bundled in the add-on.
+  Additional gameplay screenshot references:
+  Neoseeker (Forbidden Fruit walkthrough):
+  https://cdn.staticneo.com/ew/8/87/Kingdom_Come_Deliverance_Forbidden_Fruit_16.jpg
+  Deltia's Gaming (Help Klara get to the wounded prisoners):
+  https://static.deltiasgaming.com/2025/02/help-klara-get-to-the-wounded-prisoners-kcd2-1536x863.jpg
+- Storm Type Foundry: original KCD II Kingdom typeface reference.
+  https://www.stormtype.com/custom-fonts/kingdom-come-deliverance-ii
+  This proprietary font is not included or used as a font file.
+- Alegreya: The Alegreya Project Authors, Juan Pablo del Peral and
+  Huerta Tipografica. SIL Open Font License 1.1.
+  https://github.com/huertatipografica/Alegreya
+- Noto Serif CJK SC: Noto project authors, SIL Open Font License 1.1.
+  https://github.com/notofonts/noto-cjk
+  The open font outlines are rasterized into text-only DDS texture masks.
+  No TTF/OTF/font binaries are bundled. License notices are in LICENSES/.
+- LibAddonMenu-2.0: sirinsidiator and Seerah. Separate dependency, not bundled.
+  https://www.esoui.com/downloads/info7-LibAddonMenu-2.0.html
+
+Scope: UI presentation only. No gameplay automation, companion stat changes,
+external programs, file access, network requests, data transmission, ads,
+tracking, paid access, or time limits.
+
+Applicable guidelines:
+https://account.elderscrollsonline.com/en-us/add-on-terms
+https://www.esoui.com/forums/showthread.php?t=11
+https://www.esoui.com/forums/showthread.php?t=10790
+https://www.esoui.com/forums/showthread.php?t=9865

@@ -31,7 +31,7 @@ local PA = PvPAlerts
 
 PA.name        = ADDON_NAME
 PA.displayName = "PvP Alerts"
-PA.version     = "1.7.6"
+PA.version     = "1.8.7"
 
 local SV_VERSION = 1
 

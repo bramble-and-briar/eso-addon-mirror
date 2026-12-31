@@ -51,6 +51,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Map Pins](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hoft/Map-Pins__1881) | Hoft | PC / Mac | 1.100.22 |
 | [Map Pins Texture Fix](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Gamer_sa22/Map-Pins-Texture-Fix__d081d271-bda5-4b78-a18c-251878246156) | Gamer_sa22 | Console | — |
 | [Map Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CaptainBlagbird/Map-Tools__1193) | CaptainBlagbird | PC / Mac | 1.1.13 |
+| [mapcheck](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/mapcheck__d54adb2f-2a5a-4175-a71a-45bea310f63d) | j3ss. | Console | — |
 | [MapFix](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Fyrakin/MapFix__1049) | Fyrakin | PC / Mac | 1.04 |
 | [MapRadar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/awamani/MapRadar__3866) | awamani | PC / Mac | 2.0.0 |
 | [MapRightClickHouse](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/MapRightClickHouse__1800) | manavortex | PC / Mac | 1.1 |
@@ -90,6 +91,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Memory - Automatic LUA Cleaner](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Duesentrieb/Memory---Automatic-LUA-Cleaner__4419) | Duesentrieb | PC / Mac | 20260304-0001 |
 | [Memory Garbage Collector](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BioNik/Memory-Garbage-Collector__4086) | BioNik | PC / Mac | 1.1.3 |
 | [MemoryUsage](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shinni42/MemoryUsage__ebe3290d-93b5-49b9-8113-71ecf6bf6c52) | Shinni42 | Console | — |
+| [MenuFreezeHelper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/MenuFreezeHelper__f3a395e0-11a8-4ed3-ae5b-c9741d67744b) | j3ss. | Console | — |
 | [Mephisto](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Doc_Landerf/Mephisto__3833) | Doc_Landerf | PC / Mac | 2.2.7 |
 | [Mer Achievement Filters](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/merlight/Mer-Achievement-Filters__772) | merlight | PC / Mac | 1.6b |
 | [Mer Character Sheet](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/merlight/Mer-Character-Sheet__742) | merlight | PC / Mac | 5.3 |
@@ -147,7 +149,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Molag Kena Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/aldericon/Molag-Kena-Tracker__1888) | aldericon | PC / Mac | 12.0 |
 | [Momo's Sticky Notes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Momorodah/Momo-s-Sticky-Notes__3383) | Momorodah | PC / Mac | 1.0.1 |
 | [Money Where](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dawnsight/Money-Where__2365) | Dawnsight | PC / Mac | 1.91 |
-| [Monster Coffer Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mawneer/Monster-Coffer-Helper__4752) | mawneer | PC / Mac | 1.1.0 |
+| [Monster Coffer Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mawneer/Monster-Coffer-Helper__4752) | mawneer | PC / Mac | 1.2.1 |
 | [Monster Set Shoulder Collector](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Thepinja/Monster-Set-Shoulder-Collector__2860) | Thepinja | PC / Mac | 1.4.5 |
 | [More Camera Sensitivity](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/M0R/More-Camera-Sensitivity__c12b4c6f-c657-4d0b-ac4e-77374335877c) | M0R | Console | — |
 | [More Colourful Group Frames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/M0R/More-Colourful-Group-Frames__4607) | M0R | PC / Mac | 1 |

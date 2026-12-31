@@ -4,8 +4,8 @@ local RMS = RobusMatrixschrank
 
 RMS.name = "RobusMatrixschrank"
 -- Release metadata: keep manifest Version, AddOnVersion and APIVersion in sync.
-RMS.version = "0.0.7"
-RMS.addOnVersion = 7
+RMS.version = "0.0.8"
+RMS.addOnVersion = 8
 RMS.supportedAPIVersions = { [101051] = true }
 
 -- Informational only: an unknown API does not prove incompatibility.
@@ -1576,17 +1576,15 @@ function RMS.Initialize()
 
     RMS.UI.Initialize()
 
-    -- Chat is ready after player activation, not necessarily during addon load.
-    EVENT_MANAGER:RegisterForEvent("RMS_StartupMessage", EVENT_PLAYER_ACTIVATED, function()
-        EVENT_MANAGER:UnregisterForEvent("RMS_StartupMessage", EVENT_PLAYER_ACTIVATED)
-        zo_callLater(function()
-            local message = "|cFFFF00[Robu´s Matrixschrank] Robu´s Matrixschrank von |r" ..
-                "|c00FF00" .. RMS.author .. "|r |cFFFFFFv" .. RMS.version .. "|r"
-            if CHAT_SYSTEM and type(CHAT_SYSTEM.AddMessage) == "function" then
-                CHAT_SYSTEM:AddMessage(message)
-            elseif type(d) == "function" then d(message) end
-        end, 1000)
-    end)
+    -- Optional, user-invoked credits; no automatic chat spam.
+    SLASH_COMMANDS["/rmscredits"] = function()
+        d("Robu´s Matrixschrank - Robustum - v" .. RMS.version)
+        d("Wizard’s Wardrobe: Inspiration / setup management and automatic switching.")
+        d("LibFoodDrinkBuff: Scootworks and Baertram - library credits.")
+        d("Baertram: ESOUI review feedback.")
+        d("ChatGPT (OpenAI): programming, debugging, documentation and graphics assistance.")
+    end
+
 
 end
 

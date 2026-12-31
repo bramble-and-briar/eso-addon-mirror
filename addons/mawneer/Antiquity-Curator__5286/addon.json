@@ -18,10 +18,11 @@
     "AntiquityCurator"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5286/",
-  "fingerprint": "e0340a271685f8e06170ad58339d92b30f840612d4ac13ec2a003592b258a30d",
+  "fingerprint": "2d542ff19002fc74e6ea9cc5e6dcece47088e588480ba1fd492618b815fea348",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw19739.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19740.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19987.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19989.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19988.png",
     "https://cdn-eso.mmoui.com/preview/pvw19741.png"
   ],
   "platform": "pc",
@@ -30,11 +31,11 @@
   "source_id": "5286",
   "source_url": "https://www.esoui.com/downloads/info5286-AntiquityCurator.html",
   "stats": {
-    "downloads": 15,
-    "favorites": 0,
-    "monthly_downloads": 14
+    "downloads": 60,
+    "favorites": 1,
+    "monthly_downloads": 58
   },
   "title": "Antiquity Curator",
-  "updated_at": 1798050050000,
-  "version": "1.0.0"
+  "updated_at": 1798699099000,
+  "version": "1.1.0"
 }

@@ -14,6 +14,7 @@ State.defaults = State.defaults or {
     includeErrors = true, -- the game's errors show alongside the selected scope; see LibConsoleLogger:SetIncludeErrors
     compress = true, -- an export packs its chunks (DEFLATE); see LibConsoleLogger:SetCompress
     screenLog = "",  -- where the newest lines are drawn on the screen; "" is off; see LibConsoleLogger.ScreenLog
+    memorySteps = false, -- where the add-on memory pool moves, by step of play; see LibConsoleLogger.MemorySteps
 }
 
 State.runtimeEnabled = State.runtimeEnabled or false

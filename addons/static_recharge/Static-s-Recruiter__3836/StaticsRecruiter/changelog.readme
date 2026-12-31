@@ -1,8 +1,17 @@
+4.0.1
+  - Fixed a major bug with the profiles not working properly
+  - Fixed a few small bugs with some edge cases
+
 4.0.0
-  - Fixed issues with profiles not saving properly
-  - Added guild crests to the settings menu
-  - Changed the behavior of creating a new pofile to making a blank numbered profile
-  - Changed the 'new profile name' edit box to the 'edit current profile name' box
+- Fixed issues with profiles not saving properly
+- Added guild crests to the settings menu
+- Changed the behavior of creating a new profile to making a blank numbered profile
+- Changed the 'new profile name' edit box to the 'edit current profile name' box
+- Added automatic retry with a new target if a player jump fails or times out mid-port
+- Added combat detection to pause jumps and an option to auto-resume after combat
+- Added automatic skipping for unavailable zones (such as inactive Night Market) and unreachable zones
+- Added handling for starting a run when already in the target zone
+- Fixed progress counter accuracy when counting selected or skipped zones
 
 3.0.3
  - Added Solstice and Night Market

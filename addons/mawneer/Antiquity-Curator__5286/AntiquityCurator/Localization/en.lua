@@ -1,3 +1,11 @@
+-- Only what the game does not say itself: elsewhere the addon uses the game's own
+-- strings. A few look like one of the game's but are not:
+--   COL_EXPIRES  the game's column headers say "expired" in Chinese, or are too
+--                wide in French for this column;
+--   EXPIRED      the game's is masculine in French, a lead ("piste") is feminine;
+--   COL_DONE     how many times it was dug up, not "finished";
+--   SET_LOCK     the game's "Lock Window" is about chat tabs in German.
+
 ZO_CreateStringId("SI_ACUR_TITLE", "Antiquity Curator")
 ZO_CreateStringId("SI_BINDING_NAME_ACUR_TOGGLE", "Open the leads list")
 
@@ -6,66 +14,54 @@ ZO_CreateStringId("SI_ACUR_SEARCH_DEFAULT", "Search name, zone or reward")
 ZO_CreateStringId("SI_ACUR_HINT", "Click: track on map  -  Right-click: more")
 ZO_CreateStringId("SI_ACUR_EMPTY", "No lead matches this filter.")
 ZO_CreateStringId("SI_ACUR_SUMMARY", "<<1>> <<1[lead/leads]>>  ·  <<2>> within <<4>> <<4[day/days]>>  ·  <<3>> more within <<5>> <<5[day/days]>>")
+-- Follows the summary: leads the checkbox hides.
+ZO_CreateStringId("SI_ACUR_SUMMARY_HIDDEN", "<<1>> hidden")
 
--- Columns
-ZO_CreateStringId("SI_ACUR_COL_NAME", "Antiquity")
-ZO_CreateStringId("SI_ACUR_COL_ZONE", "Zone")
+-- Columns. The other headers are the game's own strings (UI.xml).
 ZO_CreateStringId("SI_ACUR_COL_EXPIRES", "Expires")
-ZO_CreateStringId("SI_ACUR_COL_REWARD", "Reward")
 ZO_CreateStringId("SI_ACUR_COL_DONE", "Done")
 
 -- Cells
-ZO_CreateStringId("SI_ACUR_ANY_ZONE", "Any zone")
 ZO_CreateStringId("SI_ACUR_EXPIRED", "Expired")
 ZO_CreateStringId("SI_ACUR_NO_EXPIRY", "No expiry")
 ZO_CreateStringId("SI_ACUR_CODEX_PROGRESS", "<<1>>/<<2>>")
-ZO_CreateStringId("SI_ACUR_GOLD", "<<1>> gold")
 ZO_CreateStringId("SI_ACUR_FRAGMENT_OF", "<<3>> <<1>>/<<2>>")
 
--- Reward kinds
-ZO_CreateStringId("SI_ACUR_REWARD_FURNISHING", "Furnishing")
-ZO_CreateStringId("SI_ACUR_REWARD_TREASURE", "Treasure")
-ZO_CreateStringId("SI_ACUR_REWARD_MYTHIC", "Mythic")
-ZO_CreateStringId("SI_ACUR_REWARD_GEAR", "Gear")
-ZO_CreateStringId("SI_ACUR_REWARD_MOTIF", "Motif")
-ZO_CreateStringId("SI_ACUR_REWARD_RECIPE", "Recipe")
-ZO_CreateStringId("SI_ACUR_REWARD_COLLECTIBLE", "Collectible")
-ZO_CreateStringId("SI_ACUR_REWARD_CURRENCY", "Currency")
-ZO_CreateStringId("SI_ACUR_REWARD_OTHER", "Other")
-ZO_CreateStringId("SI_ACUR_REWARD_NONE", "None")
+-- Reward
 ZO_CreateStringId("SI_ACUR_REWARD_LIST", "One of several rewards")
 
 -- Filters
-ZO_CreateStringId("SI_ACUR_FILTER_ALL", "All leads")
 ZO_CreateStringId("SI_ACUR_FILTER_ZONE", "Scryable in this zone")
 ZO_CreateStringId("SI_ACUR_FILTER_EXPIRING", "Expiring soon")
-ZO_CreateStringId("SI_ACUR_FILTER_FURNISHING", "Furnishings")
-ZO_CreateStringId("SI_ACUR_FILTER_TREASURE", "Treasures")
-ZO_CreateStringId("SI_ACUR_FILTER_MOTIFS", "Motifs")
-ZO_CreateStringId("SI_ACUR_FILTER_FRAGMENTS", "Set fragments")
 ZO_CreateStringId("SI_ACUR_FILTER_NEVER", "Never dug up")
+-- The checkbox next to the filters. At most about 310 wide (UI.xml).
+ZO_CreateStringId("SI_ACUR_HIDE_SKILL_LOW", "Hide leads I lack the skill for")
 
 -- Tooltip
 ZO_CreateStringId("SI_ACUR_TT_SET", "Fragment of <<1>> (<<2>>/<<3>> found)")
 ZO_CreateStringId("SI_ACUR_TT_REWARD", "Reward: <<1>>")
 ZO_CreateStringId("SI_ACUR_TT_PROGRESS", "Scrying in progress: <<1>>/<<2>>")
 ZO_CreateStringId("SI_ACUR_TT_SKILL_LOW", "(scrying skill too low)")
-ZO_CreateStringId("SI_ACUR_TT_LORE", "Codex: <<1>>/<<2>> entries")
 ZO_CreateStringId("SI_ACUR_TT_RECOVERED", "Recovered <<1>> <<1[time/times]>>")
 
 -- Row menu
 ZO_CreateStringId("SI_ACUR_MENU_TRACK", "Track and show on map")
-ZO_CreateStringId("SI_ACUR_MENU_SCRY", "Scry now")
 
--- Chat
+-- Chat. Chat.lua starts every line with the addon's name.
 ZO_CreateStringId("SI_ACUR_CHAT_EXPIRING", "<<1>> (<<2>>): <<3>> left")
-ZO_CreateStringId("SI_ACUR_CHAT_NO_JOURNAL", "Antiquity Curator: could not add the Journal tab, using the floating window (<<1>>)")
+ZO_CreateStringId("SI_ACUR_CHAT_NO_JOURNAL", "Could not add the Journal tab, using the floating window (<<1>>)")
 ZO_CreateStringId("SI_ACUR_CHAT_NONE_EXPIRING", "No lead expires within <<1>> <<1[day/days]>>.")
+
+-- Help: what each /curator command does, shown after its name.
+ZO_CreateStringId("SI_ACUR_HELP_OPEN", "open the leads list (Journal tab, or the window)")
+ZO_CreateStringId("SI_ACUR_HELP_WINDOW", "toggle the floating window")
+ZO_CreateStringId("SI_ACUR_HELP_EXPIRING", "list leads running out soon in chat")
+ZO_CreateStringId("SI_ACUR_HELP_SETTINGS", "open the settings panel")
 
 -- Reminders. The band words come in coloured as <<2>> (or <<3>>).
 ZO_CreateStringId("SI_ACUR_BAND_VERY_SOON", "very soon")
 ZO_CreateStringId("SI_ACUR_BAND_SOON", "soon")
-ZO_CreateStringId("SI_ACUR_REMIND_LOGIN", "<<1>>: <<2>>. Type /curator to see your leads.")
+ZO_CreateStringId("SI_ACUR_REMIND_LOGIN", "<<1>>. Type /curator to see your leads.")
 ZO_CreateStringId("SI_ACUR_REMIND_LOGIN_CLAUSE", "<<1>> <<1[lead/leads]>> expiring <<2>>")
 ZO_CreateStringId("SI_ACUR_REMIND_SHORT_CLAUSE", "<<1>> <<2>>")
 -- <<1>> the counts, <<2>> how many leads they add up to, <<3>> the time left on the first to expire.
@@ -96,4 +92,3 @@ ZO_CreateStringId("SI_ACUR_SET_WINDOW", "Window")
 ZO_CreateStringId("SI_ACUR_SET_USE_JOURNAL", "Open in the Journal")
 ZO_CreateStringId("SI_ACUR_SET_USE_JOURNAL_TT", "/curator and the keybind open the Antiquity Curator tab in the Journal. Off, or in gamepad mode, they open the floating window instead.")
 ZO_CreateStringId("SI_ACUR_SET_LOCK", "Lock window position")
-ZO_CreateStringId("SI_ACUR_SET_RESET_POS", "Reset position")

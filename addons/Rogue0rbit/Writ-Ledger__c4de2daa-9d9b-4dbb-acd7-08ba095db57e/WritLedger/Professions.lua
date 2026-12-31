@@ -7,9 +7,17 @@ W.crafts={
     provisioning={name="Provisioning",station=CRAFTING_TYPE_PROVISIONING,units=8,auto="cook",
         title="a masterful feast",word="provision",job="feast",seal="sealed provisioning writ"},
     enchanting={name="Enchanting",station=CRAFTING_TYPE_ENCHANTING,units=1,auto="enchant",
-        title="a masterful glyph",word="enchant",job="glyph",seal="sealed enchanting writ"}
+        title="a masterful glyph",word="enchant",job="glyph",seal="sealed enchanting writ"},
+    blacksmithing={name="Blacksmithing",station=CRAFTING_TYPE_BLACKSMITHING,units=1,auto="forge",gear=true,
+        title="a masterful plate",word="blacksmith",job="plate",seal="sealed blacksmithing writ"},
+    clothier={name="Clothing",station=CRAFTING_TYPE_CLOTHIER,units=1,auto="sew",gear=true,
+        title="masterful tailoring",word="cloth",job="tailor",seal="sealed clothing writ"},
+    woodworking={name="Woodworking",station=CRAFTING_TYPE_WOODWORKING,units=1,auto="woodcraft",gear=true,
+        title="a masterful shield",word="woodwork",job="shield",seal="sealed woodworking writ"},
+    jewelry={name="Jewelry Crafting",station=CRAFTING_TYPE_JEWELRYCRAFTING,units=1,auto="jewelcraft",gear=true,
+        title="masterful jewelry",word="jewelry",job="jewelry",seal="sealed jewelry writ"}
 }
-W.craftOrder={"alchemy","provisioning","enchanting"}
+W.craftOrder={"alchemy","provisioning","enchanting","blacksmithing","clothier","woodworking","jewelry"}
 W.stations={}
 for key,c in pairs(W.crafts) do W.stations[c.station]=key end
 function W.tracks(k) return W.crafts[k] and W.sv[k] end
@@ -24,8 +32,23 @@ end
 local function clean(s)
     return string.lower((s or ""):gsub("%^.*",""):gsub("|c%x%x%x%x%x%x",""):gsub("|r",""))
 end
-function W.titleMatch(name)
+-- Both weapon quests use the same English title. Remember the verified
+-- station by quest ID when the craft condition disappears at hand-in.
+function W.titleMatch(name,idx,id)
     local title=clean(name)
+    if title=="masterful leatherwear" then return "clothier" end
+    if title=="a masterful weapon" then
+        if idx then
+            id=GetJournalQuestId(idx)
+            local _,_,station=GetQuestConditionMasterWritInfo(idx,1,1)
+            local k=W.stations[station]
+            if k=="blacksmithing" or k=="woodworking" then
+                if id and id>0 then W.sv.weaponQuests[id]=k end
+                return k
+            end
+        end
+        return W.sv.weaponQuests[id]
+    end
     for k,c in pairs(W.crafts) do if title==c.title then return k end end
 end
 -- A supported active quest takes precedence over opening a new seal.
@@ -33,7 +56,7 @@ end
 function W.writQuest(includeDisabled,desired)
     for idx=1,MAX_JOURNAL_QUESTS do
         if IsValidQuestIndex(idx) then
-            local k=W.titleMatch(GetJournalQuestName(idx))
+            local k=W.titleMatch(GetJournalQuestName(idx),idx)
             if not k and GetJournalQuestType(idx)==QUEST_TYPE_CRAFTING then
                 local item,_,station=GetQuestConditionMasterWritInfo(idx,1,1)
                 if item and item>0 then k=W.stations[station] end
@@ -48,11 +71,15 @@ function W.sealType(link)
     if not link or link=="" then return end
     local icon=GetItemLinkInfo(link)
     local key=clean(icon):match("master_writ_(%a+)%.dds$")
+    if key=="clothing" then return "clothier" end
+    if key=="jewelrycrafting" then return "jewelry" end
     if W.crafts[key] then return key end
     local name=GetItemLinkName(link)
     alchemyName=alchemyName or GetItemLinkName(example)
     if alchemyName~="" and alchemyName and name==alchemyName then return "alchemy" end
     name=clean(name)
+    if name=="sealed jewelry crafting writ" then return "jewelry" end
+    if name=="sealed clothier writ" then return "clothier" end
     for k,c in pairs(W.crafts) do if name==c.seal then return k end end
 end
 local function idOf(link)
@@ -270,7 +297,7 @@ function W.resolveSeal(w,cache)
         for x in (data..":"):gmatch("([^:]*):") do
             i=i+1
             fields[i]=tonumber(x)
-            if i==10 then break end
+            if i==12 then break end
         end
     end
     local id=fields[7]
@@ -278,7 +305,8 @@ function W.resolveSeal(w,cache)
     local found=cache[w.link]
     if not found then
         local spec,reason
-        if w.craft=="provisioning" then spec,reason=dish(id,w.link)
+        if W.crafts[w.craft].gear then spec,reason=W.equipmentSpec(w.craft,fields)
+        elseif w.craft=="provisioning" then spec,reason=dish(id,w.link)
         else spec,reason=runes(id,fields[8],fields[9],w.link) end
         found={spec=spec,reason=reason}
         cache[w.link]=found

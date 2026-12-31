@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/j3ss/AntiCorruptAddon__c30c2fdc-ff56-4793-a66f-5b3d5adb2ea0",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "j3ss.",
+  "canonical_id": "bethesda:c30c2fdc-ff56-4793-a66f-5b3d5adb2ea0",
+  "content_id": "c30c2fdc-ff56-4793-a66f-5b3d5adb2ea0",
+  "deleted": false,
+  "fingerprint": "e9666848fc32e84f48179a110ed38858d311f4d3f74dac46055e4c820398a57c",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "c30c2fdc-ff56-4793-a66f-5b3d5adb2ea0",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/c30c2fdc-ff56-4793-a66f-5b3d5adb2ea0",
+  "title": "AntiCorruptAddon"
+}

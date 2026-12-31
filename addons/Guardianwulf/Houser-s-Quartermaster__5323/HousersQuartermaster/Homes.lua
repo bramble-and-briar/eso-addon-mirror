@@ -6,6 +6,7 @@ local H = {}
 HQ.Homes = H
 
 local ROWS, ROW_H = 14, 32
+local LIVED_IN = 100      -- with this many furnishings or more, he asks before he calls it a storehouse
 local win, icon
 local rows, page, list = {}, 1, {}
 local SORTS = { "A to Z", "Emptiest first", "Storehouses first" }
@@ -42,11 +43,19 @@ end
 
 -- Tick: he may work there. Untick: the house has become a home, and everything
 -- he keeps about it as a storehouse must be forgotten here too.
-function H.SetStorehouse(home, isStore)
+function H.SetStorehouse(home, isStore, certain)
+    win.sure:SetHidden(true)
     -- a locked home, or one receiving visitors on Home Tours, can't be ticked by mistake
     if isStore and (HQ.sv.locked[home.houseId] or home.listed) then
         said = HQ.Say(HQ.sv.locked[home.houseId] and "lockedtick" or "tourtick", { house = home.name })
         return H.Refresh()
+    end
+    -- a house full of furniture may be somebody's finished work (nil: the game has not told us how full it is)
+    if isStore and not certain and (home.count == nil or home.count >= LIVED_IN) then
+        win.sure.home = home
+        win.sure.text:SetText(HQ.Say(home.count and "tickask" or "tickunknown", { house = home.name, n = HQ.Plural(home.count or 0, "furnishing", "furnishings") }))
+        win.sure:SetHidden(false)
+        return H.Refresh()       -- the tick waits for your answer
     end
     HQ.sv.storehouses[home.houseId] = isStore and true or nil
     if not isStore then HQ.Yard.Forget(home.houseId) end
@@ -57,6 +66,7 @@ end
 
 -- Lock: hands off for good. It can't be ticked, and he won't work there even if it was.
 function H.SetLocked(home, locked)
+    win.sure:SetHidden(true)
     HQ.sv.locked[home.houseId] = locked and true or nil
     if locked and HQ.sv.storehouses[home.houseId] then
         HQ.sv.storehouses[home.houseId] = nil
@@ -245,11 +255,49 @@ local function Build()
     win.page = Label(win, "ZoFontGame", nil, BOTTOMRIGHT, win, BOTTOMRIGHT, -116, -18)
 end
 
+-- "Are we quite certain?", over the list
+local function BuildSure()
+    local sure = WINDOW_MANAGER:CreateControl("HousersQuartermasterHomesSure", win, CT_CONTROL)
+    win.sure = sure
+    sure:SetDimensions(480, 170)
+    sure:SetAnchor(CENTER, win, CENTER, 0, 0)
+    sure:SetMouseEnabled(true)
+    sure:SetDrawLevel(40)
+    sure:SetHidden(true)
+    local back = WINDOW_MANAGER:CreateControl("HousersQuartermasterHomesSureBack", sure, CT_BACKDROP)
+    back:SetAnchorFill(sure)
+    back:SetCenterColor(0.02, 0.02, 0.03, 1)
+    back:SetEdgeColor(0, 0, 0, 0)
+    back:SetDrawLevel(40)
+    local bg = CreateControlFromVirtual("HousersQuartermasterHomesSureBG", sure, "ZO_DefaultBackdrop")
+    bg:SetAnchorFill(sure)
+    bg:SetDrawLevel(41)
+    sure.text = Label(sure, "ZoFontGame", 440, TOPLEFT, sure, TOPLEFT, 20, 20)
+    sure.text:SetDrawLevel(42)
+    local function Answer(name, text, run, ...)
+        local b = CreateControlFromVirtual("HousersQuartermasterHomesSure" .. name, sure, "ZO_DefaultButton")
+        b:SetDimensions(215, 28)
+        b:ClearAnchors()
+        b:SetAnchor(...)
+        b:SetText(text)
+        b:SetDrawLevel(42)
+        b:SetHandler("OnClicked", run)
+        return b
+    end
+    sure.yes = Answer("Yes", "It is a storehouse", function() H.SetStorehouse(sure.home, true, true) end, BOTTOMLEFT, sure, BOTTOMLEFT, 20, -16)
+    sure.no = Answer("No", "Leave it be", function()
+        sure:SetHidden(true)
+        said = HQ.Say("tickno", { house = sure.home.name })
+        H.Refresh()
+    end, BOTTOMRIGHT, sure, BOTTOMRIGHT, -20, -16)
+end
+
 function H.Rows() return rows end
 
 function H.Open()
     if not HQ.Setup.IsDone() then return HQ.Setup.Ask(H.Open) end
-    if not win then Build() end
+    if not win then Build(); BuildSure() end
+    win.sure:SetHidden(true)
     said, page = nil, 1
     win:SetHidden(false)
     if not SCENE_MANAGER:IsInUIMode() then SCENE_MANAGER:SetInUIMode(true) end

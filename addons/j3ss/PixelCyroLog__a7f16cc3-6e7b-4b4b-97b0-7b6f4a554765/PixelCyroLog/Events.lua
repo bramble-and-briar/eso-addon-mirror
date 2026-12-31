@@ -17,17 +17,39 @@ local campaign
 local function Now() return GetFrameTimeSeconds() end
 local function Quiet() return Now() < quietUntil end
 local function Part(text, color) return { text, color } end
-local function IsResource(keepId) return GetKeepType(keepId) == KEEPTYPE_RESOURCE end
+-- What a keep is never changes, so the game is asked once
+local keepTypes = {}
+local function KeepType(keepId)
+    local kind = keepTypes[keepId]
+    if not kind then
+        kind = GetKeepType(keepId)
+        keepTypes[keepId] = kind
+    end
+    return kind
+end
+
+local function IsResource(keepId) return KeepType(keepId) == KEEPTYPE_RESOURCE end
 -- the user's icons: farm, mine, mill, outpost and keep ("res" if the game names no type)
 local RESOURCE_ICON = { [RESOURCETYPE_FOOD] = "farm", [RESOURCETYPE_ORE] = "mine", [RESOURCETYPE_WOOD] = "mill" }
 local function KeepIcon(keepId)
-    local kind = GetKeepType(keepId)
+    local kind = KeepType(keepId)
     if kind == KEEPTYPE_RESOURCE then return RESOURCE_ICON[GetKeepResourceType(keepId)] or "res" end
     if kind == KEEPTYPE_TOWN then return "town" end
+    if kind == KEEPTYPE_MILEGATE then return "gate" end
+    if kind == KEEPTYPE_BRIDGE then return "bridge" end
     return kind == KEEPTYPE_OUTPOST and "outpost" or "keep"
 end
+-- Towns, milegates and bridges always wear their own icon in the log, in the colour of whoever has them
+local OWN_ICON = { [KEEPTYPE_TOWN] = true, [KEEPTYPE_MILEGATE] = true, [KEEPTYPE_BRIDGE] = true }
+local function LineIcon(keepId, icon, color)
+    if OWN_ICON[KeepType(keepId)] then
+        local a = P.ALLIANCE[owner[keepId]]
+        return KeepIcon(keepId), a and a.color or color
+    end
+    return icon, color
+end
 local function FlipKind(keepId)
-    local kind = GetKeepType(keepId)
+    local kind = KeepType(keepId)
     if kind == KEEPTYPE_RESOURCE then return "logResources" end
     if kind == KEEPTYPE_OUTPOST then return "logOutposts" end
     return kind == KEEPTYPE_KEEP and "logKeeps" or "logTowns"
@@ -107,7 +129,7 @@ local function KillsLeft(keepId, battle)
     return math.max(battle.last + fade, battle.fadeEnd) - Now()
 end
 
--- How bright a kill row is right now. "keepId" is nil for the total.
+-- How bright a kill row is right now, and whether it is fading or about to. "keepId" is nil for the total.
 function P.KillsAlpha(keepId)
     local left
     if keepId then
@@ -115,10 +137,11 @@ function P.KillsAlpha(keepId)
     else
         left = (P.killsGone or 0) - Now()
     end
-    return math.max(0, math.min(1, left / FADE_OUT))
+    return math.max(0, math.min(1, left / FADE_OUT)), left < FADE_OUT + 1.5
 end
 
-local function CountKill(keepId, killer, killerAlliance, victim, victimAlliance)
+-- "keepId" can also be a text, for a place that is not a keep. "title" and "spot" say what and where.
+local function CountKill(keepId, killer, killerAlliance, victim, victimAlliance, title, spot)
     if not P.ALLIANCE[killerAlliance] or not P.ALLIANCE[victimAlliance] or killerAlliance == victimAlliance then return end
     local key, now = killer .. ">" .. victim, Now()
     if deaths[key] and now - deaths[key] < 10 then return end
@@ -126,9 +149,11 @@ local function CountKill(keepId, killer, killerAlliance, victim, victimAlliance)
     keepId = keepId or ELSEWHERE
     local battle = battles[keepId]
     if not battle then
-        battle = { kills = {}, total = 0 }
+        battle = { kills = {}, total = 0, sides = {}, title = title }
         battles[keepId] = battle
     end
+    battle.spot = spot or battle.spot
+    battle.sides[killerAlliance], battle.sides[victimAlliance] = true, true
     battle.kills[killerAlliance] = (battle.kills[killerAlliance] or 0) + 1
     battle.total, battle.last = battle.total + 1, now
     P.kills[killerAlliance] = (P.kills[killerAlliance] or 0) + 1
@@ -140,15 +165,16 @@ end
 local function LogBattle(keepId)
     local battle = battles[keepId]
     battles[keepId] = nil
-    if not battle or battle.total < 5 or keepId == ELSEWHERE then return end
+    if not battle or battle.total < 5 or keepId == ELSEWHERE or battle.title then return end
     local parts = { Part(P.KeepName(keepId) .. " KILLS ", P.sv.colText) }
     for _, side in ipairs(P.SortKills(battle.kills)) do
         parts[#parts + 1] = Part(side.count .. " " .. P.Alliance(side.alliance).tag .. " ", P.Alliance(side.alliance).color)
     end
-    P.Add("logFight", "swords", P.sv.colValue, parts)
+    local icon, color = LineIcon(keepId, "swords", P.sv.colValue)
+    P.Add("logFight", icon, color, parts)
 end
 
-local function TidyKills()
+function P.TidyKills()
     local now = Now()
     for key, time in pairs(deaths) do
         if now - time > 10 then deaths[key] = nil end
@@ -190,7 +216,8 @@ local function StartFight(keepId, silent)
     local sv = P.sv
     P.cardsDirty = true
     if not silent and not IsResource(keepId) then
-        P.Add("logAttack", "swords", sv.colAttack, { Part(P.KeepName(keepId), P.Alliance(owner[keepId]).color), Part(" UNDER ATTACK", sv.colAttack) })
+        local icon, color = LineIcon(keepId, "swords", sv.colAttack)
+        P.Add("logAttack", icon, color, { Part(P.KeepName(keepId), P.Alliance(owner[keepId]).color), Part(" UNDER ATTACK", sv.colAttack) })
     end
 end
 
@@ -229,7 +256,8 @@ local function CheckFights()
             P.cardsDirty = true
             if fight.real and not fight.flipped and not IsResource(keepId) and P.ALLIANCE[owner[keepId]] then
                 local a = P.Alliance(owner[keepId])
-                P.Add("logHeld", "shield", a.color, { Part(a.tag, a.color), Part(" HELD " .. P.KeepName(keepId), sv.colText) }, nil, owner[keepId])
+                local icon, color = LineIcon(keepId, "shield", a.color)
+                P.Add("logHeld", icon, color, { Part(a.tag, a.color), Part(" HELD " .. P.KeepName(keepId), sv.colText) }, nil, owner[keepId])
             end
         elseif sv.logSiege and not IsResource(keepId) then
             local total, parts = SiegeParts(keepId)
@@ -252,6 +280,33 @@ end
 local function OnGate(_, keepId, open)
     if Quiet() then return end
     P.Add("logGates", "gate", P.sv.colText, { Part(P.KeepName(keepId) .. (open and " OPEN" or " CLOSED"), P.sv.colText) })
+end
+
+-- Milegates and bridges ---------------------------------------------------
+-- The same three answers as on the map: open, destroyed, or only the centre gate destroyed.
+local WHOLE, BROKEN = KEEP_PIECE_DIRECTIONAL_ACCESS_BIDIRECTIONAL, KEEP_PIECE_DIRECTIONAL_ACCESS_BLOCKED
+local CENTER = KEEP_PIECE_DIRECTIONAL_ACCESS_UNIDIRECTIONAL
+local crossings = {}    -- list of { keepId, context, state }
+
+local function ReadCrossings()
+    for _, crossing in ipairs(crossings) do
+        local state, before = GetKeepDirectionalAccess(crossing.keepId, crossing.context), crossing.state
+        if (state == WHOLE or state == BROKEN or state == CENTER) and state ~= before then
+            crossing.state = state
+            if before and not Quiet() then
+                local text = state == BROKEN and "DESTROYED!" or state == WHOLE and "REPAIRED!"
+                    or before == BROKEN and "PARTLY REPAIRED!" or "CENTER BROKEN!"
+                local sv, name = P.sv, P.KeepName(crossing.keepId)
+                local color = state == WHOLE and sv.colDef or sv.colAttack
+                local icon, iconColor = LineIcon(crossing.keepId, "gate", color)
+                local full = (state == BROKEN or state == WHOLE) and " HAS BEEN " .. text or " " .. text
+                -- the warning gets smaller to fit, a log line leaves out words
+                local line = #name + #full <= P.LogRoom() and full or " " .. text
+                P.Add("logCrossings", icon, iconColor, { Part(name, sv.colText), Part(line, color) })
+                P.Alert("alertCrossings", { { "", iconColor, icon = icon }, Part(name, sv.colText), Part(full, color) }, nil, "crossing" .. crossing.keepId)
+            end
+        end
+    end
 end
 
 -- Scrolls and hammer -----------------------------------------------------
@@ -345,18 +400,20 @@ local function OnScroll(_, artifact, keepId, character, alliance, event, _, camp
     local scrollIcon = { "", home, icon = "scroll" }
     local parts
     local kind = "logScrolls"
+    local key = "scroll" .. scroll          -- newer news about the same scroll replaces the older warning
     if event == OBJECTIVE_CONTROL_EVENT_FLAG_TAKEN then
         parts = { Part(who, a.color), Part(" HAS TAKEN ", T), scrollIcon, Part(scroll, home) }
+        P.Alert("alertTaken", { Part(who, a.color), Part(" TOOK ", T), scrollIcon, Part(scroll, home) }, nil, key)
     elseif event == OBJECTIVE_CONTROL_EVENT_FLAG_DROPPED then
         parts = { Part(who, a.color), Part(" HAS DROPPED ", T), scrollIcon, Part(scroll, home) }
-        P.Alert("alertDrop", { Part(who, a.color), Part(" DROPPED ", T), scrollIcon, Part(scroll, home) })
+        P.Alert("alertDrop", { Part(who, a.color), Part(" DROPPED ", T), scrollIcon, Part(scroll, home) }, nil, key)
     elseif event == OBJECTIVE_CONTROL_EVENT_CAPTURED then
         parts = { Part(a.tag, a.color), Part(" CAPPED ", T), scrollIcon, Part(scroll, home), Part(at, T) }
-        P.Alert("alertPlaced", { Part(a.tag, a.color), Part(" PLACED ", T), scrollIcon, Part(scroll, home), Part(at, T) })
+        P.Alert("alertPlaced", { Part(a.tag, a.color), Part(" PLACED ", T), scrollIcon, Part(scroll, home), Part(at, T) }, nil, key)
         kind = "logScrollCaps"
     elseif event == OBJECTIVE_CONTROL_EVENT_FLAG_RETURNED then
         parts = { Part(who, a.color), Part(" HAS RETURNED ", T), scrollIcon, Part(scroll, home) }
-        P.Alert("alertPlaced", { Part(who, a.color), Part(" RETURNED ", T), scrollIcon, Part(scroll, home) })
+        P.Alert("alertPlaced", { Part(who, a.color), Part(" RETURNED ", T), scrollIcon, Part(scroll, home) }, nil, key)
         kind = "logScrollCaps"
     elseif event == OBJECTIVE_CONTROL_EVENT_FLAG_RETURNED_BY_TIMER then
         parts = { scrollIcon, Part(scroll, home), Part(" WENT HOME", T) }
@@ -453,16 +510,22 @@ local function OnHammer(_, keepId, objectiveId, context, event, state, alliance,
 end
 
 -- Emperor ----------------------------------------------------------------
+local function EmperorNews(alliance, character, display, text, color)
+    local a = P.Alliance(alliance)
+    local name = Part((P.PlayerName(display, character):gsub("^@", "")), a.color)
+    name.shrink = true
+    P.Add("logEmperor", "crown", a.color, { name, Part(text, color) })
+    P.Alert("alertEmperor", { { "", a.color, icon = "crown" }, name, Part(text, color) })
+end
+
 local function OnCrowned(_, campaignId, character, alliance, display)
     if Quiet() or not IsHere(campaignId) then return end
-    local a = P.Alliance(alliance)
-    P.Add("logEmperor", "crown", a.color, { Part(P.PlayerName(display, character), a.color), Part(" IS EMPEROR", P.sv.colText) })
+    EmperorNews(alliance, character, display, " CROWNED EMP! GGS", P.sv.colFlag)
 end
 
 local function OnDeposed(_, campaignId, character, alliance, _, display)
     if Quiet() or not IsHere(campaignId) then return end
-    local a = P.Alliance(alliance)
-    P.Add("logEmperor", "crown", a.color, { Part(P.PlayerName(display, character), a.color), Part(" LOST EMPEROR", P.sv.colText) })
+    EmperorNews(alliance, character, display, " WAS DETHRONED!", P.sv.colAttack)
 end
 
 -- Flags ------------------------------------------------------------------
@@ -562,7 +625,7 @@ local function OnFlagLive(_, keepId, objectiveId, context, value, size, holding,
 end
 
 local function FlagStatus(keepId, fight)
-    local kind = GetKeepType(keepId)
+    local kind = KeepType(keepId)
     if fight.flipAt and Now() - fight.flipAt < 6 then
         local word = kind == KEEPTYPE_OUTPOST and "OUTPOST" or kind == KEEPTYPE_RESOURCE and "RESOURCE" or kind == KEEPTYPE_TOWN and "TOWN" or "KEEP"
         return word .. " FLIPPED!", owner[keepId]
@@ -604,6 +667,7 @@ local playersDirty = false
 local function See(keepId, name, alliance)
     if not name or name == "" or not P.ALLIANCE[alliance] then return end
     local player = active[name]
+    if player and player.alliance == alliance and Now() - player.time < 3 and (not keepId or player.keepId == keepId) then return end
     if not player then
         player = { alliance = alliance }
         active[name] = player
@@ -639,8 +703,15 @@ local function OnKillFeed(_, place, killer, killerName, killerAlliance, _, victi
         keepId = placeToKeep[P.Pixel(place)] or false
         feedPlace[place] = keepId
     end
-    keepId = keepId or (not fromMap and myKeep or nil)
-    CountKill(keepId, killer ~= "" and killer or killerName, killerAlliance, victim ~= "" and victim or victimName, victimAlliance)
+    local key, title, spot = keepId, nil, nil
+    if not keepId then
+        if P.Pixel(place) == "" and not fromMap and myKeep then
+            keepId, key = myKeep, myKeep
+        else
+            key, title, spot = P.FieldOf(place, not fromMap)
+        end
+    end
+    CountKill(key or nil, killer ~= "" and killer or killerName, killerAlliance, victim ~= "" and victim or victimName, victimAlliance, title, spot)
     See(keepId, killer, killerAlliance)
     See(keepId, victim, victimAlliance)
 end
@@ -651,15 +722,18 @@ local function SiegeKind(name)
     if name:find("BALLIST") or name:find("LANCER") then return "ballista" end
     if name:find("CATAPULT") or name:find("TREBUCHET") then return "catapult" end
     if name:find("OIL") then return "oil" end
-    if name:find("RAM$") then return nil end          -- a ram is not one of the three
+    if name:find("RAM$") or name:find("CAMP") then return nil end     -- a ram or a camp is not one of the three
     return "catapult"
 end
 
+local AimAtCamp
 local function OnAim()
     local sv = P.sv
-    if not (sv.rowActive or sv.showPeople or sv.showSiege) or not DoesUnitExist("reticleover") then return end
+    if not (sv.rowActive or sv.showPeople or sv.showSiege or sv.logCamps) or not DoesUnitExist("reticleover") then return end
     if IsUnitPlayer("reticleover") then
         See(myKeep, GetUnitDisplayName("reticleover"), GetUnitAlliance("reticleover"))
+    elseif sv.logCamps and AimAtCamp() then
+        return
     elseif myKeep and IsUnitInspectableSiege("reticleover") then
         local alliance = GetUnitAlliance("reticleover")
         if not P.ALLIANCE[alliance] then return end
@@ -723,7 +797,10 @@ local function People(keepId)
 end
 
 local KINDS = { "catapult", "ballista", "oil" }
+local sieges = {}       -- keepId -> the last answer, good for a second: flag news comes more often than that
 local function Siege(keepId)
+    local last = sieges[keepId]
+    if last and Now() - last.time < 0.9 then return last.siege, last.total end
     local siege, total = {}, 0
     for _, alliance in ipairs(P.ALLIANCE_ORDER) do
         local count = GetNumSieges(keepId, BGQUERY_LOCAL, alliance)
@@ -739,6 +816,7 @@ local function Siege(keepId)
             kinds[keepId][alliance] = nil
         end
     end
+    sieges[keepId] = { time = Now(), siege = siege, total = total }
     return siege, total
 end
 
@@ -780,6 +858,11 @@ end
 -- Live fight cards: where you are first, then flags moving, then the biggest fights
 -- "quick" means something happened at a flag: numbers alone do not redraw the panel then
 function P.BuildCards(quick)
+    -- nobody can see it: it is made when you are back
+    if P.IsHidden() then
+        P.cardsDirty = true
+        return
+    end
     P.cardsDirty = false
     local cards = {}
     if P.sv.showFights and (P.sv.compact and P.sv.compactCards or P.sv.cards) > 0 then
@@ -964,7 +1047,7 @@ end
 local AD, EP, DC = ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT
 local MARKERS = {}
 local function Marker(small, medium, large, ...)
-    MARKERS[small], MARKERS[medium], MARKERS[large] = { size = 1, ... }, { size = 2, ... }, { size = 3, ... }
+    MARKERS[small], MARKERS[medium], MARKERS[large] = { ... }, { ... }, { ... }
 end
 Marker(MAP_PIN_TYPE_TRI_BATTLE_SMALL, MAP_PIN_TYPE_TRI_BATTLE_MEDIUM, MAP_PIN_TYPE_TRI_BATTLE_LARGE, AD, EP, DC)
 Marker(MAP_PIN_TYPE_ALDMERI_VS_EBONHEART_SMALL, MAP_PIN_TYPE_ALDMERI_VS_EBONHEART_MEDIUM, MAP_PIN_TYPE_ALDMERI_VS_EBONHEART_LARGE, AD, EP)
@@ -973,29 +1056,60 @@ Marker(MAP_PIN_TYPE_EBONHEART_VS_DAGGERFALL_SMALL, MAP_PIN_TYPE_EBONHEART_VS_DAG
 local SKIP_AS_PLACE = { [KEEPTYPE_RESOURCE] = true, [KEEPTYPE_IMPERIAL_CITY_DISTRICT] = true }
 local fields = {}
 
--- Where every keep and town is. Keeps do not move, so this is read once and only again when
--- another map is open: then the first two keeps are suddenly somewhere else.
+-- Where every keep and town is. Keeps do not move, so this is read once for each map you look
+-- at. After closing the map the game stays on the map you looked at last.
 local places, placeWidth = {}, 0
-local function SamePlace(place)
-    local _, x, y = GetKeepPinInfo(place.keepId, place.context)
-    return x == place.x and y == place.y
+local placesOf = {}         -- map id -> { list, width, time, sure }
+local placesMap
+local mostPlaces = 0        -- a map with fewer keeps than this is not a map of all of Cyrodiil
+local left, right           -- the keeps furthest west and east: every place is measured from these two
+local origin, scale         -- the same two on the map that is open now, nil when they are not on it
+
+local function UsePlaces(map, known)
+    places, placeWidth, placesMap = known.list, known.width, map
+    origin, scale = nil, nil
+    local a, b
+    for _, place in ipairs(places) do
+        if place.keepId == left then a = place elseif place.keepId == right then b = place end
+    end
+    if a and b and b.x > a.x then origin, scale = a, b.x - a.x end
 end
 
 local function FindPlaces()
-    if places[2] and SamePlace(places[1]) and SamePlace(places[2]) then return end
-    places, placeWidth = {}, 0
-    local minX, maxX
+    local map = GetCurrentMapId()
+    local known, now = placesOf[map], Now()
+    -- Right after loading the game may not know all keeps yet. So a map only counts as known when
+    -- two looks some seconds apart found the same.
+    if known and (known.sure or now - known.time < 5) then
+        if map ~= placesMap then UsePlaces(map, known) end
+        return
+    end
+    local list, west, east = {}, nil, nil
     for i = 1, GetNumKeeps() do
         local keepId, context = GetKeepKeysByIndex(i)
-        if IsLocal(context) and not SKIP_AS_PLACE[GetKeepType(keepId)] then
+        if IsLocal(context) and not SKIP_AS_PLACE[KeepType(keepId)] then
             local _, x, y = GetKeepPinInfo(keepId, context)
             if x and (x ~= 0 or y ~= 0) then
-                minX, maxX = math.min(minX or x, x), math.max(maxX or x, x)
-                places[#places + 1] = { keepId = keepId, context = context, x = x, y = y }
+                local place = { keepId = keepId, x = x, y = y }
+                list[#list + 1] = place
+                if not west or x < west.x then west = place end
+                if not east or x > east.x then east = place end
             end
         end
     end
-    placeWidth = minX and maxX - minX or 0
+    local sure = known ~= nil and #known.list == #list
+    known = { list = list, width = west and east.x - west.x or 0, time = now, sure = sure }
+    placesOf[map] = known
+    if #list > mostPlaces then
+        mostPlaces, left, right = #list, west.keepId, east.keepId
+        P.ForgetCamps()         -- measured from other keeps before
+    end
+    UsePlaces(map, known)
+end
+
+-- A place that stays the same whichever map is open, or nil when this map cannot tell
+local function Fixed(x, y)
+    if scale and x and (x ~= 0 or y ~= 0) then return (x - origin.x) / scale, (y - origin.y) / scale end
 end
 
 -- Closest keep or town. Distances are measured against the whole of Cyrodiil, so it does
@@ -1011,7 +1125,71 @@ local function PlaceName(x, y)
     return P.KeepName(best) .. (near and "" or " OUTSKIRTS"), best, near
 end
 
-local SIZE = { "SMALL FIGHT", "BIG FIGHT", "HUGE FIGHT" }
+-- Named places that are not keeps ("LAKE RUMARE"): the kill feed only gives their name
+local spots
+local function SpotOf(name)
+    if not spots then
+        if not scale then return end
+        spots = {}
+        local zone = GetUnitZoneIndex("player")
+        for i = 1, zone and GetNumPOIs(zone) or 0 do
+            local x, y = GetPOIMapInfo(zone, i)
+            local fx, fy = Fixed(x, y)
+            if fx then
+                local _, keepId = PlaceName(x, y)
+                spots[P.Pixel((GetPOIInfo(zone, i)))] = { x = fx, y = fy, keepId = keepId }
+            end
+        end
+    end
+    if not next(spots) then         -- not loaded yet: try again later
+        spots = nil
+        return
+    end
+    return spots[name]
+end
+
+local function AroundMe()
+    if P.IsHidden() then return end
+    local x, y = GetMapPlayerPosition("player")
+    local fx, fy = Fixed(x, y)
+    if not fx then return end
+    local title, keepId = PlaceName(x, y)
+    return { x = fx, y = fy, keepId = keepId, title = title }
+end
+
+-- The keep or town you are closest to
+function P.NearestPlace()
+    if P.IsHidden() then return end
+    FindPlaces()
+    local spot = AroundMe()
+    return spot and P.KeepName(spot.keepId)
+end
+
+-- Deaths away from keeps are collected by place, so a fight in an open field counts too.
+-- Returns what the kill belongs to: a text for a place, or nil when nobody can tell where it was.
+P.FieldOf = function(place, nearby)
+    if not P.IsHidden() then FindPlaces() end
+    local name = P.Pixel(place)
+    if name ~= "" then
+        return name, name, SpotOf(name) or nearby and AroundMe() or nil
+    end
+    local spot = nearby and AroundMe()
+    if spot then return "~" .. spot.title, spot.title, spot end
+end
+
+-- How big a fight is, by all deaths at its marker together. Fewer than 4 is not a fight yet.
+P.FIGHT_SIZES = {
+    { from = 4, name = "SMALL FIGHT" }, { from = 8, name = "AVERAGE FIGHT" }, { from = 10, name = "BIG FIGHT" },
+    { from = 14, name = "HUGE FIGHT" }, { from = 21, name = "ZERG FIGHT" },
+}
+local BIG, HUGE = 3, 4
+function P.FightSize(deaths)
+    for size = #P.FIGHT_SIZES, 1, -1 do
+        if deaths >= P.FIGHT_SIZES[size].from then return size, P.FIGHT_SIZES[size].name end
+    end
+    return 0, ""
+end
+
 function P.SideParts(field)
     local parts = {}
     for i, side in ipairs(field.sides) do
@@ -1023,6 +1201,68 @@ end
 
 local fieldLogged = {}      -- keepId -> { size, time }: a marker that blinks away for a moment is not a new fight
 local FORGET_SECONDS = 300
+local fieldsAt = 0
+local SAME_FIGHT = 0.05     -- closer than this (part of the width of Cyrodiil) is one fight
+
+-- Fights from the kill feed: open fields the map has no marker for, and keeps that are fought
+-- over without being under attack. A fight that also has a marker is only shown once.
+local function AddFeedFights(list, hasCard)
+    local found = {}
+    for key, battle in pairs(battles) do
+        if key ~= ELSEWHERE and not hasCard[key] and KillsLeft(key, battle) > 0 then found[#found + 1] = { key = key, battle = battle } end
+    end
+    table.sort(found, function(a, b)
+        if a.battle.total ~= b.battle.total then return a.battle.total > b.battle.total end
+        return tostring(a.key) < tostring(b.key)
+    end)
+    for _, item in ipairs(found) do
+        local key, battle, x, y = item.key, item.battle, nil, nil
+        local keepId = battle.spot and battle.spot.keepId or key
+        if battle.spot then
+            x, y = battle.spot.x, battle.spot.y
+        elseif not battle.title then
+            for _, place in ipairs(places) do
+                if place.keepId == key then x, y = Fixed(place.x, place.y) end
+            end
+        end
+        local same, skip
+        -- around a keep that is already on the panel
+        for _, place in ipairs(x and places or {}) do
+            if hasCard[place.keepId] then
+                local px, py = Fixed(place.x, place.y)
+                if px and math.sqrt((px - x) ^ 2 + (py - y) ^ 2) < 0.035 then skip = true end
+            end
+        end
+        for _, field in ipairs(list) do
+            if x and field.x then
+                if math.sqrt((field.x - x) ^ 2 + (field.y - y) ^ 2) < SAME_FIGHT then same = same or field end
+            elseif not x and not field.feed and field.total >= battle.total then
+                -- nobody knows where this is: a marker with the same alliances is most likely it
+                local has = {}
+                for _, side in ipairs(field.sides) do has[side.alliance] = true end
+                local all = true
+                for alliance in pairs(battle.sides) do all = all and has[alliance] end
+                if all then same = same or field end
+            end
+        end
+        if not skip and same and same.feed then
+            -- two names for one fight
+            for _, side in ipairs(same.sides) do side.count = side.count + (battle.kills[side.alliance] or 0) end
+            same.total = same.total + battle.total
+        elseif not skip and (not same or battle.total > same.total) then
+            local field = same or { feed = true, place = battle.title or P.KeepName(key), near = true, keepId = keepId, x = x, y = y, key = "feed" .. tostring(key) }
+            field.sides, field.icon, field.total = {}, {}, battle.total
+            for _, alliance in ipairs(P.ALLIANCE_ORDER) do
+                if battle.sides[alliance] then
+                    field.icon[#field.icon + 1] = alliance
+                    field.sides[#field.sides + 1] = { alliance = alliance, count = battle.kills[alliance] or 0 }
+                end
+            end
+            if not same then list[#list + 1] = field end
+        end
+    end
+end
+
 local function ReadFields()
     -- with the map open you may be looking at another zone, so the last answer stays
     if not P.hudShown then return end
@@ -1032,30 +1272,43 @@ local function ReadFields()
         return
     end
     local count = GetNumKillLocations()
-    if count == 0 and #fields == 0 then return end
-    if count > 0 then FindPlaces() end
+    if count == 0 and #fields == 0 and not next(battles) then return end
+    FindPlaces()
+    -- the last open map was another zone: keep what is known for a minute
+    if count > 0 and placeWidth <= 0 and now - fieldsAt < 60 then return end
+    -- keeps that have their own part on the panel, with flags and siege
+    local hasCard = {}
+    local cardCount = sv.compact and sv.compactCards or sv.cards
+    for i = 1, sv.showFights and math.min(cardCount, #P.cards) or 0 do hasCard[P.cards[i].keepId] = true end
+    fieldsAt = now
     fields = {}
     for i = 1, count do
         local pin, x, y = GetKillLocationPinInfo(i)
         local marker = MARKERS[pin]
         if marker and x and (x ~= 0 or y ~= 0) then
             local place, keepId, near = PlaceName(x, y)
-            local field = { icon = marker, size = marker.size, sizeText = SIZE[marker.size], place = place, near = near, keepId = keepId, sides = {}, total = 0 }
+            local fx, fy = Fixed(x, y)
+            local field = { icon = marker, x = fx, y = fy, place = place, near = near, keepId = keepId, sides = {}, total = 0 }
             for _, alliance in ipairs(marker) do
                 local count = GetNumKillLocationAllianceKills(i, alliance)
                 field.sides[#field.sides + 1] = { alliance = alliance, count = count }
                 field.total = field.total + count
             end
-            table.sort(field.sides, function(a, b)
-                if a.count ~= b.count then return a.count > b.count end
-                return a.alliance < b.alliance
-            end)
-            -- a keep under attack already has its own part with flags and siege
-            if place and not (near and fights[keepId]) then
+            if place and not (near and hasCard[keepId]) then
                 field.key = keepId .. (near and "at" or "out")
                 fields[#fields + 1] = field
             end
         end
+    end
+    AddFeedFights(fields, hasCard)
+    for i = #fields, 1, -1 do
+        local field = fields[i]
+        table.sort(field.sides, function(a, b)
+            if a.count ~= b.count then return a.count > b.count end
+            return a.alliance < b.alliance
+        end)
+        field.size, field.sizeText = P.FightSize(field.total)
+        if field.size == 0 then table.remove(fields, i) end
     end
     table.sort(fields, function(a, b)
         if a.size ~= b.size then return a.size > b.size end
@@ -1067,14 +1320,14 @@ local function ReadFields()
         local before = fieldLogged[field.keepId]
         if before and now - before.time > FORGET_SECONDS then before = nil end
         if before then before.time = now end
-        -- one line when it gets big, one more if it gets huge
-        if field.size >= 2 and field.size > (before and before.size or 1) and field.size >= sv.fieldMin then
+        -- one line when it gets big, and one more for huge and for zerg
+        if field.size >= BIG and field.size > (before and before.size or 1) and field.size >= sv.fieldMin then
             if not Quiet() then
                 local parts = P.SideParts(field)
                 parts[#parts + 1] = Part(" " .. field.sizeText, P.sv.colFlag)
                 P.Add("logField", field.icon, P.Alliance(field.sides[1].alliance).color, parts, nil, nil, (field.near and "AT " or "IN ") .. field.place)
-                if field.size == 3 then
-                    P.Alert("alertField", { { "", P.sv.colFlag, icon = field.icon }, Part("HUGE FIGHT ", P.sv.colFlag), Part(field.place, P.sv.colText) })
+                if field.size >= HUGE then
+                    P.Alert("alertField", { { "", P.sv.colFlag, icon = field.icon }, Part(field.sizeText .. " ", P.sv.colFlag), Part(field.place, P.sv.colText) }, nil, "field" .. field.keepId)
                 end
             end
             fieldLogged[field.keepId] = { size = field.size, time = now }
@@ -1089,6 +1342,112 @@ local function ReadFields()
     end
 end
 
+-- Forward camps ----------------------------------------------------------
+-- The game lists the camps on your map with their place, and nothing else: no "under attack"
+-- and no reason why one is gone. So damage is only certain when you look at a damaged camp.
+local CAMP_PINS = {
+    [MAP_PIN_TYPE_FORWARD_CAMP_ALDMERI_DOMINION] = AD, [MAP_PIN_TYPE_FORWARD_CAMP_EBONHEART_PACT] = EP,
+    [MAP_PIN_TYPE_FORWARD_CAMP_DAGGERFALL_COVENANT] = DC,
+}
+local camps, campsKnown, campsAsked = {}, false, false
+local CAMP_CLOSE = 0.025        -- you are at a camp when it is this close (part of the width of Cyrodiil)
+local CAMP_REPEAT = 300         -- seconds before the same damaged camp is news again
+local CAMP_GONE = 6             -- seconds a camp must be missing, because the list can blink
+function P.ForgetCamps() camps, campsKnown = {}, false end
+
+local function ClosestCamp(x, y, limit)
+    local best, bestDistance
+    for _, camp in ipairs(camps) do
+        local distance = math.sqrt((camp.x - x) ^ 2 + (camp.y - y) ^ 2)
+        if distance <= limit and (not best or distance < bestDistance) then best, bestDistance = camp, distance end
+    end
+    return best
+end
+
+-- Camps are only written in the log, they never give a warning
+local function CampNews(camp, text, bad)
+    if Quiet() then return end
+    local a = P.Alliance(camp.alliance)
+    local name = camp.name .. " CAMP"
+    P.Add("logCamps", "camp", a.color, { Part(name, a.color), Part(text, bad and P.sv.colAttack or P.sv.colText) })
+end
+
+-- Whose camp you looked at last, enemy camps too
+local lookedAlliance, lookedAt
+function P.LookedAtCamp()
+    if lookedAt and Now() - lookedAt < 20 and P.ALLIANCE[lookedAlliance] then return lookedAlliance end
+end
+
+-- True when you are looking at a camp
+AimAtCamp = function()
+    if not P.hudShown or not P.Pixel(GetUnitName("reticleover")):find("CAMP") then return false end
+    lookedAlliance, lookedAt = GetUnitAlliance("reticleover"), Now()
+    if #camps == 0 then return true end
+    FindPlaces()
+    if not scale then return true end
+    local health, max = GetUnitPower("reticleover", COMBAT_MECHANIC_FLAGS_HEALTH)
+    if not max or max <= 0 then return true end
+    local x, y = GetMapPlayerPosition("player")
+    x, y = Fixed(x, y)
+    local camp = x and ClosestCamp(x, y, CAMP_CLOSE)
+    if camp and health >= max then
+        camp.hurtAt = nil           -- healthy again, so the next damage is news
+    elseif camp and camp.alliance == GetUnitAlliance("reticleover") then
+        local now = Now()
+        if not camp.hurtAt or now - camp.hurtAt > CAMP_REPEAT then
+            -- a long name leaves out "IS", so the line still fits
+            CampNews(camp, #camp.name + 24 > P.LogRoom() and " BEING DESTROYED" or " IS BEING DESTROYED", true)
+        end
+        camp.hurtAt = now
+    end
+    return true
+end
+
+local function ReadCamps()
+    if not P.hudShown then return end       -- another map may be open, see ReadFields
+    local sv, now = P.sv, Now()
+    if not sv.logCamps then
+        camps, campsKnown = {}, false
+        return
+    end
+    local count = GetNumForwardCamps(BGQUERY_LOCAL)
+    if count == 0 and #camps == 0 then
+        campsKnown = true
+        return
+    end
+    FindPlaces()
+    -- only on a map that shows all of Cyrodiil, and only when that is certain
+    if not scale or #places < mostPlaces or not placesOf[placesMap].sure then return end
+    for _, camp in ipairs(camps) do camp.found = false end
+    for i = 1, count do
+        local pin, x, y = GetForwardCampPinInfo(BGQUERY_LOCAL, i)
+        local alliance = CAMP_PINS[pin]
+        if alliance and (x ~= 0 or y ~= 0) then
+            local fx, fy = Fixed(x, y)
+            local camp = ClosestCamp(fx, fy, 0.004)
+            if not camp or camp.alliance ~= alliance then
+                local _, keepId = PlaceName(x, y)
+                camp = { x = fx, y = fy, alliance = alliance, name = P.KeepName(keepId) }
+                camps[#camps + 1] = camp
+                if campsKnown then CampNews(camp, " PLACED!") end
+            end
+            camp.found, camp.missingAt = true, nil
+        end
+    end
+    -- gone twice in a row, so one missed answer is not news
+    for i = #camps, 1, -1 do
+        local camp = camps[i]
+        if not camp.found then
+            camp.missingAt = camp.missingAt or now
+            if now - camp.missingAt >= CAMP_GONE then
+                table.remove(camps, i)
+                CampNews(camp, " IS GONE", true)
+            end
+        end
+    end
+    campsKnown = true
+end
+
 -- On and off -------------------------------------------------------------
 local pollCount = 0
 -- The game sends this the moment the energy changes, so the bar does not wait for the next check
@@ -1096,11 +1455,24 @@ local function OnEnergy(_, unit)
     if unit == "player" or unit == holderUnit then ReadEnergy() end
 end
 
+local wasHidden, backAt = false, 0
 local function Poll()
+    -- with the map or a menu open only the fights and kills are kept up to date
+    if P.IsHidden() then
+        wasHidden = true
+        pollCount = pollCount + 1
+        P.TidyKills()
+        if pollCount % 3 == 0 then CheckFights() end
+        return
+    end
+    if wasHidden then
+        wasHidden, backAt = false, Now()
+        askAt = math.max(askAt, backAt + 6)
+    end
     ReadEnergy()
     P.TickLife()
     for keepId in pairs(fights) do P.UpdateFlags(keepId) end
-    TidyKills()
+    P.TidyKills()
     AskPopulation()
     -- the slower jobs take turns, one kind each second, so no single moment has to do them all
     pollCount = pollCount + 1
@@ -1109,13 +1481,20 @@ local function Poll()
         FindMe()                    -- you, your group and siege: every 3 seconds
         CheckFights()
         P.cardsDirty = P.cardsDirty or next(fights) ~= nil or #P.cards > 0
-    elseif turn == 1 then
+    elseif turn == 1 and Now() - backAt >= 1.5 then      -- not right after closing the map
         ReadFields()                -- fights on the map: every 3 seconds
+        campsAsked = true           -- camps: the same, and right after the game says something changed
         if pollCount % 30 == 1 then ReadLowPop() end        -- the game also tells us right away
-    else
+    elseif turn == 2 then
+        ReadCrossings()             -- milegates and bridges: the game also tells us right away
         ReadStatus()                -- scrolls and hammer: the same, this only catches a missed message
         if playersDirty and P.sv.rowActive then P.Redraw(false) end
         playersDirty = false
+    end
+    if campsAsked and Now() - backAt >= 1.5 then
+        campsAsked = false
+        ReadCamps()
+        for _, camp in ipairs(camps) do campsAsked = campsAsked or camp.missingAt ~= nil end
     end
     if P.cardsDirty then P.BuildCards() end
     -- ages only need a refresh now and then
@@ -1134,10 +1513,13 @@ local EVENTS = {
     [EVENT_PVP_KILL_FEED_DEATH] = OnKillFeed,
     [EVENT_RETICLE_TARGET_CHANGED] = OnAim,
     [EVENT_KEEP_GATE_STATE_CHANGED] = OnGate,
+    [EVENT_KEEP_IS_PASSABLE_CHANGED] = function() ReadCrossings() end,
+    [EVENT_KEEP_PIECE_DIRECTIONAL_ACCESS_CHANGED] = function() ReadCrossings() end,
     [EVENT_ARTIFACT_CONTROL_STATE] = OnScroll,
     [EVENT_DAEDRIC_ARTIFACT_OBJECTIVE_SPAWNED_BUT_NOT_REVEALED] = OnHammerSpawned,
     [EVENT_DAEDRIC_ARTIFACT_OBJECTIVE_STATE_CHANGED] = OnHammer,
     [EVENT_CAMPAIGN_SELECTION_DATA_CHANGED] = function() ReadPopulation() end,
+    [EVENT_FORWARD_CAMPS_UPDATED] = function() campsAsked = true end,
     [EVENT_CAMPAIGN_UNDERPOP_BONUS_CHANGE_NOTIFICATION] = function() ReadLowPop() end,
     [EVENT_CORONATE_EMPEROR_NOTIFICATION] = OnCrowned,
     [EVENT_DEPOSE_EMPEROR_NOTIFICATION] = OnDeposed,
@@ -1146,23 +1528,26 @@ local EVENTS = {
 local function Start()
     quietUntil = Now() + 4
     askAt = Now() + 8           -- not while everything is still loading
-    P.cardsShape, places, feedPlace = nil, {}, {}
+    P.cardsShape, feedPlace = nil, {}
     -- respawning is a loading screen too, so a running fight keeps its kill count
     for keepId, battle in pairs(battles) do
         if KillsLeft(keepId, battle) <= 0 then battles[keepId] = nil end
     end
-    owner, fights, placeToKeep = {}, {}, {}
+    owner, fights, placeToKeep, crossings = {}, {}, {}, {}
+    for _, known in pairs(placesOf) do known.sure = false end       -- one fresh look after every loading screen
     for i = 1, GetNumKeeps() do
         local keepId, context = GetKeepKeysByIndex(i)
         if IsLocal(context) then
             owner[keepId] = GetKeepAlliance(keepId, context)
             placeToKeep[P.Pixel(GetKeepName(keepId))] = keepId
+            if IsKeepTypePassable(KeepType(keepId)) then crossings[#crossings + 1] = { keepId = keepId, context = context } end
             if GetKeepUnderAttack(keepId, context) then
                 StartFight(keepId, true)
                 fights[keepId].real, fights[keepId].announced = true, true
             end
         end
     end
+    ReadCrossings()
     FindObjectives()
     FindFlags()
     FindMe()
@@ -1188,6 +1573,7 @@ local function Stop()
     P.active = false
     -- what happens while you are away is not news when you come back
     P.pop, logged, lowPopKnown = {}, {}, false
+    camps, campsKnown = {}, false
     for event in pairs(EVENTS) do EM:UnregisterForEvent(NAME, event) end
     EM:UnregisterForUpdate(NAME)
     EM:UnregisterForEvent(NAME .. "Energy", EVENT_POWER_UPDATE)
@@ -1204,6 +1590,7 @@ function P.CheckZone()
             seen, kinds, active = {}, {}, {}
             P.pop, P.players, P.fields = {}, {}, {}
             logged, fields, fieldLogged = {}, {}, {}
+            camps, campsKnown = {}, false
             P.lowPop, lowPopKnown = {}, false
         end
         campaign = current
@@ -1211,6 +1598,8 @@ function P.CheckZone()
     else
         Stop()
     end
+    P.WatchChat()
+    if P.active then P.Warm() end
     P.UpdateVisible()
 end
 

@@ -125,6 +125,28 @@ local GROUP_CARD_INFO_FONTS = {
 -- Shared Utility Functions
 -------------------------
 
+-- Icons of the pooled rows, whose picture changes with the fight. The client stores each at 16 KB and charges it to
+-- the add-on, so ReleaseAll() takes them off the rows and the release option lets the client drop those left unused.
+-- The default option keeps every icon ever shown until the UI reloads.
+local pooledIcons = {}
+
+---Creates an icon texture that ReleaseAll() empties
+---@param name string
+---@param parent Control
+---@return Control
+local function createIcon(name, parent)
+    local icon = CreateControl(name, parent, CT_TEXTURE)
+    icon:SetTextureReleaseOption(RELEASE_TEXTURE_AT_ZERO_REFERENCES)
+    pooledIcons[#pooledIcons + 1] = icon
+    return icon
+end
+
+---Same for the Icon of a row template, which sets the release option in journal.xml
+---@param row Control
+local function registerTemplateIcon(row)
+    pooledIcons[#pooledIcons + 1] = row:GetNamedChild("Icon")
+end
+
 ---Initializes a label with font-adjusting for i18n text overflow (one-time)
 ---@param label Control
 ---@param fonts table
@@ -181,7 +203,7 @@ local function populateHorizontalIcons(container, abilities)
 
     while #container.icons < slotCount do
         local idx = #container.icons + 1
-        local iconControl = CreateControl(container:GetName() .. "Icon" .. idx, container, CT_TEXTURE)
+        local iconControl = createIcon(container:GetName() .. "Icon" .. idx, container)
         iconControl:SetDimensions(HORIZONTAL_ICON_SIZE, HORIZONTAL_ICON_SIZE)
         iconControl:SetHidden(true)
 
@@ -291,13 +313,13 @@ function ComponentFactory:Initialize(panel)
         container       = ControlPool.new(nil, parent, "Container"),
         section         = ControlPool.new("BattleScrolls_OverviewSectionHeader", parent, "Section"),
         statRow         = ControlPool.new("BattleScrolls_OverviewStatRow", parent, "StatRow"),
-        abilityBar      = ControlPool.new("BattleScrolls_OverviewAbilityBar", parent, "AbilityBar"),
-        effectBar       = ControlPool.new("BattleScrolls_OverviewEffectBar", parent, "EffectBar"),
-        effectRow       = ControlPool.new("BattleScrolls_OverviewEffectRow", parent, "EffectRow"),
-        abilityIconEntry = ControlPool.new("BattleScrolls_AbilityIconEntry", parent, "AbilityIcon"),
+        abilityBar      = ControlPool.new("BattleScrolls_OverviewAbilityBar", parent, "AbilityBar", registerTemplateIcon),
+        effectBar       = ControlPool.new("BattleScrolls_OverviewEffectBar", parent, "EffectBar", registerTemplateIcon),
+        effectRow       = ControlPool.new("BattleScrolls_OverviewEffectRow", parent, "EffectRow", registerTemplateIcon),
+        abilityIconEntry = ControlPool.new("BattleScrolls_AbilityIconEntry", parent, "AbilityIcon", registerTemplateIcon),
         subHeader       = ControlPool.new("BattleScrolls_ChampionDisciplineHeader", parent, "SubHdr"),
         groupCard       = ControlPool.new("BattleScrolls_GroupMemberCard", parent, "GrpCard"),
-        deathRow        = ControlPool.new("BattleScrolls_DeathAttackRow", parent, "DeathRow"),
+        deathRow        = ControlPool.new("BattleScrolls_DeathAttackRow", parent, "DeathRow", registerTemplateIcon),
         -- Programmatic pools (sub-controls created on first use in factories)
         labeledBar      = ControlPool.new(nil, parent, "LabeledBar"),
         sideBySideBars  = ControlPool.new(nil, parent, "SideBars"),
@@ -318,6 +340,9 @@ end
 function ComponentFactory:ReleaseAll()
     for _, pool in pairs(self.pools) do
         pool:ReleaseAll()
+    end
+    for _, icon in ipairs(pooledIcons) do
+        icon:SetTexture(nil)
     end
 end
 
@@ -399,7 +424,7 @@ end
 ---Creates the small framed icon shared by the icon rows
 ---@param row Control
 local function initRowIcon(row)
-    row.iconCtrl = CreateControl(row:GetName() .. "Icon", row, CT_TEXTURE)
+    row.iconCtrl = createIcon(row:GetName() .. "Icon", row)
     row.iconCtrl:SetDimensions(ICON_TEXT_ICON_SIZE, ICON_TEXT_ICON_SIZE)
     row.iconCtrl:SetAnchor(LEFT, row, LEFT, ICON_TEXT_FRAME_INSET, 0)
 
@@ -1147,7 +1172,7 @@ function ColumnBuilder:ChampionRow2Col(leftName, leftIcon, rightName, rightIcon)
 
     -- Lazy init sub-controls
     if not row.leftIcon then
-        row.leftIcon = CreateControl(row:GetName() .. "LIcon", row, CT_TEXTURE)
+        row.leftIcon = createIcon(row:GetName() .. "LIcon", row)
         row.leftIcon:SetDimensions(CHAMP_ICON_SIZE, CHAMP_ICON_SIZE)
         row.leftIcon:SetAnchor(LEFT, row, LEFT, 0, 0)
 
@@ -1160,7 +1185,7 @@ function ColumnBuilder:ChampionRow2Col(leftName, leftIcon, rightName, rightIcon)
         row.leftLabel:SetAnchor(LEFT, row.leftIcon, RIGHT, CHAMP_ICON_GAP, 0)
         row.leftLabel:SetHeight(CHAMP_ROW_HEIGHT)
 
-        row.rightIcon = CreateControl(row:GetName() .. "RIcon", row, CT_TEXTURE)
+        row.rightIcon = createIcon(row:GetName() .. "RIcon", row)
         row.rightIcon:SetDimensions(CHAMP_ICON_SIZE, CHAMP_ICON_SIZE)
         row.rightIcon:SetHidden(true)
 
@@ -1309,7 +1334,7 @@ function ColumnBuilder:IconTextRow3Col(items)
         row.cols = {}
         for c = 1, 3 do
             local col = {}
-            col.icon = CreateControl(row:GetName() .. "C" .. c .. "Icon", row, CT_TEXTURE)
+            col.icon = createIcon(row:GetName() .. "C" .. c .. "Icon", row)
             col.icon:SetDimensions(ICON_TEXT_ICON_SIZE, ICON_TEXT_ICON_SIZE)
 
             col.frame = CreateControl(row:GetName() .. "C" .. c .. "Frame", row, CT_BACKDROP)
@@ -1429,7 +1454,7 @@ function ColumnBuilder:ChampionRow3Col(names, icons)
         row.cols = {}
         for c = 1, 3 do
             local col = {}
-            col.icon = CreateControl(row:GetName() .. "C" .. c .. "Icon", row, CT_TEXTURE)
+            col.icon = createIcon(row:GetName() .. "C" .. c .. "Icon", row)
             col.icon:SetDimensions(CHAMP_ICON_SIZE, CHAMP_ICON_SIZE)
 
             col.label = CreateControl(row:GetName() .. "C" .. c .. "Label", row, CT_LABEL)

@@ -1,5 +1,5 @@
 -- Pixel Mini Map : settings, shared helpers, start-up
-PixelMiniMap = { name = "PixelMiniMap", version = "2.0.0" }
+PixelMiniMap = { name = "PixelMiniMap", version = "2.4.0" }
 local PMM = PixelMiniMap
 
 -- Colours are { r, g, b, a } in 0..1
@@ -73,10 +73,10 @@ PMM.defaults = {
     titleText = "MY MAP", titlePos = "ABOVE", titleAlign = "CENTRE", titlePx = 2, titleFx = "NONE", titleDecor = "NONE", footPx = 2,
     slot = 1, looks = {}, peek = true, made = 2,
     -- map
-    rotate = false, zoom = 400, zoomMount = 600, sharp = true, zoomSmooth = true, cone = false, north = true, arrowSize = 100,
+    rotate = false, zoom = 400, zoomMount = 600, zoomWar = 1200, sharp = true, zoomSmooth = true, cone = false, north = true, arrowSize = 100,
     title = true, titleMode = "PLACE", footer = true, coords = true, countShards = true, countPlaces = true, clock = false, hideCombat = false,
     -- pins: OFF / UNFOUND / ALL
-    icons = true, pinSize = 100, gameIcons = false,
+    icons = true, pinSize = 100, keepSize = 100, flagged = true, hammer = true, hammerEdge = false, camps = true, campRange = true, fights = true, fightArt = "ESO", fightSize = 100, gameIcons = false,
     shards = "UNFOUND", books = "UNFOUND", shrines = "ALL", dungeons = "ALL", bosses = "ALL", events = "ALL", places = "ALL",
     shops = true, quest = true, group = true, waypoint = true, keeps = true, edge = true,
     -- nearby alerts
@@ -89,7 +89,7 @@ PMM.defaults = {
     colors = {
         border = hex("7E6BB0"), corner = hex("FFC861"), bg = hex("20232D"), title = hex("FFD257"), text = hex("F4EEDC"),
         arrow = hex("FFFFFF"), cone = hex("FFE9A8", 0.6),
-        shard = hex("7FD8FF"), book = hex("FFB347"), shrine = hex("8CF5C6"), dungeon = hex("C79BFF"), boss = hex("FF6B8E"),
+        flagged = hex("FFFFFF"), shard = hex("7FD8FF"), book = hex("FFB347"), shrine = hex("8CF5C6"), dungeon = hex("C79BFF"), boss = hex("FF6B8E"),
         event = hex("FF8A5C"), place = hex("FFE27A"), found = hex("A9ADBA"), quest = hex("FFFFFF"),
         group = hex("6FE38A"), leader = hex("FFD257"), waypoint = hex("FF7BD0"), shop = hex("E4D3A8"),
         coords = hex("FFD257"), line = hex("7E6BB0"), edge = hex("000000"), mapTint = hex("FFB8E0"),
@@ -190,8 +190,8 @@ function PMM.ToggleRotate()
     PMM.Fire("layout")
 end
 function PMM.Zoom(dir)
-    local key = IsMounted() and "zoomMount" or "zoom"
-    PMM.sv[key] = zo_clamp(PMM.sv[key] + dir * 40, 60, 1200)
+    local key = PMM.Data.war and "zoomWar" or IsMounted() and "zoomMount" or "zoom"
+    PMM.sv[key] = zo_clamp(PMM.sv[key] + dir * (PMM.Data.war and 100 or 40), 60, PMM.Data.war and 3000 or 1200)
     PMM.Fire("hot")
 end
 function PMM.ToggleNearby()

@@ -59,6 +59,7 @@ local PAGES = {
         toggle("Keep the map sharp", "sharp", "Stops the map zooming in so far that the picture turns blurry."),
         range("Zoom on foot", "zoom", 60, 1200, 20, "M", "How many metres fit across the map. Lower is closer."),
         range("Zoom on mount", "zoomMount", 60, 1200, 20, "M", "Zooms out by itself while you ride."),
+        range("Zoom in Cyrodiil", "zoomWar", 200, 3000, 50, "m", "Wider, so you can see the keeps around you."),
         toggle("Smooth zoom", "zoomSmooth", "Glides between zooms instead of jumping."),
         range("Arrow size", "arrowSize", 70, 150, 5, "%", "Your own arrow."),
         toggle("Hide in combat", "hideCombat", "The map comes back when the fight ends."),
@@ -84,10 +85,19 @@ local PAGES = {
         toggle("Tracked quest", "quest", "Where your tracked quest points."),
         toggle("Group members", "group", "The leader gets a crown."),
         toggle("Waypoint + rally", "waypoint", "Markers you set on the big map."),
-        toggle("Keeps", "keeps", "Keeps, outposts and resources in alliance colours."),
+        toggle("Keeps, resources + towns", "keeps", "Keeps, outposts and resources in alliance colours."),
+        toggle("Show when a keep is flagged", "flagged", "A burst beats behind any keep, outpost, resource or town that is under attack."),
+        toggle("Hammer (Volendrung)", "hammer", "In the colour of the alliance holding it, whenever the game shows it on the map."),
+        toggle("Point to a far away hammer", "hammerEdge", "On: the hammer waits on the edge of the map to show its direction. Off: it only shows when it is in range."),
+        toggle("Forward camps", "camps", "Your tent icon, in the colour of the alliance that placed it."),
+        toggle("Forward camp range", "campRange", "The exact range ESO gives for each camp. Brighter while you stand inside it."),
+        toggle("Fights", "fights", "Crossed swords where players are dying. Two swords for two alliances, three when all three are there."),
+        pick("Fight swords", "fightArt", { "ESO", "PIXEL" }, "ESO: the same swords as the big map. Pixel: drawn to match this map, each sword in its alliance colour."),
+        range("Fight sword size", "fightSize", 70, 180, 5, "%", "Bigger fights always show bigger swords."),
+        range("Cyrodiil icon size", "keepSize", 70, 160, 5, "%", "Keeps, outposts, resources, towns, camps and the hammer."),
         toggle("Stick to the edge", "edge", "Quest, group and waypoints wait on the edge when far away."),
         range("Icon size", "pinSize", 70, 150, 5, "%", "All icons on the map."),
-        toggle("Use game icons", "gameIcons", "Swaps pixel icons for the normal ESO ones."),
+        toggle("Use game icons", "gameIcons", "Swaps the pixel icons for the normal ESO ones, in Cyrodiil too. Places you have not found keep a pixel icon, because the game has no picture for them yet."),
     } },
     { "NEARBY", {
         toggle("Notifications", "nearby", "Pops up when something you have not found is close. Off hides them all."),
@@ -126,7 +136,7 @@ local PAGES = {
         colour("Nearby border", "blurb"), colour("Nearby box", "blurbBg"), colour("Closeness bar", "bar"),
         colour("Skyshards", "shard"), colour("Lorebooks", "book"), colour("Wayshrines", "shrine"), colour("Delves + dungeons", "dungeon"),
         colour("World bosses", "boss"), colour("World events", "event"), colour("Other places", "place"), colour("Already found", "found"),
-        colour("Quest", "quest"), colour("Group", "group"), colour("Group leader", "leader"), colour("Waypoint", "waypoint"),
+        colour("Flagged burst", "flagged"), colour("Quest", "quest"), colour("Group", "group"), colour("Group leader", "leader"), colour("Waypoint", "waypoint"),
     } },
     { "PLACE + SAVE", {
         pos("Map: left to right", "map", 1, "0 is the left side of the screen, 100 is the right."),
@@ -187,6 +197,7 @@ end
 
 ---------------------------------------------------------------- hand the options to the settings list
 local function Nice(s)
+    if s == "ESO" then return s end
     s = zo_strlower(s)
     return (s:gsub("^%l", string.upper))
 end

@@ -1,314 +1,240 @@
--- KelaPadUI trading-house shared helpers. Load before the hooks,
--- tooltip, provider, and custom-control modules. This file keeps the
--- original helper implementations as locals and exposes them through
--- KelaPadUI.TradingHouse for the split modules.
+-- KelaPadUI trading-house shared helpers, exported on KelaPadUI.TradingHouse.
+-- Loads before the hooks, tooltip, data and custom-control modules.
 
 local KelaPadUI = KelaPadUI
 
 KelaPadUI.TradingHouse = KelaPadUI.TradingHouse or {}
 local TradingHouse = KelaPadUI.TradingHouse
 
--- Tooltip controls created on first use by the hooks and tooltip modules. They
--- are shared through KelaPadUI.TradingHouse.TRADING_CONTROLS; the keys keep their names.
-local TRADING_CONTROLS = {}
-
--- Trading-house gamepad integration. Hooks core trading-house search/filtering
--- and adds KelaPadUI tooltip sections. The custom KPUI_* controls are retained;
--- see the repository backlog file for the future hook/XML replacement work.
-
-local colors = KelaPadUI.Const.Colors	
+local colors = KelaPadUI.Const.Colors
 
 KelaPadUI.KnownItemFilter = "ALL"
 KelaPadUI.CurrentEffectDealSelectionIndex = 1
-
 KelaPadUI.TradingHouseSelectedData = {}
-
 KelaPadUI.SmithingImprovedTooltipType = 0
 
-local function KelaCreateColorizedResumePrice(index)
+-- The deal filter's choices, 1 (all) to 5.
+local RESUME_PRICE_COLORS = { [2] = colors.COLOR_WHITE, [3] = colors.COLOR_DEALNORMAL, [4] = colors.COLOR_DEALGOOD, [5] = colors.COLOR_DEALGREAT }
+
+function TradingHouse.GetDealFilterText(index)
 	local label = GetString("KELA_TRADING_RESUMEPRICE", index)
-	local color
-	if index == 5 then 
-		color = colors.COLOR_DEALGREAT
-	elseif index == 4 then 
-		color = colors.COLOR_DEALGOOD
-	elseif index == 3 then 
-		color = colors.COLOR_DEALNORMAL
-	elseif index == 2 then 
-		color = colors.COLOR_WHITE
-	elseif index == 1 then 
-		return label
-	end
-	return color:Colorize(label)
-end	
+	local color = RESUME_PRICE_COLORS[index]
+	return color and color:Colorize(label) or label
+end
 
-
+local TRADING_HOUSE_SCENES =
+{
+	TRADING_HOUSE_CREATE_LISTING_GAMEPAD = true,
+	GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS = true,
+	GAMEPAD_TRADING_HOUSE_LISTINGS = true,
+	GAMEPAD_TRADING_HOUSE_SELL = true,
+}
 function KelaPadUI.IsSceneTradingHouse(currentScene)
-	return (currentScene == "TRADING_HOUSE_CREATE_LISTING_GAMEPAD" or currentScene == "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS" or currentScene == "GAMEPAD_TRADING_HOUSE_LISTINGS" or currentScene == "GAMEPAD_TRADING_HOUSE_SELL")
+	return TRADING_HOUSE_SCENES[currentScene] == true
 end
 
-
-local function GetItemLinks(itemLink, includeQualityLinks)
-
-	local function GetQualityItemLink(itemId, itemQuality, itemLevel, itemChampionPoints, enchantId)
-		if itemId == nil or itemId == 0 then return end
-		-- LibItemLink is optional; skip the other-quality rows when it is absent.
-		if not LIB_ITEM_LINK then return end
-		return LIB_ITEM_LINK:BuildItemLink(tonumber(itemId), tonumber(itemQuality), tonumber(itemLevel), tonumber(itemChampionPoints), nil, nil, tonumber(enchantId))
-	end
-	
-	local resultItemLink, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink
-	local minLevel, minChampionPoints
-	local referenceEnchantID
-	local itemType = GetItemLinkItemType(itemLink) 
-	local itemId = GetItemLinkItemId(itemLink)
-	local referenceQuality = GetItemLinkQuality(itemLink)
-	
-		if itemType == ITEMTYPE_RECIPE then
-			resultItemLink = GetItemLinkRecipeResultItemLink(itemLink)
-		else
-			resultItemLink = GetItemLinkRefinedMaterialItemLink(itemLink)
-		end
-	if itemType == ITEMTYPE_GLYPH_ARMOR or itemType == ITEMTYPE_GLYPH_JEWELRY or itemType == ITEMTYPE_GLYPH_WEAPON then
-		minLevel, minChampionPoints = GetItemLinkGlyphMinLevels(itemLink)
-		referenceEnchantID = GetItemLinkFinalEnchantId(itemLink)
-	elseif itemType == ITEMTYPE_ARMOR or itemType == ITEMTYPE_WEAPON then
-		minLevel = GetItemLinkRequiredLevel(itemLink)
-		minChampionPoints = GetItemLinkRequiredChampionPoints(itemLink)
-		referenceEnchantID = GetItemLinkFinalEnchantId(itemLink)
-	end
-
-	if includeQualityLinks and (itemType == ITEMTYPE_ARMOR or itemType == ITEMTYPE_GLYPH_ARMOR or itemType == ITEMTYPE_GLYPH_JEWELRY or itemType == ITEMTYPE_GLYPH_WEAPON or itemType == ITEMTYPE_WEAPON) then
-		if referenceQuality ~= ITEM_QUALITY_NORMAL then normalItemLink = GetQualityItemLink(itemId, ITEM_QUALITY_NORMAL, minLevel, minChampionPoints, referenceEnchantID) end
-		if referenceQuality ~= ITEM_QUALITY_MAGIC then fineItemLink = GetQualityItemLink(itemId, ITEM_QUALITY_MAGIC, minLevel, minChampionPoints, referenceEnchantID) end
-		if referenceQuality ~= ITEM_QUALITY_ARCANE then superiorItemLink = GetQualityItemLink(itemId, ITEM_QUALITY_ARCANE, minLevel, minChampionPoints, referenceEnchantID) end
-		if referenceQuality ~= ITEM_QUALITY_ARTIFACT then epicItemLink = GetQualityItemLink(itemId, ITEM_QUALITY_ARTIFACT, minLevel, minChampionPoints, referenceEnchantID) end
-		if referenceQuality ~= ITEM_QUALITY_LEGENDARY then legendaryItemLink = GetQualityItemLink(itemId, ITEM_QUALITY_LEGENDARY, minLevel, minChampionPoints, referenceEnchantID) end
-	
-		-- Additional check to make sure the item link returned is the quality we're looking for
-		if normalItemLink and GetItemLinkQuality(normalItemLink) ~= ITEM_QUALITY_NORMAL then normalItemLink = nil end
-		if fineItemLink and GetItemLinkQuality(fineItemLink) ~= ITEM_QUALITY_MAGIC then fineItemLink = nil end
-		if superiorItemLink and GetItemLinkQuality(superiorItemLink) ~= ITEM_QUALITY_ARCANE then superiorItemLink = nil end
-		if epicItemLink and GetItemLinkQuality(epicItemLink) ~= ITEM_QUALITY_ARTIFACT then epicItemLink = nil end
-		if legendaryItemLink and GetItemLinkQuality(legendaryItemLink) ~= ITEM_QUALITY_LEGENDARY then legendaryItemLink = nil end
-		
-	end	
-
-	return resultItemLink, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink
-
+-- The master trading setting, and `setting` too when one is given.
+function TradingHouse.IsKPUITradingHouseSettingEnabled(setting)
+	return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_ENABLED)
+		and (not setting or KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, setting))
 end
-local function GetBuyInfo(tblBuyingItems, itemUID, itemLink)
-	local strBuyInfo = ""
-	local guildName = tblBuyingItems[itemUID]["guildName"]
-	local buyingTime = colors.COLOR_WHITE:Colorize(KelaPadUI.TimeStampToDateTimeString(tblBuyingItems[itemUID]["buyingTimeStamp"]))
-	local buyPrice = tblBuyingItems[itemUID]["buyPrice"]
-	local buyPricePerUnit = tblBuyingItems[itemUID]["buyPricePerUnit"]
-	local buyStackCount = KelaPadUI.LocalizedFormatNumber(buyPrice/buyPricePerUnit)
-	local iconCoin = zo_iconFormat(GetCurrencyGamepadIcon(CURT_MONEY), 20, 20)
-	strBuyInfo = "* "..GetString(KELA_TRADING_BOUGHT)..buyingTime..GetString(KELA_TRADING_BOUGHT_FOR)..colors.COLOR_WHITE:Colorize(KelaPadUI.LocalizedFormatNumber(buyPrice)..iconCoin)
-		strBuyInfo = strBuyInfo.." ("..buyStackCount.."*"..KelaPadUI.LocalizedFormatNumber(buyPricePerUnit)..")"
-	if guildName ~= "" then
-		local guildColor = colors.COLOR_WHITE
-		if ArkadiusTradeTools ~= nil then
-			guildColor = ArkadiusTradeTools:GetGuildColor(guildName)
-		end
-		guildName = guildColor:Colorize(guildName)					
-		strBuyInfo = strBuyInfo.." "..zo_strformat(KELA_TRADING_IN_GUILD, guildName)
-	end
+local IsKPUITradingHouseSettingEnabled = TradingHouse.IsKPUITradingHouseSettingEnabled
 
-	local colorQuality
-	local displayQuality = tblBuyingItems[itemUID]["displayQuality"]
-	local itemType = itemLink and GetItemLinkItemType(itemLink)
-	if displayQuality and (itemType == ITEMTYPE_ARMOR or itemType == ITEMTYPE_WEAPON) then 
-		colorQuality = GetItemQualityColor(displayQuality) 
-		strBuyInfo = strBuyInfo.." ("..colorQuality:Colorize(GetString("SI_ITEMDISPLAYQUALITY", displayQuality))..")"
-	end	
-	return strBuyInfo
+function TradingHouse.GetGuildColor(guildName)
+	return ArkadiusTradeTools and ArkadiusTradeTools:GetGuildColor(guildName) or colors.COLOR_WHITE
 end
-local function HideTradingTooltipControls()
-	if TRADING_CONTROLS.ctlItemTypeGuildStat then TRADING_CONTROLS.ctlItemTypeGuildStat:SetHidden(true) end	
-	if TRADING_CONTROLS.ctlTradingInfo then TRADING_CONTROLS.ctlTradingInfo:SetHidden(true) end						
-	if TRADING_CONTROLS.KPUI_ATTGraph then TRADING_CONTROLS.KPUI_ATTGraph:SetHidden(true) end	
-	if TRADING_CONTROLS.ctlPreviousListings then TRADING_CONTROLS.ctlPreviousListings:SetHidden(true) end		
-	if TRADING_CONTROLS.ctlOtherQualityInfo then TRADING_CONTROLS.ctlOtherQualityInfo:SetHidden(true) end				
-	if TRADING_CONTROLS.ctlProductMaterialInfoRow then TRADING_CONTROLS.ctlProductMaterialInfoRow:SetHidden(true) end	
-	if TRADING_CONTROLS.ctlCraftingComponentsInfo then TRADING_CONTROLS.ctlCraftingComponentsInfo:SetHidden(true) end			
+
+local GLYPH_ITEM_TYPES = { [ITEMTYPE_GLYPH_ARMOR] = true, [ITEMTYPE_GLYPH_JEWELRY] = true, [ITEMTYPE_GLYPH_WEAPON] = true }
+
+-- Item types that exist in every quality.
+function TradingHouse.HasQualities(itemType)
+	return GLYPH_ITEM_TYPES[itemType] or itemType == ITEMTYPE_ARMOR or itemType == ITEMTYPE_WEAPON
 end
-local function HideImprovementTooltipControls(hide)
-	local function hideSource()
-		if TRADING_CONTROLS.ctlSourceInfo then TRADING_CONTROLS.ctlSourceInfo:SetHidden(true) end	
-		if TRADING_CONTROLS.ctlSourceGraph then TRADING_CONTROLS.ctlSourceGraph:SetHidden(true) end					
-		if TRADING_CONTROLS.ctlSourceNotes then TRADING_CONTROLS.ctlSourceNotes:SetHidden(true) end
-		if TRADING_CONTROLS.ctlSourceListings then TRADING_CONTROLS.ctlSourceListings:SetHidden(true) end	
-		if TRADING_CONTROLS.ctlSourceOther then TRADING_CONTROLS.ctlSourceOther:SetHidden(true) end	
+
+TradingHouse.ITEM_QUALITIES = { ITEM_QUALITY_NORMAL, ITEM_QUALITY_MAGIC, ITEM_QUALITY_ARCANE, ITEM_QUALITY_ARTIFACT, ITEM_QUALITY_LEGENDARY }
+
+-- The same item in its other qualities: [quality] = link. LibItemLink builds them; without it, or for
+-- items of one quality, the table is empty.
+local function GetQualityLinks(itemLink)
+	local links = {}
+	local itemType = GetItemLinkItemType(itemLink)
+	if not LIB_ITEM_LINK or not TradingHouse.HasQualities(itemType) then
+		return links
 	end
-	local function hideResult()
-		if TRADING_CONTROLS.ctlResultInfo then TRADING_CONTROLS.ctlResultInfo:SetHidden(true) end						
-		if TRADING_CONTROLS.ctlResultGraph then TRADING_CONTROLS.ctlResultGraph:SetHidden(true) end	
-		if TRADING_CONTROLS.ctlResultNotes then TRADING_CONTROLS.ctlResultNotes:SetHidden(true) end
-		if TRADING_CONTROLS.ctlResultListings then TRADING_CONTROLS.ctlResultListings:SetHidden(true) end	
-		if TRADING_CONTROLS.ctlResultOther then TRADING_CONTROLS.ctlResultOther:SetHidden(true) end	
-	end
-	if hide == "source" then
-		hideSource()
-	elseif hide == "result" then
-		hideResult()
+	local level, championPoints
+	if GLYPH_ITEM_TYPES[itemType] then
+		level, championPoints = GetItemLinkGlyphMinLevels(itemLink)
 	else
-		hideSource()
-		hideResult()
+		level, championPoints = GetItemLinkRequiredLevel(itemLink), GetItemLinkRequiredChampionPoints(itemLink)
 	end
-end
--- Price controls of the enchanting, alchemy and provisioning tooltips, created
--- on first use by KelaLayoutStationTradingTooltip (kpui_tradinghouse_tooltips.lua).
-local STATION_CONTROLS = { enchanting = {}, alchemy = {}, provisioner = {} }
-
-local function HideStationControls(station)
-	for _, control in pairs(STATION_CONTROLS[station]) do
-		control:SetHidden(true)
+	local itemId = GetItemLinkItemId(itemLink)
+	local enchantId = GetItemLinkFinalEnchantId(itemLink)
+	local ownQuality = GetItemLinkQuality(itemLink)
+	for _, quality in ipairs(TradingHouse.ITEM_QUALITIES) do
+		if quality ~= ownQuality and itemId ~= 0 then
+			local link = LIB_ITEM_LINK:BuildItemLink(itemId, quality, level, championPoints, nil, nil, enchantId)
+			-- Some items do not exist in a quality: the link then comes back as another one.
+			if link and GetItemLinkQuality(link) == quality then
+				links[quality] = link
+			end
+		end
 	end
-end
-local function HideProvisionerTooltipControls()
-	HideStationControls("provisioner")
-end
-local function HideCreationTooltipControls()
-	if TRADING_CONTROLS.ctlCreationInfo then TRADING_CONTROLS.ctlCreationInfo:SetHidden(true) end	
-	if TRADING_CONTROLS.ctlCreationGraph then TRADING_CONTROLS.ctlCreationGraph:SetHidden(true) end						
-	if TRADING_CONTROLS.ctlCreationListings then TRADING_CONTROLS.ctlCreationListings:SetHidden(true) end					
-	if TRADING_CONTROLS.ctlCreationOther then TRADING_CONTROLS.ctlCreationOther:SetHidden(true) end				
-end
-local function HideAlchemyTooltipControls()
-	HideStationControls("alchemy")
-end
-local function HideEnchantingTooltipControls()
-	HideStationControls("enchanting")
-end
-local function ResetProvisionerTradingTooltip()
-	if TRADING_CONTROLS.ctlProvisionerTooltip then
-		TRADING_CONTROLS.ctlProvisionerTooltip.tip:ClearLines()
-		TRADING_CONTROLS.ctlProvisionerTooltip:SetHidden(true)
-	end
-	HideProvisionerTooltipControls()
-end
-local function ResetCreationTradingTooltip()
-	if TRADING_CONTROLS.ctlCreationTooltip then
-		TRADING_CONTROLS.ctlCreationTooltip.tip:ClearLines()
-		TRADING_CONTROLS.ctlCreationTooltip:SetHidden(true)
-	end
-	HideCreationTooltipControls()
+	return links
 end
 
--- functions that add modules to the information window
+-- What a recipe or a raw material makes.
+function TradingHouse.GetProductLink(itemLink)
+	if GetItemLinkItemType(itemLink) == ITEMTYPE_RECIPE then
+		return GetItemLinkRecipeResultItemLink(itemLink)
+	end
+	return GetItemLinkRefinedMaterialItemLink(itemLink)
+end
+
+-- The saved purchase of an item, or nil.
+function TradingHouse.GetPurchase(itemUniqueId)
+	return itemUniqueId and TradingHouse.buyingData["buyingTable"][Id64ToString(itemUniqueId)]
+end
+
+local function GetPurchaseText(purchase, itemLink)
+	local buyPrice, buyPricePerUnit = purchase["buyPrice"], purchase["buyPricePerUnit"]
+	local text = "* "..GetString(KELA_TRADING_BOUGHT)..colors.COLOR_WHITE:Colorize(GetDateStringFromTimestamp(purchase["buyingTimeStamp"]))
+		..GetString(KELA_TRADING_BOUGHT_FOR)..colors.COLOR_WHITE:Colorize(KelaPadUI.LocalizedFormatNumber(buyPrice)..zo_iconFormat(GetCurrencyGamepadIcon(CURT_MONEY), 20, 20))
+		.." ("..KelaPadUI.LocalizedFormatNumber(buyPrice / buyPricePerUnit).."*"..KelaPadUI.LocalizedFormatNumber(buyPricePerUnit)..")"
+	local guildName = purchase["guildName"]
+	if guildName ~= "" then
+		text = text.." "..zo_strformat(KELA_TRADING_IN_GUILD, TradingHouse.GetGuildColor(guildName):Colorize(guildName))
+	end
+	local displayQuality = purchase["displayQuality"]
+	local itemType = GetItemLinkItemType(itemLink)
+	if displayQuality and (itemType == ITEMTYPE_ARMOR or itemType == ITEMTYPE_WEAPON) then
+		text = text.." ("..GetItemQualityColor(displayQuality):Colorize(GetString("SI_ITEMDISPLAYQUALITY", displayQuality))..")"
+	end
+	return text
+end
+
+-- Layout helpers
+
+-- Shows a control below another one, at its width less `inset` on each side.
+local function PlaceBelow(control, lastControl, inset, offsetY)
+	inset, offsetY = inset or 0, offsetY or 0
+	control:ClearAnchors()
+	control:SetAnchor(TOPLEFT, lastControl, BOTTOMLEFT, inset, offsetY)
+	control:SetAnchor(TOPRIGHT, lastControl, BOTTOMRIGHT, -inset, offsetY)
+	control:SetHidden(false)
+	return control
+end
+TradingHouse.PlaceBelow = PlaceBelow
+
+-- Adds a section with one line of text, below lastControl when there is one. The rest are AddLine's styles.
+local function AddTextSection(tooltip, lastControl, offsetY, text, ...)
+	local section = tooltip:AcquireSection(tooltip:GetStyle("bodySection1"))
+	section:AddLine(text, ...)
+	tooltip:AddSection(section)
+	if lastControl then
+		PlaceBelow(section, lastControl, 0, offsetY)
+	end
+	return section
+end
+TradingHouse.AddTextSection = AddTextSection
+
 -- Vertical breathing room added to every section break in the trading
 -- tooltips, and above and below each ATT price graph.
 local KPUI_SECTION_GAP = 12
 local KPUI_GRAPH_GAP = 16
 local KPUI_GRAPH_BOTTOM_GAP = 32
 
-local function AddClearLine(tooltip, lastControl, x, y)
-	-- empty line
-	if not x then x = 0 end
-	y = (y or 0) + KPUI_SECTION_GAP
-	local bodySection = tooltip:AcquireSection(tooltip:GetStyle("bodySection1"))
-	bodySection:AddLine(" ")
-	tooltip:AddSection(bodySection)
-	bodySection:ClearAnchors()
-	bodySection:SetAnchor(TOPLEFT, lastControl, BOTTOMLEFT, x, y)
-	bodySection:SetAnchor(TOPRIGHT, lastControl, BOTTOMRIGHT, x, y)					
-	return bodySection
+local function AddClearLine(tooltip, lastControl, offsetY)
+	return AddTextSection(tooltip, lastControl, (offsetY or 0) + KPUI_SECTION_GAP, " ")
 end
-local function SetSmithTradingInfo (ctlSmithTradingInfo, lastControl, priceInfoTTC, priceInfoATT, currentScene, selectedData, stackCount)
-	ctlSmithTradingInfo:ClearAnchors()
-	ctlSmithTradingInfo:SetAnchor(TOPLEFT, lastControl, BOTTOMLEFT, 0, 15)
-	ctlSmithTradingInfo:SetAnchor(TOPRIGHT, lastControl, BOTTOMRIGHT, 0, 15)
-	ctlSmithTradingInfo:SetHidden(false)
-	return ctlSmithTradingInfo.SetItemInfo(priceInfoTTC, priceInfoATT, currentScene, selectedData, stackCount)
+TradingHouse.AddClearLine = AddClearLine
+
+-- The tables of each surface (trading, source, result, creation, enchanting, alchemy, provisioner),
+-- created on first use.
+local surfaceControls = {}
+
+local function UseControl(surface, kind, tooltip)
+	surfaceControls[surface] = surfaceControls[surface] or {}
+	local control = surfaceControls[surface][kind]
+	if not control then
+		control = TradingHouse.CreateTable(kind, tooltip)
+		surfaceControls[surface][kind] = control
+	end
+	control:SetHidden(false)
+	return control
 end
-local function SetSmithGraph (ctlSmithGraph, lastControl, itemLink, priceInfoTTC, priceInfoATT, stackCount)
-	if not ArkadiusTradeTools or not ctlSmithGraph.object then
-		ctlSmithGraph:SetHidden(true)
+TradingHouse.UseControl = UseControl
+
+-- Hides one kind of control of a surface, or all of them.
+local function HideControls(surface, kind)
+	for controlKind, control in pairs(surfaceControls[surface] or {}) do
+		if not kind or kind == controlKind then
+			control:SetHidden(true)
+		end
+	end
+end
+TradingHouse.HideControls = HideControls
+
+-- Returns the last control, which is a spacer: the next section must not sit on the graph's last row.
+local function SetGraph(control, lastControl, itemLink, prices, stackCount)
+	if not control.object then
+		control:SetHidden(true)
 		return lastControl
 	end
-	ctlSmithGraph:ClearAnchors()
-	ctlSmithGraph:SetAnchor(TOPLEFT, lastControl, BOTTOMLEFT, 10, KPUI_GRAPH_GAP)
-	ctlSmithGraph:SetAnchor(TOPRIGHT, lastControl, BOTTOMRIGHT, -10, KPUI_GRAPH_GAP)
-	KelaPadUI.UpdateATTGraph(itemLink, ctlSmithGraph, priceInfoATT.SuggestedPrice, priceInfoTTC.SuggestedPrice)
-	ctlSmithGraph:SetHidden(false)
-	local stackCountGuild
-	if priceInfoATT.Vouchers ~= 0 then
-		stackCountGuild = priceInfoATT.Vouchers
-	else
-		stackCountGuild = stackCount
+	PlaceBelow(control, lastControl, 10, KPUI_GRAPH_GAP)
+	KelaPadUI.UpdateATTGraph(itemLink, control, prices)
+	local vouchers = prices.ATT.Vouchers
+	local graphBottom = control:Fill(prices.ATT, vouchers ~= 0 and vouchers or stackCount)
+	if not control.kelaBottomGap then
+		control.kelaBottomGap = WINDOW_MANAGER:CreateControl("$(parent)BottomGap", control, CT_CONTROL)
+		control.kelaBottomGap:SetHeight(KPUI_GRAPH_BOTTOM_GAP)
 	end
-	local graphBottom = ctlSmithGraph.SetGuildSalesInfo(priceInfoATT.GuildsInfo, priceInfoATT.GuildsPrice, stackCountGuild, ctlSmithGraph)
-	-- Spacer below the graph so the next section does not sit on its last row.
-	local bottomGap = ctlSmithGraph.kelaBottomGap
-	if not bottomGap then
-		bottomGap = WINDOW_MANAGER:CreateControl("$(parent)BottomGap", ctlSmithGraph, CT_CONTROL)
-		bottomGap:SetHeight(KPUI_GRAPH_BOTTOM_GAP)
-		ctlSmithGraph.kelaBottomGap = bottomGap
-	end
-	bottomGap:ClearAnchors()
-	bottomGap:SetAnchor(TOPLEFT, graphBottom, BOTTOMLEFT)
-	bottomGap:SetAnchor(TOPRIGHT, graphBottom, BOTTOMRIGHT)
-	return bottomGap
-end
-local function SetSmithNotes (tooltip, lastControl, strBuyInfo, ModFontSize)
-	if not ModFontSize then ModFontSize = 20 end
-	local bodySection = tooltip:AcquireSection(tooltip:GetStyle("bodySection1"))
-	bodySection:AddLine(strBuyInfo, {fontSize = ModFontSize})
-	tooltip:AddSection(bodySection)
-	bodySection:ClearAnchors()
-	bodySection:SetAnchor(TOPLEFT, lastControl, BOTTOMLEFT, 0, 0)
-	bodySection:SetAnchor(TOPRIGHT, lastControl, BOTTOMRIGHT, 0, 0)					
-	return bodySection
-end
-local function SetSmithListings (ctlSmithListings, lastControl, listingItemsTable)
-	ctlSmithListings:SetHidden(false)					
-	return ctlSmithListings.SetPreviousListings(listingItemsTable, lastControl)
-end
-local function SetSmithQualityPrices(tooltip, ctlSmithOQInfo, lastControl, itemLink, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink) --, traitInformation, tooltip)
-	lastControl = AddClearLine(tooltip, lastControl, 0, 15)
-	ctlSmithOQInfo:SetHidden(false)	
-	return ctlSmithOQInfo.SetOtherQualityPrices(itemLink, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink, lastControl)
-end
-local function SetProductionPrices(ctlProductionInfo, lastControl, resultItemLink, priceInfoTTC, priceInfoATT)
-	ctlProductionInfo:SetHidden(false)	
-	return ctlProductionInfo.SetRawProductPrices(resultItemLink, priceInfoTTC, priceInfoATT, lastControl)
-end
-local function SetCraftingComponents(ctlCraftingInfo, lastControl, craftingComponentPrices)
-	ctlCraftingInfo:SetHidden(false)	
-	return ctlCraftingInfo.SetItemPrices(craftingComponentPrices, lastControl)
+	return PlaceBelow(control.kelaBottomGap, graphBottom)
 end
 
---check the setting and the trading module
-local function IsKPUITradingHouseSettingEnabled(setting)
-	if setting then 
-		return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_ENABLED)	and KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, setting)		
+-- The part every price tooltip shares: price table, ATT graph, purchase note, previous listings and
+-- prices in other qualities. Returns the last control and the deal text for the buy dialog.
+-- options (all optional): scene, selectedData, stackCount, purchase, hasQuality
+function TradingHouse.AddPriceSections(surface, tooltip, lastControl, itemLink, prices, options)
+	local stackCount = options.stackCount or (options.selectedData and options.selectedData.stackCount) or 1
+	local dealText
+	HideControls(surface, "graph")
+	if prices.hasPrice then
+		local info = PlaceBelow(UseControl(surface, "info", tooltip), lastControl, 0, 15)
+		lastControl, dealText = info:Fill(prices, options.scene, options.selectedData, stackCount)
+		lastControl = AddClearLine(tooltip, lastControl)
+		if ArkadiusTradeTools and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_ATTINFO) then
+			lastControl = SetGraph(UseControl(surface, "graph", tooltip), lastControl, itemLink, prices, stackCount)
+		end
 	else
-		return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_ENABLED)
+		HideControls(surface, "info")
+		lastControl = AddTextSection(tooltip, lastControl, 0, GetString(KELA_TRADING_TRADING_NOTINFO))
+		lastControl = AddClearLine(tooltip, lastControl)
 	end
-end
 
-TradingHouse.colors = colors
-TradingHouse.STATION_CONTROLS = STATION_CONTROLS
-TradingHouse.TRADING_CONTROLS = TRADING_CONTROLS
-TradingHouse.KelaCreateColorizedResumePrice = KelaCreateColorizedResumePrice
-TradingHouse.GetItemLinks = GetItemLinks
-TradingHouse.GetBuyInfo = GetBuyInfo
-TradingHouse.HideTradingTooltipControls = HideTradingTooltipControls
-TradingHouse.HideImprovementTooltipControls = HideImprovementTooltipControls
-TradingHouse.HideProvisionerTooltipControls = HideProvisionerTooltipControls
-TradingHouse.HideCreationTooltipControls = HideCreationTooltipControls
-TradingHouse.HideAlchemyTooltipControls = HideAlchemyTooltipControls
-TradingHouse.HideEnchantingTooltipControls = HideEnchantingTooltipControls
-TradingHouse.ResetProvisionerTradingTooltip = ResetProvisionerTradingTooltip
-TradingHouse.ResetCreationTradingTooltip = ResetCreationTradingTooltip
-TradingHouse.AddClearLine = AddClearLine
-TradingHouse.SetSmithTradingInfo = SetSmithTradingInfo
-TradingHouse.SetSmithGraph = SetSmithGraph
-TradingHouse.SetSmithNotes = SetSmithNotes
-TradingHouse.SetSmithListings = SetSmithListings
-TradingHouse.SetSmithQualityPrices = SetSmithQualityPrices
-TradingHouse.SetProductionPrices = SetProductionPrices
-TradingHouse.SetCraftingComponents = SetCraftingComponents
-TradingHouse.IsKPUITradingHouseSettingEnabled = IsKPUITradingHouseSettingEnabled
+	if options.purchase then
+		lastControl = AddTextSection(tooltip, lastControl, 0, GetPurchaseText(options.purchase, itemLink), { fontSize = 20 })
+	end
+
+	local listings = KelaPadUI.GetItemLinkListingTable(itemLink)
+	if next(listings) and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_LISTINGS) then
+		lastControl = UseControl(surface, "listings", tooltip):Fill(listings, lastControl)
+		lastControl = AddClearLine(tooltip, lastControl, -15)
+	else
+		HideControls(surface, "listings")
+	end
+
+	local hasRows = false
+	if options.hasQuality and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_QUALITY) then
+		local links = GetQualityLinks(itemLink)
+		if next(links) then
+			lastControl = AddClearLine(tooltip, lastControl, 15)
+			lastControl, hasRows = UseControl(surface, "quality", tooltip):Fill(itemLink, links, lastControl)
+		end
+	end
+	if hasRows then
+		lastControl = AddClearLine(tooltip, lastControl, -15)
+	else
+		HideControls(surface, "quality")
+	end
+	return lastControl, dealText
+end

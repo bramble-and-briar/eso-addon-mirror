@@ -28,6 +28,8 @@ local DEFAULT = {
     errand = "What remains is in the bank of {guild}, {t}: up to {free}. Finish your build. When you are next in town, open it, and {crew} will fetch them home.",
     guildoffer = "I see {n} here that would join others at home, {t}. Shall {crew} collect them? I will tell you which store to open when we are back.",
     guildroom = "Your pack has room for about {n} of them today. The rest can wait for another visit.",
+    offerswap = "To make room, {n} would step out: {list}. In a chest a whole stack takes one space; on the floor every piece takes its own. They stay with you, and Unload my pack sets them out here.",
+    swapped = "{n} stepped out to make room. Close the chest and press Unload my pack, and I shall find them a spot on the floor.",
     offerpacktoo = "I would also put away {n} from your own pack. If you want them for a build, press Leave my pack.",
     offerpack = "You are carrying {n} that could go to the stores. That means a visit to: {list}. Shall I put them away? If you want them for a build, press Leave my pack.",
     packtoo = "I put away {n} from your pack.",
@@ -37,9 +39,31 @@ local DEFAULT = {
     unlocked = "{house} is unlocked, {t}. I shall remain on the doorstep until you tick it.",
     lockedrest = "{n} locked, {t}. Here are the keys. I polished those as well.",
     lockedtick = "{house} is locked, {t}, on your own orders. Unlock it first, if you truly mean to keep crates in it.",
+    allfull = { "You know, I hear there are people you can talk to about... er... your enthusiasm for... collecting." },
+    -- stolen pieces in the pack. {what} "a stolen item" or "3 stolen items", {that} "that" or "those"
+    stolenEmber = {
+        "Oh... it appears some ne'er-do-well has slipped {what} into your items, {t}. How RUDE. Ember says she knows someone who will take care of {that}.",
+        "I found {what} in your pack, {t}. I am appalled on your behalf. Ember says she is appalled too, and that she knows a buyer.",
+    },
+    stolenPirharri = {
+        "Oh... it appears some ne'er-do-well has slipped {what} into your items, {t}. How RUDE. Pirharri says she knows someone who will take care of {that}. I believe it is Pirharri.",
+        "Someone has hidden {what} in your pack, {t}. The nerve. Pirharri has offered to make {that} disappear. She did not ask a single question. She winked.",
+    },
+    stolenCambio = {
+        "Oh... it appears some ne'er-do-well has slipped {what} into your items, {t}. How RUDE. Cambio Zammes says he will take care of {that}. He is a rooster, {t}. I have decided not to ask.",
+        "I found {what} among your things, {t}. Clearly a misunderstanding. Cambio can have {that} laundered by dawn. He is always up.",
+    },
+    stolenNobody = {
+        "Oh... it appears some ne'er-do-well has slipped {what} into your items, {t}. How RUDE. I am told there are people in the Outlaws Refuge who take care of {that}. I would not know, naturally.",
+        "There is some mistake, {t}. I found {what} in your pack, and you are not that sort of person. I have told everyone so. Twice.",
+    },
+    tickask = "There are {n} standing in {house}, {t}. Are we quite certain it is a storehouse, and not your life's work?",
+    tickunknown = "I cannot see from here how much stands in {house}, {t}. Are we quite certain it is a storehouse, and not your life's work?",
+    tickno = "{house} stays off my list, {t}. I shall admire it from the doorway.",
     tourtick = "{house} is receiving visitors on Home Tours, {t}. I would not dream of it.",
     yard = "I count {n} standing about in {house}, {t}.",
     yardmatch = "{n} would stack with what we keep in the stores: {list}.",
+    yardswap = "{n} could change places with single pieces in the chests, where a whole stack takes only one space: {list}.",
     yardask = "Shall {crew} collect them into your pack? Everything else stays exactly where it stands.",
     yardopen = "There is space at home now for {n}: {list}.",
     yardguild = "{guild} could take {n}: {list}.",
@@ -58,20 +82,125 @@ local DEFAULT = {
     shopone = "Before you pay for {item}, {t}: we already keep {where}. I say this with the greatest respect.",
     shopmany = "Before you pay, {t}: we already keep {n} of the pieces on this counter. I say this with the greatest respect.",
     finds = "A moment, {t}. There is something here one does not see every day.",
+    notedstolen = "Noted, {t}: {item}. I did not see where it came from, and I shall not ask.",
+    notedfished = "Noted, {t}: {item}, courtesy of the fish.",
+    notedgathered = "Noted, {t}: {item}, gathered by your own hand.",
+    notedfound = "Noted, {t}: {item}. A respectable find.",
+    ownstolen = "You came by {item} yourself once, {t}, and no coin changed hands. I would not pay {gold} for the next one.",
+    ownfished = "You pulled {item} out of the water yourself, {t}. I would not pay {gold} for what a rod and a quiet afternoon can provide.",
+    owngathered = "You gathered {item} with your own hands, {t}. I would not pay {gold} for the next one.",
+    ownfound = "You found {item} yourself, {t}, and it cost you nothing. I would not pay {gold} for the next one.",
     shopold = "My notes are {days} old.",
     shopnonotes = "I cannot tell you what you already own, {t}. Open a chest at home and press Take stock once, and I shall bring my notes shopping.",
+    cleanhaul = "You found these, {t}? {n}, for nothing? Oh, thank the gods. I had already started drafting the letter to the bank.",
+    hoard = "I do not use the word hoard, {t}. {crew} use it. I have spoken to them.",
     haul = "Oh my, that looks heavy, {t}. I count {n}.",
     haulroom = "There is room in {place} for some of your parcels.",
     haulopen = "Open any chest, or the vault, and I shall see them to their places.",
     haulset = "Shall I set out the stores, so that we can put them away?",
     haulgo = "No chest is standing here, and I would not dream of moving anything. Shall we take them to {house}?",
+    circleroom = "How much room have we here, {t}? I cannot see through walls, so stand in the very middle, if you please. The circle needs about ten paces across, and the banker likes to stand well outside it. In a small room I shall draw everything in, and he can wait outside until you call him.",
     circlesetting = "Stand still, {t}. {crew} are bringing out the stores.",
     circledone = "The stores are set out around you, {t}. I left a gap, so that you may leave with dignity. Open any of them, and press Take stock.",
+    circlecloser = "There, {t}. Everything has taken a step towards you. If a chest still will not open, ask me again.",
+    circlenear = "Any closer, {t}, and they would be sitting in your lap.",
+    bankercall = "He is waiting outside: close the chest and press Call the banker.",
+    bankerin = "The banker, {t}. Speak to him now, and send him out before you open the chests. He does talk over people.",
+    bankerout = "He is waiting outside, {t}. We can hear ourselves think again.",
+    bankerstuck = "The banker would not budge, {t}. Ask me again in a moment.",
+    bankernone = "You have no banker of your own yet, {t}, so there is nobody to call.",
     circlepart = "The stores are set out around you, {t}, except for {n}. This house has no room for more of them, or the gods would not allow it.",
     circlefull = "This house has no room for another collectible, {t}. Something must be picked up before I can set out the stores.",
     circledoor = "The gods forbid me to set anything down so near the entrance, {t}. Walk a little farther in, and ask me again.",
     circlerefused = "The gods would not let me set anything down here, {t}. Try a more open spot.",
     circlestopped = "You left before I had finished, {t}. I stopped where I was.",
+    bloodhaul = "Oh... bloodstains on that lot, {t}... I shall set {crew} to scrubbing them out... unless, of course, you want them left...",
+    -- fished up, whoever you are (Sharp-as-Night, the companion, is the one to impress)
+    fishhaul = {
+        "The {dear}, {t}! Fresh out of the water! Wait til Sharp sees this!",
+        "You cast a line and caught the {dear}, {t}? Wait til Sharp sees this! He will want to know what you used for bait.",
+        "There is water on my ledger, {t}, and the {dear} beside it. I shall fetch a towel. And Sharp.",
+    },
+    -- any book, for everyone but the mages, who have their own (Ember, the companion, would rather not)
+    emberhaul = {
+        "The {dear}, {t}. I will hide it all from Ember, so as not to bore her.",
+        "Ember took one look at the {dear}, {t}, and yawned at me. At ME.",
+    },
+    -- anything Daedric, for everyone (Mirri, the companion, is the one who swoons)
+    mirrihaul = {
+        "The {dear}, {t}! Somebody catch Mirri. She is about to swoon.",
+        "I showed Mirri the {dear}, {t}. {crew} are bringing the smelling salts.",
+        "Mirri has seen the {dear}, {t}. She has asked for a chair, a fan, and a moment.",
+    },
+    -- cheese, for everyone but the chef (Bastian, the companion, can't abide it)
+    bastianhaul = {
+        "The {dear}, {t}. Bastian has opened every window, and is now considering leaving by one.",
+        "I have put the {dear} as far from Bastian as the house allows, {t}. He asks whether there is a farther house.",
+        "Bastian was very polite about the {dear}, {t}. He said so from the garden. With a handkerchief.",
+    },
+    -- Isobel, the companion: anything of Stendarr's, and anything sweet (the chef keeps the sweets)
+    stendarrhaul = {
+        "The {dear}, {t}! Isobel has gone quiet and is standing very straight. I believe it is reverence.",
+        "Isobel has already polished the {dear} twice, {t}. Stendarr, she says, deserves a shine.",
+    },
+    sweethaul = {
+        "I would set the {dear} down slowly, {t}. Isobel has smelled the sugar.",
+        "I am guarding the {dear} from Isobel, {t}. She says a knight never steals. She said nothing about tasting.",
+    },
+    -- high elf furnishings (Tanlorin, the companion: an outcast high elf, cheeky, "they")
+    tanlorinhaul = {
+        "Tanlorin took one look at the {dear}, {t}, and asked where we were keeping the disapproving aunt.",
+        "I asked Tanlorin about the {dear}, {t}, as our resident High Elf. They recommended a dent, and offered to help.",
+        "Tanlorin bowed to the {dear}, {t}, most formally. Then they winked at me. I do not know what to do with that.",
+    },
+    -- Azandar, the companion: tea, and anything out of Apocrypha
+    teahaul = {
+        "The {dear}, {t}! Azandar is already explaining the proper temperature. I have been nodding for an hour.",
+        "Azandar has inspected the {dear}, {t}, and forgiven me for the last pot I made him. Nearly.",
+    },
+    apocryphahaul = {
+        "The {dear}, {t}. Azandar is overjoyed. He is taking notes. I believe something is taking notes on him.",
+        "Azandar calls the {dear} a remarkable opportunity for study, {t}. I have moved the breakables.",
+    },
+    -- Zerith-var, the companion, a Khajiit necromancer out of the First Era: the dead, the moons, and very old things
+    gravehaul = {
+        "Zerith-var has had a word with the {dear}, {t}. Nobody answered. He apologized anyway.",
+        "Zerith-var wants to know whose the {dear} was, {t}, and whether they were asked. I said I would check the ledger.",
+    },
+    moonhaul = {
+        "Zerith-var is sitting before the {dear}, {t}. He says it is prayer. He is also purring.",
+        "The {dear}, {t}! Zerith-var approves. He has not said so, but he has stopped pacing and taken the good cushion.",
+    },
+    oldhaul = {
+        "I called the {dear} an antique, {t}. Zerith-var said he had one just like it. When it was new.",
+        "Zerith-var looked at the {dear} for a long while, {t}. Then he asked me what year it is. He does that.",
+    },
+    -- no joke at all: when every joke that fits is resting, and now and then in between, he simply does his job
+    plainhaul = {
+        "Welcome home, {t}. I count {n}.",
+        "{n}, {t}. Shall we put things in order?",
+        "Good to have you back, {t}. {n} to put away.",
+        "{n}, {t}. {crew} are ready when you are.",
+        "Ah, {t}. {n} for the stores, I see.",
+    },
+    -- the work is done, and he has a deck in his pocket: he believes he is an up-and-comer at Tales of Tribute
+    gameoffer = {
+        "And should you have a moment, {t}... a hand of Tribute? I am considered one to watch. I told {crew} so myself.",
+        "Now, {t}, one quick game of Tribute? I have been practicing. The mirror no longer wins.",
+        "There is talk of an up-and-comer in the card rooms, {t}. I started it. Shall we play?",
+        "That leaves time for a game of Tribute, {t}. I have a new deck, a strategy, and no witnesses to last time.",
+    },
+    -- Tales of Tribute, cards and dice, for everyone (the cardshark has his own)
+    cardhaul = {
+        "The {dear}, {t}! One friendly hand before we unpack? No? One unfriendly hand?",
+        "{crew} have found the {dear}, {t}. Nobody is lifting anything now. Two of them owe me money.",
+        "The {dear}, {t}. I do not play, of course. I merely happened to win the last four.",
+    },
+    -- something for anglers, however it was come by
+    anglerhaul = {
+        "The {dear}, {t}! Wait til Sharp sees this!",
+        "Hide the {dear}, {t}, or Sharp will be here until morning, telling us about the one that got away.",
+    },
     circleall = "Everything is already standing here, {t}.",
     circlenone = "I brought nothing here myself, {t}, so there is nothing for me to take away.",
     circleclearing = "Very good, {t}. {crew} are clearing up.",
@@ -80,8 +209,19 @@ local DEFAULT = {
     circleeditor = "Close the housing editor first, {t}. I should not like to bump your elbow.",
     pickask = "{n} standing loose here, {t}. What shall {crew} pick up? Everything, a whole type, or one stack.",
     picknone = "There is nothing loose here to pick up, {t}.",
-    pickall = "All {n}, {t}? As many as your pack can carry. I do not write down where each one stood.",
+    pickall = "All {n}, {t}? As many as your pack can carry. I shall write down where each one stood, in case you think better of it.",
     picked = "They are in your pack.",
+    backhint = "Should that have been a mistake, press Put it back while you are here.",
+    backask = "I can put {n} back, {t}: each where it stood, and turned as it was. Shall {crew} proceed?",
+    backgone = "{n} I noted here can no longer be found in your pack: {list}. If any are in a chest, take them out and ask me again. I shall not forget.",
+    backbusy = "{crew} are putting everything back. {n} of {all} so far.",
+    backdone = "{n} back in place, {t}. We need never speak of it.",
+    backstopped = "As you wish, {t}. {n} put back so far. I still know where the rest belongs.",
+    backstuck = "The gods keep refusing, {t}. {n} put back. I still know where the rest belongs.",
+    backleft = "{n} still with you.",
+    backfull = "This house can hold no more. {n} still with you.",
+    backforget = "Forgotten, {t}. It all stays in your pack.",
+    pilemany = "One moment, {t}. {n} of these come in multiples: {list}. In a chest they share one space; on this floor each takes its own. Open a chest first and press Take stock, and I shall see them in.",
     pileask = "You are carrying {n}, {t}. {crew} can set them out in front of you, sorted by type. Stand on level floor and look across it.\n\nRows: easy to see, but they need a good deal of room, ahead and to both sides.\nHeaps: one for every type, close together, for a small home.",
     pileagain = "Another {n}, {t}? {crew} can add them to what we set out before, or start afresh where you stand.",
     pilemeasure = "{crew} are setting the kinds we have not measured before in front of you. Do not mind the heap: the rest is sorted once that is done. {n} of {all} out so far.",
@@ -179,6 +319,13 @@ local CLAN = {
 }
 
 local DRUID = {
+    -- something green came home, bought or found
+    treehaul = {
+        "Welcome home, little one! Not you, {t}. The {dear}.",
+        "Make way for the {dear}, {t}! {crew} are weeping with joy. It may be sap.",
+        "Oh, something green, {t}! Good thing you rescued it. People keep these in pots, you know. POTS.",
+        "Strangers had the {dear}, {t}? Then how fortunate that you came along. We are all family here.",
+    },
     reply = "{t}. I have wiped my boots. Then I wondered whether I should have left the soil on.",
     ask   = "Is {chest} set aside for furnishings, {t}? It was a tree once. I thought it polite to ask in front of it.",
     done  = "The stores are in balance, {t}. {n} planted in {chest}. I do not expect them to grow.",
@@ -216,6 +363,7 @@ HQ.ARCHETYPES = {
         sorted = "The household is in order, M'lord. {free} freed, and {n} brought home. {crew} await your nod.",
     } },
     { key = "commander", button = "Commander", title = "Commander", lines = {
+        hoard = "We are supplied for a siege of forty years, Commander. I pity the enemy. I pity the shelves more.",
         match = "{name} is carrying {item} ({n}). The rest of that unit is already neatly stacked in {where}.",
         toons = "I notice {names} {have} been marching with supplies they can store with me, Commander. Shall I have them report to the quartermaster?",
         restbutton = "Lock down the rest",
@@ -282,7 +430,27 @@ HQ.ARCHETYPES = {
         match = "{name} is carrying {item} ({n}), Battlemage. Reinforcements are already neatly stacked in {where}.",
     } },
     { key = "thief", button = "Black marketeer", title = "Boss", lines = {
+        -- out of a Thieves Trove
+        trovehaul = {
+            "The {dear}, Boss. From a trove, eh? Some thief went to a lot of trouble hiding that. Shame about him.",
+            "You robbed a robber, Boss? {crew} have asked me to say that they are learning so much.",
+            "A Thieves Trove, Boss. Technically it was already stolen. I looked it up. We are practically recovering it.",
+        },
+        -- stolen pieces in the pack: he is delighted. {fence} is Ember, Pirharri, Cambio or a friend at the Refuge
+        stolen = {
+            "Hey, Boss... I know a guy for {that}, know what I mean?",
+            "Hey, Boss. {what}, just sittin' in your pack. Terrible. {fence} is gonna make {that} go away. You were never here. I was never here.",
+            "Some ne'er-do-well has slipped {what} into your items, Boss. Beautiful work. I should like to shake your hand. HIS hand. I meant his hand.",
+            "Nice pack you got there, Boss. Be a shame if somebody noticed {what} in it. {fence} says forget about it.",
+        },
+        cleanhaul = {
+            "{n}, and I see no receipts, Boss. I have never been so proud.",
+            "Oh, that musta fallen off the wagon, eh, Boss? Good thing you picked it up.",
+        },
+        hoard = "It is not a hoard, Boss. It is evidence. I suggest we keep it moving.",
         haul = "You have come home with {n}, Boss. I shall not ask for the receipts.",
+        ownstolen = "You lifted {item} yourself, Boss. I would not pay {gold} for the next one. It sets a bad example.",
+        notedstolen = "{item}, Boss. It fell off a cart. I was there. I saw nothing.",
         finds = "Eyes left, Boss. Luxury goods, and for once nobody lifted them.",
         shopone = "Before money changes hands over {item}, Boss: we already have {where}. I assume those were free.",
         shopmany = "Before money changes hands, Boss: {n} of the pieces on this counter are already in the stash. I assume those were free.",
@@ -306,7 +474,9 @@ HQ.ARCHETYPES = {
         sorted = "Job done, Boss. {free} freed, {n} back where they belong. I searched {crew} on the way out. Twice.",
     } },
     { key = "captain", button = "Ship's captain", title = "Captain", lines = {
+        hoard = "Any more of this, Captain, and she will sit low in the water. {crew} have started bailing out of habit.",
         haul = "You have brought {n} aboard, Captain. She is sitting lower in the water.",
+        ownfished = "The sea gave you {item} for nothing, Captain. I would not pay {gold} to a man on dry land.",
         finds = "Something off the port bow, Captain. One does not see these every tide.",
         match = "{name} is hauling {item} ({n}), and there is a neat stack of the same in {where}. It belongs below deck.",
         toons = "I notice {names} {have} been carrying cargo they can store with me, Captain. They are beginning to list to one side.",
@@ -413,6 +583,18 @@ HQ.ARCHETYPES = {
         match = "{name} is carrying {item} ({n}), Clan Mother. The rest are already neatly stacked in {where}, and nobody is sitting on them.",
     } },
     { key = "baandari", button = "Baandari pedlar", title = "Caravan Master", lines = {
+        -- out of somebody's pocket, or a locked chest
+        pockethaul = {
+            "The {dear}, Caravan Master! It was in somebody's pocket, you say? How careless of the pocket.",
+            "So the {dear} simply leapt into your hand, Caravan Master? They do that around you. It is a gift.",
+            "I see somebody is one {dear} lighter tonight, Caravan Master. You have spared them the carrying. {crew} are applauding.",
+        },
+        chesthaul = {
+            "The {dear}, Caravan Master! And the lock? No, do not tell me. {crew} want to guess.",
+            "A locked chest, Caravan Master, and it opened for you? It must have been waiting for somebody with manners.",
+            "Somebody left the {dear} in a chest, all alone, in the dark, Caravan Master. Thank goodness you were passing with a lockpick.",
+        },
+        hoard = "You are a pedlar, Caravan Master. I mention it because pedlars, as I understand it, also sell things.",
         reply = "Bright moons, Caravan Master. I have read the Baandari Code, and nailed down the candlesticks. No offense was intended to either.",
         ask   = "Is {chest} set aside for furnishings, Caravan Master, or is it going on the wagon?",
         done  = "The wagons are in order, Caravan Master. {n} stowed in {chest}. None of it is loose, so I trust all of it is still ours.",
@@ -446,6 +628,8 @@ HQ.ARCHETYPES = {
         sorted = "The lost have been gathered in, Your Grace. {free} freed, and {n} brought home. {crew} have asked if this counts as penance.",
     } },
     { key = "necromancer", button = "Necromancer", title = "Dread One", lines = {
+        cleanhaul = "Oh... that has a most... er... pungent odor, Dread One. People bury the strangest things. Good thing you dig them up and rescue them all!",
+        hoard = "You never let anything go, Dread One. In your line of work I suppose that is a qualification.",
         toons = "I notice {names} {have} been carrying around supplies they can store with me, Dread One. The furnishings, I mean. I did not ask about the bones.",
         restbutton = "Seal and lock the rest",
         locked = "{house} is sealed, Dread One. From the outside, this time.",
@@ -486,6 +670,7 @@ HQ.ARCHETYPES = {
         sorted = "The stores are in order, Master Artisan. {free} freed, and {n} brought home. {crew} admired the joinery. I am at your service, should the need arise.",
     } },
     { key = "architect", button = "Master architect", title = "Master Architect", lines = {
+        hoard = "You have enough here to build a second house, Master Architect, purely to store the first.",
         restbutton = "Lock the rest. The plans are final.",
         locked = "{house} is locked, Master Architect. The plans are final. I have admired the signature.",
         lockedrest = "{n} locked, Master Architect. Not a beam shall shift. I have also hidden the ladder.",
@@ -500,6 +685,14 @@ HQ.ARCHETYPES = {
         sorted = "The work is finished, Master Architect. {free} freed, and {n} brought home. {crew} checked it with a level.",
     } },
     { key = "chef", button = "Chef", title = "Chef", lines = {
+        -- something for the kitchen came home, bought or found
+        cookhaul = {
+            "The {dear}, Chef! {crew} have fallen silent. One of them saluted.",
+            "Oh, the {dear}, Chef! I shall clear a shelf. I shall clear ALL the shelves.",
+            "Someone let the {dear} go, Chef? Amateurs. Good thing you were there. Imagine what they were cooking.",
+            "You said no more kitchen things, Chef. I said nothing. I merely kept a place warm for the {dear}.",
+        },
+        hoard = "A well-stocked pantry, Chef. If only one could eat a wardrobe.",
         haul = "You have come back with {n}, Chef. You went out for eggs.",
         toons = "I notice {names} {have} been carrying around supplies they can store with me, Chef. One cannot cook with an armchair under each arm.",
         restbutton = "Lock the rest. The kitchen is closed.",
@@ -522,6 +715,7 @@ HQ.ARCHETYPES = {
         sorted = "Service is over, Chef. {free} freed, and {n} brought home. {crew} have wiped down the stations, and one of them cried in the pantry. All normal.",
     } },
     { key = "merchant", button = "Merchant Lord", title = "Merchant Lord", lines = {
+        hoard = "This is excellent stock, Merchant Lord. It has only the one flaw, which is that you will not part with any of it.",
         haul = "A delivery of {n}, Merchant Lord. I notice the buyer and the seller were both delighted.",
         finds = "An opportunity, Merchant Lord. The entire supply of this is one furnisher, and he only works weekends.",
         shopone = "Before you invest in {item}, Merchant Lord: we already hold {where}. The market is saturated. The market is us.",
@@ -544,6 +738,7 @@ HQ.ARCHETYPES = {
         burdened = "You are carrying {n}, Merchant Lord. You employ people for that. Open a chest at home, press Take stock, and let us unburden you.",
     } },
     { key = "guildmaster", button = "Guildmaster", title = "Guildmaster", lines = {
+        hoard = "Others hoard, Guildmaster. You curate. I corrected a recruit on this very point only this morning.",
         reply = "Guildmaster! Had I known, I would have worn the good gloves. Please, stand anywhere. It is all yours.",
         ask   = "Is {chest} set aside for furnishings, Guildmaster? A splendid chest. I have always said so. I shall say so again if you wish.",
         done  = "It is done, Guildmaster, and entirely thanks to your leadership. {n} stowed in {chest}. I merely stood nearby.",
@@ -569,6 +764,42 @@ HQ.ARCHETYPES = {
         guildnothing = "I have made my notes on {guild}, Guildmaster. Nothing here would stack with what we keep at home. It is, however, beautifully run.",
         yardempty = "And with that, this house is empty, Guildmaster. Lesser leaders would have needed a committee. Untick it in Your homes whenever it should please you.",
     } },
+    -- for players of Tales of Tribute
+    { key = "cardshark", button = "Cardshark", title = "Cardshark", lines = {
+        cardhaul = {
+            "The {dear}, Cardshark! {crew} have gone pale. One of them is hiding the coin purse.",
+            "I have set the {dear} in the good light, Cardshark, where everyone can see your hands. It was a request.",
+            "The {dear}, Cardshark. Shall I invite somebody who has not played you yet? They are becoming hard to find.",
+        },
+        gameoffer = {
+            "Which leaves time for one game, Cardshark. I have a system. {crew} begged me not to mention the system.",
+            "One game, Cardshark? I am ranked third in this household. There are three of us who play. One is a cat.",
+            "I should warn you, Cardshark: I won last night. He was asleep, but I find nothing in the rules against it.",
+            "They say one should learn from the best, Cardshark. So whenever you wish to learn, I am free now.",
+        },
+        reply = "Cardshark. The table is brushed, the deck is cut, and I have checked both of my own sleeves. I shall not ask about yours.",
+        hoard = "You were never one to fold, Cardshark. The storerooms have noticed.",
+        haul = "You have drawn {n}, Cardshark. I believe the hand limit was some time ago.",
+        cleanhaul = "{n}, and not a coin on the table, Cardshark? You must teach me that one. Slowly.",
+        toons = "I notice {names} {have} been carrying cards they can leave with me, Cardshark. Furnishings, I should say. Nobody can hold a hand that size.",
+        restbutton = "Lock the rest. No more bets.",
+        locked = "{house} is locked, Cardshark. That hand has been played.",
+        lockedrest = "{n} locked, Cardshark. {crew} are holding the keys, and trying not to let it show on their faces.",
+        ask   = "Is {chest} for furnishings, Cardshark, or is that where the spare aces live?",
+        leave = "I shall leave {chest} face down, Cardshark.",
+        done  = "A full house, Cardshark. {n} in {chest}.",
+        full  = "{chest} is full, Cardshark. I would call that a winning hand, if I were not the one closing the lid.",
+        stop  = "You fold, Cardshark? Very well. {n} stowed.",
+        homes = "Which of your {homes} properties hold the stores, Cardshark? Cards on the table, please.",
+        store = "{house} is in play, Cardshark. The stores go there.",
+        grad  = "{house} is a home now, Cardshark. I shall clear the table and leave the good chairs.",
+        sorting = "Dealt, Cardshark. {crew} are moving things one at a time, and from the top.",
+        nextchest = "Your turn, Cardshark. {chest} is next.",
+        sorted = "That is the game, Cardshark. {free} freed, and {n} back in the right suit. {crew} want a rematch. I have advised against it.",
+        match = "{name} is holding {item} ({n}), Cardshark. We have the rest of the set neatly stacked in {where}.",
+        shopone = "Before you raise on {item}, Cardshark: we already hold {where}. I am only reading you the table.",
+        shopmany = "Before you raise, Cardshark: we already hold {n} of the pieces on this counter. I am only reading you the table.",
+    } },
     { key = "champion", button = "Champion, for everyone else", title = "Champion", everyone = true, lines = {
         toons = "I notice {names} {have} been carrying around supplies they can store with me, Champion. Not everyone has your shoulders.",
         restbutton = "Lock the rest, by order of the Champion",
@@ -593,11 +824,21 @@ local CREW = {
     archdruid = "the spriggans", druid = "the spriggans",
     commander = "the soldiers", highmage = "the apprentices", thief = "the guttersnipes", captain = "the crew",
     chieftain = "the clan's youngsters", laird = "the clan's youngsters", priest = "the acolytes", necromancer = "the risen",
-    artisan = "the journeymen", architect = "the masons", chef = "the sous chefs", merchant = "the porters", guildmaster = "the new recruits", champion = "the squires",
+    artisan = "the journeymen", architect = "the masons", chef = "the sous chefs", merchant = "the porters", cardshark = "the dealers", guildmaster = "the new recruits", champion = "the squires",
 }
 
 local byKey = {}
 for _, a in ipairs(HQ.ARCHETYPES) do byKey[a.key] = a end
+
+-- something to read came home, bought or found: the same for every mage
+local BOOKS = {
+    "The {dear}, {t}! Nobody is to speak above a whisper until everything is shelved.",
+    "The {dear}, {t}! How splendid. I will hide it all from Ember, so as not to bore her.",
+    "More reading, {t}? Splendid. I shall move the chairs out. We never truly needed to sit.",
+    "Someone parted with the {dear}, {t}? On purpose? Good thing you were there. One shudders to think of the damp.",
+    "I opened the {dear}, {t}, only to check the binding. That was an hour ago. {crew} are waiting to hear how it ends.",
+}
+for _, key in ipairs({ "highmage", "archmage", "battlemage" }) do byKey[key].lines.bookhaul = BOOKS end
 
 -- Each character keeps their own answer. "Champion" covers everyone who hasn't given one.
 function HQ.Archetype() return byKey[HQ.sv.addressBy[GetCurrentCharacterId()]] or byKey[HQ.sv.addressAll] end
@@ -634,6 +875,40 @@ local SHARED = {
         "Oh. I see you went shopping, {t}. I sent you a list for more stone for the project house, but sure, I suppose we needed the {item} too.",
         "{n}, {t}. I see the list was more of a suggestion.",
         "Welcome home, {t}. I asked for stone. You have brought me the {item}. I shall make a note.",
+        "You left for one lamp, {t}. I count {n}.",
+        "(The Quartermaster mumbles something about one person's junk and another's... treasure...)",
+        "(The Quartermaster mutters) Don't look at the ledgers... don't look... not my job...",
+        "Please tell me you found these things, {t}. You didn't pay for them... did you?",
+        "The {item}, {t}. Who knew there was a market for... that sort of thing.",
+        "So... you actually bought those, {t}? For gold? Or did you dumpster dive?",
+        "Was the {item} on sale, {t}? Please tell me it was on sale.",
+        "Did someone give you the {item}, {t}, or did you do this to yourself?",
+        "{n}, {t}. Blink twice if the merchant made you.",
+        "Oh. You went shopping. Again, {t}. Weren't you just going to grab some eggs?",
+        "We had a budget, {t}. I wrote it down. I believe you have wrapped the {item} in it.",
+        "I have entered the {item} under Necessities, {t}. The ledger did not believe me either.",
+        "The budget and I have had a long talk, {t}. It is not angry. It is disappointed.",
+        "Ah, the {item}, {t}. At last. I can hardly think how we managed without it.",
+        "{n}, {t}. And I had only just found the floor.",
+    },
+    cleanhaul = {
+        "You found these, {t}? {n}, for nothing? Oh, thank the gods. I had already started drafting the letter to the bank.",
+        "{n}, {t}, and the purse is untouched. I may need to sit down.",
+        "You simply found the {item}, {t}? And nobody stopped you? Splendid.",
+        "How shocking that someone threw that away, {t}, and how LUCKY we are that you have brought it home...",
+    },
+    -- about the size of the collection, never about its owner
+    hoard = {
+        "I do not use the word hoard, {t}. {crew} use it. I have spoken to them.",
+        "You may need it all someday, {t}. I have heard you say so. I have it in writing.",
+        "I found a crate labeled Miscellaneous, {t}. Inside was a smaller crate labeled Miscellaneous.",
+        "Dragons have slept on smaller piles than this, {t}. I looked it up.",
+        "At one furnishing a day, {t}, you will have placed all of these in {years}. I shall keep my calendar clear.",
+        "I once served a museum, {t}. They had less.",
+        "(The Quartermaster mumbles something about one person's junk and another's... treasure...)",
+        "(The Quartermaster mutters) Don't look at the ledgers... don't look... not my job...",
+        "I am told some people own one chair, {t}. I cannot picture it.",
+        "The Furnishing Vault has asked whether it did something wrong, {t}.",
     },
     atwork = {
         "One moment, {t}. {crew} have their arms full.",
@@ -643,35 +918,136 @@ local SHARED = {
     sorted = {
         "All done, {t}. {free} freed, and {n} brought home. I have put a small tick beside it.",
         "That is the last of it, {t}. {free} freed, and {n} brought home. {crew} are admiring their own work.",
+        "{free} freed, {t}, and {n} brought home. I give it a week.",
         "Everything is where it belongs, {t}. {free} freed, and {n} brought home. I shall enjoy it while it lasts.",
     },
 }
 HQ.SHARED = SHARED
 
--- his own or a shared one, half and half, and never the same twice running
-local last = {}
-function HQ.Pick(key, own, shared)
-    if type(own) ~= "table" then own = { own } end
-    local line
-    for _ = 1, 20 do
-        local pool = math.random(2) == 1 and #own > 0 and own or shared
-        line = pool[math.random(#pool)]
-        if line ~= last[key] then break end
+-- The companions he talks about, but only the ones in your collection. Found by name among the game's own companions.
+local COMPANIONS = { "Bastian", "Mirri", "Ember", "Isobel", "Sharp", "Azandar", "Tanlorin", "Zerith-var" }
+local function Have(who, category)
+    for i = 1, GetTotalCollectiblesByCategoryType(category) do
+        local id = GetCollectibleIdFromType(category, i)
+        if id and id ~= 0 and IsCollectibleUnlocked(id) and GetCollectibleName(id):lower():find(who:lower(), 1, true) == 1 then return true end
     end
-    last[key] = line
+    return false
+end
+function HQ.HasCompanion(who) return Have(who, COLLECTIBLE_CATEGORY_TYPE_COMPANION) end
+function HQ.HasAssistant(who) return Have(who, COLLECTIBLE_CATEGORY_TYPE_ASSISTANT) end
+-- leaves out the lines that name a companion you don't have
+local function Known(lines)
+    local out = {}
+    for _, line in ipairs(lines) do
+        local known = true
+        for _, who in ipairs(COMPANIONS) do
+            if line:find(who, 1, true) and not HQ.HasCompanion(who) then known = false end
+        end
+        if known then out[#out + 1] = line end
+    end
+    return #out > 0 and out or lines
+end
+
+-- Every single line rests for ten hours after he has said it, on any of your characters, also after you log out.
+-- He may still make another joke about the same thing. sv.said = { { line, time } }, oldest first.
+local REST = 10 * 3600
+local function SaidAt(line)
+    for _, old in ipairs(HQ.sv.said or {}) do if old.line == line then return old.time end end
+end
+local function Resting(line)
+    local at = SaidAt(line)
+    return at ~= nil and GetTimeStamp() - at < REST
+end
+local function Remember(line)
+    HQ.sv.said, HQ.sv.told = HQ.sv.said or {}, nil          -- sv.told: up to version 113 a whole subject rested
+    local said, now = HQ.sv.said, GetTimeStamp()
+    for i = #said, 1, -1 do if said[i].line == line or now - said[i].time >= REST then table.remove(said, i) end end
+    said[#said + 1] = { line = line, time = now }
+end
+
+local function Table(lines) return type(lines) == "table" and lines or { lines } end
+
+-- his own or a shared one, half and half, but never one that rests while another will do. He also remembers what he said
+-- lately and goes through more than half of his lines for an occasion before any of them comes back.
+function HQ.Pick(key, own, shared)
+    local same = own == shared
+    own, shared = Known(Table(own)), same and {} or Known(Table(shared))
+    HQ.sv.lately = HQ.sv.lately or {}
+    local lately = HQ.sv.lately[key] or {}
+    HQ.sv.lately[key] = lately
+    local function Said(line)
+        for _, old in ipairs(lately) do if old == line then return true end end
+    end
+    local function Free(lines, any)
+        local free = {}
+        for _, line in ipairs(lines) do if not Resting(line) and (any or not Said(line)) then free[#free + 1] = line end end
+        return free
+    end
+    local mine, ours = Free(own), Free(shared)
+    if #mine + #ours == 0 then mine, ours = Free(own, true), Free(shared, true) end
+    local line
+    if #mine + #ours > 0 then
+        local pool = #ours == 0 and mine or #mine == 0 and ours or math.random(2) == 1 and mine or ours
+        line = pool[math.random(#pool)]
+    else                          -- all of them rest, and he has to say something: the one he said longest ago
+        for _, lines in ipairs({ own, shared }) do
+            for _, l in ipairs(lines) do if not line or HQ.Before(l, line) then line = l end end
+        end
+    end
+    Remember(line)
+    lately[#lately + 1] = line
+    local keep = math.floor((#shared + #own) * 0.6)
+    while #lately > keep do table.remove(lately, 1) end
     return line
+end
+-- was this line said before that one?
+function HQ.Before(a, b)
+    for _, old in ipairs(HQ.sv.said or {}) do
+        if old.line == a then return a ~= b elseif old.line == b then return false end
+    end
+    return false
+end
+
+-- has he a line left for this occasion that he has not used in the last ten hours?
+function HQ.Rested(key)
+    local a = HQ.Archetype()
+    for _, lines in ipairs({ a and a.lines and a.lines[key] or DEFAULT[key] or {}, SHARED[key] or {} }) do
+        for _, line in ipairs(Known(Table(lines))) do if not Resting(line) then return true end end
+    end
+    return false
+end
+
+-- for remarks that could come with every Take stock: the first time since you logged in, then about one time in three
+local begun = {}
+function HQ.Sometimes(key)
+    if not HQ.Rested(key) or begun[key] and math.random(3) > 1 then return false end
+    begun[key] = true
+    return true
+end
+
+-- after a round that went well he may suggest a game: to a cardshark the first time and now and then, to others less often
+function HQ.GameWord()
+    local a = HQ.Archetype()
+    if not (a and a.key == "cardshark") and math.random(3) > 1 or not HQ.Sometimes("gameoffer") then return nil end
+    return HQ.Say("gameoffer")
+end
+
+-- does he have words of his own for this, for who you are?
+function HQ.HasOwn(key)
+    local a = HQ.Archetype()
+    return a ~= nil and a.lines ~= nil and a.lines[key] ~= nil
 end
 
 function HQ.Say(key, values)
     local a = HQ.Archetype()
     local line = a and a.lines and a.lines[key] or DEFAULT[key]
-    if SHARED[key] then line = HQ.Pick(key, line, SHARED[key]) end
+    if SHARED[key] then line = HQ.Pick(key, line, SHARED[key]) elseif type(line) == "table" or key:find("haul$") then line = HQ.Pick(key, line, line) end
     line = line:gsub("{(%w+)}", function(word)
         if word == "t" then return HQ.Title() end
         if word == "crew" then return a and CREW[a.key] or "the staff" end
         return values and values[word] ~= nil and tostring(values[word]) or nil
     end)
     -- a sentence may open with "the soldiers" or "your banker"
-    line = line:gsub("^%l", string.upper):gsub("([%.!?] )(the )", "%1The "):gsub("([%.!?] )(your )", "%1Your ")
+    line = line:gsub("^%l", string.upper):gsub("([^%.][%.!?] )(the )", "%1The "):gsub("([^%.][%.!?] )(your )", "%1Your ")      -- but not after "..."
     return line
 end

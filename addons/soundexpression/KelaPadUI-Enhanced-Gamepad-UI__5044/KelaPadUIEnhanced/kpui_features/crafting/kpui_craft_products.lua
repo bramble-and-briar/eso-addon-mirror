@@ -218,10 +218,7 @@ end
 -- ---------------------------------------------------------------------------
 
 function ProductsScreen:New(options, state, name)
-    local root = CreateTopLevelWindow(name .. "Root")
-    root:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 0, 0)
-    root:SetAnchor(BOTTOMRIGHT, GuiRoot, BOTTOMRIGHT, 0, 0)
-    local control = CreateControlFromVirtual(name, root, "ZO_Gamepad_ParametricList_Screen")
+    local _, control = KelaPadUI.CreateScreenControls(name)
     local screen = ZO_Object.New(self)
     screen:Initialize(control, options, state, name)
     return screen
@@ -235,15 +232,7 @@ function ProductsScreen:Initialize(control, options, state, name)
     -- The same interaction as the station's own scenes, so moving between them does not end it.
     local scene = ZO_InteractScene:New(self.sceneName, SCENE_MANAGER, options.interaction())
     scene:SetInputPreferredMode(INPUT_PREFERRED_MODE_ALWAYS_GAMEPAD)
-    scene:AddFragment(ZO_FadeSceneFragment:New(control))
-    for _, group in ipairs({ FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW, FRAGMENT_GROUP.FRAME_TARGET_GAMEPAD_RIGHT }) do
-        for _, fragment in pairs(group) do
-            scene:AddFragment(fragment)
-        end
-    end
-    scene:AddFragment(GAMEPAD_NAV_QUADRANT_1_BACKGROUND_FRAGMENT)
-    scene:AddFragment(MINIMIZE_CHAT_FRAGMENT)
-    scene:AddFragment(GAMEPAD_MENU_SOUND_FRAGMENT)
+    KelaPadUI.AddScreenFragments(scene, ZO_FadeSceneFragment:New(control))
 
     local ACTIVATE_ON_SHOW = true
     ZO_Gamepad_ParametricList_Screen.Initialize(self, control, ZO_GAMEPAD_HEADER_TABBAR_DONT_CREATE, ACTIVATE_ON_SHOW, scene)
@@ -576,37 +565,11 @@ function ProductsScreen:ShowFilters()
     ZO_Dialogs_ShowGamepadDialog(self.options.filterDialogName)
 end
 
-local function CheckboxEntry(text, header, isChecked, setChecked)
-    return
-    {
-        template = "ZO_CheckBoxTemplate_WithoutIndent_Gamepad",
-        text = text,
-        header = header,
-        templateData =
-        {
-            checked = isChecked,
-            setChecked = function(_, checked)
-                setChecked(checked == true)
-            end,
-            setup = ZO_GamepadCheckBoxTemplate_Setup,
-            callback = function(dialog)
-                local control = dialog.entryList:GetTargetControl()
-                if control then
-                    ZO_GamepadCheckBoxTemplate_OnClicked(control)
-                end
-            end,
-            narrationText = function(data)
-                return ZO_FormatToggleNarrationText(data.text, data.checked(data))
-            end,
-        },
-    }
-end
-
 -- One group of checkboxes, each flipping `set[key]`. The first row carries the header.
 local function AddGroup(entries, header, choices, set, onChanged)
     for position, choice in ipairs(choices) do
         local key = choice.key
-        table.insert(entries, CheckboxEntry(choice.label, position == 1 and header or nil,
+        table.insert(entries, KelaPadUI.FilterCheckboxRow(choice.label, position == 1 and header or nil,
             function()
                 return set[key] == true
             end,
@@ -684,52 +647,31 @@ local function RegisterFilterDialog(screen)
         end, 0)
     end
 
-    KelaPadUI.RegisterGamepadDialog(dialogName,
-    {
-        gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
-        title = { text = KELA_CRAFT_PRODUCT_FILTERS_TITLE },
-        setup = function(dialog)
-            local entries = dialog.info.parametricList
-            ZO_ClearNumericallyIndexedTable(entries)
-            local result = ProductSearch.Result(options.station)
-            local choices = GatherChoices(result and result.products or {})
-            AddGroup(entries, GetString(KELA_CRAFT_FILTER_BAGS_HEADER),
-                { { key = "craftable", label = GetString(KELA_CRAFT_FILTER_CAN_MAKE) } }, state.bags, OnChanged)
-            AddGroup(entries, GetString(KELA_CRAFT_FILTER_LEVEL_HEADER), choices.levels, state.levels, function()
-                -- A level the player picked replaces the character's own level.
-                state.levelsAuto = false
-                OnChanged()
-            end)
-            AddGroup(entries, GetString(KELA_CRAFT_FILTER_TYPE_HEADER), choices.types, state.types, OnChanged)
-            AddGroup(entries, GetString(KELA_CRAFT_FILTER_ASPECT_HEADER), choices.aspects, state.aspects, OnChanged)
-            AddGroup(entries, GetString(KELA_CRAFT_FILTER_EFFECT_HEADER), choices.other, state.effects, OnChanged)
-            AddGroup(entries, GetString(KELA_CRAFT_FILTER_POSITIVE_HEADER), choices.good, state.effects, OnChanged)
-            AddGroup(entries, GetString(KELA_CRAFT_FILTER_NEGATIVE_HEADER), choices.bad, state.effects, OnChanged)
-            table.insert(entries,
-            {
-                template = "ZO_GamepadMenuEntryTemplate",
-                templateData =
-                {
-                    text = GetString(KELA_RECIPE_FILTER_CLEAR),
-                    setup = ZO_SharedGamepadEntry_OnSetup,
-                    callback = function(activeDialog)
-                        state.levelsAuto = false
-                        ZO_ClearTable(state.levels)
-                        ZO_ClearTable(state.types)
-                        ZO_ClearTable(state.aspects)
-                        ZO_ClearTable(state.effects)
-                        ZO_ClearTable(state.bags)
-                        OnChanged()
-                        activeDialog:setupFunc()
-                    end,
-                },
-            })
-            dialog:setupFunc()
-        end,
-        parametricList = {},
-        blockDialogReleaseOnPress = true,
-        buttons = KelaPadUI.ParametricSelectBackButtons(dialogName),
-    })
+    KelaPadUI.RegisterFilterDialog(dialogName, KELA_CRAFT_PRODUCT_FILTERS_TITLE, function(entries)
+        local result = ProductSearch.Result(options.station)
+        local choices = GatherChoices(result and result.products or {})
+        AddGroup(entries, GetString(KELA_CRAFT_FILTER_BAGS_HEADER),
+            { { key = "craftable", label = GetString(KELA_CRAFT_FILTER_CAN_MAKE) } }, state.bags, OnChanged)
+        AddGroup(entries, GetString(KELA_CRAFT_FILTER_LEVEL_HEADER), choices.levels, state.levels, function()
+            -- A level the player picked replaces the character's own level.
+            state.levelsAuto = false
+            OnChanged()
+        end)
+        AddGroup(entries, GetString(KELA_CRAFT_FILTER_TYPE_HEADER), choices.types, state.types, OnChanged)
+        AddGroup(entries, GetString(KELA_CRAFT_FILTER_ASPECT_HEADER), choices.aspects, state.aspects, OnChanged)
+        AddGroup(entries, GetString(KELA_CRAFT_FILTER_EFFECT_HEADER), choices.other, state.effects, OnChanged)
+        AddGroup(entries, GetString(KELA_CRAFT_FILTER_POSITIVE_HEADER), choices.good, state.effects, OnChanged)
+        AddGroup(entries, GetString(KELA_CRAFT_FILTER_NEGATIVE_HEADER), choices.bad, state.effects, OnChanged)
+        table.insert(entries, KelaPadUI.FilterClearRow(KELA_RECIPE_FILTER_CLEAR, function()
+            state.levelsAuto = false
+            ZO_ClearTable(state.levels)
+            ZO_ClearTable(state.types)
+            ZO_ClearTable(state.aspects)
+            ZO_ClearTable(state.effects)
+            ZO_ClearTable(state.bags)
+            OnChanged()
+        end))
+    end)
 
     -- Generic dialogs restore their saved keybind state after their own hidden callbacks,
     -- so the screen's keys are put back once that has happened.

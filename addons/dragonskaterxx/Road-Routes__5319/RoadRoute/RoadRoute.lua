@@ -7,6 +7,12 @@ local UPDATE_MS = 250
 -- in pixels of the zone map
 local MIN_MOVE = 1.2        -- the player has to move this far before the way is worked out again
 local MIN_MOVE_TOWN = .25
+local ON_ROUTE = 6          -- this close to the line still counts as following it
+local ON_ROUTE_TOWN = 1.5
+local STRAY = 2             -- after this much riding that did not follow the line, look for a better way
+local STRAY_TOWN = .5
+local BETTER = 3            -- a new way replaces the line when it is cheaper by this much, so equal ways do not flicker
+local BETTER_TOWN = .8
 local ARRIVED = 9           -- about where you can see the target
 local ARRIVED_TOWN = 5
 local CURVE = 1.6           -- see Router.Smooth: the curves are about as long as the roads are wide
@@ -19,6 +25,7 @@ RR.defaults = {
     marker = true,
     quest = true,
     minimap = true,
+    shortcuts = false,
     width = 100,
     markerColor = { .72, .25, 1 },
     questColor = { .15, .6, 1 },
@@ -28,13 +35,14 @@ local wm = WINDOW_MANAGER
 local sv
 local overlay
 local route = Router.NewResult() -- the way as found
+local spare = Router.NewResult() -- room for another way to compare it with
 local path = Router.NewResult()  -- the same with smooth curves, this one is drawn
 local hasRoute = false
 local lines, dots = { used = 0, visible = 0 }, { used = 0, visible = 0 }
 
 -- The displayed map as a window into the zone map: zone = offset + map * scale (both 0 to 1)
 local view = { x = 0, y = 0, w = 1 }
-local activeData, activeNet -- keep only one unpacked road network
+local activeData, activeNet, activeShortcuts -- keep only one unpacked road network
 local target = { kind = nil, x = 0, y = 0, seen = 0 }
 local doneZone, doneX, doneY = nil, -1, -1            -- marker that was reached
 local lastKind
@@ -289,17 +297,25 @@ local function Update(force)
         if target.kind == "marker" then doneZone, doneX, doneY = view.zoneId, target.x, target.y end
         return Clear()
     end
-    if hasRoute and lastKind == target.kind and force ~= true and lastTX == target.x and lastTY == target.y
-        and zo_abs(x - lastX) < minMove and zo_abs(y - lastY) < minMove then
-        return
-    end
+    local sameTarget = hasRoute and lastKind == target.kind and force ~= true and lastTX == target.x and lastTY == target.y
+    if sameTarget and zo_abs(x - lastX) < minMove and zo_abs(y - lastY) < minMove then return end
     lastKind = target.kind
     lastX, lastY, lastTX, lastTY = x, y, target.x, target.y
-    if activeData ~= view.spec.data then
-        activeNet = Router.Build(view.spec.data)
-        activeData = view.spec.data
+    -- a single building seen from inside has no open ground to cut across
+    local shortcuts = sv.shortcuts and not view.spec.localOnly
+    if activeData ~= view.spec.data or activeShortcuts ~= shortcuts then
+        activeNet = Router.Build(view.spec.data, shortcuts)
+        activeData, activeShortcuts = view.spec.data, shortcuts
     end
-    Router.Find(activeNet, x, y, target.x, target.y, route)
+    -- Keep the line while the player follows it, but let go as soon as there is a better way from here.
+    if sameTarget then
+        local town = view.isTown
+        route, spare = Router.Track(activeNet, route, spare, x, y, target.x, target.y, town and ON_ROUTE_TOWN or ON_ROUTE,
+            town and STRAY_TOWN or STRAY, town and BETTER_TOWN or BETTER)
+    else
+        Router.Find(activeNet, x, y, target.x, target.y, route)
+        route.stray = 0
+    end
     local size = Router.SIZE
     local step = view.isTown and zo_clamp(view.w * 2.5, .16, CURVE) or CURVE
     Router.Smooth(route, step, view.x * size, view.y * size, (view.x + view.w) * size, (view.y + view.w) * size, path)
@@ -323,13 +339,18 @@ local function PrintInfo()
     d(string.format("[Road Route] map %d, %s", mapId, tostring(GetMapTileTexture(1))))
     d(string.format("roads here: %s, you: %.4f %.4f (%s), marker: %.4f %.4f",
         view.spec and "yes" or "no", x or 0, y or 0, isShown and "on this map" or "not on this map", wx or 0, wy or 0))
-    d(string.format("target: %s, route: %s", hasRoute and target.kind or "none", summary))
+    d(string.format("target: %s, route: %s, shortcuts: %s", hasRoute and target.kind or "none", summary, sv.shortcuts and "on" or "off"))
 end
 
 local function OnCommand(text)
-    if zo_strlower(text or "") == "info" then
+    text = zo_strlower(text or "")
+    if text == "info" then
         Update(true)
         return PrintInfo()
+    elseif text == "shortcuts" then
+        sv.shortcuts = not sv.shortcuts
+        d("[Road Route] off-road shortcuts " .. (sv.shortcuts and "on" or "off"))
+        return Update(true)
     end
     sv.enabled = not sv.enabled
     d("[Road Route] " .. (sv.enabled and "on" or "off"))

@@ -16,7 +16,7 @@ local function drawWave(t,p)
         t.wave=wave
     end
     local wave=t.wave
-    local c=t.flash and (t.flashColor or gold) or saved.fxColor
+    local c=t.flash and (t.flashColor or (saved.themeCast and saved.fxColor) or gold) or saved.fxColor
     local width,height=t.slot:GetWidth(),t.slot:GetHeight()
     -- Peak-to-peak width measured on the central scanline of rotation.dds.
     local scale,opacity
@@ -315,6 +315,11 @@ local function beam(t,elapsed,fade)
             t.loaded=true
         end
         loopFrame(t,image,elapsed)
+        local color=saved and saved.beamColor
+        if color and t.loopColor~=color then
+            image:SetColor(color.r,color.g,color.b,1)
+            t.loopColor=color
+        end
         image:SetAlpha(fade)
         image:SetHidden(false)
         return

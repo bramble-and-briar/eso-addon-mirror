@@ -32,15 +32,6 @@ local STOCK_IN, STOCK_OUT = "in", "out"
 
 local SECONDS_PER_MINUTE = 60
 
-local QUALITIES =
-{
-	ITEM_DISPLAY_QUALITY_NORMAL,
-	ITEM_DISPLAY_QUALITY_MAGIC,
-	ITEM_DISPLAY_QUALITY_ARCANE,
-	ITEM_DISPLAY_QUALITY_ARTIFACT,
-	ITEM_DISPLAY_QUALITY_LEGENDARY,
-}
-
 function KelaPadUI.IsLootLogAvailable()
 	return type(LootLog) == "table"
 		and type(LootLog.history) == "table"
@@ -147,26 +138,8 @@ local function GetCategoryOptions()
 	}
 end
 
-local function GetQualityOptions()
-	local options = { { label = GetString(KELA_ACHIEVEMENT_FILTER_ALL) } }
-	for _, quality in ipairs(QUALITIES) do
-		options[#options + 1] =
-		{
-			label = GetItemQualityColor(quality):Colorize(GetString("SI_ITEMDISPLAYQUALITY", quality)),
-			value = quality,
-		}
-	end
-	return options
-end
-
-local function GetLabel(options, value)
-	for _, option in ipairs(options) do
-		if option.value == value then
-			return option.label
-		end
-	end
-	return ""
-end
+local GetQualityOptions = KelaPadUI.GamepadBrowser.GetQualityOptions
+local GetLabel = KelaPadUI.GamepadBrowser.GetOptionLabel
 
 -- The item as the player sees it in a table: coloured name, with its set.
 local function GetItemText(info)
@@ -554,14 +527,8 @@ local function RegisterRefreshCallback()
 	end
 	callbackRegistered = true
 	table.insert(LootLog.refreshCallbacks, function()
-		-- Runs inside Loot Log's own refresh loop: never raise into it.
-		local ok, err = pcall(function()
-			for _, source in ipairs(sources) do
-				KelaPadUI.GamepadBrowser.Changed(source)
-			end
-		end)
-		if not ok and KelaPadUI.log then
-			KelaPadUI.log:Warn("Loot Log refresh failed: %s", tostring(err))
+		for _, source in ipairs(sources) do
+			KelaPadUI.GamepadBrowser.Changed(source)
 		end
 	end)
 end

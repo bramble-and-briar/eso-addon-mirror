@@ -477,23 +477,14 @@ local function BuildFightRecord(fight, detail)
 end
 
 local function SaveRecords()
-	if type(KelaPadUIEnhanced_SV) ~= "table" then
-		return
-	end
 	local saved = {}
 	for index, record in ipairs(records) do
-		local copy = {}
-		for key, value in pairs(record) do
-			if key ~= "classIcon" then
-				copy[key] = value
-			end
-		end
+		local copy = ZO_ShallowTableCopy(record)
+		copy.classIcon = nil
 		saved[index] = copy
 	end
 	KelaPadUIEnhanced_SV[SAVED_KEY] = { version = SAVED_VERSION, records = saved }
-	if KelaPadUI.log then
-		KelaPadUI.log:Debug("Fight Stats: saved %d fights", #saved)
-	end
+	KelaPadUI.LogMessage("Debug", "Fight Stats: saved %d fights", #saved)
 end
 
 -- Reads the saved fights once, after the saved variables exist. Anything that
@@ -526,15 +517,13 @@ local function TrimRecords()
 end
 
 local function LoadRecords()
-	if recordsLoaded or type(KelaPadUIEnhanced_SV) ~= "table" then
+	if recordsLoaded then
 		return
 	end
 	recordsLoaded = true
 	local saved = KelaPadUIEnhanced_SV[SAVED_KEY]
 	if type(saved) ~= "table" or saved.version ~= SAVED_VERSION or type(saved.records) ~= "table" then
-		if KelaPadUI.log then
-			KelaPadUI.log:Info("Fight Stats: no saved fights found (%s)", type(saved))
-		end
+		KelaPadUI.LogMessage("Info", "Fight Stats: no saved fights found (%s)", type(saved))
 		return
 	end
 	for index = 1, #saved.records do
@@ -545,9 +534,7 @@ local function LoadRecords()
 		end
 	end
 	TrimRecords()
-	if KelaPadUI.log then
-		KelaPadUI.log:Info("Fight Stats: loaded %d of %d saved fights", #records, #saved.records)
-	end
+	KelaPadUI.LogMessage("Info", "Fight Stats: loaded %d of %d saved fights", #records, #saved.records)
 end
 
 local function AddRecord(record)
@@ -601,7 +588,7 @@ local function BuildMatchRecord(s)
 	local topEnemies, enemyCount = RankEnemies(s.enemies)
 	local name = ""
 	if s.bgId and s.bgId ~= 0 then
-		name = GetBattlegroundName(s.bgId) or ""
+		name = GetBattlegroundName(s.bgId)
 	end
 	return Finish(Merge(
 	{

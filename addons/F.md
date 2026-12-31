@@ -8,6 +8,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | --- | --- | --- | --- |
 | [F_ckOff](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/peniku8/F_ckOff__2724) | peniku8 | PC / Mac | 1.1.14 |
 | [FadePins](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/JGeurrie-Llivas/FadePins__4537) | JGeurrie(@Llivas) | PC / Mac | 1.0 |
+| [False's Improved Trade Menu](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FalseLi3s/False-s-Improved-Trade-Menu__5340) | FalseLi3s | PC / Mac | 1.0 |
 | [Fancy Action Bar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/Fancy-Action-Bar__2462) | andy.s | PC / Mac | 2.8 |
 | [Fancy Action Bar+](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/acastanza/Fancy-Action-Bar__922792c1-1d90-4415-ada5-c356757e857f) | acastanza | Console | — |
 | [Fancy Action Bar+](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Anthonysc/Fancy-Action-Bar__3938) | Anthonysc | PC / Mac | 2.19.9 |
@@ -62,6 +63,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Feliks' Companion Gear Hunter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AFeliks/Feliks-Companion-Gear-Hunter__4908) | AFeliks | PC / Mac | 1.2.0 |
 | [Feliks' Companion Roster](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AFeliks/Feliks-Companion-Roster__4862) | AFeliks | PC / Mac | 2.4.0 |
 | [Fighting Display - Shows Fighting! when in combat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Duesentrieb/Fighting-Display---Shows-Fighting-when-in-combat__4246) | Duesentrieb | PC / Mac | 20250909-1138 |
+| [FightLog (Test)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/FightLog-Test__78ce1385-0ec7-4d37-92cd-84ba0eaa3ae1) | Hopthings | Console | — |
 | [Filtered Loot Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MycroftJr/Filtered-Loot-Tracker__3932) | MycroftJr | PC / Mac | 1.0.0 |
 | [Find My Stuff](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Find-My-Stuff__3a04382d-3f1c-4340-9fa5-abd6af19a2af) | Vixen_Hunny | Console | — |
 | [FineClubIcons - Kyne's Aegis icons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/B7TxSpeed/FineClubIcons---Kyne-s-Aegis-icons__3937) | B7TxSpeed | PC / Mac | 1.0.1 |
@@ -101,7 +103,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Flexatron](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Chin/Flexatron__cf03f2d9-c234-46ee-a20b-ae75c678e225) | -Chin | Console | — |
 | [Flexible Bars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/M0R/Flexible-Bars__4be7617d-7e6d-42bf-bcbb-921e37ace7bc) | M0R | Console | — |
 | [FloatingDamageNumbers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/bluraptor7099/FloatingDamageNumbers__4381) | bluraptor7099 | PC / Mac | 1.4.1 |
-| [Flobot's Blame Game](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim-p/Flobot-s-Blame-Game__4920) | tim-p | PC / Mac | 2026-10-06 |
+| [Flobot's Blame Game](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim-p/Flobot-s-Blame-Game__4920) | tim-p | PC / Mac | 1.2.0 |
 | [Floffel's Pledge queuer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Floffel/Floffel-s-Pledge-queuer__2563) | Floffel | PC / Mac | 1.42 |
 | [Flowers She Likes (Fixed & Modernized) - original by Ayantir](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hyborem/Flowers-She-Likes-Fixed-Modernized---original-by-Ayantir__4398) | Hyborem | PC / Mac | v.14.2 |
 | [Fluctuating Current Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sazane/Fluctuating-Current-Tracker__5237) | Sazane | PC / Mac | v1.0.2 |
@@ -139,7 +141,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Fun Kill Feed - (tested on console)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/Fun-Kill-Feed---tested-on-console__4286) | SugaComa | PC / Mac | 1.3.5 |
 | [FunKillFeed](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/FunKillFeed__08954d6b-1604-4daf-9cf3-99b327dd7afd) | SugaComa | Console | — |
 | [Furnishing Catalog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Furnishing-Catalog__8124da21-73b8-4387-a07f-9e01e44fc052) | clubwratt | Console | — |
-| [Furnishing Plan Hunter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PunkAben/Furnishing-Plan-Hunter__5152) | PunkAben | PC / Mac | 0.9,14 |
+| [Furnishing Plan Hunter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PunkAben/Furnishing-Plan-Hunter__5152) | PunkAben | PC / Mac | 0.9,26 |
 | [Furnishing Recipe Collector](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tomstock/Furnishing-Recipe-Collector__3862) | tomstock | PC / Mac | 1.4.9 |
 | [Furnishing Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Furnishing-Tracker__c49eb98c-6821-47de-9cb2-10b972d1a55f) | Eldibabalo | Console | — |
 | [Furnishings placed 2 Nickname](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/remosito/Furnishings-placed-2-Nickname__3579) | remosito | PC / Mac | 37.0 |

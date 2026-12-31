@@ -18,7 +18,8 @@
 --
 -- It does the same for what your spells leave on enemies (such as Major Breach), but only on those
 -- worth the cast: bosses, by the game's own list of them, and any you aim at that the game ranks as
--- strong. Health is no guide, as it differs between normal, veteran and the open world. And, when
+-- strong. Health is no guide, as it differs between normal, veteran and the open world. One of those
+-- in reach has the first spell it needs over its head as well, where the game says where it is. And, when
 -- that is switched on, for what your spells give you alone. It tells you what to cast; it cannot cast, or choose who a skill lands on.
 
 local NAME = "MissingBuffs"
@@ -36,6 +37,7 @@ local M = {
 		alone = false, -- watch yourself when you are in no group
 		marks = true, -- mark people your spells do not reach
 		foes = "strong", -- which enemies: "strong" (and bosses), "bosses" or "never"
+		overhead = true, -- the spell over an enemy's head as well as on the bar
 		own = false, -- what only you get from a spell
 		away = 40, -- how far off, in metres, somebody is still worth going to
 	},
@@ -48,10 +50,11 @@ local M = {
 	MIN_ICON = 32,
 	MAX_ICON = 96,
 	CELLS = 5, -- the most spells shown at once
-	MARKS = 3, -- the most people marked at once
+	MARKS = 3, -- the most people marked at once, and the most enemies
 	MIN_AWAY = 10,
 	MAX_AWAY = 80,
 	OVERHEAD = 260, -- how far above their feet a mark is, in centimetres
+	OVER_FOE = 350, -- the same for an enemy, as the big ones are taller
 	EDGE = 40, -- how far a mark stays from the top and bottom of the screen
 	GAP = 6,
 	FRAME = 3, -- how thick the coloured frame is
@@ -672,8 +675,22 @@ local function aimed()
 	return boss or rank >= least, rank, boss
 end
 
+-- How far off an enemy is in metres, or nil when the game does not say where it is. All noughts is
+-- no place: taken for one, the enemy would seem to be far out of reach.
+local function awayFrom(tag)
+	if not GetUnitRawWorldPosition then
+		return nil
+	end
+	local _, x, y, z = GetUnitRawWorldPosition(tag)
+	if x == 0 and y == 0 and z == 0 then
+		return nil
+	end
+	return metres(tag)
+end
+
 -- Keeps what was seen of an enemy for /mb look: once the chat is open there is none to aim at.
-local function remember(name, rank, boss, worth)
+local function remember(tag, rank, boss, worth)
+	local name = plain(GetUnitName(tag))
 	for i, met in ipairs(M.met) do
 		if met.name == name then
 			table.remove(M.met, i)
@@ -681,11 +698,11 @@ local function remember(name, rank, boss, worth)
 		end
 	end
 	local on = {}
-	for i = 1, math.min(GetNumBuffs("reticleover"), 12) do
-		local effect, _, _, _, _, _, _, _, _, _, id, _, mine = GetUnitBuffInfo("reticleover", i)
+	for i = 1, math.min(GetNumBuffs(tag), 12) do
+		local effect, _, _, _, _, _, _, _, _, _, id, _, mine = GetUnitBuffInfo(tag, i)
 		on[i] = plain(effect) .. " " .. tostring(id) .. (mine and " (yours)" or "")
 	end
-	M.met[#M.met + 1] = { name = name, rank = rank, boss = boss, worth = worth, on = on }
+	M.met[#M.met + 1] = { name = name, rank = rank, boss = boss, worth = worth, on = on, far = awayFrom(tag) }
 	if #M.met > M.MET then
 		table.remove(M.met, 1)
 	end
@@ -698,19 +715,21 @@ function M.Foes()
 		return foes
 	end
 	local function add(tag)
-		local far = metres(tag) or 0 -- where the game does not say, it is taken to be near
-		foes[#foes + 1] = { name = plain(GetUnitName(tag)), far = math.max(0, far - M.BIG), tag = tag, on = read(tag), foe = true }
+		local far = awayFrom(tag) -- where the game does not say, it is taken to be near
+		foes[#foes + 1] = { name = plain(GetUnitName(tag)), far = math.max(0, (far or 0) - M.BIG), tag = tag, on = read(tag),
+			foe = true, placed = far ~= nil }
 	end
 	local worth, rank, boss = aimed()
 	for i = 1, MAX_BOSSES or 12 do
 		local tag = "boss" .. i
 		if hostile(tag) and IsUnitInCombat(tag) then
+			remember(tag, GetUnitDifficulty and GetUnitDifficulty(tag) or 0, true, true)
 			add(tag)
 		end
 	end
-	if rank then
-		remember(plain(GetUnitName("reticleover")), rank, boss, worth)
-		if worth and not (boss and IsUnitInCombat("reticleover")) then
+	if rank and not (boss and IsUnitInCombat("reticleover")) then
+		remember("reticleover", rank, boss, worth)
+		if worth then
 			add("reticleover")
 		end
 	end
@@ -887,15 +906,34 @@ local function strays(spells, people, sent, now)
 	return marks
 end
 
+-- The enemies to mark, the nearest first: each with the first of the spells asked for that it needs.
+-- One out of reach has none, as on the bar.
+local function overFoes(needed, foes)
+	local marks = {}
+	for _, foe in ipairs(M.saved.overhead and foes or {}) do
+		for _, need in ipairs(foe.placed and needed or {}) do
+			if need.on[foe] then
+				marks[#marks + 1] = { id = need.id, bar = need.bar, tag = foe.tag, far = foe.far, foe = foe.name }
+				break
+			end
+		end
+	end
+	table.sort(marks, function(a, b)
+		return a.far < b.far
+	end)
+	return marks
+end
+
 -- What to cast: { name, id, slot, bar, without = { names }, all }, the one most people need first,
--- and then who to go to.
+-- then who to go to, and then the enemies to mark.
 -- Several spells can give the same buff, so the one that fills most gaps is taken, then the one
 -- that fills most of what is left, until nothing is.
 function M.Needed()
 	local needed, now = {}, GetFrameTimeSeconds()
 	local spells = not IsUnitDead("player") and M.Watched() or {}
 	local people = #spells > 0 and M.People() or {}
-	for _, foe in ipairs(#spells > 0 and M.Foes() or {}) do
+	local foes = #spells > 0 and M.Foes() or {}
+	for _, foe in ipairs(foes) do
 		people[#people + 1] = foe
 	end
 	local filled, ready = {}, {}
@@ -940,6 +978,10 @@ function M.Needed()
 		end
 		take(best.gaps)
 		table.remove(ready, best.i)
+		local on = {}
+		for _, gap in ipairs(best.gaps) do
+			on[gap.person] = true
+		end
 		needed[#needed + 1] = {
 			name = best.watched.name,
 			id = best.watched.id,
@@ -948,6 +990,7 @@ function M.Needed()
 			order = best.watched.order,
 			without = best.without,
 			all = best.all,
+			on = on,
 		}
 	end
 	table.sort(needed, function(a, b)
@@ -956,7 +999,7 @@ function M.Needed()
 		end
 		return a.order < b.order
 	end)
-	return needed, marks
+	return needed, marks, overFoes(needed, foes)
 end
 
 -- ---- drawing ----
@@ -1095,28 +1138,38 @@ local function onScreen(x, y, z)
 	return clamp(right / across * 2 * halfWide, -wide, wide), clamp(-up / down * 2 * halfHigh, -high, high - size / 2)
 end
 
--- Keeps the marks over the people they are for. It runs at every frame, but only while there are any.
+-- Keeps the marks over those they are for. It runs at every frame, but only while there are any.
 function M:Frame()
 	Set3DRenderSpaceToCurrentCamera(NAME .. "Camera")
 	local here = GetUnitRawWorldPosition("player")
 	for i, mark in ipairs(self.marks) do
-		local zone, x, y, z = GetUnitRawWorldPosition(mark.tag)
+		local zone, x, y, z
+		-- You may have aimed at something else since it was marked, or it may be gone.
+		if not mark.foe or (DoesUnitExist(mark.tag) and plain(GetUnitName(mark.tag)) == mark.foe and awayFrom(mark.tag)) then
+			zone, x, y, z = GetUnitRawWorldPosition(mark.tag)
+		end
 		local holder = self.signs[i].holder
 		holder:SetHidden(zone ~= here)
 		if zone == here then
-			local across, down = onScreen(x, y + M.OVERHEAD, z)
+			local across, down = onScreen(x, y + (mark.foe and M.OVER_FOE or M.OVERHEAD), z)
 			holder:ClearAnchors()
 			holder:SetAnchor(CENTER, GuiRoot, CENTER, across, down)
 		end
 	end
 end
 
-function M:Mark(marks)
+function M:Mark(people, foes)
 	if not (Set3DRenderSpaceToCurrentCamera and GetWorldDimensionsOfViewFrustumAtDepth
 		and GuiRender3DPositionToWorldPosition and GetUnitRawWorldPosition) then
 		return
 	end
 	self.marks = {}
+	local marks = {}
+	for _, list in ipairs({ people, foes }) do
+		for i = 1, math.min(#list, M.MARKS) do
+			marks[#marks + 1] = list[i]
+		end
+	end
 	for i, sign in ipairs(self.signs) do
 		local mark = marks[i]
 		self.marks[i] = mark
@@ -1142,10 +1195,11 @@ function M:Mark(marks)
 end
 
 function M:Look()
-	local needed, marks = {}, {}
+	local needed, marks, foes = {}, {}, {}
 	if self.looking then
-		needed, marks = M.Needed()
+		needed, marks, foes = M.Needed()
 	end
+	M.Tally(needed)
 	if #needed == 0 and self.previewing then
 		needed = M.EXAMPLE
 	end
@@ -1153,7 +1207,7 @@ function M:Look()
 		marks = { M.EXAMPLE_MARK }
 	end
 	self:Draw(needed)
-	self:Mark(marks)
+	self:Mark(marks, foes)
 end
 
 -- Puts the window in its place, all of it on the screen however many spells there are, with
@@ -1201,7 +1255,7 @@ local function buildMarks()
 		M.camera:Create3DRenderSpace()
 	end
 	M.signs, M.marks = {}, {}
-	for i = 1, M.MARKS do
+	for i = 1, 2 * M.MARKS do
 		local holder = WINDOW_MANAGER:CreateControl(NAME .. "Mark" .. i, window, CT_CONTROL)
 		holder:SetHidden(true)
 		local sign = { holder = holder }
@@ -1295,6 +1349,7 @@ end
 local HELP = "MissingBuffs: /mb look (what it watches, and what of yours it sees on each person), "
 	.. "/mb combat (only in a fight, on or off), /mb alone (watch yourself when not in a group, on or off), "
 	.. "/mb marks (mark people who are too far off, on or off), "
+	.. "/mb overhead (the spell over an enemy's head too, on or off), "
 	.. "/mb enemies (which enemies to watch: strong ones and bosses, bosses only, or none), /mb own (what only you get, on or off), "
 	.. "/mb horizontal or /mb vertical, /mb reset."
 
@@ -1322,6 +1377,10 @@ function M.Report()
 			watching[#watching + 1] = watched.name .. " (" .. table.concat(gives, ", ") .. ")"
 		end
 	end
+	local hurts = false
+	for _, watched in ipairs(M.Watched()) do
+		hurts = hurts or (M.saved.foes ~= "never" and watched.skill.foes ~= nil)
+	end
 	local lines = { #watching > 0 and "Watching: " .. table.concat(watching, ", ") .. "."
 		or "There is nothing on your bars that it watches." }
 	local function person(tag)
@@ -1347,10 +1406,74 @@ function M.Report()
 	end
 	for _, met in ipairs(M.met) do
 		lines[#lines + 1] = met.name .. ": rank " .. met.rank .. ", " .. (met.boss and "" or "no ") .. "boss bar, "
-			.. (met.worth and "" or "not ") .. "watched. On it: " .. (#met.on > 0 and table.concat(met.on, ", ") or "nothing") .. "."
+			.. (met.worth and "" or "not ") .. "watched, " .. (met.far and string.format("%d m away", met.far) or "place not given") .. ". On it: " .. (#met.on > 0 and table.concat(met.on, ", ") or "nothing") .. "."
+	end
+	if hurts and #M.met == 0 then
+		lines[#lines + 1] = "No boss, and no enemy you aimed at, has been seen since you logged in."
 	end
 	return lines
 end
+
+-- ---- a report of each fight, for FightLog, if that is there ----
+
+-- Keeps count of what is on the screen to cast: how often, and for how long.
+function M.Tally(needed)
+	local now, on = GetFrameTimeSeconds(), {}
+	for _, need in ipairs(needed) do
+		on[need.name] = true
+		local asked = M.asked[need.name] or { times = 0, total = 0, longest = 0 }
+		M.asked[need.name] = asked
+		if not asked.since then
+			asked.since, asked.times = now, asked.times + 1
+		end
+	end
+	for name, asked in pairs(M.asked) do
+		if asked.since and not on[name] then
+			local lasted = now - asked.since
+			asked.total, asked.longest, asked.since = asked.total + lasted, math.max(asked.longest, lasted), nil
+		end
+	end
+end
+
+-- A fight begins: what is up now counts from now.
+function M.Begin()
+	for name, asked in pairs(M.asked) do
+		M.asked[name] = asked.since and { times = 1, total = 0, longest = 0, since = GetFrameTimeSeconds() } or nil
+	end
+end
+
+function M.FightReport()
+	local names, lines, now, saved = {}, {}, GetFrameTimeSeconds(), M.saved
+	for name in pairs(M.asked) do
+		names[#names + 1] = name
+	end
+	table.sort(names)
+	for i, name in ipairs(names) do
+		local asked = M.asked[name]
+		local lasting = asked.since and now - asked.since or 0
+		lines[i] = string.format("Asked for %s %s, %d s in all, %d s at the longest.", name, asked.times == 1 and "once" or asked.times .. " times",
+			math.floor(asked.total + lasting + 0.5), math.floor(math.max(asked.longest, lasting) + 0.5))
+	end
+	if #lines == 0 then
+		lines[1] = "It asked for nothing in this fight."
+	end
+	local function set(on)
+		return on and "on" or "off"
+	end
+	lines[#lines + 1] = "Set to: enemies " .. string.lower(M.FOE_NAMES[saved.foes]) .. "; when alone " .. set(saved.alone) .. "; marks " .. set(saved.marks)
+		.. "; over heads " .. set(saved.overhead) .. "; what only you get " .. set(saved.own) .. "."
+	for _, line in ipairs(M.Report()) do
+		lines[#lines + 1] = line
+	end
+	return lines
+end
+
+FightLogSources = FightLogSources or {}
+FightLogSources.MissingBuffs = {
+	version = "1.4.0",
+	start = function() M.Begin() end,
+	report = function() return M.FightReport() end,
+}
 
 function M.Command(text)
 	local word = string.match(string.lower(text or ""), "^%s*(%a+)")
@@ -1370,6 +1493,10 @@ function M.Command(text)
 	elseif word == "marks" then
 		saved.marks = not saved.marks
 		say(saved.marks and "MissingBuffs: marks people your spells do not reach." or "MissingBuffs: marks nobody.")
+		M:Changed()
+	elseif word == "overhead" then
+		saved.overhead = not saved.overhead
+		say(saved.overhead and "MissingBuffs: your debuffs over enemies' heads too." or "MissingBuffs: your debuffs only on the bar.")
 		M:Changed()
 	elseif word == "enemies" then
 		local at = 1
@@ -1467,6 +1594,7 @@ local function addSettings()
 				M:Changed()
 			end,
 		},
+		option("Mark enemies", "Puts the spell's picture over an enemy that is without your debuff, as well as on the bar. Three at most, and only those your spell would reach. Only you see it.", "overhead"),
 		option("Your own buffs", "Also asks for what only you get from a spell, such as Major Resolve from your armour skill.", "own"),
 		{
 			type = lib.ST_DROPDOWN,
@@ -1546,6 +1674,7 @@ local function OnLoaded(_, loadedName)
 	EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_ADD_ON_LOADED)
 	MissingBuffsSaved = M.Sane(MissingBuffsSaved)
 	M.saved = MissingBuffsSaved
+	M.asked = {}
 	M.casts, M.seen, M.misses, M.types, M.marked, M.immune, M.met = {}, {}, {}, {}, {}, {}, {}
 	M.Learn()
 

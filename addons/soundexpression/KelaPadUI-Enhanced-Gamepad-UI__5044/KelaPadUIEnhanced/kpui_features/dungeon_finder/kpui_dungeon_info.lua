@@ -104,12 +104,9 @@ end
 local function FindZoneSets(zoneId)
 	local monsterId
 	local armorIds = {}
-	local ids = LibSets and LibSets.GetSetIdsByDropZone and LibSets.GetSetIdsByDropZone(zoneId)
-	if type(ids) ~= "table" then
-		return monsterId, armorIds
-	end
 	local sorted = {}
-	for setId in pairs(ids) do
+	-- Nil for a zone without sets.
+	for setId in pairs(LibSets.GetSetIdsByDropZone(zoneId) or {}) do
 		sorted[#sorted + 1] = setId
 	end
 	table.sort(sorted)
@@ -131,9 +128,8 @@ end
 local function FindAchievementIds(zoneId)
 	-- LibSets.GetDungeonZoneData returns nothing for any zone in LibSets 9040 (its helper
 	-- passes the wrong argument to select), so the full table is read instead.
-	local allZones = LibSets and LibSets.GetAllDungeonZoneIdData and LibSets.GetAllDungeonZoneIdData()
-	local data = type(allZones) == "table" and allZones[zoneId] or nil
-	if type(data) ~= "table" then
+	local data = LibSets.GetAllDungeonZoneIdData()[zoneId]
+	if not data then
 		return {}, {}
 	end
 	local completion = type(data.achievementId) == "table" and data.achievementId or {}
@@ -258,13 +254,9 @@ function DungeonInfo.GetMonsterSetNames()
 		return monsterSetNames
 	end
 	monsterSetNames = {}
-	local zones = LibSets and LibSets.GetAllDungeonZoneIdData and LibSets.GetAllDungeonZoneIdData()
-	if type(zones) ~= "table" then
-		return monsterSetNames
-	end
 	local seen = {}
-	for zoneId, data in pairs(zones) do
-		if type(data) == "table" and not data.isTrial then
+	for zoneId, data in pairs(LibSets.GetAllDungeonZoneIdData()) do
+		if not data.isTrial then
 			local monsterId = FindZoneSets(zoneId)
 			local collection = monsterId and GetCollection(monsterId)
 			local name = collection and collection:GetFormattedName()

@@ -183,6 +183,33 @@ local function UpdateLogVisibility()
     buffer:SetHidden(not ADDON.IsInPvpArea())
 end
 
+-- The scenes the add-on's windows are drawn on: the HUD, the HUD with the cursor free, and the same two
+-- while the player controls a siege weapon. The game swaps "hud"/"hudui" for "siegeBar"/"siegeBarUI" for
+-- as long as a siege weapon is held (siegebar.lua: OnBeginSiegeControl), so a window that knows only
+-- the first two is gone exactly while its player is killing with siege.
+local function BuildHudScenes()
+    local scenes = {}
+    for _, name in ipairs({ "HUD_SCENE", "HUD_UI_SCENE", "SIEGE_BAR_SCENE", "SIEGE_BAR_UI_SCENE" }) do
+        local scene = _G[name]
+        if scene then
+            scenes[#scenes + 1] = scene
+        end
+    end
+    return scenes
+end
+
+-- On one of those scenes, or on the way to one: taking or leaving a siege weapon hides one scene
+-- before it shows the other, and a kill in between must not be lost.
+function ADDON.IsOnHud()
+    local nextScene = SCENE_MANAGER and SCENE_MANAGER.GetNextScene and SCENE_MANAGER:GetNextScene() or nil
+    for _, scene in ipairs(ADDON.hudScenes) do
+        if scene == nextScene or scene:IsShowing() then
+            return true
+        end
+    end
+    return false
+end
+
 ---------------------------------------------------------------------------------------------------
 -- Kill feed event
 ---------------------------------------------------------------------------------------------------
@@ -424,7 +451,7 @@ local function OnSlashCommand(argument)
             Print(ADDON.ranking:Toggle() and L("CMD_RANKING_ON") or L("CMD_RANKING_OFF"))
         end
     elseif command == "banner" then
-        ADDON.banner:ShowSample()
+        ADDON.banner:AddSample()
         if not sv.bannerEnabled then
             Print(L("CMD_BANNER_OFF"))
         end
@@ -499,10 +526,13 @@ local function OnAddOnLoaded(_, addonName)
     ADDON.ApplyLayer()
     ADDON.ApplyFont()
 
-    -- Visible on the HUD and while the cursor is free (chat, etc.); hidden in full-screen menus.
+    -- Visible on the HUD (a siege weapon's included) and while the cursor is free (chat, etc.); hidden in
+    -- full-screen menus.
+    ADDON.hudScenes = BuildHudScenes()
     fragment = ZO_SimpleSceneFragment:New(window)
-    HUD_SCENE:AddFragment(fragment)
-    HUD_UI_SCENE:AddFragment(fragment)
+    for _, scene in ipairs(ADDON.hudScenes) do
+        scene:AddFragment(fragment)
+    end
 
     EVENT_MANAGER:RegisterForEvent(ADDON.name, EVENT_PVP_KILL_FEED_DEATH, OnPvpKillFeedDeath)
     EVENT_MANAGER:RegisterForEvent(ADDON.name, EVENT_PLAYER_ACTIVATED, UpdateLogVisibility)

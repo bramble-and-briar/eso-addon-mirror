@@ -5,6 +5,7 @@ local function Initialize()
     -- survey sites moved to the add-on Alchemy Survey Reroller in 4.23.0: what they saved goes
     local sv = DevSandbox3.state.savedVars
     sv.surveySites, sv.settings.survey, sv.settings.surveyAlertAt, sv.settings.surveyLog, sv.settings.surveySound = nil, nil, nil, nil, nil
+    DevSandbox3.SaveProbe.Load()
     DevSandbox3.Detection.Initialize()
     DevSandbox3.SlotActions.Initialize()
     DevSandbox3.Markers.Initialize()

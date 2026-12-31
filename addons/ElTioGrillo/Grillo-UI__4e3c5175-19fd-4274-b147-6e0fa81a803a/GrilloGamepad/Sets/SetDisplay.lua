@@ -59,14 +59,32 @@ end
 
 -- Each automatic slot keeps its index even if an adjacent set is pinned.
 -- Both menu and renderer use the same bottom-center coordinates.
-function S.Position(index,t)
+function S.GroupPosition(index)
     local c=S.cfg
-    local pin=c.setPositions and c.setPositions[tostring(t.id)]
-    if pin then return pin.x,pin.y,true end
     local step=(index-1)*(c.setSize+(c.setGap or 9))
     local dir=c.setDirection or 1
     local x=c.setX+(dir==3 and -step or dir==4 and step or 0)
     local y=c.setY+(dir==1 and -step or dir==2 and step or 0)
+    return x,y
+end
+
+function S.Position(index,t)
+    local pins=S.cfg.setPositions
+    local key=tostring(t.id)
+    local pin=pins and pins[key]
+    if type(pin)=="table" and type(pin.x)=="number" and type(pin.y)=="number" then
+        return pin.x,pin.y,true
+    end
+    local x,y=S.GroupPosition(index)
+    if pin then
+        local px,py
+        if type(pin)=="table" then px,py=tonumber(pin.x),tonumber(pin.y) end
+        if px or py then
+            pin.x,pin.y=px or x,py or y
+            return pin.x,pin.y,true
+        end
+        pins[key]=nil
+    end
     return x,y,false
 end
 

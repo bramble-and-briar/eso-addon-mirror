@@ -8,7 +8,8 @@
 --   * the player is crowd controlled (stunned, knocked down, feared ...): a sound in both designs.
 -- Besides, a row of tiles shows the cooldowns of the skill slots the player picked (Skills.lua), and while the
 -- player is crowd controlled or slowed a blue face with a bar of the time left is on the screen (CcFace.lua), both
--- in both designs; so are three crystals that light up with Molten Whip's Seething Fury stacks (Fury.lua).
+-- in both designs; so are rows of crystals that light up with Molten Whip's Seething Fury and Bound Armaments'
+-- stacks (Crystals.lua).
 --
 -- ---------------------------------------------------------------------------------------
 -- WHERE THE INFORMATION COMES FROM
@@ -54,7 +55,7 @@ PBS_COMBAT_ASSISTANT = {
 	baseTitle = "PB’s Combat Assistant",
 	chatName = "PB’s Combat Assistant",
 	author = "PinkBanther",
-	version = "0.8.0",
+	version = "0.10.0",
 	slash = "/pbca",
 	aliasSlash = "/pbember", -- the command from when the add-on was called PB's Ember
 	savedVar = "PBsCombatAssistant_Data",
@@ -73,6 +74,7 @@ PBS_COMBAT_ASSISTANT = {
 		tileY = { 0, 1000 },
 		tileWarn = { 1, 9 },
 		ccSound = { 0, 4 },
+		dangerSound = { 0, 5 },
 		skillMode = { 1, 2 },
 		skillWarn = { 1, 9 },
 		skillSize = { 50, 200 },
@@ -85,6 +87,10 @@ PBS_COMBAT_ASSISTANT = {
 		furySize = { 50, 200 },
 		furyX = { -900, 900 },
 		furyY = { -500, 500 },
+		boundWarn = { 0, 9 },
+		boundSize = { 50, 200 },
+		boundX = { -900, 900 },
+		boundY = { -500, 500 },
 	},
 	defaults = {
 		enabled = true,
@@ -123,6 +129,8 @@ PBS_COMBAT_ASSISTANT = {
 		ccSize = 100, -- percent
 		ccX = 0, -- from the middle of the screen, right is positive
 		ccY = -220, -- from the middle of the screen, down is positive: above the reticle
+		danger = true, -- the red face and its sound for four dangerous skills (CcFace.lua), both designs
+		dangerSound = 1, -- which sound (A.DANGER_SOUNDS); 0 = none
 		-- the skill tiles, both designs: the cooldowns of the slots picked below (none picked = no row)
 		skillMode = 1, -- 1 = the longer of the cooldown and the effect timer (keep the effect up), 2 = the effect only
 		skillWarn = 5, -- seconds left under which a skill tile turns yellow
@@ -130,13 +138,20 @@ PBS_COMBAT_ASSISTANT = {
 		skillX = 0, -- from the middle of the screen, right is positive
 		skillY = 340, -- height above the bottom of the screen (above the buff tiles)
 		-- which slots the skill tiles follow is kept per character (A.csv, A:InitCharacter), not here
-		-- Seething Fury (Molten Whip's stacks), both designs: three crystals, one lit a stack (Fury.lua)
+		-- Seething Fury (Molten Whip's stacks), both designs: three crystals, one lit a stack (Crystals.lua)
 		fury = true,
 		furyEmpty = true, -- the unlit crystals in a fight while Molten Whip is on a bar
 		furyWarn = 3, -- seconds left under which the lit crystals blink; 0 = never
 		furySize = 100, -- percent
 		furyX = 0, -- from the middle of the screen, right is positive
 		furyY = 150, -- from the middle of the screen, down is positive: below the reticle
+		-- Bound Armaments' stacks, both designs: eight crystals in two groups of four (Crystals.lua)
+		bound = true,
+		boundEmpty = true, -- the unlit crystals in a fight while Bound Armaments is on a bar
+		boundWarn = 3,
+		boundSize = 100,
+		boundX = 0,
+		boundY = 215, -- below Seething Fury's row, so both fit (a subclassed character can have both)
 	},
 }
 local A = PBS_COMBAT_ASSISTANT
@@ -326,7 +341,7 @@ end
 -- Whatever is in the saved file (an older version, a hand edit) is brought back into range.
 function A:Sanitize()
 	local sv, defaults = self.sv, self.defaults
-	for _, key in ipairs({ "enabled", "major", "minor", "brutal", "hp", "combatOnly", "bubble", "sound", "preview", "rotFlip", "tileSound", "cc", "ccFace", "ccSlow", "fury", "furyEmpty" }) do
+	for _, key in ipairs({ "enabled", "major", "minor", "brutal", "hp", "combatOnly", "bubble", "sound", "preview", "rotFlip", "tileSound", "cc", "ccFace", "ccSlow", "danger", "fury", "furyEmpty", "bound", "boundEmpty" }) do
 		if type(sv[key]) ~= "boolean" then
 			sv[key] = defaults[key]
 		end
@@ -381,6 +396,15 @@ end
 -- The crowd-control sound: the chosen one, or the one given (the settings panel plays a choice when it is picked).
 function A:PlayCcSound(choice)
 	return A.PlayNamed(A.CC_SOUNDS[choice or self.sv.ccSound])
+end
+
+-- The dangerous skills' sounds (the dangerSound setting is the position; 0 = none): not the crowd-control ones,
+-- so the two can be told apart.
+A.DANGER_SOUNDS = { "BATTLEGROUND_CAPTURE_FLAG_TAKEN_OTHER_TEAM", "BATTLEGROUND_KILL_KILLED_BY_ENEMY_TEAM", "RAID_TRIAL_FAILED",
+	"LOCKPICKING_BREAK", "DUEL_BOUNDARY_WARNING" }
+
+function A:PlayDangerSound(choice)
+	return A.PlayNamed(A.DANGER_SOUNDS[choice or self.sv.dangerSound])
 end
 
 function A:Set(key, value)

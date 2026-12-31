@@ -108,7 +108,7 @@ function Settings.Initialize()
         },
         {
             type = "button",
-            name = GetString(SI_ACUR_SET_RESET_POS),
+            name = GetString(SI_INTERFACE_OPTIONS_FRAMERATE_LATENCY_POSITION_RESET),
             func = function() ACUR.UI.ResetPosition() end,
         },
     })

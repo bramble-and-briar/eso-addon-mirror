@@ -1,6 +1,6 @@
 ## Title: |c66CCFFStatic's Recruiter|r
 ## Author: |CFF0000Static_Recharge|r
-## Version: 4.0.0
+## Version: 4.0.1
 ## AddOnVersion: 4
 ## APIVersion: 101051
 ## DependsOn: LibAddonMenu-2.0>=43 LibStatic>=400

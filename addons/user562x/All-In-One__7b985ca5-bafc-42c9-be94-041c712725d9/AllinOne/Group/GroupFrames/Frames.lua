@@ -19,6 +19,8 @@ function Shared.CreateFrame(index, parent)
 
     f.crown = Shared.Texture(name .. "Crown", f.control, 6)
     f.crown:SetTexture(Shared.LEADER_ICON)
+    f.marker = Shared.Texture(name .. "Marker", f.control, 6)
+    f.marker:SetHidden(true)
 
     f.name = Shared.Label(name .. "Name", f.control, TEXT_ALIGN_LEFT)
     f.text = Shared.Label(name .. "Text", f.control, TEXT_ALIGN_RIGHT)
@@ -56,6 +58,8 @@ function Shared.LayoutFrame(f, size, magStam, tall)
     f.radius = f.box.corner
     f.crownSize = zo_max(10, zo_floor(Shared.CROWN_SIZE * k + 0.5))
     f.crown:SetDimensions(f.crownSize, f.crownSize)
+    f.marker:SetDimensions(f.crownSize, f.crownSize)
+    f.crownGap = zo_max(2, zo_floor(Shared.CROWN_GAP * k + 0.5))
 
     f.barW, f.barH, f.tall = barW, barH, tall
     f.track:SetCorners(f.radius, true, not tall, false)
@@ -110,13 +114,17 @@ function Shared.HideRainbow(f)
     for i = 1, #f.rainbow do f.rainbow[i]:SetHidden(true) end
 end
 
+local function PlaceIcon(f, icon, shown, x, center)
+    icon:SetHidden(not shown)
+    if not shown then return x end
+    icon:ClearAnchors()
+    icon:SetAnchor(LEFT, f.control, TOPLEFT, x, center)
+    return x + f.crownSize + f.crownGap
+end
+
 function GF:FillFrame(f, d)
     local sv = Shared.SV()
     f.control:SetHidden(false)
-
-    f.crown:SetHidden(not d.leader)
-    f.crown:ClearAnchors()
-    f.crown:SetAnchor(TOPLEFT, f.control, TOPLEFT, f.nameX, 0)
 
     if d.dead then
         local c = Shared.NAME_DEAD
@@ -178,11 +186,19 @@ function GF:FillFrame(f, d)
     local showSmall = f.magStam and share ~= nil and not d.offline
     f.lineBack:Fill(1, showSmall, not f.tall)
     local barH = showSmall and (f.barH - f.smallTotal) or f.barH
-    local middle = zo_floor(barH / 2) + f.textDrop
+    local center = zo_floor(barH / 2)
+    local middle = center + f.textDrop
+    local nameX = PlaceIcon(f, f.crown, d.leader, f.nameX, center)
+    local markerIcon = d.marker and ZO_GetPlatformTargetMarkerIcon(d.marker) or nil
+    if markerIcon and f.markerIcon ~= markerIcon then
+        f.markerIcon = markerIcon
+        f.marker:SetTexture(markerIcon)
+    end
+    nameX = PlaceIcon(f, f.marker, markerIcon ~= nil, nameX, center)
     f.text:ClearAnchors()
     f.text:SetAnchor(RIGHT, f.control, TOPLEFT, f.barW - f.textInset, middle)
     f.name:ClearAnchors()
-    f.name:SetAnchor(LEFT, f.control, TOPLEFT, f.nameX + (d.leader and f.crownSize or 0), middle)
+    f.name:SetAnchor(LEFT, f.control, TOPLEFT, nameX, middle)
     f.name:SetAnchor(RIGHT, f.text, LEFT, -f.namePad * 2, 0, ANCHOR_CONSTRAINS_X)
 
     local max = d.healthMax or 0
@@ -307,6 +323,7 @@ function Shared.LiveData(tag, index)
     d.name       = name
     d.plainName  = plain
     d.leader     = IsUnitGroupLeader(tag)
+    d.marker     = GetUnitTargetMarkerType(tag)
     d.offline    = not online
     d.outOfRange = not IsUnitInGroupSupportRange(tag)
     d.dead       = dead
@@ -351,6 +368,7 @@ function Shared.PreviewData(p)
         name       = p.name,
         plainName  = p.name,
         leader     = p.leader,
+        marker     = p.marker,
         offline    = p.offline,
         outOfRange = p.outOfRange,
         dead       = p.dead,

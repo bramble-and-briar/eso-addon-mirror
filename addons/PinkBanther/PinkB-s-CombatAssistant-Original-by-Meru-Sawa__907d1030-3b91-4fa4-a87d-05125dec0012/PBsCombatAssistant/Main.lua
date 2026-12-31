@@ -114,7 +114,10 @@ function A:StatusLines()
 		YesNo(sv.ccFace), YesNo(sv.ccSlow), sv.ccSize, sv.ccX, sv.ccY, YesNo(face and face.shown), YesNo(face and face.preview), YesNo(face and face.demoStart ~= nil),
 		face and face.frames or 0, face and face.shows or 0, face and face.seen.effect or 0, face and face.seen.duration or 0,
 		YesNo(face and face.durationFollowed), face and face.seen.guess or 0, face and face.count or 0)
-	add("%s", self:FuryLine())
+	add("%s", self:DangerLine())
+	for _, line in ipairs(self:StacksLines()) do
+		add("%s", line)
+	end
 	add("she: size %d%%, side %d, %d from the edge, %d from the bottom, stays %d s, bubble %s, sound %s, rotation %s",
 		sv.size, sv.side, sv.posX, sv.posY, sv.hold, YesNo(sv.bubble), YesNo(sv.sound), sv.rotFlip and "REVERSED" or "normal")
 
@@ -276,7 +279,7 @@ function A:Init(how)
 	Step("tiles", self.InitTiles, self)
 	Step("skill tiles", self.InitSkills, self)
 	Step("crowd-control face", self.InitCcFace, self)
-	Step("seething fury", self.InitFury, self)
+	Step("stack crystals", self.InitStacks, self)
 	Step("watching the game", self.InitWatch, self)
 	Step("settings panel", self.InitSettings, self)
 	Step("commands", function()

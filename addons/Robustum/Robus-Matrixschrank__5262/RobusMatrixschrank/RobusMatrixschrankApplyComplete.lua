@@ -728,8 +728,8 @@ StartNextCategory = function()
                 local active, readable = RMS.GetActiveFoodBuff()
                 local foodRuntime = RMS.FoodConsumeRuntime
                 local target = runtime.setup and runtime.setup.food
-                if (readable and RMS.IsActiveFoodItemMatching(active, target) and not foodRuntime.busy)
-                    or foodRuntime.blocked or GetFrameTimeMilliseconds() >= deadline then
+                if (readable and RMS.IsActiveFoodItemMatching(active, target) and not (foodRuntime and foodRuntime.busy))
+                    or (foodRuntime and foodRuntime.blocked) or GetFrameTimeMilliseconds() >= deadline then
                     FinishApply()
                     return
                 end

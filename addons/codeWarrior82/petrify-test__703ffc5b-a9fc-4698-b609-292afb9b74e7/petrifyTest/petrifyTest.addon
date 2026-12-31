@@ -1,0 +1,8 @@
+## Title: petrifyTest
+## Author: CodeWarrior82
+## Description: A basic addon to detect petrify and morphs.
+## APIVersion: 101051
+## DependsOn: LibAddonMenu-2.0>=42 LibChatMessage
+## SavedVariables: petrifyTestAddonVars
+
+petrifyTest.lua

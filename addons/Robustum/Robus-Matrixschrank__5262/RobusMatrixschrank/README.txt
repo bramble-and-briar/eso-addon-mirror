@@ -1,6 +1,15 @@
-Robus´Matrixschrank – 0.0.7
+Robus´Matrixschrank – 0.0.8
 Autor / Author: Robustum
 API: 101051
+
+CREDITS / DANKSAGUNG
+EN: Special thanks to the developers of Wizard’s Wardrobe for inspiring setup management and automatic setup switching.
+DE: Besonderer Dank an die Entwickler von Wizard’s Wardrobe für die Inspiration zur Setup-Verwaltung und zum automatischen Setup-Wechsel.
+EN: Thanks to Scootworks and Baertram for LibFoodDrinkBuff (separate dependency, version 19+) and ESOUI review feedback.
+DE: Vielen Dank an Scootworks und Baertram für LibFoodDrinkBuff (separate Abhängigkeit, Version 19+) und die ESOUI-Prüfhinweise.
+EN: ChatGPT (OpenAI) assisted with programming, debugging, optimization, documentation and graphic design.
+DE: ChatGPT (OpenAI) unterstützte Programmierung, Fehlerbehebung, Optimierung, Dokumentation und Grafikgestaltung.
+
 
 DE: Dieses Addon wurde von Robustum mit Unterstützung von ChatGPT entwickelt. KI wurde bei der Programmierung, Gestaltung, Fehlerbehebung, Optimierung und Dokumentation eingesetzt. Die Funktionsprüfung im Spiel erfolgt durch Robustum.
 EN: This add-on was developed by Robustum with assistance from ChatGPT. AI was used for programming, design, debugging, optimization and documentation. In-game functionality is tested by Robustum.
@@ -35,3 +44,18 @@ Credits: siehe / see CREDITS.txt.
 
 DE: Setup-Tasten 1–9 frei belegen; sie laden das entsprechende Setup der ausgewählten Seite. Im Raid-Bereich nur bei ausgeschalteter Automatik, unter Allgemein immer. Bufffood wird beim Essen automatisch gelernt, wenn Verbrauch und Effekt eindeutig erkannt werden.
 EN: Bind setup keys 1–9 to load the corresponding setup on the selected page. Trial keys require automation off; General keys remain available. Food is learned automatically when consumption and buff change can be matched unambiguously.
+
+0.0.8
+EN:
+- Revised six visual themes, banners and mouse icon; improved window controls.
+- Correct active food is retained above the configured renewal threshold; avoids treating retained food as a setup failure.
+- Configurable food renewal: on expiry or 1, 3, 5, 10 minutes remaining (default 5).
+- Expanded credits and AI disclosure; credits available via /rmscredits. Removed automatic startup announcement.
+- Known issue: dragging skills out of the matrix remains unresolved. Full raid and timed renewal tests pending.
+DE:
+- Sechs Farbthemen, Banner und Maussymbol überarbeitet; Fensterbedienung angepasst.
+- Passendes aktives Bufffood bleibt oberhalb der eingestellten Restlaufzeit erhalten und wird nicht als Ladefehler gewertet.
+- Erneuerung bei Ablauf oder 1, 3, 5, 10 Minuten Restlaufzeit (Standard 5).
+- Credits und KI-Offenlegung erweitert; /rmscredits verfügbar. Automatische Startmeldung entfernt.
+- Bekannter Fehler: Herausziehen von Fähigkeiten weiterhin offen. Vollständiger Raid- und Restlaufzeittest ausstehend.
+

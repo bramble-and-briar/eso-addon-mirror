@@ -63,4 +63,9 @@ ESOAddonTesting.Theme.DEFAULTS =
         debuffsEnabled = true,
         debuffFrameColor = { 0.561, 0.114, 0.196, 1 },
     },
+
+    brightnessWorkaround =
+    {
+        enabled = false,
+    },
 }

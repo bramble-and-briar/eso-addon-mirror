@@ -8,9 +8,8 @@ local KelaPadUI = KelaPadUI
 KelaPadUI.log = LibDebugLogger and LibDebugLogger:Create(KelaPadUI.name)
 
 -- The abandoned original add-on installs as the folder "KelaPadUI" and shares
--- the KelaPadUI global (and, before 3.0.2, the kpuiSavedVariables saved
--- variables). Running the two together corrupts settings, so this build stays
--- inert while it is present.
+-- the KelaPadUI global. The two cannot run together, so this build stays inert
+-- while it is present.
 local KELA_LEGACY_ADDON_NAME = "KelaPadUI"
 -- The original also assigns the KelaPadUI global. When it loads after this
 -- add-on it replaces the table, so the conflict notice below keeps its own
@@ -53,11 +52,7 @@ local function KelaShowLegacyConflictDialog()
 			},
 		},
 	})
-	-- A failure here must not break the rest of the UI, but it must not vanish either.
-	local ok, err = pcall(ZO_Dialogs_ShowGamepadDialog, "KELA_LEGACY_ADDON_CONFLICT")
-	if not ok and ownLog then
-		ownLog:Error("Could not show the original-add-on notice: %s", tostring(err))
-	end
+	ZO_Dialogs_ShowGamepadDialog("KELA_LEGACY_ADDON_CONFLICT")
 end
 
 local function KelaWarnLegacyAddon()
@@ -74,18 +69,6 @@ local function KelaWarnLegacyAddon()
 		zo_callLater(KelaShowLegacyConflictDialog, 2000)
 	end)
 end
-
---KelaPadUI scenes
-local kelaSetsScene = SCENE_MANAGER:GetScene("kelaSets")
-local kelaSetsListFragment = ZO_FadeSceneFragment:New(Kela_Sets_List_Gamepad)
-kelaSetsScene:AddFragmentGroup(FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW)
-kelaSetsScene:AddFragmentGroup(FRAGMENT_GROUP.FRAME_TARGET_GAMEPAD_RIGHT)
-kelaSetsScene:AddFragment(kelaSetsListFragment)
-kelaSetsScene:AddFragment(GAMEPAD_NAV_QUADRANT_1_BACKGROUND_FRAGMENT)
-kelaSetsScene:AddFragment(GAMEPAD_NAV_QUADRANT_2_3_4_BACKGROUND_FRAGMENT)
-kelaSetsScene:AddFragment(MINIMIZE_CHAT_FRAGMENT)
-kelaSetsScene:AddFragment(GAMEPAD_MENU_SOUND_FRAGMENT)
-GAMEPAD_TOOLTIPS:AddTooltipInstantScene(GAMEPAD_RIGHT_TOOLTIP, kelaSetsScene)
 
 -----------------------
 --Options Root Scene
@@ -145,24 +128,6 @@ function KelaPadUI.SetupTooltips()
 end
 
 
-
--- Saved variables moved in 3.0.2 from kpuiSavedVariables, the original
--- add-on's name, to KelaPadUIEnhanced_SV, a name only this add-on uses (ESOUI's
--- rules ask for one). The manifest still declares the old name so an upgrade
--- loads it. The table itself moves, so nothing is copied or lost, and clearing
--- the old name means the next save writes the data once, under the new name.
--- A new table that already holds data wins (an upgrade, a downgrade and an
--- upgrade again).
-local function MigrateSavedVariables()
-	if type(kpuiSavedVariables) ~= "table" then
-		return
-	end
-	if type(KelaPadUIEnhanced_SV) ~= "table" or next(KelaPadUIEnhanced_SV) == nil then
-		KelaPadUIEnhanced_SV = kpuiSavedVariables
-	end
-	kpuiSavedVariables = nil
-end
-
 local function KelaPadUI_OnLoaded(eventType, addonName)
 	if addonName ~= ownName then return end
 	EVENT_MANAGER:UnregisterForEvent(ownName, EVENT_ADD_ON_LOADED)
@@ -176,7 +141,6 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 	-- The legacy-conflict return above skips them on purpose: the add-on does not initialize then.
 	KelaPadUI.RegisterPledgeCommands()
 
-	MigrateSavedVariables()
 	KelaPadUI.InitializeSettings()
 
 	KelaPadUI.SetupMainMenuHeader()
@@ -209,7 +173,7 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 		KelaPadUI.SetupGroupMenuFix()
 	end
 
-	KelaPadUI.SetsList:SetMasterSetsList()
+	KelaPadUI.SetupSets()
 
 	local hasTradingProvider = TamrielTradeCentre ~= nil or ArkadiusTradeTools ~= nil or MasterMerchant ~= nil
 	if hasTradingProvider and IsFeatureEnabled(KelaPadUI.Setting.PANEL_TRADE_ENABLED) then
@@ -231,6 +195,9 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_TOME_CLAIM) then
 		KelaPadUI.SetupTomeClaim()
 	end
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_GROUP_FINDER_NOTIFICATIONS) then
+		KelaPadUI.SetupGroupFinderNotifications()
+	end
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_CHAT_TOOLS) then
 		KelaPadUI.SetupChatTools()
 	end
@@ -241,6 +208,7 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 		KelaPadUI.SetupMainMenuShortcuts()
 	end
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD) then
+		KelaPadUI.SetupSeasonalEvents()
 		KelaPadUI.SetupMainMenuDashboard()
 	end
 	-- Always set up: each menu entry checks its setting whenever the menu is built.

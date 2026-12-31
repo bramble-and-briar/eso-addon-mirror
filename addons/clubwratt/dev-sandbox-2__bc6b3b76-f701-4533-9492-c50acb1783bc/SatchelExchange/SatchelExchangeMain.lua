@@ -1,6 +1,6 @@
 -- SatchelExchangeMain.lua: Entry point; wires state, saved vars, the store keybind,
--- the unboxer's triggers, the wheel entry, and the list's look at the backpack
--- on arrival in the world.
+-- the vendor quantity, the unboxer's triggers, the wheel entry, and the list's
+-- look at the backpack on arrival in the world.
 
 local SatchelExchange = SatchelExchange
 
@@ -17,6 +17,7 @@ local function Initialize()
     State.MigrateSavedVars(SatchelExchange.state.savedVars)
 
     SatchelExchange.KeybindActions.Initialize()
+    SatchelExchange.QuantityActions.Initialize()
     SatchelExchange.StoreActions.InitializeSessionHandlers()
     SatchelExchange.UnboxActions.InitializePersistentHandlers()
     SatchelExchange.SettingsActions.Initialize()

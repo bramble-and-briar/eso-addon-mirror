@@ -14,6 +14,19 @@ local rajPath="GrilloGamepad/Rajdhani-Bold-OL.slug"
 -- Keep one ring per numeric label, under the foreground, inheriting alpha and
 -- visibility. No extra events, timer data or per-frame polling.
 local offsets={{-1,0},{1,0},{0,-1},{0,1},{-.71,-.71},{.71,-.71},{-.71,.71},{.71,.71}}
+-- One font and one clipping rectangle for every copy of the cast name.
+local function castMetrics(label,state)
+    label:SetFont(state.path.."|"..state.size)
+    label:SetDimensions(state.castWidth,state.castHeight)
+    label:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
+    label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+end
+function runtime.CastLabel(label,width,height)
+    local state=label.grilloOutline
+    state.castWidth,state.castHeight=width,height
+    castMetrics(label,state)
+end
 local function configure(label,state)
     local level=label.GetDrawLevel and label:GetDrawLevel() or 2
     local radius=math.max(1.15,math.min(2.1,state.size*.076))
@@ -28,7 +41,7 @@ local function configure(label,state)
             state[i]=stroke
         end
         stroke:SetDrawLevel(math.max(0,level-1))
-        stroke:SetFont(spec)
+        if state.castWidth then castMetrics(stroke,state) else stroke:SetFont(spec) end
         stroke:ClearAnchors()
         stroke:SetAnchor(CENTER,label,CENTER,xy[1]*radius,xy[2]*radius)
     end
@@ -38,7 +51,7 @@ function runtime.NumberText(label,value)
     local state=label.grilloOutline
     if not state then return end
     local text=tostring(value or "")
-    if not text:find("%d") then text="" end
+    if not state.keyLabel and not state.castWidth and not text:find("%d") then text="" end
     if state.text==text then return end
     state.text=text
     if text~="" and not state[1] then configure(label,state) end

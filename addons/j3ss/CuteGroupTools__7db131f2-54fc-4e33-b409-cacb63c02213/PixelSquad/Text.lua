@@ -1,5 +1,6 @@
 -- Pixel text drawn from a texture sheet, so it can take any colour and any size.
 local PS = PixelSquad
+local chars = {}           -- reused for every text, so drawing leaves no garbage behind
 local CHAR_PATTERN = "[%z\1-\127\194-\244][\128-\191]*"
 
 local Text = {}
@@ -15,6 +16,32 @@ function Text:New(parent, level, font)
         x = 0, y = 0, align = LEFT, maxWidth = nil, px = 1, k = 1, str = nil,
         color = { 1, 1, 1, 1 }, edge = { 0, 0, 0, 1 },
     }, Text)
+end
+
+-- Width of a piece of text in the font's own units.
+function Text.Width(fontName, str)
+    local font, width = PS.FONTS[fontName], 0
+    for ch in str:gmatch(CHAR_PATTERN) do
+        local g = font.glyphs[ch]
+        width = width + (g and g[5] or font.space)
+    end
+    return width
+end
+
+local function Retexture(self)
+    local suffix = self.small and "_small.dds" or ".dds"
+    for _, pair in ipairs(self.glyphs) do
+        pair.edge:SetTexture(self.font.edge .. suffix)
+        pair.fill:SetTexture(self.font.fill .. suffix)
+    end
+end
+
+function Text:UseFont(name)
+    local font = PS.FONTS[name] or PS.FONTS.chunky
+    if font == self.font then return end
+    self.font = font
+    Retexture(self)
+    self:Draw()
 end
 
 local function MakeGlyph(self)
@@ -81,7 +108,7 @@ function Text:Draw()
     self.control:SetAnchor(TOPLEFT, self.control:GetParent(), TOPLEFT, 0, 0)
     local font = self.font
     local glyphs, cellW, cellH, sheet = font.glyphs, font.cellWidth, font.cellHeight, font.sheet
-    local chars, count, known = {}, 0, true
+    local count, known = 0, true
     for ch in self.str:gmatch(CHAR_PATTERN) do
         count = count + 1
         chars[count] = ch
@@ -114,11 +141,7 @@ function Text:Draw()
     local small = px * GetUIGlobalScale() < font.smallBelow
     if small ~= (self.small or false) then
         self.small = small
-        local suffix = small and "_small.dds" or ".dds"
-        for _, pair in ipairs(self.glyphs) do
-            pair.edge:SetTexture(font.edge .. suffix)
-            pair.fill:SetTexture(font.fill .. suffix)
-        end
+        Retexture(self)
     end
     if self.align == RIGHT then pen = -width elseif self.align == CENTER then pen = -zo_floor(width / 2) end
     local originX = self.x * self.px
@@ -132,10 +155,11 @@ function Text:Draw()
                 pair = MakeGlyph(self)
                 self.glyphs[used] = pair
             end
-            local w = g[3] + 2
+            local w = g[3] + font.pad * 2
             local l, t = g[1] * cellW, g[2] * cellH
-            local left = originX + (pen + g[4] - 1) * px
-            for _, tex in pairs(pair) do
+            local left = originX + (pen + g[4] - font.pad) * px
+            for layer = 1, 2 do
+                local tex = layer == 1 and pair.edge or pair.fill
                 tex:SetTextureCoords(l / sheet, (l + w) / sheet, t / sheet, (t + cellH) / sheet)
                 tex:SetDimensions(w * px, cellH * px)
                 tex:ClearAnchors()
@@ -148,6 +172,16 @@ function Text:Draw()
     local previous = self.used
     self.used = zo_max(previous, used)
     HideFrom(self, used + 1)
+end
+
+-- Makes letters ahead of time, so the first long word in a fight has nothing left to build.
+function Text:Prepare(count)
+    for i = #self.glyphs + 1, count do
+        local pair = MakeGlyph(self)
+        pair.edge:SetHidden(true)
+        pair.fill:SetHidden(true)
+        self.glyphs[i] = pair
+    end
 end
 
 function Text:SetText(str)
@@ -173,11 +207,10 @@ function Text:SetColors(color, edge)
     local c, e = self.color, self.edge
     if c[1] == color[1] and c[2] == color[2] and c[3] == color[3] and c[4] == color[4]
         and e[1] == edge[1] and e[2] == edge[2] and e[3] == edge[3] and e[4] == edge[4] then return end
-    self.color = { color[1], color[2], color[3], color[4] }
-    self.edge = { edge[1], edge[2], edge[3], edge[4] }
+    for i = 1, 4 do c[i], e[i] = color[i], edge[i] end
     for _, pair in ipairs(self.glyphs) do
-        pair.fill:SetColor(unpack(self.color))
-        pair.edge:SetColor(unpack(self.edge))
+        pair.fill:SetColor(color[1], color[2], color[3], color[4])
+        pair.edge:SetColor(edge[1], edge[2], edge[3], edge[4])
     end
     if self.label then self.label:SetColor(unpack(self.color)) end
 end

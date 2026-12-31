@@ -1,7 +1,7 @@
 ## Title: Antiquity Curator
 ## Author: mawneer
-## Version: 1.0.0
-## AddOnVersion: 010000
+## Version: 1.1.0
+## AddOnVersion: 010100
 ## APIVersion: 101051
 ## Description: Every antiquity lead you hold in one sortable list: where to scry it, when it expires, what it rewards and how many times you have dug it up.
 ## SavedVariables: AntiquityCurator_Data
@@ -13,6 +13,7 @@ Localization/en.lua
 Localization/$(language).lua
 
 Constants.lua
+Chat.lua
 Classify.lua
 Model.lua
 UI.xml

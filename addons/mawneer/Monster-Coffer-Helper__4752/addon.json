@@ -10,10 +10,6 @@
     {
       "name": "Season One",
       "version": "12.1.0"
-    },
-    {
-      "name": "Season Zero Pt.2",
-      "version": "12.0.0"
     }
   ],
   "content_id": "esoui:4752",
@@ -22,9 +18,11 @@
     "MonsterCofferHelper"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4752/",
-  "fingerprint": "91c01b4015ed103660e6e1933cd61e4acd7affb1f3c5af1a924f91ba322ac8ca",
+  "fingerprint": "4a2efca18f53431a1f934784eece3c033e1683d1d92c5f79b15b7dad2326d293",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw16919.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19945.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19946.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19947.png",
     "https://cdn-eso.mmoui.com/preview/pvw16920.png",
     "https://cdn-eso.mmoui.com/preview/pvw16921.png"
   ],
@@ -34,11 +32,11 @@
   "source_id": "4752",
   "source_url": "https://www.esoui.com/downloads/info4752-MonsterCofferHelper.html",
   "stats": {
-    "downloads": 102,
+    "downloads": 185,
     "favorites": 0,
-    "monthly_downloads": 26
+    "monthly_downloads": 49
   },
   "title": "Monster Coffer Helper",
-  "updated_at": 1795108613000,
-  "version": "1.1.0"
+  "updated_at": 1798703068000,
+  "version": "1.2.1"
 }

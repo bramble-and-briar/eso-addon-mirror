@@ -39,7 +39,19 @@ function HideMOTD.SuppressChatHandlers()
     end
 end
 
-function HideMOTD.HookNotifications()
+function HideMOTD.OnPlayerActivated()
+    HideMOTD.SuppressChatHandlers()
+end
+
+function HideMOTD.OnAddOnLoaded(_, addonName)
+    if addonName ~= HideMOTD.name then
+        return
+    end
+
+    EVENT_MANAGER:UnregisterForEvent(HideMOTD.name, EVENT_ADD_ON_LOADED)
+
+    HideMOTD.SuppressChatHandlers()
+
     ZO_PreHook(NOTIFICATIONS, "AddData", function(_, data)
         if not data then
             return
@@ -53,9 +65,7 @@ function HideMOTD.HookNotifications()
             return true
         end
     end)
-end
 
-function HideMOTD.RegisterSlashCommands()
     SLASH_COMMANDS["/hidemotd"] = function(args)
         local cmd = (args or ""):lower():match("^%s*(.-)%s*$")
         if cmd == "debug" then
@@ -65,21 +75,6 @@ function HideMOTD.RegisterSlashCommands()
             d("[HideMOTD] Usage: /hidemotd debug (currently " .. (HideMOTD.debug and "ON" or "OFF") .. ")")
         end
     end
-end
-
-function HideMOTD.OnPlayerActivated()
-    HideMOTD.SuppressChatHandlers()
-end
-
-function HideMOTD.OnAddOnLoaded(_, addonName)
-    if addonName ~= HideMOTD.name then
-        return
-    end
-
-    EVENT_MANAGER:UnregisterForEvent(HideMOTD.name, EVENT_ADD_ON_LOADED)
-    HideMOTD.SuppressChatHandlers()
-    HideMOTD.HookNotifications()
-    HideMOTD.RegisterSlashCommands()
 
     EVENT_MANAGER:RegisterForEvent(
         HideMOTD.name .. "_Activated",

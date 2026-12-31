@@ -110,6 +110,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [BiteTrack](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PersistentMemory/BiteTrack__2820) | PersistentMemory | PC / Mac | 1.1.1 |
 | [Blacklist Sync - Guild Blacklist Manager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ZaiZah/Blacklist-Sync---Guild-Blacklist-Manager__4175) | ZaiZah | PC / Mac | 1.3.0 |
 | [Blacklisted Collections](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/Blacklisted-Collections__5234) | DakJaniels | PC / Mac | 1.0.1 |
+| [BlackMoon Herald](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/soral2026/BlackMoon-Herald__5343) | soral2026 | PC / Mac | 0.0.5 |
 | [Blackrose Escape Plan](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/brossin13/Blackrose-Escape-Plan__6efaaa07-4ad5-48db-bda4-46d60c31b7cd) | brossin13 | Console | — |
 | [Blackrose Prison Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/Blackrose-Prison-Helper__2181) | andy.s | PC / Mac | 1.0.6 |
 | [Blackrose Prison Helper (Patch)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Blackrose-Prison-Helper-Patch__4252) | sshogrin | PC / Mac | 1.0.7 |

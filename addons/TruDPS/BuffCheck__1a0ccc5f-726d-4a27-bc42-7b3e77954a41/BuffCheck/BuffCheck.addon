@@ -1,9 +1,9 @@
 ## Title: BuffCheck
 ## Author:
-## Version: 2.0
-## AddOnVersion: 11
+## Version: 2.19
+## AddOnVersion: 30
 ## APIVersion: 101051 101052
-## Description: Vigor/Resolve/Brutality tracker, NEGATE alert and skull marker on right d-pad for ball groups.
+## Description: Vigor/Resolve/Brutality/Toughness/Powerful Assault/Courage tracker, NEGATE alert, skull marker on right d-pad, and down d-pad: tap eats your food when its buff runs low, hold + right stick zooms. For ball groups.
 ## DependsOn: LibHarvensAddonSettings
 ## SavedVariables: BuffCheckVars
 

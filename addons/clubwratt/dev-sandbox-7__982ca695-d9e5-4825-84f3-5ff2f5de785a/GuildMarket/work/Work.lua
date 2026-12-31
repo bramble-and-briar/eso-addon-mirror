@@ -26,10 +26,15 @@
 --                       where job.life.ended is the reason the job ended with, nil until then.
 --   Work.Cancel(job)    ends a job that has not ended. From inside the job's own step, the job ends as that
 --                       step returns
+--   Work.Await(job)     a question or a screen waits for the job's end: until then it goes ahead of its rank (AWAITED,
+--                       below). Awaits are counted; nothing for a job that has ended
+--   Work.Release(job)   one that waited waits no longer: the job goes on in its rank's order. A job that ended needs
+--                       none
 --   Work.Frame(usedMs)  called once a frame by the game's adapter, with the add-on time every add-on (this one's own
 --                       handlers included) has used in this frame so far, as the game counts it; nil as none
 --                       (OTHERS, below)
 --   Work.Count()        how many jobs have not ended
+--   Work.First()        the name of the first of them by rank, awaited or not; nil with none
 --   Work.Doing(what)    what the player is doing, as the game's adapter (game/Scenes) tells it: Work.WORLD (moving
 --                       in the world), Work.TRADING (a trader's screen or a screen of the add-on's is up),
 --                       Work.MENU (any other menu of the game's), Work.COMBAT or Work.MAP (the game's world map
@@ -106,7 +111,7 @@
 -- frame's first work, so the frame pays for that piece alone, never a share and the piece: the one way a frame
 -- holds work past its share.
 --
--- A frame: the jobs are taken in order, highest rank first and first added first within a rank, and each gets
+-- A frame: the jobs are taken in order, the awaited first, then highest rank first and first added first within a rank, and each gets
 -- one step, until the frame's share of time is spent. The share follows what the player is doing (SHARES): a job
 -- of rank SCREEN, which a screen on show waits for, has SCREEN_MS whatever he does; the others share what is left
 -- of the frame up to the situation's own share: the whole SCREEN_MS at a trader's screen or the add-on's, WORLD_MS
@@ -122,6 +127,15 @@
 -- the share less what was used. Nothing starves: where the share is used up, the floor below still gives the job
 -- that waited longest one step of FLOOR_SHARE_MS every WAITED_MOST_MS. The rule knows no job of this add-on's: Work and the
 -- figure handed to Work.Frame are all it needs.
+--
+-- AWAITED. What he is asked, or shown, may wait for a job of a lower rank than the work that fills the frames, or one added
+-- after it (the question at a trader waits for the searched page's filing, FRESH, while the Market's list, SCREEN, is
+-- read): in rank order that job would get the floor's one step in WAITED_MOST_MS, and he would wait for the whole of the other
+-- work (a priority inversion). So whoever waits says which job it waits for (Work.Await), and an awaited job is taken
+-- before every other, by rank among the awaited. Only its turn moves: it has the share its own rank has where he is,
+-- none where that is none, and rests as its rank rests, so no frame is longer for it, and the work it goes ahead of ends
+-- later by no more than the awaited job's own time (and the one piece it was midway through, begun anew, where the
+-- awaited job makes an item).
 --
 -- A job never waits. When it has nothing to do now it ends, and what waits for the game is a flow or a signal's
 -- listener, which adds a new job when there is work. So a step has two answers, finished or not, and there is
@@ -208,6 +222,7 @@ local away = false          -- he is away from the add-on (AWAY)
 local queues = { {}, {}, {} }
 local counts = { 0, 0, 0 }
 local total = 0
+local awaited = 0           -- how many of them are awaited (AWAITED)
 local frameNumber = 0
 local looks = 0             -- frames since the room was looked at
 local runTo = RANKS         -- the lowest rank that runs now: the ranks after it rest (REST)
@@ -241,6 +256,7 @@ local function End(job, reason)
   end
   life.ended = reason
   Remove(job)
+  awaited = awaited - (life.awaits > 0 and 1 or 0)
   if job.done then
     Guard.Call(job.name, job.done, job, reason)
   end
@@ -261,6 +277,7 @@ function Work.Add(job)
   end
   job.life = {
     rank = job.rank, addedMs = Clock.Ms(), ended = nil, cancelling = false, steppedIn = 0, ranMs = 0,
+    awaits = 0,
   }
   job.life.ranMs, job.midway = job.life.addedMs, false
   local count = counts[job.rank] + 1
@@ -278,8 +295,35 @@ function Work.Cancel(job)
   end
 end
 
+-- One more, or one fewer, waits for the job.
+local function Awaits(job, by)
+  local life = job.life
+  if life and not life.ended and life.awaits + by >= 0 then
+    local was = life.awaits
+    life.awaits = was + by
+    awaited = awaited + (was == 0 and 1 or life.awaits == 0 and -1 or 0)
+  end
+end
+
+function Work.Await(job)
+  Awaits(job, 1)
+end
+
+function Work.Release(job)
+  Awaits(job, -1)
+end
+
 function Work.Count()
   return total
+end
+
+function Work.First()
+  for rank = 1, RANKS do
+    if counts[rank] > 0 then
+      return queues[rank][1].name
+    end
+  end
+  return nil
 end
 
 function Work.Doing(what)
@@ -444,17 +488,23 @@ local function TellShown()
   end
 end
 
--- The first job in order that has had no step in this frame.
-local function Next()
-  for rank = 1, runTo do
+-- The first job by rank, of ranks up to `to`, that has had no step in this frame; with `least` 1, of the awaited alone.
+local function Ranked(to, least)
+  for rank = 1, to do
     local queue = queues[rank]
     for at = 1, counts[rank] do
-      if queue[at].life.steppedIn ~= frameNumber then
+      local life = queue[at].life
+      if life.steppedIn ~= frameNumber and life.awaits >= least then
         return queue[at]
       end
     end
   end
   return nil
+end
+
+-- The first job in order: the awaited before the others.
+local function Next(to)
+  return awaited > 0 and Ranked(to, 1) or Ranked(to, 0)
 end
 
 -- Of the jobs other than `first` (nil: of all) of ranks up to `to`, the one that last ran (or was added) longest
@@ -565,16 +615,17 @@ end
 
 -- The job the floor gives a step in this frame, nil with none: with time handed, of the jobs behind the first; with none
 -- left after OTHERS, of any job that may run now, so a frame used up by other add-ons every time starves nothing. While
--- the first is midway, it alone, and in every frame others used up: at one step in WAITED_MOST_MS a piece of two hundred ms
--- would take a minute.
-local function Floored(now, handed, shares, screen)
-  local first = Next()
-  if handed == 0 and first.midway then
-    return first
+-- the first is midway (or the first by rank, where an awaited job goes ahead of it), it alone, and in every frame others
+-- used up: at one step in WAITED_MOST_MS a piece of two hundred ms would take a minute.
+local function Floored(now, handed, restMs, shares, screen)
+  local to = shares.rest > 0 and runTo or Work.SCREEN
+  -- (the first of those the frame has time for: one awaited whose share others used up is behind it, not first)
+  local first, ranked = Next((restMs > 0 or handed == 0) and to or Work.SCREEN), Ranked(to, 0)
+  local midway = first.midway and first or ranked.midway and ranked
+  if midway then
+    return handed == 0 and midway or nil
   end
-  local waited = (shares.rest > 0 or (screen and handed == 0))
-    and Waited(now, handed > 0 and first or nil, shares.rest > 0 and runTo or Work.SCREEN)
-  return not first.midway and waited or nil
+  return (shares.rest > 0 or (screen and handed == 0)) and Waited(now, handed > 0 and first or nil, to) or nil
 end
 
 function Work.Frame(usedMs)
@@ -609,21 +660,19 @@ function Work.Frame(usedMs)
   local now = Clock.Ms()
   local handed, restMs = Handed(shares, screen, usedMs)
   local deadline, rest = now + handed, now + restMs
-  local waited = Floored(now, handed, shares, screen)
+  local waited = Floored(now, handed, restMs, shares, screen)
   if waited then          -- (FLOOR_SHARE_MS within the share; where OTHERS left none, FLOOR_SHARE_MS all the same)
     now = Step(waited, now, (now + FLOOR_SHARE_MS < rest or rest <= now) and now + FLOOR_SHARE_MS or rest, shares.rest)
   end
   while now < deadline do
-    local job = Next()
+    local job = Next(now < rest and runTo or Work.SCREEN)      -- (past the others' share, a SCREEN job alone)
     if not job then
       break
     end
     if job.life.rank == Work.SCREEN then
       now = Step(job, now, deadline, shares.screen)
-    elseif now < rest then          -- (every job after it in order is of a lower rank too)
-      now = Step(job, now, rest, shares.rest)
     else
-      break
+      now = Step(job, now, rest, shares.rest)
     end
   end
   Guard.Call(COLLECTOR, Collector.Pace)

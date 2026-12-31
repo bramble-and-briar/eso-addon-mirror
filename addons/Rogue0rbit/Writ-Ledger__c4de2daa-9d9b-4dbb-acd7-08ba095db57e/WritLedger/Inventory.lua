@@ -73,6 +73,7 @@ end
 function W.scan()
     local s={stock={},locations={},products={},writs={},anonymous={},all={},excluded={}}
     local wanted,cache={},{}
+    s.gear,s.uids={},{}
     for id in pairs(W.traits) do wanted[id]=true end
     for _,id in pairs(W.solvent) do wanted[id]=true end
     for id in pairs(W.sv.incoming) do wanted[id]=true end
@@ -81,6 +82,7 @@ function W.scan()
         if w then
             s.writs[#s.writs+1]=w
             if w.spec then
+                if w.spec.gear then s.needsGear=true end
                 for _,part in ipairs(w.spec.parts) do wanted[part.id]=true end
             end
         end
@@ -107,7 +109,9 @@ function W.scan()
             if wanted[id] then add(bag,slot,id) end
             if bag==pack and id and id~=0 then
                 local t=GetItemType(pack,slot)
-                if (types[t] or W.isProduct(t)) and not held(pack,slot) and not IsItemStolen(pack,slot) then
+                if (s.needsGear or (W.inFlight and W.inFlight.gear)) and (t==ITEMTYPE_ARMOR or t==ITEMTYPE_WEAPON) then
+                    W.scanGear(s,slot,player,held(pack,slot) or IsItemStolen(pack,slot) or IsItemBound(pack,slot))
+                elseif (types[t] or W.isProduct(t)) and not held(pack,slot) and not IsItemStolen(pack,slot) then
                     local k=W.productKey(GetItemLink(pack,slot,LINK_STYLE_DEFAULT))
                     if k then
                         local n=GetSlotStackSize(pack,slot)
@@ -124,6 +128,7 @@ function W.scan()
             end
         end
     end
+    W.assignGear(s)
     for id,rec in pairs(W.sv.receipts) do
         local a=s.anonymous[id]
         if a and a.key==rec.key then

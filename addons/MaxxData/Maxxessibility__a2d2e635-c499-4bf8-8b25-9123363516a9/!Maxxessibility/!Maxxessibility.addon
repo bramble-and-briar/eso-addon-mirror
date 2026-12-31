@@ -1,14 +1,13 @@
 ; This Title field is the add-on's display name.
 ## Title: !Maxxessibility
-## Description: Accessibility aids for The Elder Scrolls Online.
+## Description: Larger, clearer skill bar timers with a warning before an effect ends.
 ## Author: MaxxData
-## Version: 0.5.1
+## Version: 0.6.0
 ## APIVersion: 101051
 ## DependsOn: LibHarvensAddonSettings
 ## SavedVariables: MaxxessibilitySavedVariables
 
 ; Confirm the API target against the current official ESO API version before upload.
-MapIcons.lua
-Reticle.lua
-Settings.lua
+SkillBar.lua
+SkillBarSettings.lua
 Maxxessibility.lua

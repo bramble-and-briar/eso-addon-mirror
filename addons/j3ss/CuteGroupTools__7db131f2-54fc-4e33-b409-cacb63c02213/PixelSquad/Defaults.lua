@@ -1,7 +1,7 @@
 local PS = PixelSquad
 
 PS.name = "PixelSquad"
-PS.version = "1.5.0"
+PS.version = "2.1.3"
 PS.MAX_MEMBERS = 12
 
 -- Sizes are in "pixels" of the add-on's own art; "size" says how big one of them is on screen.
@@ -15,6 +15,26 @@ PS.defaults = {
     barWidth = 160,
     barHeight = 20,
     lineHeight = 2,
+    outlineSize = 1,
+    borderSize = 1,
+    ultMatch = true,
+    ultWidth = 30,
+    ultHeight = 30,
+    ultGap = 1,
+    ultSpace = 1,
+    columnGap = 4,
+
+    styleName = "round",
+    themeName = "sunset",
+    corners = "round",
+    roundness = 100,
+    gloss = "bubble",
+    gradient = 3,
+    gradientFlow = 0,
+
+    nameFont = "classic",
+    numberFont = "chunky",
+    calloutFont = "bubble",
     rowGap = 2,
     compact = true,
     fillGaps = true,
@@ -31,19 +51,35 @@ PS.defaults = {
     readyAlign = "center",
 
     showSelf = true,
+    showSolo = true,
+    hideInMenus = true,
     leaderFirst = false,
     hideGameFrames = false,
     showCrown = true,
     crownScale = 1,
+    showCP = false,
+    showClass = false,
+    showDistance = false,
+    distanceFrom = "me",
+    farFrom = 28,
     showLines = true,
     showUlts = true,
     showGlow = true,
     glowStyle = "flicker",
     flicker = 50,
+    glowSize = 100,
+    ultEffect = "sparkle",
+    ultEffect2 = "none",
+    effectOwn = true,
+    effectSpeed = 100,
+    effectSize = 100,
+    burstStyle = "stars",
+    calloutStyle = "hop",
+    calloutFlash = true,
+    calloutRainbow = false,
     showUlted = true,
     showDied = true,
     showShield = true,
-    barShine = true,
     healthText = "value",
     ultText = "percent",
     ultedText = "ULTED!",
@@ -56,7 +92,11 @@ PS.defaults = {
 
     colors = {
         bar         = { 0.68, 0.30, 0.80, 1 },
+        bar2        = { 0.93, 0.47, 0.74, 1 },
+        bar3        = { 1, 0.47, 0.50, 1 },
+        bar4        = { 1, 0.72, 0.42, 1 },
         barLow      = { 0.90, 0.16, 0.20, 1 },
+        barLow2     = { 1, 0.42, 0.20, 1 },
         shield      = { 0.50, 0.86, 1, 1 },
         barBack     = { 0.02, 0.01, 0.03, 0.92 },
         barBorder   = { 0.68, 0.30, 0.80, 1 },
@@ -69,9 +109,17 @@ PS.defaults = {
         nameLeader  = { 1, 0.90, 0.05, 1 },
         nameOther   = { 1, 1, 1, 1 },
         textOutline = { 0, 0, 0, 1 },
-        crownTint   = { 1, 1, 1, 1 },
+        crown       = { 1, 0.86, 0.42, 1 },
+        cp          = { 1, 0.80, 0.30, 1 },
+        class       = { 1, 1, 1, 1 },
+        distanceNear = { 0.65, 1, 0.70, 1 },
+        distanceFar = { 1, 0.45, 0.40, 1 },
         ultBorder   = { 0.68, 0.30, 0.80, 1 },
         ultReady    = { 1, 0.84, 0.25, 1 },
+        ultBack     = { 0, 0, 0, 1 },
+        effect      = { 1, 0.95, 0.70, 1 },
+        effect2     = { 0.55, 0.90, 1, 1 },
+        burst       = { 1, 0.95, 0.70, 1 },
         glow        = { 1, 0.78, 0.20, 0.9 },
         ultText     = { 1, 1, 1, 1 },
         readyCount  = { 1, 0.84, 0.25, 1 },
@@ -86,9 +134,13 @@ PS.defaults = {
 }
 
 -- Order and wording used by the settings menu.
+PS.barColors = {
+    { "bar", "Colour 1 (the whole bar when set to one colour)" }, { "bar2", "Colour 2" }, { "bar3", "Colour 3" }, { "bar4", "Colour 4" },
+    { "barLow", "Low health colour" }, { "barLow2", "Low health second colour" },
+}
 PS.colorGroups = {
-    { "Health bar colours", {
-        { "bar", "Health bar" }, { "barLow", "Health bar when low" }, { "shield", "Shield" }, { "barBack", "Health bar background" },
+    { "Other bar colours", {
+        { "shield", "Shield" }, { "barBack", "Health bar background" },
         { "barBorder", "Health bar border" }, { "healthText", "Health number colour" }, { "outline", "Outer outline" },
     } },
     { "Magicka and stamina colours", {
@@ -96,14 +148,40 @@ PS.colorGroups = {
     } },
     { "Name colours", {
         { "nameSelf", "Your name" }, { "nameLeader", "Leader name" }, { "nameOther", "Everyone else's name" },
-        { "textOutline", "Outline of all text" }, { "crownTint", "Crown tint (white keeps its own colours)" },
+        { "textOutline", "Outline of all text" }, { "crown", "Crown" },
+        { "cp", "Champion points colour" }, { "class", "Class icon colour" }, { "distanceNear", "Distance when close" }, { "distanceFar", "Distance when far" },
     } },
     { "Ultimate colours", {
-        { "ultBorder", "Ult border while charging" }, { "ultReady", "Ult border when ready" }, { "glow", "Ready glow" },
+        { "ultBorder", "Ult border while charging" }, { "ultReady", "Ult border when ready" }, { "glow", "Ready glow" }, { "effect", "Ready effect colour" }, { "effect2", "Second effect colour" }, { "burst", "Burst colour" }, { "ultBack", "Ult box background" },
         { "ultText", "Ult number" }, { "readyCount", "ULTS READY! text" }, { "ulted", "ULTED! text" }, { "ultedFlash", "ULTED! flash" },
     } },
     { "Offline and dead colours", {
         { "died", "DIED! text" }, { "diedFlash", "DIED! flash" }, { "dead", "Bar border when dead" },
         { "offlineText", "OFFLINE text" }, { "offline", "Bar border when offline" },
     } },
+}
+
+-- Ready-made looks. Each one only sets the options listed; everything can still be changed afterwards.
+PS.styles = {
+    { "bubbly", "Bubbly", { corners = "round", roundness = 100, gloss = "bubble", nameFont = "bubble", numberFont = "bubble", calloutFont = "bubble", borderSize = 1, ultEffect = "bubbles" } },
+    { "round", "Round", { corners = "round", roundness = 100, gloss = "bubble", nameFont = "classic", numberFont = "chunky", calloutFont = "bubble", borderSize = 1, ultEffect = "sparkle" } },
+    { "pixel", "Classic pixel", { corners = "pixel", gloss = "line", nameFont = "classic", numberFont = "chunky", calloutFont = "chunky", borderSize = 1, ultEffect = "none" } },
+    { "arcade", "Arcade", { corners = "pixel", gloss = "line", nameFont = "arcade", numberFont = "arcade", calloutFont = "arcade", borderSize = 2, ultEffect = "orbit" } },
+    { "clean", "Clean and flat", { corners = "square", gloss = "off", nameFont = "fine", numberFont = "fine", calloutFont = "fine", borderSize = 0, ultEffect = "sweep" } },
+}
+
+local function Theme(key, name, c1, c2, c3, c4, border, stops)
+    return { key, name, { bar = c1, bar2 = c2, bar3 = c3, bar4 = c4, barBorder = border, ultBorder = border }, stops or 3 }
+end
+PS.themes = {
+    { "custom", "My own colours", {} },
+    Theme("sunset", "Violet sunset", { 0.68, 0.30, 0.80, 1 }, { 0.93, 0.47, 0.74, 1 }, { 1, 0.47, 0.50, 1 }, { 1, 0.72, 0.42, 1 }, { 0.68, 0.30, 0.80, 1 }),
+    Theme("pastel", "Soft pastel", { 0.78, 0.72, 0.86, 1 }, { 0.74, 0.56, 0.86, 1 }, { 0.88, 0.60, 0.74, 1 }, { 0.95, 0.52, 0.56, 1 }, { 0.80, 0.74, 0.88, 1 }, 4),
+    Theme("candy", "Candy", { 1, 0.45, 0.72, 1 }, { 0.98, 0.70, 0.88, 1 }, { 0.60, 0.80, 1, 1 }, { 0.50, 0.95, 0.90, 1 }, { 1, 0.62, 0.82, 1 }),
+    Theme("ocean", "Ocean", { 0.10, 0.35, 0.85, 1 }, { 0.15, 0.65, 0.95, 1 }, { 0.30, 0.92, 0.88, 1 }, { 0.70, 1, 0.90, 1 }, { 0.20, 0.55, 0.95, 1 }),
+    Theme("mint", "Mint", { 0.12, 0.65, 0.45, 1 }, { 0.35, 0.88, 0.60, 1 }, { 0.75, 1, 0.70, 1 }, { 0.95, 1, 0.70, 1 }, { 0.30, 0.80, 0.56, 1 }),
+    Theme("fire", "Fire", { 0.80, 0.10, 0.10, 1 }, { 1, 0.42, 0.10, 1 }, { 1, 0.80, 0.20, 1 }, { 1, 0.95, 0.60, 1 }, { 1, 0.45, 0.15, 1 }),
+    Theme("rainbow", "Rainbow", { 1, 0.36, 0.42, 1 }, { 1, 0.80, 0.32, 1 }, { 0.35, 0.90, 0.60, 1 }, { 0.45, 0.60, 1, 1 }, { 0.90, 0.90, 1, 1 }, 4),
+    Theme("midnight", "Midnight", { 0.16, 0.14, 0.42, 1 }, { 0.36, 0.26, 0.72, 1 }, { 0.62, 0.45, 0.92, 1 }, { 0.85, 0.70, 1, 1 }, { 0.45, 0.35, 0.80, 1 }),
+    Theme("plain", "Plain violet (no gradient)", { 0.68, 0.30, 0.80, 1 }, { 0.93, 0.47, 0.74, 1 }, { 1, 0.47, 0.50, 1 }, { 1, 0.72, 0.42, 1 }, { 0.68, 0.30, 0.80, 1 }, 1),
 }

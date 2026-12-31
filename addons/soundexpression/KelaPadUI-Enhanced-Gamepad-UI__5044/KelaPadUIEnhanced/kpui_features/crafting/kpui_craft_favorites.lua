@@ -16,9 +16,6 @@ local KelaPadUI = KelaPadUI
 KelaPadUI.CraftFavorites = {}
 
 local function GetStationStore(station)
-    if type(KelaPadUIEnhanced_SV) ~= "table" then
-        return nil
-    end
     if type(KelaPadUIEnhanced_SV.craftFavorites) ~= "table" then
         KelaPadUIEnhanced_SV.craftFavorites = {}
     end

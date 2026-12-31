@@ -1,6 +1,20 @@
 Robus´Matrixschrank – Changelog
 Robustum
 
+0.0.8
+EN:
+- Revised six visual themes, banners and mouse icon; improved window controls.
+- Correct active food is retained above the configured renewal threshold; avoids treating retained food as a setup failure.
+- Configurable food renewal: on expiry or 1, 3, 5, 10 minutes remaining (default 5).
+- Expanded credits and AI disclosure; credits available via /rmscredits. Removed automatic startup announcement.
+- Known issue: dragging skills out of the matrix remains unresolved. Full raid and timed renewal tests pending.
+DE:
+- Sechs Farbthemen, Banner und Maussymbol überarbeitet; Fensterbedienung angepasst.
+- Passendes aktives Bufffood bleibt oberhalb der eingestellten Restlaufzeit erhalten und wird nicht als Ladefehler gewertet.
+- Erneuerung bei Ablauf oder 1, 3, 5, 10 Minuten Restlaufzeit (Standard 5).
+- Credits und KI-Offenlegung erweitert; /rmscredits verfügbar. Automatische Startmeldung entfernt.
+- Bekannter Fehler: Herausziehen von Fähigkeiten weiterhin offen. Vollständiger Raid- und Restlaufzeittest ausstehend.
+
 0.0.7
 DE: Fünf überarbeitete Fensterdesigns; eigene Bufffood-Kalibrierung und bestätigter Effektwechsel; neun Setup-Tasten mit Raid-Automatik-Sperre; farbiger Addon-Titel und Startmeldung.
 EN: Five revised window designs; independent food calibration and confirmed effect switching; nine setup bindings with trial automation guard; colored addon title and startup message.

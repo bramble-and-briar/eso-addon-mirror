@@ -58,7 +58,7 @@ end
 -- the list's Expires column: "4 soon (earliest in 1d 4h)".
 local function WithEarliest(text, leadCount, seconds)
     if not seconds then return text end
-    local timeLeft = ZO_FormatTimeLargestTwo(seconds, TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL_HIDE_ZEROES)
+    local timeLeft = Classify.TidySpaces(ZO_FormatTimeLargestTwo(seconds, TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL_HIDE_ZEROES))
     return zo_strformat(SI_ACUR_REMIND_EARLIEST, text, leadCount, timeLeft)
 end
 
@@ -69,7 +69,7 @@ end
 
 local function Say(text)
     Log("chat: %s", text)
-    CHAT_ROUTER:AddSystemMessage(text)
+    ACUR.Say(text)
 end
 
 -- Built like the game's own "Lead Acquired" announcement
@@ -110,7 +110,7 @@ local function RemindAtLogin(overall, zoneCounts)
     local spoke = false
     if db.remindLoginChat and Classify.HasBandedLeads(overall) then
         local clauses = ZO_GenerateCommaSeparatedListWithoutAnd(ClauseTexts(overall, SI_ACUR_REMIND_LOGIN_CLAUSE))
-        Say(zo_strformat(SI_ACUR_REMIND_LOGIN, GetString(SI_ACUR_TITLE), WithEarliestOfBoth(clauses, overall)))
+        Say(zo_strformat(SI_ACUR_REMIND_LOGIN, WithEarliestOfBoth(clauses, overall)))
         spoke = true
     end
 

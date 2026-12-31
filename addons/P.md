@@ -76,6 +76,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Pet Health](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/goobsnake/Pet-Health__1884) | goobsnake | PC / Mac | 1.14 |
 | [Pet Health Bars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ace-r/Pet-Health-Bars__2246) | Ace'r | PC / Mac | 1.1 |
 | [PetKennel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ziggr/PetKennel__2428) | ziggr | PC / Mac | 5.1.5 |
+| [petrify test](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/petrify-test__703ffc5b-a9fc-4698-b609-292afb9b74e7) | codeWarrior82 | Console | — |
 | [PetZone](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Brotanks/PetZone__2415) | Brotanks | PC / Mac | 3.3 |
 | [PetZone (Fix:Season One)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/PetZone-Fix-Season-One__4829) | sshogrin | PC / Mac | 3.5.0 |
 | [PhaeroX Container Magic](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PhaeroX/PhaeroX-Container-Magic__2003) | PhaeroX | PC / Mac | 1.0.5 |

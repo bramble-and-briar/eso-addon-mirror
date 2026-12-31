@@ -17,8 +17,8 @@ end
 
 -- Linked arc offsets are stored relative to the original coordinate system.
 local arcOrigin = { x = -6, y = -87 }
-local skillDefaults = { x = -3.9538574219, y = -71.6540527344, scale = 1.49, palette = "fuego", font = "Rajdhani Bold" }
-local arcDefaults = { x = -6, y = 8, scale = 125, gap = 79, showDps = true, resourcePalette = "Grillo",
+local skillDefaults = { x = 0, y = -68, scale = 1.70, barDX=0, barDY=0, arcDX=0, arcDY=0, palette = "fuego", font = "Rajdhani Bold" }
+local arcDefaults = { x = -6, y = 8, scale = 125, gap = 79, showDps = true, showGroupDps = false, resourcePalette = "Grillo",
     mountY = 174, mountPercent = true, mountHideFull = false }
 local InitializeResourceArcs
 
@@ -166,10 +166,11 @@ end
 local function InitializeDps(canvas, saved)
     local text = label(canvas, 0, 154, 18)
     local damage, started, finished = 0, nil, nil
+    local groupDamage=0
     local active = false
 
     local function beginFight(now)
-        damage, started, finished = 0, now, nil
+        damage, started, finished, groupDamage = 0, now, nil, 0
         active = true
     end
 
@@ -207,19 +208,49 @@ local function InitializeDps(canvas, saved)
         end
     end
     EVENT_MANAGER:RegisterForEvent(NAME .. "DpsZone", EVENT_PLAYER_DEACTIVATED, function()
-        damage, started, finished = 0, nil, nil
+        damage, started, finished, groupDamage = 0, nil, nil, 0
         active = false
     end)
 
-    local lastDps
+    -- Keep the personal calculation unchanged. Only count teammate events
+    -- while the player is in that fight, never add personal events twice.
+    local function onGroupDamage(_,_,err,_,_,_,_,source,_,target,amount)
+        if err or source~=COMBAT_UNIT_TYPE_GROUP or not amount or amount<=0 then return end
+        if target==COMBAT_UNIT_TYPE_PLAYER or target==COMBAT_UNIT_TYPE_PLAYER_PET
+            or target==COMBAT_UNIT_TYPE_GROUP then return end
+        if active and saved.showGroupDps then groupDamage=groupDamage+amount end
+    end
+    local function groupEvents(enabled)
+        for _,result in ipairs(results) do
+            local key=NAME.."TeamDps"..result
+            if enabled then
+                EVENT_MANAGER:RegisterForEvent(key,EVENT_COMBAT_EVENT,onGroupDamage)
+                EVENT_MANAGER:AddFilterForEvent(key,EVENT_COMBAT_EVENT,
+                    REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_GROUP,
+                    REGISTER_FILTER_COMBAT_RESULT,result,REGISTER_FILTER_IS_ERROR,false)
+            else
+                EVENT_MANAGER:UnregisterForEvent(key,EVENT_COMBAT_EVENT)
+            end
+        end
+    end
+    if saved.showGroupDps then groupEvents(true) end
+    local function setGroupDps(enabled)
+        if saved.showGroupDps==enabled then return end
+        saved.showGroupDps=enabled
+        groupDamage=0
+        groupEvents(enabled)
+        runtime.Request("resources")
+    end
+    local lastDps,lastGroup
     return function(now)
         local visible = saved.showDps and not IsMounted()
         text:SetHidden(not visible)
         if not visible then return end
         local elapsed = started and math.max(1, ((finished or now) - started) / 1000) or 1
         local dps = math.floor(damage / elapsed + 0.5)
-        if dps==lastDps then return end
-        lastDps=dps
+        local group=saved.showGroupDps and GetGroupSize()>0 and math.floor((damage+groupDamage)/elapsed+.5) or nil
+        if dps==lastDps and group==lastGroup then return end
+        lastDps,lastGroup=dps,group
         if dps < 40000 then
             text:SetColor(1, 1, 1, 1)
         elseif dps < 70000 then
@@ -229,8 +260,10 @@ local function InitializeDps(canvas, saved)
         else
             text:SetColor(0, 0.86, 1, 1)
         end
-        SetHudText(text, string.format("%s DPS", ZO_CommaDelimitNumber(dps)))
-    end
+        local value=string.format("%s DPS", ZO_CommaDelimitNumber(dps))
+        if group then value=value.."  ·  "..L("Grupo").." "..ZO_CommaDelimitNumber(group) end
+        SetHudText(text,value)
+    end,setGroupDps
 end
 
 InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
@@ -247,6 +280,7 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
         saved.y = saved.y - (position.y - arcOrigin.y)
     end
     saved.linkedPosition = true
+    saved.dpsTargetHealth=nil
     local root = WM:CreateTopLevelWindow(NAME .. "SolidHUD")
     root:SetHidden(true)
     local canvas = WM:CreateControl(nil, root, CT_CONTROL)
@@ -256,7 +290,12 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
     local right = WM:CreateControl(nil, canvas, CT_CONTROL)
     left:SetDimensions(1, 1)
     right:SetDimensions(1, 1)
+    local function syncBars()
+        runtime.barDX,runtime.barDY=position.barDX,position.barDY
+        runtime.moveBars(position.x-skillDefaults.x+position.barDX,position.y-skillDefaults.y+position.barDY)
+    end
     local function place()
+        syncBars()
         root:ClearAnchors()
         root:SetAnchor(CENTER, GuiRoot, CENTER,
             saved.x + position.x - arcOrigin.x,
@@ -266,9 +305,9 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
         local scale = saved.scale / 100
         canvas:SetScale(scale)
         left:ClearAnchors()
-        left:SetAnchor(CENTER, canvas, CENTER, -saved.gap, 0)
+        left:SetAnchor(CENTER, canvas, CENTER, position.arcDX/scale-saved.gap, position.arcDY/scale)
         right:ClearAnchors()
-        right:SetAnchor(CENTER, canvas, CENTER, saved.gap, 0)
+        right:SetAnchor(CENTER, canvas, CENTER, position.arcDX/scale+saved.gap, position.arcDY/scale)
         root:SetDimensions((320 + 2 * math.max(0, saved.gap)) * scale, 404 * scale)
     end
     layout()
@@ -279,13 +318,14 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
     local magicka, tintMagicka = bar(right, COMBAT_MECHANIC_FLAGS_MAGICKA, 1, 100, 2, 168, true, "Bottom", 21)
     local function applyPalette(value)
         saved.resourcePalette = resourceColors[value] and value or arcDefaults.resourcePalette
-        local colors = resourceColors[saved.resourcePalette]
+        local colors = runtime.ResourceColors(runtime.skillColors,resourceColors[saved.resourcePalette])
         tintHealth(colors.health)
         tintStamina(colors.stamina)
         tintMagicka(colors.magicka)
     end
     if saved.resourcePalette and not resourceColors[saved.resourcePalette] then saved.resourcePalette="Aurora" end
     applyPalette(saved.resourcePalette)
+    function runtime.RefreshResources() applyPalette(saved.resourcePalette) end
     if saved.resourceText~=nil then saved.resourceText=nil end
     local mountBar = WM:CreateControl(nil, canvas, CT_CONTROL)
     local trackWidth = 156
@@ -370,7 +410,11 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
     channelFill:SetDimensions(trackLength, 22)
     channelFill:SetAnchor(LEFT, channelBar, LEFT, 26, 0)
     channelFill:SetDrawLayer(DL_ARTWORK)
-    channelFill:SetColor(0.95, 0.73, 0.29, 1)
+    function runtime.ThemeChannel(c)
+        if c then channelFill:SetColor(c.r,c.g,c.b,1)
+        else channelFill:SetColor(0.95,0.73,0.29,1) end
+    end
+    runtime.ThemeChannel(runtime.skillColors.themeCast)
     local shine=WM:CreateControl(nil,channelFill,CT_TEXTURE)
     shine:SetAnchor(TOPLEFT,channelFill,TOPLEFT)
     shine:SetAnchor(TOPRIGHT,channelFill,TOPRIGHT)
@@ -386,9 +430,7 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
     local channelName = WM:CreateControl(nil, channelBar, CT_LABEL)
     SetHudFont(channelName, 17)
     channelName:SetAnchor(LEFT, channelBar, LEFT, 31, 0)
-    channelName:SetDimensions(199, 25)
-    channelName:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    channelName:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    runtime.CastLabel(channelName,199,25)
 
     local channelTime = WM:CreateControl(nil, channelBar, CT_LABEL)
     SetHudFont(channelTime, 16)
@@ -436,7 +478,7 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
         channelEnd = 0
     end)
 
-    local updateDps = InitializeDps(canvas, saved)
+    local updateDps, setGroupDps = InitializeDps(canvas, saved)
     local hint = label(canvas, 0, -188, 16)
     SetHudText(hint, L("Arrastra el HUD completo"))
     hint:SetHidden(true)
@@ -477,6 +519,7 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
             saved.x, saved.y = arcDefaults.x, arcDefaults.y
             saved.scale, saved.gap = arcDefaults.scale, arcDefaults.gap
             position.x, position.y = skillDefaults.x, skillDefaults.y
+            position.barDX,position.barDY,position.arcDX,position.arcDY=0,0,0,0
             layout()
             place()
             if moving then
@@ -500,10 +543,35 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
         end
     end
     SLASH_COMMANDS["/ggarcs"]=SLASH_COMMANDS["/ggarcos"]
+    local movement={}
+    local function group(title,x,y,bx,by)
+        movement[#movement+1]={type="header",name=title}
+        local function axis(label,key,base,limit)
+            movement[#movement+1]={type="slider",name=label,min=-limit,max=limit,step=1,default=0,
+                getFunc=function() return position[key]-base end,
+                setFunc=function(value)
+                    position[key]=base+value
+                    if x=="arcDX" then layout() return end
+                    place()
+                    if moving then followArcs(root,saved.x,saved.y) else anchorSkillPanel() end
+                end}
+        end
+        axis(L("Horizontal (X)"),x,bx,1200)
+        axis(L("Vertical (Y)"),y,by,1000)
+    end
+    group(L("Todo el HUD"),"x","y",skillDefaults.x,skillDefaults.y)
+    group(L("Barras, poción y máximas"),"barDX","barDY",0,0)
+    group(L("Arcos de recursos"),"arcDX","arcDY",0,0)
+    local spacing={
+        type="slider",name=L("Separación entre arcos"),min=-60,max=100,step=1,default=arcDefaults.gap,
+        getFunc=function() return saved.gap end,
+        setFunc=function(value) saved.gap=value layout() end,
+    }
+    movement[#movement+1]=spacing
     local options = {
         {
             type = "dropdown", name = L("Paleta de recursos"),
-            tooltip = L("Cambia los colores de vida, magia y aguante sin recargar la interfaz."),
+            tooltip = L("Para usar la paleta de recursos sin cambios, elige Original en General."),
             choices = { "Grillo", "Aurora" }, default = arcDefaults.resourcePalette,
             getFunc = function() return saved.resourcePalette end,
             setFunc = applyPalette,
@@ -516,6 +584,13 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
             setFunc = function(value) saved.showDps = value end,
         },
         {
+            type="checkbox",name=L("Mostrar DPS del grupo"),
+            tooltip=L("Junto al DPS personal, suma tu daño y el daño de grupo registrado por ESO durante tu combate. Solo aparece en grupo."),
+            default=false,disabled=function() return not saved.showDps end,
+            getFunc=function() return saved.showGroupDps end,
+            setFunc=setGroupDps,
+        },
+        {
             type = "slider", name = L("Tamaño (%)"), min = 65, max = 150, step = 1, default = arcDefaults.scale,
             getFunc = function() return saved.scale end,
             setFunc = function(value)
@@ -524,16 +599,12 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
             end,
         },
         {
-            type = "slider", name = L("Separación"), min = -60, max = 100, step = 1, default = arcDefaults.gap,
-            getFunc = function() return saved.gap end,
-            setFunc = function(value)
-                saved.gap = value
+            type = "button", name = L("Restaurar ajustes"),
+            func = function()
+                saved.scale,saved.gap=arcDefaults.scale,arcDefaults.gap
+                position.arcDX,position.arcDY=0,0
                 layout()
             end,
-        },
-        {
-            type = "button", name = L("Restaurar ajustes"),
-            func = function() SLASH_COMMANDS["/ggarcos"]("reset") end,
         },
     }
 
@@ -643,7 +714,7 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
         suppressResources()
         resumeResources()
     end)
-    return options, place, function() return moving end
+    return options, movement
 end
 end
 
@@ -657,7 +728,7 @@ local palettes = {
     { "bosque", "Bosque", { 22 / 255, 155 / 255, 36 / 255 } },
     { "dorado", "Dorado Real", { 255 / 255, 255 / 255, 255 / 255 } },
     { "rosa", "Rosa Épico", { 255 / 255, 0 / 255, 255 / 255 } },
-    { "fuego", "Fuego Infernal", { 255 / 255, 133 / 255, 0 / 255 } },
+    { "fuego", "Fuego Infernal", { 1, 36 / 255, 77 / 255 } },
     { "neon", "Neón Oscuro", { 166 / 255, 86 / 255, 255 / 255 } },
     { "clase", "Colores por clase" },
 }
@@ -694,9 +765,9 @@ local function CreateSlot(parent, x, size, round, iconInset)
     if round then
         frame:SetCenterColor(0, 0, 0, 0)
         frame:SetEdgeColor(0, 0, 0, 0)
-        -- Preserve the full texture and let ESO clip the potion in screen space.
+        -- Preserve the full texture and let ESO clip the potion and both ultimates in screen space.
         local whole
-        if size==56 and x==5 then
+        if size==54 or (size==56 and x==5) then
             local candidate=wm:CreateControl(nil,icon,CT_TEXTURE)
             if candidate.SetCircularClip then
                 whole=candidate
@@ -789,6 +860,7 @@ end
 
 local function CreateRingLayers(slot)
     local base = RingLayer(slot,0)
+    slot.baseLayer=base
     if slot.hasDarkRingBackground then
         base:SetDrawLayer(DL_BACKGROUND)
         base:SetColor(1,1,1,1)
@@ -1264,6 +1336,7 @@ end
 local function AddKeyLabel(actionSlot, x, y)
     local label = wm:CreateControl(nil, panel, CT_LABEL)
     SetHudFont(label, 14)
+    label.grilloOutline.keyLabel=true
     label:SetColor(1, 1, 1, 1)
     label:SetAnchor(TOP, panel, TOPLEFT, x, y)
     keyLabels[actionSlot] = label
@@ -1271,89 +1344,51 @@ end
 
 local function AnchorPanel()
     panel:ClearAnchors()
-    panel:SetAnchor(BOTTOM, GuiRoot, BOTTOM, settings.x, settings.y)
+    panel:SetAnchor(BOTTOM, GuiRoot, BOTTOM, settings.x+settings.barDX, settings.y+settings.barDY)
 end
 
 local function FollowArcs(root, arcX, arcY)
     local _, centerY = GuiRoot:GetCenter()
     panel:ClearAnchors()
     panel:SetAnchor(BOTTOM, root, CENTER,
-        arcOrigin.x - arcX, GuiRoot:GetBottom() - centerY + arcOrigin.y - arcY)
+        arcOrigin.x - arcX + settings.barDX, GuiRoot:GetBottom() - centerY + arcOrigin.y - arcY + settings.barDY)
 end
 
-local function SetPanelScale(percent)
-    settings.scale = percent / 100
-    panel:SetScale(settings.scale)
-end
-
-local function RegisterSettings(arcOptions, placeArcs, IsHudMoving)
+local function RegisterSettings(arcOptions, movement)
     local choices, values = {}, {}
     for index, palette in ipairs(palettes) do
         values[index], choices[index] = palette[1], L(palette[2])
     end
+    choices[#choices+1],values[#values+1]=L("Aros del tema"),"theme"
     local skillOptions = {
         {
             type = "dropdown",
             name = L("Colores de los aros"),
-            tooltip = L("Elige el color de las dos ultis. La poción siempre usa el rojo de Fuego Infernal. Aplica los ajustes para recargar la interfaz."),
+            tooltip = L("El color elegido se aplica a la poción y a todas las máximas."),
             choices = choices,
             choicesValues = values,
             getFunc = function() return settings.palette end,
-            setFunc = function(value) settings.palette = value end,
-            requiresReload = true,
+            setFunc = function(value) settings.palette=value runtime.ApplyHudTheme(false) end,
             default = defaultPalette,
-        },
-        {
-            type = "slider", name = L("Tamaño del panel (%)"),
-            min = 75, max = 175, step = 1, default = skillDefaults.scale * 100,
-            getFunc = function() return math.floor(settings.scale * 100 + 0.5) end,
-            setFunc = function(v) SetPanelScale(v) RefreshKeys() end,
-        },
-        {
-            type = "slider", name = L("Posición horizontal del HUD"),
-            min = -1200, max = 1200, step = 1, default = skillDefaults.x,
-            getFunc = function() return settings.x end,
-            setFunc = function(value)
-                settings.x = value
-                placeArcs()
-                if not IsHudMoving() then AnchorPanel() end
-            end,
-        },
-        {
-            type = "slider", name = L("Posición vertical del HUD"),
-            min = -1000, max = 0, step = 1, default = skillDefaults.y,
-            getFunc = function() return settings.y end,
-            setFunc = function(value)
-                settings.y = value
-                placeArcs()
-                if not IsHudMoving() then AnchorPanel() end
-            end,
         },
     }
     return {
-        { type = "submenu", name = L("Poción y habilidades máximas"), controls = skillOptions },
+        { type = "submenu", name = L("Posición del HUD"), controls = movement },
         { type = "submenu", name = L("Arcos de recursos"), controls = arcOptions },
-    }
+    }, skillOptions[1]
 end
 
 function GrilloGamepadHUD.Initialize()
     settings = ZO_SavedVars:NewAccountWide("GGCirclesSV", 1, nil,
         skillDefaults)
-    if not settings.classicLayout072 then
-        settings.x,settings.y,settings.scale=skillDefaults.x,skillDefaults.y,skillDefaults.scale
-        settings.classicLayout072=true
+    if not settings.layout086 then
+        settings.x,settings.y=skillDefaults.x,skillDefaults.y
+        settings.layout086=true
     end
+    settings.scale=skillDefaults.scale
     settings.font = settings.font or hudFonts[1]
     hudFont=runtime.font or settings.font
-    local palette = palettes[8]
-    for _, choice in ipairs(palettes) do
-        if choice[1] == settings.palette then
-            palette = choice
-            break
-        end
-    end
-    settings.palette = palette[1]
-    local ultimateColor = palette[3] or classColors[GetUnitClassId("player")] or palettes[2][3]
+    local initialRing=palettes[8][3]
     panel = wm:CreateTopLevelWindow(name .. "Panel")
     panel:SetDimensions(410, 122)
     panel:SetScale(settings.scale or 1)
@@ -1362,11 +1397,11 @@ function GrilloGamepadHUD.Initialize()
     quickslot.quantity = wm:CreateControl(nil, quickslot.frame, CT_LABEL)
     SetHudFont(quickslot.quantity, 14)
     quickslot.quantity:SetAnchor(BOTTOM, quickslot.frame, BOTTOM, 0, -7)
-    AddRing(quickslot, 58, 1, 36 / 255, 77 / 255)
+    AddRing(quickslot, 58, unpack(initialRing))
     AddPotionBackground(quickslot)
 
     companionUltimate = CreateSlot(panel, -62, 56, true, 8)
-    AddRing(companionUltimate, 58, unpack(ultimateColor))
+    AddRing(companionUltimate, 58, unpack(initialRing))
     AddPotionBackground(companionUltimate)
     companionUltimate.frame:SetHidden(true)
 
@@ -1389,10 +1424,40 @@ function GrilloGamepadHUD.Initialize()
         ultimate.icon:SetAnchor(CENTER, ultimate.frame, CENTER)
         ultimate.icon:SetScale(small and 1 or 1.01)
         if not small then ultimate.readyGlow = CreateUltimateGlow(ultimate) end
-        AddRing(row.slots[6], 56, unpack(ultimateColor))
+        AddRing(row.slots[6], 56, unpack(initialRing))
         rows[rowIndex] = row
     end
 
+    local function recolor(slot,r,g,b)
+        slot.arcColor={r,g,b}
+        if slot.progressLayer then
+            slot.progressLayer:SetColor(r,g,b,1)
+            slot.edgeLayer:SetColor(r,g,b,1)
+            if not slot.hasDarkRingBackground then slot.baseLayer:SetColor(r*.28,g*.28,b*.28,1) end
+        end
+    end
+    function runtime.ApplyHudTheme(reset)
+        local cfg=runtime.skillColors
+        local potion=cfg.themePotion
+        if reset then settings.palette=potion and "theme" or defaultPalette end
+        local color
+        if settings.palette=="theme" and potion then
+            color={potion.r,potion.g,potion.b}
+        else
+            for _,v in ipairs(palettes) do
+                if v[1]==settings.palette then
+                    color=v[3] or classColors[GetUnitClassId("player")] or palettes[2][3]
+                    break
+                end
+            end
+        end
+        if not color then settings.palette=defaultPalette color=palettes[8][3] end
+        recolor(quickslot,unpack(color))
+        recolor(companionUltimate,unpack(color))
+        for _,row in ipairs(rows) do recolor(row.slots[6],unpack(color)) end
+        if runtime.ThemeChannel then runtime.ThemeChannel(cfg.themeCast) end
+    end
+    runtime.ApplyHudTheme(false)
     AddKeyLabel(8, 367, 91)
     AddKeyLabel(9, 33, 91)
     RefreshKeys()
@@ -1437,6 +1502,6 @@ function GrilloGamepadHUD.Initialize()
         end
     end)
 
-    local arcOptions, placeArcs, IsHudMoving = InitializeResourceArcs(settings, AnchorPanel, FollowArcs)
-    return RegisterSettings(arcOptions, placeArcs, IsHudMoving)
+    local arcOptions, movement = InitializeResourceArcs(settings, AnchorPanel, FollowArcs)
+    return RegisterSettings(arcOptions, movement)
 end

@@ -1,0 +1,9 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_CATEGORY_GENERAL">
+        <Category name="Where's My Stuff?">
+            <Action name="WHERESMYSTUFF_OPEN">
+                <Down>WheresMyStuff.Open()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

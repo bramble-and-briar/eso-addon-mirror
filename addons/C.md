@@ -166,6 +166,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Collection bars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Jarth/Collection-bars__2339) | Jarth | PC / Mac | 1.1.14 |
 | [Color Blind Mode](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/attriel/Color-Blind-Mode__2981) | attriel | PC / Mac | 1.0.12 |
 | [Colorblind](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Colorblind__5032) | lousytourist | PC / Mac | 2026.11.23 |
+| [Colorblind Item Quality](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/cudddel/Colorblind-Item-Quality__5338) | cudddel | PC / Mac | 0.6.0 |
 | [Colorful Map Areas - Quests, Forward Camps, Dig Sites!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Valve/Colorful-Map-Areas---Quests-Forward-Camps-Dig-Sites__3393) | Valve | PC / Mac | 1.2.0 |
 | [Colourful ESO](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/Colourful-ESO__1662) | Dolgubon | PC / Mac | 2.3 |
 | [Combat Alerts Extended](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DrSova/Combat-Alerts-Extended__3439) | DrSova | PC / Mac | 1.0.5 |
@@ -377,13 +378,15 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Cyrotivity](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/aldericon/Cyrotivity__1996) | aldericon | PC / Mac | 11.0 |
 | [CZ Collection Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Collection-Assistant__5305) | Czminus | PC / Mac | 1.2.4 |
 | [CZ Combat HUD – Animated MOBA-Style HUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Combat-HUD-Animated-MOBA-Style-HUD__5333) | Czminus | PC / Mac | 1.2.4 |
+| [CZ Companion Rapport - Medieval Notifications](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Companion-Rapport---Medieval-Notifications__5342) | Czminus | PC / Mac | 1.0.9 |
 | [CZ Danger Alert](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Danger-Alert__5320) | Czminus | PC / Mac | 1.0.6 |
 | [CZ Death Screen](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Death-Screen__5324) | Czminus | PC / Mac | 1.1.1 |
 | [CZ Encounter Guide](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Encounter-Guide__5309) | Czminus | PC / Mac | 1.2.1 |
+| [CZ Hare Alerts - Medieval Stealth & Justice Notifications](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Hare-Alerts---Medieval-Stealth-Justice-Notifications__5344) | Czminus | PC / Mac | 1.0.8 |
 | [CZ Health Bars – MOBA-Inspired Overhead HUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Health-Bars-MOBA-Inspired-Overhead-HUD__5327) | Czminus | PC / Mac | 1.0.10 |
 | [CZ Mini Games](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Mini-Games__5310) | Czminus | PC / Mac | 1.2.4 |
 | [CZ MiniMap – MOBA-Style Minimap & Party Frames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-MiniMap-MOBA-Style-Minimap-Party-Frames__5334) | Czminus | PC / Mac | 1.0.0 |
 | [CZ MOBA UI Pack – All-in-One Interface](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-MOBA-UI-Pack-All-in-One-Interface__5335) | Czminus | PC / Mac | 1.0.0 |
 | [CZ NPC Subtitles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-NPC-Subtitles__5306) | Czminus | PC / Mac | 1.2.2 |
 | [CZ Quickslot Wheel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Quickslot-Wheel__5326) | Czminus | PC / Mac | 1.1.1 |
-| [CZ Ultra-Realistic Map Overhaul&#65281;](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Ultra-Realistic-Map-Overhaul__5325) | Czminus | PC / Mac | 1.3.12 |
+| [CZ Ultra-Realistic Map Overhaul&#65281;](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Ultra-Realistic-Map-Overhaul__5325) | Czminus | PC / Mac | 1.3.15 |

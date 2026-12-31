@@ -1,5 +1,5 @@
 --[[
-    Auto Accept
+    Auto (called Auto Accept until 1.8.5)
     Part of "The Bad Batch" PvP suite for The Elder Scrolls Online (PS5 / console), by RustedHulk.
 
     Accepts the "Campaign Ready" pop-up for you ("You may now enter the
@@ -34,6 +34,17 @@
         game's Repair All button (ingamedialogs.lua).
       GUESS: both calls are allowed for add-ons on console. Both are pcall'd;
       a refusal shows on the page's "For bug reports" line.
+    1.8.6 (RustedHulk's ask) adds Invite, off by default: someone types the
+    keyword ("Batch") in a guild you picked, and you invite them.
+      * EVENT_CHAT_MESSAGE_CHANNEL(channelType, fromName, text,
+        isCustomerService, fromDisplayName). The whole message must be the
+        keyword; capitals and spaces around it don't matter.
+      * GroupInviteByName(@name), the call behind the game's own invite
+        (grouputils.lua). Only when you lead the group or have none.
+      * Stops at the group size you pick. Open invites count for 60 s, so
+        ten people typing at once can't overfill the group.
+      GUESS: allowed for add-ons on console (RustedHulk used one that did
+      this on PS5). pcall'd; the page's "For bug reports" line shows a refusal.
       Memory rule (addon-memory.md): the event handlers and the 10 s check
       make no tables, closures or new strings unless they actually charge.
 ]]
@@ -44,8 +55,8 @@ AutoAccept = AutoAccept or {}
 local AA = AutoAccept
 
 AA.name        = ADDON_NAME
-AA.displayName = "Auto Accept"
-AA.version     = "1.7.6"
+AA.displayName = "Auto"
+AA.version     = "1.8.7"
 
 local SV_VERSION = 1
 
@@ -68,6 +79,14 @@ AA.defaults = {
     chargeCrown = false, -- also use Crown soul gems
     repair      = true,  -- auto repair at merchants
     repairAt    = 100,   -- repair when the most worn piece is below this %
+    -- 1.8.6
+    invite        = false,   -- auto invite on a keyword
+    inviteWord    = "Batch",
+    inviteGuilds  = {},      -- guildId -> false when that guild is switched off
+    inviteWhisper = false,
+    inviteZone    = false,
+    inviteMax     = 12,
+    invited       = 0,
     charged     = 0,     -- counts for bug reports
     repaired    = 0,
 }
@@ -84,6 +103,14 @@ local REPAIR_CHOICES = {
     { name = "Below 75%",  data = 75 },
     { name = "Below 50%",  data = 50 },
     { name = "Below 25%",  data = 25 },
+}
+
+local SIZE_CHOICES = {
+    { name = "4 players",  data = 4 },
+    { name = "6 players",  data = 6 },
+    { name = "8 players",  data = 8 },
+    { name = "10 players", data = 10 },
+    { name = "12 players", data = 12 },
 }
 
 local DELAY_CHOICES = {
@@ -140,6 +167,7 @@ end
 -- Position: at the very top of the screen in menus (the old spot, 150 down,
 -- sat on the Campaigns screen's header), and under the compass on the HUD.
 local STRIP_H, PAD, GAP = 56, 22, 20
+local STACK_H = 78 -- 1.8.6: small text under the title (invites)
 local TOP_MENU, TOP_HUD = 14, 96 -- GUESS: compass ends above 96 on PS5 gamepad HUD
 local function Hex(hex, a)
     return { tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255, a or 1 }
@@ -230,7 +258,19 @@ function AA:PlaceNotice()
     t:SetAnchor(TOP, GuiRoot, TOP, 0, HudUp() and TOP_HUD or TOP_MENU)
 end
 
--- opts (all optional): place = campaign name, count = seconds left, bad = true for a problem.
+-- One line (queue, charge, repair) or two (invites). Re-anchors only on change.
+function AA:StackNotice(stack)
+    local t = self.tlw
+    if t.stacked == stack then return end
+    t.stacked = stack
+    t.bg:SetHeight(stack and STACK_H or STRIP_H)
+    t.title:ClearAnchors(); t.sub:ClearAnchors()
+    t.title:SetAnchor(LEFT, t.bg, LEFT, PAD, stack and -13 or 0)
+    if stack then t.sub:SetAnchor(LEFT, t.bg, LEFT, PAD, 20) else t.sub:SetAnchor(LEFT, t.title, RIGHT, GAP, 2) end
+end
+
+-- opts (all optional): place = campaign name, count = seconds left, bad = true for a problem,
+-- right = text at the right end instead of a countdown, stack = small text under the title.
 function AA:ShowNotice(title, sub, seconds, opts)
     if not self.tlw then return end
     if not (self.sv.notice or self.previewing) then return end
@@ -242,7 +282,9 @@ function AA:ShowNotice(title, sub, seconds, opts)
     if opts.place and opts.place ~= "" then
         detail = (detail ~= "") and (opts.place .. "  ·  " .. detail) or opts.place
     end
-    local countText = opts.count and (tostring(opts.count) .. "s") or ""
+    local countText = opts.right or (opts.count and (tostring(opts.count) .. "s")) or ""
+    local stack = opts.stack == true
+    self:StackNotice(stack)
     t.title:SetText(title or "")
     t.sub:SetText(detail)
     t.count:SetText(countText)
@@ -250,11 +292,12 @@ function AA:ShowNotice(title, sub, seconds, opts)
 
     local wTitle = self:TextWidth(FONT_TITLE, "ZoFontWinH2", title, 18)
     local wSub   = self:TextWidth(FONT_SUB, "ZoFontWinH4", detail, 10)
-    local wCount = self:TextWidth(FONT_COUNT, "ZoFontWinH2", countText ~= "" and "88s" or "", 18)
+    local wCount = self:TextWidth(FONT_COUNT, "ZoFontWinH2", opts.right or (countText ~= "" and "88s") or "", 18)
     t.title:SetWidth(wTitle + 4)
     t.sub:SetWidth(wSub + 4)
     t.count:SetWidth(wCount + 4)
-    local w = PAD + wTitle + (wSub > 0 and (GAP + wSub) or 0) + (wCount > 0 and (GAP * 2 + wCount) or 0) + PAD + 8
+    local wText = stack and math.max(wTitle, wSub) or (wTitle + (wSub > 0 and (GAP + wSub) or 0))
+    local w = PAD + wText + (wCount > 0 and (GAP * 2 + wCount) or 0) + PAD + 8
     t.bg:SetWidth(math.min(w, 1600))
 
     self:PlaceNotice()
@@ -549,6 +592,163 @@ function AA:OnOpenStore()
 end
 
 ---------------------------------------------------------------------------
+-- Auto invite (1.8.6)
+---------------------------------------------------------------------------
+
+local MAX_GUILD_ROWS = 5
+local PENDING_S = 60   -- an unanswered invite holds a spot this long
+local REPEAT_S  = 10   -- the same person can be invited again after this
+AA.invites = {}        -- @name -> time we invited them
+
+-- channelType -> "zone", "whisper" or the guild's number (1 to 5)
+local CHANNEL = {}
+if CHAT_CHANNEL_ZONE then CHANNEL[CHAT_CHANNEL_ZONE] = "zone" end
+if CHAT_CHANNEL_WHISPER then CHANNEL[CHAT_CHANNEL_WHISPER] = "whisper" end
+for i = 1, MAX_GUILD_ROWS do
+    local guild, officer = _G["CHAT_CHANNEL_GUILD_" .. i], _G["CHAT_CHANNEL_OFFICER_" .. i]
+    if guild then CHANNEL[guild] = i end
+    if officer then CHANNEL[officer] = i end
+end
+
+function AA:InviteActive()
+    return self:Active() and self.sv.invite and (self.inviteKey or "") ~= ""
+end
+
+function AA:SetInviteWord(text)
+    self.sv.inviteWord = zo_strtrim(text or "")
+    self.inviteKey = zo_strlower(self.sv.inviteWord)
+end
+
+-- Where it was typed, for the notice, or nil when we don't listen there.
+function AA:InviteSource(channelType)
+    local c = CHANNEL[channelType]
+    if c == "zone" then return self.sv.inviteZone and "in zone chat" or nil end
+    if c == "whisper" then return self.sv.inviteWhisper and "in a whisper" or nil end
+    if not c then return nil end
+    local guildId = GetGuildId(c)
+    if not guildId or guildId == 0 or self.sv.inviteGuilds[guildId] == false then return nil end
+    return "in guild chat"
+end
+
+-- You and your group, plus open invites.
+function AA:SpotsUsed(now)
+    local used = math.max(GetGroupSize() or 0, 1)
+    for name, t in pairs(self.invites) do
+        if now - t > PENDING_S or IsPlayerInGroup(name) then
+            self.invites[name] = nil
+        else
+            used = used + 1
+        end
+    end
+    return used
+end
+
+function AA:SizeText()
+    return math.max(GetGroupSize() or 0, 1) .. " of " .. (tonumber(self.sv.inviteMax) or 12)
+end
+
+function AA:OnChat(channelType, fromName, text, isCustomerService, fromDisplayName)
+    if CHANNEL[channelType] == nil or not self:InviteActive() then return end
+    if isCustomerService or not text or #text > #self.inviteKey + 20 then return end
+    local where = self:InviteSource(channelType)
+    if not where or zo_strlower(zo_strtrim(text)) ~= self.inviteKey then return end
+    local name = (fromDisplayName and fromDisplayName ~= "") and fromDisplayName or fromName
+    if not name or name == "" or name == GetDisplayName() then return end
+    self:Invite(name, where)
+end
+
+function AA:Invite(name, where)
+    if IsUnitGrouped("player") and not IsUnitGroupLeader("player") then
+        self.inviteStatus = "Not the crown"
+        return
+    end
+    if IsActiveWorldBattleground and IsActiveWorldBattleground() then return end
+    if IsPlayerInGroup(name) or (IsIgnored and IsIgnored(name)) then return end
+    local now = GetFrameTimeSeconds()
+    local before = self.invites[name]
+    if before and now - before < REPEAT_S then return end
+    self.invites[name] = nil
+    local max = tonumber(self.sv.inviteMax) or 12
+    if self:SpotsUsed(now) >= max then
+        if (GetGroupSize() or 0) >= max then self:SayFull() end
+        self.inviteStatus = "No open spot"
+        return
+    end
+    local ok, err = pcall(GroupInviteByName, name)
+    if not ok then
+        self.inviteStatus = "Blocked: " .. tostring(err or "?")
+        self:ShowNotice("CAN'T INVITE " .. name, "The game blocked it, invite by hand", 4, { bad = true, stack = true })
+        return
+    end
+    self.invites[name] = now
+    self.lastInvite, self.lastInviteAt = name, now
+    self.sv.invited = (tonumber(self.sv.invited) or 0) + 1
+    self.inviteStatus = "Invited " .. name
+    self:ShowNotice("INVITED " .. name, 'Typed "' .. self.sv.inviteWord .. '" ' .. where, 3,
+        { right = self:SizeText(), stack = true })
+end
+
+-- Said once each time the group fills up.
+function AA:SayFull()
+    if self.saidFull then return end
+    self.saidFull = true
+    self:ShowNotice("GROUP IS FULL", "Auto invite is paused", 3, { right = self:SizeText(), stack = true })
+end
+
+function AA:OnGroupChanged()
+    if not self:InviteActive() then return end
+    if (GetGroupSize() or 0) < (tonumber(self.sv.inviteMax) or 12) then
+        self.saidFull = false
+    elseif self.lastInviteAt and IsUnitGroupLeader("player") then
+        self:SayFull()
+    end
+end
+
+-- EVENT_GROUP_INVITE_RESPONSE (characterName, response, displayName)
+function AA:OnInviteResponse(characterName, response, displayName)
+    local name = (displayName and displayName ~= "") and displayName or characterName
+    local mine = name and self.invites[name] ~= nil
+    -- Some refusals come back without a name: they belong to the last invite.
+    if not mine and (not name or name == "") and self.lastInvite and self.invites[self.lastInvite]
+        and GetFrameTimeSeconds() - self.invites[self.lastInvite] < 5 then
+        name, mine = self.lastInvite, true
+    end
+    if not mine or response == GROUP_INVITE_RESPONSE_INVITED then return end
+    self.inviteResponse = response
+    if response == GROUP_INVITE_RESPONSE_ACCEPTED then return end -- holds the spot until they join
+    self.invites[name] = nil
+    if response == GROUP_INVITE_RESPONSE_DECLINED then return end
+    -- The game's own words for why, in the player's language.
+    local why = GetString("SI_GROUPINVITERESPONSE", response)
+    why = why and why ~= "" and zo_strformat(why, name) or "The game said no"
+    self:ShowNotice("COULDN'T INVITE " .. name, why, 4, { bad = true, stack = true })
+end
+
+-- The guild rows follow the guilds you are in.
+function AA:RefreshGuildRows()
+    local rows = self.guildRows
+    if not rows then return end
+    local n = GetNumGuilds and GetNumGuilds() or 0
+    for i = 1, MAX_GUILD_ROWS do
+        local row = rows[i]
+        local id = i <= n and GetGuildId(i) or 0
+        row.guildId = id
+        row.hidden = id == 0
+        row.label = id ~= 0 and GetGuildName(id) or ""
+        row.section = i == 1 and "LISTEN IN" or nil
+    end
+    self.whisperRow.section = n == 0 and "LISTEN IN" or nil
+end
+
+function AA:InviteText()
+    if not self.sv.invite then return "off" end
+    if not self:InviteActive() then return self.inviteKey == "" and "no keyword" or "tool off" end
+    if IsUnitGrouped("player") and not IsUnitGroupLeader("player") then return "waiting: not the crown" end
+    if (GetGroupSize() or 0) >= (tonumber(self.sv.inviteMax) or 12) then return "paused: group is full" end
+    return "listening"
+end
+
+---------------------------------------------------------------------------
 -- Bad Batch menu
 ---------------------------------------------------------------------------
 
@@ -556,21 +756,69 @@ function AA:RegisterBadBatchMenu()
     if not (BadBatch and BadBatch.RegisterTool) then return end
     local sv, def = self.sv, self.defaults
     local function Off() return not sv.enabled end
+    local function InviteOff() return Off() or not sv.invite end
+
+    -- 1.8.6 Invite page
+    local inviteOptions = {
+        { type = "toggle", label = "Auto invite", default = def.invite,
+          tooltip = "Invites people to your group when they type your keyword. Works only when you are the crown or not in a group yet. The people you invite do not need The Bad Batch.",
+          get = function() return sv.invite end,
+          set = function(v) sv.invite = v; Refresh() end,
+          disabled = Off },
+        { type = "edit", label = "Keyword", section = "KEYWORD", maxChars = 20, default = def.inviteWord,
+          tooltip = "Anyone who types this word gets a group invite. The message must be only this word. Capital letters do not matter.",
+          get = function() return sv.inviteWord end,
+          set = function(v) self:SetInviteWord(v); Refresh() end,
+          disabled = InviteOff },
+    }
+    self.guildRows = {}
+    for i = 1, MAX_GUILD_ROWS do
+        local row
+        row = { type = "toggle", label = "", sub = "Guild", default = true, hidden = true,
+          tooltip = "On: members can type the keyword in this guild's chat to get an invite.",
+          get = function() return sv.inviteGuilds[row.guildId or 0] ~= false end,
+          set = function(v) if (row.guildId or 0) ~= 0 then sv.inviteGuilds[row.guildId] = v end Refresh() end,
+          disabled = InviteOff }
+        self.guildRows[i] = row
+        inviteOptions[#inviteOptions + 1] = row
+    end
+    self.whisperRow = { type = "toggle", label = "Whisper", default = def.inviteWhisper,
+          tooltip = "On: anyone who whispers you the keyword gets an invite.",
+          get = function() return sv.inviteWhisper end,
+          set = function(v) sv.inviteWhisper = v; Refresh() end,
+          disabled = InviteOff }
+    inviteOptions[#inviteOptions + 1] = self.whisperRow
+    inviteOptions[#inviteOptions + 1] = { type = "toggle", label = "Zone chat", default = def.inviteZone,
+          tooltip = "On: anyone who types the keyword in zone chat gets an invite, also people you don't know.",
+          get = function() return sv.inviteZone end,
+          set = function(v) sv.inviteZone = v; Refresh() end,
+          disabled = InviteOff }
+    inviteOptions[#inviteOptions + 1] = { type = "choice", label = "Stop at", section = "GROUP", default = def.inviteMax,
+          tooltip = "Auto invite pauses when your group has this many players, and starts again when a spot opens.",
+          choices = SIZE_CHOICES,
+          get = function() return sv.inviteMax end,
+          set = function(v) sv.inviteMax = v; self.saidFull = false; Refresh() end,
+          disabled = InviteOff }
+    inviteOptions[#inviteOptions + 1] = { type = "info", label = "Invite", diag = true, value = function() return self:InviteText() end }
+    inviteOptions[#inviteOptions + 1] = { type = "info", label = "Last", diag = true, value = function() return self.inviteStatus or "None yet" end }
+    inviteOptions[#inviteOptions + 1] = { type = "info", label = "Answer", diag = true, value = function() return tostring(self.inviteResponse or "None yet") end }
+    inviteOptions[#inviteOptions + 1] = { type = "info", label = "Invited so far", diag = true, value = function() return tostring(tonumber(sv.invited) or 0) end }
+    self:RefreshGuildRows()
 
     BadBatch:RegisterTool({
         id = "autoaccept",
         icon = TEX_ICON,
-        name = "Auto Accept",
+        name = "Auto",
         order = 25,
         isOn = function() return sv.enabled end,
-        description = "Accepts the Campaign Ready pop-up for you, charges your weapons and repairs your gear.",
+        description = "Accepts the Campaign Ready pop-up for you, invites people who type your keyword, charges your weapons and repairs your gear.",
         pages = {
             {
                 name = "Queue",
                 description = "Queue as normal. When the Campaign Ready pop-up shows, Bad Batch presses Accept for you.",
                 options = {
                     { type = "toggle", label = "Enabled", default = def.enabled,
-                      tooltip = "Turns all of Auto Accept on or off: the queue pop-up, weapon charge and gear repair.",
+                      tooltip = "Turns all of Auto on or off: the queue pop-up, auto invite, weapon charge and gear repair.",
                       get = function() return sv.enabled end,
                       set = function(v) sv.enabled = v; Refresh() end },
                     { type = "toggle", label = "Cyrodiil", default = def.cyrodiil,
@@ -609,6 +857,11 @@ function AA:RegisterBadBatchMenu()
                     { type = "info", label = "Accepted so far", diag = true, value = function() return tostring(tonumber(sv.accepted) or 0) end },
                     { type = "info", label = "Error", diag = true, value = function() return self.lastError or "None" end },
                 },
+            },
+            {
+                name = "Invite",
+                description = "Someone types your keyword, and you invite them to your group.",
+                options = inviteOptions,
             },
             {
                 name = "Weapon charge",
@@ -673,6 +926,7 @@ function AA:Initialize()
     if not Valid(REPAIR_CHOICES, self.sv.repairAt) then self.sv.repairAt = self.defaults.repairAt end
 
     self:CreateNotice()
+    self.inviteKey = zo_strlower(zo_strtrim(self.sv.inviteWord or ""))
     self:RegisterBadBatchMenu()
 
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_CAMPAIGN_QUEUE_STATE_CHANGED, function(_, campaignId, isGroup, state)
@@ -684,7 +938,18 @@ function AA:Initialize()
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_Activated", EVENT_PLAYER_ACTIVATED, function()
         self:ScanQueue()
         self:CheckCharge()
+        self:RefreshGuildRows()
     end)
+
+    -- 1.8.6 Auto invite
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_Chat", EVENT_CHAT_MESSAGE_CHANNEL, function(_, ...) self:OnChat(...) end)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_Response", EVENT_GROUP_INVITE_RESPONSE, function(_, ...) self:OnInviteResponse(...) end)
+    local function GroupChanged() self:OnGroupChanged() end
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_Joined", EVENT_GROUP_MEMBER_JOINED, GroupChanged)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_Left", EVENT_GROUP_MEMBER_LEFT, GroupChanged)
+    local function GuildsChanged() self:RefreshGuildRows(); Refresh() end
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_GuildIn", EVENT_GUILD_SELF_JOINED_GUILD, GuildsChanged)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_GuildOut", EVENT_GUILD_SELF_LEFT_GUILD, GuildsChanged)
 
     -- Weapon charge: worn slot changes + a 10 s backup check.
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, _, slot, _, _, updateReason)

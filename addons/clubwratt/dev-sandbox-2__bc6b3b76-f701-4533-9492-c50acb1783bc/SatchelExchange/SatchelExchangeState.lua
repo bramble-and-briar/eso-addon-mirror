@@ -26,6 +26,7 @@ function SatchelExchangeState.Create()
             resumeWindowMs = 60000,
             autoUnbox = true,
             unboxTimeoutMs = 5000,
+            fasterQuantity = true,
             -- Opt-in: opening every container a player receives is theirs to turn on.
             autoOpenMode = "off",
             openGeodes = false,

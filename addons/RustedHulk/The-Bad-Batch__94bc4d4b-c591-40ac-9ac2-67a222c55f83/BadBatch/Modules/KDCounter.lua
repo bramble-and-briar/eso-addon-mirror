@@ -43,7 +43,7 @@ local KD = KDCounter
 
 KD.name        = ADDON_NAME
 KD.displayName = "War Analytics"
-KD.version     = "1.7.6"
+KD.version     = "1.8.7"
 
 local SV_VERSION = 1
 
@@ -80,6 +80,7 @@ KD.defaults = {
     keepEnded     = true,  -- attacks that just ended stay faded for a minute
     showTitle     = true,  -- 1.4.3: the "WAR" heading (RustedHulk)
     showScrolls   = true,  -- 1.4.3: SCROLLS section
+    showHammer    = true,  -- 1.8.6: Volendrung row in the same section
     showKD        = true,
     showAP        = true,  -- 1.7.5: AP earned, right half of the K:D row (RustedHulk)
     width         = 100,   -- 1.3.3: % of the normal panel width (longer names fit)
@@ -381,6 +382,7 @@ function KD:ResetWarCache()
     self.places, self.objectives, self.flagLists = {}, {}, {}
     self.objFlags, self.warBuffer, self.scrollBuffer, self.scrollRowBuffer = {}, {}, {}, {}
     self.war, self.scrollRows, self.nearKeep = nil, nil, nil
+    self.hammer, self.hammerRow, self.hammerTaken = nil, nil, nil
     self.scanId = 0
 end
 
@@ -580,6 +582,7 @@ function KD:Objective(k, o, bg)
     if not obj.name or obj.name == "" then
         local name, otype, state = GetObjectiveInfo(k, o, bg)
         obj.otype, obj.state = otype, state
+        obj.isHammer = OBJECTIVE_DAEDRIC_WEAPON ~= nil and otype == OBJECTIVE_DAEDRIC_WEAPON
         obj.isScroll = otype == OBJECTIVE_ARTIFACT_OFFENSIVE or otype == OBJECTIVE_ARTIFACT_DEFENSIVE
         obj.name = obj.isScroll and ScrollName(name) or CleanText(name)
     end
@@ -600,6 +603,7 @@ function KD:ScanObjectives()
     local px, py = 0, 0
     if GetMapPlayerPosition then px, py = GetMapPlayerPosition("player") end
     local near, nearD
+    local hammer
     for i = 1, num do
         local k, o, bg = GetObjectiveIdsForIndex(i)
         local obj = k and o and self:Objective(k, o, bg)
@@ -632,6 +636,9 @@ function KD:ScanObjectives()
                 if not s then s = { key = obj.key, k = k, o = o, otype = obj.otype }; obj.scroll = s end
                 s.bg, s.name, s.state = bg, obj.name, obj.state
                 scrolls[#scrolls + 1] = s
+            elseif enabled and obj.isHammer then
+                hammer = obj
+                hammer.k, hammer.o, hammer.bg = k, o, bg
             end
         end
     end
@@ -646,6 +653,7 @@ function KD:ScanObjectives()
     self.objFlags = flagsBy
     self.nFlags, self.nPlaces, self.nObjectives, self.nearKeep = nFlags, nPlaces, num, near
     self:ScanScrolls(scrolls, now)
+    self:ScanHammer(hammer, now)
 end
 
 -- Bug-report lines. 1.6.3: made only when the menu asks for them.
@@ -759,6 +767,125 @@ function KD:ScanScrolls(scrolls, now)
     self.scrollsFound, self.scrollsOut = #scrolls, out
 end
 
+-- 1.8.6 The hammer, Volendrung (RustedHulk picked "Two lines"): who has it,
+-- the nearest keep, and how long. The game never says a place, only a map
+-- spot, so the nearest keep, outpost or town is worked out from the pins.
+-- GUESS: the holder's name reaches us far away (for scrolls it doesn't); if
+-- not, the row says "EP player". The "Hammer" bug-report line shows what the
+-- game really sent.
+local HAMMER_ART = "EsoUI/Art/MapPins/AvA_daedricArtifact_volendrung_"
+local HAMMER_PLACES = { keep = true, outpost = true, town = true }
+
+-- "Near Chalman Keep" for a map spot, or nil when no place is on this map.
+function KD:NearText(x, y)
+    local best, bestD
+    for i = 1, GetNumKeeps and GetNumKeeps() or 0 do
+        local keepId, bg = GetKeepKeysByIndex(i)
+        local place = keepId and self:Place(keepId)
+        if place and HAMMER_PLACES[place.kind] then
+            local _, kx, ky = GetKeepPinInfo(keepId, bg)
+            if kx and ky and (kx ~= 0 or ky ~= 0) then
+                local d = (kx - x) * (kx - x) + (ky - y) * (ky - y)
+                if not bestD or d < bestD then best, bestD = keepId, d end
+            end
+        end
+    end
+    if not best then return nil end
+    local place = self.places[best]
+    if not place.near then
+        local n = CleanName(best)
+        if n == "" then return nil end
+        place.near = "Near " .. n
+    end
+    return place.near
+end
+
+function KD:ScanHammer(obj, now)
+    self.hammerRow = nil
+    local h = self.hammer
+    if not h then h = { row = { hammer = true } }; self.hammer = h end
+    local taken = self.hammerTaken
+    self.hammerTaken = nil
+    local first = not h.primed
+    h.primed = true
+    h.found = obj ~= nil
+    if not obj then h.state = nil; return end
+    local k, o, bg = obj.k, obj.o, obj.bg
+    local HELD, DROPPED = OBJECTIVE_CONTROL_STATE_FLAG_HELD, OBJECTIVE_CONTROL_STATE_FLAG_DROPPED
+    local state = GetObjectiveControlState(k, o, bg)
+    local holding, last = GetCarryableObjectiveHoldingAllianceInfo(k, o, bg)
+    holding, last = holding or 0, last or 0
+    local pin, x, y = GetObjectivePinInfo(k, o, bg)
+    x, y = x or 0, y or 0
+    local onMap = pin ~= nil and pin ~= MAP_PIN_TYPE_INVALID and (x ~= 0 or y ~= 0)
+    h.pin, h.x, h.y, h.raw, h.holding, h.last = pin, x, y, state, holding, last
+    -- Not in the game (or not shown to anyone yet): no row.
+    if state == OBJECTIVE_CONTROL_STATE_UNKNOWN or (state ~= HELD and not onMap) then
+        h.state = nil
+        return
+    end
+    local who
+    if state == HELD then
+        local raw, disp = GetCarryableObjectiveHoldingCharacterInfo(k, o, bg)
+        if disp and disp ~= "" then who = disp
+        elseif raw and raw ~= "" then who = CleanText(raw)
+        elseif IsCarryableObjectiveCarriedByLocalPlayer and IsCarryableObjectiveCarriedByLocalPlayer(k, o, bg) then
+            who = GetDisplayName()
+        else
+            -- The scroll messages may also cover the hammer (GUESS).
+            local heard = self.scrollTakers and self.scrollTakers[obj.name]
+            if heard and (holding == 0 or heard.alliance == holding) then who = heard.who end
+        end
+    end
+    -- New state or new holder: the time starts again; a pickup lights the row up.
+    local newHolder = state == HELD and h.state == HELD
+        and ((who and h.who and who ~= h.who) or (holding ~= 0 and h.side ~= 0 and holding ~= h.side) or taken)
+    if state ~= h.state or newHolder then
+        h.since = now
+        h.flashT = (state == HELD and not first) and now or nil
+        h.who = nil
+    end
+    if h.flashT and now - h.flashT > SCROLL_FLASH then h.flashT = nil end
+    h.state = state
+    if who then h.who = who end
+    if state == HELD and holding ~= 0 then h.side = holding
+    elseif state == DROPPED then h.side = last ~= 0 and last or h.side or 0
+    elseif state ~= HELD then h.side = 0 end
+    h.side = h.side or 0
+    if onMap then h.near = self:NearText(x, y) or h.near end
+
+    local row = h.row
+    local ally = ALLY[h.side]
+    if row.holder ~= h.side or not row.icon then
+        row.holder = h.side
+        row.icon = HAMMER_ART .. (ally and ally.low or "neutral") .. ".dds"
+        row.anyone = ally and (ally.short .. " player") or "carried"
+    end
+    row.right = state == HELD and (h.who or row.anyone) or (ally and "dropped" or "not taken")
+    row.muted = state ~= HELD
+    row.place = h.near
+    row.flash = h.flashT ~= nil
+    row.since = now - (h.since or now)
+    self.hammerRow = row
+end
+
+-- Bug-report line: made only when the menu asks for it.
+function KD:HammerText()
+    local h = self.hammer
+    if not h or not h.found then return "not in the game" end
+    return string.format("state %s, sides %s/%s, name %s, pin %s at %.3f, %.3f, %s, %d messages",
+        tostring(h.raw), tostring(h.holding), tostring(h.last), h.who or "none", tostring(h.pin),
+        h.x or 0, h.y or 0, h.near or "no place", self.hammerSeen or 0)
+end
+
+-- EVENT_DAEDRIC_ARTIFACT_OBJECTIVE_STATE_CHANGED (keepId, objectiveId,
+-- bgContext, controlEvent, ...): catches a pickup between two reads.
+function KD:OnHammer(_, _, _, controlEvent)
+    self.hammerSeen = (self.hammerSeen or 0) + 1
+    if controlEvent == OBJECTIVE_CONTROL_EVENT_FLAG_TAKEN then self.hammerTaken = true end
+    self.redrawWanted = true
+end
+
 -- 1.6.1 EVENT_ARTIFACT_CONTROL_STATE (artifactName, keepId, characterName,
 -- playerAlliance, controlEvent, controlState, campaignId, displayName): the
 -- game's own campaign-wide scroll message. Remembers who took each scroll.
@@ -842,6 +969,8 @@ local PW      = BASE_W -- current width: BASE_W x sv.width (1.3.3, RustedHulk)
 
 local ROW_H   = 32
 local ROW_GAP = 3
+local HAMMER_H = 52   -- 1.8.6 hammer row: name line + place line
+local HAMMER_UP = -10 -- its first line, up from the middle
 local KD_H    = 40
 local AP_W    = 150 -- 1.7.5: right half of the K:D row (divider to edge)
 local COL_W   = 34    -- each alliance siege column
@@ -950,6 +1079,23 @@ local function MakeRow(name, parent)
     return r
 end
 
+-- 1.8.6 The hammer row: a scroll row with a second line for the place.
+local function MakeHammerRow(name, parent)
+    local r = MakeRow(name, parent)
+    r:SetDimensions(PW, HAMMER_H)
+    r.name:ClearAnchors(); r.name:SetAnchor(LEFT, r, LEFT, 8 + ICON + 8, HAMMER_UP)
+    r.name:SetText("Hammer")
+    r.carrier:ClearAnchors(); r.carrier:SetAnchor(RIGHT, r, RIGHT, -(TIME_W + 14), HAMMER_UP)
+    r.time:ClearAnchors(); r.time:SetAnchor(RIGHT, r, RIGHT, -10, HAMMER_UP)
+    r.tag:SetText("JUST TAKEN")
+    r.place = Label(name .. "Place", r, FONT_SMALL, 4)
+    r.place:SetAnchor(LEFT, r, LEFT, 8 + ICON + 8, 12)
+    Paint(r.place, Hex("E6D8CF"))
+    for _, al in ipairs(ALLIANCES) do r.cols[al]:SetHidden(true) end
+    r:SetHidden(true)
+    return r
+end
+
 local function MakePanel(name)
     local tlw = wm:CreateTopLevelWindow(name)
     tlw:SetMouseEnabled(false)
@@ -994,6 +1140,7 @@ local function MakePanel(name)
     tlw.sCarried:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
     tlw.srows = {}
     for i = 1, 6 do tlw.srows[i] = MakeRow(name .. "SRow" .. i, root) end
+    tlw.hrow = MakeHammerRow(name .. "HRow", root)
 
     -- Team K:D bar: swords + kills, skull + deaths, ratio on the right.
     tlw.kd = wm:CreateControl(name .. "KD", root, CT_CONTROL)
@@ -1066,6 +1213,8 @@ function KD:ApplyWidth()
             r.name:SetDimensions(NameW(), ROW_H)
         end
     end
+    tlw.hrow:SetDimensions(PW, HAMMER_H)
+    tlw.hrow.place:SetDimensions(PW - (8 + ICON + 8) - 10, 20)
     tlw.score:SetDimensions(PW - 110, 20)
     tlw.more:SetDimensions(PW, 20)
     tlw.kd:SetDimensions(PW, KD_H)
@@ -1211,6 +1360,37 @@ function KD:DrawScrollRow(r, row)
     Paint(r.time, C_TEXT)
 end
 
+-- 1.8.6 The hammer: first line like a scroll row, the place under it.
+function KD:DrawHammerRow(r, row)
+    r:SetHidden(false)
+    local col = AllyCol(row.holder)
+    Tint(r.tint, col, row.flash and 0.6 or 0.40)
+    r.icon:SetTexture(row.icon)
+    r.icon:SetColor(1, 1, 1, 1)
+    local nameX = 8 + ICON + 8
+    local textW = r.name.GetTextWidth and r.name:GetTextWidth() or 70
+    r.name:SetDimensions(textW + 4, ROW_H)
+    local x = nameX + textW + 8
+    r.glow:SetHidden(not row.flash)
+    r.tag:SetHidden(not row.flash); r.tagBg:SetHidden(not row.flash)
+    if row.flash then
+        local tagW = math.floor((r.tag.GetTextWidth and r.tag:GetTextWidth() or 90) + 12)
+        Paint(r.glow, Dim(col, 0.55))
+        Paint(r.tagBg, Dim(col))
+        r.tagBg:SetDimensions(tagW, 20)
+        r.tagBg:ClearAnchors(); r.tagBg:SetAnchor(LEFT, r, LEFT, x, HAMMER_UP)
+        r.tag:SetDimensions(tagW, 20)
+        r.tag:ClearAnchors(); r.tag:SetAnchor(LEFT, r, LEFT, x, HAMMER_UP)
+        x = x + tagW + 8
+    end
+    r.carrier:SetHidden(false)
+    r.carrier:SetDimensions(math.max(PW - x - TIME_W - 14, 60), ROW_H)
+    r.carrier:SetText(row.right)
+    Paint(r.carrier, row.muted and C_MUTED or C_TEXT)
+    r.time:SetText(row.flash and "now" or Clock(row.since))
+    r.place:SetText(row.place or "")
+end
+
 function KD:Visible()
     if BadBatch and BadBatch.IsEnabled and not BadBatch:IsEnabled() then return false end
     if not self.sv.enabled then return false end
@@ -1301,13 +1481,22 @@ function KD:Render()
 
     -- 1.4.3 SCROLLS: hidden, headings too, while every scroll is home.
     local srows = (warOn and sv.showScrolls ~= false and self.scrollRows) or {}
-    local anyS = #srows > 0
+    local hrow = (warOn and sv.showHammer ~= false and self.hammerRow) or nil   -- 1.8.6
+    local anyS = #srows > 0 or hrow ~= nil
     tlw.sHead:SetHidden(not anyS); tlw.sCarried:SetHidden(not anyS)
     if anyS then
         y = y + 6
+        tlw.sHead:SetText(not hrow and "SCROLLS" or (#srows > 0 and "HAMMER & SCROLLS" or "HAMMER"))
         Place(tlw.sHead, tlw, y, 8)
         Place(tlw.sCarried, tlw, y, PW - (TIME_W + 14) - 160)
         y = y + 20
+    end
+    if hrow then
+        self:DrawHammerRow(tlw.hrow, hrow)
+        Place(tlw.hrow, tlw, y)
+        y = y + HAMMER_H + ROW_GAP
+    else
+        tlw.hrow:SetHidden(true)
     end
     for i, r in ipairs(tlw.srows) do
         local row = srows[i]
@@ -1402,7 +1591,7 @@ function KD:TickInner()
         -- 1.4.3: flags and scrolls first (the war list uses the flags).
         local okO, errO = pcall(self.ScanObjectives, self)
         if not okO then
-            self.objFlags, self.scrollRows = nil, nil
+            self.objFlags, self.scrollRows, self.hammerRow = nil, nil, nil
             self.lastError = "flags: " .. tostring(errO)
             self.errorCount = (self.errorCount or 0) + 1
         end
@@ -1413,7 +1602,7 @@ function KD:TickInner()
             self.errorCount = (self.errorCount or 0) + 1
         end
     else
-        self.war, self.scrollRows = nil, nil
+        self.war, self.scrollRows, self.hammerRow = nil, nil, nil
     end
     self:Render()
 end
@@ -1475,6 +1664,10 @@ function KD:RegisterEvents()
     -- 1.4.3: a scroll picked up, dropped, returned or captured redraws at once.
     if EVENT_ARTIFACT_SCROLL_STATE_CHANGED then
         em:RegisterForEvent(ADDON_NAME .. "_Scroll", EVENT_ARTIFACT_SCROLL_STATE_CHANGED, function() self.redrawWanted = true end)
+    end
+    -- 1.8.6: the hammer picked up, dropped, revealed or gone.
+    if EVENT_DAEDRIC_ARTIFACT_OBJECTIVE_STATE_CHANGED then
+        em:RegisterForEvent(ADDON_NAME .. "_Hammer", EVENT_DAEDRIC_ARTIFACT_OBJECTIVE_STATE_CHANGED, function(_, ...) self:OnHammer(...) end)
     end
     if EVENT_ARTIFACT_CONTROL_STATE then
         em:RegisterForEvent(ADDON_NAME .. "_Artifact", EVENT_ARTIFACT_CONTROL_STATE, function(_, ...)
@@ -1592,6 +1785,7 @@ function KD:RegisterBadBatchMenu()
                       disabled = WarOff },
                     PlaceToggle("showTitle", "Show WAR title", "Shows the WAR heading at the top. Off moves the score line up."),
                     PlaceToggle("showScrolls", "Elder Scrolls", "Lists each Elder Scroll that is carried or dropped, with who has it. Its row lights up for 6 seconds when it is taken, dropped, returned or captured."),
+                    PlaceToggle("showHammer", "Hammer (Volendrung)", "Shows who has the hammer, the nearest keep, and for how long. Its row lights up for 6 seconds when it is picked up."),
                     PlaceToggle("showScore", "Score line", "Shows each alliance's campaign score and the time to the next score."),
                     PlaceToggle("keepEnded", "Keep ended attacks for a minute", "A place that is no longer under attack stays on the list, faded, for one minute."),
                     { type = "info", label = "Places tracked", diag = true, value = function()
@@ -1604,6 +1798,8 @@ function KD:RegisterBadBatchMenu()
                         return self:FlagsHereText() end },
                     { type = "info", label = "Scrolls", diag = true, value = function()
                         return self:ScrollText() end },
+                    { type = "info", label = "Hammer", diag = true, value = function()
+                        return self:HammerText() end },
                     { type = "info", label = "Panel", diag = true, value = function()
                         local t = self.tlw
                         local onScreen = t and not t:IsHidden() and "on" or "off"

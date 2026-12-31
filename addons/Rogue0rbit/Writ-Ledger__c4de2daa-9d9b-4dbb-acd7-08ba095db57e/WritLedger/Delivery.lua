@@ -2,7 +2,7 @@
 local W=WritLedger
 local epoch,stage,offer,paid,opening=0,nil,nil,nil,nil
 local sequence=0
-local rewardDialog,finishing
+local rewardDialog,finishing,acceptingWeapon
 local function lower(text)
     return string.lower((text or ""):gsub("%^.*",""):gsub("|c%x%x%x%x%x%x",""):gsub("|r",""))
 end
@@ -19,7 +19,7 @@ local function reset()
     epoch=epoch+1
     sequence=sequence+1
     stage,offer,paid,opening=nil,nil,nil,nil
-    rewardDialog,finishing=nil,nil
+    rewardDialog,finishing,acceptingWeapon=nil,nil,nil
 end
 W.cancelDelivery=reset
 
@@ -131,6 +131,12 @@ function W.offered()
             return fallback("Confirm the writ contract on screen.")
         end
         offer=nil
+        -- A pre-crafted weapon can skip straight to the delivery step.
+        -- Keep the verified seal briefly for the shared weapon quest title.
+        if w.craft=="woodworking" or w.craft=="blacksmithing" then
+            acceptingWeapon=w
+            zo_callLater(function() if acceptingWeapon==w then acceptingWeapon=nil end end,4000)
+        end
         AcceptOfferedQuest()
         W.message("Confirm if prompted, then talk to Rolis.")
     end,180)
@@ -139,12 +145,14 @@ end
 local function turnOption(quest,followup,craft)
     local c=W.crafts[craft]
     local count,single,exact=0,nil,nil
+    local title=lower(GetJournalQuestName(quest))
+    local job=title=="a masterful weapon" and "weapon" or title=="masterful leatherwear" and "leather" or c.job
     for i=1,GetChatterOptionCount() do
         local text,t=GetChatterOption(i)
         if t==CHATTER_START_ADVANCE_COMPLETABLE_QUEST_CONDITIONS or t==CHATTER_START_COMPLETE_QUEST then
             count=count+1
             local option=lower(text)
-            if option:find(c.word,1,true) or option:find(c.job,1,true) then
+            if option:find(c.word,1,true) or option:find(job,1,true) then
                 exact=i
             elseif option:find("finish the job",1,true) and followup then
                 single=i
@@ -153,6 +161,8 @@ local function turnOption(quest,followup,craft)
             end
         end
     end
+    -- Never guess between simultaneous equipment hand-ins.
+    if c.gear and count>1 then return nil,count end
     return exact or (count==1 and single or nil),count
 end
 local function examine(first)
@@ -169,7 +179,7 @@ local function examine(first)
         end
         return
     end
-    if not W.sv.deliver or not W.handles(k) or W.titleMatch(GetJournalQuestName(q))~=k then return end
+    if not W.sv.deliver or not W.handles(k) or W.titleMatch(GetJournalQuestName(q),q)~=k then return end
     local choice=turnOption(q,stage and stage.quest==q,k)
     if choice then
         local line=GetChatterOption(choice)
@@ -207,7 +217,7 @@ function W.chatterEnd()
 end
 function W.completeDialog(_,q)
     if not enabled() or not atRolis() or not q or not IsValidQuestIndex(q) then return end
-    local k=W.titleMatch(GetJournalQuestName(q))
+    local k=W.titleMatch(GetJournalQuestName(q),q)
     if not W.handles(k) then return end
     -- A player can confirm the reward before the automatic 200 ms callback.
     -- Remember the verified dialog without treating it as a payment.
@@ -218,7 +228,7 @@ function W.completeDialog(_,q)
     local ticket=epoch
     zo_callLater(function()
         if epoch~=ticket or paid or rewardDialog~=dialog or not enabled() or not W.sv.deliver or not atRolis()
-           or not W.handles(k) or not IsValidQuestIndex(q) or W.titleMatch(GetJournalQuestName(q))~=k
+           or not W.handles(k) or not IsValidQuestIndex(q) or W.titleMatch(GetJournalQuestName(q),q)~=k
            or GetJournalQuestId(q)~=dialog.id or not GetJournalQuestIsComplete(q) then return end
         paid=dialog
         CompleteQuest()
@@ -229,7 +239,10 @@ function W.completeDialog(_,q)
 end
 function W.questRemoved(_,done,idx,name,zone,poi,id)
     W.changed()
-    local k=W.titleMatch(name)
+    local k=W.titleMatch(name,nil,id)
+    if not k and rewardDialog and rewardDialog.idx==idx and lower(name)=="a masterful weapon" then
+        k=rewardDialog.craft
+    end
     if finishing or not W.handles(k) then return end
     local automatic=paid~=nil
     local reward=paid or rewardDialog
@@ -259,7 +272,12 @@ function W.questRemoved(_,done,idx,name,zone,poi,id)
     end,500)
 end
 function W.questAdded(_,idx,name)
-    local k=W.titleMatch(name)
+    local k=W.titleMatch(name,idx)
+    if not k and acceptingWeapon and lower(name)=="a masterful weapon" then
+        k=acceptingWeapon.craft
+        local id=GetJournalQuestId(idx)
+        if id and id>0 then W.sv.weaponQuests[id]=k end
+    end
     if k then
         reset()
         if W.handles(k) then W.message(W.crafts[k].name.." writ accepted. Talk to Rolis.") end

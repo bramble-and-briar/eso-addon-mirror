@@ -1,3 +1,15 @@
+3.2.2 - 12/30/2026
+- Group Finder: a new Notifications entry watches for the groups you are looking for. Choose the filters for each category and how often to search, and get a chat message, an on-screen notification, or both when a matching group is posted. Notifications show the roles a group still needs, the chat message has a link that opens the group in the Group Finder so you can join it, and they can stay on while you are in a group.
+- Sets browser: rebuilt to work like the Loot Log and the other tables, with filters you pick from a menu and the ones in use shown above the list. The source filter lists every type of set, searching for a mix such as "light/medium" works, and the list takes far less work to build.
+- Sets browser: 25 sets that never showed up are now listed, including the class sets from the Infinite Archive and the Imperial City, Cyrodiil and solo monster sets. Six old dungeon sets that left the game, such as Treasures of the Earthforge, are gone from the list.
+- Sets browser: a set's drop mechanics no longer show "nil" lines, and each one is listed once. Sending items to chat uses the chat window you have chosen, so the gamepad chat no longer pops up when you use the keyboard chat. Sets that bind when picked up no longer offer items to request.
+- Tables (sets, loot log, collectibles, Raidificator, character knowledge): one button clears all filters, and going back to a table returns to the row you were on. On screens with a single table, L1 and R1 change the sort column. Raidificator's achievements now sort by the year shown.
+- Trading: your previous listings are easier to read. The period no longer runs into the price or onto the line below, the dates are in your own time zone (they could be a day off), and the "Price (lot)" heading shows whenever one of them is a stack.
+- Trading: the headings in the price tooltips line up with their columns, the number of lots shows for every quality once one was sold as a stack, the guild sales table no longer goes missing after you look at an item that has none, and a crafting part without an ATT price shows N/A instead of an earlier item's price.
+- Event dates: the DownloadEventDates scripts are no longer in the add-on folder, because ESOUI does not accept script files. Get them from the add-on's GitHub page; the link is in the description.
+- Updating straight from a version older than 3.0.2 starts with default settings. Install 3.2.1 first to keep yours.
+- Under the hood: a smaller, simpler add-on, and cleanups following the ESOUI review of 3.2.1.
+
 3.2.1 - 12/26/2026
 - Dashboard: the Events section now shows when a seasonal event such as the New Life Festival or the Night Market is active, with the time left when its dates are known.
 - Event dates: run DownloadEventDates.bat (Windows) or DownloadEventDates.sh (Mac and Linux) in the add-on folder to get newly announced event dates without waiting for an add-on update.

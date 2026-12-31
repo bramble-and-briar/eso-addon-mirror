@@ -31,7 +31,28 @@ for i, n in ipairs(ICONS) do
     -- half a texel in from the edge so neighbours never bleed through
     iconUV[n] = { c / 8 + 0.5 / 512, (c + 1) / 8 - 0.5 / 512, r / 4 + 0.5 / 256, (r + 1) / 4 - 0.5 / 256 }
 end
+-- the alliance war icons sit on their own sheet, white so they can take the faction colour
+local WAR = { "keep", "outpost", "mine", "lumber", "farm", "town_war", "hammer", "burst", "camp" }
+local warUV = {}
+for i, n in ipairs(WAR) do
+    local c, r = (i - 1) % 4, floor((i - 1) / 4)
+    warUV[n] = { c / 4 + 0.5 / 256, (c + 1) / 4 - 0.5 / 256, r / 4 + 0.5 / 256, (r + 1) / 4 - 0.5 / 256 }
+end
+-- fights come ready coloured, one alliance per sword
+local FIGHT = { fight_ad_ep = 0, fight_ad_dc = 1, fight_ep_dc = 2, fight_all = 3 }
 function P.SetIcon(tex, name)
+    local f = FIGHT[name]
+    if f then
+        tex:SetTexture(TEX .. "fights.dds")
+        tex:SetTextureCoords(f / 4 + 0.5 / 256, (f + 1) / 4 - 0.5 / 256, 0.5 / 64, 1 - 0.5 / 64)
+        return
+    end
+    local w = warUV[name]
+    if w then
+        tex:SetTexture(TEX .. "cyro.dds")
+        tex:SetTextureCoords(w[1], w[2], w[3], w[4])
+        return
+    end
     local uv = iconUV[name] or iconUV.unknown
     tex:SetTexture(TEX .. "icons.dds")
     tex:SetTextureCoords(uv[1], uv[2], uv[3], uv[4])

@@ -1,5 +1,5 @@
 local ADDON_NAME = "ESOMaxx"
-local VERSION = "1.0.0"
+local VERSION = "1.3.0"
 local UPDATE_MS = 16
 local CIRCLE_POINTS = 64
 local COLORS = {
@@ -27,6 +27,13 @@ local updateLoreReader
 local updateLighting
 local updateAntiquities
 local updateFloatingMarkers
+local updateMapIcons
+local updateReticle
+local diagnoseMapIcons
+local updateSkillBar
+local diagnoseSkillBar
+local updateRoute
+local mapView
 local waypointAttempted = false
 
 local function EffectEnabled()
@@ -52,7 +59,7 @@ local function PositionFlareHeading()
 	local heading = type(GetPlayerCameraHeading) == "function" and GetPlayerCameraHeading() or nil
 	if not IsFinite(heading) then
 		if not positionHeadingErrorReported then
-			d("ESO Maxx: Position Pin Flare unavailable: camera heading is missing or invalid.")
+			d("ESO Maxx: My Position flare unavailable: camera heading is missing or invalid.")
 			positionHeadingErrorReported = true
 		end
 		return nil
@@ -367,7 +374,7 @@ local function RefreshPositionPinFlare(pin)
 	if not CT_TEXTURE or not MAP_PIN_TYPE_PLAYER or type(GetMapPlayerPosition) ~= "function" then
 		HidePositionPinFlare(pin)
 		if not positionPinFlareErrorReported then
-			d("ESO Maxx: Position Pin Flare unavailable: required texture, player pin type, or position API is missing.")
+			d("ESO Maxx: My Position flare unavailable: required texture, player pin type, or position API is missing.")
 			positionPinFlareErrorReported = true
 		end
 		return
@@ -401,7 +408,7 @@ local function RefreshPositionPinFlare(pin)
 	if type(decoration.control.SetTextureRotation) ~= "function" then
 		HidePositionPinFlare(pin)
 		if not positionPinFlareRotationErrorReported then
-			d("ESO Maxx: Position Pin Flare unavailable: texture rotation is not supported by this UI control.")
+			d("ESO Maxx: My Position flare unavailable: texture rotation is not supported by this UI control.")
 			positionPinFlareRotationErrorReported = true
 		end
 		return
@@ -410,7 +417,7 @@ local function RefreshPositionPinFlare(pin)
 	local level = icon:GetDrawLevel()
 	if level < 1 then
 		decoration.control:SetHidden(true)
-		Fail("native player pin icon draw level leaves no room for Position Pin Flare")
+		Fail("native player pin icon draw level leaves no room for My Position flare")
 	end
 	decoration.control:SetDrawTier(icon:GetDrawTier())
 	decoration.control:SetDrawLayer(icon:GetDrawLayer())
@@ -636,6 +643,10 @@ local function SettingsChanged(newSettings)
 	if updateLighting then updateLighting(settings) end
 	if updateAntiquities then updateAntiquities(settings) end
 	if updateFloatingMarkers then updateFloatingMarkers(settings) end
+	if updateMapIcons then updateMapIcons(mapView) end
+	if updateReticle then updateReticle(mapView) end
+	if updateSkillBar then updateSkillBar(settings) end
+	if updateRoute then updateRoute(settings) end
 end
 
 local function Initialize()
@@ -668,12 +679,28 @@ local function Initialize()
 	RequireFunction(ESOMaxxLighting, "Initialize", "ESOMaxxLighting")
 	RequireFunction(ESOMaxxAntiquities, "Initialize", "ESOMaxxAntiquities")
 	RequireFunction(ESOMaxxFloatingMarkers, "Initialize", "ESOMaxxFloatingMarkers")
+	RequireFunction(ESOMaxxMapIcons, "Initialize", "ESOMaxxMapIcons")
+	RequireFunction(ESOMaxxReticle, "Initialize", "ESOMaxxReticle")
+	RequireFunction(ESOMaxxSkillBar, "Initialize", "ESOMaxxSkillBar")
+	RequireFunction(ESOMaxxRoute, "Initialize", "ESOMaxxRoute")
 	local refreshLightingTime
-	settings, refreshLightingTime = ESOMaxxInitializeSettings(SettingsChanged, VERSION)
+	settings, refreshLightingTime, mapView = ESOMaxxInitializeSettings(SettingsChanged, VERSION, function()
+		if diagnoseMapIcons then return diagnoseMapIcons() end
+		return { "ESO Maxx map icons are not initialized." }
+	end, function()
+		if diagnoseSkillBar then return diagnoseSkillBar() end
+		return { "ESO Maxx skill bar timers are not initialized." }
+	end)
+	-- Map icons and the reticle hook ZO_MapPin first, so ESO Maxx's own pin hooks below see the final icon size.
+	local isSticky
+	updateMapIcons, diagnoseMapIcons, isSticky = ESOMaxxMapIcons.Initialize(mapView)
+	updateReticle = ESOMaxxReticle.Initialize(mapView, isSticky)
 	updateLoreReader = ESOMaxxInitializeLoreReader()
 	updateLighting = ESOMaxxLighting.Initialize(settings, refreshLightingTime)
 	updateAntiquities = ESOMaxxAntiquities.Initialize(settings)
 	updateFloatingMarkers = ESOMaxxFloatingMarkers.Initialize(settings)
+	updateSkillBar, diagnoseSkillBar = ESOMaxxSkillBar.Initialize(settings)
+	updateRoute = ESOMaxxRoute.Initialize(settings)
 
 	-- Hooks stay inert until all registrations succeed; no method-replacement fallback.
 	SecurePostHook(ZO_MapPin, "SetLocation", function(pin)
@@ -707,6 +734,7 @@ local function Initialize()
 	SyncZoomReadout()
 	updateLoreReader(settings)
 	updateLighting(settings)
+	updateRoute(settings)
 	d("ESO Maxx " .. VERSION .. ": initialized on API " .. tostring(GetAPIVersion()))
 end
 

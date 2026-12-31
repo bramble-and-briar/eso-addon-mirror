@@ -1,0 +1,49 @@
+BLACKMOON HERALD by Soral
+How to install
+
+You need two small libraries as well: LibMapPins and CustomCompassPins.
+Both are on www.esoui.com and in Minion. Without them the game does not load Blackmoon Herald.
+
+
+WITH MINION, THE EASY WAY
+1. Close the game.
+2. Open Minion and search for "Blackmoon Herald". Press install.
+3. Do the same for LibMapPins and CustomCompassPins, if you don't have them yet.
+4. Start the game.
+
+
+BY HAND
+1. Close the game.
+2. Unpack this zip into the AddOns folder of the game:
+   Windows: Documents\Elder Scrolls Online\live\AddOns
+   Mac: Documents/Elder Scrolls Online/live/AddOns
+3. Get LibMapPins and CustomCompassPins from www.esoui.com and unpack them there too.
+4. Look at the folder. It must be AddOns\BlackmoonHerald with the file BlackmoonHerald.txt right inside,
+   not one more folder in between.
+5. Start the game.
+
+
+IN THE GAME
+- On the screen where you choose your character, open Add-Ons and tick Blackmoon Herald and both libraries.
+- Type /herald in the chat to open the settings. Every part has its own switch.
+- The layout for your screen is chosen by itself. You can change it under Screen and windows.
+- Still missing after the installation? Leave the game completely and start it again. /reloadui is not enough
+  for new files.
+
+
+UPDATE
+Close the game. Press update in Minion, or delete the folder BlackmoonHerald in AddOns and unpack the new zip.
+Your settings are kept.
+
+
+REMOVE
+Close the game. Remove it in Minion, or delete the folder BlackmoonHerald in AddOns.
+To delete your settings too, delete live\SavedVariables\BlackmoonHerald.lua.
+Keep the two libraries if other addons use them.
+
+
+BUGS AND IDEAS
+Type /herald report in the game, or open https://operationblackmoon.com/report
+
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.

@@ -21,7 +21,7 @@ local function ResolveVendor(argument)
 end
 
 local function PrintUsage()
-    d("|c9FD3FF/coffer|r - verdict for all three quartermasters")
+    d("|c9FD3FF/coffer|r - verdict for all three quartermasters, and the total")
     d("|c9FD3FF/coffer <1-3 or name>|r - full breakdown for one of them")
     d("|c9FD3FF/coffer panel|r - toggle the window")
     d("|c9FD3FF/coffer settings|r - open the settings panel")
@@ -40,6 +40,7 @@ local function HandleSlash(argumentString)
                 MCH.Format.PrintToChat(result)
             end
         end
+        MCH.Format.PrintTotal(MCH.Advisor.ForAllVendors())
         return
     end
 
@@ -111,6 +112,20 @@ local function InitLearned(db)
     MCH.learned = db.learnedByServer[server]
 end
 
+-- Settings earlier builds saved that nothing reads any more.
+local OBSOLETE_KEYS = {
+    "model",  -- a pool model choice from a build before 1.0.0, never released
+    -- The price and stock settings, removed in 1.2.0: what the store shows is
+    -- always used, and ASSUMED_*_COST before that.
+    "useLearnedPrices", "useLearnedPools", "mysteryCost", "curatedCost",
+}
+
+local function DropObsoleteKeys(db)
+    for _, key in ipairs(OBSOLETE_KEYS) do
+        db[key] = nil
+    end
+end
+
 -- Cleared in place, so every holder of MCH.learned sees the same empty table.
 function MCH.ForgetLearned()
     for vendorId in pairs(MCH.learned) do
@@ -124,11 +139,14 @@ local function OnAddOnLoaded(_, addOnName)
 
     MCH.db = ZO_SavedVars:NewAccountWide("MonsterCofferHelper_Data", 1, nil, MCH.defaults)
     InitLearned(MCH.db)
+    DropObsoleteKeys(MCH.db)
 
     MCH.UI.Initialize()
     MCH.Settings.Initialize()
     MCH.Store.Initialize()
     MCH.Tooltips.Initialize()
+    MCH.Gamepad.Initialize()
+    MCH.GamepadSettings.Initialize()
     MCH.Guard.Initialize()
 
     EVENT_MANAGER:RegisterForEvent(MCH.name, EVENT_ITEM_SET_COLLECTION_UPDATED, OnCollectionChanged)

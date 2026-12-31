@@ -43,7 +43,7 @@ local BD = Build
 
 BD.name        = ADDON_NAME
 BD.displayName = "Build"
-BD.version     = "1.7.6"
+BD.version     = "1.8.7"
 
 local SV_VERSION = 1
 local SCENE_NAME = "badBatchBuildGamepad"
@@ -622,7 +622,7 @@ function BD:CreateScreen()
     self.scribedLabel = Pair("Scribed", "Scribed")
     self.foodLabel = Pair("Food", "Food")
 
-    -- 1.3.8: Class Mastery lives in the Skills card (Craig), between Scribed and Food.
+    -- 1.3.8: Class Mastery lives in the Skills card (RustedHulk), between Scribed and Food.
     -- Two picks side by side, icon + name, like the champion stars.
     local mt = Small("BadBatchBuildMasteryT", skills, "Class Mastery")
     self.mastery = { title = mt, rows = {} }

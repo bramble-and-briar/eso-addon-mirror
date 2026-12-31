@@ -54,12 +54,6 @@ end
 ----------------------------------------------------------------
 --	Messsaging
 ----------------------------------------------------------------
-function this.DebugMessage(message)
-    if nn.accountWide.debugEnabled then
-        d("|c4FC3F7" .. this.DisplayName() .. " (DEBUG):|r " .. message)
-    end
-end
-
 function this.DebugMessage(message)   
     -- If the addon has no debugEnabled flag, warn the author once
     if this.addon.debugEnabled == nil then

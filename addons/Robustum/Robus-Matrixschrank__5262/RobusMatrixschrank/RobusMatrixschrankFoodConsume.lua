@@ -522,7 +522,7 @@ local function PrepareConsumption()
 
     end
 
-    if RMS.IsActiveFoodItemMatching(activeFood, runtime.targetFood) then
+    if RMS.IsActiveFoodSufficient(activeFood, runtime.targetFood) then
 
         return nil,
             "Aktives Bufffood bleibt erhalten."
@@ -744,7 +744,7 @@ local function ConsumePreparedFood(prepared)
     local activeFood, readable =
         RMS.GetActiveFoodBuff()
 
-    if not readable or (RMS.IsActiveFoodItemMatching(activeFood, prepared.food)) then
+    if not readable or (RMS.IsActiveFoodSufficient(activeFood, prepared.food)) then
         return false
     end
 
@@ -865,7 +865,7 @@ local function ConsumePreparedFood(prepared)
 
             end
 
-            if RMS.IsActiveFoodItemMatching(latestFood, prepared.food) then
+            if RMS.IsActiveFoodSufficient(latestFood, prepared.food) then
 
                 return false, "BUFF_ACTIVE"
 
@@ -1163,7 +1163,7 @@ function RMS.UpdateFoodConsumption()
     -- AKTIVES BUFFFOOD ERHALTEN
     -- ====================================
 
-    if RMS.IsActiveFoodItemMatching(activeFood, runtime.targetFood) then
+    if RMS.IsActiveFoodSufficient(activeFood, runtime.targetFood) then
 
         runtime.lastCombatReminder = nil
         runtime.waitingForCombatEnd = false
@@ -1193,7 +1193,8 @@ function RMS.UpdateFoodConsumption()
     -- FEHLERSPERRE
     -- ====================================
 
-    if activeFood and activeFood.abilityId == runtime.targetFood.abilityId
+    if activeFood and not RMS.IsActiveFoodItemMatching(activeFood, runtime.targetFood)
+        and activeFood.abilityId == runtime.targetFood.abilityId
         and not RMS.GetObservedActiveFoodItem(activeFood)
         and not RMS.IsSetupFoodSwitchPending() then
         ShowState("Aktives Bufffood nicht eindeutig zugeordnet. Automatische Erneuerung pausiert.", false)

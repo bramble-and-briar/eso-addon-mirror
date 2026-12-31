@@ -1,0 +1,36 @@
+## Title: Blackmoon Herald by Soral
+## Description: A complete HUD: frames, combat text, skill bar, minimap, quests, chat, reminders and crafting writs.
+## Author: Soral
+## Version: 0.0.5
+## AddOnVersion: 326
+## APIVersion: 101051
+## DependsOn: LibMapPins-1.0>=10047 CustomCompassPins>=138
+## OptionalDependsOn: LibAddonMenu-2.0 LuiExtended
+## SavedVariables: BlackmoonHerald_SV
+
+; Copyright 2026 Soral. All rights reserved. Free for personal use, see LICENSE.txt.
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+BlackmoonHerald.lua
+Artwork.lua
+Timers.lua
+SkillBar.lua
+Windows.lua
+Chat.lua
+Info.lua
+PlacesData.lua
+SkillQuests.lua
+Lorebooks.lua
+Places.lua
+Minimap.lua
+Quests.lua
+Frames.lua
+CombatText.lua
+Retire.lua
+Report.lua
+Crafting.lua
+Cooking.lua
+Alchemy.lua
+Smithing.lua
+Settings.lua
+Bindings.xml

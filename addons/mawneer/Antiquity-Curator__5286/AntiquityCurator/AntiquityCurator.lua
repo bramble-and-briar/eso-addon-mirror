@@ -4,11 +4,17 @@ local ACUR = AntiquityCurator
 -- Slash commands
 --------------------------------------------------------------------------------
 
+local USAGE = {
+    { "/curator",          SI_ACUR_HELP_OPEN },
+    { "/curator window",   SI_ACUR_HELP_WINDOW },
+    { "/curator expiring", SI_ACUR_HELP_EXPIRING },
+    { "/curator settings", SI_ACUR_HELP_SETTINGS },
+}
+
 local function PrintUsage()
-    d("|c9FD3FF/curator|r - open the leads list (Journal tab, or the window)")
-    d("|c9FD3FF/curator window|r - toggle the floating window")
-    d("|c9FD3FF/curator expiring|r - list leads running out soon in chat")
-    d("|c9FD3FF/curator settings|r - open the settings panel")
+    for _, line in ipairs(USAGE) do
+        ACUR.Say(ACUR.COLOR.head .. line[1] .. ACUR.COLOR.r .. " - " .. GetString(line[2]))
+    end
 end
 
 -- Chat summary of what is about to expire, soonest first.
@@ -20,12 +26,12 @@ local function PrintExpiring()
     local shown = 0
     for _, entry in ipairs(leads) do
         if entry.expiresAt - now > ACUR.db.soonDays * ACUR.DAY then break end
-        local timeLeft = ZO_FormatTimeLargestTwo(math.max(entry.expiresAt - now, 0), TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL_HIDE_ZEROES)
-        d(zo_strformat(SI_ACUR_CHAT_EXPIRING, entry.name, entry.zoneName, timeLeft))
+        local timeLeft = ACUR.Classify.TidySpaces(ZO_FormatTimeLargestTwo(math.max(entry.expiresAt - now, 0), TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL_HIDE_ZEROES))
+        ACUR.Say(zo_strformat(SI_ACUR_CHAT_EXPIRING, entry.name, entry.zoneName, timeLeft))
         shown = shown + 1
     end
     if shown == 0 then
-        d(zo_strformat(SI_ACUR_CHAT_NONE_EXPIRING, ACUR.db.soonDays))
+        ACUR.Say(zo_strformat(SI_ACUR_CHAT_NONE_EXPIRING, ACUR.db.soonDays))
     end
 end
 
@@ -49,7 +55,7 @@ end
 -- Boot
 --------------------------------------------------------------------------------
 
-local function OnAntiquitiesChanged()
+local function OnLeadsOrSkillsChanged()
     ACUR.UI.Refresh()
 end
 
@@ -64,7 +70,7 @@ local function OnAddOnLoaded(_, addOnName)
     -- say so once and carry on with the floating window.
     local ok, err = pcall(ACUR.Journal.Initialize)
     if not ok then
-        d(zo_strformat(SI_ACUR_CHAT_NO_JOURNAL, tostring(err)))
+        ACUR.Say(zo_strformat(SI_ACUR_CHAT_NO_JOURNAL, tostring(err)))
     end
     ACUR.Settings.Initialize()
     ACUR.Reminders.Initialize()
@@ -74,8 +80,16 @@ local function OnAddOnLoaded(_, addOnName)
         EVENT_ANTIQUITY_UPDATED,
         EVENT_ANTIQUITIES_UPDATED,
         EVENT_ANTIQUITY_DIG_SITES_UPDATED,
+        -- What the character can scry follows the Scrying skill line and its
+        -- passives. These are what the game's own antiquity data listens to
+        -- (antiquitydatamanager.lua, through SKILLS_DATA_MANAGER) minus active
+        -- ability progress, plus skill points spent or refunded.
+        EVENT_SKILLS_FULL_UPDATE,
+        EVENT_SKILL_LINE_ADDED,
+        EVENT_SKILL_RANK_UPDATE,
+        EVENT_SKILL_POINTS_CHANGED,
     }) do
-        EVENT_MANAGER:RegisterForEvent(ACUR.name .. "Refresh", event, OnAntiquitiesChanged)
+        EVENT_MANAGER:RegisterForEvent(ACUR.name .. "Refresh", event, OnLeadsOrSkillsChanged)
     end
 
     SLASH_COMMANDS["/curator"] = HandleSlash

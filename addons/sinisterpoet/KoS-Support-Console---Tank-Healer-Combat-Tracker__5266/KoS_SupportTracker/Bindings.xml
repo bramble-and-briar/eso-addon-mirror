@@ -4,6 +4,9 @@
             <Action name="KOS_SUPPORT_TRACKER_TOGGLE_CONSOLE">
                 <Down>KoS_SupportTracker.ToggleDetailWindow()</Down>
             </Action>
+            <Action name="KOS_SUPPORT_TRACKER_TOGGLE_HUD">
+                <Down>KoS_SupportTracker.CycleHudMode(true)</Down>
+            </Action>
             <Action name="KOS_SUPPORT_TRACKER_TOGGLE_ROLE">
                 <Down>KoS_SupportTracker.ToggleRole(true)</Down>
             </Action>

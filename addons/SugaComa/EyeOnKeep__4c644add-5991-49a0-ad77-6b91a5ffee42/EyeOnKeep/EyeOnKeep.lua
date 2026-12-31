@@ -1,11 +1,11 @@
 --------------------------------------------------------------
--- EyeOnKeep.lua — v1.5.5
+-- EyeOnKeep.lua — v1.5.8
 -- Author: SugaComa (Rik Sprint)
 -- RESOURCES NOW FILTER BY HOME TERRITORY (same as keeps/outposts/towns)
 --------------------------------------------------------------
 local ADDON_NAME = "EyeOnKeep"
 EyeOnKeep = EyeOnKeep or {}
-EyeOnKeep.version = "1.5.5"
+EyeOnKeep.version = "1.5.8"
 local EM = EVENT_MANAGER
 local EOK_SV_VERSION = 44
 local EOK_SV = nil
@@ -19,7 +19,7 @@ local tacticalPopulation, tacticalPopulationCampaign
 
 -- SavedVars defaults
 local DEFAULTS = {
-    hudDefSiege = true, hudAtkSiege = true, hudBattleIntel = false,
+    hudDefSiege = true, hudAtkSiege = true, hudBattleIntel = false, hudHoldSeconds = 20,
     hudX = 0, hudY = 50, hudTravel = false,
     hudEnabled = false, hudKeeps = true, hudScrolls = true, hudHammer = true, carrierAlerts = false,
     excludeIC = true,
@@ -883,10 +883,13 @@ end
 
 -- Optional Cyrodiil overlay. Reuse the two-second siege scan, never change
 -- the player's map and never write carrier identities to saved variables.
-local Intel = { carriers = {}, pickups = {}, rows = {}, origins = {} }
+local Intel = { carriers = {}, pickups = {}, rows = {}, origins = {}, scrollHolds = {} }
+local HOLDER_GAP_MS = 10000
 
 function Intel.Reset()
+    Intel.visibleSites = nil
     Intel.origins = {}
+    Intel.scrollHolds = {}
     sites, Intel.snapshot, Intel.icons = nil, nil, nil
     Intel.carriers, Intel.pickups = {}, {}
     Intel.previewUntil = nil
@@ -936,8 +939,14 @@ local function RememberPickup(name, alliance, state, holder)
     local key = ArtifactKey(name)
     if key == "" then return end
     local held = state == OBJECTIVE_CONTROL_STATE_FLAG_HELD
+    local remembered = Intel.scrollHolds[key]
+    if remembered and (not held or (holder and holder ~= remembered.name)
+        or (alliance and alliance ~= ALLIANCE_NONE and alliance ~= remembered.alliance)) then
+        Intel.scrollHolds[key] = nil
+    end
     for id, entry in pairs(Intel.carriers) do
-        if ArtifactKey(entry.name) == key and (not held or (holder and holder ~= entry.holder)) then
+        if ArtifactKey(entry.name) == key and (not held or (holder and holder ~= entry.holder)
+            or (alliance and alliance ~= ALLIANCE_NONE and alliance ~= entry.alliance)) then
             Intel.carriers[id] = nil
         end
     end
@@ -960,6 +969,11 @@ function Intel.OnObjective(_, keep, id, context, name, _, state, original, allia
     if state == OBJECTIVE_CONTROL_STATE_FLAG_HELD then
         holder = CurrentHolder(keep, id, context)
     else
+        local old = Intel.carriers[keep .. "/" .. id]
+        if old then
+            local oldKey = ArtifactKey(old.name)
+            Intel.scrollHolds[oldKey],Intel.pickups[oldKey] = nil,nil
+        end
         Intel.carriers[keep .. "/" .. id] = nil
     end
     RememberPickup(name, alliance, state, holder)
@@ -979,6 +993,10 @@ local function ReadCarriers(now)
         if IsLocalBattlegroundContext(context) then
             local name, kind, state = GetObjectiveInfo(keep, id, context)
             local scroll = kind == OBJECTIVE_ARTIFACT_DEFENSIVE or kind == OBJECTIVE_ARTIFACT_OFFENSIVE
+            if scroll and state and state ~= OBJECTIVE_CONTROL_STATE_FLAG_HELD then
+                local dropped = ArtifactKey(name)
+                Intel.scrollHolds[dropped],Intel.pickups[dropped] = nil,nil
+            end
             local hammer = kind == OBJECTIVE_DAEDRIC_WEAPON and
                 ((hammerObjective and hammerObjective.keepId == keep and hammerObjective.objectiveId == id)
                     or string.find(string.lower(name or ""), "volendrung", 1, true))
@@ -988,14 +1006,41 @@ local function ReadCarriers(now)
                 local holder = CurrentHolder(keep, id, context)
                 local alliance = GetCarryableObjectiveHoldingAllianceInfo(keep, id, context)
                 local artifact = ArtifactKey(hammer and "Volendrung" or name)
+                if last and ArtifactKey(last.name) ~= artifact then last = nil end
                 local pickup = Intel.pickups[artifact]
                 Intel.pickups[artifact] = nil
-                if not holder and pickup and pickup.alliance == alliance and now - pickup.time <= 10000 then
+                -- Cache only identity, never a position. A local objective may
+                -- disappear for a scan or return under another keep key.
+                local saved = scroll and Intel.scrollHolds[artifact]
+                if saved and (now-saved.time > HOLDER_GAP_MS or saved.campaign ~= activeCampaign) then
+                    saved = nil
+                end
+                if pickup and now-pickup.time > HOLDER_GAP_MS then pickup = nil end
+                local known = alliance and alliance ~= ALLIANCE_NONE
+                if scroll and not known then
+                    if pickup and pickup.alliance and pickup.alliance ~= ALLIANCE_NONE then
+                        alliance = pickup.alliance
+                    elseif saved and (not holder or holder == saved.name) then
+                        alliance = saved.alliance
+                    end
+                end
+                if not holder and pickup and pickup.alliance == alliance then
                     holder = pickup.name
                 end
                 if last and alliance ~= last.alliance then last = nil end
+                if saved and saved.alliance ~= alliance then saved = nil end
+                if not holder and saved then holder = saved.name end
                 if not holder or holder == "" then holder = last and last.holder end
                 if last and holder ~= last.holder then last = nil end
+                local resumed = saved and saved.name == holder
+                if scroll and artifact ~= "" then
+                    if holder and (known or pickup or resumed) then
+                        Intel.scrollHolds[artifact] = {name=holder,alliance=alliance,campaign=activeCampaign,
+                            time=known and now or (pickup and pickup.time or saved.time)}
+                    else
+                        Intel.scrollHolds[artifact] = nil
+                    end
+                end
                 local entry = last or {keepId = keep, objectiveId = id, context = context}
                 if scroll then
                     entry.role = kind == OBJECTIVE_ARTIFACT_DEFENSIVE and "DEF" or "ATK"
@@ -1027,7 +1072,7 @@ local function ReadCarriers(now)
                     entry.position,entry.time = nil,nil
                     entry.location = "Location unavailable"
                 end
-                if not last and holder and EOK_SV.carrierAlerts then
+                if not last and not resumed and holder and EOK_SV.carrierAlerts then
                     chat(SafeColor(alliance) .. holder .. "|r carries " .. entry.name .. ".")
                 end
                 current[key] = entry
@@ -1038,7 +1083,10 @@ local function ReadCarriers(now)
         end
     end
     for key, pickup in pairs(Intel.pickups) do
-        if now - pickup.time > 10000 then Intel.pickups[key] = nil end
+        if now - pickup.time > HOLDER_GAP_MS then Intel.pickups[key] = nil end
+    end
+    for key, saved in pairs(Intel.scrollHolds) do
+        if now - saved.time > HOLDER_GAP_MS then Intel.scrollHolds[key] = nil end
     end
     Intel.carriers = current
     table.sort(rows, function(a,b)
@@ -1048,10 +1096,24 @@ local function ReadCarriers(now)
     return rows
 end
 
+local function HoldSeconds(value)
+    return math.max(5, math.min(60, 5 * math.floor((tonumber(value) or 20) / 5 + 0.5)))
+end
+
+-- Keep the site visible through brief flag changes. Refresh the owner and
+-- siege readings while held. Never retain old counts, pins or carriers.
 local function AttackedKeeps(now)
     local rows = {}
+    local previous = Intel.visibleSites or {}
+    local hold = HoldSeconds(EOK_SV.hudHoldSeconds) * 1000
     for id, st in pairs(STATE) do
-        local kind = (st.under or next(st.flagThreats)) and GetKeepType(id)
+        local active = st.under or next(st.flagThreats)
+        local quietAt
+        if not active and previous[id] then
+            quietAt = previous[id].quietAt or now
+            if now - quietAt >= hold then quietAt = nil end
+        end
+        local kind = (active or quietAt) and GetKeepType(id)
         if kind == KEEPTYPE_KEEP or kind == KEEPTYPE_OUTPOST or kind == KEEPTYPE_TOWN then
             local counts, total = {}, nil
             if st.owner and st.owner ~= ALLIANCE_NONE then
@@ -1068,15 +1130,26 @@ local function AttackedKeeps(now)
                 end
             end
             local elapsed = math.max(0,math.floor((now-(st.since or st.flagSince or now))/1000))
-            rows[#rows+1] = {id=id,kind=kind,name=Short(GetKeepName(id)),alliance=st.owner,
+            rows[#rows+1] = {id=id,kind=kind,name=Short(GetKeepName(id)),alliance=st.owner,quietAt=quietAt,
                 count=total or -1,siege=counts,duration=string.format("%02d:%02d",math.floor(elapsed/60),elapsed%60)}
         end
     end
     table.sort(rows,function(a,b)
+        if a.quietAt or b.quietAt then
+            if not a.quietAt then return true end
+            if not b.quietAt then return false end
+            return previous[a.id].slot < previous[b.id].slot
+        end
         if a.count ~= b.count then return a.count > b.count end
         if a.name ~= b.name then return a.name < b.name end
         return a.id < b.id
     end)
+    Intel.visibleSites = {}
+    for slot=1,math.min(3,#rows) do
+        local k = rows[slot]
+        Intel.visibleSites[k.id] = {slot=slot,quietAt=k.quietAt}
+    end
+    while #rows > 3 and rows[#rows].quietAt do table.remove(rows) end
     return rows
 end
 
@@ -1236,6 +1309,7 @@ local function Row(index,y)
     r.box:ClearAnchors()
     r.box:SetAnchor(TOPLEFT,Intel.panel,TOPLEFT,14,y)
     r.box:SetHidden(false)
+    if r.divider then r.divider:SetHidden(true) end
     for _,v in pairs(r.labels) do v:SetHidden(true) end
     for _,v in pairs(r.icons) do v:SetHidden(true) end
     return r
@@ -1279,23 +1353,31 @@ local function DrawSite(r,k)
     elseif k.kind == KEEPTYPE_TOWN then texture = "town_"..(factionArt[a] or "Neutral") end
     Icon(r,1,1,0,36,art..texture..".dds")
     Cell(r,"main",38,1,122,k.name ~= "" and Paint(a,k.name) or "#"..k.id)
-    Cell(r,"metric",355,1,80,k.duration,true)
+    Cell(r,"metric",355,1,80,k.quietAt and "|cB6BFCARecent|r" or k.duration,true,k.quietAt and 25 or 27)
     if not HUD_COLORS[a] then
         Cell(r,"def",164,2,180,"Disputed",false,25)
     else
         local icons = (sv.hudDefSiege or sv.hudAtkSiege) and SiegeIcons()
+        if sv.hudDefSiege and sv.hudAtkSiege then
+            if not r.divider then
+                r.divider = Backdrop(r.box,0.85,0.88,0.95,0.5)
+                r.divider:SetDimensions(1,24)
+                r.divider:SetAnchor(TOPLEFT,r.box,TOPLEFT,233,6)
+            end
+            r.divider:SetHidden(false)
+        end
         if sv.hudDefSiege then
             if icons.def then Icon(r,2,164,3,30,icons.def)
-            else Cell(r,"oil",158,2,42,"DEF",false,25) end
-            Cell(r,"def",198,1,31,Paint(a,k.siege[a]),true)
+            else Cell(r,"oil",161,2,38,"DEF",false,25) end
+            Cell(r,"def",icons.def and 195 or 201,1,30,Paint(a,k.siege[a]),false)
         end
         if sv.hudAtkSiege then
-            if icons.atk then Icon(r,3,239,3,30,icons.atk)
-            else Cell(r,"weapon",234,2,42,"ATK",false,25) end
+            if icons.atk then Icon(r,3,248,3,30,icons.atk)
+            else Cell(r,"weapon",245,2,38,"ATK",false,25) end
             local i = 0
             for other=1,NUM_ALLIANCES do
                 if other ~= a then
-                    Cell(r,"atk"..i,276+i*39,1,34,Paint(other,k.siege[other]),true)
+                    Cell(r,"atk"..i,(icons.atk and 280 or 285)+i*38,1,31,Paint(other,k.siege[other]),false)
                     i = i+1
                 end
             end
@@ -1307,44 +1389,59 @@ end
 local function DrawBattle(r,b,attached)
     local texture = b.pin and ZO_MapPin and ZO_MapPin.GetStaticPinTexture and ZO_MapPin.GetStaticPinTexture(b.pin)
     Icon(r,1,attached and 35 or 2,0,33,texture or art.."3Way.dds")
-    Cell(r,"main",attached and 71 or 38,1,188,(attached and "" or b.name)..(b.more and " +" or ""),false,25)
+    Cell(r,"main",attached and 71 or 38,1,157,(attached and "" or b.name)..(b.more and " +" or ""),false,25)
+    Cell(r,"kills",198,1,51,"|cD0D8E2Kills|r",false,25)
     for i,a in ipairs(battleOrder) do
         local n = b.counts[a]
-        Cell(r,"battle"..i,232+(i-1)*69,0,60,Paint(a,n and n>999 and "999+" or n),true)
+        Cell(r,"battle"..i,250+(i-1)*63,0,58,Paint(a,n and n>999 and "999+" or n),true)
     end
     return 33
 end
 
 local function DrawCarrier(r,c)
-    local start = 38
+    local start,top = 38,1
+    local bearing = c.bearing and c.bearing ~= ""
+    local finish = bearing and 334 or 434
+    local scale = GetUIGlobalScale()
     if c.hammer then
         Icon(r,1,1,0,36,art.."daedricArtifact_volendrung_"..(factionArt[c.alliance] or "neutral"):lower()..".dds")
     else
         local symbol = scrollArt[c.role][c.origin]
         if symbol then Icon(r,1,1,0,36,art.."artifact_"..symbol..".dds") end
-        Cell(r,"role",38,2,45,Paint(c.origin,c.role),false,25)
-        start = 85
+        -- Align the original and holding alliances vertically, even when they match.
+        local origin = factionArt[c.origin] and FACTION[c.origin].tag or "?"
+        local runner = factionArt[c.alliance] and FACTION[c.alliance].tag or "?"
+        Cell(r,"origin",38,2,36,Paint(c.origin,origin),false,25)
+        Cell(r,"role",76,2,43,Paint(c.origin,c.role),false,25)
+        local title = CleanName(c.name) or "Elder Scroll"
+        local titleWidth = finish-122
+        local heading = Cell(r,"scroll",122,1,titleWidth,Paint(c.origin,title))
+        -- Keep the same title when the compass temporarily disappears.
+        if heading:GetStringWidth(title)/scale > 334-122-4 then
+            local short = title:gsub("^Elder Scroll of ",""):gsub("^Scroll of ","")
+            heading:SetText(Paint(c.origin,short))
+        end
+        Cell(r,"runner",38,34,36,Paint(c.alliance,runner),false,25)
+        start,top,finish = 76,33,434
     end
-    local bearing = c.bearing and c.bearing ~= ""
     if bearing then
         Icon(r,2,338,3,30,"EsoUI/Art/Addons/Gamepad/gp_mod_listing_category_mapAndCompass.dds")
         Cell(r,"metric",368,1,66,c.bearing,true)
     end
     local finish = bearing and 334 or 434
     local name = c.holder or "Carrier unknown"
-    local label = Cell(r,"detail",start,1,finish-start,Paint(c.alliance,name))
+    local label = Cell(r,"detail",start,top,finish-start,Paint(c.alliance,name))
     local location = c.location or ""
-    local scale = GetUIGlobalScale()
     local width = math.ceil(label:GetStringWidth(name)/scale)+8
     local locWidth = math.ceil(label:GetStringWidth(location)/scale)+8
-    local height = 36
+    local height = top+35
     if location ~= "" then
         if width+locWidth <= finish-start then
             label:SetWidth(width)
-            Cell(r,"location",start+width,1,finish-start-width,location,true)
+            Cell(r,"location",start+width,top,finish-start-width,location,true)
         else
-            Cell(r,"location",6,34,428,location,true)
-            height = 68
+            Cell(r,"location",6,top+33,428,location,true)
+            height = height+32
         end
     end
     if c.travel then
@@ -1358,11 +1455,15 @@ function Intel.Update()
     local sv,now = EOK_SV,nowMs()
     local preview = Intel.previewUntil and now < Intel.previewUntil
     local live = InCyrodiil() and not trackingSuspended
+    if not live or not sv.hudEnabled or not sv.hudKeeps or Intel.siteCampaign ~= activeCampaign then
+        Intel.visibleSites = nil
+        Intel.siteCampaign = activeCampaign
+    end
     local carriers,keeps,near,field = {},{},{},{}
     if live and (sv.carrierAlerts or (sv.hudEnabled and (sv.hudScrolls or sv.hudHammer))) then
         carriers = ReadCarriers(now)
     else
-        Intel.carriers,Intel.pickups = {},{}
+        Intel.carriers,Intel.pickups,Intel.scrollHolds = {},{},{}
     end
     if preview then
         keeps = {
@@ -1371,9 +1472,10 @@ function Intel.Update()
             {id=3,kind=KEEPTYPE_TOWN,name="Bruma",alliance=AD,siege={[AD]=2,[EP]=9,[DC]=4},duration="02:12"},
         }
         near[1] = {name="Blue Rd",counts={[AD]=24,[DC]=16,[EP]=38}}
+        near[4] = {name="Sejanus",counts={[AD]=1,[DC]=0,[EP]=5}}
         field[1] = {name="NW of Brindle",counts={[AD]=12,[DC]=7,[EP]=26}}
         carriers = {
-            {role="DEF",origin=DC,alliance=AD,holder="@Runner",location="Near Ash",bearing="Here"},
+            {name="Elder Scroll of Alma Ruma",role="DEF",origin=DC,alliance=AD,holder="@Runner",location="Near Ash",bearing="Here"},
             {hammer=true,alliance=EP,holder="@Sample",location="Near Nikel",bearing="NW",travel=sv.hudTravel and "Moving W" or nil},
         }
     elseif live and sv.hudEnabled then
@@ -1463,10 +1565,15 @@ function Intel.Settings(panel, lib)
             if panel.selected and panel.UpdateControls then panel:UpdateControls() end
         end})
     toggle("hudKeeps","Keeps, Outposts and Towns","Show up to three attacked sites ranked by hostile siege. The timer starts at first observation.")
+    panel:AddSetting({type=lib.ST_SLIDER,label="Siege Card Hold",default=DEFAULTS.hudHoldSeconds,
+        tooltip="Keep a site visible after its attack flag clears. Active attacks take priority. Siege counts and ownership still update.",
+        min=5,max=60,step=5,unit="s",format="%.0f",
+        getFunction=function() return HoldSeconds(EOK_SV.hudHoldSeconds) end,
+        setFunction=function(value) EOK_SV.hudHoldSeconds = HoldSeconds(value) end})
     toggle("hudDefSiege","Defensive Siege","Oil or DEF shows the owner's siege in its colour. Gold AD, red EP, blue DC.")
     toggle("hudAtkSiege","Attacking Siege","Ballista, trebuchet or ATK shows separate siege numbers for the other two alliances. A blank reading is unavailable.")
-    toggle("hudBattleIntel","Battle Intelligence","Experimental. Nearby marker kills below each siege in gold AD, blue DC, red EP order. + means more pins nearby. Field battles appear last. Map data can be delayed.")
-    toggle("hudScrolls","Elder Scroll Carriers","Show carriers and the compass bearing from you to each visible scroll. Turning in place does not affect the bearing.")
+    toggle("hudBattleIntel","Battle Intelligence","Crossed swords show kills credited at one map marker. Gold AD, blue DC, red EP. A named row is a separate fight near that landmark. + means more markers nearby. Kills do not show player numbers or who won.")
+    toggle("hudScrolls","Elder Scroll Carriers","Top line shows the scroll's original alliance, type and name. The line below shows the carrier's alliance and name. The compass points from you to the scroll.")
     toggle("hudHammer","Volendrung Wielder","Show the wielder and the compass bearing from you to the visible hammer. Here means the pin is very close.")
     toggle("hudTravel","Show Carrier Travel","Add Moving and a compass direction below the location when a carrier moves. The upper bearing always points from you to the objective.")
     toggle("carrierAlerts","Announce Carriers in Chat","Report observed holders with the usual [EoK] tag for VCAP+. Independent of HUD visibility. Respects /eyemute.")
@@ -1634,7 +1741,15 @@ local function EyeOnKeep_Init()
     EM:RegisterForEvent(ADDON_NAME.."_Activated", EVENT_PLAYER_ACTIVATED, ActivateTracking)
     EM:RegisterForEvent(ADDON_NAME.."_Deactivated", EVENT_PLAYER_DEACTIVATED, DeactivateTracking)
     EM:RegisterForEvent(ADDON_NAME.."_Campaign", EVENT_CURRENT_CAMPAIGN_CHANGED, ActivateTracking)
-    EM:RegisterForEvent(ADDON_NAME.."_KeepsReady", EVENT_KEEPS_INITIALIZED, ActivateTracking)
+    EM:RegisterForEvent(ADDON_NAME.."_KeepsReady", EVENT_KEEPS_INITIALIZED, function()
+        -- Refreshing the keep list alone does not end a scroll hold.
+        if not trackingSuspended and InCyrodiil() and activeCampaign and activeCampaign == GetCurrentCampaignId() then
+            Intel.snapshot = nil
+            ResetTracking()
+        else
+            ActivateTracking()
+        end
+    end)
     EM:RegisterForEvent(ADDON_NAME.."_KeepReady", EVENT_KEEP_INITIALIZED, function()
         if InCyrodiil() then BuildObjectiveIndex() end
     end)

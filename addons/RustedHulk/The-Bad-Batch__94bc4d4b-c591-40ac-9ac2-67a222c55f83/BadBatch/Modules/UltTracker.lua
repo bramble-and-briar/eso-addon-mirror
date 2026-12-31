@@ -42,7 +42,7 @@ local UT = UltTracker
 
 UT.name        = ADDON_NAME
 UT.displayName = "Ult Tracker"
-UT.version     = "1.7.6"
+UT.version     = "1.8.7"
 
 local SV_VERSION = 1
 

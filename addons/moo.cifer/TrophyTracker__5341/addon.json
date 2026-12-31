@@ -1,0 +1,40 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/moo.cifer/TrophyTracker__5341",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "moo.cifer",
+  "canonical_id": "esoui:5341",
+  "category_id": "18",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5341",
+  "deleted": false,
+  "directories": [
+    "TrophyTracker"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5341/",
+  "fingerprint": "3a2d59ddbccaaff076eec3a447130bd2a8e76ef68ed4cedb5f6db875db40706f",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19960.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19961.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19962.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5341",
+  "source_url": "https://www.esoui.com/downloads/info5341-TrophyTracker.html",
+  "stats": {
+    "downloads": 9,
+    "favorites": 1,
+    "monthly_downloads": 0
+  },
+  "title": "TrophyTracker",
+  "updated_at": 1798678310000,
+  "version": "1.2.3"
+}

@@ -4,7 +4,7 @@ local runtime=GrilloGamepadRuntime
 local em=EVENT_MANAGER
 local ns="GrilloGamepadIndicators"
 local cfg,center,depth,root
-local original,container,anchorX,anchorY
+local original,container,nativeTop,nativeX,anchorY,screenBottom
 local tiles={}
 local S=runtime.Sets
 local rebuild=true
@@ -15,36 +15,44 @@ local function restore()
         container:ClearAnchors()
         for _,point in ipairs(original) do container:SetAnchor(unpack(point,1,5)) end
     end
-    original,container,anchorX,anchorY=nil,nil,nil,nil
+    original,container,nativeTop,nativeX,anchorY,screenBottom=nil,nil,nil,nil,nil,nil
 end
 
+-- Leave ESO in charge unless its default row would sit above the lower bar edge.
 local function placeEffects()
     local c=ZO_BuffDebuffTopLevelSelfContainer or
         (ZO_BuffDebuffTopLevel and ZO_BuffDebuffTopLevel:GetNamedChild("SelfContainer"))
-    if not cfg.moveEffects or not center or not c then restore() return end
-    if c~=container then
-        restore()
+    if not center or not c then restore() return end
+    local bottom=GuiRoot:GetBottom()
+    if container and (container~=c or screenBottom~=bottom) then restore() end
+    if container then
+        local ok,p,r,q,x,y=c:GetAnchor(0)
+        if not ok or p~=TOPLEFT or r~=GuiRoot or q~=TOPLEFT or x~=nativeX or y~=anchorY then
+            -- ESO replaced the anchor. Read the new layout instead of restoring stale coordinates.
+            container,original=nil,nil
+        end
+    end
+    local y=center:GetBottom()+depth+8
+    local top=container and nativeTop or c:GetTop()
+    if not top or top>=y or y+c:GetHeight()>bottom then
+        if container then restore() end
+        return
+    end
+    local offset=y-GuiRoot:GetTop()
+    if container and anchorY==offset then return end
+    if not container then
         local anchors={}
         for i=0,(c.GetNumAnchors and c:GetNumAnchors() or 1)-1 do
-            local ok,p,r,q,x,y=c:GetAnchor(i)
-            if ok then anchors[#anchors+1]={p,r,q,x,y} end
+            local ok,p,r,q,x,v=c:GetAnchor(i)
+            if ok then anchors[#anchors+1]={p,r,q,x,v} end
         end
         if #anchors==0 then return end
-        container,original=c,anchors
+        container,original,nativeTop,screenBottom=c,anchors,top,bottom
+        nativeX=c:GetLeft()-GuiRoot:GetLeft()
     end
-    local ok,p,r,q,x,y=c:GetAnchor(0)
-    local ours=ok and p==TOP and r==GuiRoot and q==TOPLEFT and x==anchorX and y==anchorY
-    local cx=center:GetCenter()
-    local height=math.max(50,c:GetHeight())
-    local left=GuiRoot:GetLeft()
-    local top=GuiRoot:GetTop()
-    local nx=math.floor(cx-left+cfg.effectsX+0.5)
-    local ny=math.floor(math.max(0,math.min(center:GetBottom()+depth+cfg.effectsY,
-        GuiRoot:GetBottom()-height-4)-top)+0.5)
-    if ours and nx==anchorX and ny==anchorY then return end
+    anchorY=offset
     c:ClearAnchors()
-    c:SetAnchor(TOP,GuiRoot,TOPLEFT,nx,ny)
-    anchorX,anchorY=nx,ny
+    c:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,nativeX,offset)
 end
 
 local function makeTile(equipment)
@@ -84,6 +92,7 @@ local function makeTile(equipment)
 end
 local colors={{.55,.55,.55},{1,.77,.14},{.3,1,.35},{.84,.48,1},{1,.25,.15}}
 local function paint(tile,x,y,size,icon,state,caption)
+    x,y=x-(runtime.barDX or 0),y-(runtime.barDY or 0)
     local b=tile.box
     local opacity=(tile.pill and cfg.setOpacity or cfg.balanceOpacity) or 100
     if tile.opacity~=opacity then b:SetAlpha(opacity/100) tile.opacity=opacity end
@@ -176,7 +185,7 @@ local function update()
         local state,value=balance(now)
         targetTile=targetTile or makeTile()
         paint(targetTile,cfg.balanceX,cfg.balanceY,cfg.balanceSize,"/esoui/art/icons/ability_debuff_offbalance.dds",state,value)
-        runtime.Icon(targetTile.box,0)
+        runtime.Icon(targetTile.box,0,nil,false,nil,nil,true)
     elseif targetTile then targetTile.box:SetHidden(true) end
 end
 
@@ -217,7 +226,7 @@ function runtime.IndicatorAnchor(slot,offset)
     end
     center,depth=slot,offset
 end
-function runtime.Indicators(saved,defaults,options)
+function runtime.Indicators(saved,defaults,options,numberColor)
     cfg=saved
     cfg.hiddenSets=nil
     -- Seed once from the previous layout, before the two indicators can move independently.
@@ -227,7 +236,7 @@ function runtime.Indicators(saved,defaults,options)
     if cfg.balanceX==nil then cfg.balanceX=cfg.setX+cfg.setSize+8 end
     if cfg.balanceY==nil then cfg.balanceY=cfg.setY end
     if cfg.balanceSize==nil then cfg.balanceSize=math.floor(cfg.setSize*.8) end
-    cfg.setPositions=cfg.setPositions or {}
+    if type(cfg.setPositions)~="table" then cfg.setPositions={} end
     S.cfg=cfg
     local toggleKey=ns.."Zone"
     em:RegisterForEvent(toggleKey,EVENT_PLAYER_DEAD,function() S.SetSpaulder(false) end)
@@ -246,9 +255,9 @@ function runtime.Indicators(saved,defaults,options)
             min=lo,max=hi,step=step,
             getFunc=function() return cfg[key] end,
             setFunc=function(v)
+                if v==nil then v=defaults[key] end
                 cfg[key]=v
                 if key~="showSets" and key~="showBalance" and key~="setGlow" then
-                    if key=="moveEffects" and not v then restore() end
                     runtime.Request("indicators")
                     return
                 end
@@ -257,15 +266,11 @@ function runtime.Indicators(saved,defaults,options)
                     runtime.Request("indicators")
                     return
                 end
-                if not cfg.moveEffects then restore() end
                 if runtime.visible then hide() show() runtime.Request("indicators") end
             end}
     end
     local directions={L("Arriba"),L("Abajo"),L("Izquierda"),L("Derecha")}
-    options[#options+1]={type="submenu",name=L("Conjuntos y efectos nativos"),controls={
-        field("moveEffects",L("Mover efectos del jugador debajo de las barras")),
-        field("effectsX",L("Efectos · posición horizontal"),-800,800,5),
-        field("effectsY",L("Efectos · separación vertical"),-200,300,2),
+    options[#options+1]={type="submenu",name=L("Conjuntos"),controls={
         field("showSets",L("Mostrar conjuntos con seguimiento")),
         field("setGlow",L("Borde animado de conjuntos")),
         field("setDetails",L("Mostrar datos secundarios de los conjuntos")),
@@ -283,6 +288,17 @@ function runtime.Indicators(saved,defaults,options)
                 end
             end},
     }}
+    if numberColor then
+        local controls=options[#options].controls
+        controls[#controls+1]={type="header",name=L("Colores de conjuntos")}
+        for _,picker in ipairs({
+            numberColor("setActive",L("Activo"),true),
+            numberColor("setCooldown",L("En enfriamiento"),true),
+            numberColor("setReady",L("Disponible"),true),
+            numberColor("setResource",L("Recursos"),true),
+            numberColor("setInactive",L("Barra inactiva"),true),
+        }) do controls[#controls+1]=picker end
+    end
     local selected=1
     local choices={}
     for n=1,14 do choices[n]=L("Icono ")..n end
@@ -292,6 +308,10 @@ function runtime.Indicators(saved,defaults,options)
     end
     local function axis(key,title,lo,hi)
         return {type="slider",name=title,min=lo,max=hi,step=1,
+            default=function()
+                local x,y=S.GroupPosition(selected)
+                return key=="x" and x or y
+            end,
             disabled=function() return not current() end,
             getFunc=function()
                 local t=current()
@@ -303,9 +323,14 @@ function runtime.Indicators(saved,defaults,options)
                 local t=current()
                 if not t then return end
                 local x,y=S.Position(selected,t)
-                local pos={x=x,y=y}
-                pos[key]=value
-                cfg.setPositions[tostring(t.id)]=pos
+                local ax,ay=S.GroupPosition(selected)
+                local id=tostring(t.id)
+                if key=="x" then x=tonumber(value) or ax else y=tonumber(value) or ay end
+                if x==ax and y==ay then
+                    cfg.setPositions[id]=nil
+                else
+                    cfg.setPositions[id]={x=x,y=y}
+                end
                 refresh()
             end}
     end

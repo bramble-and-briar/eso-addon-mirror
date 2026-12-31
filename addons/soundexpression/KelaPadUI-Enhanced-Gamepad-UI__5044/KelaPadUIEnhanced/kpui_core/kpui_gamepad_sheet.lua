@@ -151,13 +151,6 @@ function KelaPadUI.Sheet:SetColumn(index)
 	self.column = zo_clamp(index, 1, #self.columns)
 end
 
--- How far down a column has been drawn, for putting the next block where there
--- is the most room.
-function KelaPadUI.Sheet:GetColumnHeight(index)
-	local column = self.columns[index]
-	return column and column.y or 0
-end
-
 local function GetLowestY(columns)
 	local lowest = 0
 	for _, column in ipairs(columns) do
@@ -470,21 +463,11 @@ end
 
 KelaPadUI.GamepadSheetScreen = ZO_Gamepad_ParametricList_Screen:Subclass()
 
-local function ResolveText(value, ...)
-	if type(value) == "function" then
-		return value(...)
-	elseif type(value) == "number" then
-		return GetString(value)
-	end
-	return value or ""
-end
+local ResolveText = KelaPadUI.ResolveText
 
 -- `name` prefixes every control and names the screen's own scene, ready to push.
 function KelaPadUI.GamepadSheetScreen:New(name, source)
-	local root = CreateTopLevelWindow(name .. "Root")
-	root:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 0, 0)
-	root:SetAnchor(BOTTOMRIGHT, GuiRoot, BOTTOMRIGHT, 0, 0)
-	local control = CreateControlFromVirtual(name, root, "ZO_Gamepad_ParametricList_Screen")
+	local root, control = KelaPadUI.CreateScreenControls(name)
 	local screen = ZO_Object.New(self)
 	screen:Initialize(control, name, root, source)
 	return screen
@@ -506,21 +489,8 @@ function KelaPadUI.GamepadSheetScreen:Initialize(control, name, root, source)
 	detail:SetHidden(true)
 	self.sheet = KelaPadUI.Sheet:New(name .. "Sheet", detail)
 
-	self.fragments = { ZO_FadeSceneFragment:New(control), ZO_FadeSceneFragment:New(detail) }
-	for _, group in ipairs({ FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW, FRAGMENT_GROUP.FRAME_TARGET_GAMEPAD_RIGHT }) do
-		for _, fragment in pairs(group) do
-			self.fragments[#self.fragments + 1] = fragment
-		end
-	end
-	self.fragments[#self.fragments + 1] = GAMEPAD_NAV_QUADRANT_1_BACKGROUND_FRAGMENT
-	self.fragments[#self.fragments + 1] = GAMEPAD_NAV_QUADRANT_2_3_4_BACKGROUND_FRAGMENT
-	self.fragments[#self.fragments + 1] = MINIMIZE_CHAT_FRAGMENT
-	self.fragments[#self.fragments + 1] = GAMEPAD_MENU_SOUND_FRAGMENT
-
 	local scene = ZO_Scene:New(name, SCENE_MANAGER)
-	for _, fragment in ipairs(self.fragments) do
-		scene:AddFragment(fragment)
-	end
+	KelaPadUI.AddScreenFragments(scene, ZO_FadeSceneFragment:New(control), ZO_FadeSceneFragment:New(detail), GAMEPAD_NAV_QUADRANT_2_3_4_BACKGROUND_FRAGMENT)
 	scene:RegisterCallback("StateChange", function(oldState, newState)
 		self:OnStateChanged(scene, newState)
 	end)
@@ -604,14 +574,8 @@ function KelaPadUI.GamepadSheetScreen:GetPageAction(index)
 	if not (record and page and page.Actions) then
 		return nil
 	end
-	local ok, actions = pcall(page.Actions, self.source, record)
-	if not ok then
-		if KelaPadUI.log then
-			KelaPadUI.log:Warn("Sheet page actions failed: %s", tostring(actions))
-		end
-		return nil
-	end
-	return type(actions) == "table" and actions[index] or nil
+	local actions = page.Actions(self.source, record)
+	return actions and actions[index]
 end
 
 function KelaPadUI.GamepadSheetScreen:PerformUpdate()
@@ -670,18 +634,14 @@ function KelaPadUI.GamepadSheetScreen:RenderSheet()
 	else
 		local page = self:GetPages()[self.pageIndex]
 		if page then
-			local ok, err = pcall(page.Build, self.source, sheet, record)
-			if not ok and KelaPadUI.log then
-				KelaPadUI.log:Warn("Sheet page failed: %s", tostring(err))
-			end
+			page.Build(self.source, sheet, record)
 		end
 	end
 	sheet:Finish()
 end
 
 function KelaPadUI.GamepadSheetScreen:OnTargetChanged()
-	self:RenderSheet()
-	self:RefreshKeybinds()
+	self:Rerender()
 end
 
 function KelaPadUI.GamepadSheetScreen:RefreshList()

@@ -142,6 +142,24 @@ local function CreateSettingsPanel()
     AddColor(panel, library, "Buff border color", "buffDebuffFrames", "buffFrameColor")
     AddCheckbox(panel, library, "Enable debuff frames", "buffDebuffFrames", "debuffsEnabled")
     AddColor(panel, library, "Debuff border color", "buffDebuffFrames", "debuffFrameColor")
+
+    AddSection(panel, library, "Brightness Bug Workaround",
+        "Save your preferred brightness in this addon and apply it once after login.")
+    AddCheckbox(panel, library, "Enable Brightness Bug Workaround", "brightnessWorkaround", "enabled")
+    panel:AddSetting({
+        type = library.ST_BUTTON,
+        label = "Save Current Brightness",
+        buttonText = "Save Current Brightness",
+        clickHandler = function()
+            ESOAddonTesting.Brightness.SaveCurrent()
+        end,
+    })
+    panel:AddSetting({
+        type = library.ST_LABEL,
+        label = function()
+            return ESOAddonTesting.Brightness.GetSavedBrightnessLabel()
+        end,
+    })
 end
 
 local function CopyColor(color)

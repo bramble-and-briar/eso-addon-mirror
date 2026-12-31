@@ -10,6 +10,15 @@ HQ.Shop = P
 local EV, DAY, LISTED = "HousersQuartermasterShop", 86400, 5
 local SOON = 8             -- weeks: he advises waiting only when a piece should be back this soon
 local FINDS = 8            -- finds named per page at a trader
+local DEAR = 1000          -- gold: below this he does not lecture you about a piece you once found yourself
+-- in the tooltip, from this many of a piece on
+local QUIPS = {
+    { 100, "I have stopped asking what they are for." },
+    { 50, "We could pave a road with them." },
+    { 25, "I believe they are breeding." },
+    { 10, "I mention it only because you are holding your purse." },
+}
+local MERRY = 5            -- from this many on: "...and that would be your 12th rock."
 local LOW = 5              -- a found-only piece is worth a word when you keep no more than this
 local lastWord, toldNoNotes, hooked
 local pointed = {}         -- rare finds he has already pointed out since you logged in
@@ -104,9 +113,10 @@ end
 
 function P.Look()
     if not HQ.Setup.IsDone() then return end
-    local found, seen, sold = {}, {}, 0
+    local found, seen, sold, wares = {}, {}, 0, 0
     for i = 1, GetNumStoreItems() do
         local id, name = StorePiece(i)
+        if id then wares = wares + 1 end
         if id and not seen[id] then
             seen[id] = true
             sold = sold + 1
@@ -114,7 +124,9 @@ function P.Look()
             if total > 0 then found[#found + 1] = { name = name, places = places, total = total } end
         end
     end
-    if sold == 0 then return end           -- not a furnisher
+    -- not a furnisher. Crafting merchants keep a trophy or two among their wares, and you are there for your
+    -- writs or to sell: he speaks up only when at least half of the counter is furnishings. The tooltip stays.
+    if sold == 0 or wares < GetNumStoreItems() / 2 then return end
     if not HQ.sv.keep and not toldNoNotes then
         toldNoNotes = true
         Print(HQ.Say("shopnonotes"))
@@ -174,6 +186,9 @@ local function Luxury(id)
     local found = lux[id]
     if not found then return nil end
     local gold, last = found[1], found[2]
+    -- seen on his counter since, at the same price: the notes from your own visit are newer than the list
+    local sold = HQ.Past.Sold(id)
+    if sold and sold.gold == gold and sold.day > last then last = sold.day - (sold.day - 1) % 7 end
     if last == 0 then return gold end
     local month, _, year = Date(last)
     local when, today = month .. " " .. year, math.floor(GetTimeStamp() / DAY)
@@ -184,27 +199,61 @@ local function Luxury(id)
     return gold, when, dueMonth .. " " .. dueDate, math.max(0, (due - today) / 7)
 end
 
+-- 1st, 2nd, 3rd, 11th, 12th, 23rd
+local function Nth(n)
+    local tens, ones = n % 100, n % 10
+    if tens >= 11 and tens <= 13 then return n .. "th" end
+    return n .. (ones == 1 and "st" or ones == 2 and "nd" or ones == 3 and "rd" or "th")
+end
+P.Nth = Nth
+
+-- a word about how many you have; below 25 the two remarks take turns, by number
+local function Quip(id, total)
+    if total >= MERRY and total < 25 and (total < 10 or total % 2 == 1) then
+        local name = GetItemLinkName("|H1:item:" .. id .. ":1:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h")
+        name = name and name ~= "" and zo_strformat("<<1>>", name) or "one of these"
+        return "...and that would be your " .. Nth(total + 1) .. " " .. name .. ". The more the merrier, I say!"
+    end
+    for _, q in ipairs(QUIPS) do
+        if total >= q[1] then return q[2] end
+    end
+end
+P.Quip = Quip
+
 -- under the piece you point at
 local function Under(tooltip, id, trader)
     if not id then return end
     local places, total = Kept(id)
     local kind = Found(id)
+    local past, sold = HQ.Past.Words(id), trader and HQ.Past.Sold(id)
     -- at a trader "none" is worth knowing too, but only if he has notes to say it from
-    if total == 0 and not kind and not (trader and (HQ.sv.keep or Luxury(id))) then return end
+    if total == 0 and not kind and not past and not sold and not (trader and (HQ.sv.keep or Luxury(id))) then return end
     local line
     if total > 0 then
         local days = Age()
         line = Words(places) .. (days and " (my notes are " .. HQ.Plural(days, "day", "days") .. " old)" or "")
     elseif HQ.sv.keep then line = "None in our storage" end
-    if kind then line = (line and line .. ". " or "") .. "It comes " .. HOW[kind] .. "." end
+    local function Add(words)
+        if line and not line:find("[%.%)]$") then line = line .. "." end
+        line = (line and line .. " " or "") .. words
+    end
+    if past then Add(past) elseif kind then Add("It comes " .. HOW[kind] .. ".") end
     local gold, when, due, weeks = Luxury(id)
     if trader and gold then
-        line = (line and line .. ". " or "") .. "The luxury furnisher asks " .. ZO_CommaDelimitNumber(gold) .. " gold"
-            .. (when and ", last in " .. when or "") .. "."
+        Add("The luxury furnisher asks " .. ZO_CommaDelimitNumber(gold) .. " gold" .. (when and ", last in " .. when or "") .. ".")
         if due and P.TellsDue() then
             line = line .. " " .. (weeks == 0 and "He may well have it this weekend." or "I expect him to have it again around " .. due .. ".")
         end
     end
+    if sold and sold.gold ~= gold then
+        local month, date = Date(sold.day)
+        Add((sold.by or "A merchant") .. " asked " .. ZO_CommaDelimitNumber(sold.gold) .. " gold"
+            .. (sold.zone and " in " .. sold.zone or "") .. " on " .. month .. " " .. date .. ".")
+    end
+    if not line then return end
+    -- the same words for the same number: a tooltip is drawn again and again
+    local quip = Quip(id, total)
+    if quip then Add(quip) end
     ZO_Tooltip_AddDivider(tooltip)
     tooltip:AddLine("Quartermaster: " .. line, "ZoFontGame", 0.77, 0.64, 0.35)
 end
@@ -227,16 +276,17 @@ function P.Browse()
     for i = 1, (GetTradingHouseSearchResultsInfo()) do
         local id, link = TraderPiece(i)
         local kind = id and Found(id)
+        local mine = id and HQ.Past.Found(id)
         local gold, _, due, weeks
         if id then gold, _, due, weeks = Luxury(id) end
         local each = id and select(10, GetTradingHouseSearchResultItemInfo(i)) or 0
         if id and not pointed[id] and (kind == "fishing" or kind == "theft" or kind == "harvest"
-            or kind and GetItemLinkDisplayQuality(link) >= ITEM_DISPLAY_QUALITY_ARCANE or gold) then
+            or kind and GetItemLinkDisplayQuality(link) >= ITEM_DISPLAY_QUALITY_ARCANE or gold or mine) then
             if at[id] then at[id].each = math.min(at[id].each, each)
             else
                 local _, total = Kept(id)
                 if total <= LOW or gold then
-                    at[id] = { id = id, link = link, kind = kind, gold = gold, due = due, weeks = weeks, each = each, total = total }
+                    at[id] = { id = id, link = link, kind = kind, mine = mine, gold = gold, due = due, weeks = weeks, each = each, total = total }
                     finds[#finds + 1] = at[id]
                 end
             end
@@ -250,13 +300,22 @@ function P.Browse()
         if a.each ~= b.each then return a.each < b.each end
         return a.id < b.id
     end)
-    Print(HQ.Say("finds"))
+    -- a piece you once found yourself, at a price worth a remark: that is what he opens with
+    local own
+    for i = 1, math.min(#finds, FINDS) do
+        local f = finds[i]
+        if f.mine and f.each >= DEAR and (not own or f.each > own.each) then own = f end
+    end
+    if own then
+        Print(HQ.Say("own" .. HQ.Past.Word(own.mine), { item = zo_strformat("<<1>>", GetItemLinkName(own.link)), gold = ZO_CommaDelimitNumber(zo_round(own.each)) .. " gold" }))
+    else Print(HQ.Say("finds")) end
     for i, f in ipairs(finds) do
         pointed[f.id] = true
         if i <= FINDS then
-            d("  " .. f.link .. (f.kind and " " .. HOW[f.kind] or "") .. ", " .. ZO_CommaDelimitNumber(zo_round(f.each)) .. " gold each. "
+            d("  " .. f.link .. (f.kind and not f.mine and " " .. HOW[f.kind] or "") .. ", " .. ZO_CommaDelimitNumber(zo_round(f.each)) .. " gold each. "
                 .. (f.gold and (f.bargain and "|c7FD67FLess than the luxury furnisher,|r who asks " or "The luxury furnisher asks ") .. ZO_CommaDelimitNumber(f.gold) .. ". " or "") .. "We have "
                 .. (f.total == 0 and "none." or f.total <= LOW and "only " .. f.total .. "." or f.total .. ".")
+                .. (f.mine and " " .. HQ.Past.Words(f.id) or "")
                 .. (f.due and P.TellsDue() and f.weeks <= SOON and f.each > f.gold
                     and (f.weeks == 0 and " I would look there first: he may well have it this weekend."
                         or " I would wait: he should have it again around " .. f.due .. ".") or ""))

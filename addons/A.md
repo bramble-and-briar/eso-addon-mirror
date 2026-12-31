@@ -236,6 +236,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Anti Dismount](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/Anti-Dismount__1da0a275-fc2d-43cc-869f-a8103095dc29) | Dolgubon | Console | — |
 | [Anti Dismount](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/Anti-Dismount__4570) | Dolgubon | PC / Mac | 1.0.1 |
 | [Anti Market Popup](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SDPhantom/Anti-Market-Popup__2042) | SDPhantom | PC / Mac | 1.1 |
+| [AntiCorruptAddon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/AntiCorruptAddon__c30c2fdc-ff56-4793-a66f-5b3d5adb2ea0) | j3ss. | Console | — |
 | [AntiDK](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/AntiDK__1f552d57-81fb-407f-b9f2-f45228e2a171) | Vixen_Hunny | Console | — |
 | [AntiDK2](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/AntiDK2__282c4ce3-9c61-409b-913c-b7bec357586d) | Vixen_Hunny | Console | — |
 | [Antiquarian's Codex](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xbutch/Antiquarian-s-Codex__09fedb91-c1d9-4f3b-8882-b8c9e36bda36) | xbutch | Console | — |
@@ -243,7 +244,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [AntiquitiesTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/aronsini/AntiquitiesTracker__4172) | aronsini | PC / Mac | 1.0 |
 | [Antiquity Atlas](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TjeEmpejoj/Antiquity-Atlas__5066) | TjeEmpejoj | PC / Mac | 0.15.1 |
 | [Antiquity Compare Keybind](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mandemikc/Antiquity-Compare-Keybind__4667) | Mandemikc | PC / Mac | 1.2.2 |
-| [Antiquity Curator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mawneer/Antiquity-Curator__5286) | mawneer | PC / Mac | 1.0.0 |
+| [Antiquity Curator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mawneer/Antiquity-Curator__5286) | mawneer | PC / Mac | 1.1.0 |
 | [Antiquity Deal Intel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thevoidcousine/Antiquity-Deal-Intel__4401) | thevoidcousine | PC / Mac | 2.0.0 |
 | [Antiquity Digging Turn Counter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/Antiquity-Digging-Turn-Counter__3006) | kawamonkey | PC / Mac | 1.0 |
 | [Antiquity Lead Expiry Warnings](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mccalli/Antiquity-Lead-Expiry-Warnings__3813) | mccalli | PC / Mac | 1.0.8 |
@@ -360,6 +361,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Atlas Mini Map](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheGreyWolf98/Atlas-Mini-Map__56cfaf14-f344-4808-bed0-fa69138769fd) | TheGreyWolf98 | Console | — |
 | [Atronach refresh](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Risers/Atronach-refresh__2607) | Risers | PC / Mac | 1.0.0 |
 | [Attribute Bar Spacing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/msetten/Attribute-Bar-Spacing__52520d7f-b02f-4dd5-a337-d24e924354c9) | msetten | Console | — |
+| [Attunable Station Checklist](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Attunable-Station-Checklist__98f32493-8e63-4605-9227-5c890ee9df98) | clubwratt | Console | — |
 | [Auction Looter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/jhessin/Auction-Looter__3588) | jhessin | PC / Mac | 1.0 |
 | [Audible Fish Bite](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/otac0n/Audible-Fish-Bite__3477) | otac0n | PC / Mac | 1.0 |
 | [Audio Control](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Phinix/Audio-Control__1390) | Phinix | PC / Mac | 1.19 |
@@ -375,7 +377,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Auto Accept Duel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/GhostGat/Auto-Accept-Duel__3468) | GhostGat | PC / Mac | 1.0 |
 | [Auto Accept Next Writ](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Auto-Accept-Next-Writ__5085) | Schrodi | PC / Mac | 1.2.1 |
 | [Auto Banish Pets/Assistants/Companions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tdenc/Auto-Banish-Pets-Assistants-Companions__3099) | tdenc | PC / Mac | 0.8.0 |
-| [Auto Category - Revised](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shadowfen/Auto-Category---Revised__2300) | Shadowfen | PC / Mac | 4.7.2 |
+| [Auto Category - Revised](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shadowfen/Auto-Category---Revised__2300) | Shadowfen | PC / Mac | 4.7.3 |
 | [Auto Category - Revised plugin for CraftStore FoA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/rufusredbeard/Auto-Category---Revised-plugin-for-CraftStore-FoA__2535) | rufusredbeard | PC / Mac | 2.17 |
 | [Auto Category - Revised plugin for Research Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saenic/Auto-Category---Revised-plugin-for-Research-Assistant__2742) | Saenic | PC / Mac | 1.0 |
 | [Auto Complete](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/Auto-Complete__e1ed5f61-10b6-43bf-baaf-3da81a8c26a3) | Dolgubon | Console | — |

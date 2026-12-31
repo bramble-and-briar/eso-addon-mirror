@@ -29,7 +29,7 @@ function Y.SlotKey(bag, slot) return Key(GetItemId(bag, slot), IsItemBound(bag, 
 -- ---------------------------------------------------------------- what your stores have room for
 -- Written down whenever stock is taken, because your chests may not be readable from here.
 
-function Y.NoteStores(homes, kinds, open)
+function Y.NoteStores(homes, kinds, open, swaps)
     -- keys: the exact kind, as the game stacks it. Two pieces can share a name and number and still not stack,
     -- so the guild warehouse goes by this; placed pieces only show their number, so storehouses go by the other.
     local room, to, keys = {}, {}, {}
@@ -38,17 +38,18 @@ function Y.NoteStores(homes, kinds, open)
         local link = kinds[key] and kinds[key].link
         if link and home.room > 0 then room[link], to[link] = home.room, home.to end
     end
-    HQ.sv.stores = { time = GetTimeStamp(), room = room, to = to, keys = keys, open = open or 0 }
+    HQ.sv.stores = { time = GetTimeStamp(), room = room, to = to, keys = keys, open = open or 0, swaps = swaps or 0 }
 end
 
 -- What could leave a storehouse, in this order: onto a stack at home, into a space that is open at home, and
--- into a space of the guild warehouse. Bound pieces come first, because only your home can take them; then the
--- kinds with the most pieces, so that it empties fastest. list = { { key, name, loose } }; returns { key = { stack, open, guild } }.
+-- into a space of the guild warehouse. Kinds with several pieces come first, because in a chest they share one space; then
+-- bound ones, because only your home can take them; then the most pieces. What is left of a kind with several may still swap
+-- with a single piece in a chest. list = { { key, name, loose } }; returns { key = { stack, open, guild, swap } }.
 local STACK = 100
 function Y.Fit(list)
     local stores, fit = HQ.sv.stores, {}
     if not stores then return fit end
-    local open, guildFree = stores.open or 0, 0
+    local open, guildFree, swaps = stores.open or 0, 0, stores.swaps or 0
     local notes = HQ.Warehouse.Notes()
     if notes and notes.free then
         guildFree = notes.free
@@ -60,12 +61,13 @@ function Y.Fit(list)
     for _, kind in ipairs(list) do if kind.loose > 0 then order[#order + 1] = kind end end
     table.sort(order, function(a, b)
         local x, y = a.key:sub(-1) == "b", b.key:sub(-1) == "b"
+        if (a.loose > 1) ~= (b.loose > 1) then return a.loose > 1 end
         if x ~= y then return x end
         if a.loose ~= b.loose then return a.loose > b.loose end
         return a.key < b.key
     end)
     for _, kind in ipairs(order) do
-        local left, f = kind.loose, { stack = 0, open = 0, guild = 0 }
+        local left, f = kind.loose, { stack = 0, open = 0, guild = 0, swap = 0 }
         f.stack = math.min(left, stores.room[kind.key] or 0)
         left = left - f.stack
         while left > 0 and open > 0 do
@@ -77,6 +79,10 @@ function Y.Fit(list)
                 local n = math.min(left, STACK)
                 guildFree, left, f.guild = guildFree - 1, left - n, f.guild + n
             end
+        end
+        while left > 1 and swaps > 0 do
+            local n = math.min(left, STACK)
+            swaps, left, f.swap = swaps - 1, left - n, f.swap + n
         end
         if left < kind.loose then fit[kind.key] = f end
     end
@@ -123,7 +129,7 @@ function Y.Count()
     for _, p in ipairs(asked) do kinds[p.key].loose = kinds[p.key].loose - 1 end
     local fit, take = Y.Fit(list), {}
     for _, p in ipairs(asked) do kinds[p.key].loose = kinds[p.key].loose + 1 end
-    for _, why in ipairs({ "stack", "open", "guild" }) do       -- a full pack stops him: the surest places come first
+    for _, why in ipairs({ "stack", "open", "swap", "guild" }) do       -- a full pack stops him: the surest places come first
         for _, p in ipairs(loosies) do
             local f = fit[p.key]
             if not p.why and not p.fetch and f and f[why] > 0 then
@@ -281,8 +287,24 @@ local function Stands(p)
     return name ~= nil and name ~= "" and PieceKey(p.id) == p.key
 end
 
+-- The housing editor has a "Retrieve To" setting: pieces may go straight to a chest or the vault. He needs them in your
+-- pack, so he sets it for as long as he works, and then back to what you had chosen.
+local yours
+local function IntoPack()
+    local bag = HousingEditorGetRetrieveToBag()
+    if bag ~= BAG_BACKPACK then
+        yours = yours or bag
+        HousingEditorSetRetrieveToBag(BAG_BACKPACK)
+    end
+end
+local function AsYouHadIt()
+    if yours then HousingEditorSetRetrieveToBag(yours) end
+    yours = nil
+end
+
 local function Finish(why)
     EVENT_MANAGER:UnregisterForUpdate(EV)
+    AsYouHadIt()
     local done = job
     job = nil
     if not done then return end
@@ -303,6 +325,7 @@ local function Finish(why)
         end
     end
     if done.plain then HQ.Toons.Note() end
+    if done.taken > 0 and not done.asked then line = line .. " " .. HQ.Say("backhint") end
     Say(line)
     Show(line, "Very good", Y.Hide)
     HQ.Circle.Refresh()
@@ -318,6 +341,7 @@ local function Tick()
     local now, w = GetFrameTimeMilliseconds(), job.waiting
     if w then
         if not Stands(w) then
+            if w.note then w.note.got = true end
             if Carried(w.key) > w.before then
                 job.waiting = nil
                 if w.fetch and job.asked then HQ.Fetch.Got(job.house, w.fetch, w.name, 1) end
@@ -330,6 +354,8 @@ local function Tick()
             end
         elseif now - w.since > TIMEOUT_MS then
             job.waiting = nil
+            -- it has not moved, or not yet: the game can be slow and hand it over later. So the note stays, unconfirmed,
+            -- and HQ.Back looks whether the piece still stands there before it believes it.
             job.refused = job.refused + 1
             if job.refused >= 3 then return Finish("yardrefused") end
         end
@@ -342,7 +368,9 @@ local function Tick()
     if job.odd[p.key] or not Stands(p) or IsLinked(p.id) then return end      -- moved or taken since he counted
     if GetNumBagFreeSlots(BAG_BACKPACK) <= SPARE then return Finish("yardfull") end
     p.before, p.since = Carried(p.key), now
+    p.note = HQ.Back.Note(job.house, p.id, p.key)      -- where it stood, for "Put it back"
     job.waiting, job.nextAt = p, now + GAP_MS
+    IntoPack()
     local result = HousingEditorRequestRemoveFurniture(p.id)
     if result ~= nil and result ~= HOUSING_REQUEST_RESULT_SUCCESS then p.since = now - TIMEOUT_MS end
 end
@@ -350,7 +378,7 @@ end
 function Y.Collect(take, asked, plain)       -- asked: only the pieces on your list, and they stay in your pack
     local house = Y.Here()
     if job or not house or IsHouseListed(house) then return end
-    if HQ.job or HQ.sort or HQ.Circle.IsBusy() or HQ.Piles.IsBusy() then return Show(HQ.Say("yardlater"), "Very good", Y.Hide) end
+    if HQ.job or HQ.sort or HQ.Circle.IsBusy() or HQ.Piles.IsBusy() or HQ.Back.IsBusy() then return Show(HQ.Say("yardlater"), "Very good", Y.Hide) end
     if GetNumBagFreeSlots(BAG_BACKPACK) <= SPARE then return Show(HQ.Say("sortnoroom"), "Very good", Y.Hide) end
     job = { house = house, list = take, asked = asked, plain = plain, index = 0, taken = 0, refused = 0, odd = {} }
     HQ.Piles.Learn()                 -- how big everything is, for when it is set out again
@@ -359,14 +387,14 @@ function Y.Collect(take, asked, plain)       -- asked: only the pieces on your l
     EVENT_MANAGER:RegisterForUpdate(EV, TICK_MS, Tick)
 end
 
-function Y.IsBusy() return job ~= nil or HQ.Piles.IsBusy() end
+function Y.IsBusy() return job ~= nil or HQ.Piles.IsBusy() or HQ.Back.IsBusy() end
 function Y.IsWaiting() return waiting == true end
 
 -- ---------------------------------------------------------------- arriving
 
 -- asked: you pressed the button, so he answers even when there is nothing to do
 function Y.Report(asked, noList)
-    if job or HQ.Piles.IsBusy() or not HQ.Setup.IsDone() then return end
+    if job or HQ.Piles.IsBusy() or HQ.Back.IsBusy() or not HQ.Setup.IsDone() then return end
     local book, take, wanted, names = Y.Count()
     if not book then return end
     local house = Y.Here()
@@ -386,7 +414,7 @@ function Y.Report(asked, noList)
         line = line .. " " .. HQ.Say("yardnothing")
     else
         local full, short = "", ""
-        for _, w in ipairs({ { "stack", "yardmatch" }, { "open", "yardopen" }, { "guild", "yardguild" } }) do
+        for _, w in ipairs({ { "stack", "yardmatch" }, { "open", "yardopen" }, { "swap", "yardswap" }, { "guild", "yardguild" } }) do
             local some = {}
             for _, p in ipairs(take) do if p.why == w[1] then some[#some + 1] = p end end
             if #some > 0 then

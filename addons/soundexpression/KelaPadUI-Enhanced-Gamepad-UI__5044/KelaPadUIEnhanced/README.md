@@ -9,6 +9,18 @@
 
 ## At a glance
 
+New in 3.2.2: Group Finder notifications. Choose the groups you are looking
+for, and a chat message, an on-screen notification, or both tell you when one is posted
+and which roles it still needs. The link in the chat message opens the group in the
+Group Finder, ready to join. The Sets browser is rebuilt: it lists 25 sets that were
+missing, leaves out six that left the game, and works like the other tables, which now
+have one button to clear all filters. And your previous listings are easier to read.
+
+New in 3.2.1: seasonal events such as the New Life Festival on the dashboard, with the
+time left when the dates are known; completed Tamriel Tomes challenges claimed for you;
+a table of what changes your companions' rapport; Undaunted pledges recognized in every
+game language; and a separate setting for recording Infinite Archive fights.
+
 New in 3.2.0: a dungeon finder that shows each dungeon's style pages, monster set,
 armor sets, and achievements, and colors the dungeons you have a pledge for; a
 setting for crafting favorites and Products; trade history, companion progress, and
@@ -61,7 +73,7 @@ alone, and they are used together when installed.
 2. Delete the old `KelaPadUI`, `KelaPadUIBuyingData`, and `KelaPadUIListingData`
    folders from `Documents/Elder Scrolls Online/live/AddOns/` if they exist.
    KelaPadUI Enhanced refuses to start while the original is installed, because
-   both use the same settings file.
+   the two cannot run together.
 3. Copy the `KelaPadUIEnhanced` folder into:
    `Documents/Elder Scrolls Online/live/AddOns/`
 4. Install `LibSets` and any optional add-ons you want to use.
@@ -72,12 +84,9 @@ Minion and ESOUI installations use the same folder layout.
 
 ### Upgrading from the original KelaPadUI
 
-Settings and trading history are preserved: the original's `kpuiSavedVariables`
-move to this add-on's own `KelaPadUIEnhanced_SV` on the first load. The add-on
-deliberately does not declare the removed
-`kpuiSavedVariablesBuyingData` and `kpuiSavedVariablesListingData` files, so
-buying and listing history recorded by the old companion add-ons is not
-imported. Export anything you need from them before deleting those folders.
+Settings and trading history from the original are not imported: this add-on
+starts with its own settings. The same goes for an update from a version of
+KelaPadUI Enhanced before 3.0.2; install 3.2.1 first to keep them.
 
 ## Features
 
@@ -99,8 +108,18 @@ imported. Export anything you need from them before deleting those folders.
 
 ### Sets browser
 
-- Adds a dedicated gamepad sets browser to the main menu.
-- Browses set bonuses and set pieces using `LibSets` data.
+- Adds a dedicated gamepad sets browser to the main menu, with every set `LibSets`
+  knows that is still in the game.
+- Filters on the left: a search (names, bonuses, locations, drop mechanics), source,
+  obtainable items, possible bonuses, binding, location, and DLC. The filters in use
+  show above the table, and one button clears them all.
+- The table lists each set's name, what it is made of, its type, where it drops, and
+  its DLC. Every column sorts from its header, or with L1 and R1.
+- The tooltip shows the set's bonuses and how to get it. Compare puts another set's
+  bonuses beside it.
+- Select opens the set's window: open one of its places on the map or, for sets that
+  do not bind when picked up, choose a quality, preview the pieces beside what you
+  wear, and put links to them in your chat box.
 - Can be hidden from the main menu with its own setting.
 
 ### Item set search
@@ -194,6 +213,18 @@ imported. Export anything you need from them before deleting those folders.
   recognised by quest and dungeon, so they work in every game language.
 - `/pledges` (or `/pledge`) prints the current pledge status in chat.
 
+### Group Finder notifications
+
+- Notifications in the Group Finder menu watches for the groups you are looking for.
+  Turn on each category you want (dungeons, arenas, trials, and so on) and set its
+  filters, as you would for Find Group.
+- When a matching group is posted, you get a chat message that only you see, an
+  on-screen notification, or both. They show the roles the group still needs, and
+  the link in the chat message opens the group in the Group Finder so you can join.
+- Choose how often to search, from every 10 seconds to every 5 minutes, and whether
+  to be told while you are in a group.
+- Turn it off with Group Finder notifications.
+
 ### Tamriel Tomes challenges
 
 - Claims a Tomes challenge as soon as it can be claimed, so the claim prompt does
@@ -244,9 +275,10 @@ about once a minute while the panel stays open.
   with the time left in its event or season, plus active seasonal events such as
   the New Life Festival or the Night Market and any additional promotional
   campaigns. A seasonal event shows its time left when its dates are known. The
-  dates come with each add-on update; to get newly announced ones sooner, run
-  `DownloadEventDates.bat` (Windows) or `DownloadEventDates.sh` (Mac and Linux)
-  in the add-on folder, then `/reloadui`.
+  dates come with each add-on update; to get newly announced ones sooner, save
+  [DownloadEventDates.bat](https://github.com/delli007/KelaPadUIEnhanced/blob/master/DownloadEventDates.bat) (Windows) or
+  [DownloadEventDates.sh](https://github.com/delli007/KelaPadUIEnhanced/blob/master/DownloadEventDates.sh) (Mac and Linux)
+  from GitHub into the add-on folder, run it, then type `/reloadui`.
 - **Character** - ESO Plus status, level, Champion Points, PvP rank, research
   progress with the time to the next research completion, skill points, and
   skyshards.
@@ -292,8 +324,8 @@ for any character on the server you are playing.
 
 - Three gamepad screens, one for each add-on, in the KelaPadUI² menu. Each
   appears only while its add-on is installed. L1 and R1 switch between an
-  add-on's pages. The filters (search first) are on the left and the table
-  fills the right.
+  add-on's pages. The filters (search first) are on the left, with one button to
+  clear them all, and the table fills the right.
 - Right on the D-pad moves into the table. Up from the first row selects the
   column headers; A sorts by the selected column, and again reverses it. LT
   and RT jump to the first and last row. B returns to the filters.
@@ -375,7 +407,7 @@ for any character on the server you are playing.
   Major Sorcery, Major Savagery and Major Prophecy. Debuffs your group puts on
   an enemy count toward your penetration and critical damage like your own.
 - Buffs and debuffs are recognised in every game language.
-- PvE fights are recorded one by one: group dungeons, trials, arenas, the
+- PvE fights are recorded one by one: group dungeons, trials, arenas,
   and houses with Record PvE fights, the Infinite Archive with Record Infinite
   Archive fights, and the open world, delves, and public dungeons with Record
   overland fights (off by default). A
@@ -401,7 +433,8 @@ for any character on the server you are playing.
   table.
 - The table lists each item with its icon, type, quality, level, how many
   characters know it, and whether the selected character does. Every column
-  sorts from its header, and the item's tooltip shows on the right.
+  sorts from its header, or with L1 and R1, and the item's tooltip shows on the
+  right.
 
 ### PersonalAssistant integration
 
@@ -474,7 +507,8 @@ for any character on the server you are playing.
 All settings live in the KelaPadUI section of the gamepad settings menu. They are
 stored account-wide in `KelaPadUIEnhanced_SV`.
 
-- Feature toggles for companion info, dungeon finder, chat tools, map rally,
+- Feature toggles for companion info, dungeon finder, Group Finder notifications,
+  chat tools, map rally,
   additional gamepad filters, crafting favorites and Products, Tome challenge
   auto-claim, antiquity lead
   details, main-menu quick access, the dashboard, PersonalAssistant junk and
@@ -544,10 +578,10 @@ Include the add-on version from the listing or `changelog.txt`, your platform
 
 - `docs/SETTINGS.md` - settings model, IDs, and how to add or retire a setting.
 - `docs/TRADING_HOUSE.md` - trading modules, history storage, and test checklist.
-- `docs/MAINTENANCE.md` - structure, load order, and update workflow.
-- `docs/DEVELOPMENT_NOTES.md` - conventions, invariants, and common pitfalls.
+- `AGENTS.md` - rules, layout and commands for working on the add-on.
+- `docs/DEVELOPMENT_NOTES.md` - common pitfalls, how the features work, and in-game checks.
 - `docs/RELEASING.md` - packaging, GitHub Actions, and ESOUI upload.
-- `TODO.md` - deferred work and rated candidate enhancements.
+- `TODO.md` - open work.
 - `changelog.txt` - release history.
 - `.claude/factory/README.md` - the agent factory used to develop and check this add-on.
 <!-- /bbcode-skip -->

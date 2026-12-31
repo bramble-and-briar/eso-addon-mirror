@@ -1,15 +1,20 @@
 -- Lua 5.1: real addon handlers, mocked ESO controls/hotbars/scenes/events.
-local function setup(hud, ready, enabled, bootOnly, legacy)
+local function setup(hud, ready, enabled, bootOnly, legacy, seed, withSettings)
     local env={hud=hud,ready=ready,textures=true,active=1,now=1000,gcd=0,controls={},events={},updates={},messages={}}
     HOTBAR_CATEGORY_PRIMARY,HOTBAR_CATEGORY_BACKUP=1,2
     CT_CONTROL,CT_TEXTURE,CT_LABEL,DT_HIGH,CENTER,TOP,TEXT_ALIGN_CENTER=1,2,3,4,5,6,7
     CT_BACKDROP,DL_BACKGROUND=8,9
+    TOPLEFT,TOPRIGHT,TEXT_ALIGN_LEFT,TEXT_ALIGN_RIGHT,MOUSE_BUTTON_INDEX_LEFT=10,11,12,13,1
     EVENT_ADD_ON_LOADED,EVENT_PLAYER_ACTIVATED,EVENT_HOTBAR_SLOT_UPDATED=10,11,12
     EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED,EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED=13,14
     EVENT_ACTION_SLOT_ABILITY_USED,EVENT_RETICLE_TARGET_CHANGED,EVENT_PLAYER_COMBAT_STATE=15,16,17
     EVENT_PLAYER_DEAD,EVENT_PLAYER_DEACTIVATED,EVENT_PLAYER_ALIVE=18,19,20
     SCENE_FRAGMENT_SHOWN="shown"
     GuiRoot={};SLASH_COMMANDS={};LibHarvensAddonSettings=nil
+    if withSettings then
+        LibHarvensAddonSettings={ST_CHECKBOX=1,ST_BUTTON=2,ST_SLIDER=3,
+            AddAddon=function() return {AddSettings=function(_,settings) env.settings=settings end} end}
+    end
     local slots={
         [1]={[3]=118680,[4]=117690,[5]=118764,[6]=117624,[8]=9999},
         [2]={[3]=38745,[4]=9998,[5]=40382,[6]=38788}}
@@ -35,6 +40,7 @@ local function setup(hud, ready, enabled, bootOnly, legacy)
     ZO_SavedVars={NewAccountWide=function(_,_,_,_,defaults)
         if enabled~=nil then defaults.enabled=enabled end
         if not legacy then defaults.hudVersion=1 end
+        for key,value in pairs(seed or {}) do defaults[key]=value end
         env.saved=defaults
         return defaults
     end}
@@ -44,6 +50,16 @@ local function setup(hud, ready, enabled, bootOnly, legacy)
     function controlMethods:SetText(value) self.text=value end
     function controlMethods:SetTexture(value) self.texture=value end
     function controlMethods:SetDimensions(w,h) self.width,self.height=w,h end
+    function controlMethods:ClearAnchors() self.anchor=nil end
+    function controlMethods:SetAnchor(point,relative,relativePoint,x,y)
+        self.anchor={point,relative,relativePoint,x,y}
+        if relative==GuiRoot and point==TOPLEFT then self.left,self.top=x,y end
+    end
+    function controlMethods:GetLeft() return self.left or 0 end
+    function controlMethods:GetTop() return self.top or 0 end
+    function controlMethods:SetHandler(name,callback) self.handlers=self.handlers or {};self.handlers[name]=callback end
+    function controlMethods:StartMoving() self.moving=true end
+    function controlMethods:StopMovingOrResizing() self.moving=false end
     local function noop() end
     WINDOW_MANAGER={CreateControl=function(_,name)
         assert(not env.controls[name],"Duplicate control: "..name)
@@ -254,4 +270,64 @@ assert(not env.controls.AlduinRotationPrompt.hidden,"Revival restores idle HUD")
 SLASH_COMMANDS["/alduin"]("off")
 env.sceneCallback()
 assert(env.controls.AlduinRotationPrompt.hidden and not next(env.updates),"Disabled HUD has no scene refresh loop")
-print("PASS 0.5.1: top-level HUD, idle chat/menu return including early callbacks, one-shot scene refresh, revival, native GCD, manual LA/no gating, progress, delayed loading and cleanup")
+
+env=setup(true,true,nil,false,false,nil,true)
+env.emit(EVENT_PLAYER_ACTIVATED)
+local root=env.controls.AlduinRotationPrompt
+assert(root.width==900 and root.height==148,"Wide horizontal HUD")
+assert(env.controls.AlduinRotationSkill6 and not env.controls.AlduinRotationSkill7,"Six upcoming skills")
+root.handlers.OnMouseDown(root,MOUSE_BUTTON_INDEX_LEFT)
+assert(root.moving)
+root.left,root.top=120,180
+root.handlers.OnMouseUp(root,MOUSE_BUTTON_INDEX_LEFT)
+assert(not root.moving and env.saved.posX==120 and env.saved.posY==180,"Dragging saves position")
+local function setting(label)
+    for _,s in ipairs(env.settings) do if s.label==label then return s end end
+    error("Missing setting: "..label)
+end
+setting("HUD-Position X").setFunction(450)
+setting("HUD-Position Y").setFunction(240)
+assert(root.left==450 and root.top==240,"Console sliders move the same HUD")
+local snapshot={posX=env.saved.posX,posY=env.saved.posY,hudVersion=1}
+env=setup(true,true,nil,false,false,snapshot)
+env.emit(EVENT_PLAYER_ACTIVATED)
+root=env.controls.AlduinRotationPrompt
+assert(root.left==450 and root.top==240,"HUD position survives saved-variable reload")
+SLASH_COMMANDS["/alduin"]("resetpos")
+assert(root.left==510 and root.top==566,"Position reset returns to centered default")
+
+-- Independent fixture transcribed from the user's supplied order. Run every
+-- cast through the real queue and verify all six future icons at each step.
+local keyText=assert(io.open("tests/user-order.txt","r")):read("*a")
+local order={}
+for key in keyText:gmatch("%S+") do order[#order+1]=key end
+assert(#order==101)
+env=setup(true,true)
+env.slots[1]={[3]=9998,[4]=118764,[5]=117690,[6]=117624,[8]=9999}
+env.slots[2]={[3]=38788,[4]=38745,[5]=118680,[6]=40382}
+env.active=2
+env.emit(EVENT_PLAYER_ACTIVATED)
+SLASH_COMMANDS["/alduin"]("")
+local bindings={prep={2,5,118680},bones={1,5,117690},ult={1,8,9999},
+    ground={1,3,9998},siphon={1,4,118764},filler={1,6,117624},
+    charge={2,3,38788},carve={2,4,38745},trap={2,6,40382}}
+local ultimates=0
+for i,key in ipairs(order) do
+    local binding=assert(bindings[key])
+    assert(env.controls.AlduinRotationLabel.text:find("Skill"..binding[3],1,true),"Wrong lead skill at user step "..i)
+    for preview=1,6 do
+        local expected=order[i+preview-1]
+        local tile=env.controls["AlduinRotationSkill"..preview]
+        if expected then
+            assert(not tile.hidden and tile.texture==GetAbilityIcon(bindings[expected][3]),"Wrong preview at user step "..i)
+        else assert(tile.hidden) end
+    end
+    env.active=binding[1]
+    env.emit(EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED)
+    env.now=env.now+1000
+    env.emit(EVENT_ACTION_SLOT_ABILITY_USED,binding[2])
+    if key=="ult" then ultimates=ultimates+1 end
+end
+assert(ultimates==2)
+assert(env.controls.AlduinRotationLabel.text=="Skill-Abfolge beendet","End exactly after the user-supplied sequence")
+print("PASS 0.6.0: all 101 supplied steps/six-skill previews, both ultimates, repeated skull/siphon, wide layout, drag/console position/reload/reset, GCD, scene lifecycle and cleanup")

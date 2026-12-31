@@ -101,32 +101,14 @@ local function CategoryHasMatches(categoryIndex)
     return found
 end
 
-local function MakeCheckbox(label, checked, setChecked, header)
-    return
-    {
-        template = "ZO_CheckBoxTemplate_WithoutIndent_Gamepad",
-        text = GetString(label),
-        header = header and GetString(header) or nil,
-        templateData =
-        {
-            checked = checked,
-            setChecked = setChecked,
-            setup = ZO_GamepadCheckBoxTemplate_Setup,
-            callback = function(dialog)
-                local control = dialog.entryList:GetTargetControl()
-                if control then
-                    ZO_GamepadCheckBoxTemplate_OnClicked(control)
-                end
-            end,
-            narrationText = function(data)
-                return ZO_FormatToggleNarrationText(data.text, data.checked(data))
-            end,
-        },
-    }
-end
+local STATUS_OPTIONS =
+{
+    { mode = SI_ACHIEVEMENT_FILTER_SHOW_ALL, label = KELA_ACHIEVEMENT_FILTER_ALL },
+    { mode = SI_ACHIEVEMENT_FILTER_SHOW_EARNED, label = KELA_ACHIEVEMENT_FILTER_EARNED },
+    { mode = SI_ACHIEVEMENT_FILTER_SHOW_UNEARNED, label = KELA_ACHIEVEMENT_FILTER_UNEARNED },
+}
 
 local function RegisterDialog(screen)
-    local dialogControl = ZO_GenericGamepadDialog_GetControl(GAMEPAD_DIALOGS.PARAMETRIC)
     local refreshScheduled = false
     local function Refresh()
         ResetCategoryCache()
@@ -142,88 +124,34 @@ local function RegisterDialog(screen)
             end
         end, 0)
     end
-    KelaPadUI.RegisterGamepadDialog(DIALOG_NAME,
-    {
-        gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
-        title = { text = KELA_ACHIEVEMENT_FILTER_TITLE },
-        setup = function(dialog)
-            local entries = dialog.info.parametricList
-            ZO_ClearNumericallyIndexedTable(entries)
-            local draft = dialog.data
-            table.insert(entries,
-            {
-                template = "ZO_Gamepad_GenericDialog_Parametric_TextFieldItem",
-                templateData =
-                {
-                    setup = function(control, data, selected)
-                        control.highlight:SetHidden(not selected)
-                        control.editBoxControl.textChangedCallback = function(edit)
-                            if dialogControl.data then
-                                dialogControl.data.text = edit:GetText()
-                                Refresh()
-                            end
-                        end
-                        control.editBoxControl:SetMaxInputChars(100)
-                        control.editBoxControl:SetDefaultText(GetString(KELA_ACHIEVEMENT_FILTER_SEARCH_HINT))
-                        control.editBoxControl:SetText(draft.text or "")
-                        data.control = control
-                    end,
-                    callback = function(activeDialog)
-                        local control = activeDialog.entryList:GetTargetControl()
-                        if control and control.editBoxControl then
-                            control.editBoxControl:TakeFocus()
-                        end
-                    end,
-                    narrationText = ZO_GetDefaultParametricListEditBoxNarrationText,
-                },
-            })
-            local modes =
-            {
-                { id = SI_ACHIEVEMENT_FILTER_SHOW_ALL, label = KELA_ACHIEVEMENT_FILTER_ALL },
-                { id = SI_ACHIEVEMENT_FILTER_SHOW_EARNED, label = KELA_ACHIEVEMENT_FILTER_EARNED },
-                { id = SI_ACHIEVEMENT_FILTER_SHOW_UNEARNED, label = KELA_ACHIEVEMENT_FILTER_UNEARNED },
-            }
-            for index, option in ipairs(modes) do
-                local mode = option.id
-                table.insert(entries, MakeCheckbox(option.label,
-                    function() return draft.mode == mode end,
-                    function(_, checked)
-                        draft.mode = checked and mode or SI_ACHIEVEMENT_FILTER_SHOW_ALL
-                        dialog.entryList:RefreshVisible()
-                        Refresh()
-                    end,
-                    index == 1 and KELA_ACHIEVEMENT_FILTER_STATUS or nil))
-            end
-            table.insert(entries, MakeCheckbox(KELA_ACHIEVEMENT_FILTER_IN_PROGRESS,
-                function() return draft.inProgress end,
-                function(_, checked) draft.inProgress = checked; Refresh() end,
-                KELA_ACHIEVEMENT_FILTER_EXTRA))
-            table.insert(entries, MakeCheckbox(KELA_ACHIEVEMENT_FILTER_TRACKED,
-                function() return draft.tracked end,
-                function(_, checked) draft.tracked = checked; Refresh() end))
-            table.insert(entries,
-            {
-                template = "ZO_GamepadMenuEntryTemplate",
-                templateData =
-                {
-                    text = GetString(KELA_ACHIEVEMENT_FILTER_CLEAR),
-                    setup = ZO_SharedGamepadEntry_OnSetup,
-                    callback = function(activeDialog)
-                        activeDialog.data.text = ""
-                        activeDialog.data.mode = SI_ACHIEVEMENT_FILTER_SHOW_ALL
-                        activeDialog.data.inProgress = false
-                        activeDialog.data.tracked = false
-                        Refresh()
-                        activeDialog:setupFunc()
-                    end,
-                },
-            })
-            dialog:setupFunc()
-        end,
-        parametricList = {},
-        blockDialogReleaseOnPress = true,
-        buttons = KelaPadUI.ParametricSelectBackButtons(DIALOG_NAME),
-    })
+    KelaPadUI.RegisterFilterDialog(DIALOG_NAME, KELA_ACHIEVEMENT_FILTER_TITLE, function(rows, dialog)
+        table.insert(rows, KelaPadUI.FilterSearchRow(KELA_ACHIEVEMENT_FILTER_SEARCH_HINT,
+            function() return state.text end,
+            function(_, text) state.text = text; Refresh() end))
+        for index, option in ipairs(STATUS_OPTIONS) do
+            table.insert(rows, KelaPadUI.FilterCheckboxRow(GetString(option.label),
+                index == 1 and GetString(KELA_ACHIEVEMENT_FILTER_STATUS) or nil,
+                function() return state.mode == option.mode end,
+                function(checked)
+                    state.mode = checked and option.mode or SI_ACHIEVEMENT_FILTER_SHOW_ALL
+                    dialog.entryList:RefreshVisible()
+                    Refresh()
+                end))
+        end
+        table.insert(rows, KelaPadUI.FilterCheckboxRow(GetString(KELA_ACHIEVEMENT_FILTER_IN_PROGRESS), GetString(KELA_ACHIEVEMENT_FILTER_EXTRA),
+            function() return state.inProgress end,
+            function(checked) state.inProgress = checked; Refresh() end))
+        table.insert(rows, KelaPadUI.FilterCheckboxRow(GetString(KELA_ACHIEVEMENT_FILTER_TRACKED), nil,
+            function() return state.tracked end,
+            function(checked) state.tracked = checked; Refresh() end))
+        table.insert(rows, KelaPadUI.FilterClearRow(KELA_ACHIEVEMENT_FILTER_CLEAR, function()
+            state.text = ""
+            state.mode = SI_ACHIEVEMENT_FILTER_SHOW_ALL
+            state.inProgress = false
+            state.tracked = false
+            Refresh()
+        end))
+    end)
 end
 
 function KelaPadUI.SetupAchievementFilters()

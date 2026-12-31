@@ -18,7 +18,7 @@
     "IRHelper"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5330/",
-  "fingerprint": "3964ff543d7486077dc39404d260c18285d96f84598bee8f02b6b94b04dcef1a",
+  "fingerprint": "5f6882f668285cc9b6aab98a6ef85ac4b72a4e0dfc892ab40fd21bc0c1a47de8",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19913.png",
     "https://cdn-eso.mmoui.com/preview/pvw19914.png",
@@ -30,11 +30,11 @@
   "source_id": "5330",
   "source_url": "https://www.esoui.com/downloads/info5330-IRHelper.html",
   "stats": {
-    "downloads": 39,
+    "downloads": 63,
     "favorites": 0,
-    "monthly_downloads": 19
+    "monthly_downloads": 50
   },
   "title": "IRHelper",
-  "updated_at": 1798593426000,
-  "version": "0.43.0"
+  "updated_at": 1798692016000,
+  "version": "0.45.0"
 }

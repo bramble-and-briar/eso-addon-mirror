@@ -1,0 +1,45 @@
+[2.5.0] — Stable Release — 2026-12-30
+-----------------------------------
+
+ADDED
+
+- Added a shared virtual scrolling system that creates and reuses UI
+  controls only for visible entries and a small surrounding buffer.
+
+CHANGED
+
+- Improved scrolling performance across Appearance, Assignment Organize,
+  Design Organize, Export, both Bins and the main assignment overview.
+- Reduced CPU and memory overhead when managing large collections of
+  custom assignments and designs.
+- Reduced unnecessary group refreshes, assignment recalculations,
+  UI rebuilds and repeated layout operations.
+- Appearance updates are deferred while the window is hidden.
+- Improved group chat draft handling and split-message cleanup.
+- Reorganized the Lua code into smaller, dedicated modules and
+  consolidated duplicated scrolling, assignment, UI and transfer logic.
+- Replaced the gear icon with a color palette icon.
+
+FIXED
+
+- The Non-Trials introduction is now hidden whenever assignments exist
+  and returns when the last assignment is removed.
+- Improved cleanup of abandoned multi-part chat drafts and prevented
+  repeated registration of chat input hooks.
+
+REMOVED
+
+- Removed redundant scrolling implementations and the separate
+  timer-based design preview system.
+
+COMPATIBILITY
+
+- Existing saved assignments, player placements, locks, custom
+  assignments, designs and settings remain compatible.
+- TPA / TPCA4 and TPD import/export formats remain unchanged.
+- No new dependencies or SavedVariables schema changes.
+- Manifest API target remains 101051 (ESO 12.1.7 Live API);
+  release version is 2.5 with AddOnVersion 23052.
+
+PREVIOUS CHANGELOGS
+https://www.esoui.com/downloads/info5252#changelog

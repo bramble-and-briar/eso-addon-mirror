@@ -16,7 +16,7 @@ local L = ADDON.L
 -- LuaMemoryMonitor lays out its window (a colour texture, gamepad fonts the console UI already
 -- has, one label per row).
 --
--- Where it shows: on the HUD, through a fragment on HUD_SCENE and HUD_UI_SCENE (attached only
+-- Where it shows: on the HUD, through a fragment on ADDON.hudScenes (attached only
 -- while it is wanted, like LuaMemoryMonitor's); and over the settings panel while the panel is
 -- open, which is not a HUD scene, so the panel tells it (see Preview.lua).
 ---------------------------------------------------------------------------------------------------
@@ -274,13 +274,11 @@ function ranking:SetWanted(wanted)
     if not self:Create() then
         return false
     end
-    for _, scene in ipairs({ HUD_SCENE, HUD_UI_SCENE }) do
-        if scene then
-            if self.wanted then
-                scene:AddFragment(self.fragment)
-            else
-                scene:RemoveFragment(self.fragment)
-            end
+    for _, scene in ipairs(ADDON.hudScenes) do
+        if self.wanted then
+            scene:AddFragment(self.fragment)
+        else
+            scene:RemoveFragment(self.fragment)
         end
     end
     if self.wanted then

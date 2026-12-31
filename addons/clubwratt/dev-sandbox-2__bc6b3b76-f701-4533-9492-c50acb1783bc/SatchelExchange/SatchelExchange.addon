@@ -1,8 +1,8 @@
 ## Title: Satchel Exchange
 ## Author: clubwratt
-## Version: 0.17.0
+## Version: 0.18.0
 ## APIVersion: 101051 101052
-## Description: Opens the containers you pick the moment they reach your backpack (pick them and turn it on in settings), as fast as the game allows, with an Open Containers wheel entry (LibRadialMenu). Also the one-press satchel vendor loop: Talk, and it opens the store, buys one satchel, exits and unboxes it (e.g. Dremora Vendor Tur).
+## Description: Opens the containers you pick the moment they reach your backpack (pick them and turn it on in settings), as fast as the game allows, with an Open Containers wheel entry (LibRadialMenu). Also the one-press satchel vendor loop: Talk, and it opens the store, buys one satchel, exits and unboxes it (e.g. Dremora Vendor Tur). And at any vendor, hold left or right on the quantity to move it by 10s, then by 100s.
 ## SavedVariables: SatchelExchangeSavedVars
 ## ConsoleDependsOn: LibHarvensAddonSettings
 ## OptionalDependsOn: LibRadialMenu
@@ -18,10 +18,12 @@ SatchelExchangeStoreUtils.lua
 SatchelExchangeBagUtils.lua
 SatchelExchangeChatterUtils.lua
 SatchelExchangeKeybindUtils.lua
+SatchelExchangeQuantityUtils.lua
 SatchelExchangeStoreActions.lua
 SatchelExchangeListActions.lua
 SatchelExchangeUnboxActions.lua
 SatchelExchangeKeybindActions.lua
+SatchelExchangeQuantityActions.lua
 SatchelExchangeSettingsActions.lua
 SatchelExchangeRadialActions.lua
 SatchelExchangeMain.lua

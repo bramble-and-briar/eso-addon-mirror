@@ -23,6 +23,7 @@ local DASHBOARD_SECTION_GAP = 42
 -- minute while the panel stays open instead of rescanning the journal.
 local DASHBOARD_RESET_UPDATE_POLLS = 60
 local DASHBOARD_CONTENT_OFFSET_Y = 124
+local ROW_HEIGHT = 32
 local MAX_PVP_RANK = 50
 local MAX_CHAMPION_POINTS = 3600
 
@@ -30,9 +31,8 @@ local dashboardRows = {}
 local dashboardSections = {}
 local eventRows = {}
 local visibleEventCount = 0
-local built = false
+local dashboard = nil -- the panel, once it is built
 local dashboardWasVisible = false
-local fragment = nil
 local unavailableText = ""
 local titleControl = nil
 -- Rows whose value carries a countdown.  Re-rendered by the per-minute tick so
@@ -42,11 +42,7 @@ local skillPointsRow = nil
 -- Set once USPF and the game report real numbers; the visible-dashboard poll
 -- stops refreshing the skill-point row after that.
 local skillPointsReady = false
--- The controls in kpui_main_menu_dashboard.xml all bind a color through the
--- `color="INTERFACE_COLOR_TYPE_TEXT_COLORS:..."` XML attribute.  A bound color is
--- re-applied by the client, which overrides any SetColor the add-on calls, so
--- every colored string is driven through inline markup instead.  A ZO_ColorDef
--- already knows how to produce that markup.
+-- Colors go in the text as markup, since a value can hold several.
 local function Colorize(color, text)
     if not color or not text then
         return text
@@ -162,9 +158,6 @@ end
 -- The reset time of day differs between servers, so it is learned and kept per server (the value
 -- learned before this was per server is dropped and learned again).
 local function GetLearnedResetOffset()
-    if type(KelaPadUIEnhanced_SV) ~= "table" then
-        return nil
-    end
     KelaPadUIEnhanced_SV[DAILY_RESET_OFFSET_SAVED_KEY] = nil
     local offset = KelaPadUI.GetServerSaved()[DAILY_RESET_OFFSET_SAVED_KEY]
     if type(offset) == "number" and offset >= 0 and offset < 86400 then
@@ -176,9 +169,6 @@ end
 -- Learn the reset time-of-day from the first valid positive reading so the
 -- boundary stays correct on realms where the fallback hour is wrong.
 local function RememberResetOffset(boundary)
-    if type(KelaPadUIEnhanced_SV) ~= "table" then
-        return
-    end
     local offset = SnapResetBoundary(boundary % 86400)
     if offset == 86400 then
         offset = 0
@@ -265,18 +255,14 @@ end
 -- run before a character is fully loaded, so a missing id returns nil rather
 -- than a junk entry.
 local function GetCharacterKey()
-    local characterId = GetCurrentCharacterId() or GetUnitName("player")
-    if not characterId or characterId == "" or characterId == 0 then
+    local characterId = GetCurrentCharacterId()
+    if characterId == "" then
         return nil
     end
     return characterId
 end
 
 local function GetDailyState(savedKey, now, freshBoundary)
-    if type(KelaPadUIEnhanced_SV) ~= "table" then
-        return nil
-    end
-
     local characterId = GetCharacterKey()
     -- The populate pass can run before a character is fully loaded; never write a
     -- junk per-character entry for a missing id.
@@ -612,7 +598,7 @@ local function GetActiveEventCampaigns()
     local events = {}
     -- The Golden Pursuit row already covers campaign 1.
     local skipPrimary = PROMOTIONAL_EVENT_MANAGER:GetNumActiveCampaigns() > 0
-    local count = GetNumActivePromotionalEventCampaigns() or 0
+    local count = GetNumActivePromotionalEventCampaigns()
     for i = 1, count do
         if not (skipPrimary and i == 1) then
             local campaignKey = GetActivePromotionalEventCampaignKey(i)
@@ -696,7 +682,7 @@ local function GetESOPlusText()
 end
 
 local function GetLevelText()
-    local level = GetUnitLevel("player") or 0
+    local level = GetUnitLevel("player")
     local maxLevel = GetMaxLevel()
     if maxLevel and maxLevel > 0 and level >= maxLevel then
         return tostring(level), colors.COLOR_LIGHT_GREEN
@@ -705,14 +691,14 @@ local function GetLevelText()
 end
 
 local function GetChampionPointText()
-    local points = GetUnitChampionPoints("player") or 0
+    local points = GetUnitChampionPoints("player")
     local color = points >= MAX_CHAMPION_POINTS and colors.COLOR_LIGHT_GREEN or nil
     return string.format("%d / %d", points, MAX_CHAMPION_POINTS), color
 end
 
 local function GetPvPRankText()
-    local rank = GetUnitAvARank("player") or 0
-    local name = GetAvARankName(GetUnitGender("player") or 1, rank)
+    local rank = GetUnitAvARank("player")
+    local name = GetAvARankName(GetUnitGender("player"), rank)
 
     local color = rank >= MAX_PVP_RANK and colors.COLOR_LIGHT_GREEN or nil
     if name and name ~= "" then
@@ -731,7 +717,7 @@ local function GetLiveUSPFMaximum()
     local zoneIds = data and data.ZId and data.ZId.ZN
     if not totals or type(totals.Tot) ~= "number" or type(totals.SSTot) ~= "number"
         or not data or type(data.zones) ~= "table" or type(zoneIds) ~= "table"
-        or (GetNumSkyshards() or 0) <= 0 then
+        or GetNumSkyshards() <= 0 then
         return nil
     end
 
@@ -825,7 +811,7 @@ local function CountAcquiredSkyShards(total)
 end
 
 local function GetSkyshardText()
-    local total = GetNumSkyshards() or 0
+    local total = GetNumSkyshards()
     if total <= 0 then
         return nil
     end
@@ -847,13 +833,13 @@ local function GetSkyshardText()
 end
 
 local function GetBagText(bagId)
-    local used = GetNumBagUsedSlots(bagId) or 0
-    local size = GetBagSize(bagId) or 0
+    local used = GetNumBagUsedSlots(bagId)
+    local size = GetBagSize(bagId)
     -- ESO Plus doubles the bank's capacity
     if bagId == BAG_BANK then
-        used = used + (GetNumBagUsedSlots(BAG_SUBSCRIBER_BANK) or 0)
+        used = used + GetNumBagUsedSlots(BAG_SUBSCRIBER_BANK)
         if IsESOPlusSubscriber() then
-            size = size + (GetBagSize(BAG_SUBSCRIBER_BANK) or 0) --size = size * 2
+            size = size + GetBagSize(BAG_SUBSCRIBER_BANK)
         end
     end
     if size <= 0 then
@@ -877,7 +863,7 @@ local function GetTransmuteMax()
 end
 
 local function GetTransmuteText()
-    local amount = GetCurrencyAmount(CURT_TRANSMUTE_CRYSTALS, CURRENCY_LOCATION_ACCOUNT) or 0
+    local amount = GetCurrencyAmount(CURT_TRANSMUTE_CRYSTALS, CURRENCY_LOCATION_ACCOUNT)
     local maxAmount = GetTransmuteMax()
     if not maxAmount then
         return tostring(amount)
@@ -1064,13 +1050,13 @@ local function LayoutDashboardSections()
 end
 
 local function RefreshDashboard(ignoreHidden)
-    if not built then
+    if not dashboard then
         return
     end
 
     -- Early out if dashboard is hidden (e.g., main menu not showing).  The
     -- one-time populate pass at player activation bypasses this.
-    if not ignoreHidden and Kela_MainMenuDashboard and Kela_MainMenuDashboard:IsHidden() then
+    if not ignoreHidden and dashboard:IsHidden() then
         return
     end
 
@@ -1079,8 +1065,6 @@ local function RefreshDashboard(ignoreHidden)
     -- refresh; the per-minute tick only re-reads the clock from the cache.
     researchSummary = nil
 
-    -- Colors are carried by inline markup, because the XML color attributes bind
-    -- the labels and labels/values must not fight a bound color with SetColor.
     titleControl:SetText(Colorize(DASHBOARD_COLOR_TITLE, GetString(KELA_DASHBOARD_TITLE)))
     for _, section in ipairs(dashboardSections) do
         if section.title then
@@ -1140,7 +1124,7 @@ local function OnDailyQuestRemoved(eventCode, isCompleted, journalIndex, questNa
         end
     end
 
-    if changed and built and Kela_MainMenuDashboard and not Kela_MainMenuDashboard:IsHidden() then
+    if changed and not dashboard:IsHidden() then
         RefreshDashboard()
     end
 end
@@ -1184,12 +1168,6 @@ end
 -- Refresh whenever the panel becomes visible (every time the gamepad main menu
 -- is pulled up) and never while it is hidden.
 local function OnDashboardUpdate()
-    local dashboard = Kela_MainMenuDashboard
-    if not dashboard then
-        EVENT_MANAGER:UnregisterForUpdate(DASHBOARD_UPDATE_NAME)
-        return
-    end
-
     local visible = not dashboard:IsHidden()
     if visible and not dashboardWasVisible then
         RefreshDashboard()
@@ -1211,10 +1189,9 @@ local function OnDashboardUpdate()
 end
 
 local function UpdateHelperPanelVisibility()
-    local dashboard = Kela_MainMenuDashboard
     local manager = MAIN_MENU_GAMEPAD
     local scene = MAIN_MENU_GAMEPAD_SCENE
-    if not dashboard or not manager then
+    if not manager then
         return
     end
 
@@ -1236,9 +1213,7 @@ local function InstallHelperPanelHooks()
     -- callstack that ESO uses for private core calls.  A normal method wrapper
     -- here tainted the main-menu hide path and broke Tamriel Tomes.
     SecurePostHook(manager, "ActivateHelperPanel", function()
-        if Kela_MainMenuDashboard then
-            Kela_MainMenuDashboard:SetHidden(true)
-        end
+        dashboard:SetHidden(true)
     end)
 
     SecurePostHook(manager, "DeactivateHelperPanel", function()
@@ -1246,15 +1221,51 @@ local function InstallHelperPanelHooks()
     end)
 end
 
-local function BuildDashboard()
-    if built then
-        return
-    end
+-- One line of the panel. Its color is the default: most text brings its own as markup.
+local function AddLabel(parent, name, font, color)
+    local label = CreateControl("$(parent)"..name, parent, CT_LABEL)
+    label:SetFont(font)
+    label:SetColor(color:UnpackRGBA())
+    label:SetVerticalAlignment(TEXT_ALIGN_BOTTOM)
+    label:SetMaxLineCount(1)
+    label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    return label
+end
 
-    local dashboard = Kela_MainMenuDashboard
-    if not dashboard then
-        return
-    end
+local function AddRowControl(parent, name)
+    local control = CreateControl(name, parent, CT_CONTROL)
+    control:SetDimensions(ZO_GAMEPAD_CONTENT_WIDTH, ROW_HEIGHT)
+    return control
+end
+
+-- A row's label and value share its width: `labelWidth` for the label, the rest less `gap` for the value.
+local function AddRowLabels(rowControl, labelWidth, gap, valueColor)
+    local label = AddLabel(rowControl, "Label", "ZoFontGamepadCondensed25", ZO_NORMAL_TEXT)
+    label:SetAnchor(LEFT)
+    label:SetDimensions(labelWidth, ROW_HEIGHT)
+    local value = AddLabel(rowControl, "Value", "ZoFontGamepadCondensed25", valueColor)
+    value:SetAnchor(RIGHT)
+    value:SetDimensions(ZO_GAMEPAD_CONTENT_WIDTH - labelWidth - gap, ROW_HEIGHT)
+    value:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+    return label, value
+end
+
+-- One standard gamepad panel in quadrant 2, so it reads like the Currencies overview.
+local function BuildDashboard()
+    dashboard = CreateTopLevelWindow("Kela_MainMenuDashboard")
+    ApplyTemplateToControl(dashboard, "ZO_GamepadGrid_NavQuadrant_2_Anchors")
+    dashboard:SetHidden(true)
+    local background = CreateControlFromVirtual("$(parent)Background", dashboard, "ZO_SharedGamepadNavQuadrant_2_Background_Template")
+    background:SetDrawLayer(DL_BACKGROUND)
+    titleControl = AddLabel(dashboard, "Title", "ZoFontGamepadCondensed54", ZO_NORMAL_TEXT)
+    titleControl:SetModifyTextType(MODIFY_TEXT_TYPE_UPPERCASE)
+    titleControl:SetHeight(54)
+    titleControl:SetAnchor(TOPLEFT, dashboard, TOPLEFT, ZO_GAMEPAD_CONTENT_INSET_X, 40)
+    titleControl:SetAnchor(TOPRIGHT, dashboard, TOPRIGHT, -ZO_GAMEPAD_CONTENT_INSET_X, 40)
+    local divider = CreateControlFromVirtual("$(parent)Divider", dashboard, "ZO_GamepadHeaderHorizontalDividerSimple")
+    divider:SetHeight(8)
+    divider:SetAnchor(TOPLEFT, dashboard, TOPLEFT, ZO_GAMEPAD_CONTENT_INSET_X, 100)
+    divider:SetAnchor(TOPRIGHT, dashboard, TOPRIGHT, -ZO_GAMEPAD_CONTENT_INSET_X, 100)
 
     -- Passive scroll container: the right stick scrolls the panel whenever the
     -- rows are taller than the visible area, with no focus or keybind needed.
@@ -1277,17 +1288,17 @@ local function BuildDashboard()
     content:SetAnchor(TOPLEFT)
     content:SetAnchor(TOPRIGHT, scrollChild, TOPRIGHT)
     content:SetResizeToFitDescendents(true)
-    built = true
-
-    titleControl = dashboard:GetNamedChild("Title")
     titleControl:SetText(GetString(KELA_DASHBOARD_TITLE))
 
     local controlIndex = 0
 
     for _, section in ipairs(DASHBOARD_LAYOUT) do
         controlIndex = controlIndex + 1
-        local sectionControl = CreateControlFromVirtual("KelaDashboardSection" .. controlIndex, content, "KelaDashboardSectionTemplate")
-        local sectionLabel = sectionControl:GetNamedChild("Label")
+        local sectionControl = AddRowControl(content, "KelaDashboardSection" .. controlIndex)
+        local sectionLabel = AddLabel(sectionControl, "Label", "ZoFontGamepadBold27", ZO_NORMAL_TEXT)
+        sectionLabel:SetModifyTextType(MODIFY_TEXT_TYPE_UPPERCASE)
+        sectionLabel:SetAnchor(BOTTOMLEFT)
+        sectionLabel:SetAnchor(BOTTOMRIGHT)
         sectionLabel:SetText(GetString(section.title))
 
         local sectionData = { control = sectionControl, title = section.title, labelControl = sectionLabel, rows = {}, dynamicRows = {} }
@@ -1295,14 +1306,18 @@ local function BuildDashboard()
         local lastRow = sectionControl
         for _, row in ipairs(section.rows) do
             controlIndex = controlIndex + 1
-            local rowTemplate = (row.eventIndex or row.wideLabel) and "KelaDashboardEventRowTemplate"
-                or row.wideValue and "KelaDashboardWideValueRowTemplate" or "KelaDashboardRowTemplate"
-            local rowControl = CreateControlFromVirtual("KelaDashboardRow" .. controlIndex, content, rowTemplate)
+            local rowControl = AddRowControl(content, "KelaDashboardRow" .. controlIndex)
             rowControl:SetAnchor(TOPLEFT, lastRow, BOTTOMLEFT, 0, 0)
             rowControl:SetAnchor(TOPRIGHT, lastRow, BOTTOMRIGHT, 0, 0)
 
-            local labelControl = rowControl:GetNamedChild("Label")
-            local valueControl = rowControl:GetNamedChild("Value")
+            local labelControl, valueControl
+            if row.eventIndex or row.wideLabel then
+                labelControl, valueControl = AddRowLabels(rowControl, 270, 10, ZO_NORMAL_TEXT)
+            elseif row.wideValue then
+                labelControl, valueControl = AddRowLabels(rowControl, 90, 0, ZO_WHITE)
+            else
+                labelControl, valueControl = AddRowLabels(rowControl, 170, 10, ZO_WHITE)
+            end
 
             if row.eventIndex then
                 rowControl:SetHidden(true)
@@ -1347,17 +1362,12 @@ local function BuildDashboard()
 end
 
 local function AddDashboardFragment()
-    if fragment or not Kela_MainMenuDashboard then
-        return
-    end
-
     -- Use a simple fragment and a periodic refresh instead of a fragment
     -- StateChange callback.  A callback (or a secure post-hook wrapper) on
     -- SetState remains in the main-menu hide callstack and taints Tamriel
     -- Tomes' private catalog request.  The simple fragment only toggles the
     -- control, so the scene transition stays core-only.
-    fragment = ZO_SimpleSceneFragment:New(Kela_MainMenuDashboard)
-    MAIN_MENU_GAMEPAD_SCENE:AddFragment(fragment)
+    MAIN_MENU_GAMEPAD_SCENE:AddFragment(ZO_SimpleSceneFragment:New(dashboard))
 end
 
 -- Fill the panel once the character is actually in the world, while the panel is
@@ -1366,16 +1376,10 @@ end
 -- are already populated and only the normal full refresh runs.
 local function OnPlayerActivatedPopulate()
     EVENT_MANAGER:UnregisterForEvent("KelaPadUI_DashboardPopulate", EVENT_PLAYER_ACTIVATED)
-    if built then
-        RefreshDashboard(true)
-    end
+    RefreshDashboard(true)
 end
 
 function KelaPadUI.SetupMainMenuDashboard()
-    if built then
-        return
-    end
-
     if not KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, DASHBOARD_SETTING) then
         return
     end

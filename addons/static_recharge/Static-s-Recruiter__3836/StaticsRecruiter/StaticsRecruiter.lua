@@ -1,7 +1,7 @@
 --[[------------------------------------------------------------------------------------------------
 Title:					Static's Recruiter
 Author:					Static_Recharge
-Version:				4.0.0
+Version:				4.0.1
 Description:		Creates a list of zones to teleport to for the purposes of recruiting.
 ------------------------------------------------------------------------------------------------]]--
 
@@ -21,7 +21,7 @@ SR Initialization
 ------------------------------------------------------------------------------------------------]]--
 StaticsRecruiter = {
   addonName = "StaticsRecruiter",
-	addonVersion = "4.0.0",
+	addonVersion = "4.0.1",
 	author = "|CFF0000Static_Recharge|r",
 	msgMaxChars = MAX_TEXT_CHAT_INPUT_CHARACTERS,
 	varsVersion = 1,
@@ -39,6 +39,34 @@ StaticsRecruiter = {
   combatInterrupted = false,
 }
 local SR = StaticsRecruiter
+
+local Colors = {
+  zone      = "66CCFF", -- Sky Blue
+  house     = "F49B42", -- Go Home Orange
+  player    = "99FF99", -- Soft Green
+  wayshrine = "CC99FF", -- Soft Lavender
+}
+
+local function ColorText(hex, text)
+  return string.format("|c%s%s%s", hex, tostring(text), "|cFFFFFF")
+end
+
+local function FormatZone(zoneID)
+  return ColorText(Colors.zone, SR.Zones.GetZoneName(zoneID) or "Unknown Zone")
+end
+
+local function FormatHouse(houseID)
+  return ColorText(Colors.house, SR.Houses.GetHouseName(houseID) or "Unknown House")
+end
+
+local function FormatPlayer(displayName)
+  return ColorText(Colors.player, displayName)
+end
+
+local function FormatWayshrine()
+  return ColorText(Colors.wayshrine, "Wayshrine")
+end
+
 
 --[[------------------------------------------------------------------------------------------------
 SR.Initialize()
@@ -93,7 +121,7 @@ function SR.Initialize()
   local Options = {
 		addonIdentifier = "Static's Recruiter",
     addonShortName = "SR",
-		prefixColor = "FFFFFF",
+		prefixColor = "66CCFF",
 		textColor = "FFFFFF",
     useShortName = false,
 		chatEnabled = SR.SV.chatEnabled,
@@ -174,7 +202,12 @@ function SR.OnPlayerActivated(eventCode, initial)
       if SR.Zones.DoesPlayerLocationMatch(SR.destination) then
         SR.AutoTravelProgress()
         SR.Chat:Debug("Player location matched destination.")
-        StartChatInput(SR.SV.Guilds[id].recruitMsg, CHAT_CHANNEL_ZONE)
+        local msg = SR.SV.Guilds[id] and SR.SV.Guilds[id].recruitMsg
+        if msg and msg ~= "" then
+          StartChatInput(msg, CHAT_CHANNEL_ZONE)
+        else
+          SR.Chat:Msg("No recruitment message set for " .. GetGuildName(id) .. ". Please enter one in the add-on settings.")
+        end
       elseif SR.SV.autoRetry then
         SR.Chat:Debug("Player location doesn't match destination. Trying again.")
         SR.Chat:Msg("Zone mismatch, trying again...")
@@ -210,13 +243,20 @@ Description:	Fired when a chat message is recieved by the game client. Will init
 function SR.OnChatMessageChannel(eventCode, channelType, fromName, text, isCustomerService, fromDisplayName)
   if not SR.autoStarted or not SR.SV.autoNext then return end
   local id = SR.SV.autoFillGuildSelection
-  if SR.autoStarted and fromDisplayName == GetDisplayName() and text == SR.SV.Guilds[id].recruitMsg and SR.SV.autoNext then
-    SR.Chat:Debug("OnChatMessageChannel event fired with matching display name, text and autoNext enabled.")
-    if SR.Zones.DoesPlayerLocationMatch(SR.destination) then
-      zo_callLater(function() SR.Travel() end, 100) -- 100ms delay is used to ensure the chat message appears in the chat box before traveling to the next zone.
-    else
-      SR.Chat:Msg("Current zone doesn't match selection. Auto recruit stopping.")
-      SR.ResetAutoTravelProgress()
+  if not id or not SR.SV.Guilds[id] or not SR.SV.Guilds[id].recruitMsg then return end
+
+  if fromDisplayName == GetDisplayName() then
+    local expectedMsg = zo_strtrim(SR.SV.Guilds[id].recruitMsg)
+    local sentMsg = zo_strtrim(text):gsub("\\+$", "")
+
+    if expectedMsg ~= "" and sentMsg == expectedMsg then
+      SR.Chat:Debug("OnChatMessageChannel event fired with matching display name, text and autoNext enabled.")
+      if SR.Zones.DoesPlayerLocationMatch(SR.destination) then
+        zo_callLater(function() SR.Travel() end, 100) -- 100ms delay ensures the chat message appears before traveling.
+      else
+        SR.Chat:Msg("Current zone doesn't match selection. Auto recruit stopping.")
+        SR.ResetAutoTravelProgress()
+      end
     end
   end
 end
@@ -245,7 +285,13 @@ function SR.OnGameFocusChanged(eventCode, hasFocus)
     if SR.Zones.DoesPlayerLocationMatch(SR.destination) then
       SR.Chat:Debug("Player location matched destination.")
       SR.AutoTravelProgress()
-      zo_callLater(function() StartChatInput(SR.SV.Guilds[id].recruitMsg, CHAT_CHANNEL_ZONE) SR.waitingForFocus = false end, 100)
+      local msg = SR.SV.Guilds[id] and SR.SV.Guilds[id].recruitMsg
+      if msg and msg ~= "" then
+        zo_callLater(function() StartChatInput(msg, CHAT_CHANNEL_ZONE) SR.waitingForFocus = false end, 100)
+      else
+        SR.waitingForFocus = false
+        SR.Chat:Msg("No recruitment message set for " .. GetGuildName(id) .. ". Please enter one in the add-on settings.")
+      end
     elseif SR.SV.autoRetry then
       SR.Chat:Debug("Player location doesn't match destination. Trying again.")
       SR.Chat:Msg("Zone mismatch, trying again...")
@@ -305,20 +351,24 @@ function SR.OnCombatStateChanged(eventCode, inCombat)
 				SR.Chat:Msg("Travel interrupted by combat.")
 			end
 		end
-	else
-		if SR.combatInterrupted then
-			SR.combatInterrupted = false
-			if SR.SV.autoNext and SR.SV.autoResumeAfterCombat and SR.autoStarted then
-				SR.Chat:Debug("Combat ended. Resuming travel.")
-				SR.Chat:Msg("Combat ended. Resuming travel to " .. SR.Zones.GetZoneName(SR.destination) .. "...")
-				zo_callLater(function()
-					if not IsUnitInCombat("player") then
-						SR.Travel(true)
-					end
-				end, 500)
-			end
-		end
-	end
+  else
+    if SR.combatInterrupted then
+      SR.combatInterrupted = false
+      if SR.SV.autoNext and SR.SV.autoResumeAfterCombat and SR.autoStarted then
+        SR.Chat:Debug("Combat ended. Resuming travel.")
+        if SR.destination then
+          SR.Chat:Msg("Combat ended. Resuming travel to " .. FormatZone(SR.destination) .. "...")
+        else
+          SR.Chat:Msg("Combat ended. Starting auto travel...")
+        end
+        zo_callLater(function()
+          if not IsUnitInCombat("player") then
+            SR.Travel(true)
+          end
+        end, 500)
+      end
+    end
+  end
 end
 
 
@@ -336,7 +386,7 @@ function SR.HandleFailedJump(reason)
 		SR.currentJumpTarget = nil
 	end
 
-	SR.Chat:Msg("Travel target unavailable. Looking for another target in " .. SR.Zones.GetZoneName(SR.destination) .. "...")
+	SR.Chat:Msg("Travel target unavailable. Looking for another target in " .. FormatZone(SR.destination) .. "...")
 
 	-- Step back one index so SR.Travel() retries the same zone
 	SR.zoneIndex = math.max(1, SR.zoneIndex - 1)
@@ -388,7 +438,7 @@ function SR.AutoTravelProgress(silent)
 	SR.completed = SR.completed + 1
 	if SR.total == 0 then
 		for i, v in ipairs(SR.Zones.Data) do
-			if SR.Zones[v.zoneID] then
+			if SR.SV.Profiles[SR.SV.selectedProfile].Zones[v.zoneID] then
 				SR.total = SR.total + 1
 			end
 		end
@@ -432,13 +482,32 @@ Description:	Checks for houses, friends, guild mates and wayshrines using other 
 ------------------------------------------------------------------------------------------------]]--
 function SR.Travel(isRetry)
   SR.combatInterrupted = false
-	SR.Chat:Debug("Travel function start.")
-	local target
-	SR.isJumping = false
-	SR.currentJumpTarget = nil
-	if not isRetry then
-		SR.failedTargets = {}
-	end
+  SR.Chat:Debug("Travel function start.")
+
+  -- Guard against starting while in combat
+  if IsUnitInCombat("player") then
+    if SR.SV.autoNext and SR.SV.autoResumeAfterCombat then
+      SR.autoStarted = true
+      SR.combatInterrupted = true
+      SR.Chat:Msg("Cannot travel while in combat. Will resume automatically once combat ends.")
+    else
+      SR.Chat:Msg("Cannot travel while in combat.")
+    end
+    return
+  end
+
+  -- Guard against starting while in a PvP (AvA) zone
+  if IsInAvAZone() then
+    SR.Chat:Msg("Cannot fast travel while in a PvP zone.")
+    return
+  end
+
+  local target
+  SR.isJumping = false
+  SR.currentJumpTarget = nil
+  if not isRetry then
+    SR.failedTargets = {}
+  end
 
 	SR.Zones.Update()
 	SR.Houses.Update()
@@ -455,11 +524,11 @@ function SR.Travel(isRetry)
 	SR.Chat:Debug("Finding next zone to travel to.")
 	for i = SR.zoneIndex, #SR.Zones.Data do
 		local v = SR.Zones.Data[i]
-		if SR.Zones[v.zoneID] then 
+		if SR.SV.Profiles[SR.SV.selectedProfile].Zones[v.zoneID] then 
 			SR.destination = SR.Zones.Data[i].zoneID
       -- Check if player is already in the target zone
 			if SR.Zones.DoesPlayerLocationMatch(SR.destination) then
-				SR.Chat:Msg("Already in " .. SR.Zones.GetZoneName(SR.destination) .. ".")
+				SR.Chat:Msg("Already in " .. FormatZone(SR.destination) .. ".")
 				SR.zoneIndex = i + 1
 				SR.AutoTravelProgress()
 				if SR.SV.autoFill then
@@ -475,7 +544,7 @@ function SR.Travel(isRetry)
 			-- Check for house in target zone.
 			target = SR.Houses.GetHouseIDFromZoneID(SR.destination)
 			if target and CanJumpToHouseFromCurrentLocation() and SR.AbleToFastTravel() then
-				SR.Chat:Msg("Fast traveling to " .. SR.Houses.GetHouseName(target) .. " in " .. SR.Zones.GetZoneName(SR.destination) .. ".")
+        SR.Chat:Msg("Fast traveling to " .. FormatHouse(target) .. " in " .. FormatZone(SR.destination) .. ".")
 				SR.isJumping = true
   			SR.jumpAttemptId = SR.jumpAttemptId + 1
   			RequestJumpToHouse(target, true)
@@ -486,7 +555,7 @@ function SR.Travel(isRetry)
 				-- Check for friend in target zone.
 				target = SR.Friends.GetFriendInZone(SR.destination, SR.failedTargets)
 				if target and CanJumpToPlayerInZone(SR.destination) and SR.AbleToFastTravel() then
-					SR.Chat:Msg("Fast traveling to " .. target .. " in " .. SR.Zones.GetZoneName(SR.destination) .. ".")
+					SR.Chat:Msg("Fast traveling to " .. FormatPlayer(target) .. " in " .. FormatZone(SR.destination) .. ".")
 					SR.isJumping = true
   				SR.currentJumpTarget = target
   				JumpToFriend(target)
@@ -497,7 +566,7 @@ function SR.Travel(isRetry)
 					-- Check for guild member in target zone.
 					target = SR.Guilds.GetGuildMemberInZone(SR.destination, SR.failedTargets)
 					if target and CanJumpToPlayerInZone(SR.destination) and SR.AbleToFastTravel() then
-						SR.Chat:Msg("Fast traveling to " .. target .. " in " .. SR.Zones.GetZoneName(SR.destination) .. ".")
+						SR.Chat:Msg("Fast traveling to " .. FormatPlayer(target) .. " in " .. FormatZone(SR.destination) .. ".")
 						SR.isJumping = true
   					SR.currentJumpTarget = target
   					JumpToGuildMember(target)
@@ -508,20 +577,20 @@ function SR.Travel(isRetry)
 						-- Check for wayshrine in target zone.
 						target = SR.Zones.GetWayshrineInZone(SR.destination)
 						if target and SR.SV.payWayshrineFee and SR.AbleToFastTravel() then
-							SR.Chat:Msg("Fast traveling to " .. SR.Zones.GetZoneName(SR.destination) .. ". (Wayshrine: " .. zo_strformat(SI_NUMBER_FORMAT, ZO_Currency_FormatKeyboard(CURT_MONEY, GetRecallCost(), ZO_CURRENCY_FORMAT_AMOUNT_ICON)) .. ")")
+							SR.Chat:Msg("Fast traveling to " .. FormatZone(SR.destination) .. ". (" .. FormatWayshrine() .. ": " .. zo_strformat(SI_NUMBER_FORMAT, ZO_Currency_FormatKeyboard(CURT_MONEY, GetRecallCost(), ZO_CURRENCY_FORMAT_AMOUNT_ICON)) .. "|cFFFFFF)|r")
 							SR.isJumping = true
   						SR.jumpAttemptId = SR.jumpAttemptId + 1
   						FastTravelToNode(target)
   						SR.zoneIndex = i + 1
   						return
 						elseif not SR.SV.payWayshrineFee then
-							SR.Chat:Msg("Fast traveling to wayshrines is disabled. Turn on \"Pay Wayshrine Fee\" in settings. Unable to travel to " .. SR.Zones.GetZoneName(SR.destination) .. ", skipping.")
-							SR.AutoTravelProgress(true)
-						else
-							-- No targets found.
-							SR.Chat:Msg("No suitable travel location found. Please ensure you have unlocked at least one wayshrine in " .. SR.Zones.GetZoneName(SR.destination) .. ", skipping.")
-							SR.AutoTravelProgress(true)
-						end
+              SR.Chat:Msg("Fast traveling to wayshrines is disabled. Turn on \"Pay Wayshrine Fee\" in settings. Unable to travel to " .. FormatZone(SR.destination) .. ", skipping.")
+              SR.AutoTravelProgress(true)
+            else
+              -- No targets found.
+              SR.Chat:Msg("No suitable travel location found. Please ensure you have unlocked at least one wayshrine in " .. FormatZone(SR.destination) .. ", skipping.")
+              SR.AutoTravelProgress(true)
+            end
 					end
 				end
 			end
@@ -596,7 +665,7 @@ function SR.OnJumpAlertError(message)
 		-- House/wayshrine jump (or locked zone like Night Market) rejected immediately; skip zone
 		SR.isJumping = false
 		SR.jumpAttemptId = SR.jumpAttemptId + 1
-		SR.Chat:Msg("Unable to travel to " .. SR.Zones.GetZoneName(SR.destination) .. " right now (" .. tostring(message) .. "), skipping.")
+		SR.Chat:Msg("Unable to travel to " .. FormatZone(SR.destination) .. " right now (" .. tostring(message) .. "), skipping.")
 		SR.AutoTravelProgress(true)
 		zo_callLater(function()
 			SR.Travel()

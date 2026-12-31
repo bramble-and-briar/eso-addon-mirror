@@ -18,7 +18,7 @@
     "HousersQuartermaster"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5323/",
-  "fingerprint": "3f6f9e9afc9b0e273a95d102b34522d24bec33830e6d681f8de1dccc369a1a58",
+  "fingerprint": "5c97a3ea5128c1144be69153494ebcf5abef480007a67f90f36ee8b6d2e00705",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19895.png",
     "https://cdn-eso.mmoui.com/preview/pvw19896.png",
@@ -35,11 +35,11 @@
   "source_id": "5323",
   "source_url": "https://www.esoui.com/downloads/info5323-HousersQuartermaster.html",
   "stats": {
-    "downloads": 31,
+    "downloads": 80,
     "favorites": 1,
-    "monthly_downloads": 0
+    "monthly_downloads": 67
   },
   "title": "Houser's Quartermaster",
-  "updated_at": 1798505066000,
-  "version": "1.0.0"
+  "updated_at": 1798686557000,
+  "version": "1.1.1"
 }

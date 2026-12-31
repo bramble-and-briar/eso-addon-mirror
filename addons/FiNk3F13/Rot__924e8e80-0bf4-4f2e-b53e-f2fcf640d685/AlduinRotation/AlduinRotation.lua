@@ -1,6 +1,7 @@
 local NAME = "AlduinRotation"
-local VERSION = "0.5.1"
+local VERSION = "0.6.0"
 local initialized = false
+local PREVIEW_COUNT, HUD_WIDTH, HUD_HEIGHT = 6, 900, 148
 local front, back = HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP
 -- Identify the morph by its game icon or known bound ID, independently of client language.
 local byIcon, byId = {}, {}
@@ -16,41 +17,63 @@ local ult = skill("ability_necromancer_012_a")
 local ground = skill("ability_necromancer_004_b", 10)
 local siphon = skill("ability_necromancer_005_b", 20, 118764)
 local filler = skill("ability_necromancer_001_a", nil, 117624, 123699, 123704)
--- Working identification of the three secondary effects in the video profile.
-local back2 = skill("ability_2handed_002_a", 32, 38745)
-local back4 = skill("ability_fightersguild_004_a", 20, 40382)
-local back5 = skill("ability_2handed_003_a", 15, 38788)
--- Timer resets observed in the existing 0.25-speed screenshots.
--- Intermediate attacks without a readable activation are omitted.
--- Secondary skill identities remain provisional, as in the original profile.
-local function step(time, action, uncertain)
-    return {time = time, action = action, uncertain = uncertain}
+local carve = skill("ability_2handed_002_a", 32, 38745)
+local trap = skill("ability_fightersguild_004_a", 20, 40382)
+local charge = skill("ability_2handed_003_a", 15, 38788)
+-- Complete user-supplied order. "Ansturm" means Kritisches Toben (charge);
+-- "Begleiter" means Skelett-Schuetze (prep), "Schaedel" means Giftschaedel.
+-- Timestamps were removed. Repetitions and both ultimates are intentional.
+local function step(action)
+    return {action = action}
 end
 local sequence = {
-    step(3.7, prep), step(5.7, bones), step(6.7, ult),
-    step(8.7, back4, true), step(9.7, back5, true),
-    step(10.7, bones), step(11.7, ground),
-    step(13.7, bones), step(14.7, siphon),
-    step(16.9, bones, true), step(17.7, siphon),
-    step(18.7, back2, true), step(19.7, bones), step(20.7, siphon),
-    step(22.7, bones), step(23.7, ground), step(25.7, bones),
-    step(26.7, prep), step(27.7, back2, true), step(29.7, siphon),
-    step(30.7, back4, true), step(31.7, bones), step(32.7, siphon),
-    step(33.7, ground), step(34.7, bones), step(35.7, siphon),
-    step(38.7, siphon), step(40.0, back5, true), step(40.7, bones),
-    step(41.7, siphon), step(43.7, bones), step(44.7, ground),
-    step(45.7, siphon), step(47.7, prep), step(49.7, back2, true),
-    step(51.7, siphon), step(53.7, back4, true), step(54.7, ground),
-    step(55.7, back5, true), step(56.7, bones), step(57.7, siphon),
-    step(60.7, siphon),
+    step(prep), step(bones), step(ult), step(trap), step(charge), step(bones), step(ground), step(filler),
+    step(bones), step(siphon), step(siphon), step(bones), step(siphon), step(carve), step(bones), step(siphon),
+    step(filler), step(bones), step(ground), step(charge), step(bones), step(prep), step(carve), step(bones),
+    step(siphon), step(trap), step(bones), step(siphon), step(ground), step(bones), step(siphon), step(filler),
+    step(bones), step(siphon), step(charge), step(bones), step(siphon), step(filler), step(bones), step(ground),
+    step(siphon), step(bones), step(prep), step(carve), step(bones), step(siphon), step(trap), step(bones),
+    step(charge), step(ground), step(bones), step(siphon), step(filler), step(bones), step(siphon), step(siphon),
+    step(bones), step(siphon), step(filler), step(bones), step(ground), step(siphon), step(bones), step(prep),
+    step(charge), step(bones), step(siphon), step(trap), step(bones), step(siphon), step(ground), step(bones),
+    step(siphon), step(carve), step(bones), step(siphon), step(filler), step(bones), step(charge), step(ground),
+    step(bones), step(ult), step(prep), step(bones), step(siphon), step(filler), step(bones), step(trap),
+    step(siphon), step(bones), step(ground), step(charge), step(bones), step(siphon), step(filler), step(bones),
+    step(siphon), step(siphon), step(siphon), step(filler), step(siphon),
 }
-local tracked = {prep, bones, ult, ground, siphon, filler, back2, back4, back5}
+local tracked = {prep, bones, ult, ground, siphon, filler, carve, trap, charge}
 local stage, last, visibleKey = 1, {}, nil
 local saved, root, label, title, timing
 local lastSkillAt, lastTimingText
 local running, manual = false, false
 local combatStart
 local bars = {front, back}
+local function positionLimits()
+    local width = GuiRoot.GetWidth and GuiRoot:GetWidth() or 1920
+    local height = GuiRoot.GetHeight and GuiRoot:GetHeight() or 1080
+    return math.max(0, width - HUD_WIDTH), math.max(0, height - HUD_HEIGHT)
+end
+local function position()
+    local maxX, maxY = positionLimits()
+    local x = tonumber(saved.posX) or math.floor(maxX / 2)
+    local y = tonumber(saved.posY) or math.min(maxY, math.floor(maxY / 2 + 100))
+    if x ~= x or x == math.huge or x == -math.huge then x = math.floor(maxX / 2) end
+    if y ~= y or y == math.huge or y == -math.huge then y = math.floor(maxY / 2) end
+    return math.max(0, math.min(maxX, x)), math.max(0, math.min(maxY, y))
+end
+local function place()
+    saved.posX, saved.posY = position()
+    root:ClearAnchors()
+    root:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, saved.posX, saved.posY)
+end
+local function savePosition()
+    saved.posX, saved.posY = math.floor(root:GetLeft() + 0.5), math.floor(root:GetTop() + 0.5)
+    place()
+end
+local function resetPosition()
+    saved.posX, saved.posY = nil, nil
+    place()
+end
 local function iconAction(path)
     local file = path and path:lower():match("([^/\\]+)%.dds$")
     return byIcon[file]
@@ -136,7 +159,7 @@ local function draw()
     end
     root:SetHidden(false)
     local cursor = stage
-    for i = 1, 4 do
+    for i = 1, PREVIEW_COUNT do
         -- Missing profile skills are skipped without substituting another ability.
         cursor = nextSlottedIndex(cursor)
         local entry = sequence[cursor]
@@ -145,7 +168,7 @@ local function draw()
         -- Rendering must never consume steps: hotbar data can still be loading.
         cursor = cursor + 1
     end
-    for i = 1, 4 do
+    for i = 1, PREVIEW_COUNT do
         local tile, step = tiles[i], chosen[i]
         local slot = step and step.slot
         local bar = step and step.bar
@@ -169,10 +192,8 @@ local function draw()
         local key = stage*4 + (swap and 1 or 0)
         if key ~= visibleKey then
             visibleKey = key
-            local entry = chosenEntries[1]
             label:SetText((swap and "Leiste wechseln · " or "Nächster Skill · ") ..
-                zo_strformat("<<1>>", GetSlotName(first.slot,first.bar)) ..
-                (entry.uncertain and "\nZuordnung im Profil noch unsicher" or ""))
+                zo_strformat("<<1>>", GetSlotName(first.slot,first.bar)))
         end
         drawTiming(first, swap)
     else
@@ -259,46 +280,55 @@ local function initialize(_, addon)
     root:SetHidden(true)
     root:SetClampedToScreen(true)
     root:SetDrawTier(DT_HIGH)
-    root:SetDimensions(520, 238)
-    root:SetAnchor(CENTER, GuiRoot, CENTER, 0, 100)
+    root:SetDimensions(HUD_WIDTH, HUD_HEIGHT)
+    root:SetMovable(true)
+    root:SetMouseEnabled(true)
+    place()
+    root:SetHandler("OnMoveStop", savePosition)
+    root:SetHandler("OnMouseDown", function(_, button)
+        if button == MOUSE_BUTTON_INDEX_LEFT then root:StartMoving() end
+    end)
+    root:SetHandler("OnMouseUp", function(_, button)
+        if button == MOUSE_BUTTON_INDEX_LEFT then root:StopMovingOrResizing() savePosition() end
+    end)
     local background = WINDOW_MANAGER:CreateControl(NAME .. "Background", root, CT_BACKDROP)
     background:SetAnchorFill(root)
     background:SetCenterColor(0.025, 0.025, 0.035, 0.8)
     background:SetEdgeColor(0.6, 0.48, 0.2, 0.9)
     background:SetDrawLayer(DL_BACKGROUND)
     title = WINDOW_MANAGER:CreateControl(NAME .. "Title", root, CT_LABEL)
-    title:SetAnchor(TOP, root, TOP, 0, 8)
-    title:SetDimensions(500, 28)
+    title:SetAnchor(TOPLEFT, root, TOPLEFT, 12, 4)
+    title:SetDimensions(180, 28)
     title:SetFont("ZoFontGamepadBold22")
-    title:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    title:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
     title:SetColor(1, 0.83, 0.4, 1)
     title:SetText("ALDUIN ROTATION")
-    for i = 1, 4 do
+    for i = 1, PREVIEW_COUNT do
         local tile = {}
         tiles[i] = tile
         tile.icon = WINDOW_MANAGER:CreateControl(NAME .. "Skill" .. i, root, CT_TEXTURE)
         local size = i == 1 and 76 or 56
-        local x = -150 + (i-1)*100
+        local x = -350 + (i-1)*140
         tile.icon:SetDimensions(size,size)
         tile.icon:SetAnchor(TOP, root, TOP, x, 116-size)
         tile.caption = WINDOW_MANAGER:CreateControl(NAME .. "Slot" .. i, root, CT_LABEL)
         tile.caption:SetFont("ZoFontGamepadBold22")
-        tile.caption:SetAnchor(TOP, root, TOP, x, 120)
+        tile.caption:SetAnchor(TOP, root, TOP, x, 118)
         tile.caption:SetDimensions(96, 28)
         tile.caption:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
         tile.caption:SetColor(1, 1, 1, 1)
     end
     label = WINDOW_MANAGER:CreateControl(NAME .. "Label", root, CT_LABEL)
-    label:SetAnchor(TOP, root, TOP, 0, 152)
-    label:SetDimensions(500, 52)
+    label:SetAnchor(TOP, root, TOP, 0, 4)
+    label:SetDimensions(440, 28)
     label:SetFont("ZoFontGamepadBold22")
     label:SetColor(1, 1, 1, 1)
     label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     timing = WINDOW_MANAGER:CreateControl(NAME .. "Timing", root, CT_LABEL)
-    timing:SetAnchor(TOP, root, TOP, 0, 206)
-    timing:SetDimensions(500, 28)
+    timing:SetAnchor(TOPRIGHT, root, TOPRIGHT, -12, 4)
+    timing:SetDimensions(220, 28)
     timing:SetFont("ZoFontGamepadBold22")
-    timing:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    timing:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
     initialized = true
     stop()
 
@@ -334,6 +364,7 @@ local function initialize(_, addon)
     end
     startCommand = function(arg)
         arg = (arg or ""):lower():match("^%s*(.-)%s*$")
+        if arg == "resetpos" then resetPosition() draw() return end
         if arg == "status" then
             scan()
             local expected = sequence[nextSlottedIndex(stage)]
@@ -389,10 +420,20 @@ local function initialize(_, addon)
     if LibHarvensAddonSettings then
         local lib = LibHarvensAddonSettings
         local panel = lib:AddAddon("Alduin Rotation")
+        local maxX, maxY = positionLimits()
         if panel then panel:AddSettings({
             {type=lib.ST_CHECKBOX, label="Rotationshilfe aktiv", default=true,
              getFunction=function() return saved.enabled end, setFunction=enable},
             {type=lib.ST_BUTTON, label="Ab Vorbereitung beginnen", buttonText="Start", clickHandler=function() SCENE_MANAGER:ShowBaseScene() restart() end},
+            {type=lib.ST_SLIDER, label="HUD-Position X", min=0, max=maxX, step=5, format="%d",
+             tooltip="Horizontal verschieben. Am PC auch direkt mit der Maus ziehen.",
+             getFunction=function() local x = position() return x end,
+             setFunction=function(value) saved.posX=value place() end},
+            {type=lib.ST_SLIDER, label="HUD-Position Y", min=0, max=maxY, step=5, format="%d",
+             tooltip="Vertikal verschieben. Nach dem Schließen des Menüs wird das HUD wieder sichtbar.",
+             getFunction=function() local _, y = position() return y end,
+             setFunction=function(value) saved.posY=value place() end},
+            {type=lib.ST_BUTTON, label="HUD-Position zurücksetzen", buttonText="Zurücksetzen", clickHandler=resetPosition},
         }) end
     end
 end

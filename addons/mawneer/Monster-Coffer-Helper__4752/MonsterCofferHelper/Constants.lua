@@ -2,7 +2,7 @@ local ADDON_NAME = "MonsterCofferHelper"
 
 local MCH = {}
 MCH.name = ADDON_NAME
-MCH.version = "1.1.0"
+MCH.version = "1.2.1"
 _G[ADDON_NAME] = MCH
 
 -- The three Undaunted quartermasters. The ids are LibSets' `undauntedChestId`,
@@ -16,6 +16,11 @@ MCH.VERDICT_MYSTERY = "mystery"
 MCH.VERDICT_CURATED = "curated"
 MCH.VERDICT_EITHER  = "either"
 MCH.VERDICT_DONE    = "done"
+
+-- What the coffers cost in Undaunted Keys, assumed until a vendor's store has
+-- been read. The panel says so while it is using these.
+MCH.ASSUMED_MYSTERY_COST = 1
+MCH.ASSUMED_CURATED_COST = 8
 
 MCH.COLOR = {
     head    = "|c9FD3FF",
@@ -34,11 +39,6 @@ MCH.defaults = {
     confirmPurchases = true,
     lockPanel       = false,
     maxSetsListed   = 6,
-
-    useLearnedPrices = true,
-    useLearnedPools  = true,
-    mysteryCost      = 1,
-    curatedCost      = 8,
 
     -- What store scans read, kept per server (GetWorldName()), because the PTS
     -- can stock sets and prices that live does not have yet:

@@ -233,7 +233,7 @@ local function KelaOnTradingHistoryInventoryChanged(eventCode, bagId, slotIndex,
 				end
 			end
 			if best then
-				buyingTable[pendingData["itemUID"]] = KelaPadUI.GetTableCopy(best)
+				buyingTable[pendingData["itemUID"]] = ZO_ShallowTableCopy(best)
 			end
 		end
 		KELA_ITEMDATA_WITH_COUNTCHANGE = {}
@@ -360,7 +360,7 @@ function KelaPadUI.RemoveFromListingTable(listingIndex, stackCount, desiredPrice
 	end
 
 	if not removed and match then
-		KelaPadUI.SetValueIfNil(match, "period", removingTime - matchStartTime)
+		match["period"] = match["period"] or removingTime - matchStartTime
 		match["result"] = result
 		match["saleTime"] = saleTime
 		removed = true
@@ -468,15 +468,17 @@ local function AddSaleToGuildStat(sale, statCutoff)
 	local itemLink = sale["itemLink"]
 	if eventTimeStamp and eventTimeStamp > statCutoff and guildName and guildName ~= "" and itemLink then
 		local category = KelaPadUI.GetItemTradeCategory(itemLink)
-		KelaPadUI.SetValueIfNil(KelaPadUI.ATTGuildStat, category, {})
-		KelaPadUI.SetValueIfNil(KelaPadUI.ATTGuildStat[category], guildName, { ["price"] = 0, ["quantity"] = 0 })
-		local guildStat = KelaPadUI.ATTGuildStat[category][guildName]
-		guildStat["price"] = (tonumber(guildStat["price"]) or 0) + (tonumber(sale["price"]) or 0)
-		guildStat["quantity"] = (tonumber(guildStat["quantity"]) or 0) + (tonumber(sale["quantity"]) or 0)
+		local guildStats = KelaPadUI.ATTGuildStat[category] or {}
+		KelaPadUI.ATTGuildStat[category] = guildStats
+		local guildStat = guildStats[guildName] or { ["price"] = 0, ["quantity"] = 0 }
+		guildStats[guildName] = guildStat
+		guildStat["price"] = guildStat["price"] + (tonumber(sale["price"]) or 0)
+		guildStat["quantity"] = guildStat["quantity"] + (tonumber(sale["quantity"]) or 0)
 	end
 end
 
-local function GetGuildStatCutoff()
+-- When the analysis period begins.
+function KelaPadUI.TradingHouse.GetAnalysisStart()
 	return GetTimeStamp() - KelaPadUI.GetATTAnalysisPeriod() * ZO_ONE_DAY_IN_SECONDS
 end
 
@@ -486,7 +488,7 @@ local function KelaUpdateGuildATTStat()
 	end
 
 	KelaPadUI.ATTGuildStat = {}
-	local statCutoff = GetGuildStatCutoff()
+	local statCutoff = KelaPadUI.TradingHouse.GetAnalysisStart()
 	ForEachATTSale(function(sale)
 		AddSaleToGuildStat(sale, statCutoff)
 	end)
@@ -518,7 +520,7 @@ local function KelaSetupATTFunctions()
 	local playerName = GetUnitDisplayName("player")
 	local now = GetTimeStamp()
 	local listingCutoff = now - KELA_LISTING_DATA_RETENTION_PERIOD * ZO_ONE_DAY_IN_SECONDS
-	local statCutoff = GetGuildStatCutoff()
+	local statCutoff = KelaPadUI.TradingHouse.GetAnalysisStart()
 	KelaPadUI.ATTGuildStat = {}
 	ForEachATTSale(function(sale)
 		AddSaleToGuildStat(sale, statCutoff)
@@ -569,20 +571,16 @@ function KelaPadUI.InitializeTradingHistory()
 		return true
 	end
 
-	if type(KelaPadUIEnhanced_SV) ~= "table" then
-		KelaPadUIEnhanced_SV = {}
-	end
-
 	-- The old companion add-ons' saved variables are not declared any more, so there is
 	-- nothing to import: a missing table starts empty.
 	-- Purchases, listings and guilds belong to the server they happened on.
-	KelaPadUI.TradingHouse.buyingData = KelaPadUI.GetServerSavedTable("buyingData", "buyingData")
-	KelaPadUI.TradingHouse.listingData = KelaPadUI.GetServerSavedTable("listingData", "listingData")
-
-	KelaPadUI.SetValueIfNil(KelaPadUI.TradingHouse.buyingData, "buyingTable", {})
-	KelaPadUI.SetValueIfNil(KelaPadUI.TradingHouse.listingData, "listingTable", {})
+	local buyingData = KelaPadUI.GetServerSavedTable("buyingData", "buyingData")
+	local listingData = KelaPadUI.GetServerSavedTable("listingData", "listingData")
+	buyingData["buyingTable"] = buyingData["buyingTable"] or {}
+	listingData["listingTable"] = listingData["listingTable"] or {}
 	-- Nothing reads a guild table, so drop the one older versions saved.
-	KelaPadUI.TradingHouse.listingData["guildsTable"] = nil
+	listingData["guildsTable"] = nil
+	KelaPadUI.TradingHouse.buyingData, KelaPadUI.TradingHouse.listingData = buyingData, listingData
 
 	KelaMigrateListingResults()
 	KelaCleanupBuyingHistory()

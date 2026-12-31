@@ -1,8 +1,8 @@
 ## Title: ShieldWatch
-## Description: A first test version, for shield healers. Lists what the game shows of the damage shields you put on your group, and draws an example of marks around people for the shields they are missing. It does not yet watch your group for you.
+## Description: A first test version, for shield healers. Lists what the game shows of the damage shields you put on your group and companion, and draws an example of marks around people for the shields they are missing. It does not yet watch your group for you.
 ## Author: Hopthings
-## Version: 0.1.1
-## AddOnVersion: 2
+## Version: 0.1.3
+## AddOnVersion: 4
 ## APIVersion: 101047 101051
 ## OptionalDependsOn: LibHarvensAddonSettings
 

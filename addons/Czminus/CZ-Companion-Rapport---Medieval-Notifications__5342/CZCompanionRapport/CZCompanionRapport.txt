@@ -1,0 +1,12 @@
+## Title: |cD8B76FCZ Companion Rapport|r / CZ 同伴好感度
+## Author: @CZminus
+## Description: AI-assisted development. Medieval-inspired companion rapport gain and loss notifications.
+## Version: 1.0.9
+## AddOnVersion: 10009
+## APIVersion: 101051
+## DependsOn: LibAddonMenu-2.0>=43
+## SavedVariables: CZCompanionRapport_Saved
+
+TextMetrics.lua
+Core.lua
+Settings.lua

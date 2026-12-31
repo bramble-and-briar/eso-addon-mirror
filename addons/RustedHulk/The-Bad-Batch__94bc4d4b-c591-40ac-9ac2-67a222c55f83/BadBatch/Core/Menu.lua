@@ -49,7 +49,12 @@
                     { type = "info",   label = "...", value = function() return "text" end },
                     -- slider extra (0.5.9): valueText = function(v) return "2.5x" end changes how the value reads
                     -- slider extra (0.8.1): unit = "%" is added after the number ("120%")
+                    -- 1.7.7, any type: section = "WORN NOW" draws a gold heading above the row,
+                    --   sub = "small second line" (text or function)
+                    -- 1.8.6, any type: hidden = true leaves the row out (set it on the option table)
                 },
+                -- 1.7.7: map = "id" shows the "Where it sits" picture beside the page
+                -- (see BB:RegisterMapBox)
                 -- 0.8.1 status tiles (tiles = {...}) were removed from every page in 0.8.5
                 -- (RustedHulk: cluttered; pages show just the settings). Support is kept here.
             },
@@ -65,7 +70,7 @@ BB.name        = "BadBatch"          -- folder / manifest name, do not change
 BB.displayName = "The Bad Batch"
 BB.tagline     = "Cyrodiil PvP Tools"
 BB.author      = "RustedHulk"
-BB.version     = "1.7.6"
+BB.version     = "1.8.7"
 BB.icon        = "BadBatch/textures/badbatch_icon_64.dds"
 BB.tools       = BB.tools or {}
 
@@ -177,6 +182,8 @@ function BB:RegisterTool(def)
     -- Alphabetical by shown name.
     table.sort(self.tools, function(a, b)
         if (a.pinned or false) ~= (b.pinned or false) then return a.pinned == true end -- pinned (Bad Batch on/off) first
+        local ga, gb = self.GroupOf(a), self.GroupOf(b) -- 1.7.7: by group, then by name
+        if ga ~= gb then return ga < gb end
         return zo_strlower(a.name) < zo_strlower(b.name)
     end)
     self:Refresh()
@@ -263,8 +270,8 @@ end
 -- pieces never overlap, so see-through colours stay even.
 --
 --   header:  skull  THE BAD BATCH  [PVP TOOLS]                v0.4.0 · BY RUSTEDHULK
---   left:    tool cards (selected card is rust, gold top line, nudged right)
---   middle:  rounded panel, tool name, page tabs (pills), option rows with value pills
+--   left:    tool cards under group headings (selected card is rust with a gold ring)
+--   middle:  rounded panel, tool name, page tabs between L1 and R1, option rows
 --   right:   details card with a rust icon tile
 
 local wm = WINDOW_MANAGER
@@ -276,15 +283,28 @@ local L_BG, L_SHADOW, L_CARD, L_ACCENT, L_RING, L_ROW, L_PILL, L_BAR, L_ICON, L_
 -- Layout (UI units; the gamepad UI is 1920 wide)
 local SIDE, TOP, BOTTOM, GAP = 60, 150, -110, 28
 local LEFT_W, RIGHT_W = 380, 460
-local CARD_H, CARD_GAP, CARD_R, CARD_SHIFT = 76, 12, 16, 0 -- 0.9.1: selected card no longer shifts right (RustedHulk)
-local CARDS_TOP = TOP + 40
-local MAX_TOOLS = 12
--- 1.2.3: the list fits the height of 8 full-size cards (All Tools + 7). With
--- more tools the cards get shorter so every tool still shows (War Analytics
--- was off the bottom in 1.2.2, RustedHulk).
-local LIST_SLOTS = 8
+-- 1.7.7 Menu A (RustedHulk): one short card per tool, sorted under group headings.
+local CARD_H, CARD_GAP, CARD_R = 50, 6, 14
+local GROUP_H = 40      -- a group heading, between two cards
+local MAX_TOOLS, MAX_GROUPS = 14, 4
+local TOOL_GROUPS = { "FIGHT", "GROUP & WAR", "SETUP", "OTHER" }
+local TOOL_GROUP = {
+    pvpalerts = 1, bars = 1, geartimers = 1, quickstats = 1,
+    crownbeam = 2, ulttracker = 2, kdcounter = 2,
+    autoaccept = 3, build = 3, sensitivity = 3,
+}
+local function GroupOf(tool)
+    if tool.pinned then return 0 end
+    return TOOL_GROUP[tool.id] or #TOOL_GROUPS
+end
 local PANEL_R = 22
-local TABS_Y, TAB_H, TAB_GAP, MAX_TABS = 28, 42, 10, 8
+-- 1.7.7 page tabs (RustedHulk's pick): L1 and R1 at the ends, names on a thin
+-- line, gold underline on the current page.
+local TAB_H, MAX_TABS = 48, 8
+local PAD_W, PAD_H, PAD_SIDE, PAD_GAP = 56, 38, 26, 20
+local SECT_H, MAX_SECTIONS = 42, 8     -- gold heading above a row
+local ROW_SUB_H = 64                   -- a row with a small second line
+local MAP_W, MAP_H = 396, 223          -- "Where it sits"
 -- 0.8.1 style guide: tool name heading, status tiles, accent line
 local TITLE_Y, TITLE_H = 20, 50
 local TILE_H, TILE_GAP, MAX_TILES, TILE_R = 128, 14, 3, 14
@@ -307,7 +327,10 @@ local STORE_PICTURES = {
     ulttracker  = "BadBatch/textures/bb_pic_ulttracker.dds",
     autoaccept  = "BadBatch/textures/bb_pic_autoaccept.dds",
     build       = "BadBatch/textures/bb_pic_build.dds", -- 1.3.5
+    geartimers  = "BadBatch/textures/bb_pic_geartimers.dds", -- 1.8.1
+    quickstats  = "BadBatch/textures/bb_pic_quickstats.dds", -- 1.8.1
 }
+BB.GroupOf = GroupOf
 local PIC_TOP, PIC_GAP = 32, 22
 
 local function Tex(name, parent, color, level)
@@ -467,32 +490,67 @@ function BB:MiddleWidth()
 end
 
 local function MakeToolCard(name, parent)
-    local c = Card(name, parent, CARD_R, COLOR.card, 6)
-    c:SetDimensions(LEFT_W - CARD_SHIFT, CARD_H)
-    c.icon = Icon(name .. "Icon", c, 40, COLOR.muted)
+    local c = wm:CreateControl(name, parent, CT_CONTROL)
+    c:SetDimensions(LEFT_W, CARD_H)
+    -- selected card: gold ring = gold box with the card 2px inside it
+    c.ring = RBox(name .. "Ring", c, CARD_R + 2, COLOR.gold, L_CARD)
+    c.ring:SetAnchor(TOPLEFT, c, TOPLEFT, -2, -2)
+    c.ring:SetAnchor(BOTTOMRIGHT, c, BOTTOMRIGHT, 2, 2)
+    c.bg = RBox(name .. "Bg", c, CARD_R, COLOR.card, L_ACCENT)
+    c.bg:SetAnchorFill(c)
+    c.icon = Icon(name .. "Icon", c, 28, COLOR.muted)
     c.icon:SetAnchor(LEFT, c, LEFT, 20, 0)
-    c.name = Label(name .. "Name", c, FONT_ROW, COLOR.text)
-    c.name:SetAnchor(TOPLEFT, c, TOPLEFT, 76, 8)
-    c.name:SetAnchor(TOPRIGHT, c, TOPRIGHT, -16, 8)
-    c.name:SetHeight(34)
-    OneLine(c.name)
-    c.sub = Label(name .. "Sub", c, FONT_SMALL, COLOR.muted)
-    c.sub:SetAnchor(TOPLEFT, c.name, BOTTOMLEFT, 0, -2)
-    c.sub:SetAnchor(TOPRIGHT, c.name, BOTTOMRIGHT, 0, -2)
-    c.sub:SetHeight(26)
+    c.sub = Label(name .. "Sub", c, FONT_SMALL, COLOR.muted, TEXT_ALIGN_RIGHT)
+    c.sub:SetAnchor(RIGHT, c, RIGHT, -20, 0)
+    c.sub:SetDimensions(50, 30)
     OneLine(c.sub)
+    c.name = Label(name .. "Name", c, FONT_ROW, COLOR.text)
+    c.name:SetAnchor(LEFT, c, LEFT, 64, 0)
+    c.name:SetDimensions(LEFT_W - 64 - 78, 36)
+    OneLine(c.name)
     return c
 end
 
 local function MakeTab(name, parent)
     local t = wm:CreateControl(name, parent, CT_CONTROL)
     t:SetHeight(TAB_H)
-    t.bg = RBox(name .. "Bg", t, TAB_H / 2, COLOR.pillOff, L_PILL)
-    t.bg:SetAnchorFill(t)
-    t.label = Label(name .. "Label", t, FONT_SMALL, COLOR.muted, TEXT_ALIGN_CENTER)
-    t.label:SetAnchorFill(t)
+    t.label = Label(name .. "Label", t, FONT_ROW, COLOR.muted, TEXT_ALIGN_CENTER)
+    t.label:SetAnchor(TOPLEFT, t, TOPLEFT, 0, 0)
+    t.label:SetAnchor(BOTTOMRIGHT, t, BOTTOMRIGHT, 0, -8)
     OneLine(t.label)
+    t.line = Tex(name .. "Line", t, COLOR.gold, L_PILL)
+    t.line:SetHeight(4)
+    t.line:SetAnchor(BOTTOMLEFT, t, BOTTOMLEFT, 0, 0)
+    t.line:SetAnchor(BOTTOMRIGHT, t, BOTTOMRIGHT, 0, 0)
     return t
+end
+
+-- The L1 / R1 sign at each end of the tabs: the game's own button picture for
+-- this controller, or a drawn "L1" box if the game gives none.
+-- GUESS: GetGamepadIconPathForKeyCode returns the PS5 shoulder button art.
+local function MakePad(name, parent, key, text)
+    local p = wm:CreateControl(name, parent, CT_CONTROL)
+    p:SetDimensions(PAD_W, PAD_H)
+    local path
+    if GetGamepadIconPathForKeyCode and key then
+        local ok, a = pcall(GetGamepadIconPathForKeyCode, key, false)
+        if ok and type(a) == "string" and a ~= "" then path = a end
+    end
+    if path then
+        p.icon = Icon(name .. "Icon", p, 52, COLOR.text)
+        p.icon:SetTexture(path)
+        p.icon:SetAnchor(CENTER, p, CENTER, 0, 0)
+    else
+        p.edge = RBox(name .. "Edge", p, 10, COLOR.text, L_PILL)
+        p.edge:SetAnchorFill(p)
+        p.fill = RBox(name .. "Fill", p, 8, COLOR.midPanel, L_BAR)
+        p.fill:SetAnchor(TOPLEFT, p, TOPLEFT, 2, 2)
+        p.fill:SetAnchor(BOTTOMRIGHT, p, BOTTOMRIGHT, -2, -2)
+        p.text = Label(name .. "Text", p, FONT_SMALL, COLOR.text, TEXT_ALIGN_CENTER)
+        p.text:SetAnchorFill(p)
+        p.text:SetText(text)
+    end
+    return p
 end
 
 -- 0.8.1 status tile (style guide: small caps label, big number, faint sub-line;
@@ -547,6 +605,9 @@ local function MakeOptionRow(name, parent)
     r.bg:SetAnchor(BOTTOMRIGHT, r, BOTTOMRIGHT, -2, -2)
     r.label = Label(name .. "Label", r, FONT_ROW, COLOR.text)
     OneLine(r.label)
+    r.sub = Label(name .. "Sub", r, FONT_SMALL, COLOR.muted) -- 1.7.7
+    r.sub:SetHeight(24)
+    OneLine(r.sub)
 
     -- pill: edit field / button
     r.pill = RBox(name .. "Pill", r, PILL_H / 2, COLOR.pillOff, L_PILL)
@@ -576,6 +637,75 @@ local function MakeOptionRow(name, parent)
     r.switchText = Label(name .. "SwText", r, FONT_SMALL, COLOR.muted, TEXT_ALIGN_RIGHT)
     r.switchText:SetAnchor(RIGHT, r.switch, LEFT, -12, 0)
     return r
+end
+
+-- 1.7.7 "Where it sits": a small picture of the screen beside a Display page.
+-- A tool adds its panel with BB:RegisterMapBox(id, name, fn); fn returns
+-- left, top, width, height in screen units, or nil to leave it out.
+BB.mapBoxes = BB.mapBoxes or {}
+
+function BB:RegisterMapBox(id, name, fn)
+    for _, b in ipairs(self.mapBoxes) do
+        if b.id == id then b.name, b.fn = name, fn return end
+    end
+    table.insert(self.mapBoxes, { id = id, name = name, fn = fn })
+end
+
+function BB:CreateMap(right, above)
+    local m = wm:CreateControl("BadBatchMenuMap", right, CT_CONTROL)
+    m:SetDimensions(MAP_W, MAP_H + 34)
+    m:SetAnchor(TOPLEFT, above, BOTTOMLEFT, 0, 22)
+    m.head = Label("BadBatchMenuMapHead", m, FONT_SMALL, COLOR.muted)
+    m.head:SetAnchor(TOPLEFT, m, TOPLEFT, 0, 0)
+    m.head:SetDimensions(MAP_W, 28)
+    m.head:SetText("WHERE IT SITS")
+    m.edge = Tex("BadBatchMenuMapEdge", m, COLOR.edge, L_ACCENT)
+    m.edge:SetDimensions(MAP_W, MAP_H)
+    m.edge:SetAnchor(TOPLEFT, m, TOPLEFT, 0, 34)
+    m.back = Tex("BadBatchMenuMapBack", m, COLOR.dark, L_RING)
+    m.back:SetAnchor(TOPLEFT, m.edge, TOPLEFT, 2, 2)
+    m.back:SetAnchor(BOTTOMRIGHT, m.edge, BOTTOMRIGHT, -2, -2)
+    m.boxes = {}
+    for i = 1, 4 do
+        local b = wm:CreateControl("BadBatchMenuMapBox" .. i, m, CT_CONTROL)
+        b.ring = Tex("BadBatchMenuMapRing" .. i, b, COLOR.gold, L_ROW)
+        b.ring:SetAnchorFill(b)
+        b.fill = Tex("BadBatchMenuMapFill" .. i, b, COLOR.tile, L_PILL)
+        b.fill:SetAnchor(TOPLEFT, b, TOPLEFT, 2, 2)
+        b.fill:SetAnchor(BOTTOMRIGHT, b, BOTTOMRIGHT, -2, -2)
+        b.label = Label("BadBatchMenuMapLabel" .. i, b, FONT_SMALL, COLOR.text, TEXT_ALIGN_CENTER)
+        b.label:SetAnchorFill(b)
+        OneLine(b.label)
+        m.boxes[i] = b
+    end
+    m:SetHidden(true)
+    self.map = m
+end
+
+function BB:DrawMap(current)
+    local m = self.map
+    m:SetHidden(current == nil)
+    if not current then return end
+    local gw, gh = GuiRoot:GetWidth() or 1920, GuiRoot:GetHeight() or 1080
+    local n = 0
+    for _, def in ipairs(self.mapBoxes) do
+        local ok, l, t, w, h = pcall(def.fn)
+        if ok and l and n < #m.boxes then
+            n = n + 1
+            local b, on = m.boxes[n], def.id == current
+            local bw = zo_clamp(w / gw * MAP_W, 24, MAP_W)
+            local bh = zo_clamp(h / gh * MAP_H, 22, MAP_H)
+            b:SetHidden(false)
+            b:SetDimensions(bw, bh)
+            b:ClearAnchors()
+            b:SetAnchor(TOPLEFT, m.edge, TOPLEFT, zo_clamp(l / gw * MAP_W, 0, MAP_W - bw), zo_clamp(t / gh * MAP_H, 0, MAP_H - bh))
+            Paint(b.ring, on and COLOR.gold or COLOR.edge)
+            Paint(b.fill, on and COLOR.rust or COLOR.tile)
+            Paint(b.label, on and COLOR.text or COLOR.soft)
+            b.label:SetText(def.name)
+        end
+    end
+    for i = n + 1, #m.boxes do m.boxes[i]:SetHidden(true) end
 end
 
 function BB:CreateScreen()
@@ -615,9 +745,13 @@ function BB:CreateScreen()
     byline:SetText("V" .. self.version .. "  ·  BY " .. zo_strupper(self.author))
 
     -- Left: tool cards
-    local toolsHeader = Label("BadBatchMenuToolsHeader", tlw, FONT_SMALL, COLOR.muted)
-    toolsHeader:SetAnchor(TOPLEFT, tlw, TOPLEFT, SIDE + 4, TOP)
-    toolsHeader:SetText("TOOLS")
+    self.groupHeads = {}
+    for i = 1, MAX_GROUPS do
+        local h = Label("BadBatchMenuGroup" .. i, tlw, FONT_SMALL, COLOR.muted)
+        h:SetDimensions(LEFT_W - 20, 30)
+        h:SetHidden(true)
+        self.groupHeads[i] = h
+    end
     self.cards = {}
     for i = 1, MAX_TOOLS do
         local c = MakeToolCard("BadBatchMenuTool" .. i, tlw)
@@ -669,6 +803,7 @@ function BB:CreateScreen()
         self.picProbes[path] = probe
     end
     self.right = right
+    self:CreateMap(right, dNote)
     self.dKicker, self.dTitle, self.dText, self.dDefault, self.dNote = dKicker, dTitle, dText, dDefault, dNote
 
     -- Middle: page tabs (or a one-line hint), option rows, grey info footer
@@ -694,6 +829,21 @@ function BB:CreateScreen()
         local t = MakeTab("BadBatchMenuTab" .. i, mid)
         t:SetHidden(true)
         self.tabs[i] = t
+    end
+    mid.tabRule = Tex("BadBatchMenuTabRule", mid, COLOR.edge, L_ROW)
+    mid.tabRule:SetHeight(2)
+    mid.tabRule:SetAnchor(TOPLEFT, mid, TOPLEFT, PAD_SIDE + PAD_W + PAD_GAP, TITLE_Y + TITLE_H + 8 + TAB_H - 3)
+    mid.tabRule:SetAnchor(TOPRIGHT, mid, TOPRIGHT, -(PAD_SIDE + PAD_W + PAD_GAP), TITLE_Y + TITLE_H + 8 + TAB_H - 3)
+    mid.padL = MakePad("BadBatchMenuPadL", mid, KEY_GAMEPAD_LEFT_SHOULDER, "L1")
+    mid.padL:SetAnchor(TOPLEFT, mid, TOPLEFT, PAD_SIDE, TITLE_Y + TITLE_H + 12)
+    mid.padR = MakePad("BadBatchMenuPadR", mid, KEY_GAMEPAD_RIGHT_SHOULDER, "R1")
+    mid.padR:SetAnchor(TOPRIGHT, mid, TOPRIGHT, -PAD_SIDE, TITLE_Y + TITLE_H + 12)
+    mid.sections = {}
+    for i = 1, MAX_SECTIONS do
+        local h = Label("BadBatchMenuSect" .. i, mid, FONT_SMALL, COLOR.gold)
+        h:SetHeight(SECT_H - 4)
+        h:SetHidden(true)
+        mid.sections[i] = h
     end
     mid.hint = Label("BadBatchMenuHint", mid, FONT_SMALL, COLOR.muted)
     mid.hint:SetHeight(HINT_H)
@@ -735,12 +885,27 @@ function BB:ResetState()
     self.state = { focus = "tools", tool = 1, page = 1, option = 1, scroll = 0 }
 end
 
-function BB:VisibleRowCount()
+-- 1.7.7: rows can be taller (a second line) or have a heading above them.
+local function RowHeight(opt) return opt.sub and ROW_SUB_H or ROW_HEIGHT end
+local function SectionHeight(opt) return opt.section and SECT_H or 0 end
+
+-- Space for rows, from rowsTop to the footer.
+function BB:RowSpace()
     local h = self.mid and self.mid:GetHeight() or 0
     if h <= 0 then h = (GuiRoot:GetHeight() or 1080) - TOP + BOTTOM end
-    local footer = self.hasFooter and FOOTER_H or 0
-    local n = math.floor((h - (self.rowsTop or 130) - footer - 12) / (ROW_HEIGHT + ROW_GAP))
-    return zo_clamp(n, 3, MAX_ROWS)
+    return h - (self.rowsTop or 130) - (self.hasFooter and FOOTER_H or 0) - 12
+end
+
+-- How many rows fit when the list starts at row "first" (at least 1).
+function BB:RowsThatFit(items, first)
+    local space, used, n = self:RowSpace(), 0, 0
+    for i = first, #items do
+        used = used + SectionHeight(items[i]) + RowHeight(items[i])
+        if used > space or n >= MAX_ROWS then break end
+        used = used + ROW_GAP
+        n = n + 1
+    end
+    return math.max(n, 1)
 end
 
 -- 1.6.3: loads the store pictures, the first time the menu opens. They get 3
@@ -888,7 +1053,7 @@ function BB:CurrentOptions()
     local page = self:CurrentPage()
     local list = {}
     for _, opt in ipairs(page and page.options or {}) do
-        if not opt.diag then list[#list + 1] = opt end
+        if not opt.diag and not opt.hidden then list[#list + 1] = opt end
     end
     return list
 end
@@ -912,8 +1077,6 @@ function BB:ToolIsOn(tool)
 end
 
 function BB:ToolSubtitle(tool)
-    if tool.subtitle then return tool.subtitle end
-    if not tool.pinned and not self:IsEnabled() then return "Off (all tools off)" end
     return self:ToolIsOn(tool) and "On" or "Off"
 end
 
@@ -991,81 +1154,109 @@ function BB:DrawTiles(page, y, accent)
     return y
 end
 
+-- 1.7.7 Menu A: All Tools first, then the tools under FIGHT, GROUP & WAR, SETUP.
 function BB:DrawToolCards()
     local s = self.state
-    local inOptions = s.focus == "options"
+    local groups, last = 0, 0
+    for _, tool in ipairs(self.tools) do
+        local g = GroupOf(tool)
+        if g ~= last then groups, last = groups + 1, g end
+    end
+    -- Shorter cards if they would run past the panels.
+    local h = self.mid:GetHeight() or 0
+    if h <= 0 then h = (GuiRoot:GetHeight() or 1080) - TOP + BOTTOM end
     local n = math.max(#self.tools, 1)
-    local slot = math.min(CARD_H + CARD_GAP, math.floor(LIST_SLOTS * (CARD_H + CARD_GAP) / n))
-    local gap = (slot < CARD_H + CARD_GAP) and 8 or CARD_GAP
-    local cardH = slot - gap
-    local nameY = (cardH >= CARD_H) and 8 or math.max(2, math.floor((cardH - 62) / 2))
+    local cardH = zo_clamp(math.floor((h - groups * GROUP_H) / n) - CARD_GAP, 36, CARD_H)
+    local y, heads = TOP, 0
+    last = 0
     for i, c in ipairs(self.cards) do
         local tool = self.tools[i]
         if tool then
+            local g = GroupOf(tool)
+            if g ~= last then
+                last = g
+                heads = heads + 1
+                local head = self.groupHeads[heads]
+                if head then
+                    head:SetHidden(false)
+                    head:ClearAnchors()
+                    head:SetAnchor(TOPLEFT, self.tlw, TOPLEFT, SIDE + 20, y + 8)
+                    head:SetText(TOOL_GROUPS[g] or "")
+                end
+                y = y + GROUP_H
+            end
             local selected = i == s.tool
             local on = self:ToolIsOn(tool)
             c:SetHidden(false)
             c:SetHeight(cardH)
-            c.name:ClearAnchors()
-            c.name:SetAnchor(TOPLEFT, c, TOPLEFT, 76, nameY)
-            c.name:SetAnchor(TOPRIGHT, c, TOPRIGHT, -16, nameY)
             c:ClearAnchors()
-            c:SetAnchor(TOPLEFT, self.tlw, TOPLEFT, SIDE + (selected and CARD_SHIFT or 0), CARDS_TOP + (i - 1) * slot)
+            c:SetAnchor(TOPLEFT, self.tlw, TOPLEFT, SIDE, y)
+            y = y + cardH + CARD_GAP
             self:SetIcon(c.icon, tool.icon)
             c.name:SetText(tool.name)
             c.sub:SetText(self:ToolSubtitle(tool))
-            -- 0.9.1: all icons white (RustedHulk), On in gold
+            c.ring:SetHidden(not selected)
             if selected then
-                PaintBox(c.bg, inOptions and COLOR.chosen or COLOR.rust)
-                Paint(c.icon, on and COLOR.text or COLOR.disabled)
-                Paint(c.name, COLOR.text)
-                Paint(c.sub, on and COLOR.gold or COLOR.muted)
-            elseif on then
-                PaintBox(c.bg, COLOR.card)
-                Paint(c.icon, COLOR.text)
-                Paint(c.name, COLOR.text)
-                Paint(c.sub, COLOR.gold)
+                PaintBox(c.bg, s.focus == "options" and COLOR.chosen or COLOR.rust)
             else
-                -- Off: dimmed card, grey icon
-                PaintBox(c.bg, COLOR.cardOff)
-                Paint(c.icon, COLOR.disabled)
-                Paint(c.name, COLOR.muted)
-                Paint(c.sub, COLOR.disabled)
+                PaintBox(c.bg, on and COLOR.card or COLOR.cardOff)
             end
+            -- 0.9.1: all icons white (RustedHulk), On in gold; Off is dimmed
+            Paint(c.icon, on and COLOR.text or COLOR.disabled)
+            Paint(c.name, (on or selected) and COLOR.text or COLOR.muted)
+            Paint(c.sub, on and COLOR.gold or (selected and COLOR.muted or COLOR.disabled))
         else
             c:SetHidden(true)
         end
     end
+    for i = heads + 1, #self.groupHeads do self.groupHeads[i]:SetHidden(true) end
 end
 
--- Page tabs as pills (only when a tool has more than one page). If they
--- don't fit, slides them so the current one shows.
+-- 1.7.7 page tabs: the names share the line between L1 and R1. Long names use
+-- the small font; if they still don't fit, the line slides to the current one.
 function BB:DrawTabs(pages, current)
-    local avail = self:MiddleWidth() - 64
-    local xs, ws, x = {}, {}, 0
-    for i, page in ipairs(pages) do
-        if i > #self.tabs then break end
-        ws[i] = self:TextWidth(page.name or "", FONT_SMALL) + 40
-        xs[i] = x
-        x = x + ws[i] + TAB_GAP
+    local many = #pages > 1
+    self.mid.tabRule:SetHidden(not many)
+    self.mid.padL:SetHidden(not many)
+    self.mid.padR:SetHidden(not many)
+    local n = math.min(#pages, #self.tabs)
+    local left = PAD_SIDE + PAD_W + PAD_GAP
+    local avail = self:MiddleWidth() - 2 * left
+    local ws, sum, widest, font = {}, 0, 0, FONT_ROW
+    local function Measure()
+        sum, widest = 0, 0
+        for i = 1, n do
+            ws[i] = self:TextWidth(pages[i].name or "", font) + 20
+            sum = sum + ws[i]
+            widest = math.max(widest, ws[i])
+        end
     end
-    local offset = 0
-    if xs[current] and xs[current] + ws[current] > avail then offset = xs[current] + ws[current] - avail end
+    Measure()
+    if sum > avail then font = FONT_SMALL; Measure() end
+    if n > 0 and widest <= avail / n then
+        for i = 1, n do ws[i] = avail / n end           -- equal shares
+    elseif sum < avail then
+        for i = 1, n do ws[i] = ws[i] + (avail - sum) / n end
+    end
+    local x, offset = 0, 0
+    for i = 1, current do x = x + (ws[i] or 0) end
+    if x > avail + 1 then offset = x - avail end
+    x = -offset
     for i, tab in ipairs(self.tabs) do
-        local page = pages[i]
-        local tx = xs[i] and (xs[i] - offset)
-        if #pages > 1 and page and tx and tx >= 0 and tx + ws[i] <= avail then
+        if many and i <= n and x >= -1 and x + ws[i] <= avail + 1 then
             local selected = i == current
             tab:SetHidden(false)
             tab:ClearAnchors()
-            tab:SetAnchor(TOPLEFT, self.mid, TOPLEFT, 32 + tx, TITLE_Y + TITLE_H)
+            tab:SetAnchor(TOPLEFT, self.mid, TOPLEFT, left + x, TITLE_Y + TITLE_H + 8)
             tab:SetWidth(ws[i])
-            tab.label:SetText(page.name or "")
-            PaintBox(tab.bg, selected and COLOR.rust or COLOR.pillOff)
+            tab.label:SetFont(font)
+            tab.label:SetText(pages[i].name or "")
             Paint(tab.label, selected and COLOR.text or COLOR.muted)
+            tab.line:SetHidden(not selected)
         else
             tab:SetHidden(true)
         end
+        x = x + (ws[i] or 0)
     end
 end
 
@@ -1135,8 +1326,19 @@ function BB:DrawOption(r, opt, focused)
     end
 
     r.label:ClearAnchors()
-    r.label:SetAnchor(TOPLEFT, r, TOPLEFT, 24, 0)
-    r.label:SetAnchor(BOTTOMRIGHT, r, BOTTOMRIGHT, -reserve, 0)
+    r.sub:SetHidden(opt.sub == nil)
+    if opt.sub then
+        r.label:SetAnchor(TOPLEFT, r, TOPLEFT, 24, 4)
+        r.label:SetAnchor(BOTTOMRIGHT, r, BOTTOMRIGHT, -reserve, -26)
+        r.sub:ClearAnchors()
+        r.sub:SetAnchor(BOTTOMLEFT, r, BOTTOMLEFT, 24, -5)
+        r.sub:SetAnchor(BOTTOMRIGHT, r, BOTTOMRIGHT, -reserve, -5)
+        r.sub:SetText(type(opt.sub) == "function" and opt.sub() or opt.sub)
+        Paint(r.sub, disabled and COLOR.disabled or (focused and COLOR.soft or COLOR.muted))
+    else
+        r.label:SetAnchor(TOPLEFT, r, TOPLEFT, 24, 0)
+        r.label:SetAnchor(BOTTOMRIGHT, r, BOTTOMRIGHT, -reserve, 0)
+    end
 end
 
 -- The default, as the player would see it, or nil.
@@ -1186,7 +1388,7 @@ function BB:Refresh()
     Paint(self.dKicker, accent)
 
     local y = TITLE_Y + TITLE_H
-    if #pages > 1 then y = y + TAB_H + 14 end
+    if #pages > 1 then y = y + 8 + TAB_H + 16 end
     local hint = page and page.description or ""
     self.mid.hint:ClearAnchors()
     self.mid.hint:SetAnchor(TOPLEFT, self.mid, TOPLEFT, 32, y)
@@ -1203,25 +1405,41 @@ function BB:Refresh()
     self.mid.footer:SetHidden(not self.hasFooter)
     self.mid.footerRule:SetHidden(not self.hasFooter)
 
-    local visible = self:VisibleRowCount()
-    if s.option - s.scroll > visible then s.scroll = s.option - visible end
     if s.option - s.scroll < 1 then s.scroll = s.option - 1 end
-    s.scroll = zo_clamp(s.scroll, 0, math.max(0, #items - visible))
+    s.scroll = zo_clamp(s.scroll, 0, math.max(0, #items - 1))
+    -- scroll down until the highlighted row fits, up if there is room to spare
+    while s.option > s.scroll + self:RowsThatFit(items, s.scroll + 1) do s.scroll = s.scroll + 1 end
+    while s.scroll > 0 and s.scroll - 1 + self:RowsThatFit(items, s.scroll) >= #items do s.scroll = s.scroll - 1 end
+    local visible = #items > 0 and self:RowsThatFit(items, s.scroll + 1) or 0
 
+    local ry, heads = y, 0
     for i, r in ipairs(self.mid.rows) do
         local itemIndex = i + s.scroll
         local opt = items[itemIndex]
         if opt and i <= visible then
-            local ry = y + (i - 1) * (ROW_HEIGHT + ROW_GAP)
+            if opt.section then
+                heads = heads + 1
+                local head = self.mid.sections[heads]
+                if head then
+                    head:SetHidden(false)
+                    head:ClearAnchors()
+                    head:SetAnchor(TOPLEFT, self.mid, TOPLEFT, 26, ry)
+                    head:SetText(opt.section)
+                end
+                ry = ry + SECT_H
+            end
+            r:SetHeight(RowHeight(opt))
             r:ClearAnchors()
             r:SetAnchor(TOPLEFT, self.mid, TOPLEFT, 24, ry)
             r:SetAnchor(TOPRIGHT, self.mid, TOPRIGHT, -24, ry)
             r:SetHidden(false)
             self:DrawOption(r, opt, inOptions and itemIndex == s.option)
+            ry = ry + RowHeight(opt) + ROW_GAP
         else
             r:SetHidden(true)
         end
     end
+    for i = heads + 1, #self.mid.sections do self.mid.sections[i]:SetHidden(true) end
 
     -- Details: the highlighted tool, or the highlighted setting and its default.
     local kicker, title, text, default, note
@@ -1251,6 +1469,7 @@ function BB:Refresh()
     self.dText:SetText(text)
     self.dDefault:SetText(default)
     self.dNote:SetText(note)
+    self:DrawMap(inOptions and page and page.map or nil)
 
     if self.keybinds then KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybinds) end
 end
@@ -1449,17 +1668,109 @@ function BB:CreateKeybinds()
         },
         {
             name = "Prev Tab",
+            ethereal = true, -- 1.7.7: works, but not shown in the strip (L1 / R1 sit at the tabs)
             keybind = "UI_SHORTCUT_LEFT_SHOULDER",
             callback = function() self:SwitchPage(-1) end,
             visible = HasPages,
         },
         {
             name = "Next Tab",
+            ethereal = true, -- 1.7.7: works, but not shown in the strip (L1 / R1 sit at the tabs)
             keybind = "UI_SHORTCUT_RIGHT_SHOULDER",
             callback = function() self:SwitchPage(1) end,
             visible = HasPages,
         },
     }
+end
+
+---------------------------------------------------------------------------
+-- Shared by the on-screen panels (Gear Timers, Quick Stats) since 1.7.7
+---------------------------------------------------------------------------
+-- A panel = a top level window that is never scaled, with one child "root"
+-- that holds everything and carries the Size setting. So the position never
+-- depends on the size.
+
+local HUD = {}
+BB.hud = HUD
+
+local HUD_SCENES = { hud = true, hudui = true, siegeBar = true, siegeBarUI = true }
+function HUD.Up()
+    if not SCENE_MANAGER or not SCENE_MANAGER.IsShowing then return true end
+    for name in pairs(HUD_SCENES) do
+        if SCENE_MANAGER:IsShowing(name) then return true end
+    end
+    return false
+end
+
+function HUD.InPvP()
+    return (IsPlayerInAvAWorld and IsPlayerInAvAWorld()) or (IsActiveWorldBattleground and IsActiveWorldBattleground()) or false
+end
+
+-- PS5 draws add-on colours ~1.47x brighter than the hex: divide coloured fills down.
+function HUD.Dim(c) return { c[1] / 1.47, c[2] / 1.47, c[3] / 1.47, c[4] or 1 } end
+
+function HUD.Panel(name)
+    local tlw = wm:CreateTopLevelWindow(name)
+    tlw:SetMouseEnabled(false)
+    tlw:SetMovable(false)
+    tlw:SetDrawTier(DT_HIGH)
+    tlw:SetHidden(true)
+    tlw.root = wm:CreateControl(name .. "Root", tlw, CT_CONTROL)
+    tlw.root:SetAnchor(TOPLEFT, tlw, TOPLEFT, 0, 0)
+    return tlw
+end
+
+-- Where a panel of w x h (before Size) lands: left, top, width, height.
+-- up = Vertical position is the bottom edge (rows are added upward).
+-- Always kept fully on the screen.
+function HUD.Rect(sv, w, h, up)
+    local scale = (sv.scale or 100) / 100
+    w, h = w * scale, h * scale
+    local gw, gh = GuiRoot:GetWidth(), GuiRoot:GetHeight()
+    local x, y = gw * (sv.posX or 0) / 100, gh * (sv.posY or 0) / 100
+    if sv.align == "right" then x = x - w elseif sv.align == "center" then x = x - w / 2 end
+    if up then y = y - h end
+    return zo_clamp(x, 0, math.max(0, gw - w)), zo_clamp(y, 0, math.max(0, gh - h)), w, h
+end
+
+function HUD.Place(tlw, sv, w, h, up)
+    local l, t, sw, sh = HUD.Rect(sv, w, h, up)
+    tlw:SetDimensions(sw, sh)
+    tlw.root:SetDimensions(w, h)
+    tlw.root:SetScale((sv.scale or 100) / 100)
+    tlw:ClearAnchors()
+    tlw:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, l, t)
+end
+
+-- The Display page rows every panel shares. extra = rows placed after Vertical position.
+-- minWidth = the lowest Width in % (100 when left out).
+function HUD.DisplayOptions(sv, def, apply, off, what, extra, preview, minWidth)
+    local list = {
+        { type = "choice", label = "Alignment", default = def.align,
+          tooltip = "Which edge of the panel sits at the horizontal position: left edge, center or right edge.",
+          choices = { { name = "Left edge", data = "left" }, { name = "Center", data = "center" }, { name = "Right edge", data = "right" } },
+          get = function() return sv.align end, set = function(v) sv.align = v; apply() end, disabled = off },
+        { type = "slider", label = "Horizontal position", default = def.posX, min = 0, max = 100, step = 1, unit = "%",
+          tooltip = "Left to right across the screen. 0 is the left edge, 50 the middle, 100 the right edge.",
+          get = function() return sv.posX end, set = function(v) sv.posX = v; apply() end, disabled = off },
+        { type = "slider", label = "Vertical position", default = def.posY, min = 0, max = 100, step = 1, unit = "%",
+          tooltip = "Top to bottom. 0 is the top edge, 100 the bottom. This only moves your " .. what .. ".",
+          get = function() return sv.posY end, set = function(v) sv.posY = v; apply() end, disabled = off },
+    }
+    for _, o in ipairs(extra or {}) do list[#list + 1] = o end
+    list[#list + 1] = { type = "slider", label = "Width", default = def.width, min = minWidth or 100, max = 200, step = 5, unit = "%",
+          tooltip = "Makes the panel narrower or wider. Size changes the text too, Width doesn't.",
+          get = function() return sv.width end, set = function(v) sv.width = v; apply() end, disabled = off }
+    list[#list + 1] = { type = "slider", label = "Size", default = def.scale, min = 60, max = 150, step = 5, unit = "%",
+          tooltip = "Makes everything in the panel bigger or smaller.",
+          get = function() return sv.scale end, set = function(v) sv.scale = v; apply() end, disabled = off }
+    list[#list + 1] = { type = "toggle", label = "Only in PvP zones", default = def.pvpOnly,
+          tooltip = "On: shows only in Cyrodiil, Imperial City and battlegrounds. Off: shows everywhere.",
+          get = function() return sv.pvpOnly end, set = function(v) sv.pvpOnly = v; apply() end, disabled = off }
+    list[#list + 1] = { type = "button", label = "Preview", buttonText = "SHOW",
+          tooltip = "Press it, then close this menu. Your " .. what .. " show for 20 seconds with sample numbers, in any zone.",
+          onClick = preview, disabled = off }
+    return list
 end
 
 ---------------------------------------------------------------------------
@@ -1583,7 +1894,7 @@ function BB:RegisterMasterSwitch()
                     { type = "info", label = "Version", diag = true, value = function() return self.version end },
                     { type = "info", label = "Memory", diag = true, value = function() return self:MemoryText() end },
                     { type = "info", label = "Cleanups", diag = true, value = function() return self:CleanupText() end },
-                    { type = "info", label = "Tools loaded", diag = true, value = function() return tostring(#self.tools - 1) .. " of 8" end },
+                    { type = "info", label = "Tools loaded", diag = true, value = function() return tostring(#self.tools - 1) .. " of 10" end },
                     { type = "info", label = "Menu pictures", diag = true, value = function() return self:TextureStatus() end },
                 },
             },

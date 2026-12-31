@@ -37,10 +37,13 @@ local function frame(slot)
     return item
 end
 local function edgeColor(item,fade)
-    local base=item.tint
+    local base=item.tint or item.frameColor
     local k=1-fade
-    item.edge:SetColor(fade+k*(base and base.r or 0),.72*fade+k*(base and base.g or 0),
-        .13*fade+k*(base and base.b or 0),1)
+    local cfg=runtime.skillColors
+    local accent=cfg and cfg.themeCast and cfg.beamColor
+    item.edge:SetColor((accent and accent.r or 1)*fade+k*(base and base.r or 0),
+        (accent and accent.g or .72)*fade+k*(base and base.g or 0),
+        (accent and accent.b or .13)*fade+k*(base and base.b or 0),1)
     item.gold=fade
 end
 function runtime.GoldFrame(slot,fade)
@@ -49,7 +52,7 @@ function runtime.GoldFrame(slot,fade)
 end
 
 -- Only equipment tiles supply a tint. Skill slots retain the native Grillo palette.
-function runtime.Icon(slot,remaining,total,enabled,tint,opacity)
+function runtime.Icon(slot,remaining,total,enabled,tint,opacity,nativeIndicator)
     if not slot then return end
     local item=frame(slot)
     if tint and not item.glow then
@@ -66,7 +69,23 @@ function runtime.Icon(slot,remaining,total,enabled,tint,opacity)
         item.glow:SetDimensions(item.w*1.31,item.h*1.31)
         item.gw,item.gh=item.w,item.h
     end
-    if item.tint~=tint then
+    local palette=not tint and not nativeIndicator and runtime.skillColors or nil
+    local width=palette and palette.frameWidth or 5
+    if width~=item.width then
+        item.edge:SetHidden(width==0)
+        if width>0 and (palette or item.atlas) then
+            local col,row=(width-1)%4,math.floor((width-1)/4)
+            if not item.atlas then
+                item.edge:SetTexture("GrilloGamepad/textures/skillFrames.dds")
+                item.atlas=true
+            end
+            item.edge:SetTextureCoords(col/4,(col+1)/4,row/2,(row+1)/2)
+        end
+        item.width=width
+    end
+    local frameColor=palette and palette.skillFrame
+    if item.tint~=tint or item.frameColor~=frameColor then
+        item.frameColor=frameColor
         item.tint=tint
         edgeColor(item,item.gold)
         if tint then item.glow:SetColor(tint.r,tint.g,tint.b,.53) end
@@ -86,10 +105,11 @@ function runtime.Icon(slot,remaining,total,enabled,tint,opacity)
         item.fill=fill
     end
     opacity=opacity or .45
-    if item.fillTint~=tint or item.fillOpacity~=opacity then
-        if tint then item.fill:SetColor(tint.r,tint.g,tint.b,opacity)
+    local fillColor=tint or (palette and palette.skillFill)
+    if item.fillTint~=fillColor or item.fillOpacity~=opacity then
+        if fillColor then item.fill:SetColor(fillColor.r,fillColor.g,fillColor.b,opacity)
         else item.fill:SetColor(55/255,210/255,76/255,.45) end
-        item.fillTint,item.fillOpacity=tint,opacity
+        item.fillTint,item.fillOpacity=fillColor,opacity
     end
     local height=math.max(0,math.floor((slot:GetHeight()-6)*math.min(1,remaining/total)+.5))
     if height~=item.height then

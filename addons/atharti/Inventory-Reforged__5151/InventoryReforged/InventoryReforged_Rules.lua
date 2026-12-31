@@ -1,107 +1,118 @@
 local IR = InventoryReforged
 
 local ARMORY_BUILDS = 10
+local ARMORY_ICON = "|t24:24:/esoui/art/armory/builditem_icon.dds|t "
+local SET_ICON = "|t24:24:/esoui/art/menubar/gamepad/gp_playermenu_icon_itemsetcollections.dds|t "
+
 local rules = {
-	{ id = "NEW", name = INVRFG_NEW, weight = 0, priority = 1,
+	{ id = "NEW", name = SI_NEW, weight = 0, priority = 1,
 		match = function(data) return data.brandNew end },
 
-	{ id = "TRASH", name = INVRFG_TRASH, weight = 20,
+	{ id = "TRASH", name = SI_ITEMFILTERTYPE9, weight = 20,
 		itemTypes = { ITEMTYPE_TRASH, ITEMTYPE_TREASURE, ITEMTYPE_ARMOR, ITEMTYPE_WEAPON },
 		specializedTypes = { SPECIALIZED_ITEMTYPE_COLLECTIBLE_MONSTER_TROPHY, SPECIALIZED_ITEMTYPE_COLLECTIBLE_RARE_FISH } },
 		
-	{ id = "STOLEN", name = INVRFG_STOLEN, weight = 1, priority = 2,
+	{ id = "STOLEN", name = SI_GAMEPAD_ITEM_STOLEN_LABEL, weight = 1, priority = 2,
 		match = function(data) return data.stolen end },
 
-	{ id = "CONTAINERS", name = INVRFG_CONTAINERS, weight = 30,
+	{ id = "CONTAINERS", name = SI_ITEMTYPEDISPLAYCATEGORY26, weight = 30,
 		itemTypes = { ITEMTYPE_CONTAINER, ITEMTYPE_CONTAINER_CURRENCY } },
 
-	{ id = "SET", name = INVRFG_SETS, weight = 40, priority = 20,
+	{ id = "SET", name = SI_ITEM_SETS_BOOK_TITLE, weight = 40, priority = 20,
 		match = function(data)
 			if data.itemType ~= ITEMTYPE_ARMOR and data.itemType ~= ITEMTYPE_WEAPON then return end
 			local hasSet, setName, _, _, _, setId = GetItemLinkSetInfo(GetItemLink(data.bagId, data.slotIndex))
-			if hasSet then return zo_strformat(GetString(INVRFG_SET), setName), setId end
+			if hasSet then
+				return SET_ICON .. setName, setId
+			end
 		end },
 
-	{ id = "COMPANION", name = INVRFG_COMPANION, weight = 45, priority = 30,
+	{ id = "COMPANION", name = SI_COLLECTIBLECATEGORYTYPE27, weight = 45, priority = 30,
 		match = function(data) return data.actorCategory == GAMEPLAY_ACTOR_CATEGORY_COMPANION end },
 
-	{ id = "POISONS", name = INVRFG_POISONS, weight = 50,
+	{ id = "POISONS", name = SI_ITEMTYPEDISPLAYCATEGORY23, weight = 50,
 		itemTypes = { ITEMTYPE_POISON } },
 
-	{ id = "GLYPHSGEMS", name = INVRFG_GLYPHSGEMS, weight = 60,
+	{ id = "GLYPHSGEMS", nameFunc = function()
+		return IR.JoinStrings(" & ", SI_ITEMTYPEDISPLAYCATEGORY30, SI_ITEMTYPEDISPLAYCATEGORY31) end, weight = 60,
 		itemTypes = { ITEMTYPE_GLYPH_ARMOR, ITEMTYPE_GLYPH_JEWELRY, ITEMTYPE_GLYPH_WEAPON, ITEMTYPE_SOUL_GEM } },
 
-	{ id = "FOOD", name = INVRFG_FOOD, weight = 70,
+	{ id = "FOOD", name = SI_ITEMTYPEDISPLAYCATEGORY19, weight = 70,
 		itemTypes = { ITEMTYPE_FOOD, ITEMTYPE_DRINK } },
 
-	{ id = "POTIONS", name = INVRFG_POTIONS, weight = 80,
+	{ id = "POTIONS", name = SI_ITEMTYPEDISPLAYCATEGORY22, weight = 80,
 		itemTypes = { ITEMTYPE_POTION } },
 
-	{ id = "MAPSSURVEYS", name = INVRFG_MAPSSURVEYS, weight = 90,
-		specializedTypes = { SPECIALIZED_ITEMTYPE_TROPHY_TREASURE_MAP, SPECIALIZED_ITEMTYPE_TROPHY_SURVEY_REPORT, SPECIALIZED_ITEMTYPE_TROPHY_TRIBUTE_CLUE } },
+	{ id = "TREASUREMAPS", name = SI_SPECIALIZEDITEMTYPE100, weight = 90,
+		specializedTypes = { SPECIALIZED_ITEMTYPE_TROPHY_TREASURE_MAP, SPECIALIZED_ITEMTYPE_TROPHY_TRIBUTE_CLUE } },
 
-	{ id = "RECIPESMOTIFS", name = INVRFG_RECIPESMOTIFS, weight = 100,
+	{ id = "SURVEYS", name = SI_SPECIALIZEDITEMTYPE101, weight = 91,
+		specializedTypes = { SPECIALIZED_ITEMTYPE_TROPHY_SURVEY_REPORT } },
+
+	{ id = "RECIPESMOTIFS", nameFunc = function()
+		return IR.JoinStrings(" & ", SI_ITEMTYPEDISPLAYCATEGORY21, SI_ITEMTYPEDISPLAYCATEGORY24) end, weight = 100,
 		itemTypes = { ITEMTYPE_RECIPE, ITEMTYPE_RACIAL_STYLE_MOTIF } },
 
-	{ id = "STYLEPAGES", name = INVRFG_STYLEPAGES, weight = 110,
+	{ id = "STYLEPAGES", name = SI_SPECIALIZEDITEMTYPE82, weight = 110,
 		specializedTypes = { SPECIALIZED_ITEMTYPE_COLLECTIBLE_STYLE_PAGE } },
 
-	{ id = "STYLETRAIT", name = INVRFG_STYLETRAIT, weight = 120,
+	{ id = "STYLETRAIT", nameFunc = function()
+		return IR.JoinStrings(" & ", SI_ITEMTYPEDISPLAYCATEGORY17, SI_ITEMTYPEDISPLAYCATEGORY18) end, weight = 120,
 		itemTypes = { ITEMTYPE_STYLE_MATERIAL, ITEMTYPE_RAW_MATERIAL, ITEMTYPE_ARMOR_TRAIT, ITEMTYPE_WEAPON_TRAIT, ITEMTYPE_JEWELRY_TRAIT, ITEMTYPE_JEWELRY_RAW_TRAIT } },
 
-	{ id = "HOUSING", name = INVRFG_HOUSING, weight = 130,
+	{ id = "HOUSING", name = SI_ITEMFILTERTYPE21, weight = 130,
 		itemTypes = { ITEMTYPE_FURNISHING } },
 
-	{ id = "BLACKSMITHING", name = INVRFG_BLACKSMITHING, weight = 140,
+	{ id = "BLACKSMITHING", name = SI_ITEMTYPEDISPLAYCATEGORY10, weight = 140,
 		itemTypes = { ITEMTYPE_BLACKSMITHING_MATERIAL, ITEMTYPE_BLACKSMITHING_RAW_MATERIAL, ITEMTYPE_BLACKSMITHING_BOOSTER },
 		specializedTypes = { SPECIALIZED_ITEMTYPE_FURNISHING_MATERIAL_BLACKSMITHING } },
 
-	{ id = "CLOTHING", name = INVRFG_CLOTHING, weight = 150,
+	{ id = "CLOTHING", name = SI_ITEMTYPEDISPLAYCATEGORY11, weight = 150,
 		itemTypes = { ITEMTYPE_CLOTHIER_MATERIAL, ITEMTYPE_CLOTHIER_RAW_MATERIAL, ITEMTYPE_CLOTHIER_BOOSTER },
 		specializedTypes = { SPECIALIZED_ITEMTYPE_FURNISHING_MATERIAL_CLOTHIER } },
 
-	{ id = "WOODWORKING", name = INVRFG_WOODWORKING, weight = 160,
+	{ id = "WOODWORKING", name = SI_ITEMTYPEDISPLAYCATEGORY12, weight = 160,
 		itemTypes = { ITEMTYPE_WOODWORKING_MATERIAL, ITEMTYPE_WOODWORKING_RAW_MATERIAL, ITEMTYPE_WOODWORKING_BOOSTER },
 		specializedTypes = { SPECIALIZED_ITEMTYPE_FURNISHING_MATERIAL_WOODWORKING } },
 
-	{ id = "JEWELRYCRAFTING", name = INVRFG_JEWELRYCRAFTING, weight = 170,
+	{ id = "JEWELRYCRAFTING", name = SI_ITEMTYPEDISPLAYCATEGORY13, weight = 170,
 		itemTypes = { ITEMTYPE_JEWELRYCRAFTING_MATERIAL, ITEMTYPE_JEWELRYCRAFTING_RAW_MATERIAL, ITEMTYPE_JEWELRYCRAFTING_BOOSTER, ITEMTYPE_JEWELRYCRAFTING_RAW_BOOSTER },
 		specializedTypes = { SPECIALIZED_ITEMTYPE_FURNISHING_MATERIAL_JEWELRYCRAFTING } },
 
-	{ id = "ALCHEMY", name = INVRFG_ALCHEMY, weight = 180,
+	{ id = "ALCHEMY", name = SI_ITEMTYPEDISPLAYCATEGORY14, weight = 180,
 		itemTypes = { ITEMTYPE_REAGENT, ITEMTYPE_POTION_BASE, ITEMTYPE_POISON_BASE },
 		specializedTypes = { SPECIALIZED_ITEMTYPE_FURNISHING_MATERIAL_ALCHEMY } },
 
-	{ id = "ENCHANTING", name = INVRFG_ENCHANTING, weight = 190,
+	{ id = "ENCHANTING", name = SI_ITEMTYPEDISPLAYCATEGORY15, weight = 190,
 		itemTypes = { ITEMTYPE_ENCHANTING_RUNE_ASPECT, ITEMTYPE_ENCHANTING_RUNE_ESSENCE, ITEMTYPE_ENCHANTING_RUNE_POTENCY },
 		specializedTypes = { SPECIALIZED_ITEMTYPE_FURNISHING_MATERIAL_ENCHANTING } },
 
-	{ id = "PROVISIONING", name = INVRFG_PROVISIONING, weight = 200,
+	{ id = "PROVISIONING", name = SI_ITEMTYPEDISPLAYCATEGORY16, weight = 200,
 		itemTypes = { ITEMTYPE_INGREDIENT },
 		specializedTypes = { SPECIALIZED_ITEMTYPE_FURNISHING_MATERIAL_PROVISIONING } },
 
-	{ id = "PVP", name = INVRFG_PVP, weight = 210,
+	{ id = "PVP", name = SI_GUILDACTIVITYATTRIBUTEVALUE2, weight = 210,
 		itemTypes = { ITEMTYPE_RECALL_STONE, ITEMTYPE_SIEGE, ITEMTYPE_AVA_REPAIR } },
 
-	{ id = "WRITS", name = INVRFG_WRITS, weight = 220,
+	{ id = "WRITS", name = SI_ITEMTYPEDISPLAYCATEGORY25, weight = 220,
 		itemTypes = { ITEMTYPE_MASTER_WRIT } },
 
-	{ id = "ENVELOPES", name = INVRFG_ENVELOPES, weight = 230,
+	{ id = "ENVELOPES", name = SI_ITEMTYPE75, weight = 230,
 		itemTypes = { ITEMTYPE_CONTAINER_STACKABLE } },
 
-	{ id = "FISHING", name = INVRFG_FISHING, weight = 240,
+	{ id = "FISHING", name = SI_GUILDACTIVITYATTRIBUTEVALUE9, weight = 240,
 		itemTypes = { ITEMTYPE_FISH, ITEMTYPE_LURE } },
 
-	{ id = "FRAGMENTS", name = INVRFG_FRAGMENTS, weight = 250,
+	{ id = "FRAGMENTS", name = SI_ANTIQUITY_FRAGMENTS, weight = 250,
 		specializedTypes = { SPECIALIZED_ITEMTYPE_TROPHY_COLLECTIBLE_FRAGMENT, SPECIALIZED_ITEMTYPE_TROPHY_RECIPE_FRAGMENT, SPECIALIZED_ITEMTYPE_TROPHY_RUNEBOX_FRAGMENT } },
 
-	{ id = "SCRIBING", name = INVRFG_SCRIBING, weight = 260,
+	{ id = "SCRIBING", name = SI_NOTIFICATIONTYPE20, weight = 260,
 		itemTypes = { ITEMTYPE_CRAFTED_ABILITY, ITEMTYPE_CRAFTED_ABILITY_SCRIPT } },
 
-	{ id = "TOOLS", name = INVRFG_TOOLS, weight = 270,
+	{ id = "TOOLS", name = SI_ITEMTYPEDISPLAYCATEGORY33, weight = 270,
 		itemTypes = { ITEMTYPE_TOOL, ITEMTYPE_LOCKPICK, ITEMTYPE_CROWN_REPAIR, ITEMTYPE_GROUP_REPAIR, ITEMTYPE_SCRIBING_INK } },
 
-	{ id = "SCROLLS", name = INVRFG_SCROLLS, weight = 280,
+	{ id = "SCROLLS", name = SI_ITEMFILTERTYPE3, weight = 280,
 		itemTypes = { ITEMTYPE_CROWN_ITEM },
 		specializedTypes = { SPECIALIZED_ITEMTYPE_TROPHY_SCROLL, SPECIALIZED_ITEMTYPE_CONSUMABLE_ABILITY } },
 }
@@ -116,6 +127,25 @@ IR.order = {}
 IR.positions = {}
 IR.buildNames = {}
 
+function IR.JoinStrings(sep, ...)
+    local parts = {}
+    for i = 1, select("#", ...) do
+        local id = select(i, ...)
+        local s = GetString(id)
+        parts[#parts + 1] = s
+    end
+    return table.concat(parts, sep)
+end
+
+function IR.GetRuleName(rule)
+    if rule.nameFunc then return rule.nameFunc() end
+    return GetString(rule.name)
+end
+
+function IR.ArmoryTitle(buildName)
+    return ARMORY_ICON .. buildName
+end
+
 function IR.HasValue(value, ...)
 	for i = 1, select("#", ...) do
 		if select(i, ...) == value then return true end
@@ -125,20 +155,19 @@ end
 
 function IR.UpdateBuildNames()
 	for index = 1, ARMORY_BUILDS do
-		local name = GetArmoryBuildName(index)
-		IR.buildNames[index] = name == "" and zo_strformat(SI_ARMORY_BUILD_DEFAULT_NAME_FORMATTER, index) or name
+		IR.buildNames[index] = GetArmoryBuildName(index)
 	end
 end
 
 function IR.InitRules()
 	for index = 1, ARMORY_BUILDS do
 		table.insert(rules, {
-			id = "ARMORY_" .. index, name = INVRFG_BUILD, weight = 10 + index, priority = 10, index = index,
+			id = "ARMORY_" .. index, name = SI_ARMORY_BUILD_DEFAULT_NAME_FORMATTER, weight = 10 + index, priority = 10, index = index,
 			match = function(data)
 				if not data.isInArmory then return end
 				local buildName = IR.buildNames[index]
 				if IR.HasValue(buildName, GetItemArmoryBuildList(data.bagId, data.slotIndex)) then
-					return zo_strformat(GetString(INVRFG_BUILD), buildName)
+					return IR.ArmoryTitle(buildName)
 				end
 			end,
 		})
@@ -220,9 +249,9 @@ function IR.Categorize(data)
 	if winner then
 		data.IR_pos = IR.positions[winner.id]
 		data.IR_key = group and winner.id .. "_" .. group or winner.id
-		data.IR_title = match == true and GetString(winner.name) or match
+		data.IR_title = match == true and IR.GetRuleName(winner) or match
 	else
-		data.IR_key, data.IR_pos, data.IR_title = "OTHER", #IR.order + 1, GetString(INVRFG_OTHER)
+		data.IR_key, data.IR_pos, data.IR_title = "OTHER", #IR.order + 1, GetString(SI_ITEMTYPEDISPLAYCATEGORY7)
 	end
 	data.IR_version, data.IR_new = IR.cacheVersion, data.brandNew
 end

@@ -128,7 +128,15 @@ local function status(p)
     end
     local stations={}
     for _,k in ipairs(W.craftOrder) do
-        if p.todo[k] and W.auto(k) then stations[#stations+1]=W.crafts[k].name end
+        if p.todo[k] and W.auto(k) then
+            local c=W.crafts[k]
+            if c.gear then
+                for _,job in ipairs(p.jobs) do
+                    if job.group.craft==k then return c.name.." / "..job.group.spec.setName end
+                end
+            end
+            stations[#stations+1]=c.name
+        end
     end
     if #stations==0 then return "All stocked. Automatic crafting is off." end
     return "Visit "..table.concat(stations," / ")
@@ -156,10 +164,12 @@ function W.render()
     local net=0
     for id in pairs(p.need) do net=net+W.outstanding(p,id) end
     local counts={}
+    local short={alchemy="Alch",provisioning="Prov",enchanting="Ench",blacksmithing="BS",
+        clothier="Cloth",woodworking="Wood",jewelry="JC"}
     for _,k in ipairs(W.craftOrder) do
-        if W.tracks(k) then counts[#counts+1]=W.crafts[k].name.."  "..(p.counts[k] or 0) end
+        if W.tracks(k) then counts[#counts+1]=short[k].." "..(p.counts[k] or 0) end
     end
-    panel.crafts:SetText(#counts>0 and table.concat(counts,"    /    ") or "No crafts enabled")
+    panel.crafts:SetText(#counts>0 and table.concat(counts,"   ") or "No crafts enabled")
     panel.total:SetText((p.warnings[1] and p.missing==0 and "Check writs") or p.missing>0 and (net>0 and ("Buy "..net.." units") or "In transit") or
         (p.pending>0 and "Fully stocked" or (#p.ready>0 and "Ready" or "Master writs")))
     panel.total:SetColor(unpack((p.missing>0 or p.warnings[1]) and amber or mint))
@@ -273,6 +283,12 @@ function W.settings(defaults)
     profession("alchemy","Auto-brew on station entry","Use available reagents and solvents when visiting an Alchemy station. Lock a seal to skip it.")
     profession("provisioning","Cook food and drinks automatically","Use known recipes and ingredients at a cooking fire. Chef and Brewer affect the number of servings.")
     profession("enchanting","Craft glyphs automatically","Use translated runes when the glyph preview matches the writ. Legendary glyphs consume Kuta.")
+    for _,key in ipairs(W.craftOrder) do
+        if W.crafts[key].gear then
+            profession(key,"Auto-craft and improve on entry",
+                "Craft sealed writs at matching or unlocked Grand Master stations. Uses style, trait and improvement materials, including gold upgrades, at 100% chance only. Lock a seal to skip it.")
+        end
+    end
     heading("ROLIS HLAALU")
     option("open","Open ready writs at Rolis","Use one verified seal at a time. You still press Talk. English only.")
     option("accept","Accept opened writs","Accept a verified contract opened by Writ Ledger. Turn off to review it yourself.")
@@ -308,14 +324,18 @@ function W.settings(defaults)
         for _,w in ipairs(p.writs) do
             local reason=w.reason or (w.spec and w.spec.warning)
             if not w.protected and not w.key and not reason then reason="Unsupported target" end
-            if reason and not seen[w.link] then
+            if w.spec and w.spec.gear and not seen[w.link] then
+                d(w.spec.title.."  "..w.link)
+                seen[w.link]=true
+                if reason then d(reason) end
+            elseif reason and not seen[w.link] then
                 seen[w.link]=true
                 d("|cEAC17C"..W.crafts[w.craft].name.."|r  "..reason.."  "..w.link)
                 local data=w.link:match("|H%d+:item:([%d:]+)|h")
                 if data then d("Seal data  "..data) end
             end
         end
-        if not next(seen) then d("Writ Ledger  No unresolved recipes or glyphs.") end
+        if not next(seen) then d("Writ Ledger  No unresolved writs.") end
     end,"Print blocked seals and missing recipes. Include the seal data when reporting a problem.")
     button("TSC prices and rounded targets in chat","Prices",W.printPrices)
     button("Last trader scan in chat","Report",W.printScan)

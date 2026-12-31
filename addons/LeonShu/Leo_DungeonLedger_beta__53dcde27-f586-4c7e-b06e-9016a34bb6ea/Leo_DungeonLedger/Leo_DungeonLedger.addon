@@ -1,0 +1,9 @@
+## Title: Leo Dungeon Ledger
+## Author: Leo_Kujo
+## Description: PS5-friendly dungeon quest and achievement tracker.
+## APIVersion: 101051
+## Version: 0.3.0
+## DependsOn: LibAddonMenu-2.0
+## ConsoleDependsOn: LibHarvensAddonSettings
+Leo_DungeonLedger.xml
+Leo_DungeonLedger.lua

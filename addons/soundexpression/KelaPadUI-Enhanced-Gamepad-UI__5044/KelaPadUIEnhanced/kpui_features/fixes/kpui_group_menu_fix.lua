@@ -105,12 +105,10 @@ local function KelaGroupMenuFixReset()
 		menu.currentFragmentGroup = nil
 	end
 
-	if GROUP_LIST_GAMEPAD.Deactivate and GROUP_LIST_GAMEPAD.isActive then
+	if GROUP_LIST_GAMEPAD:IsActivated() then
 		GROUP_LIST_GAMEPAD:Deactivate()
 	end
-	if GAMEPAD_GROUP_ROLES_BAR.Deactivate then
-		GAMEPAD_GROUP_ROLES_BAR:Deactivate()
-	end
+	GAMEPAD_GROUP_ROLES_BAR:Deactivate()
 	local currentScene = SCENE_MANAGER:GetCurrentScene()
 	if currentScene then
 		currentScene:RemoveTemporaryFragment(GAMEPAD_GROUP_ROLES_FRAGMENT)

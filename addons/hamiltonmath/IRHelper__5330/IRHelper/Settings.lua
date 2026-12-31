@@ -14,7 +14,7 @@ function Settings.Init()
     end
 
     lam:RegisterAddonPanel("IRHelperSettings", {
-        type = "panel", name = "IR Helper", author = "@hamiltonmaths", version = "0.43.0",
+        type = "panel", name = "IR Helper", author = "@hamiltonmaths", version = "0.45.1",
     })
     local function Shows(name, key)
         return { type = "checkbox", name = name,
@@ -41,6 +41,10 @@ function Settings.Init()
         Shows("Olms", "olms"),
         Shows("Protectors", "protectors"),
         Shows("Llothis", "llothis"),
+        { type = "checkbox", name = "CONE marker over the teammate being coned",
+          tooltip = "Idea from ExoY's Support Icon Extention (@ExoYr94, PC/EU)",
+          getFunc = function() return sv.coneMarker ~= false end,
+          setFunc = function(v) sv.coneMarker = v end },
         Shows("Felms Jumps", "felmsJumps"),
         Shows("Felms", "felms"),
         Shows("Trial by Fire", "fire"),

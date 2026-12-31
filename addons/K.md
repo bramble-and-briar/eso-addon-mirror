@@ -26,7 +26,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Kel's-Patchs By The Ancestors ES](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ElKel/Kel-s-Patchs-By-The-Ancestors-ES__2117) | ElKel | PC / Mac | 0.1.1 |
 | [Kel's-Patchs Clock - Tamriel Standard Time ES](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ElKel/Kel-s-Patchs-Clock---Tamriel-Standard-Time-ES__2121) | ElKel | PC / Mac | 0.1.0 |
 | [KelaPadUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/rkirgizov/KelaPadUI__2394) | rkirgizov | PC / Mac | 0.5a |
-| [KelaPadUI Enhanced Gamepad UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/soundexpression/KelaPadUI-Enhanced-Gamepad-UI__5044) | soundexpression | PC / Mac | 3.2.1 |
+| [KelaPadUI Enhanced Gamepad UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/soundexpression/KelaPadUI-Enhanced-Gamepad-UI__5044) | soundexpression | PC / Mac | 3.2.2 |
 | [KelaPadUI Gamepad UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/rkirgizov/KelaPadUI-Gamepad-UI__2740) | rkirgizov | PC / Mac | 1.2.1 |
 | [KeybindCombos](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Swarog/KeybindCombos__4615) | Swarog | PC / Mac | 1.0.0 |
 | [KeyBinder!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheYcUtS/KeyBinder__2085) | TheYcUtS | PC / Mac | 1.4 |
@@ -34,6 +34,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Keybinding: Miscellaneous Mementos](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Keybinding-Miscellaneous-Mementos__2309) | code65536 | PC / Mac | 2.1.7 |
 | [Keybinding: Toggle "Double Tap to Dodge"](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Keybinding-Toggle-Double-Tap-to-Dodge__2292) | code65536 | PC / Mac | 1.0.9 |
 | [KeyInv - Add hotkeys to items in your inventory](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/marlonbrando/KeyInv---Add-hotkeys-to-items-in-your-inventory__2903) | marlonbrando | PC / Mac | 1.5 |
+| [KGuildBankItems](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aeric_ESO/KGuildBankItems__5345) | Aeric_ESO | PC / Mac | 1.0.0 |
 | [Khajiit Feng Shui](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dack.Janiels/Khajiit-Feng-Shui__cae51d07-5b11-4feb-ab79-11e17ca47dca) | Dack.Janiels | Console | — |
 | [Khajiit Speak](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Diriel/Khajiit-Speak__157) | Diriel | PC / Mac | 1.17 |
 | [KharfUi](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kharf/KharfUi__2077) | Kharf | PC / Mac | 0.4.3 |
@@ -54,10 +55,11 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [King of the Kill](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Akalaan/King-of-the-Kill__5201) | Akalaan | PC / Mac | 21.0 |
 | [Kinras Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/helixanon/Kinras-Tracker__3229) | helixanon | PC / Mac | v0 |
 | [KMailMaterials](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Konten/KMailMaterials__4934) | Konten | PC / Mac | 2.0.0 |
+| [KMarkers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aeric_ESO/KMarkers__5339) | Aeric_ESO | PC / Mac | 1.0.0 |
 | [Known Vendor Filter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ypselon/Known-Vendor-Filter__5049) | Ypselon | PC / Mac | 1.1 |
 | [KoMGuild](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/awfuldead/KoMGuild__2656) | awfuldead | PC / Mac | 1.2.3b |
 | [KoS Gaming Hub](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinisterpoet/KoS-Gaming-Hub__5247) | sinisterpoet | PC / Mac | 1.2.12 |
-| [KoS Support Console - Tank & Healer Combat Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinisterpoet/KoS-Support-Console---Tank-Healer-Combat-Tracker__5266) | sinisterpoet | PC / Mac | 4.0.5 |
+| [KoS Support Console - Tank & Healer Combat Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinisterpoet/KoS-Support-Console---Tank-Healer-Combat-Tracker__5266) | sinisterpoet | PC / Mac | 4.1.6 |
 | [KOTATSU' STATION JP](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/fujisanndei/KOTATSU-STATION-JP__3504) | fujisanndei | PC / Mac | 1.0 |
 | [kozy-eso BuildPort](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KozyESO/kozy-eso-BuildPort__4938) | KozyESO | PC / Mac | 0.12.0 |
 | [KR Patch for Arkadius' Trade Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/whya5448/KR-Patch-for-Arkadius-Trade-Tools__2372) | whya5448 | PC / Mac | 1.0.3 |

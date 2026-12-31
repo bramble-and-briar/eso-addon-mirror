@@ -2,11 +2,13 @@ local W=WritLedger
 local A,P,E=CRAFTING_TYPE_ALCHEMY,CRAFTING_TYPE_PROVISIONING,CRAFTING_TYPE_ENCHANTING
 local calls={[A]="CraftAlchemyItem",[P]="CraftProvisionerItem",[E]="CraftEnchantingItem"}
 local session=0
+local gearVisit
 local function stop(msg)
     session=session+1
     W.brewing=false
     W.station=nil
     W.inFlight=nil
+    gearVisit=nil
     if msg then W.message(msg) end
     W.changed()
 end
@@ -92,12 +94,33 @@ local function enchant(job,s)
     return args,n
 end
 local prepare={[A]=alchemy,[P]=cook,[E]=enchant}
+local function submit(request)
+    W.inFlight=request
+    W.render()
+    zo_callLater(function()
+        if W.inFlight==request then stop("No craft confirmation. Check your backpack.") end
+    end,12500)
+    local call,args=request.call,request.args
+    if IsProtectedFunction(call) then
+        if not CallSecureProtected(call,unpack(args)) then
+            stop("ESO needs you to craft this batch manually.")
+        end
+    else
+        _G[call](unpack(args))
+    end
+end
 local pump
 local function schedule(delay,tries)
     local token=session
     zo_callLater(function()
         if token==session and W.brewing and not W.inFlight then pump(tries or 0) end
     end,delay)
+end
+local function skipSet(action)
+    gearVisit.pending=nil
+    gearVisit.unavailable[action.set]=true
+    gearVisit.reason=gearVisit.reason or ("Could not select "..action.setName..".")
+    schedule(150)
 end
 pump=function(tries)
     if not atBench() then return stop() end
@@ -113,13 +136,39 @@ pump=function(tries)
         if tries>45 then return stop("Reading recipes. Reopen the cooking fire.") end
         return schedule(200,tries+1)
     end
-    if p.active and W.writQuest(false,k) then return stop("Finish your active "..W.crafts[k].name.." writ first.") end
+    if not W.crafts[k].gear and p.active and W.writQuest(false,k) then return stop("Finish your active "..W.crafts[k].name.." writ first.") end
     if not p.todo[k] then
         if p.counts[k] then return stop(p.warnings[1] or "No more work here. Check ready writs.") end
         return stop()
     end
     if skill==A and not p.skillOK then return stop("Check Solvent Proficiency and Laboratory Use.") end
-    if GetNumBagFreeSlots(BAG_BACKPACK)<1 then return stop("Free a backpack slot, then reopen the station.") end
+    if not W.crafts[k].gear and GetNumBagFreeSlots(BAG_BACKPACK)<1 then return stop("Free a backpack slot, then reopen the station.") end
+    if W.crafts[k].gear then
+        local pending=gearVisit.pending
+        if pending then
+            if GetActiveConsolidatedSmithingItemSetId()~=pending.set then
+                pending.polls=pending.polls+1
+                if pending.polls>=12 then return skipSet(pending) end
+                return schedule(250)
+            end
+            gearVisit.pending=nil
+        end
+        local action,why=W.prepareGear(p,s,k,gearVisit)
+        if not action then return stop(why) end
+        if action.wait then return schedule(250) end
+        if action.switch then
+            action.polls=0
+            gearVisit.pending=action
+            local call="SetActiveConsolidatedSmithingSetByIndex"
+            if IsProtectedFunction(call) then
+                if not CallSecureProtected(call,action.switch) then return skipSet(action) end
+            else
+                SetActiveConsolidatedSmithingSetByIndex(action.switch)
+            end
+            return schedule(250)
+        end
+        return submit(action)
+    end
     local args,qty,chosen,reason
     for _,job in ipairs(p.jobs) do
         if job.group.craft==k then
@@ -138,19 +187,8 @@ pump=function(tries)
         return stop(reason or hint)
     end
     local request={before=s,key=chosen.group.key,quantity=qty,skill=skill}
-    W.inFlight=request
-    W.render()
-    zo_callLater(function()
-        if W.inFlight==request then stop("No craft confirmation. Check your backpack.") end
-    end,12500)
-    local call=calls[skill]
-    if IsProtectedFunction(call) then
-        if not CallSecureProtected(call,unpack(args)) then
-            stop("ESO needs you to craft this batch manually.")
-        end
-    else
-        _G[call](unpack(args))
-    end
+    request.call,request.args=calls[skill],args
+    submit(request)
 end
 
 function W.stationOpened(_,skill,_,mode)
@@ -158,6 +196,7 @@ function W.stationOpened(_,skill,_,mode)
         or not W.online or W.brewing or W.inFlight then return end
     session=session+1
     W.station=skill
+    gearVisit={skipped={},unavailable={},retries={}}
     W.brewing=true
     W.notice=nil
     schedule(420)
@@ -179,13 +218,27 @@ function W.craftComplete(_,skill)
     if r.settling then return end
     r.settling=true
     local n=GetNumLastCraftingResultItemsAndPenalty()
-    if n and n>0 then
+    if not r.gear and n and n>0 then
         local key=W.productKey(GetLastCraftingResultItemLink(1,LINK_STYLE_DEFAULT))
         if key and key~=r.key then return stop("Different item crafted. Queue stopped.") end
     end
     local function reconcile(attempt)
         if W.inFlight~=r then return end
         local now=W.scan()
+        if r.gear then
+            local ok,why=W.confirmGear(r,now)
+            if not ok then
+                if not why and attempt<10 then
+                    zo_callLater(function() reconcile(attempt+1) end,170)
+                    return
+                end
+                return stop(why or "Could not verify equipment. Check your backpack.")
+            end
+            W.inFlight=nil
+            W.refresh()
+            if W.brewing then schedule(300) else W.station=nil end
+            return
+        end
         local increase=(now.all[r.key] or 0)-(r.before.all[r.key] or 0)
         if increase<r.quantity and attempt<10 then
             zo_callLater(function() reconcile(attempt+1) end,170)
@@ -202,6 +255,26 @@ function W.craftComplete(_,skill)
     end
     zo_callLater(function() reconcile(0) end,120)
 end
+-- Only explicit, job-specific refusals can safely continue. An interrupt,
+-- missing confirmation or uncertain result must still stop the station.
+local function rejectedJob(code)
+    return code and (code==CRAFTING_RESULT_FAIL_MATERIAL_REQUIREMENTS or code==CRAFTING_RESULT_FAIL_PATTERN_REQUIREMENTS
+        or code==CRAFTING_RESULT_INVALID_MATERIAL or code==CRAFTING_RESULT_INVALID_PATTERN
+        or code==CRAFTING_RESULT_INVALID_STYLE_MATERIAL or code==CRAFTING_RESULT_INVALID_TRAIT_MATERIAL
+        or code==CRAFTING_RESULT_MUST_LEARN_STYLE or code==CRAFTING_RESULT_MUST_LEARN_TRAIT
+        or code==CRAFTING_RESULT_NEEDS_SMITHING_MATERIAL or code==CRAFTING_RESULT_NEEDS_STYLE_MATERIAL
+        or code==CRAFTING_RESULT_NEEDS_TRAIT_MATERIAL or code==CRAFTING_RESULT_NEED_COMPONENTS_FOR_CRAFT
+        or code==CRAFTING_RESULT_NEED_REQUIREMENTS_FOR_CRAFT or code==CRAFTING_RESULT_ITEM_NOT_IMPROVABLE)
+end
 function W.craftFailed(_,code)
-    if W.inFlight then stop("Craft failed ("..tostring(code).."). Reopen to retry.") end
+    local r=W.inFlight
+    if not r then return end
+    if r.gear and not r.settling and W.brewing and gearVisit and rejectedJob(code) then
+        local why="Skipped equipment writ ("..tostring(code)..")."
+        gearVisit.skipped[r.seal]=why
+        gearVisit.reason=gearVisit.reason or why
+        W.inFlight=nil
+        return schedule(350)
+    end
+    stop("Craft failed ("..tostring(code).."). Reopen to retry.")
 end

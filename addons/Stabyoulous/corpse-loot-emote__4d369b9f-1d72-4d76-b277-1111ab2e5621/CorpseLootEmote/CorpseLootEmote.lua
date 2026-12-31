@@ -418,6 +418,7 @@ end
 
 local pose = { internal = false }
 local function TryPlayEmote(index)
+    pose.casualDue = nil
     pose.internal = true
     local ok, result = pcall(PlayEmoteByIndex, index)
     pose.internal = false
@@ -1086,11 +1087,57 @@ local function SetupTownPersonality()
     if cfg.enabled then start() end
 end
 
+local bow = {}
+function bow.reset()
+    bow.since, bow.fired, bow.pair = nil, nil, nil
+    CorpseLootEmoteBowHoldUntil = nil
+end
+
+function bow.activePair()
+    if not settings.sneakIdle or not settings.bowKneel or not emotes.chest
+        or type(ArePlayerWeaponsSheathed) ~= "function" or ArePlayerWeaponsSheathed()
+        or type(GetActiveWeaponPairInfo) ~= "function" or type(GetItemWeaponType) ~= "function"
+        or not BAG_WORN or not WEAPONTYPE_BOW then return end
+    local pair = GetActiveWeaponPairInfo()
+    local slot
+    if pair and pair == ACTIVE_WEAPON_PAIR_MAIN then slot = EQUIP_SLOT_MAIN_HAND
+    elseif pair and pair == ACTIVE_WEAPON_PAIR_BACKUP then slot = EQUIP_SLOT_BACKUP_MAIN end
+    if slot and GetItemWeaponType(BAG_WORN, slot) == WEAPONTYPE_BOW then return pair end
+end
+
+function bow.tick(now)
+    -- Latch after playback even if ESO sheathes on emote start.
+    if bow.fired then
+        CorpseLootEmoteBowHoldUntil = now + 600
+        return true
+    end
+    local pair = bow.activePair()
+    if not pair then bow.reset() return false end
+    sneakStillSince, crouchStartedAt = nil, nil
+    CorpseLootEmoteBowHoldUntil = now + 600
+    if bow.pair ~= pair then bow.pair, bow.since = pair, now end
+    if type(IsBlockActive) == "function" and IsBlockActive() then bow.since = now end
+    if now - bow.since >= 5000 then
+        bow.fired = true
+        if TryPlayEmote(emotes.chest) then
+            if settings.bowCue and SOUNDS and SOUNDS.DEFAULT_CLICK and type(PlaySound) == "function" then
+                pcall(PlaySound, SOUNDS.DEFAULT_CLICK)
+            end
+        else
+            bow.reset()
+            settings.bowKneel = false
+            d("Bow kneel disabled. ESO rejected /kneel.")
+        end
+    end
+    return true
+end
+
 local function UpdateCharacterIdle()
     if pose.label and (IsPlayerMoving() or not CanPlay()) then pose.set(nil) end
     local swimming = type(IsUnitSwimming) == "function" and IsUnitSwimming("player")
     if not IsGameplayScene() then
         -- Discard pending emotes while the UI owns the preview.
+        bow.reset()
         readinessDue, sneakStillSince, crouchStartedAt = nil, nil, nil
         wasSwimming, swimExitTime = swimming, nil
         needsFirstReadinessEmote = false
@@ -1104,6 +1151,7 @@ local function UpdateCharacterIdle()
         RememberCorpsePrompt(now)
     end
     if pose.label then
+        bow.reset()
         wasSwimming = swimming
         return
     end
@@ -1127,6 +1175,7 @@ local function UpdateCharacterIdle()
         if not canPlay then
             breathlessPlayed = false
         end
+        bow.reset()
         readinessDue, sneakStillSince, crouchStartedAt = nil, nil, nil
         ResetFireIdle()
         return
@@ -1135,6 +1184,7 @@ local function UpdateCharacterIdle()
     if sneaking then
         readinessDue = nil
         ResetFireIdle()
+        if bow.tick(now) then return end
         if settings.sneakIdle and crouchIndex then
             sneakStillSince = sneakStillSince or now
             if not crouchStartedAt and now - sneakStillSince >= 500 then
@@ -1149,6 +1199,7 @@ local function UpdateCharacterIdle()
         return
     end
 
+    bow.reset()
     if crouchStartedAt and stealth == STEALTH_STATE_NONE and now - crouchStartedAt <= 600 then
         settings.sneakIdle = false
         d("Corpse Loot Emote: sneak ended just after /crouch. Sneak idle was turned off.")
@@ -1173,7 +1224,17 @@ local function UpdateCharacterIdle()
     local nextReadinessEmote = snowReadiness and shiveringColdIndex or readinessSequence[readinessPosition]
     if settings.readiness and nextReadinessEmote and (snowReadiness or nextReadinessEmote ~= lastReadinessEmote)
         and stealth == STEALTH_STATE_NONE then
-        readinessDue = readinessDue or now + (needsFirstReadinessEmote and 1000 or readinessIntervalMs)
+        local casual = settings.casualReturn and not snowReadiness and pose.casual
+        if not readinessDue then
+            readinessDue = now + (needsFirstReadinessEmote and 1000 or readinessIntervalMs)
+            pose.casualDue = nil
+        end
+        if casual and pose.casualDue and now >= pose.casualDue and now < readinessDue then
+            if not TryPlayEmote(casual) then
+                settings.casualReturn = false
+                d("Idle Casual rejected. Continuing normal readiness.")
+            end
+        end
         if now >= readinessDue then
             if TryPlayEmote(nextReadinessEmote) then
                 needsFirstReadinessEmote = false
@@ -1185,8 +1246,13 @@ local function UpdateCharacterIdle()
                         readinessPosition = readinessPosition + 1
                     end
                 end
-                readinessDue = now + (readinessPoses[nextReadinessEmote] and readinessPoseHoldMs
-                    or readinessIntervalMs)
+                local held = readinessPoses[nextReadinessEmote]
+                if casual then
+                    pose.casualDue = now + (held and readinessPoseHoldMs or 5000)
+                    readinessDue = now + readinessIntervalMs
+                else
+                    readinessDue = now + (held and readinessPoseHoldMs or readinessIntervalMs)
+                end
             elseif snowReadiness then
                 snowReadiness = false
                 readinessDue = now + readinessIntervalMs
@@ -1205,6 +1271,7 @@ local function UpdateCharacterIdle()
 end
 
 local function RefreshCharacterIdle()
+    bow.reset()
     EVENT_MANAGER:UnregisterForUpdate(idleUpdateName)
     readinessDue, sneakStillSince, crouchStartedAt = nil, nil, nil
     fireTarget, fireLookSince = nil, nil
@@ -1355,6 +1422,8 @@ local function FindEmotes()
     dialogueGreetingIndex = byCommand.wave or byName.wave or byCommand.hello or dialogueGestures[1]
     pose.leanIndex = byCommand.leanback or byName.wallleanback or byCommand.wallleanback or byName.leanback
     idleIndex = byCommand.idle
+    pose.casual = byName.idlecasual or byCommand.idlecasual or byName.casualidle or byCommand.casualidle
+    if pose.casual == idleIndex then pose.casual = nil end
     crouchIndex = byCommand.crouch or byName.crouch
     dustOffIndex = byCommand.dustoff or byName.dustoff
     shiveringColdIndex = byName.shiveringcold or byCommand.colder
@@ -1875,7 +1944,7 @@ local function ConfigureTavern(input)
         tavernRevision = tavernRevision + 1
         d("Corpse Loot Emote: Alabaster Honey Rum removed from the tavern list.")
     elseif arg == "status" or arg == "" then
-        d(string.format("Tavern 1.9.14: %s, white items %s, rum exception %s. Last result: %s.",
+        d(string.format("Tavern 1.9.16: %s, white items %s, rum exception %s. Last result: %s.",
             settings.tavern and "on" or "off", settings.tavernWhite and "on" or "off",
             settings.tavernRum and "approved" or "not approved", IsPvP() and "Paused in PvP" or tavernResult))
     elseif allow and tavernReview[allow] then
@@ -1909,15 +1978,17 @@ local function ReportReadiness()
         or not CanPlay() and "combat, mounted or dead"
         or (mode or pendingMode or IsLooting()) and "loot active"
         or not IsGameplayScene() and "paused in menu" or "clear"
-    d(string.format("Readiness 1.9.14: loop %s (%d/%d), snow %s, crouch %s (%s), moving %s, stealth %s, activity %s.",
+    d(string.format("Readiness 1.9.16: loop %s (%d/%d), snow %s, crouch %s (%s), moving %s, stealth %s, activity %s.",
         settings.readiness and "on" or "off", #readinessSequence, #readinessCommands,
         snowReadiness and "on" or shiveringColdIndex and "off" or "unavailable",
         settings.sneakIdle and "on" or "off", crouchIndex and "found" or "missing",
         moving, stealth, activity))
+    d("Idle Casual return: " .. (not pose.casual and "unavailable" or settings.casualReturn and "on" or "off"))
     if not pose.hooked then d("Automatic pose detection unavailable. Use /readiness hold.") end
 end
 
 local function ResetAutomaticFeatures(restoreDuringConversation)
+    bow.reset()
     pose.set(nil)
     contractGestureRevision = contractGestureRevision + 1
     ResetDialogueGestureSession()
@@ -1956,7 +2027,10 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
         command = "",
         chest = "",
         sneakIdle = false,
+        bowKneel = true,
+        bowCue = true,
         readiness = false,
+        casualReturn = false,
         fireSit = true,
         dialogueCamera = true,
         dialogueFreeLook = true,
@@ -2042,7 +2116,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
                 dialogueLastDpadDirection = 0
                 dialogueDpadPressCount = 0
             end
-            d(string.format("Dialogue navigation 1.9.14: %s. D-pad presses seen: %d. Use /dialoguedpad off for stick navigation.",
+            d(string.format("Dialogue navigation 1.9.16: %s. D-pad presses seen: %d. Use /dialoguedpad off for stick navigation.",
                 not available and "D-pad mode unavailable"
                     or settings.dialogueDpadDirect and "D-pad mode on" or "stick navigation on",
                 dialogueDpadPressCount))
@@ -2141,7 +2215,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
                 count = count + #pins
             end
             local mapPins = settings.fireLocations[tostring(GetCurrentMapId())] or {}
-            d(string.format("Fire pins 1.9.14: %s, %d on current map, %d total. Last: %s.",
+            d(string.format("Fire pins 1.9.16: %s, %d on current map, %d total. Last: %s.",
                 settings.firePins and "on" or "off", #mapPins, count, firePinResult))
         end
         SLASH_COMMANDS["/firesit"] = function(input)
@@ -2189,7 +2263,24 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
                 snowReadiness = false
                 RefreshCharacterIdle()
                 d("Corpse Loot Emote: readiness and sneak idle disabled.")
+            elseif arg == "casual" then
+                if not pose.casual or #readinessSequence == 0 then
+                    d("Idle Casual or readiness emotes unavailable. No changes.")
+                    return
+                end
+                local old = settings.readiness
+                settings.readiness = true
+                if not RefreshCharacterIdle() then
+                    settings.readiness = old
+                    d("Readiness unavailable. No changes.")
+                    return
+                end
+                settings.casualReturn, snowReadiness = true, false
+                needsFirstReadinessEmote = true
+                d("Readiness on. Returning to Idle Casual between gestures. /readiness normal to undo.")
             elseif arg == "snow" or arg == "normal" then
+                if arg == "normal" then settings.casualReturn = false end
+                pose.casualDue = nil
                 if arg == "snow" and not shiveringColdIndex then
                     d("Corpse Loot Emote: Shivering Cold is unavailable on this client.")
                     return
@@ -2228,8 +2319,22 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
             elseif arg == "status" or arg == "" then
                 ReportReadiness()
             else
-                d("Corpse Loot Emote: use /readiness on, off, lean, hold, resume, snow, normal, status, test, or crouch.")
+                d("Corpse Loot Emote: use /readiness on, off, lean, hold, resume, snow, casual, normal, status, test, or crouch.")
             end
+        end
+        SLASH_COMMANDS["/bowkneel"] = function(input)
+            local arg = (input or ""):lower():match("^%s*(.-)%s*$")
+            if arg == "on" or arg == "off" then
+                settings.bowKneel = arg == "on"
+                if settings.bowKneel then settings.sneakIdle = true end
+                RefreshCharacterIdle()
+            elseif arg == "quiet" or arg == "cue" then
+                settings.bowCue = arg == "cue"
+            end
+            d("Bow kneel 1.9.16: " .. (settings.bowKneel and "on" or "off") ..
+              ", sneak idle " .. (settings.sneakIdle and "on" or "off") ..
+              ", /kneel " .. (emotes.chest and "found" or "missing") ..
+              ", cue " .. (settings.bowCue and "on" or "off") .. ". /bowkneel on/off/cue/quiet")
         end
         SLASH_COMMANDS["/sneakidle"] = function(input)
             local arg = (input or ""):match("^%s*(%S*)%s*$")
@@ -2257,7 +2362,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
             local settingKey = "command"
             local override = first
             if first == "status" then
-                d(string.format("Corpse Loot Emote 1.9.14: Tribute emote %s. Last loot: %s.",
+                d(string.format("Corpse Loot Emote 1.9.16: Tribute emote %s. Last loot: %s.",
                     emotes.corpse and "found" or "missing", lootEmoteStatus))
                 if IsPvP() then
                     d("Corpse Loot Emote: only readiness and sneak idle are available in PvP.")

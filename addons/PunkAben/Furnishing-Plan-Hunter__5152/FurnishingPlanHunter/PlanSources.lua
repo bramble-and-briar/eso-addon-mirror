@@ -339,6 +339,7 @@ FurnishingPlanHunterUESPContainerDetails = {
     ["tomehold furnishing folio"] = "buy from Rolis Hlaalu or Faustina Curio for 700 Writ Vouchers; requires achievement: Unsurpassed Crafter",
     ["tomehold journeyman furnisher's document"] = "buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Infinite Archive Vanquisher",
     ["tomehold master furnisher's document"] = "buy from Rolis Hlaalu or Faustina Curio for 50 Writ Vouchers; requires achievement: Infinite Archive Vanquisher",
+    ["west weald furnishing folio"] = "buy from Rolis Hlaalu or Faustina Curio for 700 Writ Vouchers; requires achievement: Unsurpassed Crafter",
     ["west weald furnishing folio i"] = "buy from Rolis Hlaalu or Faustina Curio for 700 Writ Vouchers; requires achievement: Unsurpassed Crafter",
     ["west weald furnishing folio ii"] = "buy from Rolis Hlaalu or Faustina Curio for 700 Writ Vouchers; requires achievement: Unsurpassed Crafter",
     ["west weald journeyman furnisher's document"] = "buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Follower in the Footsteps",
@@ -386,7 +387,7 @@ FurnishingPlanHunterUESPNameSources = {
     ["Alinor Chair, Polished"] = "Summerset Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: For the Queen",
     ["Alinor Chalice, Delicate"] = "Summerset Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: For the Queen",
     ["Alinor Chalice, Ornate"] = "Summerset Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: For the Queen",
-    ["Alinor Chalice, Silver Ornate"] = "Silver Ornate Summerset Journeyman Furnisher's document",
+    ["Alinor Chalice, Silver Ornate"] = "Summerset Journeyman Furnisher's document",
     ["Alinor Column, Slender Timeworn"] = "Summerset Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: For the Queen",
     ["Alinor Column, Timeworn"] = "Summerset Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: For the Queen",
     ["Alinor Counter, Polished Corner"] = "Summerset Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: For the Queen",
@@ -408,7 +409,7 @@ FurnishingPlanHunterUESPNameSources = {
     ["Alinor Fountain, Four-Way Timeworn"] = "Summerset Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 50 Writ Vouchers; requires achievement: For the Queen",
     ["Alinor Fountain, Timeworn"] = "Summerset Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: For the Queen",
     ["Alinor Gaming Table, Punctilious Conflict"] = "Summerset Furnishing Folio — buy from Rolis Hlaalu or Faustina Curio for 800 Writ Vouchers; requires achievement: Unsurpassed Crafter",
-    ["Alinor Goblet, Silver Ornate Summerset Journeyman Furnisher's document"] = "Silver Ornate Summerset Journeyman Furnisher's document",
+    ["Alinor Goblet, Silver Ornate"] = "Summerset Journeyman Furnisher's document",
     ["Alinor Grape Stomping Tub"] = "Summerset Furnishing Folio — buy from Rolis Hlaalu or Faustina Curio for 800 Writ Vouchers; requires achievement: Unsurpassed Crafter",
     ["Alinor Jewelry Box, Noble"] = "Previously sold by IA vendor on 2025-04-08; Summerset Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 50 Writ Vouchers; requires achievement: For the Queen",
     ["Alinor Jewelry Box, Octagonal"] = "Summerset Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: For the Queen",
@@ -1102,13 +1103,12 @@ FurnishingPlanHunterUESPNameSources = {
     ["Elsweyr Bed, Senche-Raht"] = "Dragonhold Furnishing Folio — buy from Rolis Hlaalu or Faustina Curio for 700 Writ Vouchers; requires achievement: Unsurpassed Crafter",
     ["Elsweyr Bed, Yellow Four-Poster"] = "Previously sold by IA vendor on 2025-04-15; Elsweyr Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 50 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
     ["Elsweyr Bookcase, Ancient Stone Full"] = "Previously sold by IA vendor on 2026-04-14; Elsweyr Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 50 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
-    ["Elsweyr Bookcase, Elegant Wooden Elsweyr Journeyman Furnisher's document"] = "Elegant Wooden Elsweyr Journeyman Furnisher's document",
+    ["Elsweyr Bookcase, Elegant Wooden"] = "Elsweyr Journeyman Furnisher's document",
     ["Elsweyr Bookcase, Elegant Wooden Full"] = "Elsweyr Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 50 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
     ["Elsweyr Bookcase, Short Elegant"] = "Elsweyr Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
     ["Elsweyr Bookcase, Short Elegant Full"] = "Elsweyr Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 50 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
     ["Elsweyr Bookcase, Wooden"] = "Elsweyr Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
     ["Elsweyr Bookcase, Wooden Full"] = "Previously sold by IA vendor on 2025-03-25; Elsweyr Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 50 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
-    ["Elsweyr Bookshelf, Elegant Wooden"] = "Elegant Wooden Elsweyr Journeyman Furnisher's document",
     ["Elsweyr Bowl, Deep Ceramic"] = "Elsweyr Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
     ["Elsweyr Bowl, Shallow Ceramic"] = "Elsweyr Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
     ["Elsweyr Brazier, Embellished"] = "Elsweyr Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Tharn's Aide-de-Camp or Lair Locator",
@@ -1357,7 +1357,7 @@ FurnishingPlanHunterUESPNameSources = {
     ["High Isle Censer, Metal"] = "Previously sold by IA vendor on 2026-09-22; Galen Mixed Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Agent for Arabelle or Mornard Mercenary",
     ["High Isle Chair, Ornate"] = "High Isle Mixed Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Agent for Arabelle or Mornard Mercenary",
     ["High Isle Chair, Sturdy"] = "High Isle Mixed Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Agent for Arabelle or Mornard Mercenary",
-    ["High Isle Copper Teapot IA vendor 2026-05-12 Galen Mixed Furnisher's document"] = "Previously sold by IA vendor on 2026-05-12; Galen Mixed Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Agent for Arabelle or Mornard Mercenary",
+    ["High Isle Copper Teapot"] = "Previously sold by IA vendor on 2026-05-12; Galen Mixed Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Agent for Arabelle or Mornard Mercenary",
     ["High Isle Counter, Sturdy"] = "High Isle Mixed Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Agent for Arabelle or Mornard Mercenary",
     ["High Isle Crab, Steamed"] = "High Isle Mixed Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Agent for Arabelle or Mornard Mercenary",
     ["High Isle Crab, Steamed Pile"] = "Previously sold by IA vendor on 2026-10-27; High Isle Mixed Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Agent for Arabelle or Mornard Mercenary",
@@ -1386,7 +1386,6 @@ FurnishingPlanHunterUESPNameSources = {
     ["High Isle Table, Sturdy"] = "High Isle Mixed Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Agent for Arabelle or Mornard Mercenary",
     ["High Isle Tapestry, Seaside Tourney"] = "High Isle Furnishing Folio — buy from Rolis Hlaalu or Faustina Curio for 700 Writ Vouchers; requires achievement: Unsurpassed Crafter",
     ["High Isle Tea Table, Round Wheel"] = "High Isle Mixed Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Agent for Arabelle or Mornard Mercenary",
-    ["High Isle Teapot, Copper"] = "Previously sold by IA vendor on 2026-05-12; Galen Mixed Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Agent for Arabelle or Mornard Mercenary",
     ["High Isle Trunk, Ornate"] = "High Isle Mixed Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Agent for Arabelle or Mornard Mercenary",
     ["High Isle Trunk, Sturdy"] = "High Isle Mixed Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 30 Writ Vouchers; requires achievement: Agent for Arabelle or Mornard Mercenary",
     ["High Isle Turret, Conical Castle"] = "Previously sold by IA vendor on 2026-04-21",
@@ -1424,7 +1423,6 @@ FurnishingPlanHunterUESPNameSources = {
     ["Hlaalu End Table, Formal Scales"] = "Morrowind Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 50 Writ Vouchers; requires achievement: Voice of the Failed Incarnates",
     ["Hlaalu End Table, Formal Turtle"] = "Morrowind Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 50 Writ Vouchers; requires achievement: Voice of the Failed Incarnates",
     ["Hlaalu Footlocker, Secure"] = "Morrowind Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 50 Writ Vouchers; requires achievement: Voice of the Failed Incarnates",
-    ["Hlaalu Gaming Table, \"Foxes & Felines\" Dark Elf Furnishing Folio"] = "Dark Elf Furnishing Folio — buy from Rolis Hlaalu or Faustina Curio for 600 Writ Vouchers; requires achievement: Unsurpassed Crafter",
     ["Hlaalu Gaming Table, Foxes & Felines"] = "Dark Elf Furnishing Folio — buy from Rolis Hlaalu or Faustina Curio for 600 Writ Vouchers; requires achievement: Unsurpassed Crafter",
     ["Hlaalu Gong"] = "Dark Elf Furnishing Folio — buy from Rolis Hlaalu or Faustina Curio for 600 Writ Vouchers; requires achievement: Unsurpassed Crafter",
     ["Hlaalu Jar, Garden Moss"] = "Morrowind Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Voice of the Failed Incarnates",
@@ -1863,7 +1861,7 @@ FurnishingPlanHunterUESPNameSources = {
     ["Orcish Divider, Folded"] = "Hlaalu Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 25 Writ Vouchers; no achievement required",
     ["Orcish Dresser, Engraved"] = "Hlaalu Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 25 Writ Vouchers; no achievement required",
     ["Orcish Dresser, Open"] = "Hlaalu Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 10 Writ Vouchers; no achievement required",
-    ["Orcish Figurine, Strength Hlaalu Master Furnisher's document"] = "Strength Hlaalu Master Furnisher's document",
+    ["Orcish Figurine, Strength"] = "Hlaalu Master Furnisher's document",
     ["Orcish Footlocker, Buckled"] = "Hlaalu Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 10 Writ Vouchers; no achievement required",
     ["Orcish Goblet, Stone"] = "Hlaalu Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 10 Writ Vouchers; no achievement required",
     ["Orcish Hutch, Engraved"] = "Hlaalu Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 25 Writ Vouchers; no achievement required",
@@ -1889,7 +1887,6 @@ FurnishingPlanHunterUESPNameSources = {
     ["Orcish Shelves, Storage"] = "Hlaalu Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 25 Writ Vouchers; no achievement required",
     ["Orcish Sideboard, Engraved"] = "Hlaalu Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 25 Writ Vouchers; no achievement required",
     ["Orcish Skull Goblet, Full"] = "Crafter's Furnishing Folio — buy from Rolis Hlaalu or Faustina Curio for 1,100 Writ Vouchers; requires achievement: Unsurpassed Crafter",
-    ["Orcish Statue, Strength"] = "Strength Hlaalu Master Furnisher's document",
     ["Orcish Stein, Horn"] = "Hlaalu Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 25 Writ Vouchers; no achievement required",
     ["Orcish Strongbox, Buckled"] = "Hlaalu Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 25 Writ Vouchers; no achievement required",
     ["Orcish Table with Fur"] = "Crafter's Furnishing Folio — buy from Rolis Hlaalu or Faustina Curio for 1,100 Writ Vouchers; requires achievement: Unsurpassed Crafter",
@@ -2469,9 +2466,8 @@ FurnishingPlanHunterUESPNameSources = {
     ["Worm Cult Candelabra, Cold-Flame"] = "Solstice Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Fellowship Assembler",
     ["Worm Cult Chair, Padded"] = "Solstice Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Fellowship Assembler",
     ["Worm Cult Chair, Padded Double-Backed"] = "Solstice Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 50 Writ Vouchers; requires achievement: Fellowship Assembler",
-    ["Worm Cult Chandelier, Bone Cold-Flame"] = "Bone Cold-Flame Solstice Master Furnisher's document",
+    ["Worm Cult Chandelier, Bone Cold-Flame"] = "Solstice Master Furnisher's document",
     ["Worm Cult Chandelier, Caged Cold-Flame"] = "Solstice Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Fellowship Assembler",
-    ["Worm Cult Chandlier, Bone Cold-Flame Solstice Master Furnisher's document"] = "Bone Cold-Flame Solstice Master Furnisher's document",
     ["Worm Cult Crane, Mining"] = "Solstice Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 50 Writ Vouchers; requires achievement: Fellowship Assembler",
     ["Worm Cult Decor, Crystal Skeleton"] = "Solstice Master Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 50 Writ Vouchers; requires achievement: Fellowship Assembler",
     ["Worm Cult Decor, Skeleton"] = "Solstice Journeyman Furnisher's document — buy from Rolis Hlaalu or Faustina Curio for 20 Writ Vouchers; requires achievement: Fellowship Assembler",
@@ -2511,27 +2507,22 @@ FurnishingPlanHunterStyleSources = {
     TamrielContainers = {
         text = "Tamriel-wide source — ordinary furnishing plans can be found in world containers; some containers are stealable. No exclusive zone or guaranteed drop is confirmed for this plan.",
         reference = "ZOS Update 13 patch notes: general furnishing-plan sources",
-        url = "https://forums.elderscrollsonline.com/en/discussion/comment/3823861/",
     },
     GalenFiresong = {
         text = "Galen — Firesong sculpture diagrams are in Galen Reward Coffers from Delve and World Boss daily quests.",
         reference = "ZOS Update 37 patch notes: Galen furnishing plans",
-        url = "https://forums.elderscrollsonline.com/en/discussion/630148/playstation-patch-notes-v2-42-1-24-scribes-of-fate-dlc-update-37",
     },
     Firesong = {
         text = "Galen — Firesong plans can come from Galen Reward Coffers; several related plans are also listed from theft and general drops. For the coffer route, do Galen Delve or World Boss daily quests.",
         reference = "ZOS Update 37 patch notes; ESO Fashion Firesong source listings",
-        url = "https://forums.elderscrollsonline.com/en/discussion/630148/playstation-patch-notes-v2-42-1-24-scribes-of-fate-dlc-update-37",
     },
     StoneNest = {
         text = "Solstice — Stone-Nest plan sources vary: Solstice Reward Coffers from Delve or World Boss dailies, Antiquity bonus loot, or Algae-Laden Sunport fishing packs. The exact route depends on the plan.",
         reference = "ZOS Update 46 and Update 49 patch notes: Solstice plan sources",
-        url = "https://forums.elderscrollsonline.com/en/discussion/comment/8329902",
     },
     Stirk = {
         text = "Battle for the Writhing Wall event — earn this plan from reward coffers by completing daily crafting quests. The plan is tied to its crafting profession.",
         reference = "ZOS Update 51.1 PTS notes; ESO event reward guide",
-        url = "https://forums.elderscrollsonline.com/en-gb/discussion/680228/pts-patch-notes-v11-1-0",
     },
     Mirrormoor = {
         text = "West Weald — these furnishing plans have a chance to drop from Mirrormoor Mosaic World Events.",
@@ -2571,17 +2562,14 @@ FurnishingPlanHunterStyleSources = {
     GreatHouse = {
         text = "Vvardenfell — qualifying containers and lockboxes. Farm route: Dreloth Ancestral Tomb or Hleran Crypt.",
         reference = "Golden Clover Trading Guide: Morrowind furniture",
-        url = "https://forums.elderscrollsonline.com/en-gb/discussion/comment/6048944/",
     },
     Clockwork = {
         text = "Clockwork City — qualifying containers; a very small chance also comes from Factotum enemies.",
         reference = "Golden Clover Trading Guide: Clockwork furniture",
-        url = "https://forums.elderscrollsonline.com/en-gb/discussion/comment/6047360",
     },
     Murkmire = {
         text = "Murkmire — qualifying containers; some blue plans can also be pickpocketed. Farm route: the Blackguard camp in Xul-Thuxis or containers in Lilmoth.",
         reference = "Golden Clover Trading Guide: Murkmire furniture",
-        url = "https://forums.elderscrollsonline.com/en-gb/discussion/comment/6048944/",
     },
     Elsweyr = {
         text = "Elsweyr — qualifying containers in the matching Elsweyr zone; some blue plans can also be pickpocketed. Dragon reward document pouches are another reported source for Elsweyr plans.",
@@ -2596,12 +2584,10 @@ FurnishingPlanHunterStyleSources = {
     Solitude = {
         text = "Western Skyrim — Skyrim Daily Reward Coffers from Swords of Solitude or Coterie of Organized Scholars daily quests.",
         reference = "ZOS Update 27 patch notes: Solitude Furnishing Plans",
-        url = "https://forums.elderscrollsonline.com/en/discussion/comment/6921086/",
     },
     Vampiric = {
         text = "Western Skyrim and Blackreach: Greymoor Caverns — containers, stolen loot, pickpocketing, enemies, and Harrowstorms.",
         reference = "ZOS Greymoor patch notes and ESO Hub Vampiric plan sources",
-        url = "https://forums.elderscrollsonline.com/en/discussion/528633/pc-mac-patch-notes-v6-0-5-greymoor-update-26",
     },
     Colovian = {
         text = "West Weald — plans can be stolen, pickpocketed, or looted from containers and monsters. Some plans are also listed in West Weald Furnisher's Documents.",
@@ -2631,37 +2617,30 @@ FurnishingPlanHunterStyleSources = {
     Breton = {
         text = "Glenumbra, Rivenspire, and Stormhaven — ZOS significantly increased the chance of looting Breton-themed furnishing recipes in these zones. Player reports also place some newer plans outside these zones, so this is a boosted farm area, not an exclusive source.",
         reference = "ZOS Update 50 Inc.2 patch notes; ESO forum reports on Breton plan drops",
-        url = "https://forums.elderscrollsonline.com/en/discussion/comment/8508325",
     },
     AncientHighElf = {
         text = "Summerset — ZOS increased the chance of Ancient Summerset furnishing recipes in all Summerset daily coffers.",
         reference = "ZOS Update 50 Inc.2 patch notes",
-        url = "https://forums.elderscrollsonline.com/en/discussion/comment/8508325",
     },
     WormCult = {
         text = "Solstice — most plans are found across the zone. Additional sources: Antiquity bonus loot, Algae-Laden Sunport fishing packs, and the Wine Sommelier in Vale of Revelry (specific plan).",
         reference = "ZOS Update 48 patch notes: furnishing plan sources",
-        url = "https://forums.elderscrollsonline.com/en-gb/discussion/comment/8382885",
     },
     Skyrim = {
         text = "Skyrim — furnishing plans can be earned as rewards from the zone's daily job brokers. Solitude plans also have their own documented reward coffers.",
         reference = "Golden Clover Trading Guide: Skyrim furnishing plans; ZOS Update 27 notes",
-        url = "https://forums.elderscrollsonline.com/en-gb/discussion/comment/6047360",
     },
     Ayleid = {
         text = "Ayleid ruins — Ayleid furnishing plans have a low chance from enemies in Ayleid ruins. Suggested farms: Rulanyil's Fall in Greenshade or Bonesnap Ruins in Stormhaven.",
         reference = "Golden Clover Trading Guide: Ayleid furniture",
-        url = "https://forums.elderscrollsonline.com/en-gb/discussion/comment/6047360",
     },
     DeadlandsFargrave = {
         text = "Deadlands and Fargrave — furnishing plans can drop from monsters and containers in both zones. Some Deadlands structural plans also have a chance from completing Daedric Portals.",
         reference = "ZOS Update 32 patch notes: Fargrave and Deadlands plan sources",
-        url = "https://forums.elderscrollsonline.com/en-gb/discussion/590109/pc-mac-patch-notes-v7-2-5-deadlands-update-32",
     },
     HighIsle = {
         text = "High Isle — plans can drop from monsters and containers across High Isle. A later set of structural plans also comes from High Isle Reward Coffers from daily Delve and World Boss quests.",
         reference = "ZOS High Isle and Update 35 patch notes",
-        url = "https://forums.elderscrollsonline.com/en/discussion/606776/pc-mac-patch-notes-v8-0-5-high-isle-update-34",
     },
     Necrom = {
         text = "Telvanni Peninsula and Apocrypha — Necrom-style furnishing plans can be found from monsters and containers across these zones. Some plans also come from Necrom Furnishing Folios or Journeyman/Master Documents.",
@@ -2677,10 +2656,10 @@ FurnishingPlanHunterStyleRules = {
     -- This gives a useful farming direction without inventing a zone-specific drop.
     { pattern = "^Common%s", key = "TamrielContainers" },
     { pattern = "^Driftwood%s", key = "TamrielContainers" },
-    { pattern = "^Footstool%s", key = "TamrielContainers" },
+    { pattern = "^Footstool[,%s]", key = "TamrielContainers" },
     { pattern = "^High Elf%s", key = "TamrielContainers" },
     { pattern = "^Khajiit%s", key = "TamrielContainers" },
-    { pattern = "^Minecart%s", key = "TamrielContainers" },
+    { pattern = "^Minecart[,%s]", key = "TamrielContainers" },
     { pattern = "^Nord%s", key = "TamrielContainers" },
     { pattern = "^Orcish%s", key = "TamrielContainers" },
     { pattern = "^Redguard%s", key = "TamrielContainers" },
@@ -2688,8 +2667,6 @@ FurnishingPlanHunterStyleRules = {
     { pattern = "^Wood Elf%s", key = "TamrielContainers" },
     { pattern = "^Wood Carving%s", key = "TamrielContainers" },
     { pattern = "^Wood Ladder%s", key = "TamrielContainers" },
-    { pattern = "^Footstool%s", key = "TamrielContainers" },
-    { pattern = "^Minecart%s", key = "TamrielContainers" },
     { pattern = "^Paint Palette%s", key = "TamrielContainers" },
     { pattern = "^Paintbrush%s", key = "TamrielContainers" },
     { pattern = "^Plaque%s", key = "TamrielContainers" },
@@ -2769,8 +2746,6 @@ FurnishingPlanHunterStyleRules = {
     { pattern = "^Puddle, Wax$", key = "Stirk" },
     { pattern = "^Carnaval Fan$", key = "Stirk" },
     { pattern = "^Mushroom Planter%s", key = "TamrielContainers" },
-    { pattern = "^Hako%-shae Banner%s", key = "TamrielContainers" },
-    { pattern = "^Hako-shae Banner%s", key = "TamrielContainers" },
     { pattern = "^Simple Blue Banner$", key = "TamrielContainers" },
     { pattern = "^Simple Brown Banner$", key = "TamrielContainers" },
     { pattern = "^Simple Gray Banner$", key = "TamrielContainers" },
@@ -2811,8 +2786,22 @@ FurnishingPlanHunterStyleRules = {
     { pattern = "^Apocrypha%s", key = "Necrom" },
 }
 
--- This particular plan also has a documented Furnisher's Document source.
 FurnishingPlanHunterNameSources = {
+    ["Pattern: Hakoshae Banner, Blue"] = {
+        text = "Elsweyr — can be stolen or looted from containers.",
+        reference = "ESO-Hub: Hakoshae Banner, Blue",
+        url = "https://eso-hub.com/en/furniture/hakoshae-banner-blue",
+    },
+    ["Pattern: Hakoshae Banner, Square"] = {
+        text = "Elsweyr — can be stolen or looted from containers.",
+        reference = "ESO-Hub: Hakoshae Banner, Square",
+        url = "https://eso-hub.com/en/furniture/hakoshae-banner-square",
+    },
+    ["Pattern: Hakoshae Banner, Triple Insignia"] = {
+        text = "Elsweyr — can be stolen or looted from containers.",
+        reference = "ESO-Hub: Hakoshae Banner, Triple Insignia",
+        url = "https://eso-hub.com/en/furniture/hakoshae-banner-triple-insignia",
+    },
     ["Blueprint: Alinor Armchair, Backless Verdant"] = {
         text = "Summerset — qualifying containers in the zone; Summerset Master's Furnisher's Document. Farm route: Monastery of Serene Harmony, Shimmerene.",
         reference = "ESO Hub: Alinor Armchair, Backless Verdant",
@@ -2824,9 +2813,9 @@ FurnishingPlanHunterNameSources = {
         url = "https://eso-hub.com/en/furniture/argonian-bark-painted",
     },
     ["Blueprint: Breton Throne"] = {
-        text = "Pickpocket nobles in Wayrest.",
-        reference = "Golden Clover Trading Guide: specific furnishing plan drops",
-        url = "https://forums.elderscrollsonline.com/en-gb/discussion/comment/6047360",
+        text = "Can be stolen or looted. ESO-Hub lists pickpocketing nobles in the Daggerfall Covenant.",
+        reference = "ESO-Hub: Breton Throne",
+        url = "https://eso-hub.com/en/furniture/breton-throne",
     },
     ["Blueprint: Orcish Throne, Stone"] = {
         text = "Pickpocket nobles in Wrothgar (Orsinium).",
@@ -2849,14 +2838,14 @@ FurnishingPlanHunterNameSources = {
         url = "https://eso.mmo-fashion.com/category/database/item-type/furnishing/gallery/thrones/",
     },
     ["Design: Khajiit Skooma Bubbler"] = {
-        text = "Pickpocket drunkards and servants. Skywatch and Windhelm have many drunkard NPCs. Also reported from Northern Elsweyr Defense Force Caches.",
-        reference = "Golden Clover Trading Guide: specific furnishing plan drops",
-        url = "https://forums.elderscrollsonline.com/en-gb/discussion/comment/6047360",
+        text = "Pickpocket drunkards or servants. ESO-Hub suggests Skywatch, Auridon.",
+        reference = "ESO-Hub: Khajiit Skooma Bubbler",
+        url = "https://eso-hub.com/en/furniture/khajiit-skooma-bubbler",
     },
     ["Diagram: Hourglass, Common"] = {
-        text = "Pickpocket priests in Anvil or Kvatch, Gold Coast.",
-        reference = "ESO forum furnishing recipe source thread",
-        url = "https://forums.elderscrollsonline.com/en/discussion/464969/furnishing-recipes",
+        text = "Can be stolen or looted. ESO-Hub mentions priests as a possible pickpocket target; this is not confirmed.",
+        reference = "ESO-Hub: Hourglass, Common",
+        url = "https://eso-hub.com/en/furniture/hourglass-common",
     },
     ["Praxis: Hlaalu Jar, Garden Moss"] = {
         text = "Can be stolen or looted in Vvardenfell; also found in Morrowind Journeyman Furnisher's Documents.",
@@ -2864,99 +2853,99 @@ FurnishingPlanHunterNameSources = {
         url = "https://eso-hub.com/en/furniture/hlaalu-jar-garden-moss",
     },
     ["Blueprint: Coffin, Lid"] = {
-        text = "Pickpocket vampires in Darano House, Abah's Landing; also a rare drop from Witches Festival Plunder Skulls.",
-        reference = "ESO forum furnishing recipe source thread",
-        url = "https://forums.elderscrollsonline.com/en/discussion/464969/furnishing-recipes",
+        text = "Can be stolen or looted. The exact location and NPC type are not confirmed by the item listing.",
+        reference = "ESO-Hub: Coffin, Lid",
+        url = "https://eso-hub.com/en/furniture/coffin-lid",
     },
     ["Blueprint: Coffin, Case"] = {
-        text = "Pickpocket vampires in Darano House, Abah's Landing; also a rare drop from Witches Festival Plunder Skulls.",
-        reference = "ESO forum furnishing recipe source thread",
-        url = "https://forums.elderscrollsonline.com/en/discussion/464969/furnishing-recipes",
+        text = "Can be stolen or looted. The exact location and NPC type are not confirmed by the item listing.",
+        reference = "ESO-Hub: Coffin, Case",
+        url = "https://eso-hub.com/en/furniture/coffin-case",
     },
     ["Praxis: High Elf Doorway, Ancient Ornate"] = {
-        text = "Summerset Reward Coffers — earned from Summerset World Boss or Delve Daily quests. In Alinor, Justiciar Farowel gives World Boss quests and Justiciar Tanorian gives Delve quests. The plan is a random coffer reward.",
-        reference = "ZOS Update 50 Live Patch Notes; ESO-Hub Summerset Dailies",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        text = "Update 50 added 17 structural plans to Summerset daily reward coffers. The source for this individual plan has not been verified.",
+        reference = "ZOS Update 50 patch notes: general context only",
+        guidance = true,
     },
     ["Praxis: High Elf Column, Tall Ancient Ornate"] = {
-        text = "Summerset Reward Coffers — earned from Summerset World Boss or Delve Daily quests. In Alinor, Justiciar Farowel gives World Boss quests and Justiciar Tanorian gives Delve quests. The plan is a random coffer reward.",
-        reference = "ZOS Update 50 Live Patch Notes; ESO-Hub Summerset Dailies",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        text = "Update 50 added 17 structural plans to Summerset daily reward coffers. The source for this individual plan has not been verified.",
+        reference = "ZOS Update 50 patch notes: general context only",
+        guidance = true,
     },
     ["Praxis: High Elf Column, Thin Ancient Ornate"] = {
-        text = "Summerset Reward Coffers — earned from Summerset World Boss or Delve Daily quests. In Alinor, Justiciar Farowel gives World Boss quests and Justiciar Tanorian gives Delve quests. The plan is a random coffer reward.",
-        reference = "ZOS Update 50 Live Patch Notes; ESO-Hub Summerset Dailies",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        text = "Update 50 added 17 structural plans to Summerset daily reward coffers. The source for this individual plan has not been verified.",
+        reference = "ZOS Update 50 patch notes: general context only",
+        guidance = true,
     },
     ["Praxis: High Elf Pillar, Thick Ancient Ornate"] = {
-        text = "Summerset Reward Coffers — earned from Summerset World Boss or Delve Daily quests. In Alinor, Justiciar Farowel gives World Boss quests and Justiciar Tanorian gives Delve quests. The plan is a random coffer reward.",
-        reference = "ZOS Update 50 Live Patch Notes; ESO-Hub Summerset Dailies",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        text = "Update 50 added 17 structural plans to Summerset daily reward coffers. The source for this individual plan has not been verified.",
+        reference = "ZOS Update 50 patch notes: general context only",
+        guidance = true,
     },
     ["Praxis: High Elf Planter, Empty Ancient Ornate"] = {
-        text = "Summerset Reward Coffers — earned from Summerset World Boss or Delve Daily quests. In Alinor, Justiciar Farowel gives World Boss quests and Justiciar Tanorian gives Delve quests. The plan is a random coffer reward.",
-        reference = "ZOS Update 50 Live Patch Notes; ESO-Hub Summerset Dailies",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        text = "Update 50 added 17 structural plans to Summerset daily reward coffers. The source for this individual plan has not been verified.",
+        reference = "ZOS Update 50 patch notes: general context only",
+        guidance = true,
     },
     ["Praxis: High Elf Platform, Thick Ancient Ornate"] = {
-        text = "Summerset Reward Coffers — earned from Summerset World Boss or Delve Daily quests. In Alinor, Justiciar Farowel gives World Boss quests and Justiciar Tanorian gives Delve quests. The plan is a random coffer reward.",
-        reference = "ZOS Update 50 Live Patch Notes; ESO-Hub Summerset Dailies",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        text = "Update 50 added 17 structural plans to Summerset daily reward coffers. The source for this individual plan has not been verified.",
+        reference = "ZOS Update 50 patch notes: general context only",
+        guidance = true,
     },
     ["Praxis: High Elf Platform, Thin Ancient Ornate"] = {
-        text = "Summerset Reward Coffers — earned from Summerset World Boss or Delve Daily quests. In Alinor, Justiciar Farowel gives World Boss quests and Justiciar Tanorian gives Delve quests. The plan is a random coffer reward.",
-        reference = "ZOS Update 50 Live Patch Notes; ESO-Hub Summerset Dailies",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        text = "Update 50 added 17 structural plans to Summerset daily reward coffers. The source for this individual plan has not been verified.",
+        reference = "ZOS Update 50 patch notes: general context only",
+        guidance = true,
     },
     ["Praxis: High Elf Staircase, Left Ancient Ornate"] = {
-        text = "Summerset Reward Coffers — earned from Summerset World Boss or Delve Daily quests. In Alinor, Justiciar Farowel gives World Boss quests and Justiciar Tanorian gives Delve quests. The plan is a random coffer reward.",
-        reference = "ZOS Update 50 Live Patch Notes; ESO-Hub Summerset Dailies",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        text = "Update 50 added 17 structural plans to Summerset daily reward coffers. The source for this individual plan has not been verified.",
+        reference = "ZOS Update 50 patch notes: general context only",
+        guidance = true,
     },
     ["Praxis: High Elf Staircase, Right Ancient Ornate"] = {
-        text = "Summerset Reward Coffers — earned from Summerset World Boss or Delve Daily quests. In Alinor, Justiciar Farowel gives World Boss quests and Justiciar Tanorian gives Delve quests. The plan is a random coffer reward.",
-        reference = "ZOS Update 50 Live Patch Notes; ESO-Hub Summerset Dailies",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        text = "Update 50 added 17 structural plans to Summerset daily reward coffers. The source for this individual plan has not been verified.",
+        reference = "ZOS Update 50 patch notes: general context only",
+        guidance = true,
     },
     ["Praxis: High Elf Trim, Ancient Ornate"] = {
-        text = "Summerset Reward Coffers — earned from Summerset World Boss or Delve Daily quests. In Alinor, Justiciar Farowel gives World Boss quests and Justiciar Tanorian gives Delve quests. The plan is a random coffer reward.",
-        reference = "ZOS Update 50 Live Patch Notes; ESO-Hub Summerset Dailies",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        text = "Update 50 added 17 structural plans to Summerset daily reward coffers. The source for this individual plan has not been verified.",
+        reference = "ZOS Update 50 patch notes: general context only",
+        guidance = true,
     },
     ["Praxis: High Elf Walkway, Broad Ancient Ornate"] = {
-        text = "Summerset Reward Coffers — earned from Summerset World Boss or Delve Daily quests. In Alinor, Justiciar Farowel gives World Boss quests and Justiciar Tanorian gives Delve quests. The plan is a random coffer reward.",
-        reference = "ZOS Update 50 Live Patch Notes; ESO-Hub Summerset Dailies",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        text = "Update 50 added 17 structural plans to Summerset daily reward coffers. The source for this individual plan has not been verified.",
+        reference = "ZOS Update 50 patch notes: general context only",
+        guidance = true,
     },
     ["Praxis: High Elf Walkway, Curved Ancient Ornate"] = {
-        text = "Summerset Reward Coffers — earned from Summerset World Boss or Delve Daily quests. In Alinor, Justiciar Farowel gives World Boss quests and Justiciar Tanorian gives Delve quests. The plan is a random coffer reward.",
-        reference = "ZOS Update 50 Live Patch Notes; ESO-Hub Summerset Dailies",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        text = "Update 50 added 17 structural plans to Summerset daily reward coffers. The source for this individual plan has not been verified.",
+        reference = "ZOS Update 50 patch notes: general context only",
+        guidance = true,
     },
     ["Praxis: High Elf Walkway, Long Ancient Ornate"] = {
-        text = "Summerset Reward Coffers — earned from Summerset World Boss or Delve Daily quests. In Alinor, Justiciar Farowel gives World Boss quests and Justiciar Tanorian gives Delve quests. The plan is a random coffer reward.",
-        reference = "ZOS Update 50 Live Patch Notes; ESO-Hub Summerset Dailies",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        text = "Update 50 added 17 structural plans to Summerset daily reward coffers. The source for this individual plan has not been verified.",
+        reference = "ZOS Update 50 patch notes: general context only",
+        guidance = true,
     },
     ["Praxis: High Elf Walkway, Square Ancient Ornate"] = {
-        text = "Summerset Reward Coffers — earned from Summerset World Boss or Delve Daily quests. In Alinor, Justiciar Farowel gives World Boss quests and Justiciar Tanorian gives Delve quests. The plan is a random coffer reward.",
-        reference = "ZOS Update 50 Live Patch Notes; ESO-Hub Summerset Dailies",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        text = "Update 50 added 17 structural plans to Summerset daily reward coffers. The source for this individual plan has not been verified.",
+        reference = "ZOS Update 50 patch notes: general context only",
+        guidance = true,
     },
     ["Praxis: High Elf Wall, Ancient Ornate"] = {
-        text = "Summerset Reward Coffers — earned from Summerset World Boss or Delve Daily quests. In Alinor, Justiciar Farowel gives World Boss quests and Justiciar Tanorian gives Delve quests. The plan is a random coffer reward.",
-        reference = "ZOS Update 50 Live Patch Notes; ESO-Hub Summerset Dailies",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        text = "Update 50 added 17 structural plans to Summerset daily reward coffers. The source for this individual plan has not been verified.",
+        reference = "ZOS Update 50 patch notes: general context only",
+        guidance = true,
     },
     ["Praxis: High Elf Wall, Grated Ancient Ornate"] = {
-        text = "Summerset Reward Coffers — earned from Summerset World Boss or Delve Daily quests. In Alinor, Justiciar Farowel gives World Boss quests and Justiciar Tanorian gives Delve quests. The plan is a random coffer reward.",
-        reference = "ZOS Update 50 Live Patch Notes; ESO-Hub Summerset Dailies",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        text = "Update 50 added 17 structural plans to Summerset daily reward coffers. The source for this individual plan has not been verified.",
+        reference = "ZOS Update 50 patch notes: general context only",
+        guidance = true,
     },
     ["Praxis: High Elf Wall, Windowed Ancient Ornate"] = {
-        text = "Summerset Reward Coffers — earned from Summerset World Boss or Delve Daily quests. In Alinor, Justiciar Farowel gives World Boss quests and Justiciar Tanorian gives Delve quests. The plan is a random coffer reward.",
-        reference = "ZOS Update 50 Live Patch Notes; ESO-Hub Summerset Dailies",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        text = "Update 50 added 17 structural plans to Summerset daily reward coffers. The source for this individual plan has not been verified.",
+        reference = "ZOS Update 50 patch notes: general context only",
+        guidance = true,
     },
     ["Design: Steak, Display"] = {
         text = "Grocer — purchase the furnishing plan for 500 gold. This is a vendor purchase, not a farmable drop.",
@@ -2979,9 +2968,9 @@ FurnishingPlanHunterNameSources = {
         url = "https://eso-hub.com/en/furniture/redguard-mat-desert-sun",
     },
     ["Blueprint: Awl, Bookbinding"] = {
-        text = "Infinite Archive — this plan is listed among the Archive's furnishing plans, and players report it dropping during Archive runs. The exact chest or stage is not documented.",
+        text = "Unverified guidance: Infinite Archive — this plan is listed among the Archive's furnishing plans, and players report it dropping during Archive runs. The exact chest or stage is not documented.",
         reference = "ESO Infinite Archive furnishing list; ESO forum player reports",
-        url = "https://forums.elderscrollsonline.com/en/discussion/651858/bookbinding-supplies-seem-to-only-drop-when-running-with-another-player",
+        guidance = true,
     },
     ["Blueprint: Bird Feeder, Post"] = {
         text = "Global drop: can be stolen, pickpocketed, or looted from containers and monsters across all zones.",
@@ -2994,9 +2983,9 @@ FurnishingPlanHunterNameSources = {
         url = "https://eso-hub.com/en/furniture/birdhouse-hanging",
     },
     ["Blueprint: Birdhouse, Small Green"] = {
-        text = "Global source: one of the Update 47 art and bird-themed plans obtainable from monsters, containers, and other sources across Tamriel. The official notes do not identify a specific container or route.",
+        text = "Unverified guidance: Global source: one of the Update 47 art and bird-themed plans obtainable from monsters, containers, and other sources across Tamriel. The official notes do not identify a specific container or route.",
         reference = "ZOS Update 47 Patch Notes; ESO-Hub: Birdhouse, Small Green",
-        url = "https://forums.elderscrollsonline.com/en-gb/discussion/comment/8358791",
+        guidance = true,
     },
     ["Blueprint: Common Barrel, Sealed"] = {
         text = "Can be stolen or looted. The source listing does not identify a zone or a specific container.",
@@ -3004,9 +2993,9 @@ FurnishingPlanHunterNameSources = {
         url = "https://eso-hub.com/en/furniture/common-barrel-sealed",
     },
     ["Blueprint: Beehive, Thatched Yurt"] = {
-        text = "Glenumbra — part of the Update 50 plan pool found across the zone. Containers and enemies are reported sources; the exact container for this plan is not specified.",
+        text = "Unverified guidance: Glenumbra — part of the Update 50 plan pool found across the zone. Containers and enemies are reported sources; the exact container for this plan is not specified.",
         reference = "ZOS Update 50 Live Patch Notes; ESO forum reports on Update 50 plan drops",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        guidance = true,
     },
     ["Blueprint: Birdhouse, Cylindrical Mounted"] = {
         text = "Global drop: can be stolen, pickpocketed, or looted from containers and monsters across all zones.",
@@ -3014,9 +3003,9 @@ FurnishingPlanHunterNameSources = {
         url = "https://eso-hub.com/en/furniture/birdhouse-cylindrical-mounted",
     },
     ["Blueprint: Birdhouse, Large Cylindrical Mounted"] = {
-        text = "Update 50 birdhouse plan. Glenumbra is part of the new-plan pool; players have also reported a new birdhouse plan dropping in Solstice. Exact sources and zone limits for this individual plan are not fully documented.",
+        text = "Unverified guidance: Update 50 birdhouse plan. Glenumbra is part of the new-plan pool; players have also reported a new birdhouse plan dropping in Solstice. Exact sources and zone limits for this individual plan are not fully documented.",
         reference = "ZOS Update 50 Live Patch Notes; ESO forum drop reports",
-        url = "https://forums.elderscrollsonline.com/en/discussion/694874",
+        guidance = true,
     },
     ["Blueprint: Birdhouse, Post"] = {
         text = "Global drop: can be stolen, pickpocketed, or looted from containers and monsters across all zones.",
@@ -3024,9 +3013,9 @@ FurnishingPlanHunterNameSources = {
         url = "https://eso-hub.com/en/furniture/birdhouse-post",
     },
     ["Blueprint: Birdhouse, Small Red"] = {
-        text = "Update 50 birdhouse plan. Glenumbra is part of the new-plan pool; players have also reported a new birdhouse plan dropping in Solstice. Exact sources and zone limits for this individual plan are not fully documented.",
+        text = "Unverified guidance: Update 50 birdhouse plan. Glenumbra is part of the new-plan pool; players have also reported a new birdhouse plan dropping in Solstice. Exact sources and zone limits for this individual plan are not fully documented.",
         reference = "ZOS Update 50 Live Patch Notes; ESO forum drop reports",
-        url = "https://forums.elderscrollsonline.com/en/discussion/694874",
+        guidance = true,
     },
     ["Blueprint: Bowl of Grubs"] = {
         text = "Murkmire — can be stolen or looted from containers in the zone.",
@@ -3034,14 +3023,14 @@ FurnishingPlanHunterNameSources = {
         url = "https://eso-hub.com/en/furniture/bowl-of-grubs",
     },
     ["Blueprint: Chicken Coop, Rustic"] = {
-        text = "Glenumbra — part of the Update 50 plan pool found across the zone. Containers and enemies are reported sources; the exact container for this plan is not specified.",
+        text = "Unverified guidance: Glenumbra — part of the Update 50 plan pool found across the zone. Containers and enemies are reported sources; the exact container for this plan is not specified.",
         reference = "ZOS Update 50 Live Patch Notes; ESO forum reports on Update 50 plan drops",
-        url = "https://forums.elderscrollsonline.com/en/discussion/693682",
+        guidance = true,
     },
     ["Blueprint: Cleated Ramp, Wood"] = {
-        text = "Not farmable on live servers yet as of December 2, 2026. This is an Update 52 plan currently listed in PTS data; the update is scheduled for January 19, 2027, and its individual source has not been published.",
+        text = "Unverified guidance: Not farmable on live servers yet as of December 2, 2026. This is an Update 52 plan currently listed in PTS data; the update is scheduled for January 19, 2027, and its individual source has not been published.",
         reference = "ZOS Update 52 PTS Patch Notes; ESO-Hub Update 52 item listing",
-        url = "https://forums.elderscrollsonline.com/en-gb/discussion/700551",
+        guidance = true,
     },
     ["Blueprint: Common Bucket, Basic"] = {
         text = "Can be stolen or looted. The source listing does not identify a zone or a specific container.",
@@ -3094,9 +3083,9 @@ FurnishingPlanHunterNameSources = {
         url = "https://eso.mmo-fashion.com/furnishings-table/page/28/",
     },
     ["Blueprint: Completed Bounty, Framed Breton Man"] = {
-        text = "Pickpocket guards in Glenumbra. Players specifically report getting the plan from a Lionguard in Aldcroft.",
-        reference = "ESO forum player reports: Bounty Sheet furnishing plan",
-        url = "https://forums.elderscrollsonline.com/en/discussion/694014/bounty-sheet-furnishing-plan",
+        text = "A player reported pickpocketing a Lionguard in Aldcroft. This is a player report, not a confirmed drop source.",
+        reference = "ESO forum player report",
+        guidance = true,
     },
     ["Blueprint: Cup, Paint Water"] = {
         text = "Solstice — can be stolen, pickpocketed, or looted from containers and monsters in the zone.",
@@ -3211,9 +3200,9 @@ FurnishingPlanHunterNameSources = {
         url = 'https://eso-hub.com/en/furniture/book-stack-trio',
     },
 
-    ["Pattern: Jester’s Pavilion, Open"] = {
-        text = 'Jester’s Festival reward boxes while the event is active.',
-        reference = 'ESO-Hub: Jester’s Pavilion, Open',
+    ["Pattern: Jester's Pavilion, Open"] = {
+        text = "Jester's Festival reward boxes while the event is active.",
+        reference = "ESO-Hub: Jester's Pavilion, Open",
         url = 'https://eso-hub.com/en/furniture/jesters-pavilion-open',
     },
 
@@ -3236,7 +3225,7 @@ FurnishingPlanHunterNameSources = {
     },
 
     ["Praxis: Fountain, Grand Seashell"] = {
-        text = 'High Seas of Tamriel event Antiquity lead. The lead is reported from event bosses and ship crates; excavate in Hew’s Bane. Availability depends on the event returning.',
+        text = "High Seas of Tamriel event Antiquity lead. The lead is reported from event bosses and ship crates; excavate in Hew's Bane. Availability depends on the event returning.",
         reference = 'Hyperioxes: High Seas of Tamriel guide',
         url = 'https://hyperioxes.com/eso/guides/high-seas-of-tamriel',
     },
@@ -3266,9 +3255,9 @@ FurnishingPlanHunterNameSources = {
     },
 
     ["Praxis: Writhing Fortress Platform, Tiered"] = {
-        text = 'Solstice Reward Coffers from World Boss or Delve daily quests.',
-        reference = 'Update 49 furnishing plan guide',
-        url = 'https://www.youtube.com/results?search_query=Writhing+Fortress+Platform+Tiered+furnishing+plan',
+        text = "Solstice Reward Coffer — complete Solstice World Boss or Delve daily quests for a chance at the plan.",
+        reference = "ESO-Hub: Writhing Fortress Platform, Tiered",
+        url = "https://eso-hub.com/en/furniture/writhing-fortress-platform-tiered",
     },
 
     ["Design: Druid Mug, Clay"] = {
@@ -3313,10 +3302,17 @@ FurnishingPlanHunterNameSources = {
         url = 'https://eso-hub.com/en/furniture/fireplace-grate-wrought-iron',
     },
 
-    ["Design: Carnival Fan"] = {
-        text = 'Battle for the Writhing Wall event reward coffers; the purple plan is associated with provisioning crafting coffers.',
-        reference = 'ESO forum event rewards list',
-        url = 'https://forums.elderscrollsonline.com/en-gb/discussion/684412/what-even-are-the-rewards-for-the-writhing-wall-event/p2',
+    ["Design: Carnaval Fan"] = {
+        text = "Battle for the Writhing Wall event — the plan can be earned from event reward coffers.",
+        reference = "ESO-Hub: Carnaval Fan",
+        url = "https://eso-hub.com/en/furniture/carnaval-fan",
     },
 
+}
+
+-- Alternate names sharing the same acquisition note.
+FurnishingPlanHunterUESPAliases = {
+    ["High Isle Teapot, Copper"] = "High Isle Copper Teapot",
+    ["Orcish Statue, Strength"] = "Orcish Figurine, Strength",
+    ["Elsweyr Bookshelf, Elegant Wooden"] = "Elsweyr Bookcase, Elegant Wooden",
 }

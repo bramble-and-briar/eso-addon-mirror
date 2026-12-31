@@ -1,44 +1,35 @@
--- KelaPadUI gamepad data browser: a reusable "filters on the left, sortable
--- table on the right" screen for any data source, built only from core gamepad
--- classes, as the Sets browser is:
+-- KelaPadUI gamepad data browser: "filters on the left, sortable table on the right" for any data
+-- source, built only from the game's gamepad classes:
 --
---   * left: a ZO_Gamepad_ParametricList_Screen with a tab bar (L1/R1 switch
---     sources) and the source's filters, search first;
---   * right: one ZO_GamepadInteractiveSortFilterList per source across
---     quadrants 2-4, with the core column headers (up from the first row, A
---     sorts), row focus, triggers to the first and last row, and Back to the
---     filters.
+--   * left: a ZO_Gamepad_ParametricList_Screen with a tab bar (L1/R1 switch sources) and the
+--     source's filters, search first;
+--   * right: one ZO_GamepadInteractiveSortFilterList per source across quadrants 2-4, with the
+--     game's column headers (up from the first row, A sorts), row focus, triggers to the first and
+--     last row, and Back to the filters. A browser with one source has no tab to switch to, so
+--     there L1/R1 change the sort column.
 --
--- A source is a plain table; every function is optional except GetColumns and
--- GetRows. `record` is whatever GetRows returns, passed back unchanged.
+-- A source is a plain table. Only GetColumns and GetRows are required. `record` is whatever GetRows
+-- returns, passed back unchanged.
 --
 --   name                      string, or function returning it (tab text)
+--   rowFont, iconColumn       font of the rows; column of the icon (default 1)
 --   Activate(source)          called before the source is shown
---   GetColumns(source)        { { title, key, width, align } } left to right;
---                             `width` is relative, `key` is the sort key
+--   GetColumns(source)        { { title, key, width, align } } left to right; `width` is relative,
+--                             `key` is the sort key
 --   GetRows(source)           array of records, already filtered
---   GetCellTexts(source, record)  { text per column }, icon path (drawn in
---                                 column source.iconColumn, default 1)
---   GetSortState(source)      key, order of the current sort
---   Sort(source, key, order)  sorts the source; without it the table sorts
---                             records by record[key]
---   GetFilters(source)        { filter } where filter is one of
---                               { kind = "search", Get(), Set(text) }
---                               { kind = "choice", caption, GetChoices() ->
---                                 labels, GetSelected() -> index, Select(index) }
---                               { kind = "toggle", caption, Get(), Set(bool) }
---   GetActions(source, record)    { { label, action } }
---   GetTooltip(source, record)    "item", link | "collectible", id |
---                             "antiquity", id | "text", s
---   GetSummary(source)        { { label, value } }, up to four, above the table
+--   GetCellTexts(source, record)  { text per column }, icon path; without it a cell shows record[key]
+--   GetSortState(source)      key, order of the first sort; the table sorts records by record[key]
+--   GetFilters(source)        array made with the filter builders at the end of this file
+--   GetActions(source, record)    { { label, action, keybind } }; those without a keybind share A
+--   GetTooltip(source, record)    kind, ...: a key of DETAIL_LAYOUTS and what that layout takes
+--   GetSummary(source)        { { label, value } }, up to four, above the table; without it the
+--                             filters in use are shown
 --
--- Rows with equal sort values keep the order GetRows returned them in, so a
--- source orders its rows sensibly and the sort only reorders by the column.
+-- Rows with equal sort values keep the order GetRows returned them in, so a source orders its rows
+-- sensibly and the sort only reorders by the column.
 --
--- A source calls browser:RefreshSource(source) when its data changes, or
--- KelaPadUI.GamepadBrowser.Changed(source) from anywhere (SetSources stores the
--- browser on each source). The filter builders below keep their state on the
--- source, as `source[field]`, and call Changed themselves.
+-- A source calls KelaPadUI.GamepadBrowser.Changed(source) when its data changes. The filter builders
+-- keep their state on the source, as `source[field]`, and call it themselves.
 
 local KelaPadUI = KelaPadUI
 
@@ -48,18 +39,10 @@ local ROW_FONT = "ZoFontGamepad27"
 local ICON_SIZE = 32
 local DATA_TYPE = 1
 
-local FILTER_SEARCH = "search"
-local FILTER_CHOICE = "choice"
-local FILTER_TOGGLE = "toggle"
+local MAX_SUMMARY_PAIRS = 4
+local ANIMATE_INSTANTLY = true
 
-local function ResolveText(value, ...)
-	if type(value) == "function" then
-		return value(...)
-	elseif type(value) == "number" then
-		return GetString(value)
-	end
-	return value or ""
-end
+local ResolveText = KelaPadUI.ResolveText
 
 -- ---------------------------------------------------------------------------
 -- Choice dialog (choice filters and row actions)
@@ -136,10 +119,6 @@ end
 
 local BrowserTable = ZO_GamepadInteractiveSortFilterList:Subclass()
 
-function BrowserTable:New(...)
-	return ZO_GamepadInteractiveSortFilterList.New(self, ...)
-end
-
 -- `control` comes from ZO_GamepadInteractiveSortFilterListControl with one
 -- header per column already in ContainerHeaders (the core class reads them
 -- when it initializes).
@@ -150,12 +129,17 @@ function BrowserTable:Initialize(control, browser, source, columns)
 	ZO_GamepadInteractiveSortFilterList.Initialize(self, control)
 	self:RemoveFilters()
 	self:SetEmptyText(GetString(KELA_BROWSER_NO_RESULTS))
+	self.rowFont = source.rowFont or ROW_FONT
 	-- The header above the table grows once its summary is filled in, which
 	-- shrinks the list after its scroll range was set: without a recommit the
 	-- last rows could not be scrolled into view.
 	ZO_ScrollList_AddCommitOnHeightChange(self.list)
 	ZO_ScrollList_AddDataType(self.list, DATA_TYPE, "ZO_GamepadInteractiveSortFilterListRow", ROW_HEIGHT, function(row, rowData)
 		self:SetupRow(row, rowData)
+	end)
+	-- Rows are wrapped anew on every refresh: the same record is the same row.
+	ZO_ScrollList_SetEqualityFunction(self.list, DATA_TYPE, function(rowA, rowB)
+		return rowA.record == rowB.record
 	end)
 
 	local key, order = nil, nil
@@ -194,7 +178,8 @@ function BrowserTable:InitializeKeybinds()
 		-- An action that names a `keybind` gets that button of its own.
 		self:CreateActionKeybind("UI_SHORTCUT_SECONDARY"),
 		self:CreateActionKeybind("UI_SHORTCUT_TERTIARY"),
-		-- Show or hide the row's tooltip, as the Sets browser does.
+		self:CreateActionKeybind("UI_SHORTCUT_QUATERNARY"),
+		-- Show or hide the row's tooltip, as the game's map does.
 		{
 			alignment = KEYBIND_STRIP_ALIGN_RIGHT,
 			name = function()
@@ -215,6 +200,11 @@ function BrowserTable:InitializeKeybinds()
 			callback = self:GetBackKeybindCallback(),
 		},
 	}
+	-- With more than one source the tab bar has these buttons.
+	if #browser.sources == 1 then
+		descriptor[#descriptor + 1] = self:CreateSortKeybind("UI_SHORTCUT_LEFT_SHOULDER", -1)
+		descriptor[#descriptor + 1] = self:CreateSortKeybind("UI_SHORTCUT_RIGHT_SHOULDER", 1)
+	end
 	ZO_Gamepad_AddBackNavigationKeybindDescriptorsWithSound(descriptor, GAME_NAVIGATION_TYPE_BUTTON, self:GetBackKeybindCallback())
 	self:SetKeybindStripDescriptor(descriptor)
 	ZO_GamepadInteractiveSortFilterList.InitializeKeybinds(self)
@@ -245,6 +235,28 @@ function BrowserTable:CreateActionKeybind(keybind)
 	}
 end
 
+-- Sorts by the column `step` away from the current one.
+function BrowserTable:CreateSortKeybind(keybind, step)
+	return
+	{
+		name = GetString(SI_GAMEPAD_SORT_OPTION),
+		keybind = keybind,
+		ethereal = true,
+		callback = function()
+			for index, column in ipairs(self.columns) do
+				if column.key == self.currentSortKey then
+					local nextColumn = self.columns[index + step]
+					if nextColumn then
+						local SUPPRESS_CALLBACKS, FORCE_RESELECT = false, true
+						self.sortHeaderGroup:SelectHeaderByKey(nextColumn.key, SUPPRESS_CALLBACKS, FORCE_RESELECT, ZO_SORT_ORDER_UP)
+					end
+					return
+				end
+			end
+		end,
+	}
+end
+
 function BrowserTable:GetBackKeybindCallback()
 	return function()
 		self.browser:FocusFilters()
@@ -270,7 +282,7 @@ end
 
 -- Sources that sort themselves return their rows in order already.
 function BrowserTable:SortScrollList()
-	if self.source.Sort or self.currentSortKey == nil then
+	if self.currentSortKey == nil then
 		return
 	end
 	local key, ascending = self.currentSortKey, self.currentSortOrder ~= ZO_SORT_ORDER_DOWN
@@ -288,19 +300,6 @@ function BrowserTable:SortScrollList()
 		end
 		return valueA > valueB
 	end)
-end
-
-function BrowserTable:OnSortHeaderClicked(key, order)
-	self.currentSortKey = key
-	self.currentSortOrder = order
-	if self.source.Sort then
-		self.browser:RunSourceCall(function()
-			self.source:Sort(key, order)
-		end)
-		self:RefreshData()
-	else
-		self:RefreshSort()
-	end
 end
 
 function BrowserTable:CommitScrollList()
@@ -340,7 +339,7 @@ function BrowserTable:SetupRow(row, rowData)
 		local label = row.kelaCells[index]
 		if not label then
 			label = CreateControlFromVirtual(row:GetName() .. "KelaCell" .. index, row, "ZO_GamepadInteractiveSortFilterListRowLabel")
-			label:SetFont(ROW_FONT)
+			label:SetFont(self.rowFont)
 			row.kelaCells[index] = label
 		end
 		local indent = 0
@@ -365,8 +364,19 @@ end
 
 function BrowserTable:OnSelectionChanged(oldData, newData)
 	ZO_GamepadInteractiveSortFilterList.OnSelectionChanged(self, oldData, newData)
+	self.lastRowData = newData or self.lastRowData
 	self.browser:ShowDetails(newData and newData.record)
 	self:UpdateKeybinds()
+end
+
+-- Starts on the row that was selected last, when it is still listed.
+function BrowserTable:Activate(...)
+	if ZO_ScrollList_FindDataIndexByDataEntry(self.list, self.lastRowData, DATA_TYPE) then
+		ZO_ScrollList_SetAutoSelectToMatchingDataEntry(self.list, self.lastRowData, DATA_TYPE)
+	end
+	local SCROLL_INTO_VIEW = true
+	ZO_ScrollList_AutoSelectData(self.list, ANIMATE_INSTANTLY, SCROLL_INTO_VIEW)
+	ZO_GamepadInteractiveSortFilterList.Activate(self, ...)
 end
 
 function BrowserTable:GetSelectedRecord()
@@ -399,10 +409,7 @@ KelaPadUI.GamepadBrowser = ZO_Gamepad_ParametricList_Screen:Subclass()
 -- `name` prefixes every control and names the browser's own scene, ready to
 -- push.
 function KelaPadUI.GamepadBrowser:New(name)
-	local root = CreateTopLevelWindow(name .. "Root")
-	root:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 0, 0)
-	root:SetAnchor(BOTTOMRIGHT, GuiRoot, BOTTOMRIGHT, 0, 0)
-	local control = CreateControlFromVirtual(name, root, "ZO_Gamepad_ParametricList_Screen")
+	local root, control = KelaPadUI.CreateScreenControls(name)
 	local browser = ZO_Object.New(self)
 	browser:Initialize(control, name, root)
 	return browser
@@ -412,26 +419,14 @@ function KelaPadUI.GamepadBrowser:Initialize(control, name, root)
 	self.name = name
 	self.root = root
 	self.sources = {}
+	self.filters = {}
 	self.tables = {}
 	self.showDetails = true
 	self.headerData = { tabBarEntries = {} }
 	ZO_Gamepad_ParametricList_Screen.Initialize(self, control, ZO_GAMEPAD_HEADER_TABBAR_CREATE, true)
 
-	self.fragments = { ZO_FadeSceneFragment:New(control) }
-	for _, group in ipairs({ FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW, FRAGMENT_GROUP.FRAME_TARGET_GAMEPAD_RIGHT }) do
-		for _, fragment in pairs(group) do
-			self.fragments[#self.fragments + 1] = fragment
-		end
-	end
-	self.fragments[#self.fragments + 1] = GAMEPAD_NAV_QUADRANT_1_BACKGROUND_FRAGMENT
-	self.fragments[#self.fragments + 1] = GAMEPAD_NAV_QUADRANT_2_3_4_BACKGROUND_FRAGMENT
-	self.fragments[#self.fragments + 1] = MINIMIZE_CHAT_FRAGMENT
-	self.fragments[#self.fragments + 1] = GAMEPAD_MENU_SOUND_FRAGMENT
-
 	local scene = ZO_Scene:New(name, SCENE_MANAGER)
-	for _, fragment in ipairs(self.fragments) do
-		scene:AddFragment(fragment)
-	end
+	KelaPadUI.AddScreenFragments(scene, ZO_FadeSceneFragment:New(control), GAMEPAD_NAV_QUADRANT_2_3_4_BACKGROUND_FRAGMENT)
 	scene:RegisterCallback("StateChange", function(oldState, newState)
 		self:OnSceneStateChanged(newState)
 	end)
@@ -449,16 +444,6 @@ end
 
 function KelaPadUI.GamepadBrowser:OnSceneStateChanged(newState)
 	self:OnStateChanged(self.scene, newState)
-end
-
--- Calls into a source while ignoring the refreshes it causes.
-function KelaPadUI.GamepadBrowser:RunSourceCall(fn)
-	self.inSourceCall = true
-	local ok, err = pcall(fn)
-	self.inSourceCall = false
-	if not ok and KelaPadUI.log then
-		KelaPadUI.log:Warn("Gamepad browser source call failed: %s", tostring(err))
-	end
 end
 
 function KelaPadUI.GamepadBrowser:SetupList(list)
@@ -484,7 +469,17 @@ function KelaPadUI.GamepadBrowser:InitializeKeybindStripDescriptors()
 				self:ActivateFilter(self:GetMainList():GetTargetData())
 			end,
 		},
-		-- Right moves into the table, as in the Sets browser.
+		{
+			name = GetString(KELA_SETSKEY_CLEARFILTER),
+			keybind = "UI_SHORTCUT_TERTIARY",
+			visible = function()
+				return self:IsFiltered()
+			end,
+			callback = function()
+				self:ClearFilters()
+			end,
+		},
+		-- Right moves into the table.
 		{
 			alignment = KEYBIND_STRIP_ALIGN_CENTER,
 			name = GetString(KELA_SETSKEY_VIEW),
@@ -522,7 +517,8 @@ function KelaPadUI.GamepadBrowser:CreateTable(source)
 		columns[index] =
 		{
 			title = ResolveText(column.title),
-			key = column.key,
+			-- Columns without a key still need one for the header group.
+			key = column.key or index,
 			width = column.width or 1,
 			align = column.align,
 		}
@@ -561,9 +557,7 @@ function KelaPadUI.GamepadBrowser:CreateTable(source)
 		local header = CreateControlFromVirtual(headers:GetName() .. "Column" .. index, headers, "ZO_GamepadInteractiveFilterHeader")
 		header:SetAnchor(TOPLEFT, headers, TOPLEFT, offset, 0)
 		header:SetWidth(column.drawWidth)
-		-- Columns without a key still need one for the header group; they sort
-		-- by their position.
-		ZO_GamepadInteractiveSortFilterHeader_Initialize(header, column.title, column.key or index, column.align or TEXT_ALIGN_LEFT)
+		ZO_GamepadInteractiveSortFilterHeader_Initialize(header, column.title, column.key, column.align or TEXT_ALIGN_LEFT)
 		offset = offset + column.drawWidth + ZO_GAMEPAD_INTERACTIVE_FILTER_HIGHLIGHT_PADDING
 	end
 
@@ -572,36 +566,28 @@ function KelaPadUI.GamepadBrowser:CreateTable(source)
 	return browserTable
 end
 
--- Title and count above the table. A source with GetSummary shows up to four
--- label/value pairs there (its current filters), with the count in the title.
+-- The title with the count, and the source's summary or the filters in use.
 function KelaPadUI.GamepadBrowser:RefreshTableHeader(browserTable)
 	local source = browserTable.source
-	local name = ResolveText(source.name, source)
 	local count = zo_strformat(GetString(KELA_BROWSER_COUNT), #ZO_ScrollList_GetDataList(browserTable.list))
+	local summary = source.GetSummary and source:GetSummary() or self:GetFilterSummary()
 	local data = browserTable:GetContentHeaderData()
-	local summary = source.GetSummary and source:GetSummary() or nil
-	if summary then
-		browserTable:SetTitle(name .. " (" .. count .. ")")
-		for index = 1, 4 do
-			local pair = summary[index]
-			data["data" .. index .. "HeaderText"] = pair and pair[1] or nil
-			data["data" .. index .. "Text"] = pair and pair[2] or nil
-		end
-	else
-		browserTable:SetTitle(name)
-		data.data1HeaderText = ""
-		data.data1Text = count
+	for index = 1, MAX_SUMMARY_PAIRS do
+		local pair = summary[index]
+		data["data" .. index .. "HeaderText"] = pair and pair[1] or nil
+		data["data" .. index .. "Text"] = pair and pair[2] or nil
 	end
-	browserTable:RefreshHeader()
+	browserTable:SetTitle(ResolveText(source.name, source) .. " (" .. count .. ")")
 end
 
 -- Called by a source when its data changed.
 function KelaPadUI.GamepadBrowser:RefreshSource(source)
 	local browserTable = self.tables[source]
-	if browserTable and not self.inSourceCall and self:IsShowing() then
+	if browserTable and self:IsShowing() then
 		browserTable:RefreshData()
 		self:GetMainList():RefreshVisible()
 		self:RefreshKeybinds()
+		browserTable:UpdateKeybinds()
 	end
 end
 
@@ -635,10 +621,9 @@ function KelaPadUI.GamepadBrowser:SelectSource(index)
 	end
 	self.sourceIndex = index
 	if source.Activate then
-		self:RunSourceCall(function()
-			source:Activate()
-		end)
+		source:Activate()
 	end
+	self.filters = source.GetFilters and source:GetFilters() or {}
 	local browserTable = self.tables[source] or self:CreateTable(source)
 	SCENE_MANAGER:AddFragment(browserTable:GetListFragment())
 	browserTable:RefreshData()
@@ -648,57 +633,59 @@ end
 
 -- ---- filters ---------------------------------------------------------------
 
+-- Lists the current source's filters. The first one after the search box opens the "Filters" section;
+-- one with a `header` opens a section of that name.
 function KelaPadUI.GamepadBrowser:RefreshFilters()
 	local list = self:GetMainList()
 	list:Clear()
-	local source = self:GetCurrentSource()
-	local filters = source and source.GetFilters and source:GetFilters() or {}
-	-- Search first, then the rest in the source's order.
-	local ordered = {}
-	for _, filter in ipairs(filters) do
-		if filter.kind == FILTER_SEARCH then
-			ordered[#ordered + 1] = filter
-		end
-	end
-	for _, filter in ipairs(filters) do
-		if filter.kind ~= FILTER_SEARCH then
-			ordered[#ordered + 1] = filter
-		end
-	end
-	-- The first filter opens the "Filters" section; one with a `header` opens
-	-- a section of that name.
-	local headerAdded = false
-	for _, filter in ipairs(ordered) do
-		if filter.kind == FILTER_SEARCH then
-			local data = ZO_GamepadEntryData:New("")
+	local header = KELA_BROWSER_FILTERS
+	for _, filter in ipairs(self.filters) do
+		local data = ZO_GamepadEntryData:New(filter.isSearch and "" or ResolveText(filter.caption))
+		data.filter = filter
+		if filter.isSearch then
 			data.narrationText = ZO_GetDefaultParametricListEditBoxNarrationText
-			data.filter = filter
 			list:AddEntry("ZO_GamepadTextFieldItem", data)
 		else
-			local data = ZO_GamepadEntryData:New(ResolveText(filter.caption))
-			data.filter = filter
-			data:AddSubLabel(function()
-				return self:GetFilterValueText(filter)
-			end)
-			if headerAdded and not filter.header then
-				list:AddEntry("ZO_GamepadMenuEntryTemplate", data)
-			else
-				data:SetHeader(filter.header and ResolveText(filter.header) or GetString(KELA_BROWSER_FILTERS))
+			data:AddSubLabel(filter.GetText)
+			header = filter.header or header
+			if header then
+				data:SetHeader(ResolveText(header))
 				list:AddEntryWithHeader("ZO_GamepadMenuEntryTemplate", data)
-				headerAdded = true
+				header = nil
+			else
+				list:AddEntry("ZO_GamepadMenuEntryTemplate", data)
 			end
 		end
 	end
 	list:Commit()
 end
 
-function KelaPadUI.GamepadBrowser:GetFilterValueText(filter)
-	if filter.kind == FILTER_CHOICE then
-		return filter.GetChoices()[filter.GetSelected()] or ""
-	elseif filter.kind == FILTER_TOGGLE then
-		return GetString(filter.Get() and SI_CHECK_BUTTON_ON or SI_CHECK_BUTTON_OFF)
+function KelaPadUI.GamepadBrowser:IsFiltered()
+	for _, filter in ipairs(self.filters) do
+		if filter.IsSet() then
+			return true
+		end
 	end
-	return ""
+	return false
+end
+
+function KelaPadUI.GamepadBrowser:ClearFilters()
+	for _, filter in ipairs(self.filters) do
+		if filter.IsSet() then
+			filter.Clear()
+		end
+	end
+	self:RefreshSource(self:GetCurrentSource())
+end
+
+function KelaPadUI.GamepadBrowser:GetFilterSummary()
+	local summary = {}
+	for _, filter in ipairs(self.filters) do
+		if filter.IsSet() then
+			summary[#summary + 1] = { ResolveText(filter.caption), filter.GetText() }
+		end
+	end
+	return summary
 end
 
 function KelaPadUI.GamepadBrowser:SetupSearchField(control, data, selected)
@@ -706,64 +693,68 @@ function KelaPadUI.GamepadBrowser:SetupSearchField(control, data, selected)
 	local editBox = control.editBoxControl
 	local filter = data.filter
 	data.editBoxControl = editBox
-	editBox:SetDefaultText(GetString(KELA_SETS_SEARCHFIELD_DEFAULTTEXT))
+	editBox:SetDefaultText(ResolveText(filter.caption))
 	editBox.focusLostCallback = function(edit)
-		if edit:GetText() ~= filter.Get() then
-			filter.Set(edit:GetText())
+		if edit:GetText() ~= filter.GetText() then
+			filter.SetText(edit:GetText())
 		end
 		self:RefreshKeybinds()
 	end
-	if editBox:GetText() ~= filter.Get() then
-		editBox:SetText(filter.Get())
+	if editBox:GetText() ~= filter.GetText() then
+		editBox:SetText(filter.GetText())
 	end
 end
 
 function KelaPadUI.GamepadBrowser:ActivateFilter(data)
-	local filter = data and data.filter
-	if not filter then
-		return
-	end
-	if filter.kind == FILTER_SEARCH then
-		local editBox = data.editBoxControl
-		if editBox then
-			if editBox:HasFocus() then
-				editBox:LoseFocus()
-			else
-				editBox:TakeFocus()
-			end
-		end
-	elseif filter.kind == FILTER_TOGGLE then
-		filter.Set(not filter.Get())
-		self:GetMainList():RefreshVisible()
-	elseif filter.kind == FILTER_CHOICE then
-		ShowChoices(ResolveText(filter.caption), filter.GetChoices(), filter.GetSelected(), function(index)
-			filter.Select(index)
-			self:GetMainList():RefreshVisible()
-		end)
+	if not data.filter.isSearch then
+		data.filter.Activate()
+	elseif data.editBoxControl:HasFocus() then
+		data.editBoxControl:LoseFocus()
+	else
+		data.editBoxControl:TakeFocus()
 	end
 end
 
 -- ---- details ---------------------------------------------------------------
 
--- Right tooltip for a record: an item, a collectible, or text.
-function KelaPadUI.GamepadBrowser:ShowDetails(record)
-	GAMEPAD_TOOLTIPS:ClearTooltip(GAMEPAD_RIGHT_TOOLTIP)
-	local source = self:GetCurrentSource()
-	if record == nil or not self.showDetails or not (source and source.GetTooltip) then
-		return
-	end
-	local kind, value = source:GetTooltip(record)
-	if kind == "item" then
-		GAMEPAD_TOOLTIPS:LayoutItem(GAMEPAD_RIGHT_TOOLTIP, value)
-	elseif kind == "collectible" then
-		local collectibleData = ZO_COLLECTIBLE_DATA_MANAGER:GetCollectibleDataById(value)
+-- What a source's GetTooltip can ask for in the right tooltip, by kind.
+local DETAIL_LAYOUTS =
+{
+	item = function(itemLink)
+		GAMEPAD_TOOLTIPS:LayoutItem(GAMEPAD_RIGHT_TOOLTIP, itemLink)
+	end,
+	collectible = function(collectibleId)
+		local collectibleData = ZO_COLLECTIBLE_DATA_MANAGER:GetCollectibleDataById(collectibleId)
 		if collectibleData then
 			GAMEPAD_TOOLTIPS:LayoutCollectibleFromData(GAMEPAD_RIGHT_TOOLTIP, collectibleData)
 		end
-	elseif kind == "antiquity" then
-		GAMEPAD_TOOLTIPS:LayoutAntiquityLead(GAMEPAD_RIGHT_TOOLTIP, value)
-	elseif kind == "text" and value and value ~= "" then
-		GAMEPAD_TOOLTIPS:LayoutTextBlockTooltip(GAMEPAD_RIGHT_TOOLTIP, value)
+	end,
+	antiquity = function(antiquityId)
+		GAMEPAD_TOOLTIPS:LayoutAntiquityLead(GAMEPAD_RIGHT_TOOLTIP, antiquityId)
+	end,
+	text = function(text)
+		if text and text ~= "" then
+			GAMEPAD_TOOLTIPS:LayoutTextBlockTooltip(GAMEPAD_RIGHT_TOOLTIP, text)
+		end
+	end,
+	set = function(data, comparedData)
+		KelaPadUI.GamepadTooltips:LayoutSetTooltip(KelaPadUI.TooltipType.RIGHT, data, comparedData)
+	end,
+}
+
+local function LayoutDetails(kind, ...)
+	if kind then
+		DETAIL_LAYOUTS[kind](...)
+	end
+end
+
+-- Shows a record's tooltip; without a record it only clears the last one.
+function KelaPadUI.GamepadBrowser:ShowDetails(record)
+	GAMEPAD_TOOLTIPS:ClearTooltip(GAMEPAD_RIGHT_TOOLTIP)
+	KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.RIGHT)
+	local source = self:GetCurrentSource()
+	if record ~= nil and self.showDetails and source.GetTooltip then
+		LayoutDetails(source:GetTooltip(record))
 	end
 end
 
@@ -785,7 +776,7 @@ function KelaPadUI.GamepadBrowser:FocusFilters()
 	if browserTable then
 		browserTable:Deactivate()
 	end
-	GAMEPAD_TOOLTIPS:ClearTooltip(GAMEPAD_RIGHT_TOOLTIP)
+	self:ShowDetails(nil)
 	if self.tableFocused then
 		self.tableFocused = false
 		KEYBIND_STRIP:AddKeybindButtonGroup(self.keybindStripDescriptor)
@@ -805,27 +796,39 @@ end
 function KelaPadUI.GamepadBrowser:OnShowing()
 	self.tableFocused = false
 	self:RefreshTabs()
-	ZO_GamepadGenericHeader_Activate(self.header)
+	if #self.sources > 1 then
+		ZO_GamepadGenericHeader_Activate(self.header)
+	end
 end
 
 -- Sources get the scene shown before their first table is built, so one that
 -- needs to load its data can do it in Activate.
 function KelaPadUI.GamepadBrowser:OnShow()
 	self:SelectSource(self.sourceIndex or 1)
+	if self.returnToTable then
+		self.returnToTable = false
+		self:FocusTable()
+	end
 end
 
 function KelaPadUI.GamepadBrowser:OnHiding()
 	ZO_GamepadGenericHeader_Deactivate(self.header)
+	-- A screen opened from a row, such as the map, comes back to that row.
+	self.returnToTable = self.tableFocused and SCENE_MANAGER:IsSceneOnStack(self.name)
 	local browserTable = self:GetCurrentTable()
 	if browserTable then
 		browserTable:Deactivate()
 	end
 	self.tableFocused = false
-	GAMEPAD_TOOLTIPS:ClearTooltip(GAMEPAD_RIGHT_TOOLTIP)
+	self:ShowDetails(nil)
 end
 
 -- ---------------------------------------------------------------------------
 -- Filter builders
+--
+-- A filter is { caption, GetText(), IsSet(), Clear() } with Activate(), or with isSearch and
+-- SetText(text) for the search box. Clear only resets the source's field; the browser refreshes once
+-- for all of them.
 -- ---------------------------------------------------------------------------
 
 -- Tells the browser a source's data or filters changed.
@@ -835,67 +838,92 @@ function KelaPadUI.GamepadBrowser.Changed(source)
 	end
 end
 
--- A search box over source[field].
+-- A search box over source[field]. List it first.
 function KelaPadUI.GamepadBrowser.SearchFilter(source, field)
 	return
 	{
-		kind = FILTER_SEARCH,
-		Get = function() return source[field] or "" end,
-		Set = function(text)
-			source[field] = text or ""
+		isSearch = true,
+		caption = KELA_SETS_SEARCHFIELD_DEFAULTTEXT,
+		GetText = function()
+			return source[field] or ""
+		end,
+		SetText = function(text)
+			source[field] = text
 			KelaPadUI.GamepadBrowser.Changed(source)
+		end,
+		IsSet = function()
+			return (source[field] or "") ~= ""
+		end,
+		Clear = function()
+			source[field] = ""
 		end,
 	}
 end
 
--- A choice over source[field]. `GetOptions()` returns { { label, value } } with
--- the first entry the unfiltered one; source[field] holds the chosen value
--- (nil for the first entry when its value is nil), never an index, so a list
--- that changes under the player keeps the choice. A chosen value that fell out
--- of the list stays listed, so what shows is what filters.
-function KelaPadUI.GamepadBrowser.ChoiceFilter(source, field, caption, GetOptions)
-	local function Options()
-		local options = GetOptions()
-		local current = source[field]
-		if current ~= nil then
-			local found = false
-			for _, option in ipairs(options) do
-				if option.value == current then
-					found = true
-					break
-				end
-			end
-			if not found then
-				options[#options + 1] = { label = tostring(current), value = current }
-			end
+local function FindOption(options, value)
+	for index, option in ipairs(options) do
+		if option.value == value then
+			return option, index
 		end
-		return options
 	end
+end
+
+-- The label of a choice's current value, for the summary above the table.
+function KelaPadUI.GamepadBrowser.GetOptionLabel(options, value)
+	local option = FindOption(options, value)
+	return option and option.label or ""
+end
+
+-- A choice over source[field]. `GetOptions()` returns { { label, value } }, the first one "all" with no
+-- value. A choice that always needs a value (which character to show) has no "all": pass isRequired, and
+-- it does not count as a filter that is set or can be cleared. source[field] holds the chosen value, never an index, so a list
+-- that changes under the player keeps the choice, and a value that fell out of the list still shows.
+function KelaPadUI.GamepadBrowser.ChoiceFilter(source, field, caption, GetOptions, isRequired)
 	return
 	{
-		kind = FILTER_CHOICE,
 		caption = caption,
-		GetChoices = function()
-			local labels = {}
-			for index, option in ipairs(Options()) do
+		GetText = function()
+			local value = source[field]
+			local option = FindOption(GetOptions(), value)
+			return option and option.label or tostring(value or "")
+		end,
+		IsSet = function()
+			return source[field] ~= nil and not isRequired
+		end,
+		Clear = function()
+			source[field] = nil
+		end,
+		Activate = function()
+			local options, labels = GetOptions(), {}
+			for index, option in ipairs(options) do
 				labels[index] = option.label
 			end
-			return labels
-		end,
-		GetSelected = function()
-			for index, option in ipairs(Options()) do
-				if option.value == source[field] then
-					return index
-				end
-			end
-			return 1
-		end,
-		Select = function(index)
-			local option = Options()[index]
-			if option and option.value ~= source[field] then
-				source[field] = option.value
+			local _, selectedIndex = FindOption(options, source[field])
+			ShowChoices(ResolveText(caption), labels, selectedIndex, function(index)
+				source[field] = options[index].value
 				KelaPadUI.GamepadBrowser.Changed(source)
-			end
+			end)
+		end,
+	}
+end
+
+-- An on/off toggle over source[field].
+function KelaPadUI.GamepadBrowser.ToggleFilter(source, field, caption)
+	return
+	{
+		caption = caption,
+		GetText = function()
+			return GetString(source[field] and SI_CHECK_BUTTON_ON or SI_CHECK_BUTTON_OFF)
+		end,
+		IsSet = function()
+			return source[field] == true
+		end,
+		Clear = function()
+			source[field] = false
+		end,
+		Activate = function()
+			source[field] = not source[field]
+			KelaPadUI.GamepadBrowser.Changed(source)
 		end,
 	}
 end
@@ -906,16 +934,15 @@ function KelaPadUI.GamepadBrowser.WithHeader(filter, header)
 	return filter
 end
 
--- An on/off toggle over source[field].
-function KelaPadUI.GamepadBrowser.ToggleFilter(source, field, caption)
-	return
-	{
-		kind = FILTER_TOGGLE,
-		caption = caption,
-		Get = function() return source[field] == true end,
-		Set = function(checked)
-			source[field] = checked == true
-			KelaPadUI.GamepadBrowser.Changed(source)
-		end,
-	}
+-- Options of a quality filter: all, then normal to legendary in their colours.
+function KelaPadUI.GamepadBrowser.GetQualityOptions()
+	local options = { { label = GetString(KELA_ACHIEVEMENT_FILTER_ALL) } }
+	for quality = ITEM_DISPLAY_QUALITY_NORMAL, ITEM_DISPLAY_QUALITY_LEGENDARY do
+		options[#options + 1] =
+		{
+			label = GetItemQualityColor(quality):Colorize(GetString("SI_ITEMDISPLAYQUALITY", quality)),
+			value = quality,
+		}
+	end
+	return options
 end

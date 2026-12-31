@@ -144,7 +144,7 @@ function E.Refresh()
     win.prev:SetEnabled(page > 1)
     win.next:SetEnabled(page < pages)
     win.fold:SetText(folded and "Show the list" or "Fold up")
-    win.mine:SetText(mine and "Everything" or "My list (" .. #HQ.Fetch.List() .. ")")
+    win.mine:SetText(mine and "< Back to all" or "My list (" .. #HQ.Fetch.List() .. ")")
     win:SetHeight(folded and 124 or 124 + ROWS * ROW_H + 18 * #notes + 8)
 end
 
@@ -289,7 +289,7 @@ function E.Start()
     scene:AddFragment(fragment)
     scene:RegisterCallback("StateChange", function(_, new)
         if new == SCENE_SHOWING then
-            page = 1
+            mine, page = nil, 1          -- always opens on the full list
             E.Refresh()
             -- follow the editor's search box, also when you change to another tab with a search of its own
             EVENT_MANAGER:RegisterForUpdate(EV, 300, function() if Typed() ~= words then E.Refresh() end end)

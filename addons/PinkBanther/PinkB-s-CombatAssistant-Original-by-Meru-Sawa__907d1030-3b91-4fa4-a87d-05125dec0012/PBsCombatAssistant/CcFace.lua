@@ -33,6 +33,34 @@
 -- while a CC is on and keeps her "cc" line up with what it is and its seconds left (A:Raise with an end time);
 -- when a hard CC is over she says she is free, when a slow is over she just stops saying it. Her line follows the
 -- crowd-control switch ("cc"), and slows the "slows too" switch, as the face does.
+--
+-- ---------------------------------------------------------------------------------------
+-- DANGEROUS SKILLS: THE RED FACE (both designs)
+-- ---------------------------------------------------------------------------------------
+--
+-- A hit or a debuff on the player from one of four skills, their morphs included, turns the face red, with a
+-- quicker glow, and plays its own sound (the "danger" switch, the "dangerSound" choice):
+--
+--   corrosive  Magma Armor, Magma Shell, Corrosive Armor (腐食する鎧): the damage it deals round the knight
+--   petrify    Petrify (石化), Fossilize, Shattering Rocks: the stun, its root and its damage
+--   colossus   Frozen Colossus (凍えた巨像), Pestilent Colossus, Glacial Colossus: the smashes, the stun
+--   negate     Negate Magic (魔法無効化), Suppression Field, Absorption Field: the silence or stun, the damage
+--
+-- Known by the ability id (DANGER below: the ids LuiExtended's data gives these skills; none measured on a PS5
+-- by this add-on) or by the name (the names of the skills' own ids read from the client at start-up, so in the
+-- player's language, and the English and Japanese ones written here). The Major Vulnerability, Minor Breach and
+-- Minor Vulnerability they apply are left out: those carry their own names and last 12 s or more. What counts:
+--
+--   a hit      EVENT_COMBAT_EVENT aimed at the player with a harmful result (damage, damage over time, absorbed
+--              by a shield, blocked, silenced; and the CC and slow results the face already follows), not caused
+--              by the player: red for HOLD_S seconds after the last one.
+--   a debuff   EVENT_EFFECT_CHANGED on the player, a debuff not from the player: red until it ends (or fades).
+--
+-- Buffs (an ally's Magma Shell, Absorption Field's heal) and heals are no attack, so they do nothing; the
+-- player's own casts neither. The red face comes before the blue one; it is up in both designs (in the Ember
+-- Style the blue face is not, she says the CC). Its sound plays once when it turns red, and again for another of
+-- the four skills while red (DANGER_GAP_S apart); a CC that is one of them plays the danger sound instead of the
+-- crowd-control sound. Size and place are the face's.
 
 local A = PBS_COMBAT_ASSISTANT
 local em = EVENT_MANAGER
@@ -61,10 +89,57 @@ local GLOW_HZ, GLOW_DEPTH = 1.6, 0.12
 local COLOR = {
 	hard = { 0.45, 0.92, 1, 1 },
 	slow = { 0.72, 0.62, 1, 1 },
+	danger = { 1, 0.32, 0.28, 1 },
 }
+
+-- The four dangerous skills and their morphs. ids: the ability ids LuiExtended's data gives them (its
+-- Debug/DebugAuras.lua and Effects/Override.lua), without the Major / Minor effects they apply; nameIds: the
+-- skills' own ids, whose names are read from the client at start-up; names: written here (English, and the
+-- Japanese names the user gave).
+local DANGER = {
+	corrosive = {
+		ids = { 15957, 15959, 17874, 17875, 76483, 17878, 17879 },
+		nameIds = { 15957, 17874, 17878 },
+		names = { "Magma Armor", "Magma Shell", "Corrosive Armor", "腐食する鎧" },
+	},
+	petrify = {
+		ids = { 29037, 54918, 259090, 32685, 54931, 259128, 61785, 32678, 259136, 259138, 32684 },
+		nameIds = { 29037, 32685, 32678 },
+		names = { "Petrify", "Fossilize", "Shattering Rocks", "石化" },
+	},
+	colossus = {
+		ids = { 122174, 122380, 122184, 122178, 122395, 122396, 122398, 122399, 122400, 122401, 122388, 122390, 122391,
+			122392, 122394 },
+		nameIds = { 122174, 122395, 122388 },
+		names = { "Frozen Colossus", "Pestilent Colossus", "Glacial Colossus", "凍えた巨像" },
+	},
+	negate = {
+		ids = { 27706, 29824, 47147, 28341, 28343, 47159, 47160, 80435, 28348, 47167, 47168, 80405 },
+		nameIds = { 27706, 28341, 28348 },
+		names = { "Negate Magic", "Suppression Field", "Absorption Field", "魔法無効化" },
+	},
+}
+A.DANGER = DANGER
+local dangerById, dangerByName = {}, {}
+for family, d in pairs(DANGER) do
+	for _, id in ipairs(d.ids) do
+		dangerById[id] = family
+	end
+	for _, name in ipairs(d.names) do
+		dangerByName[name] = family
+	end
+end
+-- the harmful results a hit is counted by (the CC and slow results come through Watch.lua and OnSlowResult)
+local DANGER_RESULTS = { "ACTION_RESULT_DAMAGE", "ACTION_RESULT_CRITICAL_DAMAGE", "ACTION_RESULT_DOT_TICK",
+	"ACTION_RESULT_DOT_TICK_CRITICAL", "ACTION_RESULT_DAMAGE_SHIELDED", "ACTION_RESULT_BLOCKED_DAMAGE", "ACTION_RESULT_SILENCED" }
 local PREVIEW_ANCHOR = { x = 60, y = 230 } -- from the right and the top edge: below the skill tiles' preview
 local PREVIEW_UNIT = 0.8
-local DEMO = { { kind = "hard", s = 3 }, { kind = "slow", s = 4 } } -- the test and the preview, one after the other
+-- the test and the preview, one after the other (those not wanted are left out: DemoList)
+local DEMO = { { kind = "danger", s = 3 }, { kind = "hard", s = 3 }, { kind = "slow", s = 4 } }
+local ATLAS_RED = A.name .. "/assets/ccface_red.dds" -- the same face drawn red (scripts/build_ccface.py)
+local HOLD_S = 2.5 -- red this long after the last hit
+local DANGER_GAP_S = 1.0 -- the danger sound again for another skill, at least this far apart
+local DANGER_GLOW_HZ, DANGER_GLOW_DEPTH = 3.2, 0.3
 local FONTS = {
 	{ upTo = 0.85, font = "ZoFontGamepad22" },
 	{ upTo = 1.3, font = "ZoFontGamepad27" },
@@ -125,6 +200,21 @@ local cc = {
 	frames = 0,
 	trace = {}, -- the last TRACE_MAX CCs: { at, kind, source, abilityId, name, seconds }
 	traceNext = 1,
+	-- the dangerous skills (the red face)
+	danger = {
+		kind = "danger", -- an entry like the CCs' (CcPick's shape), the one shown
+		begin = 0,
+		finish = 0,
+		hitUntil = 0, -- red until then from the hits
+		effects = {}, -- abilityId -> end of a debuff of theirs on the player
+		family = nil, -- the skill it is
+		name = nil,
+		abilityId = nil,
+		soundAt = nil,
+		seen = { hit = 0, effect = 0, sounds = 0, times = 0 },
+		names = 0, -- names known (written here and read from the client)
+		followed = 0, -- the harmful results registered
+	},
 }
 A.ccFace = cc
 
@@ -156,6 +246,11 @@ function A.CcShare(entry, now)
 		return 0
 	end
 	return max(0, min(1, (entry.finish - now) / length))
+end
+
+-- Which of the four dangerous skills an ability is (by its id, else by its name): its family key, or nil.
+function A.DangerFamily(abilityId, name)
+	return (abilityId ~= nil and dangerById[abilityId]) or (type(name) == "string" and dangerByName[name]) or nil
 end
 
 -- The seconds beside the bar: tenths, never below 0.0.
@@ -223,11 +318,134 @@ local function Drop(abilityId)
 	end
 end
 
+-- ---------------------------------------------------------------------------------------
+-- The dangerous skills
+-- ---------------------------------------------------------------------------------------
+
+local danger = cc.danger
+
+local function DangerOn()
+	local sv = A.sv
+	return (sv and sv.enabled and sv.danger and not (A.watch and A.watch.dead)) and true or false
+end
+
+-- The red time from the hits and the debuffs; a longer one fills the bar again.
+local function Refigure(now)
+	local finish = danger.hitUntil
+	for id, e in pairs(danger.effects) do
+		if e <= now then
+			danger.effects[id] = nil
+		elseif e > finish then
+			finish = e
+		end
+	end
+	if finish > danger.finish then
+		danger.begin = now
+	end
+	danger.finish = finish
+end
+
+-- The red entry while it lasts, or nil.
+local function DangerEntry(now)
+	if danger.finish > now and DangerOn() then
+		return danger
+	end
+	return nil
+end
+
+function A:DangerActive(now)
+	return DangerEntry(now or A.Now()) ~= nil
+end
+
+function A:PlayDangerNow(now)
+	danger.soundAt = now
+	danger.seen.sounds = danger.seen.sounds + 1
+	return self:PlayDangerSound()
+end
+
+-- One of the four hit the player (source "hit") or put a debuff on them ("effect"): red, a sound when it turns
+-- red or another of them comes. Returns true.
+local function Danger(family, abilityId, name, source, now)
+	local fresh = danger.finish <= now
+	local other = danger.family ~= family
+	danger.seen[source] = danger.seen[source] + 1
+	Refigure(now)
+	if fresh or other then
+		Trace("danger", source, abilityId, name, danger.finish - now, now)
+	end
+	if fresh then
+		danger.seen.times = danger.seen.times + 1
+	end
+	danger.family, danger.abilityId = family, abilityId
+	if type(name) == "string" and name ~= "" then
+		danger.name = name
+	end
+	if fresh or (other and not (danger.soundAt and now - danger.soundAt < DANGER_GAP_S and now >= danger.soundAt)) then
+		A:PlayDangerNow(now)
+	end
+	A:CcUpdateState()
+	return true
+end
+
+-- A hit aimed at the player (from here, Watch.lua's CC results and the slow results): true when it was one of
+-- the four (and the red face is on), so the caller plays no crowd-control sound for it.
+function A:DangerResult(abilityId, name, sourceType, now)
+	if sourceType == COMBAT_UNIT_TYPE_PLAYER or not DangerOn() then
+		return false
+	end
+	local family = A.DangerFamily(abilityId, name)
+	if not family then
+		return false
+	end
+	now = now or A.Now()
+	danger.hitUntil = math.max(danger.hitUntil, now + HOLD_S)
+	return Danger(family, abilityId, name, "hit", now)
+end
+
+local function DangerEffect(changeType, name, beginTime, endTime, effectType, abilityId, sourceType)
+	local family = A.DangerFamily(abilityId, name)
+	if not family then
+		return
+	end
+	local now = A.Now()
+	if changeType == EFFECT_RESULT_FADED then
+		-- over before its end (Break Free, a purge): only the hits keep it red
+		if danger.effects[abilityId] then
+			danger.effects[abilityId] = nil
+			local begin = danger.begin
+			danger.finish = 0
+			Refigure(now)
+			danger.begin = begin
+			A:CcUpdateState()
+		end
+		return
+	end
+	if (BUFF_EFFECT_TYPE_DEBUFF and effectType ~= BUFF_EFFECT_TYPE_DEBUFF) or sourceType == COMBAT_UNIT_TYPE_PLAYER or not DangerOn() then
+		return
+	end
+	if type(beginTime) == "number" and type(endTime) == "number" and endTime > beginTime and endTime > now then
+		danger.effects[abilityId] = endTime
+	else
+		-- no end (an aura): as a hit
+		danger.hitUntil = math.max(danger.hitUntil, now + HOLD_S)
+	end
+	Danger(family, abilityId, name, "effect", now)
+end
+
+local function DangerClear()
+	danger.finish, danger.hitUntil, danger.begin, danger.family = 0, 0, 0, nil
+	for id in pairs(danger.effects) do
+		danger.effects[id] = nil
+	end
+end
+
 -- From Watch.lua's effect handler: every effect on the player.
 function A:CcEffect(changeType, name, beginTime, endTime, effectType, abilityType, statusType, abilityId, sourceType)
 	if abilityId == nil then
 		return
 	end
+	-- one of the dangerous skills: the red face (it may be a CC too, followed below)
+	DangerEffect(changeType, name, beginTime, endTime, effectType, abilityId, sourceType)
 	if changeType == EFFECT_RESULT_FADED then
 		Drop(abilityId)
 		return
@@ -295,7 +513,16 @@ local function OnSlowResult(_, result, isError, name, _, _, _, sourceType, _, ta
 	if isError or targetType ~= COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER then
 		return
 	end
+	A:DangerResult(abilityId, name, sourceType)
 	A:CcResult(cc.slowKey[result] or "ccSlow", abilityId, name)
+end
+
+-- A harmful hit on the player (damage, absorbed, blocked, silenced): one of the dangerous skills?
+local function OnDangerHit(_, _, isError, name, _, _, _, sourceType, _, targetType, _, _, _, _, _, _, abilityId)
+	if isError or targetType ~= COMBAT_UNIT_TYPE_PLAYER then
+		return
+	end
+	A:DangerResult(abilityId, name, sourceType)
 end
 
 -- The player is no longer stunned: every hard CC is over (Break Free too).
@@ -335,17 +562,36 @@ local function Demo()
 	return cc.preview or cc.demoStart ~= nil
 end
 
--- The made-up CC of the preview and the test at t seconds: a hard one, then a slow one, then a short gap.
+-- What the demo shows: red when the danger switch is on, blue (the Meru-Sawa Style's) when the face is on.
+local demoList = {}
+local function DemoList()
+	local sv = A.sv
+	local n = 0
+	for _, d in ipairs(DEMO) do
+		if (d.kind == "danger" and sv.danger) or (d.kind ~= "danger" and sv.ccFace and sv.style == 2) then
+			n = n + 1
+			demoList[n] = d
+		end
+	end
+	for i = n + 1, #demoList do
+		demoList[i] = nil
+	end
+	return demoList
+end
+
+-- The made-up CC of the preview and the test at t seconds: a dangerous skill, a hard CC, a slow one (those
+-- wanted), then a short gap.
 local demoEntry = { kind = "hard", begin = 0, finish = 0 }
 local function DemoEntry(t)
+	local list = DemoList()
 	local period = 0
-	for _, d in ipairs(DEMO) do
+	for _, d in ipairs(list) do
 		period = period + d.s
 	end
 	period = period + 1
 	local at = cc.preview and (t % period) or t
 	local start = 0
-	for _, d in ipairs(DEMO) do
+	for _, d in ipairs(list) do
 		if at < start + d.s then
 			demoEntry.kind, demoEntry.begin, demoEntry.finish = d.kind, start, start + d.s
 			return demoEntry, at
@@ -410,6 +656,11 @@ local function SetKind(kind)
 	if cc.kind == kind then
 		return
 	end
+	local red = kind == "danger"
+	if (cc.kind == "danger") ~= red or cc.kind == nil then
+		view.face:SetTexture(red and ATLAS_RED or ATLAS)
+		view.frame:SetTexture(red and ATLAS_RED or ATLAS)
+	end
 	cc.kind = kind
 	local c = COLOR[kind]
 	view.fill:SetColor(c[1], c[2], c[3], c[4])
@@ -439,13 +690,26 @@ local function SetLabel(left)
 	end
 end
 
+-- The real entry to show: red first, then the blue face's CC (the Meru-Sawa Style's).
+local function Live(now)
+	local sv = A.sv
+	local e = DangerEntry(now)
+	if e then
+		return e
+	end
+	if sv.ccFace and sv.style == 2 then
+		return A.CcPick(cc.entries, now, sv.ccSlow)
+	end
+	return nil
+end
+
 -- What is shown now: the entry, and the time on its clock (the demo has its own clock).
 local function Current(now)
 	if Demo() then
 		local start = cc.demoStart or cc.previewStart or now
 		return DemoEntry(now - start)
 	end
-	return A.CcPick(cc.entries, now, A.sv.ccSlow), now
+	return Live(now), now
 end
 
 -- The face's alpha and size for its age (in, glow, out).
@@ -456,7 +720,11 @@ local function Fade(now)
 	elseif cc.since and now - cc.since < FADE_IN_S then
 		alpha = (now - cc.since) / FADE_IN_S
 	end
-	local glow = 1 - GLOW_DEPTH * (0.5 + 0.5 * sin(2 * pi * GLOW_HZ * (now - (cc.since or now))))
+	local hz, depth = GLOW_HZ, GLOW_DEPTH
+	if cc.kind == "danger" then
+		hz, depth = DANGER_GLOW_HZ, DANGER_GLOW_DEPTH
+	end
+	local glow = 1 - depth * (0.5 + 0.5 * sin(2 * pi * hz * (now - (cc.since or now))))
 	local swell = 1
 	if cc.swellAt and now - cc.swellAt < SWELL_S then
 		swell = 1 + SWELL * sin(pi * (now - cc.swellAt) / SWELL_S)
@@ -472,7 +740,7 @@ function A:CcRender(now)
 			cc.fadeFrom = nil
 			cc.swellAt = now
 		end
-		if entry.kind ~= cc.kind and entry.kind == "hard" then
+		if entry.kind ~= cc.kind and (entry.kind == "hard" or entry.kind == "danger") then
 			cc.swellAt = now
 		end
 		SetKind(entry.kind)
@@ -495,8 +763,11 @@ end
 
 local function Wanted(now)
 	local sv = A.sv
-	-- the face is the Meru-Sawa Style's; in the Ember Style she says it (EmberUpdate)
-	if not (sv and sv.enabled and sv.ccFace and sv.style == 2 and view.window) then
+	-- the blue face is the Meru-Sawa Style's (in the Ember Style she says it: EmberUpdate); the red one is both's
+	if not (sv and sv.enabled and view.window) then
+		return false
+	end
+	if not (sv.danger or (sv.ccFace and sv.style == 2)) then
 		return false
 	end
 	if cc.preview then
@@ -512,7 +783,7 @@ local function Wanted(now)
 	if watch and watch.dead then
 		return false
 	end
-	return A.CcPick(cc.entries, now, sv.ccSlow) ~= nil
+	return Live(now) ~= nil
 end
 
 local function Stop()
@@ -636,6 +907,7 @@ function A:CcClear()
 		cc.entries[id] = nil
 	end
 	cc.count = 0
+	DangerClear()
 	if cc.shown and not Demo() then
 		Stop()
 	end
@@ -679,10 +951,27 @@ function A:CcTest()
 		return false
 	end
 	cc.testPending = false
+	local list = DemoList()
+	if #list == 0 then
+		return false
+	end
 	Stop()
 	cc.demoStart = A.Now()
+	-- the red one comes first: its sound with it
+	if list[1].kind == "danger" then
+		self:PlayDangerNow(cc.demoStart)
+	end
 	self:CcUpdateState()
 	return true
+end
+
+-- /pbca status: the dangerous skills' line.
+function A:DangerLine()
+	local sv = self.sv
+	local s = danger.seen
+	return string.format("dangerous skills: on %s, sound %d; names %d, results followed %d; red %d times (hits %d, debuffs %d), sounds %d; last %s \"%s\" (id %s); red now %s",
+		sv.danger and "yes" or "no", sv.dangerSound or 0, danger.names, danger.followed, s.times, s.hit, s.effect, s.sounds,
+		tostring(danger.family), tostring(danger.name), tostring(danger.abilityId), DangerEntry(A.Now()) and "yes" or "no")
 end
 
 -- /pbca cc: the last CCs and how their time was found.
@@ -719,6 +1008,20 @@ function A:InitCcFace()
 	view.label = label
 	cc.root = root
 
+	-- the dangerous skills' names in the player's language
+	if GetAbilityName then
+		for family, d in pairs(DANGER) do
+			for _, id in ipairs(d.nameIds) do
+				local ok, name = pcall(GetAbilityName, id)
+				if ok and type(name) == "string" and name ~= "" then
+					dangerByName[name] = family
+				end
+			end
+		end
+	end
+	for _ in pairs(dangerByName) do
+		danger.names = danger.names + 1
+	end
 	for name, word in pairs(TYPE_NAMES.ability) do
 		if _G[name] ~= nil then
 			cc.byAbility[_G[name]] = word
@@ -738,6 +1041,17 @@ function A:InitCcFace()
 				cc.slowKey[result] = word
 				local ns = NS .. constant
 				em:RegisterForEvent(ns, EVENT_COMBAT_EVENT, A.Guard(OnSlowResult))
+				em:AddFilterForEvent(ns, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, result,
+					REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)
+			end
+		end
+		-- the dangerous skills' harmful hits
+		for _, constant in ipairs(DANGER_RESULTS) do
+			local result = _G[constant]
+			if result ~= nil then
+				danger.followed = danger.followed + 1
+				local ns = NS .. "Danger" .. constant
+				em:RegisterForEvent(ns, EVENT_COMBAT_EVENT, A.Guard(OnDangerHit))
 				em:AddFilterForEvent(ns, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, result,
 					REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)
 			end

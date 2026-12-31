@@ -26,9 +26,6 @@ end
 
 -- The store scan (Store.lua) records which sets it could tie a curated coffer to.
 local function LearnedVendorSets(vendorId)
-    local db = MCH.db
-    if not db or not db.useLearnedPools then return nil end
-
     local learned = MCH.learned and MCH.learned[vendorId]
     return learned and learned.setIds or nil
 end
@@ -177,12 +174,11 @@ function Model.GetKeyCount()
     return GetCurrencyAmount(CURT_UNDAUNTED_KEYS, GetCurrencyPlayerStoredLocation(CURT_UNDAUNTED_KEYS))
 end
 
--- Prices to reason with: what was read off the store window if we have it and
--- the player wants it, otherwise the configured fallback.
+-- Prices to reason with: what was read off the store window if we have it,
+-- otherwise the usual ones. The third value is false for those.
 function Model.GetPrices(vendorId)
-    local db = MCH.db
-    local mystery, curated = db.mysteryCost, db.curatedCost
-    local learned = db.useLearnedPrices and MCH.learned and MCH.learned[vendorId] or nil
+    local mystery, curated = MCH.ASSUMED_MYSTERY_COST, MCH.ASSUMED_CURATED_COST
+    local learned = MCH.learned and MCH.learned[vendorId]
 
     if learned then
         mystery = learned.mysteryCost or mystery

@@ -4,16 +4,16 @@
             <Dimensions x="760" y="52" />
             <Controls>
                 <Label name="$(parent)Name" font="ZoFontGameLarge" wrapMode="ELLIPSIS">
-                    <Anchor point="TOPLEFT" />
-                    <Dimensions x="590" y="26" />
+                    <Anchor point="TOPLEFT" offsetX="28" />
+                    <Dimensions x="562" y="26" />
                 </Label>
                 <Label name="$(parent)Source" font="ZoFontGame" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
                     <Anchor point="TOPLEFT" offsetY="26" />
                     <Dimensions x="590" y="24" />
                 </Label>
-                <Button name="$(parent)Expand">
+                <Button name="$(parent)Expand" inherits="ZO_DefaultButton">
                     <Anchor point="TOPLEFT" />
-                    <Dimensions x="590" y="50" />
+                    <Dimensions x="24" y="24" />
                 </Button>
                 <Label name="$(parent)Detail1" font="ZoFontGame" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
                     <Anchor point="TOPLEFT" offsetY="52" />
@@ -79,38 +79,22 @@
                     <Anchor point="TOPLEFT" offsetY="352" />
                     <Dimensions x="590" y="20" />
                 </Label>
-                <Label name="$(parent)Detail17" font="ZoFontGame" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
-                    <Anchor point="TOPLEFT" offsetY="372" />
-                    <Dimensions x="590" y="20" />
+                <Button name="$(parent)PrevPage" inherits="ZO_DefaultButton" hidden="true">
+                    <Dimensions x="70" y="26" />
+                    <OnInitialized>self:SetText("Prev")</OnInitialized>
+                </Button>
+                <Label name="$(parent)PageLabel" font="ZoFontGame" hidden="true" horizontalAlignment="CENTER">
+                    <Dimensions x="72" y="26" />
                 </Label>
-                <Label name="$(parent)Detail18" font="ZoFontGame" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
-                    <Anchor point="TOPLEFT" offsetY="392" />
-                    <Dimensions x="590" y="20" />
-                </Label>
-                <Label name="$(parent)Detail19" font="ZoFontGame" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
-                    <Anchor point="TOPLEFT" offsetY="412" />
-                    <Dimensions x="590" y="20" />
-                </Label>
-                <Label name="$(parent)Detail20" font="ZoFontGame" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
-                    <Anchor point="TOPLEFT" offsetY="432" />
-                    <Dimensions x="590" y="20" />
-                </Label>
-                <Label name="$(parent)Detail21" font="ZoFontGame" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
-                    <Anchor point="TOPLEFT" offsetY="452" />
-                    <Dimensions x="590" y="20" />
-                </Label>
-                <Label name="$(parent)Detail22" font="ZoFontGame" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
-                    <Anchor point="TOPLEFT" offsetY="472" />
-                    <Dimensions x="590" y="20" />
-                </Label>
-                <Label name="$(parent)Detail23" font="ZoFontGame" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
-                    <Anchor point="TOPLEFT" offsetY="492" />
-                    <Dimensions x="590" y="20" />
-                </Label>
-                <Label name="$(parent)Detail24" font="ZoFontGame" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
-                    <Anchor point="TOPLEFT" offsetY="512" />
-                    <Dimensions x="590" y="20" />
-                </Label>
+                <Button name="$(parent)NextPage" inherits="ZO_DefaultButton" hidden="true">
+                    <Dimensions x="70" y="26" />
+                    <OnInitialized>self:SetText("Next")</OnInitialized>
+                </Button>
+                <Button name="$(parent)TTC" inherits="ZO_DefaultButton">
+                    <Anchor point="TOPRIGHT" offsetY="31" />
+                    <Dimensions x="74" y="22" />
+                    <OnInitialized>self:SetText("TTC")</OnInitialized>
+                </Button>
                 <Button name="$(parent)Search" inherits="ZO_DefaultButton">
                     <Anchor point="TOPRIGHT" offsetY="4" />
                     <Dimensions x="74" y="28" />

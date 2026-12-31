@@ -7,12 +7,14 @@ IR.cacheVersion = 0
 IR.HEADER_TYPE = 1000
 
 local HEADER_HEIGHT = 30
+
 local MARKER = {
 	collapsed = "EsoUI/Art/Buttons/plus_up.dds",
 	collapsedOver = "EsoUI/Art/Buttons/plus_over.dds",
 	expanded = "EsoUI/Art/Buttons/minus_up.dds",
 	expandedOver = "EsoUI/Art/Buttons/minus_over.dds",
 }
+
 local defaultSV = {
 	customOrder = {},
 	disabled = {},
@@ -249,7 +251,7 @@ function IR.OnAddOnLoaded(_, addonName)
 	if addonName ~= IR.name then return end
 	EM:UnregisterForEvent(IR.name, EVENT_ADD_ON_LOADED)
 
-	IR.SV = ZO_SavedVars:NewAccountWide("InventoryReforged_SV", 1, nil, defaultSV)
+	IR.SV = ZO_SavedVars:NewAccountWide("InventoryReforged_SV", 2, nil, defaultSV)
 	IR.InitRules()
 	IR.UpdateOrder()
 	IR.Setup()

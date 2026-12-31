@@ -45,13 +45,14 @@
 ---@field Errors table|nil
 ---@field LogDialog table|nil
 ---@field ScreenLog table|nil
+---@field MemorySteps table|nil
 
 LibConsoleLogger = LibConsoleLogger or {}
 LibConsoleLogger.name = "LibConsoleLogger"
 -- The scope the game's own Lua errors are recorded under (LibConsoleLoggerErrors.lua)
 LibConsoleLogger.errorsScope = "Errors"
 -- Keep in sync with ## Version in LibConsoleLogger.addon
-LibConsoleLogger.version = "0.9.3"
+LibConsoleLogger.version = "0.10.0"
 
 LibConsoleLogger.savedVarsName = "LibConsoleLoggerSavedVars"
 LibConsoleLogger.savedVarsVersion = 1

@@ -66,7 +66,8 @@
 -- One line a round: where it does not run, why, and how many of the list stand here; where it ran, as it ends: how
 -- many of the list stand here, how many were looked for and with how many searches, how many of those searches'
 -- pages came and were read, asked, bought and found gone,
--- what the list holds, and the seconds from its start (the store's opening) to its end.
+-- what the list holds, and the seconds from its start (the store's opening) to its end. Another says what the wait before its
+-- first question was made of (RoundTimes).
 -- A listing on the list names its trader by the guild's id as the game gives it (facts/BuyList's guildId), as the
 -- trader's and the item's screens look for it; a listing the list refuses is told in the log and not put on.
 --
@@ -91,6 +92,7 @@ local Views = GM.Views
 local Actions = GM.Actions
 local Shell = GM.Shell
 local Alert = GM.Alert
+local RoundTimes = GM.RoundTimes
 
 local BuyRound = {}
 
@@ -279,6 +281,8 @@ Flow.Step(BuyRound.STEPS[1], function(flow, context)
   local round = { guildId = guildId, here = Here(guildId), offered = 0, searches = 0, read = 0, asked = 0, bought = 0,
     gone = 0, began = Clock.Ms(), past = {}, poor = {} }
   context.round = round
+  RoundTimes.Begin()
+  Flow.Took(flow, RoundTimes.Over)
   TakeOffEnded(round)
   local first = Next(round)
   if first then

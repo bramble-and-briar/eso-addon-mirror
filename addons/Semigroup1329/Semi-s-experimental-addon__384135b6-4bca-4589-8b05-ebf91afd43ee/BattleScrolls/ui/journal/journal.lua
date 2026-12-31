@@ -174,6 +174,11 @@ function BattleScrolls_Journal_Gamepad:Initialize(control)
                 self:ResetTooltips()
                 -- Deactivate any active settings control to release DIRECTIONAL_INPUT
                 self:DeactivateSelectedSettingsControl()
+                -- Take the last fight off the panel, so its icons can go
+                if self.overviewPanel then
+                    self.overviewPanel:Hide()
+                    self.overviewPanel:Clear()
+                end
                 -- Hide group table
                 local groupTable = BattleScrolls.journal.groupTable
                 if groupTable then

@@ -1,17 +1,15 @@
 local ADDON_NAME = "!Maxxessibility"
-local VERSION = "0.5.1"
+local VERSION = "0.6.0"
 
 local function Initialize()
-	local updateMapIcons, diagnoseMapIcons, isSticky, updateReticle
+	local updateSkillBar, diagnoseSkillBar
 	local settings = MaxxessibilityInitializeSettings(function(updated)
-		if updateMapIcons then updateMapIcons(updated) end
-		if updateReticle then updateReticle(updated) end
+		if updateSkillBar then updateSkillBar(updated) end
 	end, VERSION, function()
-		if diagnoseMapIcons then return diagnoseMapIcons() end
-		return { "!Maxxessibility map icons are not initialized." }
+		if diagnoseSkillBar then return diagnoseSkillBar() end
+		return { "!Maxxessibility skill bar timers are not initialized." }
 	end)
-	updateMapIcons, diagnoseMapIcons, isSticky = Maxxessibility.MapIcons.Initialize(settings)
-	updateReticle = Maxxessibility.Reticle.Initialize(settings, isSticky)
+	updateSkillBar, diagnoseSkillBar = Maxxessibility.SkillBar.Initialize(settings)
 	d(ADDON_NAME .. " " .. VERSION .. ": initialized on API " .. tostring(GetAPIVersion()))
 end
 

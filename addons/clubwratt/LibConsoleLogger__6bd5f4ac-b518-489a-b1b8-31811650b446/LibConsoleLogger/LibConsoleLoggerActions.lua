@@ -330,6 +330,7 @@ function LibConsoleLogger:Export()
     if not (webExport and webExport.SubmitBuffered) then
         return false, "unsupported"
     end
+    LibConsoleLogger.MemorySteps.WriteTotal() -- where the memory step log runs, the export ends on its totals
     return webExport.SubmitBuffered(nil, LibConsoleLogger:GetScope(), LibConsoleLogger:IsIncludingErrors())
 end
 
@@ -498,11 +499,13 @@ local function SetEnabledInternal(enabled)
         if LibConsoleLogger.Settings and LibConsoleLogger.Settings.Initialize then
             LibConsoleLogger.Settings.Initialize()
         end
+        LibConsoleLogger.MemorySteps.Apply()
         return
     end
 
     -- Disable: clear in-memory state (no buffers, no timers, no events).
     State.runtimeEnabled = false
+    LibConsoleLogger.MemorySteps.Apply()
 
     local webExport = LibConsoleLogger.WebExport
     if webExport and webExport.Reset then

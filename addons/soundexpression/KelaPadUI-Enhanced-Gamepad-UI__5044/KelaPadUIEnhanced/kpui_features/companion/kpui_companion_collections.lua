@@ -327,7 +327,7 @@ local function FormatGearLine(equipSlot, itemLink)
         return nil
     end
 
-    local quality = GetItemLinkDisplayQuality(itemLink) or ITEM_DISPLAY_QUALITY_NORMAL
+    local quality = GetItemLinkDisplayQuality(itemLink)
     local qualityColor = GetItemQualityColor(quality) or KelaPadUI.Const.Colors.COLOR_WHITE
     local cleanName = zo_strformat(SI_TOOLTIP_ITEM_NAME, name)
     local formattedName = qualityColor:Colorize(cleanName)

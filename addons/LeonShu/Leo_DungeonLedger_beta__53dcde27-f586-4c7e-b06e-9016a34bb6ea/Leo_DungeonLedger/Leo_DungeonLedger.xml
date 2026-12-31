@@ -1,0 +1,11 @@
+<GuiXml>
+    <Controls>
+        <TopLevelControl name="Leo_DungeonLedger_Gamepad" inherits="ZO_Gamepad_ParametricList_Screen" hidden="true">
+            <Controls>
+                <Backdrop name="$(parent)LedgerBackdrop" inherits="ZO_DefaultBackdrop" layer="BACKGROUND" alpha="0.94">
+                    <AnchorFill />
+                </Backdrop>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

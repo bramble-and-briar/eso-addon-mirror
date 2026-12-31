@@ -131,9 +131,9 @@ local function used(_,index)
     end
 end
 
-local initialX,initialY = 1.3430175781,-170.3992919922
+local initialX,initialY = 0,-170
 local defaults = {enabled=true, second=true, size=85, opacity=49, gap=4, timers=true,
-    moveEffects=true, effectsX=0, effectsY=8, showSets=true, setGlow=true,
+    showSets=true, setGlow=true,
     showBalance=true, setGap=9,setDirection=1,setOpacity=100,balanceOpacity=100,
     setsFollowWeapons=true, setX=-265, setY=-20, setSize=58,
     readyWave=true, expiryFlash=true, durationFill=true, castFlash=true, pressSink=true, setFlash=true,
@@ -141,6 +141,8 @@ local defaults = {enabled=true, second=true, size=85, opacity=49, gap=4, timers=
     setReady={r=1,g=.77,b=.15},setResource={r=.26,g=.83,b=1},
     setInactive={r=.63,g=.65,b=.69},setDetails=true,
     waveExpansion=65, waveIntensity=90, waveDuration=500,
+    frameWidth=5,resourceStyle=2,
+    skillFrame={r=0,g=0,b=0},skillFill={r=55/255,g=210/255,b=76/255},
     beamColor={r=1,g=1,b=1},
     fxColor={r=1,g=0.78,b=0.24},
     padSize=32, timerOpacity=92, font=fontNames[1],
@@ -445,8 +447,8 @@ local function settingsMenu()
     local menu=LibAddonMenu2
     local id=addon.."Panel"
     menu:RegisterAddonPanel(id,{
-        type="panel", name="Grillo UI", displayName="Grillo UI", author="@ElTioGrillo",
-        version="0.8.0", registerForRefresh=true, registerForDefaults=true,
+        type="panel", name="Grillo UI", displayName="Grillo UI", author="@ElTioGrillox",
+        version="0.9.2", registerForRefresh=true, registerForDefaults=true,
     })
     local function option(key,title,lo,hi,reload)
         return {
@@ -478,17 +480,20 @@ local function settingsMenu()
                 elseif key~="beamColor" then refreshNumbers() end
             end}
     end
-    local function fxOption(key,title)
-        return {type="checkbox",name=title,default=defaults[key],
-            getFunc=function() return saved[key] end,
-            setFunc=function(v) saved[key]=v runtime.Request("row") runtime.Request("indicators") end}
-    end
     local function waveSlider(key,title,minimum,maximum,step)
         return {type="slider",name=title,default=defaults[key],
             min=minimum,max=maximum,step=step,
             getFunc=function() return saved[key] end,
             setFunc=function(value) saved[key]=value end}
     end
+    local barOptions={
+        option("second",L("Mostrar las cinco habilidades de la otra barra")),
+        option("size",L("Tamaño de la fila inferior (%)"),55,100),
+        option("opacity",L("Opacidad de iconos (%)"),20,100),
+        option("gap",L("Separación entre filas"),0,45),
+        option("timers",L("Mostrar duración de efectos en segundos")),
+        option("timerOpacity",L("Opacidad del contador inferior (%)"),20,100),
+    }
     local languages={L("Automático (ESO)"),"Español","English"}
     local options={
         {type="dropdown",name=L("Idioma de Grillo UI"),choices=languages,
@@ -498,22 +503,8 @@ local function settingsMenu()
          setFunc=function(v) saved.language=v==languages[2] and "es" or v==languages[3] and "en" or "auto" end},
         option("enabled",L("Activar Grillo UI"),nil,nil,true),
         {type="description",text=function() return status() end},
-        {type="header",name=L("Barra secundaria")},
-        option("second",L("Mostrar las cinco habilidades de la otra barra")),
-        {type="description",text=L("La barra activa permanece arriba. La fila inferior se oculta cuando el cambio de armas está bloqueado, por ejemplo con Oakensoul.")},
-        option("size",L("Tamaño de la fila inferior (%)"),55,100),
-        option("opacity",L("Opacidad de iconos (%)"),20,100),
-        option("gap",L("Separación entre filas"),0,45),
-        option("timers",L("Mostrar duración de efectos en segundos")),
-        option("timerOpacity",L("Opacidad del contador inferior (%)"),20,100),
+        {type="submenu",name=L("Barras de habilidades"),controls=barOptions},
         {type="submenu",name=L("Efectos de habilidades"),controls={
-            {type="description",text=L("El borde aparece cuando termina el efecto de una habilidad usada y vuelve a estar disponible. El aviso dura 2 segundos, aparece una vez por ciclo y se desvanece al final.")},
-            fxOption("durationFill",L("Relleno de duración activa en habilidades y conjuntos")),
-            fxOption("castFlash",L("Onda al lanzar una habilidad")),
-            fxOption("pressSink",L("Comprimir el icono al pulsar")),
-            fxOption("setFlash",L("Destello al activar un conjunto")),
-            fxOption("readyWave",L("Onda al terminar el efecto")),
-            fxOption("expiryFlash",L("Borde animado de habilidades")),
             waveSlider("waveExpansion",L("Expansión de la onda (%)"),0,150,5),
             waveSlider("waveIntensity",L("Intensidad de la onda (%)"),5,100,5),
             waveSlider("waveDuration",L("Duración de la onda (ms)"),200,1500,50),
@@ -527,89 +518,69 @@ local function settingsMenu()
             tooltip=L("Se aplica a todos los números al recargar la interfaz.")},
         numberColor("stackColor",L("Color de las acumulaciones")),
     }
-    local function lockBars()
-        unlocked,dragging=false,false
-        if mover then
-            mover:SetHandler("OnUpdate",nil)
-            mover:SetHidden(true)
-            mover.attached=nil
-        end
-    end
-    table.insert(options,{type="header",name=L("Posición de las barras de habilidades")})
-    local function axis(key,title,base,lo,hi)
-        table.insert(options,{type="slider",name=title,min=lo,max=hi,step=2,default=base,
-            getFunc=function() return saved[key] or base end,
-            setFunc=function(v) saved[key]=v updateRow() end})
-    end
-    axis("barX",L("Horizontal (X)"),0,-800,800)
-    axis("barY",L("Vertical (Y)"),-170,-800,0)
-    table.insert(options,{type="slider",name=L("Tamaño de los botones"),min=20,max=40,step=2,default=32,
-        getFunc=function() return saved.padSize end,
-        setFunc=function(v)
-            saved.padSize=v
-            GrilloGamepadHUD.padSize=v
-            if GrilloGamepadHUD.RefreshKeys then GrilloGamepadHUD.RefreshKeys() end
-            updateRow()
-        end})
-    if IsKeyboardUISupported() then
-    table.insert(options,{type="description",text=L("Desbloquea las barras, vuelve al juego y activa el cursor para arrastrar el marco verde. La posición se guarda al soltarlo. Vuelve aquí para bloquearlas.")})
-    table.insert(options,{type="button",name=L("Desbloquear posición"),width="half",
-        disabled=function() return not saved.enabled or FancyActionBar~=nil end,
-        func=function() unlocked=true updateRow() end})
-    table.insert(options,{type="button",name=L("Bloquear posición"),width="half",
-        func=lockBars})
-    end
-    table.insert(options,{type="button",name=L("Restaurar posición de las barras"),
-        func=function()
-            lockBars()
-            saved.barX,saved.barY=initialX,initialY
-            updateRow()
-        end})
     if saved.enabled and not FancyActionBar and not GrilloHUDResourceArcsSolidHUD then
-        runtime.Indicators(saved,defaults,options)
-        options[#options+1]={type="submenu",name=L("Colores de conjuntos"),controls={
-            numberColor("setActive",L("Activo"),true),
-            numberColor("setCooldown",L("En enfriamiento"),true),
-            numberColor("setReady",L("Disponible"),true),
-            numberColor("setResource",L("Recursos"),true),
-            numberColor("setInactive",L("Barra inactiva"),true),
-        }}
-        local hudOptions=GrilloGamepadHUD.Initialize()
+        runtime.Indicators(saved,defaults,options,numberColor)
+        function runtime.moveBars(dx,dy)
+            saved.barX,saved.barY=initialX+dx,initialY+dy
+            raiseBar(0)
+            runtime.Request("indicators")
+        end
+        local hudOptions,ringPalette=GrilloGamepadHUD.Initialize()
+        barOptions[#barOptions+1]=ringPalette
         for _,item in ipairs(hudOptions) do table.insert(options,item) end
     end
+    barOptions[#barOptions+1]=numberColor("skillFrame",L("Color del marco de habilidades"))
+    barOptions[#barOptions+1]={type="slider",name=L("Grosor del marco (px)"),
+        min=0,max=8,step=1,default=defaults.frameWidth,
+        getFunc=function() return saved.frameWidth end,
+        setFunc=function(v)
+            saved.frameWidth=math.max(0,math.min(8,math.floor(tonumber(v) or 5)))
+            updateRow()
+        end}
+    barOptions[#barOptions+1]=numberColor("skillFill",L("Color del relleno de duración"))
+    local general={}
+    for i=1,3 do general[i]=table.remove(options,1) end
+    local function section(group)
+        general[#general+1]=IsKeyboardUISupported() and {type="header",name=group.name}
+            or {type="description",text=group.name}
+        for _,control in ipairs(group.controls) do general[#general+1]=control end
+    end
+    section(runtime.ProfileMenu())
+    section(runtime.ThemeMenu(saved,defaults,refreshNumbers))
+    table.insert(options,1,{type="submenu",name="General",controls=general})
     table.insert(options,{type="button",name=L("Recargar interfaz"),func=function() ReloadUI() end})
     menu:RegisterOptionControls(id,options)
+    runtime.BindThemes(menu,id)
 end
 
 events:RegisterForEvent(addon, EVENT_ADD_ON_LOADED, function(_, name)
     if name ~= addon then return end
     events:UnregisterForEvent(addon, EVENT_ADD_ON_LOADED)
-    -- A missing position in an older profile means automatic placement.
-    local accounts = GrilloGamepadSV and GrilloGamepadSV.Default
-    local account = accounts and accounts[GetDisplayName()]
-    local fresh = not (account and account["$AccountWide"])
+    runtime.InitProfiles()
     saved = ZO_SavedVars:NewAccountWide("GrilloGamepadSV", 1, nil, defaults)
+    -- Fixed settings also apply to existing profiles.
+    saved.barX,saved.barY,saved.padSize=initialX,initialY,defaults.padSize
+    saved.durationFill,saved.castFlash,saved.pressSink=true,true,true
+    saved.setFlash,saved.readyWave,saved.expiryFlash=true,true,true
     runtime.SetLanguage(saved.language)
     runtime.MigrateNumbers(saved)
+    saved.moveEffects,saved.effectsX,saved.effectsY=nil,nil,nil
+    saved.themeUltimate=nil
     saved.hiddenSets=nil
     saved.buffTracker=nil
     saved.hudLayout=nil
     -- Restore pre-editor geometry once, then respect all manual changes.
     if not saved.classicLayout072 then
-        saved.barX,saved.barY=initialX,initialY
         saved.size,saved.gap,saved.opacity=defaults.size,defaults.gap,defaults.opacity
         saved.setX,saved.setY,saved.setSize=defaults.setX,defaults.setY,defaults.setSize
-        saved.effectsX,saved.effectsY=defaults.effectsX,defaults.effectsY
-        saved.moveEffects=defaults.moveEffects
         saved.classicLayout072=true
     end
+    saved.frameWidth=math.max(0,math.min(8,math.floor(tonumber(saved.frameWidth) or 5)))
+    runtime.skillColors=saved
     runtime.font=saved.font or fontNames[1]
-    for _,key in ipairs({"beamColor","fxColor","activeColor","stackColor","inactiveColor",
+    for _,key in ipairs({"skillFrame","skillFill","beamColor","fxColor","activeColor","stackColor","inactiveColor",
         "setActive","setCooldown","setReady","setResource","setInactive"}) do
         saved[key]=normalizeColor(key,saved[key])
-    end
-    if fresh and saved.barX==nil and saved.barY==nil then
-        saved.barX,saved.barY=initialX,initialY
     end
     if saved.enabled then
         runtime.Add("row",150,updateRow,function()

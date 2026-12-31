@@ -1,0 +1,11 @@
+## Title: Zone Progress
+## Description: English client only. Colors each zone on the Tamriel map by Zone Guide completion, with percentage labels, a color key, and a highlight for the zone closest to done.
+## Author: Erick Fenstermaker
+## Version: 1.0.1
+## AddOnVersion: 101
+## APIVersion: 101051
+## DependsOn: LibAddonMenu-2.0>=43
+## SavedVariables: ZoneProgress_SV
+
+ZoneProgress.lua
+ZoneProgress_Menu.lua

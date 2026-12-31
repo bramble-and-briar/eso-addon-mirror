@@ -1,9 +1,9 @@
 ## Title: Alduin Rotation
 ## Author: FiNk3--F13--
-## Version: 0.5.1
-## AddOnVersion: 9
+## Version: 0.6.0
+## AddOnVersion: 10
 ## APIVersion: 101051 101052
-## Description: Skill-HUD mit Vorschau der naechsten vier Rotationsschritte und GCD-Anzeige.
+## Description: Verschiebbares Skill-HUD mit sechs Vorschau-Skills, eigener 101-Schritt-Abfolge und GCD-Anzeige.
 ## OptionalDependsOn: LibHarvensAddonSettings
 ## SavedVariables: AlduinRotationSaved
 

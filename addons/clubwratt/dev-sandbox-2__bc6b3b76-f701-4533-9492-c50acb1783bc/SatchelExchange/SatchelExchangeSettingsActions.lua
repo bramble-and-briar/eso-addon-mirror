@@ -284,10 +284,10 @@ local function InstallTriggerJumps(LAS, panel)
     end)
 end
 
----Folders, top to bottom: the master switch above them; Vendor satchels;
----Containers (the button, the two settings for opening, the geodes, the Enabled
----Containers folder, the containers switched off); one folder per group of
----Unopened items.
+---Folders, top to bottom: the master switch above them; Vendor satchels; Vendor
+---quantity; Containers (the button, the two settings for opening, the geodes,
+---the Enabled Containers folder, the containers switched off); one folder per
+---group of Unopened items.
 function SatchelExchangeSettingsActions.Initialize()
     local LAS = _G["LibHarvensAddonSettings"]
     if not LAS or not LAS.AddAddon then
@@ -301,7 +301,7 @@ function SatchelExchangeSettingsActions.Initialize()
     panel:AddSetting({
         type = LAS.ST_CHECKBOX,
         label = "Enable Satchel Exchange",
-        tooltip = "Master switch for buying and for opening containers. Turning this off also disarms any pending auto-exchange.",
+        tooltip = "Master switch for buying, for opening containers and for the faster vendor quantity. Turning this off also disarms any pending auto-exchange.",
         getFunction = function()
             return GetSettings().enabled
         end,
@@ -378,6 +378,24 @@ function SatchelExchangeSettingsActions.Initialize()
             if seconds then
                 GetSettings().unboxTimeoutMs = seconds * 1000
             end
+        end,
+    })
+
+    -- Vendor quantity
+    panel:AddSetting({
+        type = LAS.ST_SECTION,
+        label = "Vendor quantity",
+    })
+
+    panel:AddSetting({
+        type = LAS.ST_CHECKBOX,
+        label = "Hold to change quantity faster",
+        tooltip = "When you choose how many to buy or sell at a vendor, hold left or right and the quantity moves by 1, then by 10, then by 100. A tap still moves it by 1, and letting go starts again at 1. Turn off for the game's own speed.",
+        getFunction = function()
+            return GetSettings().fasterQuantity
+        end,
+        setFunction = function(value)
+            GetSettings().fasterQuantity = value
         end,
     })
 

@@ -107,6 +107,9 @@ local function MostRelevantVendor()
 end
 
 function UI.Toggle()
+    -- In the gamepad store the panel is part of the store's own screen.
+    if MCH.Gamepad.Toggle() then return end
+
     if UI.IsShown() then
         UI.Hide()
         return
@@ -120,6 +123,7 @@ end
 
 -- Re-draw with fresh numbers after a setting changed or a shoulder was unlocked.
 function UI.Refresh()
+    MCH.Gamepad.Refresh()
     if not UI.IsShown() or not currentVendorId then return end
     Render(MCH.Advisor.ForVendor(currentVendorId), currentVendorId)
 end

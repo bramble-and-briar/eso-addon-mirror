@@ -1,6 +1,5 @@
 FlobotsBlameGame = {
-	Name = "FlobotsBlameGame",
-	SettingsName = "FlobotsBlameGame_SavedVariables",
-	SettingsVersion = 1.0,
+    Name = "FlobotsBlameGame",
+    Version = "1.2.0",
 	DisplayName = "Flo says"
 }

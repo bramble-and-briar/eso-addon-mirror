@@ -165,8 +165,8 @@ local function Add_Enhanced_Companion_Information()
 		local sources = KelaPadUI.CompanionData[activeCompanionID]
 		if sources then
 			self:AddSection(BuildRapportSourcesTable(self, sources))
-		elseif KelaPadUI.log then
-			KelaPadUI.log:Warn("No rapport data for companion %s (%d)", activeCompanionName, activeCompanionID)
+		else
+			KelaPadUI.LogMessage("Warn", "No rapport data for companion %s (%d)", activeCompanionName, activeCompanionID)
 		end
 
 	end)

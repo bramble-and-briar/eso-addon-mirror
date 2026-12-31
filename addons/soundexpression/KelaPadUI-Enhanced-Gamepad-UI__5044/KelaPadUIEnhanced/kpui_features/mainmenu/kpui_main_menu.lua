@@ -24,11 +24,13 @@ local KELAPADUI_MENU_ENTRY_DATA =
     {
         [KELAPADUI_ENTRIES.SETS] =
         {
-            scene = "kelaSets",
             name = GetString(KELA_MAINMENU_SETS),
             icon = "esoui/art/treeicons/gamepad/gp_collectionicon_weapona+armor.dds",
             isVisibleCallback = function()
                 return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_SETS_ENABLED)
+            end,
+            activatedCallback = function()
+                KelaPadUI.ShowSets()
             end,
         },
         [KELAPADUI_ENTRIES.TRAIT_RESEARCH] =

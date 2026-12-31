@@ -31,6 +31,7 @@ Shared.CARD_GAP      = 4
 Shared.CARD_CORNER   = 6
 Shared.CARD_GLOW     = 0.15
 Shared.CROWN_SIZE    = 20
+Shared.CROWN_GAP     = 3
 Shared.ICON_DIM      = 55 / 255
 Shared.EFFECT_MS     = 33
 Shared.PULSE_BASE_MS = 4500
@@ -131,7 +132,7 @@ Shared.PREVIEW_TOTAL = 18300000
 Shared.PREVIEW = {
     { name = "Group Member 1",  leader = true, you = true, role = LFG_ROLE_TANK, classId = 1,   health = 1,    ult = 500, cost1 = 250, cost2 = 200, mag = 60,  stam = 90, dps = 9800, damage = 813400 },
     { name = "Group Member 2",  role = LFG_ROLE_HEAL, classId = 6,   health = 0.8, shield = 0.3, ult = 120, cost1 = 250, cost2 = 175, mag = 85, stam = 40, hps = 24600, raw = 39800, healing = 2041800 },
-    { name = "Group Member 3",  role = LFG_ROLE_DPS,  classId = 117, health = 0.55, trauma = 0.15, ult = 210, cost1 = 200, cost2 = 250, mag = 30, stam = 70, dps = 61800, damage = 5129400 },
+    { name = "Group Member 3",  marker = TARGET_MARKER_TYPE_TWO, role = LFG_ROLE_DPS,  classId = 117, health = 0.55, trauma = 0.15, ult = 210, cost1 = 200, cost2 = 250, mag = 30, stam = 70, dps = 61800, damage = 5129400 },
     { name = "Group Member 4",  role = LFG_ROLE_DPS,  classId = 3,   dead = true },
     { name = "Group Member 5",  role = LFG_ROLE_DPS,  classId = 2,   dead = true, ressing = true },
     { name = "Group Member 6",  role = LFG_ROLE_HEAL, classId = 4,   dead = true, pending = true },
@@ -304,6 +305,13 @@ local function OnTagEvent(_, tag)
     if type(tag) == "string" then Shared.dirty[tag] = true end
 end
 
+local function OnMarkers()
+    for i = 1, GetGroupSize() do
+        local tag = GetGroupUnitTagByIndex(i)
+        if tag then Shared.dirty[tag] = true end
+    end
+end
+
 local function OnOwnPower()
     Shared.dirty.player = true
 end
@@ -364,6 +372,12 @@ function GF:UpdateListening()
         else
             EVENT_MANAGER:UnregisterForEvent(name, VISUAL_EVENTS[i])
         end
+    end
+    local markers = Shared.EVENT_NAME .. "Markers"
+    if listen then
+        EVENT_MANAGER:RegisterForEvent(markers, EVENT_TARGET_MARKER_UPDATE, OnMarkers)
+    else
+        EVENT_MANAGER:UnregisterForEvent(markers, EVENT_TARGET_MARKER_UPDATE)
     end
     local power = Shared.EVENT_NAME .. "Power"
     if listen then

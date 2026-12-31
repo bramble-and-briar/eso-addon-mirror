@@ -305,7 +305,8 @@ function ADDON.InitializeSettings()
         label = L("BANNER_TEST"),
         tooltip = L("BANNER_TEST_TIP"),
         buttonText = L("BUTTON_RUN"),
-        clickHandler = ShowSample,
+        -- pressed again while one is up, it adds another, which shows how banners stack
+        clickHandler = function() ADDON.banner:AddSample() end,
     })
 
     -- ---- Log -----------------------------------------------------------------------------

@@ -446,12 +446,7 @@ local function RegisterBankingDialog()
                 editBox:SetMaxInputChars(5)
                 editBox:SetText(tostring(data.dialog.data.amount))
             end,
-            callback = function(dialog)
-                local control = dialog.entryList:GetTargetControl()
-                if control and control.editBoxControl then
-                    control.editBoxControl:TakeFocus()
-                end
-            end,
+            callback = KelaPadUI.FocusDialogEditBox,
             narrationText = ZO_GetDefaultParametricListEditBoxNarrationText,
         },
     }

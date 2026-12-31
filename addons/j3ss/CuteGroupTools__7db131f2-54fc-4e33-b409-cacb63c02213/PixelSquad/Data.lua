@@ -152,16 +152,68 @@ local function HasUltReady(m)
     return false
 end
 
-local function ShownName(name)
-    return PS.sv.hideAt and name:gsub("^@", "") or name
+local function ShownName(m, name)
+    local hide = PS.sv.hideAt
+    if m.rawName ~= name or m.hidAt ~= hide then
+        m.rawName, m.hidAt = name, hide
+        m.name = hide and name:gsub("^@", "") or name
+    end
 end
+
+local DISTANCE_EVERY = 200
+local origin = {}       -- where distance is measured from
+
+local function ReadOrigin(sv, now)
+    if not sv.showDistance or now < (origin.nextAt or 0) then return false end
+    origin.nextAt = now + DISTANCE_EVERY
+    local tag = "player"
+    if sv.distanceFrom == "leader" then
+        tag = GetGroupLeaderUnitTag()
+        if not tag or tag == "" or not IsUnitOnline(tag) then tag = "player" end
+    end
+    origin.tag = tag
+    origin.zone, origin.x, origin.y, origin.z = GetUnitRawWorldPosition(tag)
+    return true
+end
+
+-- Whole metres, -1 when they are in another zone, nil when there is nothing to show.
+local function ReadDistance(m, tag)
+    if not m.online or AreUnitsEqual(tag, origin.tag) then return nil end
+    local zone, x, y, z = GetUnitRawWorldPosition(tag)
+    if not zone or zone == 0 or zone ~= origin.zone then return -1 end
+    if x == 0 and z == 0 then return nil end
+    x, y, z = x - origin.x, y - origin.y, z - origin.z
+    return zo_round(math.sqrt(x * x + y * y + z * z) / 100)
+end
+
+local function ReadProfile(m, tag, now)
+    if now < (m.profileAt or 0) then return end
+    m.profileAt = now + 5000
+    local points = GetUnitChampionPoints(tag)
+    if points and points > 0 then
+        m.cp = tostring(points)
+    else
+        local level = GetUnitLevel(tag)
+        m.cp = level and level > 0 and "L" .. level or nil
+    end
+    local class = GetUnitClassId(tag)
+    m.classIcon = class and class > 0 and ZO_GetGamepadClassIcon(class) or nil
+end
+
+local round = 0         -- marks who was seen this time, so nobody left behind is kept
 
 -- Fills "list" with the members to show, in order.
 function PS.ReadGroup(list, now)
-    local sv, count, seen = PS.sv, 0, {}
+    local sv, count = PS.sv, 0
+    round = round + 1
     PS.readyCount = 0
-    for i = 1, GetGroupSize() do
-        local tag = GetGroupUnitTagByIndex(i)
+    local measure = ReadOrigin(sv, now)
+    local size = GetGroupSize()
+    local solo = size == 0
+    if solo and sv.showSolo then size = 1 end
+    for i = 1, size do
+        local tag
+        if solo then tag = "player" else tag = GetGroupUnitTagByIndex(i) end
         if tag then
             local key = GetUnitName(tag)
             if not key or key == "" then key = tag end     -- still loading in
@@ -170,18 +222,20 @@ function PS.ReadGroup(list, now)
                 m = NewMember()
                 members[key] = m
             end
-            seen[key] = true
+            m.seen = round
             m.tag, m.key = tag, key
             m.isSelf = AreUnitsEqual(tag, "player")
             local display = GetUnitDisplayName(tag)
-            m.name = ShownName(display and display ~= "" and display or key)
-            local online = IsUnitOnline(tag)
+            ShownName(m, display and display ~= "" and display or key)
+            local online = m.isSelf or IsUnitOnline(tag)
             -- Ult values settle after someone logs back in, which must not read as a cast.
             if online and not m.online then m.quietUntil = now + 8000 end
             m.online = online
             SetDead(m, m.online and IsUnitDead(tag), now)
             m.inRange = m.isSelf or IsUnitInGroupSupportRange(tag)
             m.isLeader = IsUnitGroupLeader(tag)
+            if sv.showCP or sv.showClass then ReadProfile(m, tag, now) end
+            if measure then m.distance = ReadDistance(m, tag) end
             local health, maxHealth = GetUnitPower(tag, COMBAT_MECHANIC_FLAGS_HEALTH)
             -- Far-away members can report no health at all, so keep what was last known.
             if maxHealth and maxHealth > 0 then
@@ -200,7 +254,7 @@ function PS.ReadGroup(list, now)
             end
             if m.online then m.hasUlts = m.ults[1].icon ~= nil or m.ults[2].icon ~= nil end
             if HasUltReady(m) then PS.readyCount = PS.readyCount + 1 end
-            if sv.showSelf or not m.isSelf then
+            if sv.showSelf or solo or not m.isSelf then
                 count = count + 1
                 if sv.leaderFirst and m.isLeader then
                     table.insert(list, 1, m)
@@ -210,8 +264,8 @@ function PS.ReadGroup(list, now)
             end
         end
     end
-    for key in pairs(members) do
-        if not seen[key] then members[key] = nil end
+    for key, m in pairs(members) do
+        if m.seen ~= round then members[key] = nil end
     end
     return count
 end
@@ -239,10 +293,13 @@ function PS.ReadPreview(list, now)
             for u = 1, 2 do
                 SetUlt(m.ults[u], PREVIEW_ULTS[(i + u * 2) % #PREVIEW_ULTS + 1], u == 1 and 200 or 250)
             end
+            m.cp = tostring(210 + (i * 613) % 2400)
             preview[i] = m
         end
+        m.classIcon = ZO_GetGamepadClassIcon((i * 5) % 6 + 1)
+        m.distance = i > 1 and zo_floor((i * 9) % 34 + 6 + 5 * math.sin(now / 1500 + i)) or nil
         local mine = i == 1 and GetDisplayName() or ""
-        m.name = ShownName(mine ~= "" and mine or PREVIEW_NAMES[i])
+        ShownName(m, mine ~= "" and mine or PREVIEW_NAMES[i])
         m.online = i ~= 4 or zo_floor(now / 5000) % 2 == 0
         -- Players 5 and 6 share only part of their data, to show how the bars fill the gaps.
         m.hasPools, m.hasUlts = m.online and i ~= 5 and i ~= 6, m.online and i ~= 6

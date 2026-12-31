@@ -1,0 +1,108 @@
+<GuiXml>
+    <!-- Fonts, widths and heights are set by the layout code in UI.lua. -->
+    <Controls>
+        <Control name="TrophyTrackerAchievementRow" virtual="true" mouseEnabled="true">
+            <Dimensions y="40" />
+            <OnInitialized>TrophyTracker.OnRowInitialized(self)</OnInitialized>
+            <OnMouseEnter>TrophyTracker.OnRowMouseEnter(self)</OnMouseEnter>
+            <OnMouseExit>TrophyTracker.OnRowMouseExit(self)</OnMouseExit>
+            <OnMouseUp>if upInside and button == MOUSE_BUTTON_INDEX_LEFT then TrophyTracker.OnAchievementRowClicked(self) end</OnMouseUp>
+            <Controls>
+                <Texture name="$(parent)BG" inherits="ZO_ThinListBgStrip" />
+                <Texture name="$(parent)Icon" layer="OVERLAY">
+                    <Anchor point="LEFT" offsetX="10" />
+                    <Dimensions x="32" y="32" />
+                </Texture>
+                <Label name="$(parent)Name" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="CENTER" horizontalAlignment="LEFT">
+                </Label>
+                <Label name="$(parent)Collected" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="CENTER" horizontalAlignment="CENTER">
+                </Label>
+            </Controls>
+        </Control>
+
+        <Control name="TrophyTrackerTrophyRow" virtual="true" mouseEnabled="true">
+            <Dimensions y="30" />
+            <OnInitialized>TrophyTracker.OnRowInitialized(self)</OnInitialized>
+            <OnMouseEnter>TrophyTracker.OnRowMouseEnter(self)</OnMouseEnter>
+            <OnMouseExit>TrophyTracker.OnRowMouseExit(self)</OnMouseExit>
+            <Controls>
+                <Texture name="$(parent)BG" inherits="ZO_ThinListBgStrip" />
+                <Label name="$(parent)Name" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="CENTER" horizontalAlignment="LEFT">
+                    <Anchor point="LEFT" offsetX="10" />
+                </Label>
+                <Label name="$(parent)Enemy" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="CENTER" horizontalAlignment="LEFT">
+                    <Anchor point="LEFT" relativeTo="$(parent)Name" relativePoint="RIGHT" />
+                </Label>
+                <Label name="$(parent)Kills" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="CENTER" horizontalAlignment="RIGHT">
+                    <Anchor point="LEFT" relativeTo="$(parent)Enemy" relativePoint="RIGHT" />
+                </Label>
+                <Label name="$(parent)Drops" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="CENTER" horizontalAlignment="RIGHT">
+                    <Anchor point="LEFT" relativeTo="$(parent)Kills" relativePoint="RIGHT" />
+                </Label>
+                <Label name="$(parent)Rate" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="CENTER" horizontalAlignment="RIGHT">
+                    <Anchor point="LEFT" relativeTo="$(parent)Drops" relativePoint="RIGHT" />
+                </Label>
+                <Texture name="$(parent)Check" layer="OVERLAY" textureFile="EsoUI/Art/Miscellaneous/check_icon_64.dds" />
+                <Label name="$(parent)Dash" text="-" />
+            </Controls>
+        </Control>
+
+        <TopLevelControl name="TrophyTrackerWindow" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true">
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" />
+            <Dimensions x="970" y="720" />
+            <OnShow>TrophyTracker.OnWindowShown()</OnShow>
+            <OnMoveStop>TrophyTracker.OnWindowMoved()</OnMoveStop>
+            <Controls>
+                <Backdrop name="$(parent)BG" inherits="ZO_DefaultBackdrop" />
+                <Label name="$(parent)Title" text="Trophy Tracker">
+                    <Anchor point="TOPLEFT" offsetX="25" offsetY="12" />
+                </Label>
+                <Label name="$(parent)Summary">
+                    <Anchor point="LEFT" relativeTo="$(parent)Title" relativePoint="RIGHT" offsetX="20" offsetY="3" />
+                </Label>
+                <Label name="$(parent)Measure" hidden="true" />
+                <Button name="$(parent)Close">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <Dimensions x="28" y="28" />
+                    <Textures normal="EsoUI/Art/Buttons/decline_up.dds" pressed="EsoUI/Art/Buttons/decline_down.dds" mouseOver="EsoUI/Art/Buttons/decline_over.dds" />
+                    <OnClicked>TrophyTracker.ToggleWindow()</OnClicked>
+                </Button>
+                <Control name="$(parent)Headers">
+                    <Anchor point="TOPLEFT" offsetX="15" offsetY="60" />
+                    <Anchor point="TOPRIGHT" offsetX="-15" offsetY="60" />
+                    <Dimensions y="32" />
+                    <Controls>
+                        <Control name="$(parent)Name" inherits="ZO_SortHeader">
+                            <OnInitialized>ZO_SortHeader_Initialize(self, "Trophy", "name", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGameLargeBold")</OnInitialized>
+                            <Anchor point="LEFT" offsetX="10" />
+                        </Control>
+                        <Control name="$(parent)Enemy" inherits="ZO_SortHeader">
+                            <OnInitialized>ZO_SortHeader_Initialize(self, "Enemy", "enemy", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGameLargeBold")</OnInitialized>
+                            <Anchor point="LEFT" relativeTo="$(parent)Name" relativePoint="RIGHT" />
+                        </Control>
+                        <Control name="$(parent)Kills" inherits="ZO_SortHeader">
+                            <OnInitialized>ZO_SortHeader_Initialize(self, "Kills", "kills", ZO_SORT_ORDER_DOWN, TEXT_ALIGN_RIGHT, "ZoFontGameLargeBold")</OnInitialized>
+                            <Anchor point="LEFT" relativeTo="$(parent)Enemy" relativePoint="RIGHT" />
+                        </Control>
+                        <Control name="$(parent)Drops" inherits="ZO_SortHeader">
+                            <OnInitialized>ZO_SortHeader_Initialize(self, "Drops", "drops", ZO_SORT_ORDER_DOWN, TEXT_ALIGN_RIGHT, "ZoFontGameLargeBold")</OnInitialized>
+                            <Anchor point="LEFT" relativeTo="$(parent)Kills" relativePoint="RIGHT" />
+                        </Control>
+                        <Control name="$(parent)Rate" inherits="ZO_SortHeader">
+                            <OnInitialized>ZO_SortHeader_Initialize(self, "Drop Rate", "rate", ZO_SORT_ORDER_DOWN, TEXT_ALIGN_RIGHT, "ZoFontGameLargeBold")</OnInitialized>
+                            <Anchor point="LEFT" relativeTo="$(parent)Drops" relativePoint="RIGHT" />
+                        </Control>
+                        <Control name="$(parent)Collected" inherits="ZO_SortHeader">
+                            <OnInitialized>ZO_SortHeader_Initialize(self, "Collected", "collected", ZO_SORT_ORDER_UP, TEXT_ALIGN_CENTER, "ZoFontGameLargeBold")</OnInitialized>
+                            <Anchor point="LEFT" relativeTo="$(parent)Rate" relativePoint="RIGHT" />
+                        </Control>
+                    </Controls>
+                </Control>
+                <Control name="$(parent)List" inherits="ZO_ScrollList">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Headers" relativePoint="BOTTOMLEFT" offsetY="4" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-15" offsetY="-15" />
+                </Control>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

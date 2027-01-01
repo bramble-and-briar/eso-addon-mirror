@@ -124,7 +124,7 @@ local function SetDemoPaused(paused)
 end
 local function SetDemoEnabled(enabled)
     if A.moving then return end
-    if A.StopGloss then A.StopGloss() end
+    A.StopGloss()
     A.lastVisibleItems = nil
     A.listPeakRows, A.listPeakFooter = nil, nil
     A.demoPausedAt = nil

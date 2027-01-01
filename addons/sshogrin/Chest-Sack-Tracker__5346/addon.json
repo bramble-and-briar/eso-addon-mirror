@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/sshogrin/Chest-Sack-Tracker__5346",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "sshogrin",
+  "canonical_id": "esoui:5346",
+  "category_id": "20",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5346",
+  "deleted": false,
+  "directories": [
+    "ChestAndSackTracker"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5346/",
+  "fingerprint": "0ed3fc66bb93226cae1815b0b05d53462e40bdd155fdddb3844aa0fdd14e564e",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5346",
+  "source_url": "https://www.esoui.com/downloads/info5346-ChestSackTracker.html",
+  "stats": {
+    "downloads": 14,
+    "favorites": 0,
+    "monthly_downloads": 5
+  },
+  "title": "Chest & Sack Tracker",
+  "updated_at": 1798766928000,
+  "version": "1.0.1"
+}

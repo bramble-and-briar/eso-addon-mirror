@@ -12,10 +12,12 @@ local XP_INSET, XP_GLOW, XP_TICK = 14.8, 26.3, 4.8
 local END = 16                  -- the frame goes this far past the outer slots, room for the dragons' heads
 local XP_REACH = 24 + 2 * END   -- how far the experience bar goes past the middle of the outer slots, both together
 local KEY_ROOM = 12.7           -- between a slot and the experience bar, for the key names
+local PAD_ROOM = 4              -- more of it in gamepad mode: buttons are drawn, not written
 local BELOW = 77                -- from the middle of a slot to the bottom of the screen
 local NOTHING_BELOW = 47        -- the same without the experience bar
 local ROW_ROOM = 17             -- between the two rows of skills
 local TICKS = 10
+local PAD_BAR_Y = -25           -- where the game puts its bar in gamepad mode
 
 local made, xp = {}, nil
 local liftPending = false
@@ -174,9 +176,9 @@ function HUD.AddExperienceBar(left, right, scale)
     end
     xp.left, xp.right, xp.width = left, right, nil
     local root, low, back = xp.root, DT_LOW, DL_BACKGROUND
-    local a = Spacer("KeyRoomLeft", left, XP_REACH, KEY_ROOM)
+    local a = Spacer("KeyRoomLeft", left, XP_REACH, KEY_ROOM + (HUD.IsPad() and PAD_ROOM or 0))
     a:SetAnchor(TOP, left, BOTTOM, 0, 0)
-    local b = Spacer("KeyRoomRight", right, XP_REACH, KEY_ROOM)
+    local b = Spacer("KeyRoomRight", right, XP_REACH, KEY_ROOM + (HUD.IsPad() and PAD_ROOM or 0))
     b:SetAnchor(TOP, right, BOTTOM, 0, 0)
     root:SetScale(scale)
     root:ClearAnchors()
@@ -238,20 +240,21 @@ end
 
 -- Raises the skill bar to make room. Measured and corrected a few times, and left alone
 -- when the bar has been moved with the game's own HUD editor.
-function HUD.LiftBar(slot, scale, hasExperience, isOn)
+function HUD.LiftBar(slot, scale, hasExperience, isOn, now)
     if liftPending then return end
     local sv, bar, tries = HUD.sv, ZO_ActionBar1, 0
     local function Step()
         liftPending = false
-        if IsUnitInCombat("player") then return end
+        if IsUnitInCombat("player") and not now then return end
         local valid, point, _, relativePoint, x, y = bar:GetAnchor(0)
         if not valid or point ~= BOTTOM or relativePoint ~= BOTTOM or zo_abs(x) > 1 then return end
-        if zo_abs(y) > 1 and zo_abs(y - (sv.barLift or 0)) > 1 then return end
+        local pad = HUD.IsPad()
+        if zo_abs(y) > 1 and zo_abs(y - (sv.barLift or 0)) > 1 and not (pad and zo_abs(y - PAD_BAR_Y) <= 1) then return end
         local wanted = 0
         if isOn then
             local _, middle = slot:GetCenter()
             if not middle or middle <= 0 then return end
-            wanted = y + (GuiRoot:GetBottom() - middle) - (hasExperience and BELOW or NOTHING_BELOW) * scale
+            wanted = y + (GuiRoot:GetBottom() - middle) - ((hasExperience and BELOW or NOTHING_BELOW) + (pad and PAD_ROOM or 0)) * scale
             wanted = zo_clamp(wanted, -250, 0)
         end
         if zo_abs(wanted - y) <= 1 then return end

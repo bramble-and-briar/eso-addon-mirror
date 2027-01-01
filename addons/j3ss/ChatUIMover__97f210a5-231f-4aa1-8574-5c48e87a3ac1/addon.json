@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/j3ss/ChatUIMover__97f210a5-231f-4aa1-8574-5c48e87a3ac1",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "j3ss.",
+  "canonical_id": "bethesda:97f210a5-231f-4aa1-8574-5c48e87a3ac1",
+  "content_id": "97f210a5-231f-4aa1-8574-5c48e87a3ac1",
+  "deleted": false,
+  "fingerprint": "43156e1a30991be831acad7a0eb3eb83c1392c055a33a6f9a24b16ba520eebf6",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "97f210a5-231f-4aa1-8574-5c48e87a3ac1",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/97f210a5-231f-4aa1-8574-5c48e87a3ac1",
+  "title": "ChatUIMover"
+}

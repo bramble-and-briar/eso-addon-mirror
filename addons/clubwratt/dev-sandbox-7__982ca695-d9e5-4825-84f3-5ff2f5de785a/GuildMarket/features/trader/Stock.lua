@@ -7,7 +7,9 @@
 --
 --   Stock.Attach() -> true or false   the hooks and buttons are placed (now or before)
 --   Stock.Buttons(where, specs)       buttons for one of the game's own groups, added to it at Attach: where is
---                                     "results" (the search results), "sell" or "listings" (those tabs). A spec:
+--                                     "results" (the search results), "headers" (their column headers: what the game
+--                                     has there while the results have no row), "browse", "sell" or "listings" (those
+--                                     tabs). A spec:
 --                                     { button = a word of Input.BUTTONS, name = text or function, shown =
 --                                     function, run = function }, each entered through Guard. A button whose
 --                                     keybind the game's own buttons hold is left out. `shown`
@@ -42,7 +44,9 @@
 --   Stock.Covered()                   true from the cover to its giving back
 --
 -- The cover, of the shared pieces (ui/Cover) and the trader's own. It makes the active list inactive (the results,
--- or the tab's own list), takes the tabs off the shoulders, stops the screen following the stick on the Sell tab, clears the tab's own tooltip, gives back a
+-- or the tab's own list), takes the tabs off the shoulders, stops the screen following the stick on the Sell tab, and
+-- the Browse tab's level slider with the cursor on it (a list made inactive leaves its slider on the stick,
+-- tradinghouse_browse_gamepad.lua:155-169, so left and right on the Market could set his level filter unseen), clears the tab's own tooltip, gives back a
 -- lock already held, and puts seven controls out of sight: the screen, its header, the header's search box, the
 -- tab's own list, the results, the two backgrounds. The header and the tab's list are hidden by their own flags,
 -- since the game's own unlock after a request asks each its own IsHidden before it makes the tabs and the list
@@ -78,8 +82,23 @@
 -- unlock leaves them off: :581-583) and the tab's list and buttons, and the add-on turns no tab of the trader's
 -- while its screen is up.
 --
--- While covered, three things the game does to its own screen are put back after its call (the old add-on stood
+-- The way out. The strip drops a button whose keybind a later one takes and does not bring it back as the later one
+-- goes (zo_keybindstrip.lua:322-344), so a button of the trader's that reaches the strip under the add-on's screen
+-- costs that screen its own, Back first of all, and its press. So for as long as the cover lasts no group the
+-- trader can put there holds a button: each one's entries are set aside as the cover goes on, its list not active,
+-- and are the group's again before a list is made active. Those groups are:
+--   the results', one for each of their focus areas: the rows', and the column headers' (Sort, Back), which the
+--     game takes instead wherever the list has no row (zo_interactivesortfilterlist_gamepad.lua:444-455). It has none
+--     where a page is asked for again inside the game's own telling of that it came (capture/Scan: the first page at
+--     a trader after another was left with an answer on the way, a page out of order, one a purchase moved): the
+--     request empties the list, and the game goes on to make it active (tradinghouse_browseresults_gamepad.lua:200-237)
+--   the tabs', each one's own, whichever is turned to. Turned to from another (the arrival's ToBrowse, the last visit left on the search history), it
+--     comes only once that one has slid out, after the cover went on (tradinghouse_templates_gamepad.lua:135-159)
+--
+-- While covered, four things the game does to its own screen are put back after its call (the old add-on stood
 -- in front of each with a pre-hook):
+--   a tab's fragment's Show   the tab that comes late (above) makes its list active and its control shown: after it,
+--                             the list's own Deactivate, and the control out of sight until the cover goes
 --   LockForInput              the screen locks itself as a request goes out, pushing an empty state onto the
 --                             strip, which would take the add-on's buttons away: after it, the screen's own
 --                             UnlockForInput pops that state again
@@ -95,11 +114,7 @@
 --                             the strip that nobody put on. A search the add-on begins (SearchStore, SearchItem)
 --                             still locks once as it is asked for
 --   ActivateBrowseResults     a page that comes makes the results active, their buttons on the strip and their
---                             cursor on the stick: after it, the results' own Deactivate. The strip drops a button
---                             whose keybind a later one takes, so the results' buttons must never reach it under
---                             the add-on's: for as long as the cover lasts the results' own button group holds no
---                             button (its entries are set aside as the cover goes on, the list not active, and are
---                             the group's again before the list is made active)
+--                             cursor on the stick: after it, the results' own Deactivate
 --   UpdateItemSelectedTooltip a call of it lays out or clears the results' tooltip, which is the tooltip beside the
 --                             add-on's screen: after it, `again()` lays the screen's own out. A page no longer
 --                             reaches it (the selection is unheard, above); the results' own OnHiding and the
@@ -125,8 +140,11 @@ local Stock = {}
 local DEAL_R, DEAL_G, DEAL_B = 1, 0.84, 0.25
 local FRAME_TEMPLATE = "ZO_GamepadWhiteOutlineHighlight"
 local FRAME_INSET = 4
-local GROUPS = { results = "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS", sell = "GAMEPAD_TRADING_HOUSE_SELL",
-  listings = "GAMEPAD_TRADING_HOUSE_LISTINGS" }
+local GROUPS = { results = "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS", browse = "GAMEPAD_TRADING_HOUSE_BROWSE",
+  sell = "GAMEPAD_TRADING_HOUSE_SELL", listings = "GAMEPAD_TRADING_HOUSE_LISTINGS",
+  headers = "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS" }
+local TABS = { "GAMEPAD_TRADING_HOUSE_BROWSE", "GAMEPAD_TRADING_HOUSE_SELL", "GAMEPAD_TRADING_HOUSE_LISTINGS",
+  "GAMEPAD_TRADING_HOUSE_SEARCH_HISTORY", "GAMEPAD_TRADING_HOUSE_NAME_SEARCH_AUTOCOMPLETE" }
 
 local attached = false
 local mine = {}                 -- by group: the add-on's buttons for it, { descriptor, takes }, in the order given
@@ -136,7 +154,8 @@ local wording = false           -- inside the add-on's own writing of the result
 local covered, layAgain = false, nil
 local kept = nil                -- the results' selection callback, set aside while the cover lasts (Unheard)
 local givingBack = false        -- the results made inactive again after a late page of the add-on's own
-local aside, asideCount = {}, 0 -- the results' own buttons, while the cover lasts
+local aside = {}                -- by group of the trader's: its own buttons, while the cover lasts
+local late = nil                -- the tab that came after the cover went on
 local lent = false              -- the screen's lock is set by Lend, for the game's next LockForInput alone
 
 local function Trader()
@@ -187,14 +206,22 @@ local function Take(keybind, group)
   end
 end
 
--- Puts the add-on's buttons of one of the game's own groups into it anew: each but those whose keybind the game's
--- own buttons hold, unless it takes the keybind over. The group is off the strip while it is changed, where it is on it. Under the cover the results'
--- group is set aside and left alone.
-local function Regroup(where)
+local function Group(where)
   local owner = rawget(_G, GROUPS[where])
-  local group = type(owner) == "table" and owner.keybindStripDescriptor or nil
-  local list = mine[where]
-  if not attached or not list or type(group) ~= "table" or (covered and where == "results") then
+  if type(owner) ~= "table" then
+    return nil
+  elseif where == "headers" then
+    return type(owner.headersFocalArea) == "table" and owner.headersFocalArea.keybindDescriptor or nil
+  end
+  return owner.keybindStripDescriptor
+end
+
+-- Puts the add-on's buttons of one of the game's own groups into it anew: each but those whose keybind the game's
+-- own buttons hold, unless it takes the keybind over. The group is off the strip while it is changed, where it is on it. Under the cover the
+-- groups are set aside and left alone.
+local function Regroup(where)
+  local group, list = Group(where), mine[where]
+  if not attached or not list or type(group) ~= "table" or covered then
     return
   end
   local onStrip = KEYBIND_STRIP:HasKeybindButtonGroup(group)
@@ -223,6 +250,12 @@ local function Regroup(where)
   end
   if onStrip then
     KEYBIND_STRIP:AddKeybindButtonGroup(group)
+  end
+end
+
+local function RegroupAll()
+  for where in pairs(mine) do
+    Regroup(where)
   end
 end
 
@@ -274,6 +307,20 @@ local function AfterActivate(trader)
   end
 end
 
+local function AfterTab(fragment)
+  if not covered then
+    return
+  end
+  for i = 1, #TABS do
+    local tab = rawget(_G, TABS[i])
+    if type(tab) == "table" and tab.fragment == fragment then
+      tab:Deactivate()
+      tab.control:SetHidden(true)
+      late = tab
+    end
+  end
+end
+
 local function AfterDeactivate()
   if not covered and not givingBack and onLeft then
     onLeft()
@@ -291,7 +338,8 @@ function Stock.Attach()
     return true
   end
   local trader, results = Trader(), Results()
-  if not trader or not results or type(results.keybindStripDescriptor) ~= "table" or type(results.SetupResultItemRow) ~= "function" then
+  if not trader or not results or type(results.keybindStripDescriptor) ~= "table" or type(results.focusAreas) ~= "table"
+      or type(results.SetupResultItemRow) ~= "function" then
     return false
   end
   attached = true
@@ -303,9 +351,13 @@ function Stock.Attach()
   Events.Hook(results, "UpdateItemSelectedTooltip", "trader: the results' tooltip", AfterTooltip)
   Events.Hook(results, "Deactivate", "trader: the results made inactive", AfterDeactivate)
   Events.Hook(results, "SetEmptyText", "trader: the results' empty text", Word)
-  for where in pairs(mine) do
-    Regroup(where)
+  for i = 1, #TABS do
+    local tab = rawget(_G, TABS[i])
+    if type(tab) == "table" and type(tab.fragment) == "table" then
+      Events.Hook(tab.fragment, "Show", "trader: a tab come", AfterTab)
+    end
   end
+  RegroupAll()
   return true
 end
 
@@ -326,6 +378,7 @@ function Stock.Refresh()
   local results = Results()
   if attached and results and results:IsActive() then
     KEYBIND_STRIP:UpdateKeybindButtonGroup(results.keybindStripDescriptor)
+    KEYBIND_STRIP:UpdateKeybindButtonGroup(Group("headers"))
   end
 end
 
@@ -431,11 +484,31 @@ end
 local function Uncovered()
   Return()
   covered, layAgain = false, nil
+  if late then
+    late.control:SetHidden(false)
+    late = nil
+  end
 end
 
 local function StickBack(trader)
   if Shown() and trader:GetCurrentMode() == ZO_TRADING_HOUSE_MODE_SELL and not DIRECTIONAL_INPUT:IsListening(trader) then
     DIRECTIONAL_INPUT:Activate(trader, trader.control)
+  end
+end
+
+-- The Browse tab's slider under the cursor follows the stick again, where the tab still has it there.
+local function SliderBack(slider)
+  if Shown() and GAMEPAD_TRADING_HOUSE_BROWSE.focusedSlider == slider and slider:GetEnabled() then
+    slider:Activate()
+  end
+end
+
+local function SliderAside(take)
+  local browse = rawget(_G, GROUPS.browse)
+  local slider = type(browse) == "table" and browse.focusedSlider or nil
+  if slider then
+    slider:Deactivate()
+    take(SliderBack, slider)
   end
 end
 
@@ -468,20 +541,45 @@ local function Heard(list)
   list.selectionCallback, kept = kept, nil
 end
 
--- The results' button group emptied in place, and filled again: the game holds the one table.
-local function GroupAside(group)
-  asideCount = #group
-  for i = asideCount, 1, -1 do
-    aside[i], group[i] = group[i], nil
+-- A button group of the trader's emptied in place, and filled again: the game holds the one table. It is changed off
+-- the strip alone (the strip takes a group off by the buttons it holds then, and adds none to a group it has).
+local function OffStrip(group)
+  if KEYBIND_STRIP:HasKeybindButtonGroup(group) then
+    KEYBIND_STRIP:RemoveKeybindButtonGroup(group)
   end
 end
 
 local function GroupBack(group)
-  for i = 1, asideCount do
-    group[i], aside[i] = aside[i], nil
+  local held = aside[group]
+  OffStrip(group)
+  for i = 1, #held do
+    group[i], held[i] = held[i], nil
   end
-  asideCount = 0
-  Regroup("results")
+end
+
+local function GroupAside(take, group)
+  if type(group) ~= "table" then
+    return
+  end
+  local held = aside[group] or {}
+  aside[group] = held
+  OffStrip(group)
+  for i = #group, 1, -1 do
+    held[i], group[i] = group[i], nil
+  end
+  take(GroupBack, group)
+end
+
+-- Every group the trader can put on the strip while the cover lasts (the way out, above).
+local function GroupsAside(take, results)
+  take(RegroupAll)
+  for _, area in ipairs(results.focusAreas) do
+    GroupAside(take, area.keybindDescriptor)
+  end
+  for i = 1, #TABS do
+    local tab = rawget(_G, TABS[i])
+    GroupAside(take, type(tab) == "table" and tab.keybindStripDescriptor or nil)
+  end
 end
 
 function Stock.Cover(take, again)
@@ -500,10 +598,10 @@ function Stock.Cover(take, again)
       GAMEPAD_TOOLTIPS:ClearTooltip(GAMEPAD_LEFT_TOOLTIP)
     end
   end
+  SliderAside(take)
   Unheard(results.list)
   take(Heard, results.list)
-  GroupAside(results.keybindStripDescriptor)
-  take(GroupBack, results.keybindStripDescriptor)
+  GroupsAside(take, results)
   Cover.Header(take, TRADING_HOUSE_GAMEPAD_SCENE, trader.header)
   if trader:GetCurrentMode() == ZO_TRADING_HOUSE_MODE_SELL and DIRECTIONAL_INPUT:IsListening(trader) then
     DIRECTIONAL_INPUT:Deactivate(trader)

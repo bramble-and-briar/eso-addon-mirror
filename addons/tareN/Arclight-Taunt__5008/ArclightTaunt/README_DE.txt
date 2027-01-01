@@ -1,4 +1,4 @@
-ARCLIGHT TAUNT 1.5.0
+ARCLIGHT TAUNT 1.6.0
 Modernes Multi-Target-Taunt-HUD für The Elder Scrolls Online
 Autor: tareN
 Kontakt im Spiel: @uhtareN (PC/EU)
@@ -10,10 +10,11 @@ haben eigene Einträge.
 Flüssige Countdowns, Zielhervorhebung und Bosswarnungen zeigen, was als
 Nächstes Aufmerksamkeit braucht.
 
-Eine kleine Leiste oder ein Kreis am Fadenkreuz zeigt den bestätigten eigenen
-Taunt ohne Zahlen. Die Anzeige ist standardmäßig aus und unter „Tauntstatus am
-Fadenkreuz“ aktivierbar. Optional zeigt ein helles Symbol fehlende Bestätigung
-eines eigenen Taunts an. Aggro und Taunt-Effekt können sich unabhängig ändern.
+Eine kleine Leiste oder ein Kreis am Fadenkreuz zeigt, wie lange dein bestätigter
+Taunt noch hält. Die Anzeige ist standardmäßig aus. Aktiviere sie unter
+"Fadenkreuz" bei "Fadenkreuzanzeige". Ein helles Symbol kann anzeigen, dass
+Arclight deinen Taunt nicht bestätigen kann. Daraus lässt sich nicht ablesen,
+ob der Gegner unter Taunt steht oder sein Ziel gewechselt hat.
 Auch das Symbol ist standardmäßig aus. Neue Konfigurationen starten beim Einschalten mit
 einem mittigen Kreis; die Leiste bleibt wählbar. Die gewählte Form bleibt beim
 Ausschalten erhalten. Gespeicherte Größen und Positionen werden beibehalten.
@@ -45,8 +46,8 @@ Optionales Aufräumen: Nur AddOns/ArclightTaunt vor dem Entpacken des
 neuen Ordners löschen. Alte ungenutzte Dateien können ohne Auswirkung auf das
 Addon liegen bleiben; dieser Schritt entfernt lediglich Reste früherer Versionen.
 /reloadui lädt neue Texturdateien einer laufenden Sitzung nicht zuverlässig nach.
-Einstellungen gelten accountweit und gemeinsam für alle Megaserver. Kampfverläufe,
-Charakterfortschritt und andere serverspezifische Daten werden nicht gespeichert.
+Einstellungen und Profile gelten accountweit auf allen Megaservern.
+Die Statistik wird je Charakter und Megaserver gespeichert.
 
 EINSTELLUNGEN
 ESC > Einstellungen > Erweiterungen > Arclight Taunt
@@ -58,10 +59,24 @@ ESC > Einstellungen > Erweiterungen > Arclight Taunt
 - Fadenkreuz: Anzeigeart, Vorschau, Ausrichthilfe, Größe und Position.
 - Design & Schrift: Balken, Zielhervorhebung, Animationen, Schriften und Farben.
 - Ziele & Markierungen: ESO-Zielmarkierungen, Spielerziele, Boss-Erkennung, Namen und Totenköpfe.
-- Countdown & Bereinigung: Sekundenanzeige, Warnschwellen und Entfernen von Einträgen.
+- Countdown & Bereinigung: Sekundenanzeige, Warnschwellen, Entfernen von Einträgen und Statistik.
+
+TAUNT-STATISTIK
+Unten im Einstellungsmenü siehst du, wie viele Gegner dein Charakter
+verspottet hat und wie viele davon ESO als Bosse erkannt hat. Jeder Gegner
+zählt einmal pro Kampf, auch nach einem Re-Taunt. Erkannte Spielerziele,
+Begleiter-Taunts und Vorschauen zählen nicht.
+
+Das Datum darunter zeigt den ersten Start mit dieser Funktion auf dem
+Charakter oder den letzten Reset. Unter „Countdown & Bereinigung“ kannst
+du die Statistik für alle Charaktere pausieren und ausblenden. Die Werte
+bleiben dabei erhalten. „Statistik zurücksetzen“ löscht nach Bestätigung
+nur die beiden Zähler des aktuellen Charakters und setzt das Datum auf heute.
+Ein Profilwechsel und „Standardwerte“ lassen die Statistik unverändert.
 
 PROFILE
-Beim Update werden deine bisherigen Einstellungen zum Profil „Standard“.
+Beim ersten Umstieg von einer Version ohne Profile werden deine bisherigen
+Einstellungen zum Profil "Standard".
 Mit „Erstellen“ speicherst du deine aktuellen Einstellungen unter einem neuen
 Namen und aktivierst das Profil. Änderungen gehören automatisch zum aktiven
 Profil. ESO schreibt sie wie gewohnt beim Neuladen der Benutzeroberfläche
@@ -91,8 +106,8 @@ ausgeschaltet blasser. Ein Klick ändert die Einstellung ohne Auswahlmenü.
 „Vorschau anzeigen“ startet einen simulierten Kampf. In der Pause stehen die
 Timer still und es erscheinen keine neuen Gegner. Beim Fortsetzen läuft die
 Vorschau ab derselben Stelle weiter. Die Gegnerzahl passt zur Listenkapazität,
-die Taunts starten versetzt. Die Listenvorschau erzeugt
-selbst keine Bossbanner. Ein bestätigter neuer eigener Taunt beendet laufende
+die Taunts starten versetzt. Die Listenvorschau löst keine Bosswarnungen aus.
+Ein bestätigter neuer eigener Taunt beendet laufende
 Listen-, Fadenkreuz- und Warnvorschauen, damit echte Kampfdaten übernehmen.
 
 Die helle Balkenspur verändert die leere schmale Leiste; die Zeileneinfärbung
@@ -129,8 +144,11 @@ Eigene Warnfarben lassen sich unter „Design & Schrift“ aktivieren.
 Sie gelten für Liste, Fadenkreuz und Bossbanner. Die Arclight-Farben bleiben
 Standard; Timertext wird bei Bedarf für dunkle Flächen aufgehellt.
 
-Beobachtete ESO-Zielmarkierungen stehen getrennt vom Boss-Schädel neben dem
-Namen. Änderungen nutzen direkte Zielzuordnung oder einen eindeutig passenden
+Bei voller Liste haben lebende Gegner Vorrang vor bestätigten Toten.
+„+N weitere“ zeigt, wie viele Gegner keinen Platz mehr in der Liste haben.
+
+ESO-Zielmarkierungen erscheinen neben den Namen in Liste und Bossbannern.
+Änderungen nutzen direkte Zielzuordnung oder einen eindeutig passenden
 aktiven eigenen Taunt mit bekannter Start- und Endzeit. Bei Unsicherheit bleibt
 die letzte Beobachtung erhalten. Neuvergabe entfernt das Symbol nur beim
 bisherigen Besitzer. Änderungen außerhalb des Blickfelds benötigen eine erneute
@@ -145,19 +163,24 @@ der Taunt-Timer läuft weiter.
 BOSSWARNUNGEN
 In der Standardpalette warnt Türkis vor dem Ablauf eines erkannten Bosstaunts, standardmäßig
 2,5 Sekunden vorher. Rot warnt nach Ablauf. Beide Banner können gleichzeitig
-eigene betroffene Bosse zusammenfassen. Re-Taunt oder erkannter Tod entfernt
-den jeweiligen Boss aus seiner Warnung. Angeheftete abgelaufene Bosse stehen
-vor angehefteten aktiven Bossen.
+erscheinen. Jedes nennt bis zu zwei Gegner in der Reihenfolge des Ablaufs.
++N steht für weitere betroffene Gegner. Nach einem erneuten Taunt oder
+bestätigten Tod verschwindet der Boss aus der Warnung. Bei angehefteten
+Bossen stehen abgelaufene Taunts zuerst. Ist die Liste voll, haben lebende
+Gegner Vorrang vor besiegten.
 
 Warntöne lassen sich für Ablauf, Frühwarnung, beides oder keines aktivieren.
 Der Frühwarnton ist standardmäßig aus; Duell-Grenzwarnung ist vorausgewählt.
 Bei Ablauf ist Duellbeginn vorausgewählt. Sichtbare und unmittelbar anstehende
 Ablaufwarnungen haben Tonvorrang; unterdrückte Frühtöne werden nicht nachgeholt.
 
-„Warnablauf testen“ steht oben im Reiter „Bosswarnungen“. Der Test zeigt
-Frühwarnung, Ablauf und danach beide Banner. Das Ablaufbanner erscheint im Test
-auch bei deaktivierter Anzeige im Kampf. Die Frühwarnung und die Töne richten
-sich nach deinen Einstellungen. Über „Warnablauf stoppen“ beendest du die Testfolge.
+Mit "Warnablauf testen" unter "Bosswarnungen" siehst du das Ablaufbanner auch
+dann, wenn es im Kampf ausgeschaltet ist. Mit Frühwarnung siehst du zunächst
+zwei Bosse. Ein simulierter Re-Taunt entfernt einen davon. Der andere läuft
+ab, kurz darauf erscheinen weitere Frühwarnungen unter dem roten Banner.
+Mit aktiver Zielhervorhebung erscheint der Name des anvisierten Bosses hellblau.
+Die Töne richten sich nach deinen Einstellungen. Mit "Warnablauf stoppen"
+beendest du den Test.
 Echte Warnungen haben Vorrang. Die Tauntliste lässt sich ausblenden, während
 konfigurierte Bossbanner und Sounds weiterarbeiten. Die Vorschau kann eine
 ausgeblendete Liste zur Einrichtung weiterhin anzeigen.

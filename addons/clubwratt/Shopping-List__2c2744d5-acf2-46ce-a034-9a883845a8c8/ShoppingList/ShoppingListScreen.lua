@@ -4,7 +4,8 @@
 -- its catalog. Two lists on one screen: the lists by name (the main list), and one list's entries.
 -- Typing is slow on a gamepad, so entries come in through the API, the trader's Add to List and
 -- the Shopping Lists prompt's Add this search; here the player picks the active list, makes and
--- deletes lists, and removes entries, items and saved searches alike.
+-- deletes lists, and removes entries, items and saved searches alike. Left on the D-pad puts an
+-- entry on the Short List or takes it off, and the Short List has a row of its own after the lists.
 local SL = ShoppingList
 local Store = SL.Store
 local Screen = {}
@@ -13,6 +14,21 @@ Screen.SCENE_NAME = "shoppingListGamepad"
 Screen.CONTROL_NAME = "ShoppingList_GamepadTopLevel"
 local TEMPLATE = "ZO_GamepadMenuEntryTemplate"
 local SEARCH_ICON = "EsoUI/Art/Miscellaneous/Gamepad/gp_icon_search_64.dds"   -- the game's own search icon
+
+-- Left on the D-pad as a button of the strip, as the game's zone story has it
+-- (worldmapzonestory_gamepad.lua:238, bindings.xml:673): the list itself moves by up and down alone.
+local SHORT_LIST_KEY = "UI_SHORTCUT_INPUT_LEFT"
+local SHORT_LIST_HELP = "D-pad Left on an entry of any list puts it here, or takes it off."
+
+---The Short List view's instructions: how things get on it and, where an add-on here can search it
+---by itself, where that is switched on.
+local function ShortListHelp()
+    local searcher = SL.state.shortListSearch
+    if not searcher then
+        return SHORT_LIST_HELP
+    end
+    return SL.Fmt("%s\n%s can search it by itself at each trader: %s, in its settings.", SHORT_LIST_HELP, searcher.addOnName, searcher.settingName)
+end
 
 local ListScreen = ZO_Gamepad_ParametricList_Screen:Subclass()
 
@@ -30,6 +46,11 @@ end
 ---@return boolean the entries of one list are shown
 function ListScreen:InEntries()
     return self.viewingListId ~= nil
+end
+
+---@return boolean the entries shown are the Short List's
+function ListScreen:InShortList()
+    return self.viewingListId == SL.SHORT_LIST_ID
 end
 
 ---The row under the cursor of the list shown.
@@ -62,17 +83,31 @@ function ListScreen:InitializeKeybindStripDescriptors()
                 if self:InEntries() then
                     return true
                 end
-                return target.listId ~= SL.GetActiveListId()
+                return target.listId ~= SL.GetActiveListId() and target.listId ~= SL.SHORT_LIST_ID
             end,
             callback = SL.Guard("ScreenSecondary", function()
                 local target = self:Target()
-                if self:InEntries() and target.searchId then
+                if self:InShortList() then
+                    Store.ToggleShort(target.entry)
+                elseif self:InEntries() and target.searchId then
                     SL.RemoveSearch(target.searchId, self.viewingListId)
                 elseif self:InEntries() then
                     SL.RemoveItem(target.itemLink, self.viewingListId)
                 else
                     SL.SetActiveList(target.listId)
                 end
+                self:Rebuild()
+            end),
+        },
+        {
+            name = function()
+                local target = self:Target()
+                return target and target.entry and Store.IsShort(target.entry) and "Remove from Short List" or "Add to Short List"
+            end,
+            keybind = SHORT_LIST_KEY,
+            visible = function() return self:InEntries() and self:Target() ~= nil end,
+            callback = SL.Guard("ScreenShortList", function()
+                Store.ToggleShort(self:Target().entry)
                 self:Rebuild()
             end),
         },
@@ -89,7 +124,7 @@ function ListScreen:InitializeKeybindStripDescriptors()
             -- Only an empty list can be deleted here, so no confirmation is needed and no entry is lost by a slip.
             name = "Delete List",
             keybind = "UI_SHORTCUT_RIGHT_STICK",
-            visible = OnLists(function(target) return target.count == 0 end),
+            visible = OnLists(function(target) return target.count == 0 and target.listId ~= SL.SHORT_LIST_ID end),
             callback = SL.Guard("ScreenDeleteList", function()
                 SL.DeleteList(self:Target().listId)
                 self:Rebuild()
@@ -110,6 +145,9 @@ function ListScreen:InitializeKeybindStripDescriptors()
 end
 
 function ListScreen:RefreshHeader()
+    local inShortList = self:InShortList()
+    self.headerData.titleText = inShortList and Store.ShortList().name or SL.displayName
+    self.headerData.messageText = inShortList and ShortListHelp() or nil
     if self.header then
         ZO_GamepadGenericHeader_Refresh(self.header, self.headerData)
     end
@@ -118,11 +156,19 @@ end
 function ListScreen:BuildLists()
     local list = self:GetMainList()
     list:Clear()
-    for _, info in ipairs(SL.GetLists()) do
+    local lists = SL.GetLists()
+    for _, info in ipairs(lists) do
         local total = info.count + info.searchCount
         local text = SL.Fmt("%s (%d)%s", info.name, total, info.isActive and " - active" or "")
         local entry = ZO_GamepadEntryData:New(text)
         entry.listId, entry.count = info.id, total
+        list:AddEntry(TEMPLATE, entry)
+    end
+    -- After the lists, so the row the screen opens on stays the first list's.
+    local short = Store.ShortList()
+    if #lists > 0 or #short.entries > 0 then
+        local entry = ZO_GamepadEntryData:New(SL.Starred(SL.Fmt("%s (%d)", short.name, #short.entries), true))
+        entry.listId, entry.count = SL.SHORT_LIST_ID, #short.entries
         list:AddEntry(TEMPLATE, entry)
     end
     list:SetNoItemText("No lists yet: New List makes one.")
@@ -135,19 +181,24 @@ function ListScreen:BuildEntries()
     local held = Store.List(self.viewingListId)
     for _, entry in ipairs(held and held.entries or {}) do
         local data
+        local isShort = Store.IsShort(entry)
         if entry.query then
-            data = ZO_GamepadEntryData:New(SL.Fmt("Search: %s", tostring(entry.label)), SEARCH_ICON)
+            data = ZO_GamepadEntryData:New(SL.Starred(SL.Fmt("Search: %s", tostring(entry.label)), isShort), SEARCH_ICON)
             data.searchId = entry.queryId
         else
             local name = zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(entry.itemLink))
-            local text = entry.maxPrice and SL.Fmt("%s (at most %s)", name, ZO_CommaDelimitNumber(entry.maxPrice)) or name
-            data = ZO_GamepadEntryData:New(text, GetItemLinkIcon(entry.itemLink))
+            -- The Short List's own entries hold no price: it is the holding list's.
+            local priced = self:InShortList() and Store.Holder(entry) or entry
+            local text = priced.maxPrice and SL.Fmt("%s (at most %s)", name, ZO_CommaDelimitNumber(priced.maxPrice)) or name
+            data = ZO_GamepadEntryData:New(SL.Starred(text, isShort), GetItemLinkIcon(entry.itemLink))
             data.itemLink = entry.itemLink
             data:SetNameColors(data:GetColorsBasedOnQuality(GetItemLinkDisplayQuality(entry.itemLink) or 0))
         end
+        data.entry = entry
         list:AddEntry(TEMPLATE, data)
     end
-    list:SetNoItemText("This list is empty: add items at a guild trader's search results, or a search with L3 at a trader.")
+    list:SetNoItemText(self:InShortList() and "Nothing on the Short List yet."
+        or "This list is empty: add items at a guild trader's search results, or a search with L3 at a trader.")
     list:Commit()
 end
 
@@ -165,6 +216,7 @@ end
 function ListScreen:OpenEntries(listId)
     self.viewingListId = listId
     self:BuildEntries()
+    self:RefreshHeader()
     self:SetCurrentList(self.entriesList)
     self:RefreshKeybinds()
 end
@@ -172,6 +224,7 @@ end
 function ListScreen:ShowLists()
     self.viewingListId = nil
     self:BuildLists()
+    self:RefreshHeader()
     self:SetCurrentList(self:GetMainList())
     GAMEPAD_TOOLTIPS:ClearTooltip(GAMEPAD_RIGHT_TOOLTIP)
     self:RefreshKeybinds()

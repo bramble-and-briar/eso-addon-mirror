@@ -1,5 +1,18 @@
 [SIZE="4"][B]LibTimsUtilities Changelog[/B][/SIZE]
 
+[SIZE="2"][B]1.2.0[/B][/SIZE]
+
+[LIST]
+[*]Improved guided-test progress tracking so interrupted review tests can resume at the correct step.
+[*]Record when review testing is in progress or complete, alongside the review and API version.
+[*]Preserve malformed diagnostic data and report problems instead of silently replacing or removing it.
+[*]Large numbers no longer show needless zeros: 1,500,000 is now 1.5m instead of 1.50m, and 999,960 is 1m instead of 1000k.
+[*]Escape and the cursor key now close the icon picker.
+[*]For addon devs: the functions are now sorted into groups, such as Messages, Text and Geometry. The old names still work, but only for now.
+[*]For addon devs: added a confirmation window, cleaning and shortening of text, comparing of tables, and a check for whether a bank, store, fence or the inventory is open.
+[*]For addon devs: added a queue that combines refreshes, text matching with wildcards, moving selected entries in a list, and snapping a panel to other panels.
+[/LIST]
+
 [SIZE="2"][B]1.1.0[/B][/SIZE]
 
 [LIST]

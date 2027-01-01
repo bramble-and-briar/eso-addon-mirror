@@ -49,11 +49,11 @@ local function GetProfileControls()
                 local destination = this.GetSettingsProfile()
                 local source = this.GetSavedAccountProfiles()[selected]
                 if source == nil then
-                    this.Utils.UserError("The selected source profile is no longer available.", "Profile Copy")
+                    LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "The selected source profile is no longer available.", "Profile Copy")
                     return
                 end
                 if source.trackedRules == destination.trackedRules then
-                    this.Utils.UserError("Choose a different source profile.", "Profile Copy")
+                    LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "Choose a different source profile.", "Profile Copy")
                     return
                 end
                 ZO_Dialogs_ShowDialog("InventoryCompanion_CONFIRM_PROFILE_COPY",
@@ -144,82 +144,71 @@ local function RegisterTTCDialogs()
     }
     for action, dialog in pairs(dialogs) do
         local selected = dialog
-        ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_CONFIRM_TTC_" .. string.upper(action), {
-            gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
-            title = { text = selected[1] },
-            mainText = { text = selected[2] },
-            buttons = {
-                { text = "Yes", callback = function()
-                    this.TamrielTradeCentre[selected[3]]()
-                    this.RefreshProfileSettings()
-                end },
-                { text = "No" },
-            },
+        LibTimsUtilities.RegisterConfirmation("InventoryCompanion_CONFIRM_TTC_" .. string.upper(action), {
+            title = selected[1],
+            text = selected[2],
+            confirmText = "Yes",
+            onConfirm = function()
+                this.TamrielTradeCentre[selected[3]]()
+                this.RefreshProfileSettings()
+            end,
+            declineText = "No",
         })
     end
 end
 
 local function RegisterProfileCopyDialog()
-    ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_CONFIRM_PROFILE_COPY", {
-        gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
-        title = { text = "Replace Full Profile" },
-        mainText = { text = function(dialog)
+    LibTimsUtilities.RegisterConfirmation("InventoryCompanion_CONFIRM_PROFILE_COPY", {
+        title = "Replace Full Profile",
+        text = function(data)
             return "Replace the "
                 .. (this.character.useCharacterItemList and "current character" or "shared account")
-                .. " profile with " .. dialog.data.source
+                .. " profile with " .. data.source
                 .. "?\nAll destination settings, items and groups will be replaced. This cannot be undone."
-        end },
-        buttons = {
-            { text = "Replace", callback = function(dialog)
-                assert(dialog.data.destination == this.GetSettingsProfile(), "Profile copy destination changed")
-                if this.CopyProfile(dialog.data.source) then
-                    this.RefreshProfileSettings()
-                    this.Utils.UserMessage("Full profile replaced.", "Profile Copy")
-                else
-                    this.Utils.UserError("Source profile is unavailable or invalid.", "Profile Copy")
-                end
-            end },
-            { text = SI_DIALOG_CANCEL },
-        },
+        end,
+        confirmText = "Replace",
+        onConfirm = function(data)
+            assert(data.destination == this.GetSettingsProfile(), "Profile copy destination changed")
+            if this.CopyProfile(data.source) then
+                this.RefreshProfileSettings()
+                LibTimsUtilities.Messages.UserMessage(this.LibraryRegistration, "Full profile replaced.", "Profile Copy")
+            else
+                LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "Source profile is unavailable or invalid.", "Profile Copy")
+            end
+        end,
     })
 end
 
 local function RegisterFCOTestGroupDialogs()
-    ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_CONFIRM_ADD_FCO_TEST_GROUPS", {
-        gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
-        title = { text = "Add FCO Test Groups" },
-        mainText = { text = "This will add the Deconstruct, Sell to vendor and Sell at guild store test FCO groups to the current profile. They will be non-hidden, shown in the tracker for the backpack only, grouped, with notifications off, and included at the top of AutoCategory Priority and Display in every container. Existing group edits will be preserved. AutoCategory will not be enabled globally. Continue?" },
-        buttons = {
-            { text = "Yes", callback = function()
-                this.FCOItemSaver.AddTestGroups()
-                this.RefreshProfileSettings()
-            end },
-            { text = "No" },
-        },
+    LibTimsUtilities.RegisterConfirmation("InventoryCompanion_CONFIRM_ADD_FCO_TEST_GROUPS", {
+        title = "Add FCO Test Groups",
+        text = "This will add the Deconstruct, Sell to vendor and Sell at guild store test FCO groups to the current profile. They will be non-hidden, shown in the tracker for the backpack only, grouped, with notifications off, and included at the top of AutoCategory Priority and Display in every container. Existing group edits will be preserved. AutoCategory will not be enabled globally. Continue?",
+        confirmText = "Yes",
+        onConfirm = function()
+            this.FCOItemSaver.AddTestGroups()
+            this.RefreshProfileSettings()
+        end,
+        declineText = "No",
     })
-    ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_CONFIRM_ADD_FCO_OVERLAP_GROUPS", {
-        gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
-        title = { text = "Add Overlapping FCO Test Groups" },
-        mainText = { text = "This adds real custom groups for each enabled FCO marker, plus mixed name/marker, multiple-marker and negative-marker tests where the required markers are available. Existing groups and edits are preserved. Continue?" },
-        buttons = {
-            { text = "Yes", callback = function()
-                this.FCOItemSaver.AddOverlappingTestGroups()
-                this.RefreshProfileSettings()
-            end },
-            { text = "No" },
-        },
+    LibTimsUtilities.RegisterConfirmation("InventoryCompanion_CONFIRM_ADD_FCO_OVERLAP_GROUPS", {
+        title = "Add Overlapping FCO Test Groups",
+        text = "This adds real custom groups for each enabled FCO marker, plus mixed name/marker, multiple-marker and negative-marker tests where the required markers are available. Existing groups and edits are preserved. Continue?",
+        confirmText = "Yes",
+        onConfirm = function()
+            this.FCOItemSaver.AddOverlappingTestGroups()
+            this.RefreshProfileSettings()
+        end,
+        declineText = "No",
     })
-    ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_CONFIRM_FCO_TURN_OFF", {
-        gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
-        title = { text = "Turn Off FCO Integration" },
-        mainText = { text = "This turns off FCO ItemSaver integration. Custom groups containing FCO marker matches will be deleted from all profiles. Affected built-in groups will be restored to their defaults, including display and participation settings; their AutoCategory positions will be kept. Re-enabling requires rebuilding deleted groups.\n\nYou could suspend the integration instead, which marks the groups inactive without deleting them. Do you want to proceed?" },
-        buttons = {
-            { text = "Yes, delete my groups", callback = function()
-                this.FCOItemSaver.TurnOff()
-                this.RefreshProfileSettings()
-            end },
-            { text = "No" },
-        },
+    LibTimsUtilities.RegisterConfirmation("InventoryCompanion_CONFIRM_FCO_TURN_OFF", {
+        title = "Turn Off FCO Integration",
+        text = "This turns off FCO ItemSaver integration. Custom groups containing FCO marker matches will be deleted from all profiles. Affected built-in groups will be restored to their defaults, including display and participation settings; their AutoCategory positions will be kept. Re-enabling requires rebuilding deleted groups.\n\nYou could suspend the integration instead, which marks the groups inactive without deleting them. Do you want to proceed?",
+        confirmText = "Yes, delete my groups",
+        onConfirm = function()
+            this.FCOItemSaver.TurnOff()
+            this.RefreshProfileSettings()
+        end,
+        declineText = "No",
     })
     for action, dialog in pairs({
         Enable = { "Enable FCO Integration", "This will turn on FCO ItemSaver integration. Once this is on, you will be able to add marker conditions to your groups. You can then:\n\n- Show them in the item tracker\n- Have them notified in chat or on the HUD\n- Organise your inventory using your FCO markers (if you also use AutoCategory)", "Enable" },
@@ -227,29 +216,24 @@ local function RegisterFCOTestGroupDialogs()
         Resume = { "Resume FCO Integration", "Resume FCO ItemSaver matching? FCO ItemSaver must be loaded and ready.", "Resume" },
     }) do
         local actionDialog = dialog
-        ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_CONFIRM_FCO_" .. string.upper(action), {
-            gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
-            title = { text = actionDialog[1] },
-            mainText = { text = actionDialog[2] },
-            buttons = {
-                { text = "Yes", callback = function()
-                    this.FCOItemSaver[actionDialog[3]]()
-                    this.RefreshProfileSettings()
-                end },
-                { text = "No" },
-            },
+        LibTimsUtilities.RegisterConfirmation("InventoryCompanion_CONFIRM_FCO_" .. string.upper(action), {
+            title = actionDialog[1],
+            text = actionDialog[2],
+            confirmText = "Yes",
+            onConfirm = function()
+                this.FCOItemSaver[actionDialog[3]]()
+                this.RefreshProfileSettings()
+            end,
+            declineText = "No",
         })
     end
-    ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_CONFIRM_CLEAR_DIAGNOSTICS", {
-        gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
-        title = { text = "Clear Diagnostic Log" },
-        mainText = { text = "Clear all saved diagnostic events, samples, test reports, release-suite result, session history, and protected tracker evidence? Archive any evidence you need first. This cannot be undone." },
-        buttons = {
-            { text = "Clear", callback = function()
-                this.DiagnosticLog.Clear()
-            end },
-            { text = SI_DIALOG_CANCEL },
-        },
+    LibTimsUtilities.RegisterConfirmation("InventoryCompanion_CONFIRM_CLEAR_DIAGNOSTICS", {
+        title = "Clear Diagnostic Log",
+        text = "Clear all saved diagnostic events, samples, test reports, release-suite result, session history, and protected tracker evidence? Archive any evidence you need first. This cannot be undone.",
+        confirmText = "Clear",
+        onConfirm = function()
+            this.DiagnosticLog.Clear()
+        end,
     })
 end
 
@@ -364,7 +348,7 @@ function this.CreateSettingsPanel()
     RegisterTTCDialogs()
     RegisterFCOTestGroupDialogs()
     local LAM = LibAddonMenu2
-    local panelName = this.Utils.DisplayName()
+    local panelName = this.DisplayName
 
     local panelData = {
         type = "panel",
@@ -645,7 +629,7 @@ function this.CreateSettingsPanel()
                     getFunc = function() return tostring(this.accountWide.ttcIntegration[key]) end,
                     setFunc = function(value)
                         if not this.TamrielTradeCentre.SetThreshold(key, tonumber(value)) then
-                            this.Utils.UserWarning("Invalid TTC threshold; the previous value was retained.")
+                            LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Invalid TTC threshold; the previous value was retained.")
                         end
                         this.RefreshSettingsPanel()
                     end,

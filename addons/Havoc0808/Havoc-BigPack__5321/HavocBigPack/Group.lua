@@ -10,7 +10,7 @@ local gold={.94,.76,.39,1}
 
 local function tr(de,en) return HavocBigPack.Locale.IsGerman() and de or en end
 local function rect(c,p,x,y,w,h)
-    c:ClearAnchors();c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y);c:SetDimensions(w,h)
+    c:ClearAnchors();if p==GuiRoot then HavocBigPack.StableUI.Anchor(c,TOPLEFT,p,TOPLEFT,x,y) else c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y) end;c:SetDimensions(w,h)
 end
 local function box(parent,x,y,w,h,color,edge)
     local c=WM:CreateControl(nil,parent,CT_BACKDROP);rect(c,parent,x,y,w,h)
@@ -37,10 +37,10 @@ local function createMember()
 end
 local function position()
     local scale=math.max(.6,math.min(2.5,settings.scale/100))
-    local sw,sh=GuiRoot:GetWidth(),GuiRoot:GetHeight()
+    local sw,sh=HavocBigPack.StableUI.Width(),HavocBigPack.StableUI.Height()
     settings.x=math.max(0,math.min(settings.x or 34,sw-layoutWidth*scale))
     settings.y=math.max(25,math.min(settings.y or 230,sh-layoutHeight*scale))
-    root:ClearAnchors();root:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,settings.x,settings.y);root:SetScale(scale)
+    root:ClearAnchors();HavocBigPack.StableUI.Anchor(root,TOPLEFT,GuiRoot,TOPLEFT,settings.x,settings.y);HavocBigPack.StableUI.SetScale(root,scale)
     root:SetDimensions(layoutWidth,layoutHeight)
     rect(grip,root,0,-24,layoutWidth,22)
 end
@@ -127,16 +127,16 @@ local function loaded(_,name)
     if name~=ADDON then return end
     EM:UnregisterForEvent(ADDON.."Group",EVENT_ADD_ON_LOADED)
     settings=HavocBigPack.NewWorldSavedVars("HavocBigPackGroupSettings",1,nil,{enabled=true,scale=100})
-    root=WM:CreateTopLevelWindow(ADDON.."Group")
+    root=HavocBigPack.StableUI.Create(WM,ADDON.."Group")
     root:SetMouseEnabled(false);root:SetHidden(true);root:SetDrawLayer(DL_OVERLAY)
     grip=box(root,0,-24,WIDTH,22,{.14,.026,.032,.97})
     local title=label(grip,5,0,WIDTH-10,22,"ZoFontGameSmall",gold,TEXT_ALIGN_CENTER)
     title:SetAnchorFill(grip);title:SetText(tr("Gruppe – Ziehen / Mausrad","Group – Drag / Mouse wheel"))
     grip:SetHandler("OnMouseDown",function(_,key)
         if key~=MOUSE_BUTTON_INDEX_LEFT then return end
-        local x,y=GetUIMousePosition();drag={dx=x-root:GetLeft(),dy=y-root:GetTop()}
+        local x,y=HavocBigPack.StableUI.Mouse();drag={dx=x-HavocBigPack.StableUI.Left(root),dy=y-HavocBigPack.StableUI.Top(root)}
         grip:SetHandler("OnUpdate",function()
-            if drag then local mx,my=GetUIMousePosition();settings.x=mx-drag.dx;settings.y=my-drag.dy;position() end
+            if drag and not IsInGamepadPreferredMode() then local mx,my=HavocBigPack.StableUI.Mouse();settings.x=mx-drag.dx;settings.y=my-drag.dy;position() end
         end)
     end)
     grip:SetHandler("OnMouseUp",stop)

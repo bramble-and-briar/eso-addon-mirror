@@ -81,6 +81,7 @@ end
 -- All slots at the same distance: quickslot, the companion's ultimate while one is with you,
 -- the five skills, your ultimate. The game leaves gaps for its weapon swap button and before
 -- the ultimate. Same anchor points as the game's, so that it can place them again.
+local PlaceSwapButton
 local function PlaceSlots()
     local first, ultimate = ZO_ActionBar_GetButton(FRONT_FIRST), ZO_ActionBar_GetButton(ULTIMATE)
     local quickslot = ZO_ActionBar_GetButton(nil, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
@@ -95,6 +96,18 @@ local function PlaceSlots()
     if companion then companion:ApplyAnchor(first.slot, SLOT_GAP, true) end
     quickslot:ApplyAnchor(hasCompanion and companion.slot or first.slot, SLOT_GAP, true)
     ultimate:ApplyAnchor(ZO_ActionBar_GetButton(FRONT_LAST).slot, SLOT_GAP)
+    PlaceSwapButton(before * step - width / 2 + 2 * step + SLOT / 2)
+end
+
+-- On the badge, but hung on the bar itself: at a change of mode the game hangs its slots on this
+-- button again, and it must not hang on one of them in turn.
+function PlaceSwapButton(x)
+    local button = ZO_ActionBar1:GetNamedChild("WeaponSwap")
+    if not button then return end
+    button:SetAlpha(0)
+    button:SetDimensions(BADGE, BADGE)
+    button:ClearAnchors()
+    button:SetAnchor(CENTER, ZO_ActionBar1, CENTER, x, -7 - SLOT / 2 - 8.5)
 end
 
 -- Weapon swap: a small bronze badge between the two rows, with the number of the bar in
@@ -143,17 +156,115 @@ local function PlaceSwapBadge()
     end
     badge:ClearAnchors()
     badge:SetAnchor(CENTER, middle.slot, TOP, 0, -8.5) -- half of the room between the rows
-    button:SetAlpha(0)
-    button:SetDimensions(BADGE, BADGE)
-    button:ClearAnchors()
-    button:SetAnchor(TOPLEFT, badge, TOPLEFT, 0, 0)
     button:SetDrawTier(DT_HIGH)
     UpdateBadge()
 end
 
-local function StyleBar()
+-- Gamepad mode has larger slots, frames of its own and other key names. Ours keep one size and
+-- one look in both modes, so everything that hangs on the slots fits.
+local ICON = 47
+local dressed, keyNames = {}, {}
+local PAD_ART = { "Backdrop", "Frame", "FillAnimationLeft", "FillAnimationRight", "LeftKeybind", "RightKeybind", "CooldownEdge" }
+
+function HUD.QuietPadArt(button)
+    for _, name in ipairs(PAD_ART) do
+        local piece = button.slot:GetNamedChild(name)
+        if piece then piece:SetAlpha(0) end
+    end
+end
+
+-- The game's short bounce after each skill, for our size: shrink, grow, back.
+local function SetBounce(button)
+    for timeline, small in pairs({ [button.bounceAnimation or false] = 0.9, [button.iconBounceAnimation or false] = 0.8 }) do
+        if timeline then
+            for i, sizes in ipairs({ { 1, small }, { small, 1.1 }, { 1.1, 1 } }) do
+                local step = timeline:GetAnimation(i)
+                step:SetStartAndEndWidth(ICON * sizes[1], ICON * sizes[2])
+                step:SetStartAndEndHeight(ICON * sizes[1], ICON * sizes[2])
+            end
+        end
+    end
+end
+
+-- The two keys that make up an ultimate: both shoulder buttons, for the companion both sticks.
+local function PairName(button, companion)
+    local label = keyNames[button]
+    local show = HUD.IsPad() and (not ZO_Keybindings_ShouldShowGamepadKeybind or ZO_Keybindings_ShouldShowGamepadKeybind())
+    if not label then
+        if not (show and ZO_Keybindings_GenerateIconKeyMarkup) then return end
+        label = WINDOW_MANAGER:CreateControl("BlackmoonHerald" .. button.slot:GetName() .. "Keys", button.slot, CT_LABEL)
+        label:SetFont("$(GAMEPAD_MEDIUM_FONT)|12|soft-shadow-thin")
+        label:SetDimensions(SLOT + SLOT_GAP, 22)
+        label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+        label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        label:SetAnchor(TOP, button.slot, BOTTOM, 0, -3)
+        label:SetMouseEnabled(false)
+        label:SetDrawTier(DT_HIGH)
+        local left, right = KEY_GAMEPAD_LEFT_SHOULDER, KEY_GAMEPAD_RIGHT_SHOULDER
+        if companion then left, right = KEY_GAMEPAD_LEFT_STICK, KEY_GAMEPAD_RIGHT_STICK end
+        label:SetText(ZO_Keybindings_GenerateIconKeyMarkup(left, 180) .. ZO_Keybindings_GenerateIconKeyMarkup(right, 180))
+        keyNames[button] = label
+    end
+    label:SetHidden(not show)
+    if button.buttonText then button.buttonText:SetHidden(show) end
+end
+
+local function SizeForPad(button)
+    if not (HUD.sv.bar and HUD.IsPad()) then return end
+    local slot = button.slot
+    slot:SetDimensions(SLOT, SLOT)
+    local card, icon = button.flipCard or slot:GetNamedChild("FlipCard"), button.icon or slot:GetNamedChild("Icon")
+    if card then card:SetDimensions(ICON, ICON) end
+    if icon and card then icon:SetDimensions(ICON, ICON) end
+    HUD.QuietPadArt(button)
+    if button.buttonText then
+        button.buttonText:SetFont("$(GAMEPAD_MEDIUM_FONT)|12|soft-shadow-thin")
+        button.buttonText:SetDimensions(SLOT + SLOT_GAP, 22)
+        button.buttonText:ClearAnchors()
+        button.buttonText:SetAnchor(TOP, slot, BOTTOM, 0, -3)
+    end
+    if button.countText then button.countText:SetFont("ZoFontGameShadow") end
+    button.needsAnimationParameterUpdate = true
+    if button.ApplySwapAnimationStyle then button:ApplySwapAnimationStyle() end
+end
+
+local function DressButton(button, ultimate, companion)
+    if not (button and button.slot) then return end
+    if not dressed[button] then
+        dressed[button] = true
+        if button.ApplyStyle then
+            SecurePostHook(button, "ApplyStyle", function(self) HUD.Guarded("barError", nil, SizeForPad)(self) end)
+        end
+        if button.SetBounceAnimationParameters then
+            SecurePostHook(button, "SetBounceAnimationParameters", function(self)
+                if HUD.sv.bar and HUD.IsPad() then HUD.Guarded("barError", nil, SetBounce)(self) end
+            end)
+        end
+    end
+    SizeForPad(button)
+    if ultimate then PairName(button, companion) end
+end
+
+local function EachButton(what)
+    for slot = FRONT_FIRST, FRONT_LAST do what(ZO_ActionBar_GetButton(slot)) end
+    what(ZO_ActionBar_GetButton(nil, HOTBAR_CATEGORY_QUICKSLOT_WHEEL))
+    what(ZO_ActionBar_GetButton(ULTIMATE), true)
+    what(ZO_ActionBar_GetButton(ULTIMATE, HOTBAR_CATEGORY_COMPANION), true, true)
+end
+
+-- A controller and a keyboard can take turns in gamepad mode: the names follow the last one used.
+local function RefreshKeyNames()
+    if not (HUD.sv.bar and HUD.IsPad()) then return end
+    PairName(ZO_ActionBar_GetButton(ULTIMATE))
+    local companion = ZO_ActionBar_GetButton(ULTIMATE, HOTBAR_CATEGORY_COMPANION)
+    if companion then PairName(companion, true) end
+end
+
+-- now: also in a fight, after the game went to the other mode and put its own bar back.
+local function StyleBar(now)
     local sv = HUD.sv
-    if not (sv and sv.bar and ZO_ActionBar1) or IsInGamepadPreferredMode() or IsUnitInCombat("player") then return end
+    if not (sv and sv.bar and ZO_ActionBar1) or IsUnitInCombat("player") and not now then return end
+    EachButton(DressButton)
     ZO_ActionBar1:SetScale(sv.barScale)
 
     local last
@@ -178,7 +289,7 @@ local function StyleBar()
         HUD.AddRail("Rail", ZO_ActionBar1, quickslot.slot, ultimate.slot, 1, true)
         if sv.dragons then HUD.AddDragons(quickslot.slot, ultimate.slot) end
         if sv.xp then HUD.AddExperienceBar(quickslot.slot, ultimate.slot, sv.barScale) end
-        HUD.LiftBar(ultimate.slot, sv.barScale, sv.xp, true)
+        HUD.LiftBar(ultimate.slot, sv.barScale, sv.xp, true, now)
     end
 
     if sv.own then
@@ -238,8 +349,8 @@ local function StyleBar()
 end
 
 -- A change in the game or in Lui Extended must not break the rest of the addon.
-local function SafeStyleBar()
-    local ok, message = pcall(StyleBar)
+local function SafeStyleBar(now)
+    local ok, message = pcall(StyleBar, now == true)
     HUD.sv.barError = not ok and tostring(message) or nil
 end
 
@@ -269,12 +380,12 @@ function HUD.InitSkillBar()
         HUD.HideGameExperienceBar()
         EVENT_MANAGER:RegisterForUpdate("BlackmoonHeraldExperience", 500, HUD.UpdateExperience)
     end
-    local function Soon() zo_callLater(SafeStyleBar, 400) end
+    local function Soon() zo_callLater(function() SafeStyleBar() end, 400) end
     -- The game puts the quickslot next to its weapon swap button again when a companion comes
     -- or goes. Put it back at once, also in a fight.
     EVENT_MANAGER:RegisterForEvent("BlackmoonHeraldSlots", EVENT_ACTIVE_COMPANION_STATE_CHANGED, function()
         zo_callLater(function()
-            if HUD.sv.bar and badge and not IsInGamepadPreferredMode() then pcall(PlaceSlots) end
+            if HUD.sv.bar and badge then pcall(PlaceSlots) end
         end, 50)
     end)
     EVENT_MANAGER:RegisterForEvent("BlackmoonHeraldBar", EVENT_PLAYER_ACTIVATED, function()
@@ -284,9 +395,17 @@ function HUD.InitSkillBar()
         end
         Soon()
     end)
-    for _, event in ipairs({ EVENT_SCREEN_RESIZED, EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, EVENT_ACTIVE_COMPANION_STATE_CHANGED }) do
+    for _, event in ipairs({ EVENT_SCREEN_RESIZED, EVENT_ACTIVE_COMPANION_STATE_CHANGED }) do
         EVENT_MANAGER:RegisterForEvent("BlackmoonHeraldBar", event, Soon)
     end
+    HUD.OnSwitch("bar", function(pad)
+        for button, label in pairs(keyNames) do
+            label:SetHidden(not pad)
+            if not pad and button.buttonText then button.buttonText:SetHidden(false) end
+        end
+        SafeStyleBar(true)
+    end)
+    EVENT_MANAGER:RegisterForUpdate("BlackmoonHeraldKeyNames", 500, HUD.Guarded("barError", "BlackmoonHeraldKeyNames", RefreshKeyNames))
     EVENT_MANAGER:RegisterForEvent("BlackmoonHeraldBar", EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
         if not inCombat then Soon() end
     end)

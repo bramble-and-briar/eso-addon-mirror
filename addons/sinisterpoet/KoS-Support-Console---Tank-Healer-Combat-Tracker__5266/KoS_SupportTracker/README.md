@@ -1,4 +1,4 @@
-# KoS Support Console (`KoS_SupportTracker`) v4.1.6
+# KoS Support Console (`KoS_SupportTracker`) v4.1.8
 
 Standalone Elder Scrolls Online tank & healer combat console designed to surpass Combat Metrics (CMX) for endgame support roles — with zero required dependencies.
 

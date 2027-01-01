@@ -1,7 +1,7 @@
 local PS = PixelSquad
 
 PS.name = "PixelSquad"
-PS.version = "2.1.3"
+PS.version = "2.2.0"
 PS.MAX_MEMBERS = 12
 
 -- Sizes are in "pixels" of the add-on's own art; "size" says how big one of them is on screen.
@@ -44,10 +44,13 @@ PS.defaults = {
     opacity = 100,
     barBackOpacity = 100,
     hideAt = false,
+    namePos = 0,
+    healthPos = 0,
     showReady = true,
     readyText = "x ULTS READY!",
     readyScale = 1.2,
     readyFrom = 1,
+    readyFont = "bubble",
     readyAlign = "center",
 
     showSelf = true,

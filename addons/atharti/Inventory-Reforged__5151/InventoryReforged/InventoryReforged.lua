@@ -21,6 +21,8 @@ local defaultSV = {
 	collapsed = {},
 	titleAlign = TEXT_ALIGN_CENTER,
 	gridView = true,
+	disabled = { LOCKED = true },
+	altEdge = false,
 }
 IR.inventoryTypes = {
 	[INVENTORY_BACKPACK] = true,

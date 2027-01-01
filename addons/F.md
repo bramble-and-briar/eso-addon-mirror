@@ -63,7 +63,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Feliks' Companion Gear Hunter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AFeliks/Feliks-Companion-Gear-Hunter__4908) | AFeliks | PC / Mac | 1.2.0 |
 | [Feliks' Companion Roster](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AFeliks/Feliks-Companion-Roster__4862) | AFeliks | PC / Mac | 2.4.0 |
 | [Fighting Display - Shows Fighting! when in combat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Duesentrieb/Fighting-Display---Shows-Fighting-when-in-combat__4246) | Duesentrieb | PC / Mac | 20250909-1138 |
-| [FightLog (Test)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/FightLog-Test__78ce1385-0ec7-4d37-92cd-84ba0eaa3ae1) | Hopthings | Console | — |
+| [FightLog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/FightLog__78ce1385-0ec7-4d37-92cd-84ba0eaa3ae1) | Hopthings | Console | — |
 | [Filtered Loot Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MycroftJr/Filtered-Loot-Tracker__3932) | MycroftJr | PC / Mac | 1.0.0 |
 | [Find My Stuff](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Find-My-Stuff__3a04382d-3f1c-4340-9fa5-abd6af19a2af) | Vixen_Hunny | Console | — |
 | [FineClubIcons - Kyne's Aegis icons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/B7TxSpeed/FineClubIcons---Kyne-s-Aegis-icons__3937) | B7TxSpeed | PC / Mac | 1.0.1 |

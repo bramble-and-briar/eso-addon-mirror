@@ -48,7 +48,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [HarvestPins](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hatory/HarvestPins__2435) | Hatory | PC / Mac | 1.9 |
 | [HarvestPins - Hidden Stash Addon (Khajiit Paw)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Craziux/HarvestPins---Hidden-Stash-Addon-Khajiit-Paw__2803) | Craziux | PC / Mac | 1.0 |
 | [HarvestRoute for HarvestMap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/generic/HarvestRoute-for-HarvestMap__3356) | generic | PC / Mac | 1.1.0 |
-| [Havoc BigPack](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/Havoc-BigPack__5321) | Havoc0808 | PC / Mac | 0.1.76 |
+| [Havoc BigPack](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/Havoc-BigPack__5321) | Havoc0808 | PC / Mac | 0.1.102 |
 | [HavocCombat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocCombat__5282) | Havoc0808 | PC / Mac | 0.2.6 |
 | [HavocHUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocHUD__5274) | Havoc0808 | PC / Mac | 0.2.12 |
 | [HavocInventar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocInventar__5273) | Havoc0808 | PC / Mac | 1.0.5 |

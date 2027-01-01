@@ -209,18 +209,19 @@ function prepared.GetPreparedMasterItemList(trackedItems, activeRules, bagIds, w
             if context.Checkpoint then context.Checkpoint() end
             slotMatches[item] = {}
         end
-        for ruleKey, rule in pairs(compiledRules) do
+        -- One item against every group, as the library remembers the last name that it matched.
+        for _, item in ipairs(context.inputs) do
             if context.Checkpoint then context.Checkpoint() end
-            if not rule.isInactive then
-                for _, item in ipairs(context.inputs) do
-                    if context.Checkpoint then context.Checkpoint() end
-                    local name = item.link and GetItemLinkName(item.link)
-                    local answers = context.markerAnswers[item.bagId][item.slotIndex]
+            local name = item.link and GetItemLinkName(item.link)
+            local lowerName = name and name:lower()
+            local answers = context.markerAnswers[item.bagId][item.slotIndex]
+            for ruleKey, rule in pairs(compiledRules) do
+                if context.Checkpoint then context.Checkpoint() end
+                if not rule.isInactive then
                     if name and rule.itemFilters and filterFacts[item] == nil then
                         filterFacts[item] = this.ItemFilters.NewFacts(item.link, item.bagId, item.slotIndex)
                     end
-                    if this.ItemMatchesCompiledRule(name and name:lower(), rule,
-                        item.bagId, item.slotIndex, answers, filterFacts[item]) then
+                    if this.ItemMatchesCompiledRule(lowerName, rule, item.bagId, item.slotIndex, answers, filterFacts[item]) then
                         slotMatches[item][ruleKey] = true
                     end
                 end
@@ -405,7 +406,7 @@ function prepared.AdoptSlotIndex(slotIndex, freshSnapshot, trackedItems, activeR
         if bulkResync then
             this.DiagnosticLog.Event("trackerResync", "Tracker resynchronised after a full inventory update", differences)
         elseif this.DiagnosticLog.Event("trackerMismatch", "Incremental tracker differs from a fresh scan", differences) == true then
-            this.Utils.UserError("Tracker mismatch logged (TODO F16). Reload the UI, then ask Copilot to analyse the diagnostic log.",
+            LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "Tracker mismatch logged (TODO F16). Reload the UI, then ask Copilot to analyse the diagnostic log.",
                 "Tracker mismatch logged - see TODO F16")
         end
     end

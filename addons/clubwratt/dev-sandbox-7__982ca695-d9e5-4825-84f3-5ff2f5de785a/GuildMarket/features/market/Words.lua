@@ -6,9 +6,9 @@
 --   Words.HEADERS              by column id: the header's text (the confidence column's is the game's check mark)
 --   Words.ABOUT                by column id: what the column means, beside its header (Views: about); the name's
 --                              as nameShopping where the Shopping List add-on is loaded
---   Words.Name(name, level, quality, starred, listed)   the name in its quality's colour, a gear's level word in
+--   Words.Name(name, level, quality, starred, listed, short)   the name in its quality's colour, a gear's level word in
 --                              brackets after it, its marks before it (Colours.Marked): the Buy List's star where
---                              starred, the Shopping List's asterisk where listed
+--                              starred, the Shopping List's asterisk where listed, the Short List's green star where short
 --   Words.Conf(price, conf)    the confidence, coloured by its band; a grey "-" with no price
 --   Words.Count(n)             a count with separators
 -- A row's Age, Price, Profit, %, Sells and Seen, and a gear's level word, are base/Cells', as on every page. A Buy
@@ -64,12 +64,12 @@ Words.ABOUT = {
   seen = "How long ago the listing was last seen standing, by a scan of its trader or a search: green within 6 hours, orange in 3 days, red older; faded where it has more likely gone than not.",
 }
 
-function Words.Name(name, level, quality, starred, listed)
+function Words.Name(name, level, quality, starred, listed, short)
   local text = name
   if level ~= "" then
     text = text .. " (" .. level .. ")"
   end
-  return Colours.Marked(Colours.Quality(text, quality), starred, listed)
+  return Colours.Marked(Colours.Quality(text, quality), starred, listed, short)
 end
 
 function Words.Conf(price, conf)

@@ -1,10 +1,10 @@
 ## Title: What Drops Here? |cFF8800(Beta)|r
 ## Author: @Cudddel
-## Version: 0.6.0-beta
+## Version: 0.7.2-beta
 ## APIVersion: 101051 101052
 ## SavedVariables: WhatDropsHere_Saved WDH_Saved
 ## Description: Remembers what every loot source has given you so far and shows it at the crosshair.
-## AddOnVersion: 8
+## AddOnVersion: 11
 ## OptionalDependsOn: LibAddonMenu-2.0 LibSets
 
 ; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.

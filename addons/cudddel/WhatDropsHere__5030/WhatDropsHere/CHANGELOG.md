@@ -1,5 +1,35 @@
 # Änderungen
 
+## 0.7.2-beta (31.12.2026)
+
+- Gleichnamige Quellen dicht nebeneinander (z. B. Vorkommen eines Fundberichts, mehrere Leichen) mit genau derselben Beute
+  wurden manchmal für dieselbe, erneut geöffnete Quelle gehalten und nicht gezählt. Schon genommene Beute gilt jetzt nicht
+  mehr als liegen geblieben.
+
+## 0.7.1-beta (30.12.2026)
+
+- Rohstoffe, deren Abbau länger als drei Sekunden dauert (z. B. Erz ohne den passenden Championpunkt), wurden nicht gezählt,
+  wenn ein Auto-Loot-Addon das Lootfenster sofort leerte („Plünderung ohne Namen der Quelle verworfen“).
+- Die Ernte wird jetzt vom Tastendruck bis zur Beute verfolgt, ohne feste Zeitgrenze. Wer bei dicht stehenden Vorkommen
+  (Fundberichte) schon während der Ernte das nächste anklickt, bekommt die Beute trotzdem dem richtigen zugeordnet.
+- Ein wiederholt gemeldetes leeres Lootfenster zählt eine Ernte nicht mehr doppelt.
+
+## 0.7.0-beta (30.12.2026)
+
+- **Rohstoffe aller Zonen zusammengefasst:** Am Fadenkreuz und mit `/wdh` zeigt ein Rohstoffvorkommen oder
+  eingesammeltes Kleintier (Schmetterling, Fackelkäfer …) die Statistik aus
+  allen Zonen zusammen, auch in Zonen, in denen man es noch nie abgebaut hat. Spuren erscheinen nur für die aktuelle Zone
+  und beziehen sich auf die Plünderungen dort. Fischgründe, Truhen, Psijik-Portale und Diebesgut bleiben je Zone getrennt.
+  Gespeichert wird weiterhin je Zone; im Menü abschaltbar (je Charakter). Idee aus dem ESOUI-Forum.
+- **Leichen zählen nur noch, wenn „Beute zusammenfassen“ aus ist.** Ist diese Spieleinstellung an, liegt die Beute mehrerer
+  Leichen in einem Fenster unter nur einem Namen; das Spiel meldet das nicht, und bisher zählte alles für diesen einen Gegner.
+  Ein Hinweis am Fadenkreuz (abschaltbar) zeigt an Leichen, dass sie nicht gezählt werden. Das Menü zeigt den Stand der
+  Einstellung und hat einen Knopf zum Ausschalten. Alle anderen Quellen zählen wie bisher.
+- Vorhandene Einträge „Sammelplünderung“ werden beim ersten Login gelöscht. Andere Einträge bleiben; was früher mit
+  eingeschalteter Einstellung bei einem Gegner gezählt wurde, lässt sich nicht mehr trennen.
+- Nach einem Zonenwechsel konnte am Fadenkreuz noch die Statistik der vorigen Zone stehen, wenn man als Nächstes eine
+  Quelle mit demselben Namen anvisierte.
+
 ## 0.6.0-beta (24.12.2026)
 
 - **Fischgründe:** Fing man an einem Fischgrund zweimal hintereinander denselben Fisch, galt der zweite Fang als

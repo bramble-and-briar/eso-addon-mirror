@@ -1,5 +1,5 @@
 local ADDON_NAME = "ESOMaxx"
-local VERSION = "1.3.0"
+local VERSION = "1.3.4"
 local UPDATE_MS = 16
 local CIRCLE_POINTS = 64
 local COLORS = {

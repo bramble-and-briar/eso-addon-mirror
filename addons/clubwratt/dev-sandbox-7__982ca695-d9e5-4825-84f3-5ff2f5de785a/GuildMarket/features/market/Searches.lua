@@ -41,7 +41,8 @@
 --   Searches.ITEMS                    the heading row over the list's items, below the searches
 --   Searches.Heading(row)             a heading's words (the searches' or the items'), nil for any other row
 --   Searches.Group(row)               the section a row is of: its search's number; nil for the list's items and any other row
---   Searches.Span(row) -> words, icon a line of a search and, on the search's own, its mark; nil for any other row
+--   Searches.Span(row) -> words, icon a line of a search and, on the search's own, its mark (with the Short List's green
+--                                     star before the words where the search is on it); nil for any other row
 --   Searches.Get(row, name)           what a line answers: what "search", search (its id on the list), name (its line)
 --   Searches.Beside(row) -> nil, title, text   the panel beside a line: the search, and how it runs
 local GM = GuildMarket
@@ -499,7 +500,7 @@ function Searches.Span(row)
   if not g then
     return nil
   elseif row == g.row then
-    return g.line, ICON
+    return Colours.Marked(g.line, false, false, ShoppingList.HoldsShortSearch(g.id)), ICON
   end
   return g.said, nil
 end

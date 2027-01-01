@@ -9,7 +9,8 @@ local categoryNameMarkupSuffix = "|cFFFFFF|r"
 local otherRuleKey = "__ic_other"
 local otherRule = {
     displayName = "Other", patterns = { "*" },
-    compiledPatterns = { "^.*$" }, compiledExcludedPatterns = {},
+    compiledPatterns = LibTimsUtilities.Text.PrepareWildcards({ "*" }),
+    compiledExcludedPatterns = LibTimsUtilities.Text.PrepareWildcards({}),
 }
 local ttcViewPrefix = "__ic_ttc_view_"
 local ttcViewRules
@@ -27,7 +28,9 @@ function integration.BuildTTCViewGroups()
             name = name,
             rule = {
                 displayName = name,
-                patterns = {}, compiledPatterns = {}, compiledExcludedPatterns = {},
+                patterns = {},
+                compiledPatterns = LibTimsUtilities.Text.PrepareWildcards({}),
+                compiledExcludedPatterns = LibTimsUtilities.Text.PrepareWildcards({}),
                 display = { show = true, notify = false, bank = false, group = true },
                 itemFilters = { include = { condition }, exclude = {} },
                 autoCategoryEnabled = true, isPreloaded = false,
@@ -240,7 +243,7 @@ function integration.GetRecoveryMessage()
     return "|cFF4444|t24:24:EsoUI/Art/Miscellaneous/large_yellow_warning.dds|t "
         .. "AutoCategory integration needs attention.|r\n"
         .. "Synchronization has stopped to protect your data. Your groups and saved order are preserved.\n\n"
-        .. "Reason: " .. reason:gsub("|", "||")
+        .. "Reason: " .. LibTimsUtilities.Text.EscapeEsoMarkup(reason)
 end
 
 function integration.GetProblemRowsMessage()
@@ -252,7 +255,8 @@ function integration.GetProblemRowsMessage()
     local lines = { "Problematic assignments (" .. #records .. "):" }
     for _, record in ipairs(records) do
         lines[#lines + 1] = contextByKey[record.context].title .. ": "
-            .. record.line.name:gsub("|", "||") .. " [key=" .. record.ruleKey:gsub("|", "||") .. "]"
+            .. LibTimsUtilities.Text.EscapeEsoMarkup(record.line.name)
+            .. " [key=" .. LibTimsUtilities.Text.EscapeEsoMarkup(record.ruleKey) .. "]"
     end
     return table.concat(lines, "\n")
 end
@@ -2021,7 +2025,6 @@ local function BuildPlans(orderOverride, setupRules, preset, repairAssignments)
             assignments = planned,
             orders = resolved,
             templates = model.templates,
-            forceRefresh = forceRefreshContexts and forceRefreshContexts[context.key] == true,
         }
         reconciled.contexts[context.key] = {
             hidden = resolved.hidden, displayPositions = resolved.displayPositions,
@@ -2527,17 +2530,11 @@ function integration.ShowAssignmentRepair()
         return false
     end
     if not repairDialogRegistered then
-        ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_AUTOCATEGORY_REPAIR", {
-            gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
-            title = { text = "Repair AutoCategory Assignments" },
-            mainText = { text = function(dialog) return dialog.data.summary end },
-            buttons = {
-                { text = SI_DIALOG_CONFIRM, callback = function(dialog)
-                    local data = dialog.data
-                    integration.RepairAffectedAssignments(data.profile, data.saved, data.rows)
-                end },
-                { text = SI_DIALOG_CANCEL },
-            },
+        LibTimsUtilities.RegisterConfirmation("InventoryCompanion_AUTOCATEGORY_REPAIR", {
+            title = "Repair AutoCategory Assignments",
+            text = function(data) return data.summary end,
+            confirmText = SI_DIALOG_CONFIRM,
+            onConfirm = function(data) integration.RepairAffectedAssignments(data.profile, data.saved, data.rows) end,
         })
         repairDialogRegistered = true
     end
@@ -2546,7 +2543,7 @@ function integration.ShowAssignmentRepair()
     local shown = #removed <= 5 and #removed or 3
     for index = 1, shown do
         local record = removed[index]
-        summary[#summary + 1] = contextByKey[record.context].title .. ": " .. record.line.name:gsub("|", "||")
+        summary[#summary + 1] = contextByKey[record.context].title .. ": " .. LibTimsUtilities.Text.EscapeEsoMarkup(record.line.name)
     end
     if #removed > shown then
         summary[#summary + 1] = "... and " .. (#removed - shown) .. " more."
@@ -2668,14 +2665,11 @@ function integration.ShowIntegrationReset()
         return false
     end
     if not resetDialogRegistered then
-        ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_AUTOCATEGORY_RESET", {
-            gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
-            title = { text = "Reset AutoCategory Integration" },
-            mainText = { text = function(dialog) return dialog.data.summary end },
-            buttons = {
-                { text = SI_DIALOG_CONFIRM, callback = function(dialog) integration.ShowInitialSetup(dialog.data) end },
-                { text = SI_DIALOG_CANCEL },
-            },
+        LibTimsUtilities.RegisterConfirmation("InventoryCompanion_AUTOCATEGORY_RESET", {
+            title = "Reset AutoCategory Integration",
+            text = function(data) return data.summary end,
+            confirmText = SI_DIALOG_CONFIRM,
+            onConfirm = function(data) integration.ShowInitialSetup(data) end,
         })
         resetDialogRegistered = true
     end
@@ -2754,32 +2748,27 @@ function integration.ShowTestMutation(action, scenario)
         "Unknown AutoCategory injection scenario")
     GetTestAssignmentList()
     if not testMutationDialogRegistered then
-        ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_AUTOCATEGORY_TEST_MUTATION", {
-            gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
-            title = { text = "Modify AutoCategory Test Data" },
-            mainText = { text = function(dialog)
-                if dialog.data.action == "inject" then
+        LibTimsUtilities.RegisterConfirmation("InventoryCompanion_AUTOCATEGORY_TEST_MUTATION", {
+            title = "Modify AutoCategory Test Data",
+            text = function(data)
+                if data.action == "inject" then
                     return "Insert deliberately malformed test assignments into the current AutoCategory profile?"
                         .. "\nThis modifies saved settings and may put the integration into recovery."
                         .. "\nBack up your settings first. Use /icactest remove to clean up test assignments."
                 end
                 return "Remove reserved Inventory Companion test assignments from the current AutoCategory profile?"
                     .. "\nThis modifies saved settings and may retry synchronization. Other assignments are preserved."
-            end },
-            buttons = {
-                { text = SI_DIALOG_CONFIRM, callback = function(dialog)
-                    assert(dialog.data.profile == this.GetAutoCategoryProfile(),
-                        "AutoCategory test IC profile changed")
-                    assert(dialog.data.autoCategoryProfile == AutoCategory.saved,
-                        "AutoCategory test AC profile changed")
-                    if dialog.data.action == "inject" then
-                        integration.InjectTestAssignment(dialog.data.scenario)
-                    else
-                        integration.RemoveTestAssignment()
-                    end
-                end },
-                { text = SI_DIALOG_CANCEL },
-            },
+            end,
+            confirmText = SI_DIALOG_CONFIRM,
+            onConfirm = function(data)
+                assert(data.profile == this.GetAutoCategoryProfile(), "AutoCategory test IC profile changed")
+                assert(data.autoCategoryProfile == AutoCategory.saved, "AutoCategory test AC profile changed")
+                if data.action == "inject" then
+                    integration.InjectTestAssignment(data.scenario)
+                else
+                    integration.RemoveTestAssignment()
+                end
+            end,
         })
         testMutationDialogRegistered = true
     end
@@ -3063,14 +3052,10 @@ local function ApplyOrderOverride(orderOverride)
     return integration.ProjectAutoCategory(prepared) ~= false
 end
 
-function integration.GetMovedSequence(sequence, selection, movement)
-    return this.GetMovedSequence(sequence, selection, movement)
-end
-
 function integration.MoveEntries(selection, contextKey, mode, movement)
     assert(contextByKey[contextKey], "Unknown AutoCategory context: " .. tostring(contextKey))
     assert(mode == "display" or mode == "matching", "Unknown AutoCategory ordering mode: " .. tostring(mode))
-    local sequence, changed = integration.GetMovedSequence(integration.GetIncludedSequence(contextKey, mode), selection, movement)
+    local sequence, changed = LibTimsUtilities.MoveSelected(integration.GetIncludedSequence(contextKey, mode), selection, movement)
     if not changed then return false end
     return ApplyOrderOverride({ [contextKey] = { [mode] = sequence } })
 end

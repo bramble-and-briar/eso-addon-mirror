@@ -1,6 +1,6 @@
 -- Remp Build Sheet - standalone, gamepad-first.
 -- No saved variables, no polling or callbacks for game data while closed.
-local R = { name = "RempBuildSheet", sceneName = "rempBuildSheetScene", version = "0.1.38" }
+local R = { name = "RempBuildSheet", sceneName = "rempBuildSheetScene", version = "0.1.39" }
 RempBuildSheet = R
 local W, H = 1920, 1080
 local C = {
@@ -211,32 +211,86 @@ local function cpPointText(a)
     return str(a.points)
 end
 local function collectCP(s)
-    local first,last=safe(GetAssignableChampionBarStartAndEndSlots)
-    if type(first)~="number" or type(last)~="number" then return end
+    -- The overview and detail pages share this fixed blue/red/green order.
     local groups={}
-    for slot=first,last do
-        local id=safe(GetRequiredChampionDisciplineIdForSlot,slot,HOTBAR_CATEGORY_CHAMPION)
-        local typ=id and safe(GetChampionDisciplineType,id)
-        if id and typ then
-            local group=groups[typ]
-            if not group then
-                group={name=format(safe(GetChampionDisciplineName,id)),color=disciplineColors[typ] or C.muted,items={}}
-                groups[typ]=group; s.cp[#s.cp+1]=group
+    for _,def in ipairs({
+        {CHAMPION_DISCIPLINE_TYPE_COMBAT or -2,L("戦闘","Warfare")},
+        {CHAMPION_DISCIPLINE_TYPE_CONDITIONING or -3,L("体調","Fitness")},
+        {CHAMPION_DISCIPLINE_TYPE_WORLD or -1,L("クラフト","Craft")},
+    }) do
+        local typ=def[1]
+        local group={typ=typ,name=def[2],color=disciplineColors[typ],items={},passives={},seen={}}
+        groups[typ]=group; s.cp[#s.cp+1]=group
+    end
+    local function groupFor(id)
+        local group=id and groups[safe(GetChampionDisciplineType,id)]
+        if group then
+            local name=format(safe(GetChampionDisciplineName,id))
+            if nz(name) then group.name=name end
+        end
+        return group
+    end
+    local function entry(skill,group,points)
+        local empty=not skill or skill==0
+        local a={kind="cp",id=skill,empty=empty,name="",icon=cpIcons[group.typ],color=group.color}
+        if not empty then
+            a.name=format(safe(GetChampionSkillName,skill))
+            a.points=points or safe(GetNumPointsSpentOnChampionSkill,skill)
+            a.maxPoints=safe(GetChampionSkillMaxPoints,skill)
+            a.desc=safe(GetChampionSkillDescription,skill,a.points or 0)
+        end
+        return a
+    end
+    local first,last=safe(GetAssignableChampionBarStartAndEndSlots)
+    if type(first)=="number" and type(last)=="number" then
+        for slot=first,last do
+            local group=groupFor(safe(GetRequiredChampionDisciplineIdForSlot,slot,HOTBAR_CATEGORY_CHAMPION))
+            if group and #group.items<4 then
+                local skill=safe(GetSlotBoundId,slot,HOTBAR_CATEGORY_CHAMPION)
+                local a=entry(skill,group)
+                group.items[#group.items+1]=a
+                if not a.empty then group.seen[skill]=true end
             end
-            local skill=safe(GetSlotBoundId,slot,HOTBAR_CATEGORY_CHAMPION)
-            local a={kind="cp",id=skill,empty=not skill or skill==0,name="",icon=cpIcons[typ],color=group.color}
-            if not a.empty then
-                a.name=format(safe(GetChampionSkillName,skill))
-                a.points=safe(GetNumPointsSpentOnChampionSkill,skill)
-                a.maxPoints=safe(GetChampionSkillMaxPoints,skill)
-                a.desc=safe(GetChampionSkillDescription,skill,0)
-            end
-            group.items[#group.items+1]=a
         end
     end
-    local order={[CHAMPION_DISCIPLINE_TYPE_WORLD or -1]=1,[CHAMPION_DISCIPLINE_TYPE_COMBAT or -2]=2,[CHAMPION_DISCIPLINE_TYPE_CONDITIONING or -3]=3}
-    for typ,group in pairs(groups) do group.order=order[typ] or 4 end
-    table.sort(s.cp,function(a,b) return a.order<b.order end)
+    -- The permanent passives must be purchased and have reached an effect
+    -- threshold, not simply have some committed points. Exclude all slottables.
+    for i=1,(safe(GetNumChampionDisciplines) or 0) do
+        local group=groupFor(safe(GetChampionDisciplineId,i))
+        if group then
+            for j=1,(safe(GetNumChampionDisciplineSkills,i) or 0) do
+                local skill=safe(GetChampionSkillId,i,j)
+                if type(skill)=="number" and skill>0 and not group.seen[skill]
+                    and safe(IsChampionSkillClusterRoot,skill)==false then
+                    local typ=safe(GetChampionSkillType,skill)
+                    local slottable=typ and safe(CanChampionSkillTypeBeSlotted,typ)
+                    local points=safe(GetNumPointsSpentOnChampionSkill,skill)
+                    if slottable==false and type(points)=="number" and points>0
+                        and safe(WouldChampionSkillNodeBeUnlocked,skill,points)==true then
+                        local reached=safe(DoesChampionSkillHaveJumpPoints,skill)==false
+                        if not reached then
+                            for _,threshold in ipairs({safe(GetChampionSkillJumpPoints,skill)}) do
+                                if type(threshold)=="number" and threshold>0 and points>=threshold then
+                                    reached=true; break
+                                end
+                            end
+                        end
+                        if reached then
+                            local a=entry(skill,group,points)
+                            if nz(a.name) then
+                                group.passives[#group.passives+1]=a
+                                group.seen[skill]=true
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    for _,group in ipairs(s.cp) do
+        while #group.items<4 do group.items[#group.items+1]=entry(0,group) end
+        group.seen=nil
+    end
 end
 -- GetClassInfo returns the native in-game gamepad icon in its eighth field.
 local function classIcon(classId)
@@ -888,24 +942,61 @@ function R:DrawAdvanced(s)
         self:Text(x,BOTTOM-25,w,25,L("右スティック  スクロール","Right Stick  Scroll"),17,C.muted,TEXT_ALIGN_RIGHT)
     end
 end
-function R:MakeEffectList(s)
-    local list={}
-    for _,group in ipairs(s.cp) do
-        list[#list+1]={heading=group.name,color=group.color,h=27}
-        for _,a in ipairs(group.items) do list[#list+1]={data=a,h=42} end
-    end
-    list[#list+1]={heading=L("有効な効果","Active Effects"),color=C.gold,h=36}
-    for _,a in ipairs(s.effects) do list[#list+1]={data=a,h=43} end
-    self.effectRows=list
-    self.effectItems={}
-    for i,r in ipairs(list) do if r.data then self.effectItems[#self.effectItems+1]=i end end
+function R:IsMiddleList()
+    return self.effectsOn or self.championOn
 end
-function R:DrawEffects(s)
-    local x,w=MID.x,MID.w; self:Heading(x,HEADER_Y,w,L("チャンピオン・有効な効果","Champion / Active Effects"))
-    local y=TOP
-    local first=self.effectOffset or 1
-    for i=first,#self.effectRows do
-        local r=self.effectRows[i]; if y+r.h>EFFECT_BOTTOM then break end
+function R:MiddleListTop()
+    return self.championOn and TOP+40 or TOP
+end
+function R:MakeMiddleList(s)
+    local list={}
+    if self.championOn then
+        local group=s.cp[self.championPage]
+        if group then
+            local function section(items,title)
+                local started=false
+                for _,a in ipairs(items) do
+                    if not a.empty then
+                        if not started then
+                            list[#list+1]={heading=title,color=group.color,h=27}
+                            started=true
+                        end
+                        list[#list+1]={data=a,h=42}
+                    end
+                end
+            end
+            section(group.items,L("セット中","Slotted"))
+            section(group.passives,L("常時有効","Active Passives"))
+        end
+    elseif self.effectsOn then
+        for _,a in ipairs(s.effects) do list[#list+1]={data=a,h=43} end
+    end
+    self.listRows=list
+    self.listItems={}
+    for i,r in ipairs(list) do if r.data then self.listItems[#self.listItems+1]=i end end
+end
+function R:DrawMiddleList(s)
+    local x,w=MID.x,MID.w
+    self:Heading(x,HEADER_Y,w,self.championOn and L("チャンピオン","Champion") or L("有効な効果","Active Effects"))
+    if self.championOn then
+        local tabW=(w-42)/3
+        self:Text(x,TOP,18,30,"‹",25,C.muted,TEXT_ALIGN_CENTER)
+        self:Text(x+w-18,TOP,18,30,"›",25,C.muted,TEXT_ALIGN_CENTER)
+        for i,group in ipairs(s.cp) do
+            local xx=x+21+(i-1)*tabW
+            local selected=i==self.championPage
+            self:Text(xx,TOP,tabW,30,group.name,22,selected and group.color or C.muted,TEXT_ALIGN_CENTER)
+            if selected then self:Rect(xx+12,TOP+31,tabW-24,2,group.color) end
+        end
+    end
+    local y=self:MiddleListTop()
+    if #self.listItems==0 then
+        self:Text(x,y,w,43,self.championOn and L("有効なチャンピオンなし","No active Champion skills") or L("有効な効果なし","No active effects"),22,C.muted)
+        return
+    end
+    local first=self.listOffset or 1
+    for i=first,#self.listRows do
+        local r=self.listRows[i]; if y+r.h>EFFECT_BOTTOM then break end
         if r.heading then
             self:Text(x,y,w,r.h,r.heading,22,r.color)
         else
@@ -1271,7 +1362,8 @@ function R:UpdateFooter()
     local nameFont=style and style.nameFont or "ZoFontGamepad34"
     local on,off=L("オン","On"),L("オフ","Off")
     local texts={L("効果:","Effects:"),self.effectsOn and on or off,
-                 L("スタッツ:","Stats:"),self.advancedOn and on or off}
+                 L("スタッツ:","Stats:"),self.advancedOn and on or off,
+                 L("CP:","CP:"),self.championOn and on or off}
     local widths={}
     for i,text in ipairs(texts) do
         local c=labels[i]
@@ -1293,12 +1385,12 @@ function R:UpdateFooter()
     end
     local x=style and style.rightAnchorOffset or -96
     local colonGap=japanese and 0 or 4
-    for i=4,1,-1 do
+    for i=#texts,1,-1 do
         local c=labels[i]
         c:SetDimensions(widths[i],64)
         c:ClearAnchors(); c:SetAnchor(_G.RIGHT,strip,_G.RIGHT,x,0)
         c:SetHidden(not self.open)
-        x=x-widths[i]-(i==3 and 24 or colonGap)
+        x=x-widths[i]-(i%2==1 and 24 or colonGap)
     end
 end
 function R:Render()
@@ -1314,7 +1406,7 @@ function R:Render()
     self:Rect(38,53,1844,2,C.line)
     self:Rect(670,HEADER_Y,2,DIVIDER_BOTTOM-HEADER_Y,C.line); self:Rect(1167,HEADER_Y,2,DIVIDER_BOTTOM-HEADER_Y,C.line)
     self:DrawGear(s)
-    if self.effectsOn then self:DrawEffects(s) else self:DrawSkills(s) end
+    if self:IsMiddleList() then self:DrawMiddleList(s) else self:DrawSkills(s) end
     local before={}
     for kind,pool in pairs(self.pools) do before[kind]=pool.used end
     if self.advancedOn then self:DrawAdvanced(s) else self:DrawStats(s) end
@@ -1329,9 +1421,9 @@ function R:UpdateFocus()
     local mainPools=self.pools; self.pools=self.focusPools
     self:ResetPool()
     local focus=self.focusCol and self.targets[self.focusCol][self.focusIndex]
-    if self.effectsOn and self.focusCol==2 and self.effectSelected then
+    if self:IsMiddleList() and self.focusCol==2 and self.listSelected then
         focus=nil
-        local source=self.effectItems[self.effectSelected]
+        local source=self.listItems[self.listSelected]
         for i,t in ipairs(self.targets[2]) do if t.sourceIndex==source then self.focusIndex=i; focus=t; break end end
     end
     -- Only the current detail view or the normal right column is visible.
@@ -1350,14 +1442,24 @@ function R:UpdateFocus()
 end
 function R:ResetSelection()
     self:ReleaseNativeDetail()
-    self.focusCol=nil; self.focusIndex=nil; self.effectSelected=nil
+    self.focusCol=nil; self.focusIndex=nil; self.listSelected=nil
     self.detailData=nil; self.detailBlocks=nil; self.detailMax=0; self.detailOffset=1
+end
+function R:RefreshMiddleList()
+    self.listOffset=1; self.previousOffset=1
+    self:ResetSelection(); self:MakeMiddleList(self.snapshot); self:Render()
 end
 function R:ToggleEffects()
     if not self.open then return end
     self.effectsOn=not self.effectsOn
-    self.effectOffset=1; self.previousOffset=1
-    self:ResetSelection(); self:Render()
+    self.championOn=false
+    self:RefreshMiddleList()
+end
+function R:ToggleChampion()
+    if not self.open then return end
+    self.championOn=not self.championOn
+    self.effectsOn=false
+    self:RefreshMiddleList()
 end
 function R:ToggleAdvanced()
     if not self.open then return end
@@ -1369,18 +1471,47 @@ local function wrap(index,delta,count)
     if count<=0 then return nil end
     return (index-1+delta)%count+1
 end
-function R:EnsureEffectVisible()
-    local source=self.effectItems[self.effectSelected]; if not source then return end
-    if self.effectSelected==1 then self.effectOffset=1
-    elseif source<self.effectOffset then self.effectOffset=source end
+function R:EnsureListVisible()
+    local source=self.listItems[self.listSelected]; if not source then return end
+    if self.listSelected==1 then self.listOffset=1
+    elseif source<self.listOffset then self.listOffset=source end
     local h=0
-    for i=self.effectOffset,source do h=h+self.effectRows[i].h end
-    while h>EFFECT_BOTTOM-TOP and self.effectOffset<source do
-        h=h-self.effectRows[self.effectOffset].h; self.effectOffset=self.effectOffset+1
+    for i=self.listOffset,source do h=h+self.listRows[i].h end
+    while h>EFFECT_BOTTOM-self:MiddleListTop() and self.listOffset<source do
+        h=h-self.listRows[self.listOffset].h; self.listOffset=self.listOffset+1
     end
+end
+function R:ChangeChampionPage(dx)
+    local hadFocus=self.focusCol==2
+    self.championPage=wrap(self.championPage,dx,#self.snapshot.cp)
+    self.listOffset=1; self.previousOffset=1
+    self:ResetSelection(); self:MakeMiddleList(self.snapshot)
+    if hadFocus and #self.listItems>0 then
+        self.focusCol=2; self.focusIndex=1; self.listSelected=1
+    end
+    self:Render()
 end
 function R:Move(dx,dy,held)
     if not self.open then return end
+    if self:IsMiddleList() then
+        if dx~=0 and self.championOn then
+            self:ChangeChampionPage(dx); return
+        end
+        if #self.listItems==0 then return end
+        if not self.focusCol then
+            self.focusCol=2; self.focusIndex=1; self.listSelected=1
+            self:EnsureListVisible()
+        elseif dy~=0 then
+            local index=self.listSelected or 1
+            local nextIndex=held and math.max(1,math.min(#self.listItems,index+dy)) or wrap(index,dy,#self.listItems)
+            if nextIndex==index then return end
+            self.listSelected=nextIndex; self:EnsureListVisible()
+        else return end
+        if self.previousOffset~=self.listOffset then
+            self.previousOffset=self.listOffset; self:Render()
+        else self:UpdateFocus() end
+        return
+    end
     if not self.focusCol then
         self.focusCol=1; self.focusIndex=1
     elseif dx~=0 then
@@ -1393,38 +1524,17 @@ function R:Move(dx,dy,held)
                 if dist<bestD then best,bestD=i,dist end
             end
             self.focusCol=other; self.focusIndex=best
-            self.effectSelected=nil
-            if self.effectsOn and other==2 then
-                local idx=self.targets[2][best].sourceIndex
-                for i,source in ipairs(self.effectItems) do if idx==source then self.effectSelected=i; break end end
-            end
         else return end
     elseif dy~=0 then
-        if self.effectsOn and self.focusCol==2 then
-            if held and #self.effectItems>0 then
-                local nextIndex=math.max(1,math.min(#self.effectItems,(self.effectSelected or 1)+dy))
-                if nextIndex==self.effectSelected then return end
-                self.effectSelected=nextIndex
-            else
-                self.effectSelected=wrap(self.effectSelected or 1,dy,#self.effectItems)
-            end
-            if not self.effectSelected then return end
-            self:EnsureEffectVisible()
-        else
-            local n=#self.targets[self.focusCol]
-            if n==0 then return end
-            if held then
-                local nextIndex=math.max(1,math.min(n,self.focusIndex+dy))
-                if nextIndex==self.focusIndex then return end
-                self.focusIndex=nextIndex
-            else
-                self.focusIndex=wrap(self.focusIndex,dy,n)
-            end
-        end
+        local n=#self.targets[self.focusCol]
+        if n==0 then return end
+        if held then
+            local nextIndex=math.max(1,math.min(n,self.focusIndex+dy))
+            if nextIndex==self.focusIndex then return end
+            self.focusIndex=nextIndex
+        else self.focusIndex=wrap(self.focusIndex,dy,n) end
     end
-    if self.effectsOn and self.focusCol==2 and self.previousOffset~=self.effectOffset then
-        self.previousOffset=self.effectOffset; self:Render()
-    else self:UpdateFocus() end
+    self:UpdateFocus()
 end
 function R:Back()
     if self.focusCol then self:ResetSelection(); self:UpdateFocus()
@@ -1540,9 +1650,9 @@ function R:Show()
     self:CreateControls()
     local gw,gh=GuiRoot:GetDimensions()
     self.canvas:SetScale(math.min(gw/W,gh/H))
-    self.effectsOn=false; self.advancedOn=false
-    self.effectOffset=1; self.previousOffset=1; self.advOffset=0; self.dirKey=0; self.actionKey=0; self.stickKey=0; self.scrollNext=0; self.inputFailed=false
-    self:ResetSelection(); self:Capture(); self:MakeEffectList(self.snapshot)
+    self.effectsOn=false; self.championOn=false; self.championPage=1; self.advancedOn=false
+    self.listOffset=1; self.previousOffset=1; self.advOffset=0; self.dirKey=0; self.actionKey=0; self.stickKey=0; self.scrollNext=0; self.inputFailed=false
+    self:ResetSelection(); self:Capture(); self:MakeMiddleList(self.snapshot)
     self.open=true; self.canvas:SetHidden(false); self:Render()
     self.inputOwner:SetHidden(false)
     local ok,err=pcall(function() DIRECTIONAL_INPUT:Activate(self,self.inputOwner) end)
@@ -1572,7 +1682,7 @@ function R:Hide()
     self:ResetSelection(); self.canvas:SetHidden(true)
     self:ResetPool()
     local pools=self.pools; self.pools=self.focusPools; self:ResetPool(); self.pools=pools
-    self.snapshot=nil; self.effectRows=nil; self.effectItems=nil; self.targets=nil; self.rightControls=nil
+    self.snapshot=nil; self.listRows=nil; self.listItems=nil; self.targets=nil; self.rightControls=nil
 end
 function R:Install()
     if self.installed then return end
@@ -1581,6 +1691,7 @@ function R:Install()
         alignment=KEYBIND_STRIP_ALIGN_LEFT,
         {name=L("有効な効果","Active Effects"),keybind="UI_SHORTCUT_LEFT_TRIGGER",callback=function() self:ToggleEffects() end},
         {name=L("高度なスタッツ","Advanced Stats"),keybind="UI_SHORTCUT_RIGHT_TRIGGER",callback=function() self:ToggleAdvanced() end},
+        {name=L("チャンピオン","Champion"),keybind="UI_SHORTCUT_TERTIARY",callback=function() self:ToggleChampion() end},
         {name=loc(SI_GAMEPAD_BACK_OPTION,L("戻る","Back")),keybind="UI_SHORTCUT_NEGATIVE",callback=function() self:Back() end},
     }
     self.directionKeys={alignment=KEYBIND_STRIP_ALIGN_LEFT}

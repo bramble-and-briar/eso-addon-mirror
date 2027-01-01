@@ -22,7 +22,7 @@ local function initialize()
     for i=1,NUM_LOCKPICK_CHAMBERS do
         local spring=LOCK_PICK.springs[i]
         local frame=WM:CreateControl(nil,LOCK_PICK.control,CT_BACKDROP)
-        frame:SetDimensions(28,28);frame:SetAnchor(TOP,spring,BOTTOM,0,5);frame:SetDrawTier(DT_HIGH);frame:SetDrawLayer(DL_OVERLAY);frame:SetEdgeTexture("",1,1,1,0);frame:SetEdgeColor(.94,.76,.39,1);frame:SetMouseEnabled(false);frame:SetHidden(true)
+        frame:SetDimensions(28,28);frame:SetAnchor(BOTTOM,spring.pin,TOP,0,-6);frame:SetDrawTier(DT_HIGH);frame:SetDrawLayer(DL_OVERLAY);frame:SetEdgeTexture("",1,1,1,0);frame:SetEdgeColor(.94,.76,.39,1);frame:SetMouseEnabled(false);frame:SetHidden(true)
         local icon=WM:CreateControl(nil,frame,CT_TEXTURE);icon:SetAnchorFill(frame);icon:SetTexture("EsoUI/Art/Inventory/Gamepad/gp_inventory_icon_equipped.dds");icon:SetMouseEnabled(false)
         marks[i]={frame=frame,icon=icon}
     end

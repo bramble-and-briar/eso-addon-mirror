@@ -1,0 +1,18 @@
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax
+; Media Inc. or its affiliates. The Elder Scrolls and related logos are
+; registered trademarks or trademarks of ZeniMax Media Inc. in the United
+; States and/or other countries. All rights reserved.
+
+## Title: Build Swap Wheel
+## Author: Build Swap Wheel
+## Version: 0.1.3
+## AddOnVersion: 103
+## APIVersion: 101051 101052
+## Description: Save complete builds and swap between them from the quickslot wheel. Supports companion builds.
+## SavedVariables: BuildSwapWheelSV
+## DependsOn: LibHarvensAddonSettings>=20201
+
+Core.lua
+Swap.lua
+Wheel.lua
+Settings.lua

@@ -309,7 +309,7 @@ local function FinishTestReport(reportLines, options, passed, total)
     if not releaseResult then
         local failure = "Release suite result NOT saved: " .. tostring(releaseReason)
         d("[InventoryCompanion tests] " .. failure)
-        this.Utils.ShowAlertSmall(failure)
+        LibTimsUtilities.Messages.ShowAlertSmall(failure)
     end
     local completion = string.format("Tests complete: %d/%d passed.", passed, total)
     local report, reason = this.DiagnosticLog.RecordTestReport(reportLines)
@@ -318,7 +318,7 @@ local function FinishTestReport(reportLines, options, passed, total)
     else
         d("[InventoryCompanion tests] " .. completion)
     end
-    this.Utils.ShowAlertSmall(completion)
+    LibTimsUtilities.Messages.ShowAlertSmall(completion)
     if report then
         if options.verbose or options.veryverbose then
             d(string.format("[InventoryCompanion tests] Report #%d recorded in diagnostic SavedVariables memory. "
@@ -327,7 +327,7 @@ local function FinishTestReport(reportLines, options, passed, total)
     else
         local failure = "Report NOT saved: " .. tostring(reason)
         d("[InventoryCompanion tests] " .. failure)
-        this.Utils.ShowAlertSmall(failure)
+        LibTimsUtilities.Messages.ShowAlertSmall(failure)
     end
 end
 

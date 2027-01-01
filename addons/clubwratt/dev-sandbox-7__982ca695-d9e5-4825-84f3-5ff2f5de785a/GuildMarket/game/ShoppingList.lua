@@ -60,8 +60,26 @@
 --   ShoppingList.ReplaceSearch(id, search)   the active list's search of that id becomes this one: nothing where
 --                             they are the same (true, \"same\", id); else the old taken off and the new put on (the
 --                             library keeps no change in place, so it goes to the list's end); where the library
---                             refuses the new one, the old is put back. Returns as AddSearch
+--                             refuses the new one, the old is put back. Returns as AddSearch. One on the Short List
+--                             stays on it, changed: the library takes the old off both, so the new is put on again
 --   ShoppingList.RemoveSearch(id)   takes the active list's search of that id off; whether it went
+-- The Short List (the library's API 4, ShoppingList.SHORT): the items and saved searches he wants looked for first at a
+-- trader, one list beside the others and never the active one. Below that API every ask of it answers as of an empty one.
+--   ShoppingList.SHORT_CHANGED  "short list changed": told after the library told a change of it, whoever made it
+--   ShoppingList.Shorting()     whether the library keeps a Short List
+--   ShoppingList.Short(into)    fills into (emptied first) with its entries as the library hands them over, each a copy:
+--                             an item { itemLink }, a saved search { searchId, label, search }; how many
+--   ShoppingList.ShortCount()   how many entries it has: counted at the first ask after a change
+--   ShoppingList.HoldsShort(item)   whether an entry of it is of that item (any of its kinds), as Holds answers of the
+--                             active list: a lookup, so a page of rows drawn asks the library nothing per row
+--   ShoppingList.AddShort(link), RemoveShort(item)   as Add and Remove, for the Short List; no list is made for it
+--   ShoppingList.HoldsShortSearch(id), AddShortSearch(id), RemoveShortSearch(id)   the same of a saved search, by its id
+--                             on any list
+--   ShoppingList.Same(link, quality, other)   whether a listing of that link and display quality is the item of the
+--                             entry's link `other`, as the library tells two items apart: by id and display quality
+--   ShoppingList.SEARCH_SETTING "Search Short List on arrival": the setting's name, as every page and the library say it
+--   ShoppingList.AnnounceShort()   tells the library, once a UI load, that Guild Market searches the Short List by itself
+--                             where that setting is on, so the library's own view says so
 --
 -- Cost: the library hands each entry over as a new table (its GetEntries), so each walk (Items) and each Remove
 -- makes one table an entry; a walk runs at the first ask after a change, a fold or the facts' growth past an entry
@@ -78,7 +96,10 @@ local ShoppingList = {}
 
 ShoppingList.API = 2
 ShoppingList.SEARCHES = 3
+ShoppingList.SHORT = 4
 ShoppingList.CHANGED = "shopping list changed"
+ShoppingList.SHORT_CHANGED = "short list changed"
+ShoppingList.SEARCH_SETTING = "Search Short List on arrival"
 local NAME = "GM Shopping List"   -- the name of a list Guild Market makes (Add)
 
 -- The library's global where it is loaded in an API this file takes; nil else.
@@ -98,6 +119,7 @@ local count = nil            -- what Count answers; nil after a change, until th
 local unknown, known = 0, 0  -- at the last walk: the entries that met no item, and how many items the facts held
 local met = {}               -- the items the last walk met, a key each (Holds reads it)
 local scratch = {}           -- scratch of Count's walk
+local short = { count = nil, unknown = 0, known = 0, met = {} }     -- the same of the Short List's last walk
 
 function ShoppingList.Present()
   return present
@@ -162,7 +184,7 @@ function ShoppingList.Finds(fn)
 end
 
 function ShoppingList.Forget()
-  count = nil
+  count, short.count = nil, nil
 end
 
 -- A name as Furnishing Catalog compares two lists' names (the one add-on that keeps them apart): spaces round it and
@@ -259,10 +281,15 @@ function ShoppingList.ReplaceSearch(id, search)
   elseif lib.FindSearch(search, listId) == id then
     return true, "same", id
   end
+  local isShort = ShoppingList.HoldsShortSearch(id)
   lib.RemoveSearch(id, listId)
   local added, reason, newId = lib.AddSearch(search, listId)
+  local standsAs = newId
   if added ~= true and reason ~= "already" then
-    lib.AddSearch(old.search, listId, { label = old.label })
+    standsAs = select(3, lib.AddSearch(old.search, listId, { label = old.label }))
+  end
+  if isShort and standsAs then
+    lib.AddSearchToShortList(standsAs)
   end
   return added == true, reason, newId
 end
@@ -278,9 +305,115 @@ function ShoppingList.Remove(item)
   return gone
 end
 
+-- ---------------------------------------------------------------- the Short List
+
+-- The library where it keeps a Short List; nil else.
+local function Shorter()
+  local lib = present and Library()
+  return lib and lib.API >= ShoppingList.SHORT and type(lib.GetShortList) == "function" and lib or nil
+end
+
+function ShoppingList.Shorting()
+  return Shorter() ~= nil
+end
+
+function ShoppingList.Short(into)
+  for i = #into, 1, -1 do
+    into[i] = nil
+  end
+  local lib = Shorter()
+  local entries = lib and lib.GetShortList() or {}
+  for i = 1, #entries do
+    into[i] = entries[i]
+  end
+  return #entries
+end
+
+-- Walks the Short List, at the first ask after a change, and where an entry met no item then and the facts have
+-- gained items since.
+local function WalkShort(fresh)
+  if short.count and not (fresh and short.unknown > 0 and size() ~= short.known) then
+    return
+  end
+  for item in pairs(short.met) do
+    short.met[item] = nil
+  end
+  short.count, short.unknown, short.known = ShoppingList.Short(scratch), 0, size()
+  for i = 1, short.count do
+    local link = scratch[i].itemLink
+    local item = link and find(link)
+    if item then
+      short.met[item] = true
+    elseif link then
+      short.unknown = short.unknown + 1
+    end
+  end
+end
+
+function ShoppingList.ShortCount()
+  WalkShort(false)
+  return short.count
+end
+
+function ShoppingList.HoldsShort(item)
+  if not present then
+    return false
+  end
+  WalkShort(true)
+  return short.met[item] == true
+end
+
+function ShoppingList.AddShort(link)
+  local added, reason = Shorter().AddToShortList(link)
+  return added == true, reason
+end
+
+function ShoppingList.RemoveShort(item)
+  local lib, gone = Shorter(), 0
+  local entries = lib.GetShortList()
+  for i = 1, #entries do
+    local link = entries[i].itemLink
+    if link and find(link) == item and lib.RemoveFromShortList(link) then
+      gone = gone + 1
+    end
+  end
+  return gone
+end
+
+function ShoppingList.HoldsShortSearch(id)
+  local lib = Shorter()
+  return lib ~= nil and lib.IsSearchOnShortList(id) == true
+end
+
+function ShoppingList.AddShortSearch(id)
+  local added, reason = Shorter().AddSearchToShortList(id)
+  return added == true, reason
+end
+
+function ShoppingList.RemoveShortSearch(id)
+  return Shorter().RemoveSearchFromShortList(id) == true
+end
+
+function ShoppingList.Same(link, quality, other)
+  return GetItemLinkItemId(link) == GetItemLinkItemId(other) and quality == GetItemLinkDisplayQuality(other)
+end
+
+function ShoppingList.AnnounceShort()
+  local lib = Shorter()
+  return lib ~= nil and lib.AnnounceShortListSearch("Guild Market", ShoppingList.SEARCH_SETTING) == true
+end
+
+local SHORT_CHANGES = { ["short added"] = true, ["short removed"] = true, ["short search added"] = true,
+  ["short search removed"] = true }
+
 -- The library's change event: fn(change, listId, itemLink), each listener in its own protected call.
 local function Changed(change, listId)
   local lib = Library()
+  if SHORT_CHANGES[change] then
+    short.count = nil
+    Signal.Emit(ShoppingList.SHORT_CHANGED)
+    return
+  end
   if change ~= "active" and listId ~= lib.GetActiveListId() then
     return
   end
@@ -289,6 +422,7 @@ local function Changed(change, listId)
 end
 
 Signal.Declare(ShoppingList.CHANGED)
+Signal.Declare(ShoppingList.SHORT_CHANGED)
 
 Signal.On(Loop.LOADED, function()
   if present then

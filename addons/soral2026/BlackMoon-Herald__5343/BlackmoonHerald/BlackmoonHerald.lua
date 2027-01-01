@@ -7,13 +7,13 @@
 local NAME = "BlackmoonHerald"
 local DEFAULTS = { enabled = true, ratio = 16 / 9, compass = true, compassSize = 0.85, bar = true, barScale = 1.25, dragons = true, xp = true, chat = true, windows = true,
     own = true, frames = true, frameDragons = false, text = true, info = true, flash = true, tone = 0.45,
-    map = true, mapSize = 390, mapZoom = 1, quests = true, questWidth = 390, textSize = 1, mapFrame = true, messages = true, progressTab = true, messageKinds = { partyloot = true, exp = false }, chatFade = false, statsScale = 0.9, bosses = true, placesOn = true, placesInfo = true, placesDone = false, placesCompass = true, places = {}, craft = {}, craftFavourites = {}, windowFrames = true, ownEffects = true, ultimateReady = true, warnings = true, icons = true, reminders = true, junk = true, clock = true, writs = true, writBank = true, writQuests = true, writBoxes = true,
+    map = true, mapSize = 390, mapZoom = 1, quests = true, questWidth = 390, textSize = 1, mapFrame = true, messages = true, progressTab = true, padLines = false, messageKinds = { partyloot = true, exp = false }, chatFade = false, statsScale = 0.9, bosses = true, placesOn = true, placesInfo = true, placesDone = false, placesCompass = true, places = {}, craft = {}, craftFavourites = {}, windowFrames = true, ownEffects = true, ultimateReady = true, warnings = true, icons = true, reminders = true, junk = true, clock = true, writs = true, writBank = true, writQuests = true, writBoxes = true,
     mapShape = "round", mapCoords = true, groupColours = true, mapFinds = true, mapChests = true,
     xpText = false, potion = true, questObjectives = 3, events = true, watch = { Riding = true, Research = true, Writs = true, Bag = true, Food = true, Mail = true } }
 local MIN_SCREEN_RATIO = 2.0
 local sv
 -- VERSION is what players see. BUILD only ever rises and equals AddOnVersion in the manifest.
-BlackmoonHerald = { VERSION = "0.0.5", BUILD = 326, WEBSITE = "https://operationblackmoon.com" }
+BlackmoonHerald = { VERSION = "0.0.6", BUILD = 327, WEBSITE = "https://operationblackmoon.com" }
 
 -- While the settings window changes something, a reload waits until it closes and the lines
 -- that a typed command writes in the chat are left out.
@@ -239,7 +239,7 @@ end
 local EXTRA = {
     "ZO_HUDTrackers", "ZO_FocusedQuestTrackerPanel", "ZO_SmallGroupAnchorFrame",
     "ZO_LargeGroupAnchorFrame1", "ZO_LargeGroupAnchorFrame2", "ZO_LargeGroupAnchorFrame3",
-    "ZO_LootHistoryControl_Keyboard", "ZO_AlertTextNotification", "ZO_PlayerProgress",
+    "ZO_LootHistoryControl_Keyboard", "ZO_LootHistoryControl_Gamepad", "ZO_AlertTextNotification", "ZO_AlertTextNotificationGamepad", "ZO_PlayerProgress",
     "ZO_HUDInfamyMeter", "ZO_HUDTelvarMeter",
     "ZO_HUDEquipmentStatus", "ZO_ActivityTracker", "ZO_ZoneStoryTracker",
 }
@@ -300,8 +300,10 @@ local function IsAtStockPosition(control)
     -- Under our quest list they already are where they belong.
     if BlackmoonHerald.trackersUnderQuests and name:find("Tracker") then return false end
     if name:find("Tracker") and name ~= "ZO_FocusedQuestTrackerPanel" then return true end
-    if not sv.stock[name] then sv.stock[name] = signature end
-    return sv.stock[name] == signature
+    -- Gamepad mode has places of its own for the same pieces.
+    local key = BlackmoonHerald.IsPad() and name .. "@pad" or name
+    if not sv.stock[key] then sv.stock[key] = signature end
+    return sv.stock[key] == signature
 end
 
 -- True when target is itself moved, or hangs off something that is moved.
@@ -537,16 +539,16 @@ local FRAME_HEIGHT, NEAR, FAR = 39, 1.05, 0.86
 local NAME_SIZE = 25
 local TOP_GAP = 4 -- the medallion stays this far below the edge of the screen
 local function SymbolScale() return sv.compassSize * NEAR end
+function BlackmoonHerald.SymbolScale() return sv.compass and SymbolScale() or 1 end
 
 -- The size is set by the compass's real width, the way the game itself fits it to the
 -- screen (400 to 800), and never by SetScale: HarvestMap's detection reads the distance to a
 -- node from the scale of its pin.
 local function SizeCompass()
-    if IsInGamepadPreferredMode() then return end
     ZO_CompassFrame:SetWidth(zo_clamp(GuiRoot:GetWidth() * 0.35, 400, 800) * sv.compassSize)
     ZO_CompassFrame:SetHeight(FRAME_HEIGHT * sv.compassSize)
     -- Back to where the game or the player put it, then down only if the medallion would be cut off.
-    local element = COMPASS_FRAME and COMPASS_FRAME.keyboardHUDElement
+    local element = COMPASS_FRAME and COMPASS_FRAME[BlackmoonHerald.IsPad() and "gamepadHUDElement" or "keyboardHUDElement"]
     if element and element.RevertOffsetModifications then element:RevertOffsetModifications() end
     local ok, point, target, targetPoint, x, y = ZO_CompassFrame:GetAnchor(0)
     local _, middle = ZO_CompassFrame:GetCenter()
@@ -559,8 +561,8 @@ end
 
 -- Symbols: every kind of the game's own gets our near and far scale (the game's answer about its
 -- own is not to be trusted: it says 0 for the near one of a quest), except the
--- invisible ones of crafting nodes, which HarvestMap measures. Those of addons (skyshards,
--- books) come from CustomCompassPins and get our size right after it sizes them.
+-- invisible ones of crafting nodes, which HarvestMap measures. Our own marks (Pins.lua) ask for
+-- the size themselves; those another addon draws through CustomCompassPins get it right after.
 local pinScales, addonPins
 local function SizeSymbols()
     local container, f = COMPASS and COMPASS.container, SymbolScale()
@@ -602,7 +604,7 @@ end
 
 -- The boss's health bar takes the place of the compass in the same frame.
 local function SizeBossBar()
-    if not ZO_BossBarHealth or IsInGamepadPreferredMode() then return end
+    if not ZO_BossBarHealth then return end
     local f = sv.compassSize
     for _, name in ipairs({ "BarLeft", "BarRight" }) do
         local bar = _G["ZO_BossBarHealth" .. name]
@@ -632,7 +634,7 @@ end
 -- where the medallion now is: both go below it. Set again each time, because the game puts
 -- them back when it changes its style.
 local function ClearPinLabel()
-    if not COMPASS or IsInGamepadPreferredMode() then return end
+    if not COMPASS then return end
     for _, control in ipairs({ COMPASS.centerOverPinLabel or false, COMPASS.areaOverride or false }) do
         if control then
             control:ClearAnchors()
@@ -668,10 +670,16 @@ function ApplyCompass()
         StyleCardinals()
         -- The game puts its own size and place back when a boss bar comes or the screen changes.
         if COMPASS_FRAME and SecurePostHook then
-            local function Again() if sv.compass then SizeCompass() SizeBossBar() end end
+            local function Again() if sv.compass then SizeCompass() SizeBossBar() HideStockCompassArt() end end
             for _, name in ipairs({ "ApplyStyle", "UpdateWidth" }) do
                 if COMPASS_FRAME[name] then SecurePostHook(COMPASS_FRAME, name, Again) end
             end
+        end
+        -- Letters and names get the look of the other mode when it changes.
+        if COMPASS and COMPASS.OnGamepadPreferredModeChanged and SecurePostHook then
+            SecurePostHook(COMPASS, "OnGamepadPreferredModeChanged", function()
+                if sv.compass then StyleCardinals() ClearPinLabel() end
+            end)
         end
     end
     SizeCompass()
@@ -834,6 +842,7 @@ local COMMANDS = {
     { "junk", run = function() H.OnJunkCommand() end },
     { "progress", run = function() H.OnProgressCommand() end },
     { "materials", run = function() H.ToggleMaterials(300) end },
+    { "potions", run = function() H.TogglePotions(300) end },
     { "writs", run = function() H.OnWritsCommand("writs") end },
     { "writs", "bank", run = function() H.OnWritsCommand("writBank") end },
     { "writs", "quests", run = function() H.OnWritsCommand("writQuests") end },
@@ -903,6 +912,7 @@ local COMMANDS = {
     { "info", run = function() H.OnInfoCommand() end },
     { "say", run = function() H.OnMessagesCommand() end },
     { "say", "tab", run = function() H.OnProgressTabCommand() end },
+    { "say", "pad", run = function() H.OnPadLinesCommand() end },
     { "say", "loot", run = function(kind) H.OnMessagesCommand(kind) end },
     { "say", "gold", run = function(kind) H.OnMessagesCommand(kind) end },
     { "say", "group", run = function(kind) H.OnMessagesCommand(kind) end },
@@ -1004,4 +1014,12 @@ EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, function(_, addonName)
     for _, event in ipairs({ EVENT_PLAYER_ACTIVATED, EVENT_SCREEN_RESIZED, EVENT_GROUP_MEMBER_JOINED }) do
         EVENT_MANAGER:RegisterForEvent(NAME, event, ApplySoon)
     end
+    BlackmoonHerald.OnSwitch("core", function()
+        shifted = {} -- the game has put everything at the places of this mode
+        if compassParts then
+            StyleCardinals()
+            ApplyCompass()
+        end
+        ApplySoon()
+    end)
 end)

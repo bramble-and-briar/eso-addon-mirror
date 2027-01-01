@@ -21,7 +21,7 @@
 --                                           confidence and its Sells tier
 --                                   stands  1 where the entry's listing still stands in the facts (Listings.Match,
 --                                           SAME: its end and seller held to where the entry knows them; the nearest
---                                           end of several); then ends, put (when it
+--                                           end of several) and is not another entry's (BuyList.Spare); then ends, put (when it
 --                                           was put up), seller (its place among the trader's sellers), margin,
 --                                           percent, deal (1: the rule's deal) and seen (when it was last seen
 --                                           standing, Figures.Seen, as on every page) are its own
@@ -50,7 +50,16 @@ local Heavy = GM.MarketHeavy
 
 local List = {}
 
-local held = {}                 -- by item: true where a row of the last Read is of it
+-- A Read asks the rows' figures an item at a time, whatever order the list holds them in: an item made for each row of it
+-- is a frame past what the game allows (23 each of four items put on in turn: 92 makings for 4). Once READ_MS of a Read
+-- have gone, a quarter of the second a frame's add-on code may hold, the items left are made behind their rows as heavy
+-- ones are.
+local READ_MS = 250
+local held = {}                 -- by item: the last place (the oldest entry) of it at the last Read
+local heads = {}                -- the first place of each item
+local later = {}                -- by place: the next place of the same item
+local late = {}                 -- by item: true where the last Read left it to be made behind its rows
+local figures = {}              -- scratch of a Read: by row, the figure it is ordered by
 local handed = {}               -- scratch of a Read: the rows, in the order they are handed
 local L = { row = 0, ms = -1, place = 0, item = 0, kind = 0, guild = 0, trader = 0, stack = 0, total = 0, each = 0,
   quality = 0, level = 0,
@@ -105,17 +114,46 @@ local function Same(row)
   return place and -place or nil
 end
 
+local function Figure(row)
+  return figures[row]
+end
+
+-- Asks valueOf of every row, an item's rows one after another, for Figure to answer by.
+local function Ask(valueOf)
+  local untilMs = Clock.Ms() + READ_MS
+  for row in pairs(figures) do
+    figures[row] = nil
+  end
+  for i = 1, #heads do
+    local place = heads[i]
+    late[BuyList.Read(place)] = Clock.Ms() >= untilMs or nil
+    while place do
+      figures[-place] = valueOf(-place)
+      place = later[place]
+    end
+  end
+  return Figure
+end
+
 function List.Read(rows, sort, order)
   was, keys = keys, was
   rows:Same(Same)
   for item in pairs(held) do
-    held[item] = nil
+    held[item], late[item] = nil, nil
+  end
+  for i = #heads, 1, -1 do
+    heads[i] = nil
   end
   local n = 0
   for place = 1, BuyList.Count() do
     local item = BuyList.Read(place)
     if item then
-      held[item] = true
+      if held[item] then
+        later[held[item]] = place
+      else
+        heads[#heads + 1] = place
+      end
+      held[item], later[place] = place, nil
       n = n + 1
       handed[n] = -place
     end
@@ -128,9 +166,9 @@ function List.Read(rows, sort, order)
     handed[i] = nil
   end
   if sort == "name" then
-    ByName.Sort(handed, n, order == "down", List.Name, Level)
+    ByName.Sort(handed, n, order == "down", List.Name, Ask(Level))
   elseif SORTS[sort] then
-    ByFigure.Sort(handed, n, order ~= "up", SORTS[sort])
+    ByFigure.Sort(handed, n, order ~= "up", Ask(SORTS[sort]))
   end
   Heavy.Begin(rows)
   for i = 1, n do
@@ -142,7 +180,7 @@ function List.Read(rows, sort, order)
 end
 
 function List.Holds(item)
-  return held[item] == true
+  return held[item] ~= nil
 end
 
 function List.Name(row)
@@ -184,7 +222,7 @@ local function Fill(item, kind, trader, stack, total, now, place)
   local price, conf, _, tier = Figures.Level(level, kindQuality)
   L.price, L.conf, L.tier, L.level = price, conf, tier, level
   local i = Entry(place, item, kind, trader, stack, total)
-  if i then
+  if i and not BuyList.Spare(place) then
     local _, _, _, _, _, ends, seller, margin, percent, deal = Figures.Listing(i)
     L.stands, L.ends, L.seller, L.margin, L.percent = 1, ends, seller, margin, percent
     L.deal, L.put, L.seen = deal, ends - Evidence.LISTING_S, Figures.Seen(i)
@@ -254,7 +292,7 @@ function List.Of(row, now)
   end
   Entered(row, ms)
   local item = L.item
-  if item >= 1 and item <= Items.Count() and Readings.Long(item) then
+  if item >= 1 and item <= Items.Count() and (late[item] or Readings.Long(item)) then
     Kept(row, now)
   elseif item >= 1 then
     Fill(item, L.kind, L.trader, L.stack, L.total, now, -row)

@@ -16,7 +16,7 @@ function Settings.Initialize()
         type = LAS.ST_BUTTON,
         label = "Open Shopping List",
         buttonText = "Open",
-        tooltip = "The lists: pick the active one, make and delete lists, remove entries.",
+        tooltip = "The lists: pick the active one, make and delete lists, remove entries, put them on the Short List.",
         clickHandler = SL.Guard("SettingsOpen", function() SL.Screen.Open() end),
     })
 end

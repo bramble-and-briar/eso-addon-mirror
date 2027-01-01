@@ -1,0 +1,7 @@
+## Title: Tamriel Command Centre Exporter
+## Author: Ashmore74
+## Version: 0.2.4 Atlas Diagnostics
+## AddOnVersion: 6
+## APIVersion: 101051
+## OptionalDependsOn: LibQRC LibQRCode
+TCCExporter.lua

@@ -1,14 +1,15 @@
 ## Title: |cE8BF62Havoc BigPack|r
 ## Description: Modular red-and-gold interface collection with native ESO interactions.
 ## Author: Havoc
-## Version: 0.1.76
-## AddOnVersion: 176
+## Version: 0.1.102
+## AddOnVersion: 202
 ## APIVersion: 101051
 ## OptionalDependsOn: LibAddonMenu-2.0 LibQuestData
-## SavedVariables: HavocBigPackSettings HavocBigPackCharacterSettings HavocBigPackBarSettings HavocBigPackResourcesSettings HavocBigPackKillSettings HavocBigPackTargetSettings HavocBigPackGroupSettings HavocBigPackCompanionSettings HavocBigPackCompassSettings
+## SavedVariables: HavocBigPackSettings HavocBigPackCharacterSettings HavocBigPackBarSettings HavocBigPackResourcesSettings HavocBigPackKillSettings HavocBigPackTargetSettings HavocBigPackGroupSettings HavocBigPackMapSettings HavocBigPackCompanionSettings HavocBigPackCompassSettings HavocBigPackSkinSettings
 
 Locale.lua
 Inventory.lua
+Deconstruct.lua
 Character.lua
 ActionBar.lua
 Resources.lua
@@ -24,8 +25,12 @@ MenuSkin.lua
 Lockpick.lua
 Notifications.lua
 LootFeed.lua
+LootAlarm.lua
 Repair.lua
 QuestTracker.lua
 SkillTimer.lua
 BuffTimer.lua
+BossTimer.lua
+TelVar.lua
+BankAssistant.lua
 Settings.lua

@@ -560,7 +560,7 @@ do
         end)
         for i = 1, 3 do columns[i] = MakeColumn(i) end
         page.spend = Button("Spend", 260, -145, -24, BOTTOM, "Spend these points", function() Spend() end)
-        page.close = Button("Close", 170, 125, -24, BOTTOM, "Close", function() SCENE_MANAGER:HideTopLevel(page) end)
+        page.close = Button("Close", 170, 125, -24, BOTTOM, "Close", function() HUD.HideWindow(page) end)
         page.note = Text(page, "Note", "$(MEDIUM_FONT)|15|soft-shadow-thin", 30, HEIGHT - 82, WIDTH - 60, 22, TEXT_ALIGN_CENTER, 0.75, 0.72, 0.65)
         SCENE_MANAGER:RegisterTopLevel(page, false) -- closed by Escape, shows the mouse
     end
@@ -703,7 +703,7 @@ do
         end
         if not page then CreatePage() end
         if not value and not page:IsHidden() then
-            SCENE_MANAGER:HideTopLevel(page)
+            HUD.HideWindow(page)
             return
         end
         if BUILDS[value] then
@@ -712,7 +712,7 @@ do
         end
         Refresh(GuessBuild())
         -- After sending the command the game leaves mouse mode and hides all windows. Open after that.
-        zo_callLater(function() SCENE_MANAGER:ShowTopLevel(page) end, 300)
+        zo_callLater(function() HUD.ShowWindow(page) end, 300)
     end
 
     function HUD.OnChampionCommand(value)

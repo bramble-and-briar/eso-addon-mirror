@@ -296,11 +296,11 @@ local function ConfigureTile(tile, count, entry, direction, profile, context, di
         if button ~= MOUSE_BUTTON_INDEX_LEFT or not upInside then return end
         if panel:IsHidden() or not SameContext(context, this.GetItemTransferContext())
             or profile ~= this.GetSettingsProfile() then
-            this.Utils.UserWarning("Storage or profile changed; reopen Quick Transfers.")
+            LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Storage or profile changed; reopen Quick Transfers.")
             return
         end
         if this.IsGroupItemTransferRunning() or this.IsSharedTransferWorkRunning() then
-            this.Utils.UserWarning("Another transfer is already in progress.")
+            LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Another transfer is already in progress.")
             return
         end
         this.RefreshItemTransfersPanel()
@@ -326,7 +326,7 @@ function this.RefreshItemTransfersPanel(contents)
         local iconWarning
         entries, profile, rules, iconWarning = BuildRows(context, contents)
         if iconWarning and iconWarning ~= lastIconWarning then
-            this.Utils.UserWarning("Quick Transfers: " .. iconWarning)
+            LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Quick Transfers: " .. iconWarning)
         end
         lastIconWarning = iconWarning
         cachedRows, cachedProfile, cachedRules = entries, profile, rules
@@ -383,7 +383,7 @@ end
 local function OpenItemTransfers(remember)
     local context = this.GetItemTransferContext()
     if not context then
-        this.Utils.UserWarning("Quick Transfers is available only at a bank or house chest.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Quick Transfers is available only at a bank or house chest.")
         return false
     end
     if visitContext and not SameContext(visitContext, context) then

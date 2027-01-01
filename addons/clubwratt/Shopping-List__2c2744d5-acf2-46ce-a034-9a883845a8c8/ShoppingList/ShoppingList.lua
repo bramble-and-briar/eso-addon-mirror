@@ -9,12 +9,12 @@ local SL = ShoppingList
 
 SL.name = "ShoppingList"            -- the add-on's folder and manifest name, as EVENT_ADD_ON_LOADED reports it
 SL.displayName = "Shopping List"
-SL.version = "1.4.0"
+SL.version = "1.5.0"
 SL.savedVarsName = "ShoppingListSavedVars"
 SL.savedVarsVersion = 1
 -- The API's number: raised whenever a function or the change event changes what it takes or gives
 -- (README.md, "API"). A caller tests it before use.
-SL.API = 3
+SL.API = 4
 
 -- Saved variables, set in ShoppingListMain.lua once the game has loaded them. Until then a read
 -- sees no lists and a change is refused (ShoppingListStore.lua).
@@ -50,6 +50,18 @@ function SL.Alert(text)
     if alert then
         alert(UI_ALERT_CATEGORY_ALERT, nil, SL.displayName .. ": " .. tostring(text))
     end
+end
+
+-- The star of an entry on the Short List: the game's own favorite star, tinted green. The gamepad
+-- list rows draw it themselves (zo_gamepadtemplatescommon.lua:23), so the console has the file.
+local STAR = "|c33FF33|t28:28:EsoUI/Art/Collections/Favorite_StarOnly.dds:inheritcolor|t|r "
+
+---A row's text with the Short List's star before it, where it has one.
+---@param text string
+---@param isShort boolean
+---@return string
+function SL.Starred(text, isShort)
+    return isShort and STAR .. text or text
 end
 
 local function RecordError(label, err)

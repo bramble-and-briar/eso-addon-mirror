@@ -1,11 +1,11 @@
-functions = {}
-functions.__index = functions
+appStart = appStart or {}
+appStart.functions = appStart.functions or {}
+local functions = appStart.functions
 
 --print message to chat box
 function functions.printMessage(msg)
-
     --initialize proxy for chat
-    local chat = LibChatMessage(appName, "MA")
+    local chat = LibChatMessage(appStart.appName, "MA")
     chat:Print(msg)
 end
 
@@ -47,6 +47,25 @@ function functions.hideOnslaughtSet()
     onslaughtTextLabel:SetHidden(true)
 end
 
+--notification for dk stun
+function functions.showDkstun()
+    PlaySound(SOUNDS.ANTIQUITIES_FANFARE_FAILURE)
+    dkstunTextLabel:SetHidden(false)
+    zo_callLater(function() functions.hideDkstun() end, 1000)
+end
+function functions.hideDkstun()
+    dkstunTextLabel:SetHidden(true)
+end
+
+--notification for dk stun when setting x and y positions in options menu
+function functions.showDkstunSet()
+    dkstunTextLabel:SetHidden(false)
+    zo_callLater(function () functions.hideDkstunSet() end, 2000)
+end
+function functions.hideDkstunSet()
+    dkstunTextLabel:SetHidden(true)
+end
+
 --post system message to middle of screen
 function functions.screenNotify(msg, path)
     --"esoui/art/icons/achievement_su_psijic_order_complete.dds"
@@ -62,15 +81,15 @@ end
 function functions.stopAll()
     functions.printMessage("Takeover notifications disabled")
     cyroTextLabel:SetText("Alerts - Inactive")
-    EVENT_MANAGER:UnregisterForEvent(appName, EVENT_KEEP_UNDER_ATTACK_CHANGED)
-    EVENT_MANAGER:UnregisterForEvent(appName, EVENT_KEEP_ALLIANCE_OWNER_CHANGED)
+    EVENT_MANAGER:UnregisterForEvent(appStart.appName, EVENT_KEEP_UNDER_ATTACK_CHANGED)
+    EVENT_MANAGER:UnregisterForEvent(appStart.appName, EVENT_KEEP_ALLIANCE_OWNER_CHANGED)
 end
 function functions.startAll()
     functions.printMessage("Takeover notifications enabled")
     cyroTextLabel:SetText("Alerts - Active")
     if IsPlayerInAvAWorld() then
-        EVENT_MANAGER:RegisterForEvent(appName, EVENT_KEEP_UNDER_ATTACK_CHANGED, functions.keepStatusUpdate)
-        EVENT_MANAGER:RegisterForEvent(appName, EVENT_KEEP_ALLIANCE_OWNER_CHANGED, functions.keepOwnerChanged)
+        EVENT_MANAGER:RegisterForEvent(appStart.appName, EVENT_KEEP_UNDER_ATTACK_CHANGED, functions.keepStatusUpdate)
+        EVENT_MANAGER:RegisterForEvent(appStart.appName, EVENT_KEEP_ALLIANCE_OWNER_CHANGED, functions.keepOwnerChanged)
     end
 end
 
@@ -78,14 +97,24 @@ end
 function functions.zoneChanged(_, initial)
 
 	if appStart.savedVariables.lastSeenVersion ~= appStart.appVersion then
-        zo_callLater(function() LibNotify.postUpdateNotification(appName, "What's New:\nAdded map pins to show Volendrung spawn points on the map, disabled by default.", "Cyrodiil Alerts") end, 500)
+        zo_callLater(function() LibNotify.postUpdateNotification(appStart.appName, appStart.info, appStart.name) end, 500)
         appStart.savedVariables.lastSeenVersion = appStart.appVersion
+        --reset text positions and reset everyones saved vars for the corro, on and dk text fields, will stop people getting text off screen
+        functions.setAnchorCorro(appStart.defaults.xAxisTextCorro, appStart.defaults.yAxisTextCorro)
+        functions.setAnchorOnslaught(appStart.defaults.xAxisTextOnslaught, appStart.defaults.yAxisTextOnslaught)
+        functions.setAnchorDkstun(appStart.defaults.xAxisTextDkstun, appStart.defaults.yAxisTextDkstun)
+        appStart.savedVariables.xAxisTextCorro = appStart.defaults.xAxisTextCorro
+        appStart.savedVariables.yAxisTextCorro = appStart.defaults.yAxisTextCorro
+        appStart.savedVariables.xAxisTextOnslaught = appStart.defaults.xAxisTextOnslaught
+        appStart.savedVariables.yAxisTextOnslaught = appStart.defaults.yAxisTextOnslaught
+        appStart.savedVariables.xAxisTextDkstun = appStart.defaults.xAxisTextDkstun
+        appStart.savedVariables.yAxisTextDkstun = appStart.defaults.yAxisTextDkstun
     end
 
     if IsPlayerInAvAWorld() then
 
         local campaignID = GetCurrentCampaignId()
-        
+
         --campaign ID list
         local IC_CP = 95
         local IC_NO_CP = 96
@@ -110,14 +139,14 @@ function functions.zoneChanged(_, initial)
         end
 
         if appStart.savedVariables.alertsEnabled then
-            EVENT_MANAGER:RegisterForEvent(appName, EVENT_KEEP_UNDER_ATTACK_CHANGED, functions.keepStatusUpdate)
-            EVENT_MANAGER:RegisterForEvent(appName, EVENT_KEEP_ALLIANCE_OWNER_CHANGED, functions.keepOwnerChanged)
+            EVENT_MANAGER:RegisterForEvent(appStart.appName, EVENT_KEEP_UNDER_ATTACK_CHANGED, functions.keepStatusUpdate)
+            EVENT_MANAGER:RegisterForEvent(appStart.appName, EVENT_KEEP_ALLIANCE_OWNER_CHANGED, functions.keepOwnerChanged)
         end
 
         appStart.currentZone = GetCurrentCampaignId()
     else
-        EVENT_MANAGER:UnregisterForEvent(appName, EVENT_KEEP_UNDER_ATTACK_CHANGED)
-        EVENT_MANAGER:UnregisterForEvent(appName, EVENT_KEEP_ALLIANCE_OWNER_CHANGED)
+        EVENT_MANAGER:UnregisterForEvent(appStart.appName, EVENT_KEEP_UNDER_ATTACK_CHANGED)
+        EVENT_MANAGER:UnregisterForEvent(appStart.appName, EVENT_KEEP_ALLIANCE_OWNER_CHANGED)
     end
 end
 
@@ -193,12 +222,12 @@ end
 --stop and start functions for combat status
 function functions.stopCombat()
     combatStateTextLabel:SetHidden(true)
-    EVENT_MANAGER:UnregisterForEvent(appName, EVENT_PLAYER_COMBAT_STATE)
+    EVENT_MANAGER:UnregisterForEvent(appStart.appName, EVENT_PLAYER_COMBAT_STATE)
     functions.printMessage("Combat state updates disabled")
 end
 function functions.startCombat()
     combatStateTextLabel:SetHidden(false)
-    EVENT_MANAGER:RegisterForEvent(appName, EVENT_PLAYER_COMBAT_STATE, functions.combatStatusChanged)
+    EVENT_MANAGER:RegisterForEvent(appStart.appName, EVENT_PLAYER_COMBAT_STATE, functions.combatStatusChanged)
     functions.printMessage("Combat state updates enabled")
 end
 
@@ -313,17 +342,17 @@ function functions.vampStatus()
     appStart.vampStage = vampStageTmp
 
     --register for buff changes to catch vamp level changes
-    EVENT_MANAGER:RegisterForEvent(appName, EVENT_EFFECT_CHANGED, functions.vampStatus) 
+    EVENT_MANAGER:RegisterForEvent(appStart.appName, EVENT_EFFECT_CHANGED, functions.vampStatus) 
 end 
 
 --start and stop tracking corrosive armour
 function functions.stopCorrosive()
-    EVENT_MANAGER:UnregisterForEvent(appName, EVENT_COMBAT_EVENT)
+    EVENT_MANAGER:UnregisterForEvent(appStart.appName, EVENT_COMBAT_EVENT)
     functions.printMessage("Corrosive Armour alerts disabled")
 end
 function functions.startCorrosive()
-    EVENT_MANAGER:RegisterForEvent(appName, EVENT_COMBAT_EVENT, functions.combatAlert)
-    EVENT_MANAGER:AddFilterForEvent(appName, EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, appStart.corrosiveID)
+    EVENT_MANAGER:RegisterForEvent(appStart.appName, EVENT_COMBAT_EVENT, functions.combatAlert)
+    EVENT_MANAGER:AddFilterForEvent(appStart.appName, EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, appStart.corrosiveID)
     functions.printMessage("Corrosive Armour alerts enabled")
 end
 
@@ -336,6 +365,24 @@ function functions.startOnslaught()
     EVENT_MANAGER:RegisterForEvent("onslaughtAlert", EVENT_COMBAT_EVENT, functions.combatAlertOn)
     EVENT_MANAGER:AddFilterForEvent("onslaughtAlert", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, appStart.onslaughtID)
     functions.printMessage("Onslaught alerts enabled")
+end
+
+--start and stop tracking dk stuns
+function functions.stopDkstun()
+    for abilityId in pairs(appStart.stunIds) do
+    local eventName = appStart.appName .. "_combat_" .. abilityId
+    EVENT_MANAGER:UnregisterForEvent(eventName, EVENT_COMBAT_EVENT)
+end
+    functions.printMessage("DK Stun alerts disabled")
+end
+function functions.startDkstun()
+    for abilityId in pairs(appStart.stunIds) do
+        local eventName = appStart.appName .. "_combat_" .. abilityId
+        EVENT_MANAGER:RegisterForEvent(eventName, EVENT_COMBAT_EVENT, functions.onPetrifyDebuff)
+        EVENT_MANAGER:AddFilterForEvent(eventName, EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, abilityId)
+        EVENT_MANAGER:AddFilterForEvent(eventName, EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    end
+    functions.printMessage("DK Stun alerts enabled")
 end
 
 --handle combat alert
@@ -375,6 +422,23 @@ function functions.combatAlertOn(eventCode, result, isError, abilityName, abilit
     end
 end
 
+--handle combat alert
+function functions.onPetrifyDebuff(_, result, isError, _, _, _, _, sourceType, _, _, hitValue, _, _, _, _, _, abilityId, _)
+    --return if error or id doesn't match dk stun
+    if isError or not appStart.stunIds[abilityId] then return end
+    --ignore casts coming from the player or player's own pets
+    if sourceType == COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET then return end
+
+    --temporary debug line to verify exact result code on target client
+    --printMessage("Hit by " .. tostring(abilityId) .. " | result = " .. tostring(result))
+
+    --actual cast or end of cast
+    if result == ACTION_RESULT_EFFECT_GAINED_DURATION then --2245 
+        functions.showDkstun()
+        --hideAlertBar()
+    end
+end
+
 --clean player names
 function functions.cleanName(str)
     return str:sub(1, -4)
@@ -401,14 +465,20 @@ end
 
 --move text anchors to move text around the screen
 function functions.setAnchorCorro(x, y)
-    corrosiveText:ClearAnchors()
-    corrosiveText:SetAnchor(CENTERLEFT, GuiRoot, CENTERLEFT, x, y)
+    corrosiveTextLabel:ClearAnchors()
+    corrosiveTextLabel:SetAnchor(CENTER, corrosiveText, TOP, x, y)
 end
 
 --move text anchors to move text around the screen
 function functions.setAnchorOnslaught(x, y)
-    onslaughtText:ClearAnchors()
-    onslaughtText:SetAnchor(CENTERLEFT, GuiRoot, CENTERLEFT, x, y)
+    onslaughtTextLabel:ClearAnchors()
+    onslaughtTextLabel:SetAnchor(CENTER, onslaughtText, TOP, x, y)
+end
+
+--move text anchors to move text around the screen
+function functions.setAnchorDkstun(x, y)
+    dkstunTextLabel:ClearAnchors()
+    dkstunTextLabel:SetAnchor(CENTER, dkstunText, TOP, x, y)
 end
 
 --register map pins for ayleid wells
@@ -723,6 +793,23 @@ function functions.createOptions()
         },
         {
             type = "checkbox",
+            name = "Track DK Stuns",
+            tooltip = "Get alerts when someone fires Petrified, Fossilize or Shattered Rocks at you.",
+            getFunc = function()
+                return appStart.savedVariables.trackDkstun
+            end,
+            setFunc = function(value)
+                appStart.savedVariables.trackDkstun = value
+                if not value then
+                    functions.stopDkstun()
+                else
+                    functions.startDkstun()
+                end
+            end,
+            default = appStart.defaults.trackDkstun,
+        },
+        {
+            type = "checkbox",
             name = "Track Vampire Stage",
             tooltip = "Get an on screen alert and a text chat message when your vampire stage changes.",
             getFunc = function()
@@ -834,7 +921,6 @@ function functions.createOptions()
             setFunc = function(value)
                 appStart.savedVariables.xAxisText = value
                 functions.setAnchor(appStart.savedVariables.xAxisText, appStart.savedVariables.yAxisText)
-                corrosiveTextLabel:SetHidden(true)
             end,
             default = appStart.defaults.xAxisText,
         },
@@ -856,7 +942,7 @@ function functions.createOptions()
             type = "slider",
             name = "Corrosive Alert x Position",
             tooltip = "Adjust the left and right position of the corrosive armour alert text.",
-            min = 0, max = 2200, step = 10,
+            min = -1000, max = 1000, step = 10,
             getFunc = function()
                 return appStart.savedVariables.xAxisTextCorro
             end,
@@ -871,7 +957,7 @@ function functions.createOptions()
             type = "slider",
             name = "Corrosive Alert y Position",
             tooltip = "Adjust the up and down position of the corrosive armour alert text.",
-            min = 0, max = 1200, step = 10,
+            min = -300, max = 1200, step = 10,
             getFunc = function()
                 return appStart.savedVariables.yAxisTextCorro
             end,
@@ -886,7 +972,7 @@ function functions.createOptions()
             type = "slider",
             name = "Onslaught Alert x Position",
             tooltip = "Adjust the left and right position of the onslaught user alert text.",
-            min = 0, max = 2200, step = 10,
+            min = -1000, max = 1000, step = 10,
             getFunc = function()
                 return appStart.savedVariables.xAxisTextOnslaught
             end,
@@ -901,7 +987,7 @@ function functions.createOptions()
             type = "slider",
             name = "Onslaught Alert y Position",
             tooltip = "Adjust the up and down position of the onslaught user alert text.",
-            min = 0, max = 1200, step = 10,
+            min = -300, max = 1200, step = 10,
             getFunc = function()
                 return appStart.savedVariables.yAxisTextOnslaught
             end,
@@ -912,6 +998,38 @@ function functions.createOptions()
             end,
             default = appStart.defaults.yAxisTextOnslaught,
         },
+
+        {
+            type = "slider",
+            name = "DK Stun Alert x Position",
+            tooltip = "Adjust the left and right position of the DK Stun alert text.",
+            min = -1000, max = 1000, step = 10,
+            getFunc = function()
+                return appStart.savedVariables.xAxisTextDkstun
+            end,
+            setFunc = function(value)
+                appStart.savedVariables.xAxisTextDkstun = value
+                functions.setAnchorDkstun(appStart.savedVariables.xAxisTextDkstun, appStart.savedVariables.yAxisTextDkstun)
+                functions.showDkstunSet()
+            end,
+            default = appStart.defaults.xAxisTextDkstun,
+        },
+        {
+            type = "slider",
+            name = "DK Stun Alert y Position",
+            tooltip = "Adjust the up and down position of the DK Stun alert text.",
+            min = -300, max = 1200, step = 10,
+            getFunc = function()
+                return appStart.savedVariables.yAxisTextDkstun
+            end,
+            setFunc = function(value)
+                appStart.savedVariables.yAxisTextDkstun = value
+                functions.setAnchorDkstun(appStart.savedVariables.xAxisTextDkstun, appStart.savedVariables.yAxisTextDkstun)
+                functions.showDkstunSet()
+            end,
+            default = appStart.defaults.yAxisTextDkstun,
+        },
+
         {
             type = "divider",
             height = 0,

@@ -241,6 +241,7 @@ local function Update()
         for _, key in ipairs({ "timerText", "timerOverlay", "stackCountText" }) do
             if entry.button[key] then entry.button[key]:SetAlpha(0) end
         end
+        if HUD.IsPad() then HUD.QuietPadArt(entry.button) end
     end
     local other, used = OtherHotbar(active), false
     if other then

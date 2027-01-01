@@ -10,6 +10,11 @@ local PLAIN_EDGE = ZO_ColorDef:New(80 / 255, 80 / 255, 80 / 255, 0.6)
 local cornerIcons = { "TraitInfo", "SellInformation" }
 local edgeColors = {}
 
+local EDGE_TEXTURES = {
+	default = "/esoui/art/market/market_highlightedge16.dds",
+	alt = "/esoui/art/miscellaneous/borderedinsetselectiontransparent_white_edgefile.dds",
+}
+
 function IR.AnchorGridTooltip(tooltip, button, compareTooltip1, compareTooltip2)
 	local row = button:GetParent()
 	local _, _, _, _, offsetX = row:GetAnchor(0)
@@ -62,7 +67,7 @@ function IR.StyleGridSlot(row)
 	row.IR_backdrop:SetAnchorFill()
 	row.IR_backdrop:SetDrawTier(DT_LOW)
 	row.IR_backdrop:SetCenterColor(0, 0, 0, 1)
-	row.IR_backdrop:SetEdgeTexture("/esoui/art/market/market_highlightedge16.dds", 128, 16, 16, 0)
+	row.IR_backdrop:SetEdgeTexture(EDGE_TEXTURES[IR.SV.altEdge and "alt" or "default"], 128, 16, 16, 0)
 end
 
 function IR.ConvertToGrid(list, typeId, width, height, setup)
@@ -98,7 +103,7 @@ function IR.InitGrid()
 		end)
 		IR.ConvertToGrid(list, IR.HEADER_TYPE, nil, list.dataTypes[IR.HEADER_TYPE].height, IR.SetupHeader)
 	end
-	
+
 	IR.InitBuyBackGrid()
 end
 

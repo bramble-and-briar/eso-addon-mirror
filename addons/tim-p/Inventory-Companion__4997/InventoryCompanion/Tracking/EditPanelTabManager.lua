@@ -147,7 +147,7 @@ function this.RefreshEditorChrome(window, panel, contextKey, mode)
         local saved = snapshot.contexts[contextKey]
         snapshot = { order = saved[mode], hidden = saved.hidden, displayPositions = saved.displayPositions }
     end
-    undo:SetHidden(this.SavedValuesEqual(snapshot, this.CaptureEditorState(panel, contextKey, mode)))
+    undo:SetHidden(LibTimsUtilities.ValuesEqual(snapshot, this.CaptureEditorState(panel, contextKey, mode)))
     undo:SetHandler("OnClicked", function()
         assert(visits[window] == visit and this.GetSettingsProfile() == profile,
             "Undo action targets a previous editor visit")
@@ -157,7 +157,7 @@ function this.RefreshEditorChrome(window, panel, contextKey, mode)
             return
         end
         if this.AutoCategoryIntegration.NeedsRecovery() then
-            this.Utils.UserError("Resolve the AutoCategory problem before restoring the opening state.",
+            LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "Resolve the AutoCategory problem before restoring the opening state.",
                 "Undo changes unavailable")
             return
         end

@@ -179,9 +179,8 @@ end
 -- Reticle profile helpers must be loaded before Bootstrap calls this.
 -- Font-dependent row-height conversion remains in ApplyMedia after font measurement.
 function A.LoadSettings()
-    -- Account-wide presentation preferences are intentionally shared across
-    -- megaservers. No server-specific identities, combat records or progress
-    -- are persisted. Keep the existing profile/schema to preserve user choices.
+    -- Profiles and the statistics switch are shared across megaservers.
+    -- Only totals and their start date belong to a character on one world.
     -- The crosshair display is opt-in on fresh installs and upgrades alike.
     -- Explicit bar/circle selections remain ordinary saved preferences.
     local loadDefaults = {}
@@ -199,5 +198,7 @@ function A.LoadSettings()
     if not firstInstall then A.saved.welcomeNoticeShown = true end
     MigrateSettings()
     A.NormalizeSettings(A.saved)
+    A.InitializeTauntTotals(ZO_SavedVars:NewCharacterIdSettings(
+        "ArclightTauntSaved", 1, "Statistics", {}, GetWorldName()))
     return firstInstall
 end

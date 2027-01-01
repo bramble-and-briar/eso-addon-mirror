@@ -100,7 +100,7 @@ function IR.InitSettings()
 		},
 		{
 			type = "checkbox",
-			name = "Grid View",			
+			name = "Grid View",
 			requiresReload = true,
 			getFunc = function() return IR.SV.gridView end,
 			setFunc = function(enabled) IR.SV.gridView = enabled end,
@@ -123,6 +123,13 @@ function IR.InitSettings()
 				IR.SV.titleAlign = align
 				IR.Refresh()
 			end,
+		},
+		{
+			type = "checkbox",
+			name = "Alternative Edge Frame",
+			requiresReload = true,
+			getFunc = function() return IR.SV.altEdge end,
+			setFunc = function(enabled) IR.SV.altEdge = enabled end,
 		},
 	}
 

@@ -1,3 +1,14 @@
+## v1.2.13
+- **UI Readability, Role Safety, Reset Timer, Dual Queue & Density Polish**:
+  - Standardized clickable controls into 3 visual tiers (primary gold, secondary bronze, and quiet utility text links for Open Activity Finder, Refresh, and Cancel).
+  - Renamed `Quests / SP` to `Dungeon SP` with an explanatory hover tooltip and styled the `Pledges | Public SP` toggle with clean underline indicators matching the top tab bar.
+  - Added 5–6px of vertical breathing room between the giver tracker, action row, utility row, live queue bar, and active header (window height updated to `654px`).
+  - Replaced the 9 stacked text `Port` buttons on Public SP rows with compact `30×23px` wayshrine icons matching the Vendors tab, widening dungeon name labels by `54px`.
+  - Added pre/post `GetSelectedLFGRole()` verification and Group-tab role sync (`GetGroupMemberRoles("player")`) inside `QueueSpecificLocations` and `QueueRandomDailyDungeon`, showing the active role on the Pledges tab, in queue chat confirmations, and inside `/kos debug` so ESO role desyncs (e.g., Healer queuing as Tank) are caught immediately.
+  - Fixed daily pledge reset countdown & `[Completed Today]` rollover to match post-Update 37 megaserver schedules via `GetWorldName()` (**PC NA: 10:00 UTC / 05:00 EST / 06:00 EDT**, **PC EU: 03:00 UTC / 04:00 CET / 05:00 CEST** instead of the retired 06:00 UTC offset), updated all reset labels/tooltips, and switched the reset label `OnUpdate` handler to `GetFrameTimeSeconds()` delta throttling (every 15s).
+  - Added a **Both (N+V)** difficulty mode cycling `Normal → Veteran → Both (N+V)` that queues Normal (`LFG_ACTIVITY_DUNGEON`) and Veteran (`LFG_ACTIVITY_MASTER_DUNGEON`) specific entries simultaneously for **Queue Pledges** and **Dungeon SP** (whichever pops first fills the group). **Random Daily** continues to use Normal while on `Both`.
+- **Version Metadata**: Updated manifest to `1.2.13` / `AddOnVersion 10213`.
+
 # Changelog
 
 ## v1.2.12

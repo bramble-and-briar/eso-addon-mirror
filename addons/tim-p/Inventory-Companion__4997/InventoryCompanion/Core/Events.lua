@@ -5,41 +5,8 @@ local this = InventoryCompanion
 local activeListeners = {}
 local visibilityTickerActive = false
 
-------------------------------------------------------------------
--- Debounce Queue System (Local)
-------------------------------------------------------------------
-local pendingActions = {}
-local callLaterHandle = nil
-local DEFAULT_DELAY_MS = 500
-
-local function SchedulePendingActions(delayMs)
-    if callLaterHandle or next(pendingActions) == nil then return end
-    callLaterHandle = zo_callLater(function()
-        callLaterHandle = nil
-        local executing = pendingActions
-        pendingActions = {}
-        for _, action in pairs(executing) do
-            if action.stillNeeded() then action.run() end
-        end
-    end, delayMs)
-end
-
-local function Enqueue(key, func, delayMs, stillNeeded)
-    assert(type(stillNeeded) == "function", "Queued refresh requires a current-consumer predicate")
-    delayMs = delayMs or DEFAULT_DELAY_MS
-    pendingActions[key] = { run = func, stillNeeded = stillNeeded }
-    SchedulePendingActions(delayMs)
-end
-
-local function PrunePendingActions()
-    for key, action in pairs(pendingActions) do
-        if not action.stillNeeded() then pendingActions[key] = nil end
-    end
-    if next(pendingActions) == nil and callLaterHandle then
-        zo_removeCallLater(callLaterHandle)
-        callLaterHandle = nil
-    end
-end
+-- Combines the refreshes that several events ask for shortly after each other.
+local refreshQueue = LibTimsUtilities.CreateRefreshQueue(500)
 
 ------------------------------------------------------------------
 -- Event Conditions & Handlers
@@ -123,15 +90,15 @@ local function OnInventorySlotUpdate(eventCode, bagId, slotIndex, isNewItem, ite
     end
 
     if this.HasVisibleCapacityResources() then
-        Enqueue("RefreshCurrencyFromSlot", function()
+        refreshQueue.Request("RefreshCurrencyFromSlot", function()
             if this.HasVisibleCapacityResources() then this.RefreshCurrencyPanel() end
-        end, 500, this.HasVisibleCapacityResources)
+        end, this.HasVisibleCapacityResources)
     end
 
     if this.HasVisibleProgressBars() then
-        Enqueue("RefreshProgressFromSlot", function()
+        refreshQueue.Request("RefreshProgressFromSlot", function()
             if this.HasVisibleProgressBars() then this.RefreshResourceProgressBars() end
-        end, 500, this.HasVisibleProgressBars)
+        end, this.HasVisibleProgressBars)
     end
 end
 
@@ -153,11 +120,11 @@ local function OnCurrencyUpdate(eventCode, currencyType, currencyLocation, newAm
         return
     end
     local key = string.format("RefreshFromCurrencyUpdate:%s:%s", tostring(currencyType), tostring(currencyLocation))
-    Enqueue(key, function()
+    refreshQueue.Request(key, function()
         if this.IsCurrencyResourceVisible(currencyType, currencyLocation) then this.RefreshCurrencyPanel() end
         if this.IsCurrencyProgressBarVisible(currencyType) then this.RefreshResourceProgressBars() end
         this.UpdateEventRegistry()
-    end, 500, ShouldRefresh)
+    end, ShouldRefresh)
 end
 
 local function OnCurrencyCapsChanged()
@@ -165,25 +132,25 @@ local function OnCurrencyCapsChanged()
         local function ShouldRefresh()
             return this.HasVisibleCurrencyResources() or this.HasVisibleCappedProgressBars()
         end
-        Enqueue("RefreshFromCurrencyCaps", function()
+        refreshQueue.Request("RefreshFromCurrencyCaps", function()
             this.RefreshProgressBarResourceDiscovery()
             if this.HasVisibleCurrencyResources() then
                 this.RefreshCurrencyPanel()
             end
             if this.HasVisibleCappedProgressBars() then this.RefreshResourceProgressBars() end
             this.UpdateEventRegistry()
-        end, 500, ShouldRefresh)
+        end, ShouldRefresh)
     end
 end
 
 local function OnCapacityChanged()
-    Enqueue("RefreshProgressFromCapacity", function()
+    refreshQueue.Request("RefreshProgressFromCapacity", function()
         if this.HasVisibleProgressBars() then this.RefreshResourceProgressBars() end
-    end, 500, this.HasVisibleProgressBars)
+    end, this.HasVisibleProgressBars)
     if this.HasVisibleCapacityResources() then
-        Enqueue("RefreshCurrencyFromCapacity", function()
+        refreshQueue.Request("RefreshCurrencyFromCapacity", function()
             if this.HasVisibleCapacityResources() then this.RefreshCurrencyPanel() end
-        end, 500, this.HasVisibleCapacityResources)
+        end, this.HasVisibleCapacityResources)
     end
 end
 
@@ -249,7 +216,7 @@ function this.UpdateEventRegistry()
         end
     end
 
-    PrunePendingActions()
+    refreshQueue.DropUnneeded()
 
     for eventId, listener in pairs(desiredListeners) do
         if not activeListeners[eventId] then

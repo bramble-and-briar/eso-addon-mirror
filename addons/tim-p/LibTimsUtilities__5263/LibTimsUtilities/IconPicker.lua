@@ -21,7 +21,9 @@ local white = { 1, 1, 1, 1 }
 local columns, tileSize, tileGap = 7, 48, 6
 local window = LibTimsUtilities_IconPickerWindow
 local cursorLock = LibTimsUtilities_IconPickerCursorLock
-SCENE_MANAGER:RegisterTopLevel(cursorLock, TOPLEVEL_LOCKS_UI_MODE)
+-- While this invisible window is shown, the game keeps the cursor on, also after the colour window closes.
+-- It doesn't lock cursor mode, as the game would then ignore Escape and the cursor key.
+SCENE_MANAGER:RegisterTopLevel(cursorLock, false)
 local categoryContainer = window:GetNamedChild("Categories")
 local scrollContainer = window:GetNamedChild("ScrollContainer")
 local scrollChild = scrollContainer:GetNamedChild("ScrollChild")

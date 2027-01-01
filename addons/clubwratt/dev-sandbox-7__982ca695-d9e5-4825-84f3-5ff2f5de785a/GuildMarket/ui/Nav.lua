@@ -99,6 +99,10 @@ local PLACES = {
     -- search, it should pretty much populate all of the filters so that just those items are shown in the regular
     -- market browser"): its press runs an action, opening no place.
     kinds = { search = { press = { run = "applySearch", label = "Show Items" } } } },
+  -- No tab: the tabs go round, so one more would move what L1 and R1 open. Over the Market, or any page (Open Short List).
+  shortList = { view = "shortList", title = "Short List", actions = { "buy", "viewListings", "preview", "searchShort" },
+    press = { open = "itemSales", label = "View Sales", filter = { item = "row.item" } },
+    kinds = { thing = { press = { run = "searchShortThing", label = "Search This" } } } },
   scans = { view = "scans", tab = "Scans", actions = { "districts", "viewListings", "reloadUI" },
     press = { open = "guildSales", label = "View Sales", filter = GUILD },
     hold = { open = "guildListings", needs = "guild", filter = GUILD } },

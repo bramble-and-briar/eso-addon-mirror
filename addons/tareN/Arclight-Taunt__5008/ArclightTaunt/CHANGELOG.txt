@@ -1,5 +1,54 @@
 ARCLIGHT TAUNT - CHANGELOG
 
+VERSION 1.6.0 | Boss Warnings & Character Statistics
+
+BOSS WARNINGS & TAUNT LIST
+
+- When several bosses need attention, each banner shows up to two names
+  in expiry order. A +N count shows how many more bosses are affected.
+  Your current target can be highlighted in the group, and ESO target
+  markers can appear beside the names.
+- With early warnings enabled, Test warning shows a re-taunt clearing one
+  boss from a group, followed by overlapping early and expiry warnings.
+- When the list fills up, living enemies take priority over defeated ones,
+  even if a defeated boss was pinned.
+
+CHARACTER STATISTICS
+
+- At the bottom of settings, see how many enemies you've taunted on this
+  character, how many were ESO-confirmed bosses and when counting started.
+  Each enemy counts once per fight. Pet taunts and previews are excluded.
+- Under Countdown & cleanup, reset the current character's totals or
+  pause and hide statistics for all characters without losing any counts.
+
+TARGET TRACKING FIXES
+
+- Switching targets quickly could assign a marker to the wrong enemy or remove
+  the wrong row on death. Arclight now keeps the confirmed target when a
+  delayed taunt update conflicts with it.
+- When bosses appear or disappear, other enemies keep their last observed ESO
+  target markers.
+- With Remove dead enemies off, Arclight could still treat an enemy as dead
+  after a fresh taunt. This could prevent warnings for the new taunt.
+
+BOSS WARNING FIXES
+
+- A boss warning could be lost if the taunt row disappeared just before the
+  banner was due.
+- Keeping expired rows visible no longer causes old alerts when a boss is
+  identified late or you turn on warnings for strong enemies.
+- With Reduce animations on, refreshing one of several boss taunts now updates
+  the early warning bar to match the next expiry.
+
+SETTINGS & DISPLAY
+
+- If a display error interrupts a reset, Arclight restores your previous
+  profile settings so you can try again.
+- The paused list preview stays on screen when you shrink the game window,
+  including when you finish dragging the list.
+- Custom row backgrounds saved in older versions now follow the opacity slider
+  immediately.
+
 VERSION 1.5.0 | Settings Profiles & Hotkeys | 6 December 2026
 
 SETTINGS PROFILES

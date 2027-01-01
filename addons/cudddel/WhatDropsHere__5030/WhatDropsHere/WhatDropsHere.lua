@@ -27,12 +27,13 @@
 --   SV.zones[zoneId][key] = source
 --     zoneId 0      = containers from the inventory (same everywhere)
 --     key           = lower-case name, "#lock<n>" for locked containers (lock quality n, before "#theft"),
---                     "#theft" for someone else's property, "#aoe" for collective (AoE) loot,
---                     "pickpocket:" for pickpocketing
+--                     "#theft" for someone else's property, "pickpocket:" for pickpocketing
+--                     ("#aoe" was collective loot of corpses, removed in version 5)
 --   SV.lang          = client language of the last login (GetCVar("language.2"))
 --   SV.contributorId = random ID for sharing data later (no relation to the @account)
---   source = { name, kind, lang, loots, gold, targetType, last, type, lock, fishing, collective, digs, sets = {}, items = {}, cats = {} }
+--   source = { name, kind, lang, loots, gold, targetType, last, type, lock, fishing, critter, collective, digs, sets = {}, items = {}, cats = {} }
 --     fishing    = true for fishing holes (since 0.6.0, set on the next catch)
+--     critter    = true for critters collected alive, e.g. butterflies (since 0.7.0, set on the next catch)
 --     lock       = lock quality of a locked container (1 simple ... 4 master, SI_LOCKQUALITY<n>)
 --     lang       = client language of the name (since 0.5.0; missing in older sources)
 --     collective = collective record (stolen loose items of the zone, key LOOSE_THEFT_KEY)
@@ -44,7 +45,7 @@
 --   Stat = { n = total count, hits = loots with a hit, min, max, q = { [quality] = count } }
 
 local ADDON_NAME         = "WhatDropsHere"
-local SAVED_VERSION      = 4  -- 2: every find with item ID, threshold only for the display
+local SAVED_VERSION      = 5  -- 2: every find with item ID, threshold only for the display
                               -- 3: items lying around are no longer sources of their own
                               -- 4: locked chests per lock quality, old mixed chest records deleted
 local LOOSE_THEFT_KEY    = "#loose#theft"  -- collective record per zone for stolen loose items without a loot window
@@ -53,6 +54,7 @@ local SESSION_TIMEOUT_MS = 5000  -- ms without LOOT_UPDATED after which a sessio
 local INTERACT_VALID_MS  = 3000  -- ms after the interaction in which loot without a loot window is assigned to it
 local TYPE_VALID_MS      = 10000 -- ms after the interaction in which its type still decides the source type (harvesting ore can take longer than 3 s)
 local DIRECT_COMMIT_MS   = 1000  -- ms after the last item after which a session without a loot window is saved
+local HARVEST_GRACE_MS   = 2000  -- ms after the end of a harvest in which its loot may still arrive (lag)
 local INTERACT_POLL_MS   = 100   -- poll interval for the interaction type after pressing E
 local REOPEN_VALID_MS    = 600000 -- ms after the last loot window in which the same source can be reopened
 local REOPEN_RANGE       = 800    -- max. distance (cm) to the place of the last loot window for a reopen
@@ -64,7 +66,7 @@ local LOCK_VALID_MS      = 60000 -- ms after "Unlock" in which the loot window s
 -- -----------------------------------------------------------------------------
 -- WhatDropsHere is the addon's only global variable (created in lang/en.lua)
 local WDH = WhatDropsHere
-WDH.VERSION = "0.6.0-beta"  -- same as "## Version" in the manifest
+WDH.VERSION = "0.7.2-beta"  -- same as "## Version" in the manifest
 local CAT = WDH.Categories
 local WDH_STRINGS, WDH_SLOT_NAMES, WDH_CAT_NAMES = WDH.L, WDH.SLOT_NAMES, WDH.CAT_NAMES
 
@@ -89,6 +91,8 @@ local DEFAULT_DISPLAY = {
     showOther     = ITEM_DISPLAY_QUALITY_NORMAL,  -- critters, loose items, other
     showTheft     = ITEM_DISPLAY_QUALITY_NORMAL,  -- theft from someone else's property
     showExcavation = ITEM_DISPLAY_QUALITY_NORMAL, -- dig sites (bonus loot)
+    aoeHint       = true,                         -- hint at corpses while the game setting "area loot" is on
+    resourceAllZones = true,                      -- resource nodes: statistics of all zones combined
     -- window with the sets of the current zone (WDH_ZoneSets.lua)
     zoneSets      = true,
     zoneSetsOverland = true,                      -- groups in the window: dropped in the open world
@@ -167,10 +171,17 @@ local WDH_Interact = {
     action  = nil,
     at      = 0,
     monster = false,  -- IsGameCameraInteractableUnitMonster(): corpse of a creature/NPC
+    critter = false,  -- IsCritterTarget(): critter collected alive
     owned   = false,  -- belongs to someone (theft), from GetGameCameraInteractableActionInfo()
     itype   = nil,    -- first GetInteractionType() after the interaction (e.g. INTERACTION_HARVEST)
     lock    = nil,    -- lock quality of a locked container (ADDITIONAL_INTERACT_INFO_LOCKED)
 }
+
+-- Current or last harvest, measured from pressing the interact key until the loot arrives.
+-- Kept apart from WDH_Interact: pressing the key for the next node during a harvest (nodes of a
+-- survey stand close together) must not rename the loot of the running one.
+-- { name, at (key pressed), running, endedAt, lootedAt }
+local WDH_Harvest = nil
 
 -- Running session without a loot window (critters, loose items)
 local WDH_Direct = nil
@@ -216,15 +227,18 @@ local function MakeKey(name)
     return zo_strlower(name)
 end
 
--- Whether the loot window combines several corpses (AoE loot).
--- INTERACT_TARGET_TYPE_AOE_LOOT is an assumption; if the constant does not exist,
--- the result stays false. The debug output shows targetType for checking in game.
-local function IsAoeTarget(targetType)
-    return INTERACT_TARGET_TYPE_AOE_LOOT ~= nil and targetType == INTERACT_TARGET_TYPE_AOE_LOOT
-end
-
+-- Game setting "area loot": looting one corpse also gives the loot of the corpses around it, in one
+-- window with the name of the corpse clicked. The game does not tell whether that happened: targetType
+-- stays the same as for a single corpse (test 2026-12-29). So corpses are only counted with the
+-- setting off; then the loot belongs to exactly this corpse. The addon never changes the setting
+-- by itself, only with the button in the menu.
 local function IsAoeSettingOn()
     return GetSetting(SETTING_TYPE_LOOT, LOOT_SETTING_AOE_LOOT) == "1"
+end
+
+-- Name of the setting as in the game's options ("Consolidate Area Loot")
+local function AoeSettingName()
+    return GetString(SI_INTERFACE_OPTIONS_LOOT_USE_AOELOOT)
 end
 
 local function QualityName(quality)
@@ -335,6 +349,96 @@ local function FindRecord(zoneId, key)
     return zone and zone[key]
 end
 
+-- Merges one stored source into another (migration, combined display). src stays untouched.
+-- skipLeads: leave out leads (they belong to a zone)
+local function MergeRecord(dst, src, skipLeads)
+    dst.loots = dst.loots + src.loots
+    dst.gold  = dst.gold + src.gold
+    dst.last  = math.max(dst.last or 0, src.last or 0)
+    for _, field in ipairs({ "sets", "items", "cats" }) do
+        for id, s in pairs(src[field]) do
+            local d = dst[field][id]
+            local skip = skipLeads and (id == "LEAD" or s.cat == "LEAD")
+            if not d and not skip then
+                dst[field][id] = ZO_DeepTableCopy(s)
+            elseif not skip then
+                d.n    = d.n + s.n
+                d.hits = d.hits + s.hits
+                d.cat  = d.cat or s.cat
+                d.min  = (d.min and s.min) and math.min(d.min, s.min) or d.min or s.min
+                d.max  = math.max(d.max or 0, s.max or 0)
+                for quality, count in pairs(s.q) do d.q[quality] = (d.q[quality] or 0) + count end
+                for slot, count in pairs(s.slots or {}) do
+                    d.slots = d.slots or {}
+                    d.slots[slot] = (d.slots[slot] or 0) + count
+                end
+            end
+        end
+    end
+end
+
+-- Resource node (not a fishing hole)
+local function IsNode(rec)
+    return rec.type == "resource" and not rec.fishing
+end
+
+-- Critter collected alive (butterfly, torchbug ...): the game reports a creature like for a corpse,
+-- but the action is "Take" or "Capture" instead of "Search". Compared by exclusion, because the
+-- action differs between critters and languages.
+local function IsCritterTarget(action)
+    return action ~= nil and IsGameCameraInteractableUnitMonster()
+        and action ~= GetString(SI_GAMECAMERAACTIONTYPE1)   -- Search
+        and action ~= GetString(SI_GAMECAMERAACTIONTYPE2)   -- Talk
+end
+
+-- Corpse of a creature/NPC that can be searched
+local function IsCorpseTarget(action)
+    return IsGameCameraInteractableUnitMonster() and action == GetString(SI_GAMECAMERAACTIONTYPE1)  -- Search
+end
+
+-- Record to display for a source: resource nodes and critters combined over all zones (setting resourceAllZones),
+-- everything else the record of the zone. Display only, the data stays stored per zone.
+--   Leads only drop in certain zones: only those of zoneId, their share refers to the loots there (s.loots).
+--   Never combined: theft and locked containers (key with "#"), fishing holes, zone 0 (inventory).
+--   Nodes recorded as "container" by older versions have the same key and are included.
+--   Critters are recorded as "enemy": known by critter (target at the crosshair) or rec.critter in any zone.
+-- The combined record has zones = number of zones.
+local function DisplayRecord(zoneId, key, critter)
+    local here = FindRecord(zoneId, key)
+    if not WDH.Settings().resourceAllZones or zoneId == 0 or key:find("#", 1, true) then return here end
+    for id, zone in pairs(SV.zones) do
+        if critter then break end
+        critter = id ~= 0 and zone[key] ~= nil and zone[key].critter
+    end
+    if here and not critter and not IsNode(here) and here.type ~= "container" then return here end
+
+    local parts, node = {}, false
+    for id, zone in pairs(SV.zones) do
+        local rec = id ~= 0 and zone[key]
+        if rec and not rec.fishing and (critter or IsNode(rec) or rec.type == "container") then
+            parts[#parts + 1] = rec
+            node = node or critter or IsNode(rec)
+        end
+    end
+    if not node or (#parts == 1 and here) then return here end
+
+    local first = here or parts[1]
+    local all = { name = first.name, kind = first.kind, type = critter and first.type or "resource", zones = #parts,
+                  loots = 0, gold = 0, sets = {}, items = {}, cats = {} }
+    for _, rec in ipairs(parts) do MergeRecord(all, rec, true) end
+    if here then
+        for _, field in ipairs({ "items", "cats" }) do
+            for id, s in pairs(here[field]) do
+                if id == "LEAD" or s.cat == "LEAD" then
+                    all[field][id] = ZO_DeepTableCopy(s)
+                    all[field][id].loots = here.loots
+                end
+            end
+        end
+    end
+    return all
+end
+
 -- All records of a zone ({ [key] = rec }) or nil
 local function ZoneRecords(zoneId)
     return SV.zones[zoneId]
@@ -360,8 +464,18 @@ local function IsFishing(name)
     return IsRecentInteraction(name) and WDH_Interact.itype == INTERACTION_FISH
 end
 
+-- Harvest whose loot has not arrived yet. No fixed limit for its duration: that depends on the
+-- node and on champion points.
+local function HarvestAwaitingLoot()
+    local h = WDH_Harvest
+    if h and not h.lootedAt and (h.running or Now() - h.endedAt <= HARVEST_GRACE_MS) then return h end
+    return nil
+end
+
 local function DetermineSourceType(name, kind)
     if kind == "dig" then return "excavation" end
+    local harvest = kind == "loot" and HarvestAwaitingLoot()
+    if harvest and harvest.name == name then return "resource" end
     local recent = IsRecentInteraction(name)
     if recent and (WDH_Interact.itype == INTERACTION_HARVEST or WDH_Interact.itype == INTERACTION_FISH) then
         return "resource"
@@ -405,14 +519,13 @@ local function NewSession(name, targetType, kind, isOwned)
     if isOwned and kind ~= "pickpocket" then kind = "theft" end
     local sourceType = DetermineSourceType(name, kind)
     local zoneId = (targetType == INTERACT_TARGET_TYPE_ITEM) and 0 or CurrentZoneId()
-    local aoe    = IsAoeTarget(targetType)
+    local critter = (kind == "loot" or kind == "take") and IsRecentInteraction(name) and WDH_Interact.critter
+    local aoe    = kind == "loot" and sourceType == "enemy" and not critter
+                   and targetType ~= INTERACT_TARGET_TYPE_ITEM and IsAoeSettingOn()
     local lock   = (kind == "loot" or kind == "theft") and InteractLock(name) or nil
     local key    = RecordKey(name, kind == "theft", lock)
     if kind == "pickpocket" then
         key = "pickpocket:" .. key
-    elseif aoe then
-        kind = "aoe"
-        key  = key .. "#aoe"
     end
     return {
         name       = name,
@@ -422,9 +535,10 @@ local function NewSession(name, targetType, kind, isOwned)
         fromWindow = fromWindow,
         sourceType = sourceType,
         fishing    = IsFishing(name),
+        critter    = critter,
         zoneId     = zoneId,
         targetType = targetType,
-        aoe        = aoe,
+        aoe        = aoe,  -- corpse looted with area loot on: followed, but not counted
         startedAt  = Now(),
         gold       = 0,
         seen       = {},
@@ -545,6 +659,7 @@ local function NameFromContainer(session)
     if not used.name or math.abs(used.at - session.startedAt) > CONTAINER_VALID_MS then return false end
     session.name       = used.name
     session.key        = RecordKey(used.name)
+    session.aoe        = false
     session.zoneId     = 0
     session.targetType = INTERACT_TARGET_TYPE_ITEM
     session.sourceType = "container"
@@ -571,6 +686,17 @@ local function CommitSession(session)
         WDH_Last.lootAt   = Now()
     end
 
+    -- Area loot: discard. Leads and items arriving late belong to this window as well,
+    -- not to the source counted before (WDH_Last.key, still shown by /wdh).
+    WDH_Last.discarded = session.aoe
+    if session.aoe then
+        WDH_Last.closedAt = Now()
+        WDH_Last.itemIds  = session.itemIds
+        dbg(string.format(WDH_STRINGS.DEBUG_AOE_SKIPPED, session.name, AoeSettingName()))
+        for _, line in ipairs(session.lines) do dbg(line) end
+        return
+    end
+
     if IsPureReopen(session) then
         WDH_Last.closedAt = Now()
         dbg(string.format(WDH_STRINGS.DEBUG_REOPEN, session.name))
@@ -581,6 +707,7 @@ local function CommitSession(session)
     if session.collective then rec.collective = true end
     rec.lock       = session.lock
     if session.fishing then rec.fishing = true end
+    if session.critter then rec.critter = true end
     rec.loots      = rec.loots + 1
     rec.gold       = rec.gold + session.gold
     rec.targetType = session.targetType
@@ -613,7 +740,7 @@ local function CommitSession(session)
 
     dbg(string.format(WDH_STRINGS.DEBUG_SESSION,
         LockedName(session.name, session.lock), ZoneName(session.zoneId), tostring(session.targetType),
-        tostring(session.aoe), tostring(IsAoeSettingOn()), session.gold, tostring(session.sourceType)))
+        tostring(IsAoeSettingOn()), session.gold, tostring(session.sourceType)))
     for _, line in ipairs(session.lines) do dbg(line) end
 
     -- Rebuild the crosshair display on the next frame
@@ -623,6 +750,7 @@ end
 
 -- Assign a lead that arrives after the loot window closed
 local function AddLeadToLastRecord(antiquityId)
+    if WDH_Last.discarded then return false end
     local rec = WDH_Last.key and FindRecord(WDH_Last.zoneId, WDH_Last.key)
     if not rec then return false end
     local quality = GetAntiquityQuality(antiquityId)
@@ -718,19 +846,41 @@ local function IsReopenCandidate(key)
     return dist <= REOPEN_RANGE
 end
 
+-- Source of a loot window without a name: a harvest waiting for its loot, otherwise the last
+-- interaction. Returns name and time of the interaction, or nil.
+local function NamelessSource()
+    local h = HarvestAwaitingLoot()
+    if h then return h.name, h.at end
+    if not WDH_Interact.name or Now() - WDH_Interact.at > INTERACT_VALID_MS then return nil end
+    -- A harvest gives loot only once
+    h = WDH_Harvest
+    if h and h.lootedAt and h.name == WDH_Interact.name and WDH_Interact.at <= h.lootedAt then return nil end
+    return WDH_Interact.name, WDH_Interact.at
+end
+
+-- Another empty, nameless update for a harvest whose loot is still being collected (WDH_Pending):
+-- a new session would count the harvest twice, once without its loot
+local function IsRepeatedHarvestWindow(rawName)
+    return rawName == "" and GetNumLootItems() == 0 and not WDH_Session
+        and WDH_Pending ~= nil and WDH_Pending.harvest and not HarvestAwaitingLoot()
+        and WDH_Interact.at <= WDH_Pending.startedAt
+        and not (WDH_UsedContainer.name and WDH_UsedContainer.at > WDH_Pending.startedAt)
+end
+
 local function OnLootUpdated()
     local rawName, targetType, _, isOwned = GetLootTargetInfo()
+    if IsRepeatedHarvestWindow(rawName) then return end
     local name = FormatTargetName(rawName, targetType)
 
     -- Some containers give no name in the loot window (e.g. the Dark Anchor chest).
     -- If there was no new interaction since the open session started, it is the same window
     -- (e.g. update after taking an item); otherwise use the last interaction.
     if name == "" then
-        local recent = WDH_Interact.name and Now() - WDH_Interact.at <= INTERACT_VALID_MS
-        if WDH_Session and not (recent and WDH_Interact.at > WDH_Session.startedAt) then
+        local sourceName, sourceAt = NamelessSource()
+        if WDH_Session and not (sourceName and sourceAt > WDH_Session.startedAt) then
             name = WDH_Session.name
-        elseif recent then
-            name = WDH_Interact.name
+        elseif sourceName then
+            name = sourceName
         end
     end
 
@@ -741,6 +891,13 @@ local function OnLootUpdated()
     if not WDH_Session then
         FinishPending()
         WDH_Session = NewSession(name, targetType, "loot", isOwned)
+        local harvest = HarvestAwaitingLoot()
+        if harvest and harvest.name == name then
+            harvest.lootedAt = Now()
+            WDH_Session.harvest = true
+            WDH_Session.lines[#WDH_Session.lines + 1] =
+                string.format(WDH_STRINGS.DEBUG_HARVEST, (harvest.lootedAt - harvest.at) / 1000)
+        end
         -- Window without target and content: an auto-loot addon emptied and closed it before us
         if rawName == "" and GetNumLootItems() == 0 then
             WDH_Session.emptyWindow = true
@@ -814,8 +971,29 @@ end
 
 -- After the interaction, briefly watch which kind of interaction the game starts
 -- (harvesting, lockpicking ...). The loot window itself (INTERACTION_LOOT) does not count.
+-- Follow the harvest from start to end. Returns true while the game is still busy with a harvest
+-- that began before the last key press.
+local function TrackHarvest(itype)
+    local h = WDH_Harvest
+    if itype ~= INTERACTION_HARVEST then
+        if h and h.running then
+            h.running = false
+            h.endedAt = Now()
+        end
+        return false
+    end
+    if h and h.running and (not h.lootedAt or WDH_Interact.at <= h.lootedAt) then
+        return WDH_Interact.at ~= h.at
+    end
+    if WDH_Interact.name and not (h and h.at == WDH_Interact.at) then
+        WDH_Harvest = { name = WDH_Interact.name, at = WDH_Interact.at, running = true }
+    end
+    return false
+end
+
 local function PollInteractionType()
     local itype = GetInteractionType()
+    if TrackHarvest(itype) then return end
     if itype ~= INTERACTION_NONE and itype ~= INTERACTION_LOOT and not WDH_Interact.itype then
         WDH_Interact.itype = itype
         -- A dialog (e.g. the delivery crate of crafting writs) is no loot source: loot right after it
@@ -825,7 +1003,8 @@ local function PollInteractionType()
             WDH_Interact.name = nil
         end
     end
-    if WDH_Interact.itype or Now() - WDH_Interact.at > TYPE_VALID_MS then
+    local harvesting = WDH_Harvest and WDH_Harvest.running
+    if not harvesting and (WDH_Interact.itype or Now() - WDH_Interact.at > TYPE_VALID_MS) then
         EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_InteractType")
     end
 end
@@ -841,6 +1020,7 @@ local function OnInteractionStart()
     WDH_Interact.action  = action
     WDH_Interact.at      = Now()
     WDH_Interact.monster = IsGameCameraInteractableUnitMonster()
+    WDH_Interact.critter = IsCritterTarget(action)
     WDH_Interact.owned   = isOwned == true
     WDH_Interact.itype   = reelIn and INTERACTION_FISH or nil
     WDH_Interact.lock    = addInfo == ADDITIONAL_INTERACT_INFO_LOCKED and ctxInfo or nil
@@ -964,6 +1144,26 @@ function OnMoneyUpdate(_, newMoney, oldMoney, reason)
     end
 end
 
+-- Items that reached the bag are no leftovers. The last list read can still contain them if the
+-- window closed without another update; the next node or corpse with the same loot right beside it
+-- would then be taken for the same source reopened (see IsReopenCandidate).
+local function RemoveFromLeftovers(itemId, quantity)
+    local left
+    if WDH_Session then
+        left = WDH_Session.left
+    elseif Now() - WDH_Last.lootAt <= RECEIVED_GRACE_MS then
+        left = WDH_Last.lootLeft
+    end
+    if not left then return end
+    for link, count in pairs(left) do
+        if count == quantity and link:sub(1, 2) ~= "n:" and GetItemLinkItemId(link) == itemId then
+            left[link] = nil
+            break
+        end
+    end
+    if left == WDH_Last.lootLeft and not next(left) then WDH_Last.lootLeft = nil end
+end
+
 local function OnLootReceived(_, _, itemLink, quantity, _, lootType, isSelf, isPickpocketLoot, _, itemId)
     if not isSelf then return end
 
@@ -999,6 +1199,8 @@ local function OnLootReceived(_, _, itemLink, quantity, _, lootType, isSelf, isP
         CommitSession(session)
         return
     end
+
+    if lootType == LOOT_TYPE_ITEM then RemoveFromLeftovers(itemId, quantity) end
 
     -- Loot window was already empty: count the loot here
     local late = LateTarget()
@@ -1054,6 +1256,11 @@ WDH.ZoneName       = ZoneName
 WDH.MakeKey        = MakeKey
 WDH.RecordKey      = RecordKey
 WDH.FindRecord     = FindRecord
+WDH.DisplayRecord  = DisplayRecord
+WDH.IsCritterTarget = IsCritterTarget
+WDH.IsAoeSettingOn = IsAoeSettingOn
+WDH.AoeSettingName = AoeSettingName
+WDH.IsCorpseTarget = IsCorpseTarget
 WDH.ZoneRecords    = ZoneRecords
 WDH.ItemName       = ItemName
 WDH.SetName        = SetName
@@ -1098,8 +1305,8 @@ function WDH.CopySettingsFrom(charId)
 end
 
 function WDH:PrintRecord(zoneId, rec)
-    local header = string.format(WDH_STRINGS.RECORD_HEADER, RecordName(rec), ZoneName(zoneId), rec.loots, rec.gold)
-    if rec.kind == "aoe" then header = header .. WDH_STRINGS.RECORD_AOE end
+    local place  = rec.zones and string.format(WDH_STRINGS.RECORD_ALL_ZONES, rec.zones) or ZoneName(zoneId)
+    local header = string.format(WDH_STRINGS.RECORD_HEADER, RecordName(rec), place, rec.loots, rec.gold)
     if rec.kind == "pickpocket" then header = header .. WDH_STRINGS.RECORD_PICKPOCKET end
     if rec.kind == "theft" then header = header .. WDH_STRINGS.RECORD_THEFT end
     d(WDH_STRINGS.PREFIX .. header)
@@ -1125,12 +1332,12 @@ function WDH:PrintRecord(zoneId, rec)
     local function PrintItems(list, format)
         for _, e in ipairs(list or {}) do
             d(string.format(format, ColorByQuality(BestQuality(e.s.q), ItemName(e.id)),
-                e.s.n, e.s.hits, rec.loots, QualityList(e.s.q)))
+                e.s.n, e.s.hits, e.s.loots or rec.loots, QualityList(e.s.q)))
         end
     end
     for key, s in pairs(rec.cats) do
         if key ~= "SET" then
-            d(string.format(WDH_STRINGS.RECORD_LINE, CatName(key), s.n, s.hits, rec.loots, QualityList(s.q)))
+            d(string.format(WDH_STRINGS.RECORD_LINE, CatName(key), s.n, s.hits, s.loots or rec.loots, QualityList(s.q)))
             PrintItems(itemsByCat[key], WDH_STRINGS.RECORD_ITEM)
             itemsByCat[key] = nil
         end
@@ -1145,7 +1352,7 @@ local function SearchZones(needle, zoneIds, found)
     for _, zoneId in ipairs(zoneIds) do
         for key, rec in pairs(SV.zones[zoneId] or {}) do
             if zo_plainstrfind(key, needle) or (rec.collective and zo_plainstrfind(MakeKey(RecordName(rec)), needle)) then
-                found[#found + 1] = { zoneId = zoneId, rec = rec }
+                found[#found + 1] = { zoneId = zoneId, key = key, rec = rec }
             end
         end
     end
@@ -1205,7 +1412,7 @@ local function RegisterSlashCommands()
     SLASH_COMMANDS["/wdh"] = function(args)
         args = args and zo_strtrim(args) or ""
         if args == "" then
-            local rec = WDH_Last.key and FindRecord(WDH_Last.zoneId, WDH_Last.key)
+            local rec = WDH_Last.key and DisplayRecord(WDH_Last.zoneId, WDH_Last.key)
             if not rec then
                 d(WDH_STRINGS.RECORD_NO_LAST)
                 return
@@ -1218,8 +1425,14 @@ local function RegisterSlashCommands()
             d(WDH_STRINGS.RECORD_NONE)
             return
         end
+        -- Combined sources are found once per zone, but printed only once
+        local printed = {}
         for _, entry in ipairs(found) do
-            WDH:PrintRecord(entry.zoneId, entry.rec)
+            local rec = DisplayRecord(entry.zoneId, entry.key)
+            if not rec.zones or not printed[entry.key] then
+                WDH:PrintRecord(entry.zoneId, rec)
+                if rec.zones then printed[entry.key] = true end
+            end
         end
     end
 
@@ -1233,7 +1446,6 @@ local function RegisterSlashCommands()
         end
         for _, rec in pairs(zone) do
             local name = RecordName(rec)
-            if rec.kind == "aoe" then name = name .. WDH_STRINGS.RECORD_AOE end
             if rec.kind == "pickpocket" then name = name .. WDH_STRINGS.RECORD_PICKPOCKET end
             if rec.kind == "theft" then name = name .. WDH_STRINGS.RECORD_THEFT end
             d(string.format(WDH_STRINGS.ZONE_ENTRY, name, rec.loots))
@@ -1326,32 +1538,6 @@ local function MigrateAccountDisplay()
     SV.template = CopyDisplay(template)
 end
 
--- Merges one stored source into another (migration)
-local function MergeRecord(dst, src)
-    dst.loots = dst.loots + src.loots
-    dst.gold  = dst.gold + src.gold
-    dst.last  = math.max(dst.last or 0, src.last or 0)
-    for _, field in ipairs({ "sets", "items", "cats" }) do
-        for id, s in pairs(src[field]) do
-            local d = dst[field][id]
-            if not d then
-                dst[field][id] = s
-            else
-                d.n    = d.n + s.n
-                d.hits = d.hits + s.hits
-                d.cat  = d.cat or s.cat
-                d.min  = (d.min and s.min) and math.min(d.min, s.min) or d.min or s.min
-                d.max  = math.max(d.max or 0, s.max or 0)
-                for quality, count in pairs(s.q) do d.q[quality] = (d.q[quality] or 0) + count end
-                for slot, count in pairs(s.slots or {}) do
-                    d.slots = d.slots or {}
-                    d.slots[slot] = (d.slots[slot] or 0) + count
-                end
-            end
-        end
-    end
-end
-
 -- Source from "Take" without a window that only holds items lying around (see IsLooseItem)
 local function IsLooseRecord(rec)
     if next(rec.items) == nil then return false end
@@ -1396,6 +1582,17 @@ local function MigrateChests()
     end
 end
 
+-- Corpses looted with area loot on were stored as collective loot (key "#aoe").
+-- Since 0.7.0 they are not counted at all: delete them.
+local function MigrateAoeRecords()
+    for _, zone in pairs(SV.zones) do
+        for key in pairs(zone) do
+            if key:sub(-4) == "#aoe" then zone[key] = nil end
+        end
+    end
+    if SV.last and SV.last.key and SV.last.key:sub(-4) == "#aoe" then SV.last = nil end
+end
+
 -- Up to 0.3.1 the SavedVariable was called WDH_Saved and covered all servers and accounts.
 -- Now: WhatDropsHere_Saved[server][@account]. The first account logging in after the update
 -- takes over the old data (every account wrote into the same table anyway);
@@ -1435,6 +1632,7 @@ local function InitSaved()
     SV.contributorId = SV.contributorId or NewContributorId()
     if (SV.version or SAVED_VERSION) < 3 then MigrateLooseItems() end
     if (SV.version or SAVED_VERSION) < 4 then MigrateChests() end
+    if (SV.version or SAVED_VERSION) < 5 then MigrateAoeRecords() end
     SV.version  = SAVED_VERSION
     SV.settings = SV.settings or {}
     MigrateAccountDisplay()

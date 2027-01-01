@@ -40,7 +40,7 @@ local function GetColumnWidth()
     return A.saved.width or 280
 end
 local function GetColumnGap(scale, globalScale)
-    if not A.saved.highlightTarget then return COLUMN_GAP end
+    if A.saved.columns == 1 or not A.saved.highlightTarget then return COLUMN_GAP end
     local _, pixelUnit = A.PixelAlignedBarHeight(scale or A.renderScale or A.saved.scale, globalScale)
     local pad = A.FocusMetrics(pixelUnit)
     return math.max(COLUMN_GAP, pad)
@@ -130,7 +130,7 @@ local function IsListDraggable()
 end
 local function FinishPositionDrags()
     if A.dragActive then SavePosition() end
-    if A.SaveReticlePosition then A.SaveReticlePosition() end
+    A.SaveReticlePosition()
 end
 local function ApplyPositionLock()
     if A.root and A.dragSurface then
@@ -145,7 +145,7 @@ local function ApplyPositionLock()
         end
         A.SetHidden(A.moveTint, not (draggable and A.moving))
     end
-    if A.SetReticleMoving and A.IsReticleDraggable then A.SetReticleMoving(A.IsReticleDraggable()) end
+    A.SetReticleMoving(A.IsReticleDraggable())
 end
 local function SetPositionLocked(locked)
     if type(locked) ~= "boolean" then return end
@@ -161,7 +161,7 @@ local function SetMoving(moving)
     moving = moving == true
     if (A.moving == true) == moving then return end
     if moving then
-        if A.SetReticleMoveMode then A.SetReticleMoveMode(false, true) end
+        A.SetReticleMoveMode(false, true)
         -- The temporary drag permission is derived from A.moving.
         A.moveStartedDemo = not A.demo
         A.moveWasPaused = A.demoPausedAt ~= nil
@@ -204,7 +204,7 @@ local function EndDisplayPreviews(deferTick)
     A.SetDemoEnabled(false)
     A.reticlePreview, A.reticlePreviewAt, A.reticlePreviewCrosshair = nil, nil, nil
     A.reticleDirty = true
-    if A.StopBossWarningPreview then A.StopBossWarningPreview(true) end
+    A.StopBossWarningPreview(true)
     ApplyPositionLock()
     -- Boss samples already refresh the panel at their deferred stop edge.
     -- List/crosshair-only previews need one refresh for their live controls.
@@ -419,8 +419,10 @@ local function MakeBossAlert(kind)
     root:SetDrawTier(DT_HIGH)
     root:SetMouseEnabled(false)
     A.SetHidden(root, true)
-    alert.frameHandler = function(_, time)
-        if alert.visibleUntil then A.UpdateBossAlert(time or Now(), kind) end
+    if compact then
+        alert.frameHandler = function(_, time)
+            if alert.visibleUntil then A.UpdateBossAlert(time or Now(), kind) end
+        end
     end
     alert.frameUpdatesEnabled = false
     local body = root
@@ -555,7 +557,8 @@ local function MakeUI()
     A.dragSurface:SetHandler("OnMouseUp", function(_, button)
         if A.dragActive and button == MOUSE_BUTTON_INDEX_LEFT then
             SavePosition() -- StopMovingOrResizing, persist X/Y and re-anchor
-            A.dragActive = false
+            -- A paused preview has no next tick to fit a window resized mid-drag.
+            if A.demoPausedAt then A.Tick() end
         end
     end)
 
@@ -649,6 +652,16 @@ local function UpdateRowLayout(r, t, i, rowsPerCol, topInset, columnWidth, now, 
     return mirrored, highContrast, contentHeight
 end
 
+local function SetCountdownColor(r, danger, warning, highContrast)
+    local color
+    if highContrast or A.paletteProfile == "custom" then
+        color = danger and C.timeDanger or (warning and C.timeWarning or C.timeSafe)
+    else
+        color = danger and C.danger or (warning and C.warning or C.safe)
+    end
+    if r.lastTimeColor ~= color then SetColor(r.time, color); r.lastTimeColor = color end
+end
+
 local function UpdateRowAppearance(r, t, now, saved, fullMode, highContrast)
     local expired = A.IsLost(t, now)
     local remaining = math.max(0, t.endTime - now)
@@ -672,6 +685,12 @@ local function UpdateRowAppearance(r, t, now, saved, fullMode, highContrast)
         SetColor(r.bg, rowColor, opacity)
         r.lastRowColor, r.lastOpacity = rowColor, opacity
     end
+    -- Legacy textured backgrounds share the same opacity slider as the base.
+    if not highContrast and r.backgroundTexturePath and saved.backgroundKey ~= A.MEDIA_BG_NONE
+        and r.lastBackgroundOpacity ~= saved.opacity then
+        r.bgTexture:SetColor(1, 1, 1, saved.opacity)
+        r.lastBackgroundOpacity = saved.opacity
+    end
     -- Only issue native SetColor calls when the urgency band changes.
     -- Native size animations move the fills independently of this model tick.
     if r.lastUrgencyColor ~= color then
@@ -683,11 +702,7 @@ local function UpdateRowAppearance(r, t, now, saved, fullMode, highContrast)
     A.SetHidden(r.surface, not highContrast)
     local accentWidth = danger and 7 or (warning and 5 or (highContrast and 4 or 3))
 
-    local timeColor = color
-    if highContrast or A.paletteProfile == "custom" then
-        timeColor = danger and C.timeDanger or (warning and C.timeWarning or C.timeSafe)
-    end
-    if r.lastTimeColor~=timeColor then SetColor(r.time,timeColor);r.lastTimeColor=timeColor end
+    SetCountdownColor(r, danger, warning, highContrast)
     return expired, remaining, warning, danger, color, accentWidth, selected
 end
 
@@ -869,7 +884,7 @@ local function ObserveTargets(now)
         A.lastReticleScan = now
         if next(A.targets) then
             A.TargetChanged()
-        elseif A.ReticleNeedsUpdate and A.ReticleNeedsUpdate() then
+        elseif A.ReticleNeedsUpdate() then
             -- No record to correlate or mark. Boss-only mode still needs its
             -- ordinary classification pass before deciding whether to scan.
             A.TargetChanged(not A.saved.reticleBossOnly)
@@ -905,13 +920,12 @@ end
 local function UpdateDemoFocus(now, items)
     if not A.demo then return end
     now = A.DemoNow(now)
-    local currentVisible = false
-    for _, t in ipairs(items) do
-        if t.unitId == A.demoFocusId then currentVisible = true; break end
+    if A.demoFocusUntil and now < A.demoFocusUntil then
+        for _, t in ipairs(items) do
+            if t.unitId == A.demoFocusId then return end
+        end
     end
-    if currentVisible and A.demoFocusUntil and now < A.demoFocusUntil then return end
-    -- Looking at a target is independent of applying a taunt. Avoid following
-    -- roster/application order or automatically selecting the newest arrival.
+    -- Keep preview focus on a visible row, independent of new taunts.
     -- Work only at focus changes, using already selected visible records.
     local newest, firstActive, fallback
     for _, t in ipairs(items) do
@@ -943,7 +957,9 @@ local function PrepareRows(items, now, saved, rowsPerCol, rowHeight, rowGap, top
         or A.rowLayoutFull ~= saved.barDisplay or A.rowLayoutDemo ~= A.demo
         or A.rowLayoutReduced ~= saved.reduceAnimations
     local changed = layoutChanged or not previous or #previous ~= #items
+    local visibleFocus
     for i, target in ipairs(items) do
+        if focusId and target.unitId == focusId then visibleFocus = focusId end
         if not previous or previous[i] ~= target then changed = true end
         local row = A.rows[i]
         -- The old slot can belong to a removed arrival. Only its own record
@@ -954,6 +970,7 @@ local function PrepareRows(items, now, saved, rowsPerCol, rowHeight, rowGap, top
             changed = true
         end
     end
+    A.ObserveFocus(visibleFocus, now)
     if not changed then return end
     local wanted, byTarget, oldRanks, spare, ordered = {}, {}, {}, {}, {}
     for _, target in ipairs(items) do wanted[target] = true end
@@ -1020,9 +1037,6 @@ local function RenderList(now, active, lost, items, saved)
     UpdateDemoFocus(now, items)
     local focusId = saved.highlightTarget
         and (A.demo and A.demoFocusId or A.activeTarget) or nil
-    local visibleFocus
-    for _, target in ipairs(items) do if target.unitId == focusId then visibleFocus = focusId; break end end
-    A.ObserveFocus(visibleFocus, now)
     A.rowVisualsSuspended = false
     local total = #active + #lost
     local visible = #items
@@ -1115,9 +1129,8 @@ local function RenderList(now, active, lost, items, saved)
         end
         if A.lastHiddenCount ~= hidden or A.lastFooterLanguage ~= A.language then
             local label = hidden == 1 and T("more (one)") or T("more")
-            local footerText = string.format("+%d %s", hidden, label)
-            A.more:SetText(footerText)
-            A.lastFooterText, A.lastHiddenCount, A.lastFooterLanguage = footerText, hidden, A.language
+            A.more:SetText(string.format("+%d %s", hidden, label))
+            A.lastHiddenCount, A.lastFooterLanguage = hidden, A.language
         end
     end
     A.SetHidden(A.moveHint, not A.moving)
@@ -1163,8 +1176,18 @@ function A.ToggleTauntListVisibility()
     return true
 end
 
-local function Tick(reselectOrder)
+local function Tick(reselectOrder, periodic)
     if not A.root then return end
+    -- A separate crosshair or banner preview can keep the scheduler awake.
+    -- Explicit settings, drag, resize and combat updates still take the full path.
+    if periodic and A.demoPausedAt and A.demo and A.lastVisibleItems and not A.dragActive
+        and not A.effectTickPending and not next(A.targets) and not A.pendingBossWarnings then
+        local now = Now()
+        A.ExpireBossAlert(now)
+        A.UpdateReticleIndicator(now)
+        A.RefreshUpdateState()
+        return
+    end
     A.effectTickPending = nil
     local now, saved = Now(), A.saved
     -- Allocate on startup or a capacity increase, independently of combat,
@@ -1184,7 +1207,7 @@ local function Tick(reselectOrder)
     A.listVisible = not hideRoot
     A.SetHidden(A.root, hideRoot)
     ApplyPositionLock()
-    if hideRoot and A.UpdateReticleIndicator then A.UpdateReticleIndicator(now) end
+    if hideRoot then A.UpdateReticleIndicator(now) end
     A.RefreshUpdateState()
     -- Model/warnings keep running in menus and with the list switched off.
     -- Selection and all enemy-row
@@ -1210,7 +1233,7 @@ local function Tick(reselectOrder)
         end
     end
     RenderList(displayNow, active, lost, items, saved)
-    if A.UpdateReticleIndicator then A.UpdateReticleIndicator(now) end
+    A.UpdateReticleIndicator(now)
 end
 
 

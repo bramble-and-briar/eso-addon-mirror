@@ -470,6 +470,32 @@ local function AnimateEntry(row, target, now, selected)
     row.entryRunning = true; row.entryTimeline:PlayFromStart()
 end
 
+-- The new text is readable immediately. Never hold a stale label for an exit.
+function A.StopNameReveal(alert)
+    if alert.nameRevealRunning then
+        alert.nameRevealRunning = nil
+        alert.nameReveal:Stop()
+        alert.subtitle:SetAlpha(1)
+    end
+end
+function A.RevealName(alert)
+    A.StopNameReveal(alert)
+    if A.saved.reduceAnimations then return end
+    if not alert.nameReveal then
+        local timeline = ANIMATION_MANAGER:CreateTimeline()
+        local fade = timeline:InsertAnimation(ANIMATION_ALPHA, alert.subtitle, 0)
+        -- Keep live warnings legible throughout. Only the name fades, never
+        -- the countdown, title or progress indicator.
+        fade:SetAlphaValues(.65, 1)
+        fade:SetDuration(220)
+        fade:SetEasingFunction(LinearEase)
+        timeline:SetHandler("OnStop", function() alert.nameRevealRunning = nil end)
+        alert.nameReveal = timeline
+    end
+    alert.nameRevealRunning = true
+    alert.nameReveal:PlayFromStart()
+end
+
 local function StopAlertProgress(alert)
     if alert.progressRunning then alert.progressRunning = false; alert.progressTimeline:Stop() end
     alert.nativeProgressUntil = nil
@@ -540,7 +566,8 @@ A.StopGloss = StopGloss
 function A.RefreshAnimationMode(deferTick)
     local enabled = not A.saved.reduceAnimations
     for _, alert in pairs(A.bossAlerts) do
-        A.SetBossAlertFrameUpdates(alert, enabled and alert.visibleUntil ~= nil)
+        if not enabled then A.StopNameReveal(alert) end
+        A.SetBossAlertMotion(alert, enabled and alert.visibleUntil ~= nil)
     end
     if not deferTick then
         A.Tick()

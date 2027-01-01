@@ -90,7 +90,7 @@ function CELLS.name(slot)
   local item, kind = Of(slot, "item"), Of(slot, "kind")
   local name = Colours.Quality(Items.Name(item), Quality(item, kind))
   return Colours.Marked(name, BuyList.Marked(item, kind, held.guild, Of(slot, "stack"), Of(slot, "total"), Of(slot, "ends"),
-    Sellers.Of(held.trader, Of(slot, "seller")), 1), ShoppingList.Marked(item))
+    Sellers.Of(held.trader, Of(slot, "seller")), 1), ShoppingList.Marked(item), ShoppingList.HoldsShort(item))
 end
 
 function CELLS.count(slot)

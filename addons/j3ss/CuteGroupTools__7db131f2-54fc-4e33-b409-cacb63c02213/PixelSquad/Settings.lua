@@ -45,7 +45,7 @@ function PS.BuildSettings()
     local function Save(key, value)
         local good = rules[key](value)
         if good ~= nil then sv[key] = good end
-        PS.Rebuild()
+        PS.Changed()
     end
     local function Default(value, choices, values)
         if console then
@@ -139,7 +139,7 @@ function PS.BuildSettings()
                         end
                     end
                 end
-                PS.Rebuild()
+                PS.Changed()
             end }
     end
     local function Status(found) return found and "|c4FDC54found|r" or "|cE62933missing|r" end
@@ -149,7 +149,7 @@ function PS.BuildSettings()
             setFunc = function(r, g, b, a)
                 if not Number(r) or not Number(g) or not Number(b) then return end
                 sv.colors[key] = CheckColor({ r, g, b, a or 1 }, d.colors[key])
-                PS.Rebuild()
+                PS.Changed()
             end }
     end
     -- One colour or a gradient, with every colour picked by hand.
@@ -178,7 +178,7 @@ function PS.BuildSettings()
             getFunc = function() return PS.previewCount end,
             setFunc = function(value)
                 PS.previewCount = zo_clamp(zo_round(Number(value) or 4), 1, PS.MAX_MEMBERS)
-                PS.Rebuild()
+                PS.Changed()
             end },
 
         { type = "header", name = "Quick looks" },
@@ -191,7 +191,7 @@ function PS.BuildSettings()
                 tooltip = "Left stick moves, D-pad nudges by one, right stick resizes, triggers change the bar length. On keyboard it unlocks the frames for dragging." },
             { type = "checkbox", name = "Unlock to drag with the mouse", default = false, isPCOnly = true,
                 getFunc = function() return not sv.locked end,
-                setFunc = function(value) sv.locked = not value PS.Rebuild() end },
+                setFunc = function(value) sv.locked = not value PS.Changed() end },
             Slider("Left / right", "x", 0, zo_floor(GuiRoot:GetWidth()), 1),
             Slider("Up / down", "y", 0, zo_floor(GuiRoot:GetHeight()), 1),
             Percent("Overall size (%)", "size", 10, 500, 2, "Scales everything together, 1% at a time."),
@@ -204,6 +204,8 @@ function PS.BuildSettings()
             Percent("Name and callout size (%)", "nameScale", 40, 400, 1),
             Percent("Number size (%)", "numberScale", 40, 400, 1, "Numbers never grow past the box they sit in."),
             Percent("Crown size (%)", "crownScale", 40, 400, 1),
+            Slider("Name position", "namePos", 0, 100, 5, "0 is left, 50 is centre, 100 is right. The class icon and champion points move with it."),
+            Slider("Health number position", "healthPos", 0, 100, 5, "0 is left, 50 is centre, 100 is right. Makes room for the distance when that is on."),
             Slider("Space between bar and ults", "ultGap", -2, 40, 1),
             Slider("Space between the two ults", "ultSpace", -2, 40, 1),
             Slider("Space between players", "rowGap", 0, 60, 1),
@@ -236,7 +238,7 @@ function PS.BuildSettings()
             Check("Remove the @ from names", "hideAt"),
             Check("Show yourself", "showSelf"),
             Check("Show your bars when not in a group", "showSolo", "Keeps your own health, magicka, stamina and ults on screen while you play alone."),
-            Check("Hide while a menu is open", "hideInMenus", "Off keeps the frames up all the time. They never hide during a fight either way."),
+            Check("Hide while a menu is open", "hideInMenus", "Off keeps the frames up all the time. They never hide during a fight either way. The full-screen map always pauses them."),
             Check("Put the leader first", "leaderFirst"),
             Check("Leader crown", "showCrown"),
             Check("Magicka and stamina lines", "showLines"),
@@ -276,6 +278,7 @@ function PS.BuildSettings()
         { type = "submenu", name = "Ults ready message", controls = {
             Check("Show how many ults are ready", "showReady", "Counts players in your group with an ult ready, once each."),
             Words("Message (x becomes the number)", "readyText", 24),
+            Font("Message font", "readyFont"),
             Percent("Message size (%)", "readyScale", 40, 400, 1),
             Choice("Message position", "readyAlign", { "Left", "Centre", "Right" }, { "left", "center", "right" }),
             Slider("Only show from this many ults", "readyFrom", 1, PS.MAX_MEMBERS, 1),

@@ -32,10 +32,9 @@ local function FindSetsByEnglishName(searchText)
     return found
 end
 
-local function AddEnglishMatches(manager, taskId)
-    local context, filterTarget = manager:GetInProgressTaskInfoById(taskId)
-    local contextSearch = context == ITEM_SET_SEARCH_CONTEXT and manager.contextSearches[context]
-    if contextSearch and filterTarget == BACKGROUND_LIST_FILTER_TARGET_ITEM_SET_ID then
+local function AddEnglishMatches(contextSearch, filterTarget)
+    if filterTarget == BACKGROUND_LIST_FILTER_TARGET_ITEM_SET_ID and RuESO:GetOption(OPTION.COLLECTION_SEARCH)
+        and contextSearch == TEXT_SEARCH_MANAGER.contextSearches[ITEM_SET_SEARCH_CONTEXT] then
         local found = FindSetsByEnglishName(contextSearch.searchText)
         if found then
             local results = contextSearch.searchResults[filterTarget]
@@ -51,18 +50,7 @@ local function AddEnglishMatches(manager, taskId)
 end
 
 local function InstallSearchHooks()
-    -- The native merge always runs: without it the search task never
-    -- completes and the search hangs. Our error is raised after it.
-    Hooks.Wrap(TEXT_SEARCH_MANAGER, "OnBackgroundListFilterComplete", function(original, self, taskId, ...)
-        local ok, err = true, nil
-        if RuESO:GetOption(OPTION.COLLECTION_SEARCH) then
-            ok, err = Hooks.ProtectedCall(AddEnglishMatches, self, taskId)
-        end
-        original(self, taskId, ...)
-        if not ok then
-            error(err, 0)
-        end
-    end)
+    Hooks.BeforeSearchMerge(AddEnglishMatches)
 
     -- Item Set Browser: search by English name. "+" and "-" alone are its own
     -- filters (complete / incomplete sets) and are left to it.

@@ -32,24 +32,35 @@
 			</Controls>
 		</TopLevelControl>
 	</Controls>
+	
 	<Controls>
 		<TopLevelControl name="corrosiveText">
-			<Dimensions x="64" y="64"/>
-			<Anchor point="CENTERLEFT" relativeTo="GuiRoot" relativePoint="CENTERLEFT" offsetX="640" offsetY="210"/>
+			<AnchorFill />
 			<Controls>
-				<Label name="$(parent)Label" width="64" height="64 " font="" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" verticalAlignment="TOP" horizontalAlignment="LEFT">
-					<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOP"/>
+				<Label name="$(parent)Label" color="FFFFFF" horizontalAlignment="CENTER">
+					<Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="210"/>
 				</Label>
 			</Controls>
 		</TopLevelControl>
 	</Controls>
+
 	<Controls>
 		<TopLevelControl name="onslaughtText">
-			<Dimensions x="64" y="64"/>
-			<Anchor point="CENTERLEFT" relativeTo="GuiRoot" relativePoint="CENTERLEFT" offsetX="640" offsetY="270"/>
+			<AnchorFill />
 			<Controls>
-				<Label name="$(parent)Label" width="64" height="64 " font="" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" verticalAlignment="TOP" horizontalAlignment="LEFT">
-					<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOP"/>
+				<Label name="$(parent)Label" color="FFFFFF" horizontalAlignment="CENTER">
+					<Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="270"/>
+				</Label>
+			</Controls>
+		</TopLevelControl>
+	</Controls>
+
+	<Controls>
+		<TopLevelControl name="dkstunText">
+			<AnchorFill />
+			<Controls>
+				<Label name="$(parent)Label" color="FFFFFF" horizontalAlignment="CENTER">
+					<Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="330"/>
 				</Label>
 			</Controls>
 		</TopLevelControl>

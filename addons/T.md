@@ -32,12 +32,13 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Tamriel Collections - Archive Motifs](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MajesticMinxi/Tamriel-Collections---Archive-Motifs__103c35ee-3bbb-4f5c-9fd4-3e0f20c3d626) | MajesticMinxi | Console | — |
 | [Tamriel Collections - Archive Style Pages](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MajesticMinxi/Tamriel-Collections---Archive-Style-Pages__c8ff27a5-4393-43c9-a816-b912384fdb2d) | MajesticMinxi | Console | — |
 | [Tamriel Collections – Guild Market Scanner](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MajesticMinxi/Tamriel-Collections-Guild-Market-Scanner__f419b0e2-e53c-4875-bcf2-5bf0e372218b) | MajesticMinxi | Console | — |
+| [Tamriel Command Centre Exporter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ashmore74/Tamriel-Command-Centre-Exporter__f7f3c3bd-7c95-4b93-8ac3-9b80ccefaa46) | Ashmore74 | Console | — |
 | [Tamriel Hello](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wildskiller/Tamriel-Hello__a3daf4c1-aa98-4c59-9eca-7832fa036029) | wildskiller | Console | — |
 | [Tamriel Map Filters](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dr_Z/Tamriel-Map-Filters__5160) | Dr_Z | PC / Mac | 1.0.2 |
 | [Tamriel Master Ledger](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xPricee/Tamriel-Master-Ledger__1e746db5-8418-4a6f-9f17-4449e0d7e3f0) | xPricee | Console | — |
 | [Tamriel Master Ledger - DEV](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xPricee/Tamriel-Master-Ledger---DEV__89ecfc27-e76b-48ae-8d40-e76bbf0c5c13) | xPricee | Console | — |
 | [Tamriel Navigator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m1lkst3ak/Tamriel-Navigator__7f606012-a484-44be-8f9d-065486e2419e) | m1lkst3ak | Console | — |
-| [Tamriel Progress Map](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Racconplayz/Tamriel-Progress-Map__4799) | Racconplayz | PC / Mac | 2.9.0 |
+| [Tamriel Progress Map](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Racconplayz/Tamriel-Progress-Map__4799) | Racconplayz | PC / Mac | 3.0.0 |
 | [Tamriel Races](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/Tamriel-Races__167ff6ab-0d5c-4582-83cc-0ec8ced35cc1) | SugaComa | Console | — |
 | [Tamriel Sky Dial](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MemphisKane991/Tamriel-Sky-Dial__4860) | MemphisKane991 | PC / Mac | 1.1 |
 | [Tamriel Splits](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sazane/Tamriel-Splits__5235) | Sazane | PC / Mac | v2.30.8 |
@@ -93,6 +94,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Teleport - general purpose teleporting tool](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Teleport---general-purpose-teleporting-tool__2781) | Schrodi | PC / Mac | 1.6.0 |
 | [Teleport Tool](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/deagl0r/Teleport-Tool__1333) | deagl0r | PC / Mac | 1.24.0.0 |
 | [TemplarMastery](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/its_wifey/TemplarMastery__4827) | its_wifey | PC / Mac | 1.7 |
+| [Temporary Testing Addon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xAkita/Temporary-Testing-Addon__a561b6b4-4caf-4dc9-b8b8-c0e18620388b) | xAkita- | Console | — |
 | [TESO Ingame Messenger - TIM (for Update 6)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Migoda/TESO-Ingame-Messenger---TIM-for-Update-6__944) | Migoda | PC / Mac | 5.52 |
 | [Test](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/Test__5d54d232-188f-4ee1-a2fa-61c641f2538b) | FiNk3F13 | Console | — |
 | [Test](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/Test__f8bc38ae-b26d-4071-83f7-5987dbc4045f) | FiNk3F13 | Console | — |
@@ -231,6 +233,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Transmute Saver](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/Transmute-Saver__2587) | Dolgubon | PC / Mac | 1.0.2 |
 | [Transmute Set Crafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zixhwizs/Transmute-Set-Crafter__4581) | zixhwizs | PC / Mac | 1.0.9 |
 | [Trap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wheels/Trap__2182) | Wheels | PC / Mac | 2.3 |
+| [TrashMailer - semi-automatic mail to your friends and "friends"](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyzeragon/TrashMailer---semi-automatic-mail-to-your-friends-and-friends__5348) | Kyzeragon | PC / Mac | 1.1.0 |
 | [Travel Music](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CaptainBlagbird/Travel-Music__1320) | CaptainBlagbird | PC / Mac | 1.0.10 |
 | [Travel Wheel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Travel-Wheel__fd63c1f0-87e1-48da-b239-9ac887aae90a) | clubwratt | Console | — |
 | [Traveller - Fast Travel Redesigned](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/patrick_smyth/Traveller---Fast-Travel-Redesigned__1744) | patrick_smyth | PC / Mac | 0.1.0 |
@@ -246,7 +249,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Tribute Improved Leaderboard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/Tribute-Improved-Leaderboard__3413) | andy.s | PC / Mac | 1.0 |
 | [Triple Triad - A Collectable Card Game for ESO](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Thurderan/Triple-Triad---A-Collectable-Card-Game-for-ESO__4407) | Thurderan | PC / Mac | 1.0 |
 | [Troop Transport - Group Travel Simplified](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KermitTheFrog88/Troop-Transport---Group-Travel-Simplified__3312) | KermitTheFrog88 | PC / Mac | 0.11 |
-| [TrophyTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/moo.cifer/TrophyTracker__5341) | moo.cifer | PC / Mac | 1.2.3 |
+| [Trophy Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/moo.cifer/Trophy-Tracker__5341) | moo.cifer | PC / Mac | 1.2.5 |
 | [Troublemaker (French version - Unofficial)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Provision/Troublemaker-French-version---Unofficial__1087) | Provision | PC / Mac | 0.3.3 |
 | [True (De)Buffs Bars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-De-Buffs-Bars__c3d7fa6e-9024-4480-a02b-a9672c9da86e) | Toudidef | Console | — |
 | [True Bounty](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/True-Bounty__3008) | kawamonkey | PC / Mac | 1.0 |

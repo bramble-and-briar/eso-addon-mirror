@@ -203,6 +203,12 @@ function Text:Place(px, k, x, y, align, maxWidth)
     self:Draw()
 end
 
+-- How wide the text comes out at this size when it may take up to maxWidth. Redraws only when that is not known yet.
+function Text:WidthWithin(px, k, maxWidth)
+    self:Place(px, k, self.x, self.y, self.align, maxWidth)
+    return self.width
+end
+
 function Text:SetColors(color, edge)
     local c, e = self.color, self.edge
     if c[1] == color[1] and c[2] == color[2] and c[3] == color[3] and c[4] == color[4]

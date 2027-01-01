@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/Hopthings/ShieldWatch__dc506bb1-c6c6-447c-9766-18d9da74d430",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Hopthings",
+  "canonical_id": "bethesda:dc506bb1-c6c6-447c-9766-18d9da74d430",
+  "content_id": "dc506bb1-c6c6-447c-9766-18d9da74d430",
+  "deleted": false,
+  "fingerprint": "c00a7e178e58f46940d635958019bfc3f8ca8f5e4e40f2727820e10f41ed03b6",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "dc506bb1-c6c6-447c-9766-18d9da74d430",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/dc506bb1-c6c6-447c-9766-18d9da74d430",
+  "title": "ShieldWatch"
+}

@@ -114,14 +114,22 @@ end
 -- delay: a typed command first has to close the chat entry, which would close the window too.
 local function Toggle(w, delay, before)
     if not w:IsHidden() then
-        SCENE_MANAGER:HideTopLevel(w)
+        HUD.HideWindow(w)
         return
     end
     local function Open()
         before()
-        SCENE_MANAGER:ShowTopLevel(w)
+        HUD.ShowWindow(w)
     end
     if delay and delay > 0 then zo_callLater(function() Open() end, delay) else Open() end
+end
+
+-- The windows that show the mouse, for the change to gamepad mode.
+function HUD.HideOpenWindows()
+    for _, name in ipairs({ "Settings", "Help", "Materials", "Report", "Progress", "Champion", "CraftPotions" }) do
+        local w = _G["BlackmoonHerald" .. name]
+        if w and not w:IsHidden() then SCENE_MANAGER:HideTopLevel(w) end
+    end
 end
 
 HUD.Kit = { Window = Window, Button = Button, Flat = Flat, AddChoices = AddChoices, Toggle = Toggle, Guard = Guard, RIGHT_X = RIGHT_X, RIGHT_W = RIGHT_W }
@@ -152,12 +160,12 @@ local function GiveBack(name)
     if not w.back then
         w.back = Button(w, w, "BackToSettings", "Back to settings", 180, function()
             w.goingBack = true
-            SCENE_MANAGER:HideTopLevel(w)
+            HUD.HideWindow(w)
             HUD.ToggleSettings(100)
         end)
         w.back:SetAnchor(BOTTOMLEFT, w, BOTTOMLEFT, 34, -22)
         w:SetHandler("OnHide", function()
-            if w.back:IsHidden() then return end
+            if w.back:IsControlHidden() then return end -- its own state: the window around it is hidden already
             w.back:SetHidden(true)
             if not w.goingBack then ReloadIfWaiting() end
             w.goingBack = nil
@@ -169,7 +177,7 @@ end
 -- Changes that wait for a reload keep waiting while the other window is open.
 local function HideForNow()
     page.leaving = true
-    SCENE_MANAGER:HideTopLevel(page)
+    HUD.HideWindow(page)
     page.leaving = nil
 end
 
@@ -216,8 +224,9 @@ local GROUPS = {
         { "Frames",
             "#All frames",
             Switch("frames", "Our frames", "Bars for you, your target, companion, pets and group. Off brings the game's own back.", { "frames on", "frames off" }),
-            { kind = "button", name = "Move the frames", about = "Drag the frames, the minimap and the quest page. Come back here to lock them.", command = "frames",
-                text = function() return HUD.AreFramesUnlocked() and "Lock" or "Unlock" end, run = function()
+            { kind = "button", name = "Move the frames", about = function() return HUD.IsPad() and "Pick up a frame, the minimap or the quest page, and move it with the stick." or "Drag the frames, the minimap and the quest page. Come back here to lock them." end, command = "frames",
+                text = function() return HUD.IsPad() and "Move" or HUD.AreFramesUnlocked() and "Lock" or "Unlock" end, run = function()
+                    if HUD.IsPad() then return HUD.PadMove() end
                     local was = HUD.AreFramesUnlocked()
                     HUD.OnFramesCommand("")
                     if was then return end
@@ -314,6 +323,7 @@ local GROUPS = {
             "#All of them",
             Switch("messages", "Our messages", "The main switch for every line on this page.", "say"),
             Switch("progressTab", "Own tab: Progression", "They go to a tab of their own. The other tabs are for people.", "say tab"),
+            Switch("padLines", "Also in the gamepad chat", "The gamepad chat has no tabs. On: these lines show up there, between what people write.", "say pad"),
             "#Items and money",
             Switch("say:loot", "Items", "What you loot, craft, buy, sell or get by mail, trade and quest.", "say loot"),
             Switch("say:gold", "Gold", "Gold and other currencies gained and spent.", "say gold"),
@@ -350,7 +360,8 @@ local GROUPS = {
             Craft("jewelry", "Jewelry"),
             { kind = "note", name = "How they work", about = "They open at the station instead of the game's window. A button in them brings that one back." },
             "#Materials",
-            Act("Crafting materials", "What is in your bag, bank and craft bag, by craft, with a search.", "Open", Leave("materials", "BlackmoonHeraldMaterials"), nil, "materials") },
+            Act("Crafting materials", "What is in your bag, bank and craft bag, by craft, with a search.", "Open", Leave("materials", "BlackmoonHeraldMaterials"), nil, "materials"),
+            Act("Potion planner", "Every potion and poison your herbs allow, and which mixes teach you effects. Opens anywhere.", "Open", Leave("potions", "BlackmoonHeraldCraftPotions"), nil, "potions") },
         { "Daily writs",
             "#The writ helper",
             Switch("writs", "Writ helper", "At a station, one button makes exactly what your writs ask for.", "writs"),
@@ -386,7 +397,8 @@ local GROUPS = {
             "#Credits",
             { kind = "note", name = "Destinations by SnowmanDK, MasterLenman and Sharlikran", about = "The map marks are based on its data. Used with permission." },
             { kind = "note", name = "LoreBooks by Kyoma, Ayantir, Garkin and Sharlikran", about = "The lorebook positions are its data. Used with permission." },
-            { kind = "note", name = "SkyShards by AssemblerManiac, Ayantir, Garkin and Sharlikran", about = "The idea of marking skyshards on the map. The positions come from the game itself." } } },
+            { kind = "note", name = "SkyShards by AssemblerManiac, Ayantir, Garkin and Sharlikran", about = "The idea of marking skyshards on the map. The positions come from the game itself." },
+            { kind = "note", name = "PotionMaker by facit, Khrill and votan", about = "The idea of the filters and of learning mixes, and the item numbers of the herbs." } } },
 }
 
 local CATEGORIES, NAMES, BY_KEY = {}, {}, {}
@@ -407,7 +419,7 @@ local NEEDS = { ratio = "enabled", statsScale = "frames", flash = "frames", fram
     barScale = "bar", dragons = "bar", ultimateReady = "bar", potion = "bar", xp = "bar", textSize = "text", xpText = "text",
     mapShape = "map", mapSize = "map", mapZoom = "map", clock = "map", mapCoords = "map", mapFinds = "map", harvest = "map", mapChests = "map",
     placesDone = "placesOn", placesInfo = "placesOn", placesCompass = "placesOn", compassSize = "compass",
-    questWidth = "quests", questObjectives = "quests", events = "quests", icons = "info", progressTab = "messages", writQuests = "writs", writBank = "writs", writBoxes = "writs" }
+    questWidth = "quests", questObjectives = "quests", events = "quests", icons = "info", progressTab = "messages", padLines = "progressTab", writQuests = "writs", writBank = "writs", writBoxes = "writs" }
 
 -- Reading and changing ----------------------------------------------------------------------
 
@@ -591,10 +603,13 @@ local function AddSlider(row, id, item)
         b:SetMouseEnabled(true)
         b:SetHandler("OnMouseEnter", function() b:SetColor(1, 1, 1, 1) end)
         b:SetHandler("OnMouseExit", function() b:SetColor(0.93, 0.74, 0.36, 1) end)
+        b.padSkip = true
         b:SetHandler("OnMouseUp", function(_, _, inside)
             if inside then Finish(Snap(Snap(Read(item)) + (i == 1 and -1 or 1) * item.step)) end
         end)
     end
+    track.padSkip = true
+    row.padStep = function(way) Finish(Snap(Snap(Read(item)) + way * item.step)) end
     row.Show = function() Draw(Read(item)) end
 end
 
@@ -609,12 +624,12 @@ local function AddMenu(row, id, item)
             page.Refresh()
             return
         end
-        ClearMenu()
+        local list = {}
         for _, choice in ipairs(item.list) do
-            AddMenuItem(choice[3] and string.format("%s  (%s)", choice[2], choice[3]) or choice[2], function()
+            list[#list + 1] = { choice[3] and string.format("%s  (%s)", choice[2], choice[3]) or choice[2], function()
                 if item.ask and choice[1] ~= Read(item) then
                     wanted, asked = choice[1], GetGameTimeSeconds()
-                    b.label:SetText("Click to change")
+                    b.label:SetText(HUD.Words("Click to change"))
                     row.about:SetText(string.format("Change to %s? The interface loads again.", choice[2]))
                     row.asking = true
                     zo_callLater(function()
@@ -627,9 +642,9 @@ local function AddMenu(row, id, item)
                 end
                 Change(item, choice[1])
                 page.Refresh()
-            end)
+            end, choice[1] == Read(item) }
         end
-        ShowMenu(b)
+        HUD.ShowMenu(b, list, NameOf(item))
     end)
     b:SetAnchor(RIGHT, row, RIGHT, -10, 0)
     row.Show = function()
@@ -646,7 +661,7 @@ local function AddButton(row, id, item)
     b = Button(page, row, id .. "Button", "", 150, function()
         if Text(item.ask) and GetGameTimeSeconds() - asked > 4 then
             asked = GetGameTimeSeconds()
-            b.label:SetText("Click again")
+            b.label:SetText(HUD.Words("Click again"))
             zo_callLater(function() if GetGameTimeSeconds() - asked >= 3.9 then row.Show() end end, 4100)
             return
         end
@@ -739,7 +754,7 @@ local function Create()
     page.reset = Button(page, page, "ResetPart", "Reset this category", 220, function(b)
         if GetGameTimeSeconds() - asked > 4 then
             asked = GetGameTimeSeconds()
-            b.label:SetText("Click again to reset")
+            b.label:SetText(HUD.Words("Click again to reset"))
             zo_callLater(function() if GetGameTimeSeconds() - asked >= 3.9 then b.label:SetText("Reset this category") end end, 4100)
             return
         end
@@ -749,9 +764,9 @@ local function Create()
     end)
     page.reset:SetAnchor(BOTTOMLEFT, page, BOTTOMLEFT, RIGHT_X + 8, -24)
     HUD.Page.Text(page, "MadeBy", SMALL, MARGIN - 6, HEIGHT - 48, LEFT_ROOM - 60, 22, TEXT_ALIGN_LEFT, 0.93, 0.74, 0.36):SetText("by Soral, version " .. HUD.VERSION)
-    page.reload = Button(page, page, "Reload", "Apply now", 180, function() SCENE_MANAGER:HideTopLevel(page) end)
+    page.reload = Button(page, page, "Reload", "Apply now", 180, function() HUD.HideWindow(page) end)
     page.reload:SetAnchor(BOTTOMRIGHT, page, BOTTOMRIGHT, -MARGIN - 170, -24)
-    Button(page, page, "Close", "Close", 150, function() SCENE_MANAGER:HideTopLevel(page) end):SetAnchor(BOTTOMRIGHT, page, BOTTOMRIGHT, -MARGIN - 8, -24)
+    Button(page, page, "Close", "Close", 150, function() HUD.HideWindow(page) end):SetAnchor(BOTTOMRIGHT, page, BOTTOMRIGHT, -MARGIN - 8, -24)
     page:SetHandler("OnUpdate", function() if dragging then dragging() end end)
     page:SetHandler("OnHide", function()
         dragging = nil
@@ -805,8 +820,13 @@ local function ShowCommands(number)
                 local now = HUD.Page.Text(row, id .. "Now", BODY, RIGHT_W - 184, 12, 170, 22, TEXT_ALIGN_RIGHT, WHITE_ON[1], WHITE_ON[2], WHITE_ON[3])
                 row:SetHandler("OnMouseUp", function(_, mouse, inside)
                     if not inside or mouse ~= MOUSE_BUTTON_INDEX_LEFT then return end
+                    if HUD.IsPad() then -- the chat opens only once this window is gone
+                        HUD.HideWindow(list)
+                        zo_callLater(function() StartChatInput(CommandOf(item)) end, 900)
+                        return
+                    end
                     StartChatInput(CommandOf(item)) -- first, so the game stays in mouse mode
-                    SCENE_MANAGER:HideTopLevel(list)
+                    HUD.HideWindow(list)
                 end)
                 row.Show = function()
                     name:SetText(CommandOf(item))
@@ -829,9 +849,9 @@ function HUD.ToggleHelp()
             list = Window("BlackmoonHeraldHelp", "Blackmoon Herald commands", "Click a command to write it in the chat, then press Enter. Some of them reload the interface for a moment.", HEIGHT)
             list.boxes = {}
             HUD.Page.Text(list, "MadeBy", SMALL, MARGIN - 6, HEIGHT - 48, LEFT_ROOM - 60, 22, TEXT_ALIGN_LEFT, 0.93, 0.74, 0.36):SetText("by Soral, version " .. HUD.VERSION)
-            Button(list, list, "Close", "Close", 150, function() SCENE_MANAGER:HideTopLevel(list) end):SetAnchor(BOTTOMRIGHT, list, BOTTOMRIGHT, -MARGIN - 8, -24)
+            Button(list, list, "Close", "Close", 150, function() HUD.HideWindow(list) end):SetAnchor(BOTTOMRIGHT, list, BOTTOMRIGHT, -MARGIN - 8, -24)
             Button(list, list, "Report", "Bugs and suggestions", 250, function()
-                SCENE_MANAGER:HideTopLevel(list)
+                HUD.HideWindow(list)
                 HUD.ToggleReport(100)
             end):SetAnchor(BOTTOMRIGHT, list, BOTTOMRIGHT, -MARGIN - 170, -24)
             AddChoices(list, NAMES, Guard(ShowCommands), 32)
@@ -920,7 +940,7 @@ local function DrawLines()
     end
     local text = #matching == 0 and (stock.search:GetText() ~= "" and "Nothing you own has that name." or "You have none of these.")
         or #matching <= LINES and string.format("%d material%s", #matching, #matching == 1 and "" or "s")
-        or string.format("%d to %d of %d. Turn the mouse wheel for more.", offset + 1, zo_min(offset + LINES, #matching), #matching)
+        or string.format("%d to %d of %d. %s", offset + 1, zo_min(offset + LINES, #matching), #matching, HUD.MoreHint())
     stock.note:SetText(text)
 end
 
@@ -972,7 +992,7 @@ local function CreateStock()
         stock.lines[i] = line
     end
     stock.note = HUD.Page.Text(stock, "Note", SMALL, RIGHT_X + 8, HEIGHT - 52, 480, 24, TEXT_ALIGN_LEFT, QUIET[1], QUIET[2], QUIET[3])
-    Button(stock, stock, "Close", "Close", 150, function() SCENE_MANAGER:HideTopLevel(stock) end):SetAnchor(BOTTOMRIGHT, stock, BOTTOMRIGHT, -MARGIN - 8, -24)
+    Button(stock, stock, "Close", "Close", 150, function() HUD.HideWindow(stock) end):SetAnchor(BOTTOMRIGHT, stock, BOTTOMRIGHT, -MARGIN - 8, -24)
     stock:SetHandler("OnMouseWheel", Guard(function(_, delta)
         offset = offset - delta * 3
         DrawLines()
@@ -1363,6 +1383,7 @@ local function PlacePanel()
 end
 
 function HUD.PlaceWritPanel() if panel then PlacePanel() end end
+function HUD.WritPanel() return panel end
 
 local function CreatePanel()
     panel = WM:CreateTopLevelWindow(WP)
@@ -1432,9 +1453,10 @@ local function Draw(message)
     for i = used + 1, LINES do panel.lines[i]:SetHidden(true) end
     panel.master = master
     panel.button:SetHidden(ready == 0 and not making)
-    panel.button.label:SetText(making and "Working. Click to stop" or ready > 1 and string.format("Craft these %d", ready) or "Craft this")
+    panel.button.label:SetText(making and HUD.Words("Working. Click to stop") or ready > 1 and string.format("Craft these %d", ready) or "Craft this")
     panel:SetHeight(48 + used * LINE_H + (panel.button:IsHidden() and 24 or 68))
     panel:SetHidden(false)
+    HUD.PadRefresh()
     return plans
 end
 
@@ -1656,8 +1678,9 @@ function HUD.InitSettings()
     HUD.sv.settingsError, HUD.sv.writError = nil, nil
     if HUD.InitWrits then Guard(HUD.InitWrits)() end
     Guard(HUD.InitCrafting)()
+    HUD.InitController()
     local library = LibAddonMenu2
-    if not library or IsInGamepadPreferredMode() then return end
+    if not library then return end
     Guard(function()
         library:RegisterAddonPanel("BlackmoonHeraldMenu", { type = "panel", name = "Blackmoon Herald", displayName = "Blackmoon Herald", author = "Soral", version = HUD.VERSION, website = HUD.WEBSITE })
         library:RegisterOptionControls("BlackmoonHeraldMenu", {

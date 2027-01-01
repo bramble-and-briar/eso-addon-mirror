@@ -1,4 +1,5 @@
 local lib = LibTimsUtilities
+lib.Messages = {}
 local registrations = {}
 local BURST_RESET_MS = 3000
 local lastMessageTime, spamCount, lastSentText, lastSentTimeMS = 0, 0, "", 0
@@ -28,7 +29,7 @@ function lib.DisplayName(token)
     return Registration(token).name
 end
 
-function lib.GetRateLimitHitCount(token)
+function lib.Messages.GetRateLimitHitCount(token)
     return Registration(token).rateLimitHits
 end
 
@@ -40,19 +41,19 @@ local function ShowCSA(message, category)
     CENTER_SCREEN_ANNOUNCE:DisplayMessage(params)
 end
 
-function lib.ShowAlertLarge(message)
+function lib.Messages.ShowAlertLarge(message)
     ShowCSA(message, CSA_CATEGORY_LARGE_TEXT)
 end
 
-function lib.ShowAlertMedium(message)
+function lib.Messages.ShowAlertMedium(message)
     ShowCSA(message, CSA_CATEGORY_MAJOR_TEXT)
 end
 
-function lib.ShowAlertSmall(message)
+function lib.Messages.ShowAlertSmall(message)
     ShowCSA(message, CSA_CATEGORY_SMALL_TEXT)
 end
 
-function lib.BeginMessageCapture(clockMs)
+function lib.Messages.BeginMessageCapture(clockMs)
     assert(clockMs == nil or type(clockMs) == "function", "Capture clock must be a function or nil")
     capturedMessages = {}
     captureClockMs = clockMs
@@ -60,7 +61,7 @@ function lib.BeginMessageCapture(clockMs)
     lastMessageTime, spamCount, lastSentText, lastSentTimeMS = -math.huge, 0, "", -math.huge
 end
 
-function lib.EndMessageCapture()
+function lib.Messages.EndMessageCapture()
     local messages = capturedMessages or {}
     if savedLimiterState then
         lastMessageTime, spamCount, lastSentText, lastSentTimeMS = unpack(savedLimiterState)
@@ -75,7 +76,7 @@ local function SendMessageNow(registration, chatMessage, hudAlert, colorPrefix)
         return
     end
     if chatMessage then d(colorPrefix .. registration.name .. ": |r" .. chatMessage) end
-    if hudAlert then lib.ShowAlertSmall(colorPrefix .. hudAlert .. "|r") end
+    if hudAlert then lib.Messages.ShowAlertSmall(colorPrefix .. hudAlert .. "|r") end
 end
 
 local function HandleSpamAndSend(registration, message, alert, colorPrefix, restrictDestinations)
@@ -124,22 +125,22 @@ local function HandleSpamAndSend(registration, message, alert, colorPrefix, rest
     end
 end
 
-function lib.DebugMessage(token, message, alert)
+function lib.Messages.DebugMessage(token, message, alert)
     local registration = Registration(token)
     if IsDebug(registration) then
         if message then d("|c4FC3F7" .. registration.name .. " (DEBUG):|r " .. tostring(message)) end
-        if alert then lib.ShowAlertSmall("|cff0000(DEBUG)|cFFFFFF" .. alert .. "|r") end
+        if alert then lib.Messages.ShowAlertSmall("|cff0000(DEBUG)|cFFFFFF" .. alert .. "|r") end
     end
 end
 
-function lib.UserMessage(token, message, alert)
+function lib.Messages.UserMessage(token, message, alert)
     HandleSpamAndSend(Registration(token), message, alert, "|cFFFFFF")
 end
 
-function lib.UserError(token, message, alert)
+function lib.Messages.UserError(token, message, alert)
     HandleSpamAndSend(Registration(token), message, alert, "|cFF5252")
 end
 
-function lib.UserWarning(token, message, alert, restrictDestinations)
+function lib.Messages.UserWarning(token, message, alert, restrictDestinations)
     HandleSpamAndSend(Registration(token), message, alert, "|cFFEB3B", restrictDestinations)
 end

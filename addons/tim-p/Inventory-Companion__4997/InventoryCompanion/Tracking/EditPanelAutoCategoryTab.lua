@@ -11,9 +11,7 @@ local copyContextCombo
 
 local ROW_HEIGHT = 32
 
-local function EscapeEsoMarkup(value)
-    return value:gsub("|", "||")
-end
+local EscapeEsoMarkup = LibTimsUtilities.Text.EscapeEsoMarkup
 
 local function Window(name)
     return GetControl(InventoryCompanion_AutoCategoryWindow, name)
@@ -340,7 +338,7 @@ local function ConfigureMovementToolbar(entries, sequence, contextAtRender, mode
         { "BtnTop", "top" }, { "BtnBottom", "bottom" },
     }) do
         local movement = action[2]
-        local _, changed = this.AutoCategoryIntegration.GetMovedSequence(sequence, selectedReferences, movement)
+        local _, changed = LibTimsUtilities.MoveSelected(sequence, selectedReferences, movement)
         Configure(action[1], changed, function() MoveSelection(movement) end,
             type(movement) == "string" and "Move the whole selection." or nil)
     end
@@ -390,8 +388,8 @@ local function PopulateList(contextAtRender, modeAtRender)
     for reference in pairs(selectedReferences) do
         if not orderable[reference] then selectedReferences[reference] = nil end
     end
-    local _, canMoveUp = this.AutoCategoryIntegration.GetMovedSequence(sequence, selectedReferences, -1)
-    local _, canMoveDown = this.AutoCategoryIntegration.GetMovedSequence(sequence, selectedReferences, 1)
+    local _, canMoveUp = LibTimsUtilities.MoveSelected(sequence, selectedReferences, -1)
+    local _, canMoveDown = LibTimsUtilities.MoveSelected(sequence, selectedReferences, 1)
     local firstSelected, lastSelected
     Phase("populate " .. #entries .. " rows", function()
         for index, entry in ipairs(entries) do

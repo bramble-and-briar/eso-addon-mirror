@@ -2,7 +2,6 @@ local IR = InventoryReforged
 
 local ARMORY_BUILDS = 10
 local ARMORY_ICON = "|t24:24:/esoui/art/armory/builditem_icon.dds|t "
-local SET_ICON = "|t24:24:/esoui/art/menubar/gamepad/gp_playermenu_icon_itemsetcollections.dds|t "
 
 local rules = {
 	{ id = "NEW", name = SI_NEW, weight = 0, priority = 1,
@@ -11,7 +10,7 @@ local rules = {
 	{ id = "TRASH", name = SI_ITEMFILTERTYPE9, weight = 20,
 		itemTypes = { ITEMTYPE_TRASH, ITEMTYPE_TREASURE, ITEMTYPE_ARMOR, ITEMTYPE_WEAPON },
 		specializedTypes = { SPECIALIZED_ITEMTYPE_COLLECTIBLE_MONSTER_TROPHY, SPECIALIZED_ITEMTYPE_COLLECTIBLE_RARE_FISH } },
-		
+
 	{ id = "STOLEN", name = SI_GAMEPAD_ITEM_STOLEN_LABEL, weight = 1, priority = 2,
 		match = function(data) return data.stolen end },
 
@@ -23,9 +22,12 @@ local rules = {
 			if data.itemType ~= ITEMTYPE_ARMOR and data.itemType ~= ITEMTYPE_WEAPON then return end
 			local hasSet, setName, _, _, _, setId = GetItemLinkSetInfo(GetItemLink(data.bagId, data.slotIndex))
 			if hasSet then
-				return SET_ICON .. setName, setId
+				return "«" .. zo_strformat("<<1>>", setName) .. "»", setId
 			end
 		end },
+
+	{ id = "LOCKED", name = SI_GAMEPAD_ACTIVITY_FINDER_LOCATION_LOCKED_TOOLTIP_TITLE, weight = 41, priority = 21,
+		match = function(data) return data.isPlayerLocked end },
 
 	{ id = "COMPANION", name = SI_COLLECTIBLECATEGORYTYPE27, weight = 45, priority = 30,
 		match = function(data) return data.actorCategory == GAMEPLAY_ACTOR_CATEGORY_COMPANION end },
@@ -103,7 +105,7 @@ local rules = {
 	{ id = "FISHING", name = SI_GUILDACTIVITYATTRIBUTEVALUE9, weight = 240,
 		itemTypes = { ITEMTYPE_FISH, ITEMTYPE_LURE } },
 
-	{ id = "FRAGMENTS", name = SI_ANTIQUITY_FRAGMENTS, weight = 250,
+	{ id = "FRAGMENTS", name = SI_SPECIALIZEDITEMTYPE109, weight = 250,
 		specializedTypes = { SPECIALIZED_ITEMTYPE_TROPHY_COLLECTIBLE_FRAGMENT, SPECIALIZED_ITEMTYPE_TROPHY_RECIPE_FRAGMENT, SPECIALIZED_ITEMTYPE_TROPHY_RUNEBOX_FRAGMENT } },
 
 	{ id = "SCRIBING", name = SI_NOTIFICATIONTYPE20, weight = 260,
@@ -116,6 +118,7 @@ local rules = {
 		itemTypes = { ITEMTYPE_CROWN_ITEM },
 		specializedTypes = { SPECIALIZED_ITEMTYPE_TROPHY_SCROLL, SPECIALIZED_ITEMTYPE_CONSUMABLE_ABILITY } },
 }
+
 local rulesById = {}
 local defaultOrder = {}
 local matchOrder = {}
@@ -128,22 +131,22 @@ IR.positions = {}
 IR.buildNames = {}
 
 function IR.JoinStrings(sep, ...)
-    local parts = {}
-    for i = 1, select("#", ...) do
-        local id = select(i, ...)
-        local s = GetString(id)
-        parts[#parts + 1] = s
-    end
-    return table.concat(parts, sep)
+	local parts = {}
+	for i = 1, select("#", ...) do
+		local id = select(i, ...)
+		local s = GetString(id)
+		parts[#parts + 1] = s
+	end
+	return table.concat(parts, sep)
 end
 
 function IR.GetRuleName(rule)
-    if rule.nameFunc then return rule.nameFunc() end
-    return GetString(rule.name)
+	if rule.nameFunc then return rule.nameFunc() end
+	return GetString(rule.name)
 end
 
 function IR.ArmoryTitle(buildName)
-    return ARMORY_ICON .. buildName
+	return ARMORY_ICON .. buildName
 end
 
 function IR.HasValue(value, ...)

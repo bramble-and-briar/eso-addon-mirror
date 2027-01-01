@@ -61,6 +61,7 @@ local M = {
 	NAMES_WIDTH = 360,
 	FONTS = { 48, 42, 34, 27, 22, 18 }, -- the game's bold controller fonts
 	LOOK_MS = 300, -- how often it looks
+	NAMES = 500, -- how many names are kept in their plain form
 	LAND = 1.5, -- seconds a cast has to arrive before anybody is named
 	BLIND = 3, -- casts never once seen on anybody before it gives up on a skill
 	PREVIEW_MS = 4000,
@@ -70,6 +71,8 @@ local M = {
 		front = { 0.45, 0.88, 0.45, 1 }, -- as WhichBar: green
 		back = { 1, 0.55, 0.15, 1 }, -- orange
 		patch = { 0, 0, 0, 0.75 }, -- behind the button
+		foe = { 1, 0.3, 0.25, 1 },
+		count = { 1, 1, 1, 1 },
 	},
 }
 MissingBuffs = M
@@ -448,13 +451,32 @@ local function clamp(n, low, high)
 end
 
 -- A name as it is read, without the grammar marks some languages carry ("Kampfgebet^n").
+-- Kept, as the same few are asked for many times a second.
+local names, kept = {}, 0
 local function plain(name)
-	return type(name) == "string" and (string.gsub(name, "%^.*$", "")) or ""
+	if type(name) ~= "string" then
+		return ""
+	end
+	local short = names[name]
+	if not short then
+		if kept >= M.NAMES then
+			names, kept = {}, 0
+		end
+		short = string.gsub(name, "%^.*$", "")
+		names[name], kept = short, kept + 1
+	end
+	return short
 end
 
 -- "MINOR_BERSERK" as English players read it.
+local inEnglish = {} -- there are only as many as the lists above name
 local function english(buff)
-	return (string.gsub(string.lower(string.gsub(buff, "_", " ")), "%f[%a]%a", string.upper))
+	local text = inEnglish[buff]
+	if not text then
+		text = string.gsub(string.lower(string.gsub(buff, "_", " ")), "%f[%a]%a", string.upper)
+		inEnglish[buff] = text
+	end
+	return text
 end
 
 -- ---- settings kept between sessions ----
@@ -501,7 +523,7 @@ function M.Learn()
 	end
 end
 
--- The watched skill in a slot of a bar, or nil: { name, skill, id, bar }.
+-- The watched skill in a slot of a bar, or nil: { name, skill, id, picture, bar }.
 function M.InSlot(slot, hotbar)
 	if GetSlotType and ACTION_TYPE_ABILITY and GetSlotType(slot, hotbar) ~= ACTION_TYPE_ABILITY then
 		return nil -- a scribed skill's number is of another kind
@@ -510,7 +532,9 @@ function M.InSlot(slot, hotbar)
 	local name = id and id ~= 0 and plain(GetAbilityName(id, "player")) or ""
 	local skill = M.known[name]
 	if skill and not M.saved.skip[skill.kind] then
-		return { name = name, skill = skill, id = id, slot = slot, bar = hotbar == HOTBAR_CATEGORY_BACKUP and "back" or "front" }
+		-- The picture on the bar itself: the ability's own can be another than the one you know.
+		local picture = GetSlotTexture and GetSlotTexture(slot, hotbar) or ""
+		return { name = name, skill = skill, id = id, picture = picture ~= "" and picture or GetAbilityIcon(id), slot = slot, bar = hotbar == HOTBAR_CATEGORY_BACKUP and "back" or "front" }
 	end
 end
 
@@ -561,12 +585,23 @@ local function metres(tag)
 end
 
 -- What is on somebody, as when it runs out: `types` by the game's kind of buff, `names` by name,
--- and `mine` by name for what you cast.
+-- `mine` by name for what you cast, and `theirs` for what you did not. Each person's lists are used
+-- again at the next look, so they are good only until then.
+local function keep(list, key, ends)
+	if key ~= nil and (list[key] == nil or ends > list[key]) then
+		list[key] = ends
+	end
+end
+local lists = {}
 local function read(tag)
-	local on = { types = {}, names = {}, mine = {} }
-	local function keep(list, key, ends)
-		if key ~= nil and (list[key] == nil or ends > list[key]) then
-			list[key] = ends
+	local on = lists[tag]
+	if not on then
+		on = { types = {}, names = {}, mine = {}, theirs = {} }
+		lists[tag] = on
+	end
+	for _, list in pairs(on) do
+		for key in pairs(list) do
+			list[key] = nil
 		end
 	end
 	for i = 1, GetNumBuffs(tag) do
@@ -578,6 +613,8 @@ local function read(tag)
 		keep(on.names, name, ends)
 		if mine then
 			keep(on.mine, name, ends)
+		else
+			on.theirs[name] = true
 		end
 		if GetAbilityBuffType then
 			local kind = M.types[id]
@@ -593,11 +630,20 @@ end
 
 -- What a skill leaves on somebody: on an enemy its debuffs; on one of the group its buffs, or its own
 -- heal, which goes by its name; and on you what only you get, if you want to be told of that.
+-- Made once a look for each kind of person, so it is not to be changed.
+local NONE = {}
 local function leaves(watched, person)
-	local skill, list = watched.skill, {}
+	local skill = watched.skill
 	if person.foe then
-		return skill.foes or list
+		return skill.foes or NONE
 	end
+	local kind = person.me and "me" or "other"
+	local list = watched[kind]
+	if list then
+		return list
+	end
+	list = {}
+	watched[kind] = list
 	if not person.apart then
 		for _, buff in ipairs(skill.buffs or {}) do
 			list[#list + 1] = buff
@@ -753,6 +799,9 @@ local function judge(watched, people, now)
 			end
 			if ends(person.on, watched, effect) then
 				M.seen[effect] = true
+				if not (person.foe or person.me) and person.on.theirs[english(effect)] then
+					M.theirs[english(effect) .. " on " .. person.name] = true
+				end
 			end
 		end
 	end
@@ -869,7 +918,7 @@ local function fills(watched, people, filled, now, every)
 end
 
 -- Who to go to: those without something that no spell of yours reaches them with, the nearest first,
--- as { id, bar, tag, closer = metres to go }. Once marked for something they stay marked for it until
+-- as { picture, bar, tag, closer = metres to go }. Once marked for something they stay marked for it until
 -- they have it, with no `closer` when you are near enough, but not while a cast is on its way.
 local function strays(spells, people, sent, now)
 	local marks, marked = {}, {}
@@ -896,7 +945,7 @@ local function strays(spells, people, sent, now)
 		marked[person.name] = still
 		if best then
 			local closer = math.ceil(person.far - best.reach)
-			marks[#marks + 1] = { id = best.id, bar = best.bar, tag = person.tag, far = person.far, closer = closer > 0 and closer or nil }
+			marks[#marks + 1] = { picture = best.picture, bar = best.bar, tag = person.tag, far = person.far, closer = closer > 0 and closer or nil }
 		end
 	end
 	M.marked = marked
@@ -913,7 +962,7 @@ local function overFoes(needed, foes)
 	for _, foe in ipairs(M.saved.overhead and foes or {}) do
 		for _, need in ipairs(foe.placed and needed or {}) do
 			if need.on[foe] then
-				marks[#marks + 1] = { id = need.id, bar = need.bar, tag = foe.tag, far = foe.far, foe = foe.name }
+				marks[#marks + 1] = { picture = need.picture, bar = need.bar, tag = foe.tag, far = foe.far, foe = foe.name }
 				break
 			end
 		end
@@ -924,8 +973,8 @@ local function overFoes(needed, foes)
 	return marks
 end
 
--- What to cast: { name, id, slot, bar, without = { names }, all }, the one most people need first,
--- then who to go to, and then the enemies to mark.
+-- What to cast: { name, picture, slot, bar, without = { names }, all }, the one most people need first,
+-- after those for enemies; then who to go to, and then the enemies to mark.
 -- Several spells can give the same buff, so the one that fills most gaps is taken, then the one
 -- that fills most of what is left, until nothing is.
 function M.Needed()
@@ -935,6 +984,9 @@ function M.Needed()
 	local foes = #spells > 0 and M.Foes() or {}
 	for _, foe in ipairs(foes) do
 		people[#people + 1] = foe
+	end
+	for _, person in ipairs(people) do
+		M.shows = M.shows or not (person.foe or person.me) and next(person.on.theirs) ~= nil
 	end
 	local filled, ready = {}, {}
 	for _, person in ipairs(people) do
@@ -978,22 +1030,27 @@ function M.Needed()
 		end
 		take(best.gaps)
 		table.remove(ready, best.i)
-		local on = {}
+		local on, foe = {}, false
 		for _, gap in ipairs(best.gaps) do
 			on[gap.person] = true
+			foe = foe or gap.person.foe == true
 		end
 		needed[#needed + 1] = {
 			name = best.watched.name,
-			id = best.watched.id,
+			picture = best.watched.picture,
 			slot = best.watched.slot,
 			bar = best.watched.bar,
 			order = best.watched.order,
 			without = best.without,
 			all = best.all,
 			on = on,
+			foe = foe,
 		}
 	end
 	table.sort(needed, function(a, b)
+		if a.foe ~= b.foe then
+			return a.foe -- they last long, and wear off unseen among what the group needs
+		end
 		if #a.without ~= #b.without then
 			return #a.without > #b.without
 		end
@@ -1081,7 +1138,7 @@ local function drawCell(i, need)
 	local x, y = place(i)
 	paint(cell.Frame, M.COLOURS[need.bar])
 	cell.Frame:SetHidden(false)
-	cell.Icon:SetTexture(GetAbilityIcon(need.id))
+	cell.Icon:SetTexture(need.picture or GetAbilityIcon(need.id))
 	cell.Icon:SetHidden(false)
 
 	local picture, shape, name = M.Button(need.slot)
@@ -1103,8 +1160,9 @@ local function drawCell(i, need)
 	if saved.vertical and saved.names then
 		cell.Names:SetText(who(need))
 		cell.Names:SetHidden(false)
-	elseif #need.without > 1 then
-		cell.Count:SetText(tostring(#need.without))
+	elseif need.foe or #need.without > 1 then
+		cell.Count:SetText(need.foe and "Foe" or tostring(#need.without))
+		paint(cell.Count, need.foe and M.COLOURS.foe or M.COLOURS.count)
 		cell.Count:SetHidden(false)
 	end
 end
@@ -1175,7 +1233,7 @@ function M:Mark(people, foes)
 		self.marks[i] = mark
 		if mark then
 			paint(sign.Frame, M.COLOURS[mark.bar])
-			sign.Icon:SetTexture(GetAbilityIcon(mark.id))
+			sign.Icon:SetTexture(mark.picture or GetAbilityIcon(mark.id))
 			sign.Far:SetText(mark.closer and mark.closer .. " m closer" or "")
 		else
 			sign.holder:SetHidden(true)
@@ -1437,6 +1495,7 @@ end
 
 -- A fight begins: what is up now counts from now.
 function M.Begin()
+	M.theirs, M.shows = {}, false
 	for name, asked in pairs(M.asked) do
 		M.asked[name] = asked.since and { times = 1, total = 0, longest = 0, since = GetFrameTimeSeconds() } or nil
 	end
@@ -1457,6 +1516,16 @@ function M.FightReport()
 	if #lines == 0 then
 		lines[1] = "It asked for nothing in this fight."
 	end
+	if GetGroupSize() > 0 then
+		-- Whether the game tells add-ons of these at all, which is what counting others' buffs depends on.
+		local theirs = {}
+		for one in pairs(M.theirs) do
+			theirs[#theirs + 1] = one
+		end
+		table.sort(theirs)
+		lines[#lines + 1] = "Other players' effects on your group: "
+			.. (#theirs > 0 and table.concat(theirs, "; ") or M.shows and "seen, but none that it watches" or "none seen") .. "."
+	end
 	local function set(on)
 		return on and "on" or "off"
 	end
@@ -1470,7 +1539,7 @@ end
 
 FightLogSources = FightLogSources or {}
 FightLogSources.MissingBuffs = {
-	version = "1.4.0",
+	version = "1.4.3",
 	start = function() M.Begin() end,
 	report = function() return M.FightReport() end,
 }
@@ -1594,7 +1663,7 @@ local function addSettings()
 				M:Changed()
 			end,
 		},
-		option("Mark enemies", "Puts the spell's picture over an enemy that is without your debuff, as well as on the bar. Three at most, and only those your spell would reach. Only you see it.", "overhead"),
+		option("Mark enemies", "Puts the spell's picture over an enemy that is without your debuff, as well as on the bar. Only where the game says where the enemy is, which it has not done on a PS5 so far. Three at most, and only those your spell would reach. Only you see it.", "overhead"),
 		option("Your own buffs", "Also asks for what only you get from a spell, such as Major Resolve from your armour skill.", "own"),
 		{
 			type = lib.ST_DROPDOWN,
@@ -1674,7 +1743,7 @@ local function OnLoaded(_, loadedName)
 	EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_ADD_ON_LOADED)
 	MissingBuffsSaved = M.Sane(MissingBuffsSaved)
 	M.saved = MissingBuffsSaved
-	M.asked = {}
+	M.asked, M.theirs, M.shows = {}, {}, false
 	M.casts, M.seen, M.misses, M.types, M.marked, M.immune, M.met = {}, {}, {}, {}, {}, {}, {}
 	M.Learn()
 

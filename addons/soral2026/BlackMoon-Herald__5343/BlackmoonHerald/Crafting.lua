@@ -63,8 +63,10 @@ local function ShowPanels()
 end
 
 local back -- the small button that leads from the game's window to ours
+local PadShow, PadGame -- the same two with a controller, further down
 local function ShowOurs(station)
     open = station
+    if HUD.IsPad() then return PadShow(station) end
     station.ToOurs()
     HidePanels()
     if back then back:SetHidden(true) end
@@ -75,6 +77,7 @@ local function ShowOurs(station)
 end
 
 local function ShowGames(station, recipes)
+    if HUD.IsPad() then return PadGame(station) end
     if station.window then station.window:SetHidden(true) end
     open = nil
     ShowPanels()
@@ -95,7 +98,8 @@ local function Leave(station)
     open = nil
     if station.window then station.window:SetHidden(true) end
     if back then back:SetHidden(true) end
-    station.Left()
+    if station.window then HUD.PadFree(station.window) end
+    if not HUD.IsPad() then station.Left() end
     hidden = {} -- the game shows them again by itself
     ClearTooltip(ItemTooltip)
 end
@@ -103,7 +107,93 @@ end
 -- Where the panel of the writ helper goes while one of our windows is up.
 function HUD.CraftWindow() return open and open.window end
 
-local function Free(station) return HUD.CraftWanted(station.key) and not station.Taken() and not IsInGamepadPreferredMode() end
+local function Free(station) return HUD.CraftWanted(station.key) and not station.Taken() end
+
+-- With a controller ------------------------------------------------------------------------------
+-- The game's station screens steer their lists all the time, so ours is a screen of its own that
+-- takes the place of the game's first one. The station stays open while one follows the other.
+local PAD_GAME = { enchanting = "gamepad_enchanting_mode", provisioner = "gamepad_provisioner_root", alchemy = "gamepad_alchemy_mode", smithing = "gamepad_smithing_root" }
+local padScenes, padStation, gameWanted, padKeys = {}, nil, nil, nil
+local function PadScene(station) return "BlackmoonHeraldStation_" .. station.scene end
+local function LeaveStation(station) SCENE_MANAGER:Hide(HUD.IsPad() and PadScene(station) or station.scene) end
+
+function PadShow(station)
+    if not station.window then station.Create() end
+    station.window:SetHidden(false)
+    station.Opened()
+    local panel = HUD.WritPanel()
+    -- On a wide screen the writ panel fits at the left of it, else ours moves aside.
+    HUD.PadFit(station.window, zo_clamp(HUD.Page.WIDTH / 2 + 520 - GuiRoot:GetWidth() / 2, 0, zo_max((GuiRoot:GetWidth() - HUD.Page.WIDTH) / 2, 0)))
+    HUD.PlaceWritPanel()
+    HUD.PadAttach({ station.window, panel }, function() LeaveStation(station) end)
+end
+function PadGame(station)
+    gameWanted = station
+    SCENE_MANAGER:Show(PAD_GAME[station.scene])
+end
+function HUD.PadStationWindow() return HUD.IsPad() and open and open.window end
+
+-- In the game's own screen: the way to ours, and the writ helper's button.
+local function PadKeys()
+    padKeys = padKeys or {
+        alignment = KEYBIND_STRIP_ALIGN_LEFT,
+        { keybind = "UI_SHORTCUT_RIGHT_STICK", name = "Our crafting window", visible = function() return padStation ~= nil and Free(padStation) end, callback = Guard(function()
+            gameWanted = nil
+            SCENE_MANAGER:Show(PadScene(padStation))
+        end) },
+        { keybind = "UI_SHORTCUT_QUATERNARY", name = function() local p = HUD.WritPanel() return p and p.button.label:GetText() or "" end,
+            visible = function() local p = HUD.WritPanel() return p ~= nil and not p:IsHidden() and not p.button:IsHidden() end,
+            callback = Guard(function()
+                local p = HUD.WritPanel()
+                p.button:GetHandler("OnMouseUp")(p.button, MOUSE_BUTTON_INDEX_LEFT, true)
+                HUD.PadRefresh()
+            end) },
+    }
+    return padKeys
+end
+function HUD.PadWritChanged() if padKeys and KEYBIND_STRIP:HasKeybindButtonGroup(padKeys) then KEYBIND_STRIP:UpdateKeybindButtonGroup(padKeys) end end
+
+local function InitPadStation(kind)
+    local game = SCENE_MANAGER:GetScene(PAD_GAME[kind])
+    if not game or not game.GetInteractionInfo then return end
+    local function Which()
+        for _, S in pairs(STATIONS) do if S.scene == kind and (kind ~= "smithing" or GetCraftingInteractionType() == S.craft) then return S end end
+    end
+    local ours = ZO_InteractScene:New("BlackmoonHeraldStation_" .. kind, SCENE_MANAGER, game:GetInteractionInfo())
+    ours:AddFragmentGroup(FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW)
+    ours:RegisterCallback("StateChange", Guard(function(_, state)
+        if state == SCENE_SHOWING then
+            local S = Which()
+            if S then ShowOurs(S) end
+        elseif state == SCENE_HIDDEN and open and open.scene == kind then
+            HUD.PadDetach()
+            Leave(open)
+        end
+    end))
+    padScenes[#padScenes + 1] = "BlackmoonHeraldStation_" .. kind
+    game:RegisterCallback("StateChange", Guard(function(_, state)
+        if state == SCENE_SHOWING then
+            local S = Which()
+            padStation = S
+            if S and Free(S) and gameWanted ~= S then
+                zo_callLater(Guard(function() if SCENE_MANAGER:IsShowing(PAD_GAME[kind]) then SCENE_MANAGER:Show("BlackmoonHeraldStation_" .. kind) end end), 10)
+            else
+                KEYBIND_STRIP:AddKeybindButtonGroup(PadKeys())
+            end
+        elseif state == SCENE_HIDDEN then
+            KEYBIND_STRIP:RemoveKeybindButtonGroup(PadKeys())
+        end
+    end))
+end
+
+local function InitPadStations()
+    if not ZO_InteractScene or not FRAGMENT_GROUP or not FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW then return end
+    for kind in pairs(PAD_GAME) do InitPadStation(kind) end
+    EM:RegisterForEvent(NAME .. "Pad", EVENT_END_CRAFTING_STATION_INTERACT, function()
+        gameWanted, padStation = nil, nil
+        for _, name in ipairs(padScenes) do if SCENE_MANAGER:IsShowing(name) then SCENE_MANAGER:Hide(name) end end
+    end)
+end
 
 function HUD.CraftState(key)
     local station = STATIONS[key]
@@ -151,7 +241,11 @@ local function AddList(window, fill, click, link, count, top)
             window.Shade(row)
             ClearTooltip(ItemTooltip)
         end))
-        row:SetHandler("OnMouseUp", Guard(function(_, mouse, inside) if inside and mouse == MOUSE_BUTTON_INDEX_LEFT and row.item then click(row.item) end end))
+        row:SetHandler("OnMouseUp", Guard(function(_, mouse, inside) if not inside or not row.item then return end
+            if mouse == MOUSE_BUTTON_INDEX_LEFT then return click(row.item) end
+            local text = mouse == MOUSE_BUTTON_INDEX_RIGHT and link(row.item)
+            if text and text ~= "" then ZO_LinkHandler_InsertLink(zo_strformat(SI_TOOLTIP_ITEM_NAME, (text:gsub("^|H0", "|H1")))) end -- into the chat
+        end))
         window.rows[i] = row
     end
     window.count = Text(window, "Count", SMALL, X, top + count * ROW + 2, W, 20, TEXT_ALIGN_RIGHT, NOTE)
@@ -171,7 +265,16 @@ local function AddList(window, fill, click, link, count, top)
                 window.Shade(row)
             end
         end
-        window.count:SetText(#window.items > count and string.format("%d to %d of %d. Turn the mouse wheel for more.", window.first + 1, zo_min(window.first + count, #window.items), #window.items) or "")
+        window.count:SetText(#window.items > count and string.format("%d to %d of %d. %s", window.first + 1, zo_min(window.first + count, #window.items), #window.items, HUD.MoreHint()) or "")
+    end
+    -- A controller at the first or last row moves the list, as long as there is more.
+    function window.padScroll(control, way)
+        local edge = window.rows[way > 0 and count or 1]
+        if control ~= edge and control ~= edge.star then return false end
+        local first = window.first
+        window.first = first + way
+        window.Draw()
+        return window.first ~= first
     end
     window:SetHandler("OnMouseWheel", Guard(function(_, delta)
         window.first = window.first - delta * 2
@@ -274,7 +377,7 @@ function Craft.Station(S)
         local counted = plan and most > 0 and not plan.single
         for _, part in ipairs({ window.less, window.amount, window.more, window.most }) do part:SetHidden(not counted) end
         window.amount:SetText(tostring(amount))
-        window.result:SetText(plan and plan.title or picking and "Click what you want." or #window.items > 0 and not message and (many and S.manyHint or S.hint) or "")
+        window.result:SetText(plan and plan.title or HUD.Words(picking and (picking.many and "Tick all that you want. Click the choice above to go back." or "Click what you want.") or #window.items > 0 and not message and (many and S.manyHint or S.hint) or ""))
         Paint(window.result, plan and plan.colour or plan and WHITE or NOTE)
         window.go:SetHidden(not (plan and most > 0))
         if plan and most > 0 then
@@ -303,7 +406,7 @@ function Craft.Station(S)
         for i, slot in ipairs(window.slots) do
             local option = options[i]
             slot.option = option
-            for _, part in ipairs(slot) do part:SetHidden(option == nil) end
+            for n, part in ipairs(slot) do part:SetHidden(option == nil or option.many and n % 2 == 0) end -- no arrows where several can be ticked
             if option then
                 slot[1]:SetText(option.name)
                 slot[3]:SetText(option.text())
@@ -320,7 +423,7 @@ function Craft.Station(S)
         if picking then
             for _, value in ipairs(picking.values()) do
                 if S.Matches(value.name, value.about) then
-                    value.chosen = value.value == picking.get()
+                    if picking.many then value.chosen = value.on else value.chosen = value.value == picking.get() end
                     items[#items + 1] = value
                 end
             end
@@ -339,7 +442,7 @@ function Craft.Station(S)
         end
         window.items = items
         window.heading:SetText(picking and picking.name or S.choices[window.chosen])
-        window.empty:SetText(#items > 0 and "" or Search() ~= "" and "Nothing with that in its name or effect." or S.Empty(window.chosen))
+        window.empty:SetText(#items > 0 and "" or Search() ~= "" and "Nothing with that in its name or effect." or HUD.Words(S.Empty(window.chosen)))
         DrawOptions()
         window.Draw()
         S.DrawBelow()
@@ -358,6 +461,7 @@ function Craft.Station(S)
         Paint(row.right, item.rightColour or item.writ and GOLD or item.grey and NOTE or GOOD)
         row.below:SetText(item.below or "")
         Paint(row.below, item.belowColour or NOTE)
+        many = many or picking and picking.many and {}
         row.star:SetText(many and (item.chosen and "x" or "") or not picking and item.fav and "*" or "")
         Paint(row.star, many and (many.run and BAD or GOLD) or item.fav and HUD.sv.craftFavourites[item.fav] and GOLD or { 0.35, 0.33, 0.3 })
     end
@@ -366,6 +470,7 @@ function Craft.Station(S)
         message, askedAt = nil, -100
         if picking then
             picking.set(item.value)
+            if picking.many and item.value ~= nil then return Refresh() end -- the list stays for the next one
             picking, window.first = nil, 0
             if window.search:GetText() ~= "" then window.search:SetText("") end
         elseif S.Many and S.Many(window.chosen) then
@@ -414,7 +519,7 @@ function Craft.Station(S)
             end
         end
         if sent > 0 then
-            S.making = string.format("Taken apart: %d.%s", sent, left > 0 and string.format(" %d more did not fit, click again for them.", left) or "")
+            S.making = string.format("Taken apart: %d.%s", sent, left > 0 and string.format(HUD.Words(" %d more did not fit, click again for them."), left) or "")
             SendDeconstructMessage()
         end
         zo_callLater(Guard(function() Refresh() end), 200)
@@ -424,8 +529,10 @@ function Craft.Station(S)
         Kit = HUD.Kit
         X, W = Kit.RIGHT_X + 6, Kit.RIGHT_W - 6
         amount = 1
-        window = Kit.Window(NAME .. S.title, S.title, "Point at a row for the whole description. Drag the window by an empty place.", HEIGHT, true)
+        window = Kit.Window(NAME .. S.title, S.title, "Point at a row for the whole description. Drag the window by an empty place.", HEIGHT, not S.away)
         S.window = window
+        window.padBack = function() return S.PadBack() end
+        window.padLeave = S.game -- these lead to the game's window, so only a choice of its own opens them
         local name = window:GetName()
         window:SetHandler("OnMoveStop", function() HUD.sv.craftPos = { window:GetLeft(), window:GetTop() } end)
         window.heading = Text(window, "Heading", BIG, X, 96, 420, 32, nil, WHITE)
@@ -446,7 +553,7 @@ function Craft.Station(S)
         end))
 
         window.optionHint = Text(window, "OptionHint", SMALL, X, 184, W, 20, TEXT_ALIGN_CENTER, NOTE)
-        window.optionHint:SetText("The arrows step. A click on the text between them shows the whole list.")
+        window.optionHint:SetText("The arrows step. The text between them opens the whole list.")
         -- Up to six things to choose, three in a line. The arrows step, a click on the text shows them all.
         window.slots = {}
         local wide = zo_floor(W / 3)
@@ -520,8 +627,9 @@ function Craft.Station(S)
         end))
         window.all:SetAnchor(TOPLEFT, window, TOPLEFT, X + 6, y + 76)
 
-        Kit.Button(window, window, "Game", "The game's window", 220, Guard(function() ShowGames(S) end)):SetAnchor(BOTTOMLEFT, window, BOTTOMLEFT, 30, -20)
-        Kit.Button(window, window, "Close", "Leave", 150, function() SCENE_MANAGER:Hide(S.scene) end):SetAnchor(BOTTOMRIGHT, window, BOTTOMRIGHT, -48, -20)
+        -- away: a window to plan with, that opens anywhere
+        if not S.away then Kit.Button(window, window, "Game", "The game's window", 220, Guard(function() ShowGames(S) end)):SetAnchor(BOTTOMLEFT, window, BOTTOMLEFT, 30, -20) end
+        Kit.Button(window, window, "Close", S.away and "Close" or "Leave", 150, function() if S.away then HUD.HideWindow(window) else LeaveStation(S) end end):SetAnchor(BOTTOMRIGHT, window, BOTTOMRIGHT, -48, -20)
         Kit.AddChoices(window, S.choices, Guard(function(number)
             local before = S.last or 1
             message, picked, picking, window.first, ticked, askedAt, amount = nil, nil, nil, 0, {}, -100, 1
@@ -532,6 +640,14 @@ function Craft.Station(S)
             S.last = number
             Refresh()
         end))
+    end
+
+    function S.PadBack()
+        if not picking then return false end
+        picking, window.first, message = nil, 0, nil
+        if window.search:GetText() ~= "" then window.search:SetText("") end
+        Refresh()
+        return true
     end
 
     function S.Opened()
@@ -750,7 +866,7 @@ local function List()
         end
     end
     window.items = items
-    window.empty:SetText(#items > 0 and "" or search ~= "" and "No glyph with that in its name or effect." or "Click the star of a glyph to keep it here.")
+    window.empty:SetText(#items > 0 and "" or search ~= "" and "No glyph with that in its name or effect." or HUD.Words("Click the star of a glyph to keep it here."))
 end
 
 local function ListApart()
@@ -799,7 +915,7 @@ local function Refresh()
     window.result:SetText("")
     window.Draw()
     DrawCraft()
-    if apart then DrawApart() elseif not picked and #window.items > 0 and not message then window.result:SetText("Click a glyph to see what it takes.") Paint(window.result, NOTE) end
+    if apart then DrawApart() elseif not picked and #window.items > 0 and not message then window.result:SetText(HUD.Words("Click a glyph to see what it takes.")) Paint(window.result, NOTE) end
 end
 
 local function Fill(row, item)
@@ -872,7 +988,7 @@ local function TakeApart()
         end
     end
     if sent > 0 then
-        S.making = { left > 0 and string.format("%d glyphs. %d more did not fit, click again for them", sent, left) or sent == 1 and "1 glyph" or sent .. " glyphs", nil }
+        S.making = { left > 0 and string.format(HUD.Words("%d glyphs. %d more did not fit, click again for them"), sent, left) or sent == 1 and "1 glyph" or sent .. " glyphs", nil }
         SendDeconstructMessage()
     end
     zo_callLater(Guard(function() Refresh() end), 200)
@@ -885,6 +1001,7 @@ function S.Create()
     S.window = window
     window:SetHandler("OnMoveStop", function() HUD.sv.craftPos = { window:GetLeft(), window:GetTop() } end)
     window.step, window.quality, amount = 1, 1, 1
+    window.padLeave = { [FURNISHINGS] = true }
     window.heading = Text(window, "Heading", BIG, X, 100, 260, 32, nil, WHITE)
 
     -- Search
@@ -976,7 +1093,7 @@ function S.Create()
     window.all:SetAnchor(TOPLEFT, window, TOPLEFT, X + 6, y + 78)
 
     Kit.Button(window, window, "Game", "The game's window", 220, Guard(function() ShowGames(S) end)):SetAnchor(BOTTOMLEFT, window, BOTTOMLEFT, 30, -20)
-    Kit.Button(window, window, "Close", "Leave", 150, function() SCENE_MANAGER:Hide("enchanting") end):SetAnchor(BOTTOMRIGHT, window, BOTTOMRIGHT, -48, -20)
+    Kit.Button(window, window, "Close", "Leave", 150, function() LeaveStation(S) end):SetAnchor(BOTTOMRIGHT, window, BOTTOMRIGHT, -48, -20)
     Kit.AddChoices(window, CHOICES, Guard(function(number)
         if number == FURNISHINGS then
             window.chosen = 1
@@ -1037,6 +1154,7 @@ end
 
 function HUD.InitCrafting()
     HUD.sv.craftError = nil
+    InitPadStations()
     for _, S in pairs(STATIONS) do
         local scene = S.scene == "enchanting" and ENCHANTING_SCENE or S.scene == "provisioner" and PROVISIONER_SCENE or S.scene == "alchemy" and ALCHEMY_SCENE or S.scene == "smithing" and SMITHING_SCENE
         if scene then

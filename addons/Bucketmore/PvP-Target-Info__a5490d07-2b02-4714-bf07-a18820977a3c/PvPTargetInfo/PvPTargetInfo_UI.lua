@@ -531,7 +531,7 @@ function PTI.UI.SetWindowVisible(key)
 
     local hiddenByCombat = false
     if key == "buff" or key == "debuff" then
-        hiddenByCombat = PTI.UI.hiddenByCombat and not preview
+        hiddenByCombat = PTI.UI.hiddenByCombat and not preview and sv.displayMode ~= "always"
     end
 
     -- v2.1.0: UI④(cd)は、パネルON(PTI.ProcCD.Sync)で監視を開始し、表示する行が
@@ -595,7 +595,14 @@ function PTI.UI.SetSettingsOpen(flag)
     PTI.UI.RefreshVisibility()
 end
 
+-- v2.7.2: 設定画面でONにした「プレビュー表示」は、閉じたら自動でOFFにする
+function PTI.UI.EndPreview()
+    if PTI.sv and PTI.sv.previewMode then PTI.sv.previewMode = false end
+    PTI.UI.previewFromSettings = false
+end
+
 function PTI.UI.OnCombatStateChanged(_, inCombat)
+    if inCombat and PTI.UI.previewFromSettings then PTI.UI.EndPreview() end
     PTI.UI.hiddenByCombat = not inCombat
 
     procHideToken = procHideToken + 1
@@ -630,6 +637,7 @@ function PTI.UI.Initialize()
 
     -- STEP5で追加: リロードUI等で既に戦闘中の場合に備え、IsUnitInCombatで
     -- 初期値を正しく設定してからRefreshVisibility()する(以後はイベント駆動)。
+    PTI.sv.previewMode = false -- v2.7.2: 前回の切り忘れを持ち越さない
     PTI.UI.hiddenByCombat = not IsUnitInCombat("player")
 
     -- v2.5.1: UI③の表示モード初期値(「戦闘終了後は非表示」で戦闘外なら最初は隠す)
@@ -659,7 +667,10 @@ function PTI.UI.Initialize()
         PTI.UI.hiddenByScene = not isGameplayScene
         -- v2.5.1: 通常プレイ画面に戻ったら、設定画面表示中フラグを必ず解除する
         -- (閉じるイベントが届かなかった場合でも、サンプル表示が残らないための保険)
-        if isGameplayScene then PTI.UI.settingsOpen = false end
+        if isGameplayScene then
+            if PTI.UI.previewFromSettings then PTI.UI.EndPreview() end
+            PTI.UI.settingsOpen = false
+        end
         PTI.UI.RefreshVisibility()
     end)
 end

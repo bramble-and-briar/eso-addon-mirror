@@ -492,7 +492,7 @@
                             <Dimensions y="20" />
                         </Backdrop>
 
-                        <Label name="$(parent)_ColBarText" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cE0B229  ABILITY                                       TYPE    SHARE     TOTAL      HITS   BLK/DDG    MAX|r">
+                        <Label name="$(parent)_ColBarText" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="">
                             <Anchor point="LEFT" relativeTo="$(parent)_ColBarBG" relativePoint="LEFT" offsetX="4" offsetY="0" />
                             <Anchor point="RIGHT" relativeTo="$(parent)_ColBarBG" relativePoint="RIGHT" offsetX="-4" offsetY="0" />
                             <Dimensions y="18" />
@@ -557,12 +557,12 @@
 
                         <Label name="$(parent)_Chart1Hdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|c5BB988EFFECTIVE HPS|r  |cA8A49B&amp; OVERHEAL TIMELINE|r">
                             <Anchor point="TOPLEFT" relativeTo="$(parent)_Chart1BG" relativePoint="TOPLEFT" offsetX="12" offsetY="6" />
-                            <Dimensions x="460" y="20" />
+                            <Dimensions x="390" y="20" />
                         </Label>
 
                         <Label name="$(parent)_Chart1Stats" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
                             <Anchor point="TOPRIGHT" relativeTo="$(parent)_Chart1BG" relativePoint="TOPRIGHT" offsetX="-12" offsetY="7" />
-                            <Dimensions x="420" y="18" />
+                            <Dimensions x="510" y="18" />
                         </Label>
 
                         <Control name="$(parent)_Chart1Plot">

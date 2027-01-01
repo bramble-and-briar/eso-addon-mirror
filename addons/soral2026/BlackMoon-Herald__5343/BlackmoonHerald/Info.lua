@@ -11,10 +11,41 @@ local LEFT_OUT, TOP_OUT, RIGHT_OUT = 1, -41, -1 -- the chat frame's edges, as in
 local CORNER_W, CORNER_H, OVER = 45, 47.5, 2.5
 local GOLD, QUIET = "D8BC80", "9C927F"
 
-local labels
+-- All of it hangs on one control over the chat window. The chat of gamepad mode is small, fades
+-- away and stands at the other side: then the plate is a small window of its own, bottom left.
+local ALONE_WIDTH, ALONE_LEFT, ALONE_LOW = 420, 10, 8
+local labels, holder, alone, closing
 local icons = {}
+local function PlacePlate()
+    local own = not HUD.KeyboardChat()
+    if holder.own == own then return end
+    holder.own = own
+    if own and not alone then
+        alone = WINDOW_MANAGER:CreateTopLevelWindow("BlackmoonHeraldPlate")
+        alone:SetMouseEnabled(false)
+        alone:SetDimensions(ALONE_WIDTH, HEIGHT)
+        alone:SetHidden(true)
+        local fragment = ZO_HUDFadeSceneFragment:New(alone)
+        for _, name in ipairs({ "hud", "hudui" }) do
+            local scene = SCENE_MANAGER:GetScene(name)
+            if scene then scene:AddFragment(fragment) end
+        end
+    end
+    holder:SetParent(own and alone or ZO_ChatWindow)
+    holder:ClearAnchors()
+    if own then
+        alone:ClearAnchors()
+        alone:SetAnchor(BOTTOMLEFT, GuiRoot, BOTTOMLEFT, ALONE_LEFT + (HUD.layout and HUD.layout.inset or 0), -ALONE_LOW)
+        holder:SetAnchor(TOPLEFT, alone, BOTTOMLEFT, 0, -TOP_OUT - RAIL)
+        holder:SetAnchor(BOTTOMRIGHT, alone, BOTTOMRIGHT, 0, -TOP_OUT - RAIL + 10)
+    else
+        holder:SetAnchor(TOPLEFT, ZO_ChatWindow, TOPLEFT, 0, 0)
+        holder:SetAnchor(BOTTOMRIGHT, ZO_ChatWindow, BOTTOMRIGHT, 0, 0)
+    end
+    closing:SetHidden(not own and HUD.sv.chat)
+end
 local function Piece(name, file, width, height, coords, level)
-    local t = WINDOW_MANAGER:CreateControl("BlackmoonHeraldInfo" .. name, ZO_ChatWindow, CT_TEXTURE)
+    local t = WINDOW_MANAGER:CreateControl("BlackmoonHeraldInfo" .. name, holder, CT_TEXTURE)
     t:SetTexture(MEDIA .. file .. ".dds")
     HUD.Tone(t, file)
     t:SetDimensions(width, height)
@@ -26,7 +57,9 @@ local function Piece(name, file, width, height, coords, level)
 end
 
 local function Create()
-    local chat, top = ZO_ChatWindow, TOP_OUT - HEIGHT
+    holder = WINDOW_MANAGER:CreateControl("BlackmoonHeraldInfoHolder", ZO_ChatWindow, CT_CONTROL)
+    holder:SetMouseEnabled(false)
+    local chat, top = holder, TOP_OUT - HEIGHT
     local shade = Piece("Shade", "fr_flat", 10, HEIGHT + 1, { 0, 1, 0, 1 }, 0)
     shade:SetColor(0.03, 0.028, 0.025, 0.72)
     shade:SetAnchor(TOPLEFT, chat, TOPLEFT, LEFT_OUT + 4, top + 4)
@@ -42,11 +75,10 @@ local function Create()
     local rail = Piece("Top", "chat_edge_h", 10, RAIL, { 0, 1, 0, 13 / 16 }, 2)
     rail:SetAnchor(TOPLEFT, chat, TOPLEFT, LEFT_OUT + CORNER_W - OVER - 2, top)
     rail:SetAnchor(TOPRIGHT, chat, TOPRIGHT, RIGHT_OUT - CORNER_W + OVER + 2, top)
-    if not HUD.sv.chat then -- no chat frame below: close it with a rail of its own
-        local low = Piece("Bottom", "chat_edge_h", 10, RAIL, { 0, 1, 13 / 16, 0 }, 4)
-        low:SetAnchor(TOPLEFT, chat, TOPLEFT, LEFT_OUT, TOP_OUT)
-        low:SetAnchor(TOPRIGHT, chat, TOPRIGHT, RIGHT_OUT, TOP_OUT)
-    end
+    closing = Piece("Bottom", "chat_edge_h", 10, RAIL, { 0, 1, 13 / 16, 0 }, 4) -- for when no chat frame is below
+    closing:SetAnchor(TOPLEFT, chat, TOPLEFT, LEFT_OUT, TOP_OUT)
+    closing:SetAnchor(TOPRIGHT, chat, TOPRIGHT, RIGHT_OUT, TOP_OUT)
+    PlacePlate()
     labels = {}
     for i, point in ipairs({ TOPLEFT, TOP, TOPRIGHT }) do
         local l = WINDOW_MANAGER:CreateControl("BlackmoonHeraldInfoText" .. i, chat, CT_LABEL)
@@ -67,10 +99,10 @@ end
 
 -- The small wheel at the left of the plate opens the settings.
 local function AddWheel()
-    local wheel = WINDOW_MANAGER:CreateControl("BlackmoonHeraldInfoSettings", ZO_ChatWindow, CT_TEXTURE)
+    local wheel = WINDOW_MANAGER:CreateControl("BlackmoonHeraldInfoSettings", holder, CT_TEXTURE)
     wheel:SetTexture("EsoUI/Art/SkillsAdvisor/advisor_tabIcon_settings_up.dds")
     wheel:SetDimensions(26, 26)
-    wheel:SetAnchor(TOPLEFT, ZO_ChatWindow, TOPLEFT, 42, TOP_OUT - HEIGHT + RAIL - 2)
+    wheel:SetAnchor(TOPLEFT, holder, TOPLEFT, 42, TOP_OUT - HEIGHT + RAIL - 2)
     wheel:SetColor(0.75, 0.62, 0.4, 1)
     wheel:SetDrawLayer(DL_OVERLAY)
     wheel:SetMouseEnabled(true)
@@ -92,6 +124,7 @@ local function Update()
         Create()
         AddWheel()
     end
+    PlacePlate()
     local latency = GetLatency()
     local colour = latency >= 300 and "E0533B" or latency >= 150 and "E3B341" or GOLD
     labels[1]:SetText(string.format("|c%s%d|r |c%sfps|r", GOLD, zo_round(GetFramerate()), QUIET))
@@ -100,7 +133,7 @@ local function Update()
     labels[3]:SetHidden(HUD.sv.icons)
     if HUD.sv.icons then
         if time ~= "" then labels[2]:SetText(string.format("|c%s%d|r |c%sms|r   %s", colour, latency, QUIET, time)) end
-        HUD.ShowIcons(ZO_ChatWindow, TOP_OUT - HEIGHT + RAIL, RIGHT_OUT)
+        HUD.ShowIcons(holder, TOP_OUT - HEIGHT + RAIL, RIGHT_OUT)
     else
         labels[3]:SetText(time)
     end
@@ -115,7 +148,7 @@ function HUD.UpdateInfo()
 end
 
 function HUD.InitInfo()
-    if not HUD.sv.info or IsInGamepadPreferredMode() then return end
+    if not HUD.sv.info then return end
     EVENT_MANAGER:RegisterForUpdate("BlackmoonHeraldInfo", 1000, HUD.UpdateInfo)
     EVENT_MANAGER:RegisterForEvent("BlackmoonHeraldInfo", EVENT_PLAYER_ACTIVATED, function()
         -- The game's own box would show the same numbers again.
@@ -468,11 +501,12 @@ local function CreateBook()
     BookButton("Next", "Next zone", 180, TOPRIGHT, -MARGIN, 32, function() ShowZone((zoneAt or 0) + 1) end)
     BookButton("Here", "Where I am", 170, BOTTOM, -185, -22, function() ShowZone(CurrentZone()) end)
     BookButton("List", "Choose a zone", 170, BOTTOM, 0, -22, function(b)
-        ClearMenu()
-        for i, zone in ipairs(zones) do AddMenuItem(zone.name, function() ShowZone(i) end) end
-        ShowMenu(b)
+        local list = {}
+        for i, zone in ipairs(zones) do list[i] = { zone.name, function() ShowZone(i) end, i == zoneAt } end
+        HUD.ShowMenu(b, list, "Choose a zone")
     end)
-    BookButton("Close", "Close", 170, BOTTOM, 185, -22, function() SCENE_MANAGER:HideTopLevel(book) end)
+    BookButton("Close", "Close", 170, BOTTOM, 185, -22, function() HUD.HideWindow(book) end)
+    book.padTurn = function(by) ShowZone((zoneAt or 1) + by) end
     SCENE_MANAGER:RegisterTopLevel(book, false)
 end
 
@@ -481,9 +515,9 @@ function HUD.OnProgressCommand()
     local ok, message = pcall(function()
         if not book then CreateBook() end
         if #zones == 0 then return end
-        if not book:IsHidden() then SCENE_MANAGER:HideTopLevel(book) return end
+        if not book:IsHidden() then HUD.HideWindow(book) return end
         ShowZone(CurrentZone())
-        zo_callLater(function() SCENE_MANAGER:ShowTopLevel(book) end, 300) -- as for the help page
+        zo_callLater(function() HUD.ShowWindow(book) end, 300) -- as for the help page
     end)
     if not ok then
         HUD.sv.progressError = tostring(message)
@@ -960,7 +994,7 @@ end
 function HUD.OnIconsCommand()
     HUD.sv.icons = not HUD.sv.icons
     for _, icon in ipairs(icons) do icon:SetHidden(not HUD.sv.icons) end
-    if HUD.sv.info and not IsInGamepadPreferredMode() then HUD.UpdateInfo() end
+    if HUD.sv.info then HUD.UpdateInfo() end
 end
 
 local CHECKS = { { CheckGear, "gearError" }, { LookAround, "iconError" }, { MarkJunk, "junkError" } }

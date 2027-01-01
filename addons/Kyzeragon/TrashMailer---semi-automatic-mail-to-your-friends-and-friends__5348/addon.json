@@ -1,0 +1,42 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Kyzeragon/TrashMailer---semi-automatic-mail-to-your-friends-and-friends__5348",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Kyzeragon",
+  "canonical_id": "esoui:5348",
+  "category_id": "20",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5348",
+  "deleted": false,
+  "directories": [
+    "TrashMailer"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5348/",
+  "fingerprint": "997e1a71991e938ce7793ab37316d56c280f5c30a92012e2654677779e55cd80",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw20012.png",
+    "https://cdn-eso.mmoui.com/preview/pvw20007.png",
+    "https://cdn-eso.mmoui.com/preview/pvw20008.png",
+    "https://cdn-eso.mmoui.com/preview/pvw20009.png",
+    "https://cdn-eso.mmoui.com/preview/pvw20010.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5348",
+  "source_url": "https://www.esoui.com/downloads/info5348-TrashMailer-semi-automaticmailtoyourfriendsandfriends.html",
+  "stats": {
+    "downloads": 5,
+    "favorites": 1,
+    "monthly_downloads": 0
+  },
+  "title": "TrashMailer - semi-automatic mail to your friends and \"friends\"",
+  "updated_at": 1798783884000,
+  "version": "1.1.0"
+}

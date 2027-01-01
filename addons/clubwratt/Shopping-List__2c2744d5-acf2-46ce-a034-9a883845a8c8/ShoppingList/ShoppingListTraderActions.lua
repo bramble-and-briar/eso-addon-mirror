@@ -6,8 +6,9 @@
 -- that item's list in turn, every page of each, to the list's end (ShoppingListSearchActions.lua),
 -- and reads Resume List where a search of that list stopped short at this trader;
 -- Triangle, on any entry, opens Actions: a second prompt of what can be done to that entry, Search
--- Plan or Search Furnishing (on a furnishing or a furnishing plan: its counterpart) and Remove from
--- the list; Back there returns to the Shopping Lists prompt. A list holds saved searches beside its items (words, a category and its
+-- Plan or Search Furnishing (on a furnishing or a furnishing plan: its counterpart), Remove from the
+-- list, and Add to / Remove from Short List; the Short List stands after the active list, and an
+-- entry on it has a green star in every list. Back in Actions returns to the Shopping Lists prompt. A list holds saved searches beside its items (words, a category and its
 -- filters): searched the same way, each by itself or in its list's turn. The prompt's first row,
 -- where the Browse tab's search narrows the store, is "Add this search: <words, category>": A puts
 -- that search on the active list, or takes it off where the list holds it already.
@@ -105,16 +106,28 @@ end
 
 -- ---------------------------------------------------------------- the Shopping Lists prompt
 
----The lists in the prompt's order: the active one first, then the others as they stand.
+---The lists in the prompt's order: the active one first, where the prompt has always opened, then
+---the Short List, then the others as they stand.
 local function ListsInOrder()
     local active = SL.Store.ActiveList()
     local out = { active }
+    out[#out + 1] = SL.Store.ShortList()
     for _, list in ipairs(SL.Store.Book().lists) do
         if list ~= active then
             out[#out + 1] = list
         end
     end
     return out
+end
+
+---Whether any list, the Short List among them, holds an entry.
+local function AnyListed()
+    for _, list in ipairs(ListsInOrder()) do
+        if #list.entries > 0 then
+            return true
+        end
+    end
+    return false
 end
 
 ---The Browse tab's search as it stands, where the player set it up and it narrows the store; nil
@@ -165,10 +178,11 @@ local function SetupPicker(dialog)
     for _, list in ipairs(ListsInOrder()) do
         for index, entry in ipairs(list.entries) do
             local entryData
+            local isShort = SL.Store.IsShort(entry)
             if entry.query then
-                entryData = ZO_GamepadEntryData:New(tostring(entry.label), SEARCH_ICON)
+                entryData = ZO_GamepadEntryData:New(SL.Starred(tostring(entry.label), isShort), SEARCH_ICON)
             else
-                entryData = ZO_GamepadEntryData:New(NameOf(entry.itemLink), GetItemLinkIcon(entry.itemLink))
+                entryData = ZO_GamepadEntryData:New(SL.Starred(NameOf(entry.itemLink), isShort), GetItemLinkIcon(entry.itemLink))
                 entryData:SetNameColors(entryData:GetColorsBasedOnQuality(entry.quality or 0))
             end
             entryData.itemLink, entryData.listId, entryData.entry = entry.itemLink, list.id, entry
@@ -264,7 +278,7 @@ local function RegisterPicker()
         gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
         setup = function(dialog) SL.SafeCall("PickerSetup", SetupPicker, dialog) end,
         title = { text = "Shopping Lists" },
-        mainText = { text = "Search: this trader, for the item. Search List: every item and saved search of its list in turn, each page of each; stopped, it resumes where it left off. The first row puts the Browse tab's search on your active list. Actions: Remove from List, and Search Plan or Search Furnishing on a furnishing or its plan. Back or L3 stops a search." },
+        mainText = { text = "Search: this trader, for the item. Search List: every item and saved search of its list in turn, each page of each; stopped, it resumes where it left off. The first row puts the Browse tab's search on your active list. Actions: Remove from List, Add to Short List (a green star), and Search Plan or Search Furnishing on a furnishing or its plan. Back or L3 stops a search." },
         parametricList = {}, -- filled on setup
         -- Once the prompt has closed and the trader's screen has its buttons back: a search swaps
         -- the Browse tab's buttons for the results', which must not happen under the prompt.
@@ -300,6 +314,10 @@ local function ActionsFor(entry, listId)
     end
     local list = SL.Store.List(listId)
     out[#out + 1] = { action = "remove", text = SL.Fmt("Remove from %s", list and list.name or "the list") }
+    -- Last, so each action there before keeps its place. A row of the Short List has it already.
+    if listId ~= SL.SHORT_LIST_ID then
+        out[#out + 1] = { action = "short list", text = SL.Store.IsShort(entry) and "Remove from Short List" or "Add to Short List" }
+    end
     return out
 end
 
@@ -335,7 +353,9 @@ local function RemoveEntry(entry, listId)
     local list = SL.Store.List(listId)
     local listName = list and list.name or "the list"
     local removed
-    if entry.query then
+    if listId == SL.SHORT_LIST_ID then
+        removed = not SL.Store.ToggleShort(entry)
+    elseif entry.query then
         removed = SL.RemoveSearch(entry.queryId, listId)
     else
         removed = SL.RemoveItem(entry.itemLink, listId)
@@ -345,12 +365,14 @@ local function RemoveEntry(entry, listId)
     end
 end
 
+---Put an entry on the Short List, or take it off, told by an alert.
+local function ToggleShort(entry)
+    local isOn = SL.Store.ToggleShort(entry)
+    SL.Alert(SL.Fmt(isOn and "%s put on the Short List" or "%s taken off the Short List", entry.query and tostring(entry.label) or NameOf(entry.itemLink)))
+end
+
 local function ReopenPicker()
-    local listed = 0
-    for _, list in ipairs(SL.Store.Book().lists) do
-        listed = listed + #list.entries
-    end
-    if (listed > 0 or CurrentSearch()) and RegisterPicker() then
+    if (AnyListed() or CurrentSearch()) and RegisterPicker() then
         ZO_Dialogs_ShowGamepadDialog(Trader.PICKER_DIALOG, {})
     end
 end
@@ -378,6 +400,8 @@ local function RegisterActions()
             elseif action == "remove" then
                 lastPicked = Neighbour(of.entry, of.listId)
                 RemoveEntry(of.entry, of.listId)
+            elseif action == "short list" then
+                ToggleShort(of.entry)
             end
             ReopenPicker()
         end),
@@ -408,11 +432,7 @@ local function PressShoppingLists()
         return
     end
     pending = nil
-    local listed = 0
-    for _, list in ipairs(SL.Store.Book().lists) do
-        listed = listed + #list.entries
-    end
-    if listed == 0 and not CurrentSearch() then
+    if not AnyListed() and not CurrentSearch() then
         SL.Alert("your lists are empty: Add to List on a trader's search results puts an item on, and L3 after setting up a search puts that search on")
         return
     end

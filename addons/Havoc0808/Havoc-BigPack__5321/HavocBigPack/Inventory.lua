@@ -8,6 +8,7 @@ local EM, WM = EVENT_MANAGER, WINDOW_MANAGER
 local settings, win, scene, search, capacity, purse
 local cells, gear, tabs = {}, {}, {}
 local consumables, currencyRows = {}, {}
+local companionPanel={cells={},offset=0}
 local extras,extraWin,extraCount,extraButton,extraOffset={},nil,nil,nil,0
 local consumableWin, currencyWin, consumableCount, sortButton, splitButton
 local nativeReturn, returnMode
@@ -17,7 +18,9 @@ local consumableOffset, currencyOffset = 0, 0
 local sortNames
 local current, startRow, dirty = 1, 0, false
 local rows, cols, cellSize, step = 18, 12, 34, 38
+local SIDE_ROWS = 6
 local serial = 0
+local seenNew = {}
 local COLOR = {
     bg={.095,.018,.024,.97}, panel={.14,.026,.032,.97},
     cell={.045,.025,.026,.94}, gold={.91,.73,.36,1},
@@ -105,6 +108,21 @@ local function nativeTab(mode,quick)
     native:RegisterCallback("StateChange",opened)
     SCENE_MANAGER:Show("inventory")
 end
+-- ESO supplies the same new-item flag used by its keyboard inventory.
+local function clearSeenNew()
+    if SHARED_INVENTORY and SHARED_INVENTORY.IsItemNew and SHARED_INVENTORY.ClearNewStatus then
+        for slot,info in pairs(seenNew) do
+            -- Do not acknowledge an item that replaced the displayed one, nor a newly increased stack.
+            if GetItemUniqueId(BAG_BACKPACK,slot)==info.id
+                and GetSlotStackSize(BAG_BACKPACK,slot)==info.count
+                and GetItemLink(BAG_BACKPACK,slot,LINK_STYLE_DEFAULT)==info.link
+                and SHARED_INVENTORY:IsItemNew(BAG_BACKPACK,slot) then
+                SHARED_INVENTORY:ClearNewStatus(BAG_BACKPACK,slot)
+            end
+        end
+    end
+    seenNew={}
+end
 local function read(bag,slot)
     local link=GetItemLink(bag,slot,LINK_STYLE_DEFAULT)
     if not link or link=="" then return nil end
@@ -115,7 +133,14 @@ local function read(bag,slot)
     return {bag=bag,slot=slot,link=link,icon=icon,n=n or 1,usable=usable,locked=locked,
         unsellable=GetItemSellInformation(bag,slot)==ITEM_SELL_INFORMATION_CANNOT_SELL,learnable=CanItemBeUsedToLearn(bag,slot),researchable=GetItemTraitInformation(bag,slot)==ITEM_TRAIT_INFORMATION_CAN_BE_RESEARCHED,
         realLock=IsItemPlayerLocked(bag,slot),marked=settings.marked[key] == true,key=key,
-        quality=(GetItemLinkDisplayQuality and GetItemLinkDisplayQuality(link)) or quality or 0,name=name}
+        isNew=bag==BAG_BACKPACK and SHARED_INVENTORY and SHARED_INVENTORY.IsItemNew and SHARED_INVENTORY:IsItemNew(bag,slot) or false,
+        quality=(GetItemLinkDisplayQuality and GetItemLinkDisplayQuality(link)) or quality or 0,name=name,
+        companionEquipment=GetItemLinkActorCategory(link)==GAMEPLAY_ACTOR_CATEGORY_COMPANION}
+end
+-- Fail closed until inventory settings are ready; shares the existing Havoc marks.
+function HavocBigPack.InventoryIsProtected(bag,slot)
+    return not settings or not settings.marked or IsItemPlayerLocked(bag,slot)
+        or settings.marked[tostring(GetItemId(bag,slot))]==true
 end
 local saleGuardInstalled=false
 local function setupSaleGuard()
@@ -212,7 +237,7 @@ local function makeSlot(parent,x,y,size,description,equipSlot,scrollFn)
     frame.badge:SetDrawLayer(DL_OVERLAY)
     frame.badge:SetColor(.98,.77,.30,1)
     frame.badge:SetMouseEnabled(false);frame.badge:SetHidden(true)
-    frame.mark=label(frame,size-17,0,15,17,"!","ZoFontGameBold",{1,.55,.18,1},TEXT_ALIGN_CENTER)
+    frame.mark=label(frame,0,size-16,12,16,"•","ZoFontGameBold",{1,.55,.18,1},TEXT_ALIGN_CENTER)
     frame.mark:SetDrawLayer(DL_OVERLAY);frame.mark:SetHidden(true)
     local symbolSize=math.max(15,math.floor(size*.44))
     frame.knowledgeBG=box(frame,1,1,symbolSize+2,symbolSize+2,{.09,.025,.025,.9})
@@ -220,6 +245,10 @@ local function makeSlot(parent,x,y,size,description,equipSlot,scrollFn)
     frame.knowledge=control(frame.knowledgeBG,CT_TEXTURE,1,1,symbolSize,symbolSize)
     frame.knowledge:SetDrawLayer(DL_OVERLAY);frame.knowledge:SetDrawLevel(7);frame.knowledge:SetMouseEnabled(false)
     frame.knowledge:SetColor(1,.83,.40,1)
+    -- Use the native new-item status, but render the requested green exclamation mark.
+    local newSize=math.max(12,math.min(15,math.floor(size*.4)))
+    frame.newIcon=label(frame,size-newSize-1,0,newSize,newSize+1,"!","ZoFontKeyboard18ThickOutline",{1,.91,.20,1},TEXT_ALIGN_CENTER)
+    frame.newIcon:SetDrawTier(DT_HIGH);frame.newIcon:SetDrawLayer(DL_OVERLAY);frame.newIcon:SetDrawLevel(14);frame.newIcon:SetHidden(true)
     frame.percent=label(frame,0,size-16,size,16,"","ZoFontGameSmall",COLOR.gold,TEXT_ALIGN_CENTER)
     frame.percent:SetDrawTier(DT_HIGH);frame.percent:SetDrawLayer(DL_OVERLAY);frame.percent:SetDrawLevel(12);frame.percent:SetHidden(true)
     -- Keep the original XML OnClicked/OnDragStart/OnReceiveDrag handlers untouched.
@@ -259,11 +288,17 @@ local function fill(frame,item,emptyBag,emptyIndex,enabled)
     frame.item=item
     if frame.placeholder then frame.placeholder:SetHidden(item~=nil) end
     frame.badge:SetHidden(not (item and (item.realLock or (item.marked and saleGuardInstalled))))
-    frame.mark:SetHidden(not (item and item.marked and not item.realLock))
+    frame.mark:SetHidden(not (item and item.marked and not item.realLock and not saleGuardInstalled))
     local knowledge=item and (item.learnable or item.researchable)
     frame.knowledgeBG:SetHidden(not knowledge)
     if knowledge then
         frame.knowledge:SetTexture(item.researchable and "EsoUI/Art/Inventory/inventory_trait_not_researched_icon.dds" or "EsoUI/Art/HUD/Keyboard/lootHistory_icon_can_learn.dds")
+    end
+    local isNew=item and item.isNew
+    frame.newIcon:SetHidden(not isNew)
+    if isNew then
+        local id=GetItemUniqueId(item.bag,item.slot)
+        if id~=nil then seenNew[item.slot]={id=id,count=item.n,link=item.link} end
     end
     if frame.percent then
         local pct
@@ -303,7 +338,7 @@ local function fill(frame,item,emptyBag,emptyIndex,enabled)
     end
 end
 local function isConsumable(item)
-    if not item then return false end
+    if not item or item.companionEquipment then return false end
     local kind,special=GetItemLinkItemType(item.link)
     if kind==ITEMTYPE_LOCKPICK or kind==ITEMTYPE_SOUL_GEM or kind==ITEMTYPE_TOOL or kind==ITEMTYPE_CROWN_REPAIR or kind==ITEMTYPE_GROUP_REPAIR or kind==ITEMTYPE_AVA_REPAIR or special==SPECIALIZED_ITEMTYPE_TROPHY_SCROLL or special==SPECIALIZED_ITEMTYPE_TROPHY_KEY then return true end
     local name=zo_strlower(item.name or "")
@@ -316,11 +351,21 @@ local function isGear(item)
     return t==ITEMTYPE_ARMOR or t==ITEMTYPE_WEAPON or t==ITEMTYPE_JEWELRY
 end
 local function isExtra(item)
-    return item and not (settings.split and isConsumable(item)) and (item.unsellable or GetItemLinkItemType(item.link)==ITEMTYPE_FURNISHING)
+    if not item or item.companionEquipment or (settings.split and isConsumable(item)) then return false end
+    local kind=GetItemLinkItemType(item.link)
+    if item.unsellable or kind==ITEMTYPE_FURNISHING or kind==ITEMTYPE_FURNISHING_MATERIAL then return true end
+    if kind==ITEMTYPE_ARMOR or kind==ITEMTYPE_WEAPON or kind==ITEMTYPE_JEWELRY then return false end
+    if kind==ITEMTYPE_TRASH or kind==ITEMTYPE_TROPHY or kind==ITEMTYPE_TREASURE then return true end
+    -- ESO filter data resolves the parent crafting category (which contains nested categories).
+    for _,category in ipairs({GetItemLinkFilterTypeInfo(item.link)}) do
+        if category==ITEMFILTERTYPE_CRAFTING or category==ITEMFILTERTYPE_MISCELLANEOUS then return true end
+    end
+    return false
 end
 local function filterSlot(item,query)
     if not item then return false end
     local category=filters[current][1]
+    if settings.companionSplit and item.companionEquipment then return false end
     if settings.split and isConsumable(item) then return false end
     if settings.extraSplit and isExtra(item) then return false end
     -- The unfiltered main grid shows every non-consumable, including furnishings and miscellaneous items.
@@ -349,18 +394,29 @@ local function refreshCurrencies()
         if e then row.icon:SetTexture(e.icon or "");row.name:SetText(e.name);row.amount:SetText(tostring(e.amount)) end
     end
 end
+local function refreshCompanionItems(items)
+    local p=companionPanel
+    if not p.win then return end
+    p.win:SetHidden(not settings.companionSplit)
+    sortItems(items)
+    p.offset=math.max(0,math.min(p.offset,math.max(0,math.ceil(#items/5)-SIDE_ROWS)))
+    for i,c in ipairs(p.cells) do fill(c,items[p.offset*5+i],nil,nil,false) end
+    p.count:SetText(#items.." "..tr("Stapel","stacks"))
+    if p.button then color(p.button,settings.companionSplit and COLOR.red or COLOR.panel,"SetCenterColor") end
+end
 local function render()
     if not win or not scene or not SCENE_MANAGER:IsShowing(SCENE) then return end
     dirty=false
     local total=GetBagSize(BAG_BACKPACK)
     local used=0
     local query=zo_strlower(search:GetText() or "")
-    local filtered,consumableItems,rawItems,extraItems={},{},{},{}
-    local raw=settings.gearFirst==false and not settings.split and not settings.extraSplit and (current==1 or current==2) and query=="" and settings.sort==1
+    local filtered,consumableItems,rawItems,extraItems,companionItems={},{},{},{},{}
+    local raw=settings.gearFirst==false and not settings.split and not settings.extraSplit and not settings.companionSplit and (current==1 or current==2) and query=="" and settings.sort==1
     for i=0,total-1 do
         local item=read(BAG_BACKPACK,i)
         if item then
             used=used+1
+            if settings.companionSplit and item.companionEquipment and (query=="" or zo_strlower(item.name):find(query,1,true)) then companionItems[#companionItems+1]=item end
             if settings.split and isConsumable(item) and (query=="" or zo_strlower(item.name):find(query,1,true)) then consumableItems[#consumableItems+1]=item end
             if settings.extraSplit and isExtra(item) and (query=="" or zo_strlower(item.name):find(query,1,true)) then extraItems[#extraItems+1]=item end
             if not raw and filterSlot(item,query) then filtered[#filtered+1]=item end
@@ -394,11 +450,12 @@ local function render()
     if extraWin then
         extraWin:SetHidden(not settings.extraSplit)
         sortItems(extraItems)
-        extraOffset=math.max(0,math.min(extraOffset,math.max(0,math.ceil(#extraItems/5)-4)))
+        extraOffset=math.max(0,math.min(extraOffset,math.max(0,math.ceil(#extraItems/5)-SIDE_ROWS)))
         for i,c in ipairs(extras) do fill(c,extraItems[extraOffset*5+i],nil,nil,false) end
         extraCount:SetText(#extraItems.." "..tr("Stapel","stacks"))
     end
     if extraButton then color(extraButton,settings.extraSplit and COLOR.red or COLOR.panel,"SetCenterColor") end
+    refreshCompanionItems(companionItems)
     refreshCurrencies()
     if splitButton then color(splitButton,settings.split and COLOR.red or COLOR.panel,"SetCenterColor") end
     if sortButton then color(sortButton,settings.sort~=1 and COLOR.red or COLOR.panel,"SetCenterColor") end
@@ -415,11 +472,11 @@ local function queue()
     dirty=true
 end
 local function floatingPanel(name,title,width,height,x,y)
-    local p=WM:CreateTopLevelWindow(ADDON..name)
+    local p=HavocBigPack.StableUI.Create(WM,ADDON..name)
     p:SetDimensions(width,height);p:SetMouseEnabled(true);p:SetClampedToScreen(true);p:SetHidden(true)
     local sx=settings[name.."X"] or x
     local sy=settings[name.."Y"] or y
-    p:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,math.max(0,math.min(sx,GuiRoot:GetWidth()-width)),math.max(0,math.min(sy,GuiRoot:GetHeight()-height)))
+    HavocBigPack.StableUI.Anchor(p,TOPLEFT,GuiRoot,TOPLEFT,math.max(0,math.min(sx,HavocBigPack.StableUI.Width()-width)),math.max(0,math.min(sy,HavocBigPack.StableUI.Height()-height)))
     box(p,0,0,width,height,COLOR.bg,COLOR.gold)
     local top=box(p,3,3,width-6,29,COLOR.panel)
     label(top,4,0,width-14,29,title,"ZoFontGame",COLOR.gold,TEXT_ALIGN_CENTER)
@@ -427,17 +484,17 @@ local function floatingPanel(name,title,width,height,x,y)
     grab:SetMouseEnabled(true)
     local moving,dx,dy
     grab:SetHandler("OnMouseDown",function(_,key)
-        if key==MOUSE_BUTTON_INDEX_LEFT then local mx,my=GetUIMousePosition();dx=mx-p:GetLeft();dy=my-p:GetTop();moving=true end
+        if key==MOUSE_BUTTON_INDEX_LEFT then local mx,my=HavocBigPack.StableUI.Mouse();dx=mx-HavocBigPack.StableUI.Left(p);dy=my-HavocBigPack.StableUI.Top(p);moving=true end
     end)
     grab:SetHandler("OnMouseUp",function() moving=false end)
     EM:RegisterForEvent(ADDON..name.."Move",EVENT_GLOBAL_MOUSE_UP,function(_,key) if key==MOUSE_BUTTON_INDEX_LEFT then moving=false end end)
     grab:SetHandler("OnUpdate",function()
         if not moving then return end
-        if p:IsHidden() then moving=false;return end
-        local mx,my=GetUIMousePosition()
-        local nx=math.max(0,math.min(mx-dx,GuiRoot:GetWidth()-width))
-        local ny=math.max(0,math.min(my-dy,GuiRoot:GetHeight()-height))
-        p:ClearAnchors();p:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,nx,ny)
+        if p:IsHidden() or IsInGamepadPreferredMode() then moving=false;return end
+        local mx,my=HavocBigPack.StableUI.Mouse()
+        local nx=math.max(0,math.min(mx-dx,HavocBigPack.StableUI.Width()-width))
+        local ny=math.max(0,math.min(my-dy,HavocBigPack.StableUI.Height()-height))
+        p:ClearAnchors();HavocBigPack.StableUI.Anchor(p,TOPLEFT,GuiRoot,TOPLEFT,nx,ny)
         settings[name.."X"],settings[name.."Y"]=nx,ny
     end)
     return p
@@ -461,7 +518,7 @@ local function makeStats(equipmentPanel)
         {STAT_CRITICAL_RESISTANCE,tr("Kritische Resistenz","Critical resistance")},
     }
     local sw,sh=334,478
-    statsWin=WM:CreateTopLevelWindow(ADDON.."Stats")
+    statsWin=HavocBigPack.StableUI.Create(WM,ADDON.."Stats")
     statsWin:SetDimensions(sw,sh);statsWin:SetHidden(true);statsWin:SetMouseEnabled(true)
     statsWin:SetClampedToScreen(true)
     box(statsWin,0,0,sw,sh,COLOR.bg,COLOR.gold)
@@ -613,42 +670,91 @@ local function makeResearch(parent,width,height,y)
     end
 end
 
+local function toggleCompanion(arg)
+    settings.companionSplit=arg=="an" or (arg~="aus" and not settings.companionSplit)
+    companionPanel.offset=0;current=1;startRow=0;dirty=true
+end
+local function makeCompanionToggle(parent,x,y)
+    companionPanel.button=button(parent,x,y,44,27,tr("Gefährtenausrüstung trennen / zusammenführen","Split / merge companion equipment"),function() toggleCompanion("") end,"EsoUI/Art/Inventory/inventory_tabIcon_companion_up.dds")
+end
+local function makeCompanionPanel(inventoryX,y,sw,cw)
+    local p=companionPanel
+    local width=math.max(sw,220)
+    local height=SIDE_ROWS*step+58
+    p.win=floatingPanel("CompanionEquipment",tr("Gefährtenausrüstung","Companion equipment"),width,height,math.max(0,inventoryX-cw-width-24),y)
+    local function scroll(delta) p.offset=math.max(0,p.offset+(delta<0 and 1 or -1));dirty=true end
+    p.win:SetHandler("OnMouseWheel",function(_,delta)scroll(delta)end)
+    local inset=math.floor((width-5*step)/2)+2
+    for i=1,5*SIDE_ROWS do p.cells[i]=makeSlot(p.win,inset+((i-1)%5)*step,36+math.floor((i-1)/5)*step,cellSize,nil,nil,scroll) end
+    p.count=label(p.win,6,36+SIDE_ROWS*step,width-70,20,"","ZoFontGameSmall",COLOR.muted)
+    button(p.win,width-64,36+SIDE_ROWS*step,28,20,tr("Nach oben","Up"),function() p.offset=math.max(0,p.offset-1);dirty=true end,"EsoUI/Art/Buttons/Gamepad/gp_upArrow.dds")
+    button(p.win,width-34,36+SIDE_ROWS*step,28,20,tr("Nach unten","Down"),function() p.offset=p.offset+1;dirty=true end,"EsoUI/Art/Buttons/Gamepad/gp_downArrow.dds")
+end
+-- Preserve existing custom anchors, but give these two enlarged panels room when stacked.
+local function separateTallPanels(sw)
+    local a,b=companionPanel.win,extraWin
+    local stable=HavocBigPack.StableUI
+    local ax,ay=stable.Left(a),stable.Top(a)
+    local bx,by=stable.Left(b),stable.Top(b)
+    local aw=math.max(sw,220)
+    local height=SIDE_ROWS*step+58
+    local gap=10
+    if ax+aw<=bx or bx+sw<=ax then return end
+    if ay+height+gap<=by or by+height+gap<=ay then return end
+    local screenH=stable.Height()
+    if 2*height+gap>screenH then return end
+    local function move(panel,name,x,y)
+        panel:ClearAnchors();stable.Anchor(panel,TOPLEFT,GuiRoot,TOPLEFT,x,y)
+        settings[name.."X"],settings[name.."Y"]=x,y
+    end
+    if ay<=by then
+        local y=math.max(0,math.min(ay,screenH-2*height-gap))
+        if y~=ay then move(a,"CompanionEquipment",ax,y) end
+        move(b,"Extras",bx,y+height+gap)
+    else
+        local y=math.max(0,math.min(by,screenH-2*height-gap))
+        if y~=by then move(b,"Extras",bx,y) end
+        move(a,"CompanionEquipment",ax,y+height+gap)
+    end
+end
 local function create()
-    local h=GuiRoot:GetHeight()
+    local h=HavocBigPack.StableUI.Height()
     step=math.max(30,math.min(51,math.floor((h-126)/16)))
     rows=math.max(10,math.min(18,math.floor((h-126)/step)))
     cellSize=step-4
     local gearW=step*4+10
     local w=gearW+step*13+40
     local height=rows*step+112
-    win=WM:CreateTopLevelWindow(ADDON.."Inventory")
+    win=HavocBigPack.StableUI.Create(WM,ADDON.."Inventory")
     win:SetDimensions(w,height)
     win:SetClampedToScreen(true)
     win:SetMouseEnabled(true)
     win:SetHidden(true)
-    local x=settings.x or math.max(0,GuiRoot:GetWidth()-w-36)
+    local x=settings.x or math.max(0,HavocBigPack.StableUI.Width()-w-36)
     local y=settings.y or math.max(0,(h-height)/2)
-    win:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,math.max(0,math.min(x,GuiRoot:GetWidth()-w)),math.max(0,math.min(y,h-height)))
+    HavocBigPack.StableUI.Anchor(win,TOPLEFT,GuiRoot,TOPLEFT,math.max(0,math.min(x,HavocBigPack.StableUI.Width()-w)),math.max(0,math.min(y,h-height)))
     box(win,0,0,w,height,COLOR.bg,COLOR.gold)
     local header=box(win,3,3,w-6,43,COLOR.panel,COLOR.border)
-    label(header,12,0,w-122,43,"HAVOC  /  "..tr("INVENTAR","INVENTORY"),"ZoFontWinH4",COLOR.gold)
+    label(header,12,0,w-246,43,"HAVOC  /  "..tr("INVENTAR","INVENTORY"),"ZoFontWinH4",COLOR.gold)
     local dragging,dx,dy
-    local grip=control(header,CT_CONTROL,0,0,w-150,43)
+    local grip=control(header,CT_CONTROL,0,0,w-234,43)
     grip:SetMouseEnabled(true)
     grip:SetHandler("OnMouseDown",function(_,key)
-        if key==MOUSE_BUTTON_INDEX_LEFT then local mx,my=GetUIMousePosition();dx=mx-win:GetLeft();dy=my-win:GetTop();dragging=true end
+        if key==MOUSE_BUTTON_INDEX_LEFT then local mx,my=HavocBigPack.StableUI.Mouse();dx=mx-HavocBigPack.StableUI.Left(win);dy=my-HavocBigPack.StableUI.Top(win);dragging=true end
     end)
     grip:SetHandler("OnMouseUp",function() dragging=false end)
     EM:RegisterForEvent(ADDON.."Move",EVENT_GLOBAL_MOUSE_UP,function(_,key) if key==MOUSE_BUTTON_INDEX_LEFT then dragging=false end end)
     grip:SetHandler("OnUpdate",function()
         if not dragging then return end
+        if IsInGamepadPreferredMode() then dragging=false;return end
         -- The global mouse-up event below ends a drag even outside the title bar.
-        local mx,my=GetUIMousePosition()
-        local nx=math.max(0,math.min(mx-dx,GuiRoot:GetWidth()-w))
-        local ny=math.max(0,math.min(my-dy,GuiRoot:GetHeight()-height))
-        win:ClearAnchors();win:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,nx,ny)
+        local mx,my=HavocBigPack.StableUI.Mouse()
+        local nx=math.max(0,math.min(mx-dx,HavocBigPack.StableUI.Width()-w))
+        local ny=math.max(0,math.min(my-dy,HavocBigPack.StableUI.Height()-height))
+        win:ClearAnchors();HavocBigPack.StableUI.Anchor(win,TOPLEFT,GuiRoot,TOPLEFT,nx,ny)
         settings.x,settings.y=nx,ny
     end)
+    button(header,w-230,5,80,33,"Alarm",function() local fn=SLASH_COMMANDS["/havocalarmsettings"];if fn then fn("inventory") end end)
     button(header,w-146,5,41,33,tr("BigPack Einstellungen","BigPack settings"),function() if SLASH_COMMANDS["/havocbigpacksettings"] then SLASH_COMMANDS["/havocbigpacksettings"]("") end end,"EsoUI/Art/ChatWindow/chat_options_up.dds")
     button(header,w-100,5,45,33,"ESO",function()
         local main=MAIN_MENU_KEYBOARD
@@ -679,7 +785,8 @@ local function create()
     local equipmentFooter=35+10*step
     label(gPanel,8,equipmentFooter,gearW-22,24,tr("Gold","Gold"),"ZoFontGameSmall",COLOR.muted,TEXT_ALIGN_CENTER)
     purse=label(gPanel,6,equipmentFooter+24,gearW-18,32,"","ZoFontGame",COLOR.gold,TEXT_ALIGN_CENTER)
-    local searchBox=box(win,gridX,49,cols*step-150,27,COLOR.cell)
+    local searchBox=box(win,gridX,49,cols*step-198,27,COLOR.cell)
+    makeCompanionToggle(win,gridX+cols*step-192,49)
     sortButton=button(win,gridX+cols*step-144,49,43,27,tr("Sortierung auswählen","Choose sorting"),function(self)
         ClearMenu()
         for i,name in ipairs(sortNames) do
@@ -691,10 +798,10 @@ local function create()
     splitButton=button(win,gridX+cols*step-96,49,44,27,tr("Verbrauchsgüter trennen / zusammenführen","Split / merge consumables"),function()
         settings.split=not settings.split;current=1;startRow=0;dirty=true
     end,"EsoUI/Art/Inventory/inventory_tabIcon_consumables_up.dds")
-    extraButton=button(win,gridX+cols*step-48,49,44,27,tr("Einrichtungen / Unverkaeufliches trennen","Separate furnishings and unsellables"),function()
+    extraButton=button(win,gridX+cols*step-48,49,44,27,tr("Einrichtungen / Materialien / Sonstiges trennen","Separate furnishings, materials and extras"),function()
         settings.extraSplit=not settings.extraSplit;current=1;startRow=0;dirty=true
     end,"EsoUI/Art/Inventory/inventory_sell_forbidden_icon.dds")
-    local searchWidth=cols*step-166
+    local searchWidth=cols*step-214
     search=control(searchBox,CT_EDITBOX,8,0,searchWidth,27)
     search:SetFont("ZoFontGame")
     search:SetColor(1,.91,.8,1)
@@ -727,14 +834,14 @@ local function create()
     consumableCount=label(consumableWin,6,36+8*step,sw-70,20,"","ZoFontGameSmall",COLOR.muted)
     button(consumableWin,sw-64,36+8*step,28,20,tr("Nach oben","Up"),function() consumableOffset=math.max(0,consumableOffset-1);dirty=true end,"EsoUI/Art/Buttons/Gamepad/gp_upArrow.dds")
     button(consumableWin,sw-34,36+8*step,28,20,tr("Nach unten","Down"),function() consumableOffset=consumableOffset+1;dirty=true end,"EsoUI/Art/Buttons/Gamepad/gp_downArrow.dds")
-    local eh=4*step+58
+    local eh=SIDE_ROWS*step+58
     extraWin=floatingPanel("Extras",tr("Einrichtungen / Sonstiges","Furnishings / extras"),sw,eh,sx,y+sh+10)
     local function extraScroll(delta) extraOffset=math.max(0,extraOffset+(delta<0 and 1 or -1));dirty=true end
     extraWin:SetHandler("OnMouseWheel",function(_,delta)extraScroll(delta)end)
-    for i=1,20 do extras[i]=makeSlot(extraWin,8+((i-1)%5)*step,36+math.floor((i-1)/5)*step,cellSize,nil,nil,extraScroll) end
-    extraCount=label(extraWin,6,36+4*step,sw-70,20,"","ZoFontGameSmall",COLOR.muted)
-    button(extraWin,sw-64,36+4*step,28,20,tr("Nach oben","Up"),function()extraOffset=math.max(0,extraOffset-1);dirty=true end,"EsoUI/Art/Buttons/Gamepad/gp_upArrow.dds")
-    button(extraWin,sw-34,36+4*step,28,20,tr("Nach unten","Down"),function()extraOffset=extraOffset+1;dirty=true end,"EsoUI/Art/Buttons/Gamepad/gp_downArrow.dds")
+    for i=1,5*SIDE_ROWS do extras[i]=makeSlot(extraWin,8+((i-1)%5)*step,36+math.floor((i-1)/5)*step,cellSize,nil,nil,extraScroll) end
+    extraCount=label(extraWin,6,36+SIDE_ROWS*step,sw-70,20,"","ZoFontGameSmall",COLOR.muted)
+    button(extraWin,sw-64,36+SIDE_ROWS*step,28,20,tr("Nach oben","Up"),function()extraOffset=math.max(0,extraOffset-1);dirty=true end,"EsoUI/Art/Buttons/Gamepad/gp_upArrow.dds")
+    button(extraWin,sw-34,36+SIDE_ROWS*step,28,20,tr("Nach unten","Down"),function()extraOffset=extraOffset+1;dirty=true end,"EsoUI/Art/Buttons/Gamepad/gp_downArrow.dds")
     local ch=math.min(426,math.max(265,h-sh-25))
     local cw=math.max(330,sw+70)
     currencyWin=floatingPanel("Currencies",tr("Währungen","Currencies"),cw,ch,math.max(0,x-cw-12),math.min(y+sh+10,h-ch))
@@ -747,6 +854,8 @@ local function create()
     end
     button(currencyWin,cw-64,ch-26,28,22,tr("Nach oben","Up"),function() currencyOffset=math.max(0,currencyOffset-1);dirty=true end,"EsoUI/Art/Buttons/Gamepad/gp_upArrow.dds")
     button(currencyWin,cw-34,ch-26,28,22,tr("Nach unten","Down"),function() currencyOffset=currencyOffset+1;dirty=true end,"EsoUI/Art/Buttons/Gamepad/gp_downArrow.dds")
+    makeCompanionPanel(x,y,sw,cw)
+    separateTallPanels(sw)
     makeStats(gPanel)
     button(gPanel,math.floor((gearW-6-94)/2),equipmentFooter+60,94,34,tr("Charakterwerte","Character stats"),function() slideStats(not statsOpen) end,"EsoUI/Art/MainMenu/menuBar_character_up.dds")
     makeResearch(gPanel,gearW-6,height-64,equipmentFooter+120)
@@ -760,8 +869,8 @@ local function create()
     if settings.enabled~=false and cat and main.SetLastSceneName then main:SetLastSceneName(cat,SCENE) end
     local native=SCENE_MANAGER:GetScene("inventory")
     if native then
-        nativeReturn=WM:CreateTopLevelWindow(ADDON.."NativeReturn")
-        nativeReturn:SetDimensions(174,35);nativeReturn:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,24,105)
+        nativeReturn=HavocBigPack.StableUI.Create(WM,ADDON.."NativeReturn")
+        nativeReturn:SetDimensions(174,35);HavocBigPack.StableUI.Anchor(nativeReturn,TOPLEFT,GuiRoot,TOPLEFT,24,105)
         nativeReturn:SetHidden(true)
         button(nativeReturn,0,0,174,35,tr("Zurück zu Havoc","Back to Havoc"),function()
             returnMode=nil;nativeReturn:SetHidden(true);SCENE_MANAGER:Show(SCENE)
@@ -787,15 +896,19 @@ local function create()
     local quickRegistered=false
     scene:RegisterCallback("StateChange",function(_,state)
         if state==SCENE_SHOWING or state==SCENE_SHOWN then
+            -- Native character fragments set this flag when shown; our custom inventory has no such fragment.
+            -- Reset only the fragment flag, leaving ESO death and other item restrictions intact.
+            if ZO_Character_SetIsShowingReadOnlyFragment then ZO_Character_SetIsShowingReadOnlyFragment(false) end
             dirty=true
             researchDirty=true;researchOffset=0;updateResearch()
             currencyWin:SetHidden(false)
-            consumableWin:SetHidden(not settings.split);extraWin:SetHidden(not settings.extraSplit)
+            consumableWin:SetHidden(not settings.split);extraWin:SetHidden(not settings.extraSplit);companionPanel.win:SetHidden(not settings.companionSplit)
             if not quickRegistered and KEYBIND_STRIP then KEYBIND_STRIP:AddKeybindButtonGroup(quickKeys);quickRegistered=true end
             if settings.enabled~=false and cat and main.SetLastSceneName then main:SetLastSceneName(cat,SCENE) end
         elseif state==SCENE_HIDING or state==SCENE_HIDDEN then
+            if state==SCENE_HIDDEN then clearSeenNew() end
             dragging=false;dirty=false;search:LoseFocus();clearTip()
-            consumableWin:SetHidden(true);currencyWin:SetHidden(true);extraWin:SetHidden(true)
+            consumableWin:SetHidden(true);currencyWin:SetHidden(true);extraWin:SetHidden(true);companionPanel.win:SetHidden(true)
             if statsWin then slideStats(false);statsWin:SetHidden(true) end
             if quickRegistered and KEYBIND_STRIP then KEYBIND_STRIP:RemoveKeybindButtonGroup(quickKeys);quickRegistered=false end
         end
@@ -813,14 +926,16 @@ end
 local function loaded(_,name)
     if name~=ADDON then return end
     EM:UnregisterForEvent(ADDON,EVENT_ADD_ON_LOADED)
-    settings=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,nil,{enabled=true,split=true,sort=1,marked={},hideUnsellable=true,extraSplit=false})
+    settings=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,nil,{enabled=true,split=true,sort=1,marked={},hideUnsellable=true,extraSplit=false,companionSplit=true})
     if settings.split==nil then settings.split=true end
+    if settings.companionSplit==nil then settings.companionSplit=true end
     settings.sort=settings.sort or 1;settings.marked=settings.marked or {}
     setupSaleGuard()
     create()
     SLASH_COMMANDS["/havocbigpack"]=toggle
     SLASH_COMMANDS["/havocbigpacksplit"]=function() settings.split=not settings.split;current=1;startRow=0;dirty=true end
     SLASH_COMMANDS["/havocbigpackextras"]=function(arg)settings.extraSplit=arg=="an" or (arg~="aus" and not settings.extraSplit);current=1;startRow=0;dirty=true end
+    SLASH_COMMANDS["/havocbigpackgefaehrteneq"]=toggleCompanion
     SLASH_COMMANDS["/havocbigpackverkauf"]=function(arg)settings.hideUnsellable=arg~="aus" end
     SLASH_COMMANDS["/havocbigpackinventar"]=function(arg)
         settings.enabled=arg~="aus"
@@ -831,7 +946,7 @@ local function loaded(_,name)
     SLASH_COMMANDS["/havocbigpackreset"]=function()
         settings.x=nil;settings.y=nil
         win:ClearAnchors()
-        win:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,math.max(0,GuiRoot:GetWidth()-win:GetWidth()-36),math.max(0,(GuiRoot:GetHeight()-win:GetHeight())/2))
+        HavocBigPack.StableUI.Anchor(win,TOPLEFT,GuiRoot,TOPLEFT,math.max(0,HavocBigPack.StableUI.Width()-win:GetWidth()-36),math.max(0,(HavocBigPack.StableUI.Height()-win:GetHeight())/2))
     end
     SLASH_COMMANDS["/havocbigpackoriginal"]=function()
         local main=MAIN_MENU_KEYBOARD

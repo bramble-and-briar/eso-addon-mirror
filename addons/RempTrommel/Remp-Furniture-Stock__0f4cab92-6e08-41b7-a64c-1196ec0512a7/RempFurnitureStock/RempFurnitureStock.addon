@@ -1,9 +1,9 @@
-## Title: Remp Furniture Stock 0.5.9
+## Title: Remp Furniture Stock 1.0.0
 ## Author: RempTrommel
-## Version: 0.5.9
-## AddOnVersion: 509
+## Version: 1.0.0
+## AddOnVersion: 10000
 ## APIVersion: 101051
-## Description: Show furnishing stock in gamepad crafting, merchant, inventory, banking and housing screens. Furnishing plan and vault support (test build).
+## Description: 家具の所持数を表示（バッグ・銀行・収納箱・家具の宝物庫）。 / Shows furnishing counts in your bag, bank, storage chests and furniture vault.
 ## OptionalDependsOn: LibHarvensAddonSettings
 ## SavedVariables: RempFurnitureStockSaved
 RempFurnitureStock.lua

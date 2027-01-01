@@ -15,7 +15,9 @@
 -- At a guild store opened from a banker nothing scans by itself, and an empty store's results are never active, so
 -- they hold no Scan Trader to press: his empty search is the one full scan such a store can have there.
 --
---   Search.Item(link) -> true or false   sends the game's own search of one item at the trader that is open
+--   Search.Item(link, cheapest) -> true or false   sends the game's own search of one item at the trader that is open
+--                                        (TradingHouse.SearchItem's order); a scan under way is stopped
+--   Search.Saved(search) -> true or false   the same of a saved search (TradingHouse.SearchSaved): its pages prove nothing
 --   Search.Reading(search) -> job or nothing   the job (work/Work) that reads the page of that search that came, until it
 --                                        ends: what waits for "search read" awaits it. Nothing: no read of it is under way
 -- A page of the add-on's own that lands after what asked for it ended (TradingHouse.Unawaited: a scan or a buy
@@ -189,7 +191,9 @@ Signal.On("page came", function(search, page, slots, more)
   s.search, s.guildId, s.guildName, s.page, s.more, s.plain = search, guildId, guildName, page, more, plain == true
   s.link, s.item, s.scope, s.phase, s.waited, s.new = link, item, nil, "wait", 0, 0
   s.store, s.slots = kind ~= TradingHouse.ITEM and plain == true and page == 0 and not more, slots
-  if item and plain == true and page == 0 and not more and Items.Kinds(item) == 1 then
+  -- (the game's search of an item asks for its link's quality too: of an item known in one kind, a search by another kind's
+  -- link, as the Short List may hold one, says nothing of that one)
+  if item and plain == true and page == 0 and not more and Items.Kinds(item) == 1 and Items.Link(item, 1) == link then
     s.scope = item
   end
   TraderPage.Copy()
@@ -203,11 +207,18 @@ Signal.On("purchase answered", function(bought, guildId, _, _, _, _, _, id)
   end
 end)
 
-function Search.Item(link)
+function Search.Item(link, cheapest)
   if Flow.Running(Scan.FLOW) then
     Scan.Stop("his search")
   end
-  return TradingHouse.SearchItem(link)
+  return TradingHouse.SearchItem(link, cheapest)
+end
+
+function Search.Saved(search)
+  if Flow.Running(Scan.FLOW) then
+    Scan.Stop("his search")
+  end
+  return TradingHouse.SearchSaved(search)
 end
 
 function Search.Reading(search)
@@ -215,10 +226,26 @@ function Search.Reading(search)
 end
 
 -- A flow that sends the add-on's own search of an item lists this step before it: the Browse tab's filters are
--- kept, and put back as the flow ends, however it ends.
+-- kept, and put back as the flow ends, however it ends. Begun while another such flow runs (Buy in the middle of the Short
+-- List's round), it keeps what that one kept: the tab holds that one's search now, and not his filters.
+local held = { kept = nil, flows = 0 }
+
+local function FiltersBack(kept)
+  TradingHouse.PutFiltersBack(kept)
+  if held.kept == kept then
+    held.flows = held.flows - 1
+    held.kept = held.flows > 0 and kept or nil
+  end
+end
+
 Flow.Step("search: keep the Browse filters", function(flow, context)
-  local kept = TradingHouse.KeepFilters()
-  context.filtersKept = kept and Flow.Took(flow, TradingHouse.PutFiltersBack, kept) or nil
+  local search, kind = TradingHouse.Search()
+  local theirs = held.kept and held.kept.guildId == TradingHouse.Open() and (kind ~= TradingHouse.OTHER or held.kept.search == search)
+  if not theirs then
+    held.kept, held.flows = TradingHouse.KeepFilters(), 0
+  end
+  held.flows = held.flows + 1
+  context.filtersKept = held.kept and Flow.Took(flow, FiltersBack, held.kept) or nil
   -- (and, given back first as it ends, its search not yet sent: withdrawn, so it never goes out after it)
   context.itemWithdrawn = Flow.Took(flow, TradingHouse.Withdraw, TradingHouse.ITEM)
   return Flow.NEXT

@@ -55,6 +55,7 @@ local Signal = GM.Signal
 local Loop = GM.Loop
 local Logger = GM.Logger
 local SettingsLib = GM.SettingsLib
+local ShoppingList = GM.ShoppingList
 local Saved = GM.Saved
 local Settings = GM.Settings
 local Start = GM.Start
@@ -274,10 +275,11 @@ local function PartRows(page)
     .. "guild traders and its own screens (reading your guilds' sales, working out prices), a little each frame; "
     .. "what would hold a frame waits for a guild trader or one of its screens. Off: it works only while a guild "
     .. "trader or one of its screens is open; what it was doing waits there for you." .. AFTER)
-  Switch(page, "Market buttons at guild traders", PARTS.trader, "On: at a guild store, holding the Market button on "
-    .. "an item of a search, of your bag to sell or of your listings shows that item's listings in Guild Market, and on "
-    .. "the Sell tab so does holding Square, in the place of the game's Search For Item. Off: the guild store's "
-    .. "tabs keep the game's own buttons." .. AFTER)
+  Switch(page, "Market buttons at guild traders", PARTS.trader, "On: at a guild store, Market (Triangle held) opens the "
+    .. "Market: on the Browse tab as you left it, on an item of a search, of your bag to sell or of your listings at that "
+    .. "item. On those items View Listings (Square held) shows the item's listings, in the place of the game's Search For "
+    .. "Item. Off: the guild store's tabs keep the game's own buttons, and your Buy List there is then asked about only "
+    .. "with Scan on arrival on." .. AFTER)
 end
 
 local function Make()
@@ -288,8 +290,16 @@ local function Make()
   SettingsLib.Button(page, { label = "STATUS", text = "Read Now", tooltip = Kept,
     press = function() Signal.Emit(SettingsPage.READ) end })
   Switch(page, "Scan on arrival", "scanOnArrival", "On: at a guild trader's stall the Market goes up over the " ..
-    "trader and scans the store by itself. Off: the Market still goes up; a scan begins only on Scan Trader. At a " ..
-    "guild store opened from a banker nothing begins by itself.")
+    "trader, asks about what is on your Buy List there, and scans the store by itself. Off: the trader's own screen " ..
+    "stays as it is and nothing is scanned. Your Buy List there is then asked about the first time in a visit that you " ..
+    "open the Market at the trader yourself: Market (Triangle held), on the Browse tab or on an item. A scan begins only " ..
+    "on Scan Trader. At a guild store opened from a banker nothing begins by itself.")
+  if ShoppingList.Shorting() then
+    Switch(page, ShoppingList.SEARCH_SETTING, "shortListOnArrival", "On: at a guild trader's stall everything on your " ..
+      "Short List is searched live as you arrive, before anything else, each about 3 seconds, and what is for sale there is " ..
+      "listed cheapest first. Off: it is searched first only when a scan begins, by itself or on Scan Trader, when you open " ..
+      "the Market at the trader, or on Search Short List.")
+  end
   if Declared("scanTarget") then
     SettingsLib.Slider(page, { min = 0, max = RUN_DAYS, step = 1, unit = " days",
       label = function() return Settings.Get("scanTarget") > 0 and "Scan target" or "Scan target: Off" end,

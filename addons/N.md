@@ -33,7 +33,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [New Crown](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rednas/New-Crown__3097) | Rednas | PC / Mac | 1.0.3 |
 | [New Dialog Order](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saleand/New-Dialog-Order__4305) | Saleand | PC / Mac | 0.2.5 |
 | [New Life Festival](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim99/New-Life-Festival__3263) | tim99 | PC / Mac | 15.3 |
-| [New Life Festival Plus](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PhoenixWeb/New-Life-Festival-Plus__5261) | PhoenixWeb | PC / Mac | 1.0 |
+| [New Life Festival Plus](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PhoenixWeb/New-Life-Festival-Plus__5261) | PhoenixWeb | PC / Mac | 1.1 |
 | [New Life Festival Wayshrines](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/New-Life-Festival-Wayshrines__3261) | kawamonkey | PC / Mac | 1.1 |
 | [New motifs and fixes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/pesakm/New-motifs-and-fixes__3380) | pesakm | PC / Mac | 11.5.04 |
 | [new test ps5](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lofand/new-test-ps5__2b60cc83-ca16-4441-ac8d-8aeabbf9bf14) | Lofand | Console | — |
@@ -68,6 +68,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [No Mail Deletion Confirmation](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/No-Mail-Deletion-Confirmation__2986) | code65536 | PC / Mac | 1.2.0 |
 | [No More Antiquity Comparisons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/M0R/No-More-Antiquity-Comparisons__4719) | M0R | PC / Mac | 1.0 |
 | [No More Errors](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/M0R/No-More-Errors__91c0799a-d1f2-46e3-9ef6-2c470d6869f6) | M0R | Console | — |
+| [No More Errors](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/M0R/No-More-Errors__5347) | M0R | PC / Mac | 1.1.0 |
 | [No More Sticky Wheels](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/M0R/No-More-Sticky-Wheels__3387) | M0R | PC / Mac | 1.0 |
 | [No Pickpocket Ding](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tactitocalon/No-Pickpocket-Ding__1883) | Tactitocalon | PC / Mac | 1 |
 | [No Research Dupes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kierdavis/No-Research-Dupes__2964) | kierdavis | PC / Mac | 3 |

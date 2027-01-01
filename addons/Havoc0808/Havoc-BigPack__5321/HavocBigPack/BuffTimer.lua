@@ -9,7 +9,7 @@ local GOLD={.94,.76,.39,1}
 local defaults={enabled=true,mundus=true,vertical=false,scale=100,x=420,y=160}
 local function tr(de,en) return HavocBigPack.Locale.IsGerman() and de or en end
 local function rect(c,p,x,y,w,h)
-    c:ClearAnchors();c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y);c:SetDimensions(w,h)
+    c:ClearAnchors();if p==GuiRoot then HavocBigPack.StableUI.Anchor(c,TOPLEFT,p,TOPLEFT,x,y) else c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y) end;c:SetDimensions(w,h)
 end
 local function frame(p,color)
     local c=WM:CreateControl(nil,p,CT_BACKDROP)
@@ -93,8 +93,8 @@ local function newCell()
     return c
 end
 local function position(w,h)
-    local x=math.max(0,math.min(tonumber(cfg.x) or 420,math.max(0,GuiRoot:GetWidth()-w)))
-    local y=math.max(0,math.min(tonumber(cfg.y) or 160,math.max(0,GuiRoot:GetHeight()-h)))
+    local x=math.max(0,math.min(tonumber(cfg.x) or 420,math.max(0,HavocBigPack.StableUI.Width()-w)))
+    local y=math.max(0,math.min(tonumber(cfg.y) or 160,math.max(0,HavocBigPack.StableUI.Height()-h)))
     cfg.x,cfg.y=x,y;rect(win,GuiRoot,x,y,w,h)
 end
 local function stopDrag()
@@ -118,16 +118,16 @@ local function update()
     if count==0 then clearHover();return end
     local scale=math.max(60,math.min(250,tonumber(cfg.scale) or 100))/100
     local cellSize=52*scale;local pitch=56*scale
-    local top=edit and 26 or 0
-    local maxCols=math.max(1,math.floor(GuiRoot:GetWidth()/pitch))
-    local maxRows=math.max(1,math.floor((GuiRoot:GetHeight()-top)/pitch))
+    local top=0
+    local maxCols=math.max(1,math.floor(HavocBigPack.StableUI.Width()/pitch))
+    local maxRows=math.max(1,math.floor((HavocBigPack.StableUI.Height()-top)/pitch))
     local rows,cols
     if cfg.vertical then rows=math.min(count,maxRows);cols=math.ceil(count/rows)
     else cols=math.min(count,maxCols,8);rows=math.ceil(count/cols) end
-    local width=math.max(cols*pitch,edit and 180 or 0)
+    local width=cols*pitch
     local height=rows*pitch+top
     position(width,height)
-    rect(header,win,0,0,width,23);title:SetAnchorFill(header)
+    rect(header,win,0,-26,math.max(width,180),23);title:SetAnchorFill(header)
     title:SetText(tr("BUFFS / MUNDUS","BUFFS / MUNDUS").."  "..math.floor(scale*100+.5).."%")
     header:SetHidden(not edit);header:SetMouseEnabled(edit)
     local canHover=SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
@@ -166,16 +166,16 @@ local function update()
 end
 local function initialize()
     if win then return end
-    win=WM:CreateTopLevelWindow(NAME)
+    win=HavocBigPack.StableUI.Create(WM,NAME)
     win:SetMouseEnabled(false);win:SetDrawLayer(DL_OVERLAY);win:SetHidden(true)
     header=frame(win,{.14,.026,.032,.97});title=label(header)
     header:SetHandler("OnMouseDown",function(_,key)
         if key~=MOUSE_BUTTON_INDEX_LEFT or not editing() then return end
-        local mx,my=GetUIMousePosition()
-        drag={dx=mx-win:GetLeft(),dy=my-win:GetTop()}
+        local mx,my=HavocBigPack.StableUI.Mouse()
+        drag={dx=mx-HavocBigPack.StableUI.Left(win),dy=my-HavocBigPack.StableUI.Top(win)}
         EM:RegisterForUpdate(NAME.."Drag",16,function()
             if not drag or not editing() then stopDrag();return end
-            local x,y=GetUIMousePosition()
+            local x,y=HavocBigPack.StableUI.Mouse()
             cfg.x=x-drag.dx;cfg.y=y-drag.dy;position(win:GetWidth(),win:GetHeight())
         end)
     end)

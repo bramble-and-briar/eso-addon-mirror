@@ -223,11 +223,11 @@ local function GetCountText(item)
     local counts = {}
     if item.showBank then
         counts[#counts + 1] = "|t16:16:EsoUI/Art/Tooltips/icon_bank.dds|t "
-            .. this.Utils.FormatBigNumber(item.bankCount - item.count)
+            .. LibTimsUtilities.Text.FormatBigNumber(item.bankCount - item.count)
     end
     if item.showBackpack ~= false then
         counts[#counts + 1] = "|t16:16:EsoUI/Art/Tooltips/icon_bag.dds|t "
-            .. this.Utils.FormatBigNumber(item.count)
+            .. LibTimsUtilities.Text.FormatBigNumber(item.count)
     end
     return table.concat(counts, "  ")
 end
@@ -392,20 +392,6 @@ local function GetUtf8Length(value)
     return count
 end
 
-local function GetUtf8Prefix(value, characterCount)
-    local byteIndex, count = 1, 0
-    while byteIndex <= #value and count < characterCount do
-        local firstByte = value:byte(byteIndex)
-        local byteCount = firstByte >= 0xF0 and 4
-            or firstByte >= 0xE0 and 3
-            or firstByte >= 0xC0 and 2
-            or 1
-        byteIndex = byteIndex + byteCount
-        count = count + 1
-    end
-    return value:sub(1, math.min(byteIndex - 1, #value))
-end
-
 local function GetTruncatedDisplayLabel(item, nameControl, availableWidth)
     local fullLabel = item.displayLabel
     nameControl:SetText(fullLabel)
@@ -413,7 +399,7 @@ local function GetTruncatedDisplayLabel(item, nameControl, availableWidth)
 
     local groupName = item.displayPrefix:sub(2, -3)
     for length = GetUtf8Length(groupName) - 1, 0, -1 do
-        local shortened = "[" .. GetUtf8Prefix(groupName, length) .. "..." .. "]:"
+        local shortened = "[" .. LibTimsUtilities.Text.Shorten(groupName, length) .. "..." .. "]:"
             .. item.displayItemName
         nameControl:SetText(shortened)
         if nameControl:GetTextWidth() <= availableWidth then return shortened end

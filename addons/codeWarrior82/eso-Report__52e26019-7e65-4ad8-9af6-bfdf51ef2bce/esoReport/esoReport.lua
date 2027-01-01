@@ -1,16 +1,10 @@
 local appName = "esoReport"
-
-esoReport = {}
+local lastMaxHealth = {}
 
 --print message to chat box
 local function printMessage(msg)
 	local chat = LibChatMessage(appName, "MA")
 	chat:Print(msg)
-end
-
---clean player names
-local function cleanName(str)
-    return str:sub(1, -4)
 end
 
 local function combatReport(eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName,
@@ -25,7 +19,7 @@ local function combatReport(eventCode, result, isError, abilityName, abilityGrap
     --if nameTmp ~= cleanName(targetName) then
     --    return
     --end
-
+--[[
     printMessage(" ")
     printMessage("combatReport")
     printMessage(zo_strformat("eventCode- <<1>>", eventCode))
@@ -42,6 +36,7 @@ local function combatReport(eventCode, result, isError, abilityName, abilityGrap
     --printMessage(zo_strformat("targetUnitId- <<1>>", targetUnitId))
     printMessage(zo_strformat("abilityId- <<1>>", abilityId))
     printMessage(" ")
+    ]]
 end
 
 local function effectReport(eventCode, changeType, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, buffType, 
@@ -49,6 +44,7 @@ local function effectReport(eventCode, changeType, effectSlot, effectName, unitT
 
     --(changeType)	 -- 1 is gained, 2 is gone, 3 is update
 	--(effectType)	 -- 1 is debuff, 0 is buff
+--[[
     printMessage(" ")
     printMessage("effectReport")
     if changeType == 1 then
@@ -66,9 +62,7 @@ local function effectReport(eventCode, changeType, effectSlot, effectName, unitT
     printMessage(zo_strformat("abilityID- <<1>>", abilityID))
     printMessage(zo_strformat("stackCount- <<1>>", stackCount))
     printMessage(" ")
-
-
-    
+]]
 end
 
 --register for notifications 
@@ -77,8 +71,6 @@ local function registerAlerts()
     --EVENT_MANAGER:AddFilterForEvent("effectReport", EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, 46331)
     --EVENT_MANAGER:RegisterForEvent("effectReport2", EVENT_EFFECT_CHANGED, effectReport)
     --EVENT_MANAGER:AddFilterForEvent("effectReport2", EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, 143744)
-    --EVENT_MANAGER:RegisterForEvent("combatReport", EVENT_COMBAT_EVENT, combatReport)
-    --EVENT_MANAGER:AddFilterForEvent("combatReport", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, 117691)
 end
 
 --print zone id
@@ -89,8 +81,7 @@ local function printZoneId()
     printMessage("Current Zone ID: " .. tostring(zoneId))
 end
 
-local lastMaxHealth = {}
-
+--print boss name and max health
 local function logBossMaxHealth(bossTag)
     if not DoesUnitExist(bossTag) then
         lastMaxHealth[bossTag] = nil
@@ -106,12 +97,14 @@ local function logBossMaxHealth(bossTag)
     end
 end
 
+--detect boss change
 local function onBossesChanged()
     for i = 1, 6 do
         logBossMaxHealth("boss" .. i)
     end
 end
 
+--health update
 local function onPowerUpdate(_, unitTag, _, _, _, powerMax)
     logBossMaxHealth(unitTag)
 end
@@ -132,11 +125,15 @@ local function onAddOnLoaded(event, name)
 
 	--register for boss detection
 	EVENT_MANAGER:RegisterForEvent("esoReportBossesChanged", EVENT_BOSSES_CHANGED, onBossesChanged)
-EVENT_MANAGER:RegisterForEvent("esoReportPowerUpdate", EVENT_POWER_UPDATE, onPowerUpdate)
-EVENT_MANAGER:AddFilterForEvent("esoReportPowerUpdate", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
-EVENT_MANAGER:AddFilterForEvent("esoReportPowerUpdate", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
+    EVENT_MANAGER:RegisterForEvent("esoReportPowerUpdate", EVENT_POWER_UPDATE, onPowerUpdate)
+    EVENT_MANAGER:AddFilterForEvent("esoReportPowerUpdate", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
+    EVENT_MANAGER:AddFilterForEvent("esoReportPowerUpdate", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
     registerAlerts()
+
+	local iconPath = GetAbilityIcon(29037)
 	
+	zo_callLater(function() printMessage(tostring(iconPath)) end, 3000)
+
 	--print zone id
 	zo_callLater(function() printZoneId() end, 2000)
 

@@ -1,5 +1,5 @@
 local ADDON_NAME = "KoSGamingHub"
-local ADDON_VERSION = "1.2.12"
+local ADDON_VERSION = "1.2.13"
 
 local KOS_LOGO_DDS_PATH = "KoSGamingHub/Textures/kos_logo.dds"
 
@@ -663,12 +663,16 @@ end
 
 local function StyleActionButton(btn, isPrimary, isQuiet)
     if not btn then return end
+    local bg = btn.kosTierBG
     if isPrimary then
         btn:SetNormalFontColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
+        if bg then bg:SetAlpha(1.0) end
     elseif isQuiet then
         btn:SetNormalFontColor(KOS_COLORS.muted[1], KOS_COLORS.muted[2], KOS_COLORS.muted[3], 1)
+        if bg then bg:SetAlpha(0.0) end
     else
         btn:SetNormalFontColor(KOS_COLORS.text[1], KOS_COLORS.text[2], KOS_COLORS.text[3], 1)
+        if bg then bg:SetAlpha(0.55) end
     end
     if btn.SetMouseOverFontColor then
         btn:SetMouseOverFontColor(1.0, 0.90, 0.62, 1)
@@ -1566,6 +1570,15 @@ function KoS:GetMyCurrentRoleKey()
     return nil
 end
 
+function KoS:GetMyCurrentRoleLabel(roleEnum)
+    local role = roleEnum
+    if role == nil then role = GetSelectedLFGRole() end
+    if role == LFG_ROLE_TANK then return "|cA6C8FFTank|r" end
+    if role == LFG_ROLE_HEAL then return "|c5BB988Healer|r" end
+    if role == LFG_ROLE_DPS then return "|cFF8E6EDPS|r" end
+    return "|cA39B8BUnknown|r"
+end
+
 function KoS:GetGroupSnapshot()
     local members = {}
     local isGrouped = IsUnitGrouped("player")
@@ -1856,18 +1869,34 @@ local function NormalizePledgeKey(name)
     return name:lower():gsub("^%s+", ""):gsub("%s+$", "")
 end
 
--- Daily Undaunted pledge reset occurs at 06:00 UTC (01:00 EST / 02:00 EDT).
-local PLEDGE_RESET_OFFSET_SEC = 21600
+-- Post-Update 37 daily resets match Daily Login Rewards: NA 10:00 UTC (05:00 EST / 06:00 EDT), EU 03:00 UTC (04:00 CET / 05:00 CEST).
 local SECONDS_PER_DAY = 86400
+
+local function IsEUMegaserver()
+    local world = GetWorldName()
+    return type(world) == "string" and world:lower():find("eu", 1, true) ~= nil
+end
+
+local function GetDailyPledgeResetOffsetSec()
+    return IsEUMegaserver() and 10800 or 36000
+end
+
+local function GetDailyPledgeResetShortLabel()
+    return IsEUMegaserver() and "03:00 UTC" or "10:00 UTC"
+end
+
+local function GetDailyPledgeResetLongLabel()
+    return IsEUMegaserver() and "03:00 UTC / 04:00 CET / 05:00 CEST" or "10:00 UTC / 05:00 EST / 06:00 EDT"
+end
 
 local function GetDailyPledgeResetDayKey()
     local ts = GetTimeStamp()
-    return math.floor((ts - PLEDGE_RESET_OFFSET_SEC) / SECONDS_PER_DAY)
+    return math.floor((ts - GetDailyPledgeResetOffsetSec()) / SECONDS_PER_DAY)
 end
 
 local function GetSecondsUntilDailyPledgeReset()
     local ts = GetTimeStamp()
-    local elapsed = (ts - PLEDGE_RESET_OFFSET_SEC) % SECONDS_PER_DAY
+    local elapsed = (ts - GetDailyPledgeResetOffsetSec()) % SECONDS_PER_DAY
     local remaining = SECONDS_PER_DAY - elapsed
     if remaining <= 0 then
         remaining = SECONDS_PER_DAY
@@ -2245,10 +2274,18 @@ local function DoesQueryMatchLocation(rawQuery, location)
 end
 
 function KoS:GetQueueDifficulty()
-    if self.sv and self.sv.queueDifficulty == "vet" then
-        return "vet"
+    local diff = self.sv and self.sv.queueDifficulty
+    if diff == "vet" or diff == "both" then
+        return diff
     end
     return "normal"
+end
+
+function KoS:GetQueueDifficultyLabel()
+    local diff = self:GetQueueDifficulty()
+    if diff == "vet" then return "Veteran" end
+    if diff == "both" then return "Both (N+V)" end
+    return "Normal"
 end
 
 function KoS:GetQueueActivityType()
@@ -2259,12 +2296,17 @@ function KoS:GetQueueActivityType()
 end
 
 function KoS:ToggleQueueDifficulty()
-    local nextDiff = (self:GetQueueDifficulty() == "vet") and "normal" or "vet"
+    local cur = self:GetQueueDifficulty()
+    local nextDiff = (cur == "normal") and "vet" or ((cur == "vet") and "both" or "normal")
     if self.sv then
         self.sv.queueDifficulty = nextDiff
     end
     self:SyncQueueButtons()
-    ChatMsg(string.format("Dungeon queue mode set to |cE9B824%s|r.", nextDiff == "vet" and "Veteran" or "Normal"))
+    if nextDiff == "both" then
+        ChatMsg("Dungeon queue mode set to |c5BB988Both (Normal + Veteran)|r — queues whichever pops first for pledges & Dungeon SP (Random Daily uses Normal).")
+    else
+        ChatMsg(string.format("Dungeon queue mode set to |cE9B824%s|r.", self:GetQueueDifficultyLabel()))
+    end
 end
 
 function KoS:IsRandomDailyRewardAvailable(activityType)
@@ -2408,6 +2450,21 @@ function KoS:QueueSpecificLocations(locations, label)
         return false
     end
 
+    -- Capture & verify the player's active LFG role before submitting the search
+    local roleBefore = GetSelectedLFGRole()
+    local roleTextBefore = self:GetMyCurrentRoleLabel(roleBefore)
+    if IsUnitGrouped("player") and CanUpdateSelectedLFGRole() then
+        local isDps, isHealer, isTank = GetGroupMemberRoles("player")
+        local groupRole = isTank and LFG_ROLE_TANK or (isHealer and LFG_ROLE_HEAL or (isDps and LFG_ROLE_DPS or nil))
+        if groupRole and roleBefore ~= groupRole then
+            UpdateSelectedLFGRole(groupRole)
+            PREFERRED_ROLES:RefreshRoles()
+            ChatMsg(string.format("Synced LFG role to match your Group tab (%s -> %s) before queuing.", roleTextBefore, self:GetMyCurrentRoleLabel(groupRole)))
+            roleBefore = GetSelectedLFGRole()
+            roleTextBefore = self:GetMyCurrentRoleLabel(roleBefore)
+        end
+    end
+
     -- Only replace ESO's live Activity Finder UI checkboxes once the queue succeeds
     ClearActivityFinderSearch()
 
@@ -2419,11 +2476,15 @@ function KoS:QueueSpecificLocations(locations, label)
 
     local result = StartActivityFinderSearch()
     if result == ACTIVITY_QUEUE_RESULT_SUCCESS then
+        local roleAfter = GetSelectedLFGRole()
+        if roleBefore ~= roleAfter then
+            ChatMsg(string.format("|cFF8866Warning:|r ESO changed your LFG role while queuing (%s -> %s)!", roleTextBefore, self:GetMyCurrentRoleLabel(roleAfter)))
+        end
         ZO_ACTIVITY_FINDER_ROOT_MANAGER:ClearSelections()
         for _, location in ipairs(validLocations) do
             ZO_ACTIVITY_FINDER_ROOT_MANAGER:SetLocationSelected(location, true)
         end
-        local modeText = (self:GetQueueDifficulty() == "vet") and "Veteran" or "Normal"
+        local modeText = self:GetQueueDifficultyLabel()
         local summaryNames
         if #queuedNames > 6 then
             local preview = {}
@@ -2436,7 +2497,7 @@ function KoS:QueueSpecificLocations(locations, label)
         end
         self.activeQueueLabel = string.format("%s (%d %s)", label, #queuedNames, modeText)
         self.activeQueueKind = "specific"
-        ChatMsg(string.format("Queued |c00FFAA%s (%s)|r: %s", label, modeText, summaryNames))
+        ChatMsg(string.format("Queued |c00FFAA%s (%s)|r as %s: %s", label, modeText, self:GetMyCurrentRoleLabel(GetSelectedLFGRole()), summaryNames))
         self:RefreshQueueStatus()
         return true
     end
@@ -2473,8 +2534,28 @@ function KoS:QueueActivePledges()
         return false
     end
 
-    local activityType = self:GetQueueActivityType()
-    local matched, lockedMatches = self:MatchDungeonLocationsForNames(incompleteNames, activityType)
+    local matched, lockedMatches = {}, {}
+    local seenIds, seenLockedIds = {}, {}
+    local actTypes = (self:GetQueueDifficulty() == "both")
+        and { LFG_ACTIVITY_DUNGEON, LFG_ACTIVITY_MASTER_DUNGEON }
+        or { self:GetQueueActivityType() }
+    for _, actType in ipairs(actTypes) do
+        local uList, lList = self:MatchDungeonLocationsForNames(incompleteNames, actType)
+        for _, loc in ipairs(uList) do
+            local id = loc:GetId()
+            if not seenIds[id] then
+                seenIds[id] = true
+                table.insert(matched, loc)
+            end
+        end
+        for _, loc in ipairs(lList) do
+            local id = loc:GetId()
+            if not seenLockedIds[id] then
+                seenLockedIds[id] = true
+                table.insert(lockedMatches, loc)
+            end
+        end
+    end
     if #matched == 0 then
         if #lockedMatches > 0 then
             ChatMsg(string.format("|cFFAA66Pledge dungeon(s) locked:|r %s", FormatLockedSummary(lockedMatches)))
@@ -2495,7 +2576,11 @@ function KoS:QueueRandomDailyDungeon()
     end
 
     local activityType = self:GetQueueActivityType()
+    local isBothMode = (self:GetQueueDifficulty() == "both")
     local modeText = (self:GetQueueDifficulty() == "vet") and "Veteran" or "Normal"
+    if isBothMode then
+        ChatMsg("Random Daily uses |cEAE4D8Normal|r in Both (N+V) mode — ESO only allows one random difficulty per queue.")
+    end
     local randomLoc = self:FindRandomDungeonSetLocation(activityType)
 
     if not randomLoc then
@@ -2509,6 +2594,20 @@ function KoS:QueueRandomDailyDungeon()
         return false
     end
 
+    local roleBefore = GetSelectedLFGRole()
+    local roleTextBefore = self:GetMyCurrentRoleLabel(roleBefore)
+    if IsUnitGrouped("player") and CanUpdateSelectedLFGRole() then
+        local isDps, isHealer, isTank = GetGroupMemberRoles("player")
+        local groupRole = isTank and LFG_ROLE_TANK or (isHealer and LFG_ROLE_HEAL or (isDps and LFG_ROLE_DPS or nil))
+        if groupRole and roleBefore ~= groupRole then
+            UpdateSelectedLFGRole(groupRole)
+            PREFERRED_ROLES:RefreshRoles()
+            ChatMsg(string.format("Synced LFG role to match your Group tab (%s -> %s) before queuing.", roleTextBefore, self:GetMyCurrentRoleLabel(groupRole)))
+            roleBefore = GetSelectedLFGRole()
+            roleTextBefore = self:GetMyCurrentRoleLabel(roleBefore)
+        end
+    end
+
     local rewardReady = self:IsRandomDailyRewardAvailable(activityType)
     ZO_ACTIVITY_FINDER_ROOT_MANAGER:ClearSelections()
     ZO_ACTIVITY_FINDER_ROOT_MANAGER:SetLocationSelected(randomLoc, true)
@@ -2517,10 +2616,14 @@ function KoS:QueueRandomDailyDungeon()
 
     local result = StartActivityFinderSearch()
     if result == ACTIVITY_QUEUE_RESULT_SUCCESS then
+        local roleAfter = GetSelectedLFGRole()
+        if roleBefore ~= roleAfter then
+            ChatMsg(string.format("|cFF8866Warning:|r ESO changed your LFG role while queuing (%s -> %s)!", roleTextBefore, self:GetMyCurrentRoleLabel(roleAfter)))
+        end
         local rewardNote = rewardReady and "bonus XP & Transmute unclaimed" or "daily bonus already claimed"
         self.activeQueueLabel = string.format("Random %s", modeText)
         self.activeQueueKind = "random"
-        ChatMsg(string.format("Queued |c00FFAA%s Random Dungeon|r (%s).", modeText, rewardNote))
+        ChatMsg(string.format("Queued |c00FFAA%s Random Dungeon|r as %s (%s).", modeText, self:GetMyCurrentRoleLabel(GetSelectedLFGRole()), rewardNote))
         self:RefreshQueueStatus()
         return true
     end
@@ -2784,15 +2887,42 @@ local function CollectUndoneQuestDungeons(locations)
 end
 
 function KoS:QueueDungeonQuestsAndSkillPoints()
-    local activityType = self:GetQueueActivityType()
     ZO_ACTIVITY_FINDER_ROOT_MANAGER:UpdateLocationData()
-    local locations = ZO_ACTIVITY_FINDER_ROOT_MANAGER:GetLocationsData(activityType)
-    if not locations then
+    local actTypes = (self:GetQueueDifficulty() == "both")
+        and { LFG_ACTIVITY_DUNGEON, LFG_ACTIVITY_MASTER_DUNGEON }
+        or { self:GetQueueActivityType() }
+    local todoUnlocked, todoLocked = {}, {}
+    local seenIds, seenLockedIds = {}, {}
+    local doneCount, turnInCount, loadedAny = 0, 0, false
+    for idx, actType in ipairs(actTypes) do
+        local locations = ZO_ACTIVITY_FINDER_ROOT_MANAGER:GetLocationsData(actType)
+        if locations then
+            loadedAny = true
+            local uList, lList, dCnt, tCnt = CollectUndoneQuestDungeons(locations)
+            if idx == 1 then
+                doneCount = dCnt
+                turnInCount = tCnt
+            end
+            for _, loc in ipairs(uList) do
+                local id = loc:GetId()
+                if not seenIds[id] then
+                    seenIds[id] = true
+                    table.insert(todoUnlocked, loc)
+                end
+            end
+            for _, loc in ipairs(lList) do
+                local id = loc:GetId()
+                if not seenLockedIds[id] then
+                    seenLockedIds[id] = true
+                    table.insert(todoLocked, loc)
+                end
+            end
+        end
+    end
+    if not loadedAny then
         ChatMsg("Activity Finder dungeon list is not ready yet. Try again in a moment.")
         return false
     end
-
-    local todoUnlocked, todoLocked, doneCount, turnInCount = CollectUndoneQuestDungeons(locations)
 
     if #todoUnlocked == 0 then
         if #todoLocked > 0 then
@@ -2827,7 +2957,7 @@ end
 
 function KoS:PrintQueueDiagnostics()
     local activityType = self:GetQueueActivityType()
-    local modeText = (self:GetQueueDifficulty() == "vet") and "Veteran" or "Normal"
+    local modeText = self:GetQueueDifficultyLabel()
     local status = GetActivityFinderStatus()
     local searching = IsCurrentlySearchingForGroup()
     local randomLoc = self:FindRandomDungeonSetLocation(activityType)
@@ -2880,12 +3010,15 @@ function KoS:PrintQueueDiagnostics()
     end
     local _, pdDoneCount, pdTotalCount = self:GetFilteredPublicDungeons()
     local pdAutoCount = self.publicDungeonAutoCount or 0
+    local gDps, gHeal, gTank = GetGroupMemberRoles("player")
+    local groupRoleStr = gTank and "tank" or (gHeal and "healer" or (gDps and "dps" or "none"))
     ChatMsg(string.format(
-        "|cE9B824Queue Diag:|r mode=%s, searching=%s, status=%s, role=%s, sets=%d, dungeons=%d, selected=%d, random=%s, sp=%s, pd=%d/%d(auto=%d), bg=[%s]",
+        "|cE9B824Queue Diag:|r mode=%s, searching=%s, status=%s, role=%s, groupRole=%s, sets=%d, dungeons=%d, selected=%d, random=%s, sp=%s, pd=%d/%d(auto=%d), bg=[%s]",
         modeText,
         tostring(searching),
         tostring(status),
         tostring(GetSelectedLFGRole()),
+        groupRoleStr,
         setCount,
         specCount,
         #selectedNames,
@@ -3427,7 +3560,7 @@ function KoS:RefreshPledgeResetLabel(allClaimed)
     if countdown then
         panel.resetLabel:SetText(claimedPrefix .. "|cA39B8BReset in " .. countdown .. "|r")
     else
-        panel.resetLabel:SetText(claimedPrefix .. "|cA39B8BResets 06:00 UTC|r")
+        panel.resetLabel:SetText(claimedPrefix .. "|cA39B8BResets " .. GetDailyPledgeResetShortLabel() .. "|r")
     end
 end
 
@@ -3447,9 +3580,9 @@ function KoS:ApplyPledgesLayout()
     end
     if panel.trackerCard then
         if isPublic then
-            panel.trackerCard:SetHeight(505)
+            panel.trackerCard:SetHeight(535)
         else
-            panel.trackerCard:SetHeight(pvpExpanded and 389 or 423)
+            panel.trackerCard:SetHeight(pvpExpanded and 419 or 453)
         end
     end
     if panel.pledgeList then
@@ -3480,9 +3613,11 @@ function KoS:ApplyPledgesLayout()
     end
     if panel.subPledgesBtn then
         StyleActionButton(panel.subPledgesBtn, not isPublic, isPublic)
+        if panel.subPledgesBar then panel.subPledgesBar:SetHidden(isPublic) end
     end
     if panel.subPublicBtn then
         StyleActionButton(panel.subPublicBtn, isPublic, not isPublic)
+        if panel.subPublicBar then panel.subPublicBar:SetHidden(not isPublic) end
     end
 end
 
@@ -3572,7 +3707,7 @@ function KoS:RefreshDailyGiverTracker(snap)
             if #completedNames > 0 and state.status ~= "claimed" and state.status ~= "grab" then
                 table.insert(tipLines, "Turned in today: " .. table.concat(completedNames, ", "))
             end
-            table.insert(tipLines, "Daily reset: 06:00 UTC")
+            table.insert(tipLines, "Daily reset: " .. GetDailyPledgeResetLongLabel())
             slot.tooltipText = table.concat(tipLines, "\n")
         end
     end
@@ -3745,7 +3880,8 @@ function KoS:RefreshPublicDungeons(forceScan)
                     row.checkIcon:SetHidden(false)
                     row.todoMarker:SetHidden(true)
                     row.nameLabel:SetText(string.format("|c8C8C94%s|r  |c6F6F76· %s|r", pd.name, pd.zone))
-                    StyleActionButton(row.portBtn, false, true)
+                    if row.portIcon then row.portIcon:SetColor(0.55, 0.55, 0.58, 0.62) end
+                    if row.portBG then row.portBG:SetEdgeColor(KOS_COLORS.borderSoft[1], KOS_COLORS.borderSoft[2], KOS_COLORS.borderSoft[3], 0.35) end
                     if entry.source == "auto" then
                         row.statusTooltip = string.format("|c5BB988%s|r\nZone: %s\n\nAuto-tracked from this character's Group Event achievement.", pd.name, pd.zone)
                     else
@@ -3755,7 +3891,8 @@ function KoS:RefreshPublicDungeons(forceScan)
                     row.checkIcon:SetHidden(true)
                     row.todoMarker:SetHidden(false)
                     row.nameLabel:SetText(string.format("|cE9B824%s|r  |c9A9AA4· %s|r", pd.name, pd.zone))
-                    StyleActionButton(row.portBtn, false, false)
+                    if row.portIcon then row.portIcon:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1) end
+                    if row.portBG then row.portBG:SetEdgeColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.72) end
                     row.statusTooltip = string.format("|cE9B824%s|r\nZone: %s\n\nSkill Point remaining on this character.\nUpdates automatically when you complete the Group Event.", pd.name, pd.zone)
                 end
                 row:SetHidden(false)
@@ -3799,8 +3936,11 @@ function KoS:SyncQueueButtons(snap)
         end
     end
 
+    local isBoth = (self:GetQueueDifficulty() == "both")
     if panel.diffToggleBtn then
-        if isVet then
+        if isBoth then
+            panel.diffToggleBtn:SetText("|c5BB988Both (N+V)|r")
+        elseif isVet then
             panel.diffToggleBtn:SetText("|cE9B824Veteran|r")
         else
             panel.diffToggleBtn:SetText("|cEAE4D8Normal|r")
@@ -3809,7 +3949,10 @@ function KoS:SyncQueueButtons(snap)
 
     if panel.queuePledgesBtn then
         if queueableCount > 0 then
-            panel.queuePledgesBtn:SetText(string.format("Queue Pledges (%d)", queueableCount))
+            local btnText = isBoth
+                and string.format("Queue (%d N+V)", queueableCount)
+                or string.format("Queue Pledges (%d)", queueableCount)
+            panel.queuePledgesBtn:SetText(btnText)
             StyleActionButton(panel.queuePledgesBtn, true)
             SetActionEnabled(panel.queuePledgesBtn, true)
         else
@@ -3863,7 +4006,8 @@ function KoS:SyncQueueButtons(snap)
 
     if panel.rankLabel and self.lastPledgeRankText then
         local dailyTag = rewardAvailable and "|c5BB988Unclaimed|r" or "|cA39B8BClaimed|r"
-        panel.rankLabel:SetText(self.lastPledgeRankText .. "   •   Daily: " .. dailyTag)
+        local roleTag = self:GetMyCurrentRoleLabel(GetSelectedLFGRole())
+        panel.rankLabel:SetText(self.lastPledgeRankText .. "   •   Daily: " .. dailyTag .. "   •   Role: " .. roleTag)
     end
 end
 
@@ -3875,6 +4019,7 @@ function KoS:GetFallbackActiveQueueLabel()
         { act = LFG_ACTIVITY_BATTLE_GROUND_NON_CHAMPION, tag = "BG" },
         { act = LFG_ACTIVITY_BATTLE_GROUND_CHAMPION, tag = "BG" },
     }
+    local normSpec, vetSpec = 0, 0
     for _, c in ipairs(candidates) do
         local locs = ZO_ACTIVITY_FINDER_ROOT_MANAGER:GetLocationsData(c.act)
         if locs then
@@ -3891,10 +4036,21 @@ function KoS:GetFallbackActiveQueueLabel()
                     end
                 end
             end
-            if selectedSpec > 0 then
+            if c.act == LFG_ACTIVITY_DUNGEON then
+                normSpec = selectedSpec
+            elseif c.act == LFG_ACTIVITY_MASTER_DUNGEON then
+                vetSpec = selectedSpec
+            elseif selectedSpec > 0 then
                 return string.format("Specific (%d %s)", selectedSpec, c.tag), "specific"
             end
         end
+    end
+    if normSpec > 0 and vetSpec > 0 then
+        return string.format("Specific (%d N+V)", normSpec + vetSpec), "specific"
+    elseif normSpec > 0 then
+        return string.format("Specific (%d Normal)", normSpec), "specific"
+    elseif vetSpec > 0 then
+        return string.format("Specific (%d Vet)", vetSpec), "specific"
     end
     return nil, nil
 end
@@ -4213,8 +4369,8 @@ function KoS:RefreshPledges()
         for _, rawName in ipairs(snap.completedToday) do
             table.insert(displayRows, {
                 title = "|c5BB988[Completed Today]|r " .. rawName,
-                detail = "Turned in today — clears at daily pledge reset (06:00 UTC).",
-                tooltip = rawName .. "\n\nTurned in today. Clears automatically at daily reset (06:00 UTC / 01:00 EST / 02:00 EDT).",
+                detail = "Turned in today — clears at daily pledge reset (" .. GetDailyPledgeResetShortLabel() .. ").",
+                tooltip = rawName .. "\n\nTurned in today. Clears automatically at daily reset (" .. GetDailyPledgeResetLongLabel() .. ").",
             })
         end
     end
@@ -4933,7 +5089,7 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     frame:SetAnchor(TOPLEFT, contentAnchor, BOTTOMLEFT, 0, 12)
     frame:SetHidden(true)
 
-    local trackerCard = CreateSectionCard(frame, "KoSPledgeTrackerCard", 564, 423, TOPLEFT, frame, TOPLEFT, 0, 0, 0.76)
+    local trackerCard = CreateSectionCard(frame, "KoSPledgeTrackerCard", 564, 453, TOPLEFT, frame, TOPLEFT, 0, 0, 0.76)
 
     local header = wm:CreateControl("KoSPledgeHeader", trackerCard, CT_LABEL)
     header:SetFont("ZoFontWinH4")
@@ -4950,12 +5106,12 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     resetLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     resetLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     resetLabel:SetColor(KOS_COLORS.muted[1], KOS_COLORS.muted[2], KOS_COLORS.muted[3], 1)
-    resetLabel:SetText("Resets 06:00 UTC")
-    local resetUpdateAccum = 0
-    resetLabel:SetHandler("OnUpdate", function(ctrl, time)
-        resetUpdateAccum = resetUpdateAccum + (time or 0)
-        if resetUpdateAccum >= 15 then
-            resetUpdateAccum = 0
+    resetLabel:SetText("Resets " .. GetDailyPledgeResetShortLabel())
+    local lastResetUpdate = GetFrameTimeSeconds()
+    resetLabel:SetHandler("OnUpdate", function()
+        local now = GetFrameTimeSeconds()
+        if (now - lastResetUpdate) >= 15 then
+            lastResetUpdate = now
             self:RefreshPledgeResetLabel()
         end
     end)
@@ -5018,7 +5174,7 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     -- Main action row: 98 + 6 + 150 + 6 + 130 + 6 + 144 = 540
     local mainRow = wm:CreateControl("KoSPledgeMainRow", trackerCard, CT_CONTROL)
     mainRow:SetDimensions(540, 28)
-    mainRow:SetAnchor(TOPLEFT, giverSlots[1], BOTTOMLEFT, 0, 6)
+    mainRow:SetAnchor(TOPLEFT, giverSlots[1], BOTTOMLEFT, 0, 12)
 
     local diffToggleBtn = wm:CreateControlFromVirtual("KoSQueueDiffBtn", mainRow, "ZO_DefaultButton")
     diffToggleBtn:SetDimensions(98, 28)
@@ -5029,6 +5185,7 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     diffToggleBtn:SetHitInsets(0, 0, 0, 0)
     diffToggleBtn:SetText("|cEAE4D8Normal|r")
     StyleActionButton(diffToggleBtn, false)
+    AttachTooltip(diffToggleBtn, "|cE9B824Queue Difficulty Mode|r\nClick to cycle: Normal -> Veteran -> Both (N+V).\n\n|c5BB988Both (N+V)|r queues Normal and Veteran specific pledges / Dungeon SP together (whichever pops first). Random Daily uses Normal.")
     diffToggleBtn:SetHandler("OnClicked", function() self:ToggleQueueDifficulty() end)
 
     local queuePledgesBtn = wm:CreateControlFromVirtual("KoSQueuePledgesBtn", mainRow, "ZO_DefaultButton")
@@ -5060,20 +5217,21 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     questsSpBtn:SetDrawLevel(5)
     questsSpBtn:SetMouseEnabled(true)
     questsSpBtn:SetHitInsets(0, 0, 0, 0)
-    questsSpBtn:SetText("Quests / SP")
+    questsSpBtn:SetText("Dungeon SP")
     StyleActionButton(questsSpBtn, false)
+    AttachTooltip(questsSpBtn, "|cE9B824Queue Undone 4-Player Dungeon SP|r\nQueues unlocked group dungeons whose Skill Point quest is incomplete on this character.\n\n|cA39B8BSeparate from the overland Public SP tracker below.|r")
     questsSpBtn:SetHandler("OnClicked", function() self:QueueDungeonQuestsAndSkillPoints() end)
 
     -- Utility row: Activity Finder + Refresh (left), Port to Enclave (right)
     local utilRow = wm:CreateControl("KoSPledgeUtilRow", trackerCard, CT_CONTROL)
     utilRow:SetDimensions(540, 24)
-    utilRow:SetAnchor(TOPLEFT, mainRow, BOTTOMLEFT, 0, 6)
+    utilRow:SetAnchor(TOPLEFT, mainRow, BOTTOMLEFT, 0, 11)
 
     local openFinderBtn = wm:CreateControlFromVirtual("KoSOpenFinderBtn", utilRow, "ZO_DefaultButton")
     openFinderBtn:SetDimensions(150, 24)
     openFinderBtn:SetAnchor(LEFT, utilRow, LEFT, 0, 0)
     openFinderBtn:SetText("Open Activity Finder")
-    StyleActionButton(openFinderBtn, false)
+    StyleActionButton(openFinderBtn, false, true)
     openFinderBtn:SetHandler("OnClicked", function() self:OpenActivityFinderPledges() end)
 
     local refreshPledgeBtn = wm:CreateControlFromVirtual("KoSRefreshPledgeBtn", utilRow, "ZO_DefaultButton")
@@ -5105,7 +5263,7 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     -- Conditional live Queue Status + Cancel line (visible ONLY while actively queued)
     local queueStatusBar = wm:CreateControl("KoSQueueStatusBar", trackerCard, CT_CONTROL)
     queueStatusBar:SetDimensions(540, 22)
-    queueStatusBar:SetAnchor(TOPLEFT, utilRow, BOTTOMLEFT, 0, 4)
+    queueStatusBar:SetAnchor(TOPLEFT, utilRow, BOTTOMLEFT, 0, 9)
     queueStatusBar:SetHidden(true)
 
     local queueStatusLabel = wm:CreateControl("KoSQueueStatusLabel", queueStatusBar, CT_LABEL)
@@ -5119,14 +5277,15 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     local cancelQueueBtn = wm:CreateControlFromVirtual("KoSCancelQueueBtn", queueStatusBar, "ZO_DefaultButton")
     cancelQueueBtn:SetDimensions(80, 22)
     cancelQueueBtn:SetAnchor(RIGHT, queueStatusBar, RIGHT, 0, 0)
-    cancelQueueBtn:SetText("|cA80303Cancel|r")
+    cancelQueueBtn:SetText("|cD45555Cancel|r")
+    StyleActionButton(cancelQueueBtn, false, true)
     cancelQueueBtn:SetHandler("OnClicked", function() self:CancelDungeonQueue() end)
 
     -- Header row with clean segmented toggle: Pledges | Public SP
     local activeHeader = wm:CreateControl("KoSActivePledgesHeader", trackerCard, CT_LABEL)
     activeHeader:SetFont("ZoFontWinH4")
     activeHeader:SetDimensions(348, 22)
-    activeHeader:SetAnchor(TOPLEFT, queueStatusBar, BOTTOMLEFT, 0, 4)
+    activeHeader:SetAnchor(TOPLEFT, queueStatusBar, BOTTOMLEFT, 0, 10)
     activeHeader:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     activeHeader:SetText("|cE9B824ACTIVE PLEDGE QUESTS|r")
 
@@ -5139,6 +5298,10 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     subPledgesBtn:SetHitInsets(0, 0, 0, 0)
     subPledgesBtn:SetText("Pledges")
     StyleActionButton(subPledgesBtn, true)
+    local subPledgesBar = wm:CreateControl("KoSSubPledgesBar", subPledgesBtn, CT_TEXTURE)
+    subPledgesBar:SetDimensions(68, 2)
+    subPledgesBar:SetAnchor(BOTTOM, subPledgesBtn, BOTTOM, 0, -1)
+    subPledgesBar:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.95)
     subPledgesBtn:SetHandler("OnClicked", function() self:SetPledgesSubView("pledges") end)
 
     local subPublicBtn = wm:CreateControlFromVirtual("KoSSubPublicBtn", trackerCard, "ZO_DefaultButton")
@@ -5150,12 +5313,17 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     subPublicBtn:SetHitInsets(0, 0, 0, 0)
     subPublicBtn:SetText("Public SP")
     StyleActionButton(subPublicBtn, false, true)
+    local subPublicBar = wm:CreateControl("KoSSubPublicBar", subPublicBtn, CT_TEXTURE)
+    subPublicBar:SetDimensions(82, 2)
+    subPublicBar:SetAnchor(BOTTOM, subPublicBtn, BOTTOM, 0, -1)
+    subPublicBar:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.95)
+    subPublicBar:SetHidden(true)
     subPublicBtn:SetHandler("OnClicked", function() self:SetPledgesSubView("publicsp") end)
 
     -- Active Pledges list with proper 2-line wrapping + ellipsis (fixes clipped descriptions)
     local pledgeList = wm:CreateControl("KoSPledgeListContainer", trackerCard, CT_CONTROL)
     pledgeList:SetDimensions(540, 204)
-    pledgeList:SetAnchor(TOPLEFT, activeHeader, BOTTOMLEFT, 0, 3)
+    pledgeList:SetAnchor(TOPLEFT, activeHeader, BOTTOMLEFT, 0, 8)
 
     for i = 1, 6 do
         local row = wm:CreateControl("KoSPledgeRow" .. i, pledgeList, CT_CONTROL)
@@ -5206,7 +5374,7 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     -- Public Dungeon SP tracker (shown in "publicsp" sub-view; expands cleanly into full 505px card)
     local publicFrame = wm:CreateControl("KoSPublicDungeonContainer", trackerCard, CT_CONTROL)
     publicFrame:SetDimensions(540, 286)
-    publicFrame:SetAnchor(TOPLEFT, activeHeader, BOTTOMLEFT, 0, 3)
+    publicFrame:SetAnchor(TOPLEFT, activeHeader, BOTTOMLEFT, 0, 8)
     publicFrame:SetHidden(true)
 
     local pdProgressLabel = wm:CreateControl("KoSPdProgressLabel", publicFrame, CT_LABEL)
@@ -5348,21 +5516,40 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
 
         local nameLabel = wm:CreateControl("KoSPdNameLabel" .. i, row, CT_LABEL)
         nameLabel:SetFont("ZoFontGameSmall")
-        nameLabel:SetDimensions(414, 23)
+        nameLabel:SetDimensions(468, 23)
         nameLabel:SetAnchor(LEFT, statusSlot, RIGHT, 6, 0)
         nameLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
         nameLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
         nameLabel:SetText("")
 
-        local portBtn = wm:CreateControlFromVirtual("KoSPdPortBtn" .. i, row, "ZO_DefaultButton")
-        portBtn:SetDimensions(82, 23)
+        local portBtn = wm:CreateControl("KoSPdPortBtn" .. i, row, CT_BUTTON)
+        portBtn:SetDimensions(30, 23)
         portBtn:SetAnchor(RIGHT, row, RIGHT, 0, 0)
         portBtn:SetDrawLayer(DL_CONTROLS)
         portBtn:SetDrawLevel(5)
         portBtn:SetMouseEnabled(true)
-        portBtn:SetHitInsets(0, 0, 0, 0)
-        portBtn:SetText("Port")
-        StyleActionButton(portBtn, false)
+        local portBG = wm:CreateControl("KoSPdPortBG" .. i, portBtn, CT_BACKDROP)
+        portBG:SetAnchorFill(portBtn)
+        portBG:SetCenterColor(0.12, 0.12, 0.15, 0.85)
+        portBG:SetEdgeColor(KOS_COLORS.border[1], KOS_COLORS.border[2], KOS_COLORS.border[3], 0.65)
+        portBG:SetEdgeTexture("", 1, 1, 1)
+        local portIcon = wm:CreateControl("KoSPdPortIcon" .. i, portBtn, CT_TEXTURE)
+        portIcon:SetDimensions(17, 17)
+        portIcon:SetAnchor(CENTER, portBtn, CENTER, 0, 0)
+        portIcon:SetTexture("/esoui/art/icons/poi/poi_wayshrine_complete.dds")
+        portBtn:SetHandler("OnMouseEnter", function(ctrl)
+            if row.dungeonData then
+                portBG:SetEdgeColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1.0)
+                InitializeTooltip(InformationTooltip, ctrl, TOP, 0, -4)
+                SetTooltipText(InformationTooltip, "Port to closest wayshrine for |cE9B824" .. row.dungeonData.name .. "|r")
+            end
+        end)
+        portBtn:SetHandler("OnMouseExit", function()
+            portBG:SetEdgeColor(KOS_COLORS.border[1], KOS_COLORS.border[2], KOS_COLORS.border[3], 0.65)
+            ClearTooltip(InformationTooltip)
+        end)
+        row.portIcon = portIcon
+        row.portBG = portBG
         portBtn:SetHandler("OnClicked", function(btnCtrl)
             if row.dungeonData then
                 if self:PortToPublicDungeon(row.dungeonData) then
@@ -5562,7 +5749,9 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
         pvpSummaryLabel = pvpSummaryLabel,
         activeHeader = activeHeader,
         subPledgesBtn = subPledgesBtn,
+        subPledgesBar = subPledgesBar,
         subPublicBtn = subPublicBtn,
+        subPublicBar = subPublicBar,
         header = header,
         resetLabel = resetLabel,
         rankLabel = rankLabel,
@@ -5832,7 +6021,7 @@ function KoS:CreateUI()
     local wm = WINDOW_MANAGER
 
     local win = wm:CreateTopLevelWindow("KoSGamingHubWindow")
-    win:SetDimensions(600, 624)
+    win:SetDimensions(600, 654)
     if win.SetDrawLayer then win:SetDrawLayer(DL_OVERLAY) end
     if win.SetDrawTier then win:SetDrawTier(DT_HIGH) end
     win:SetAnchor(self.sv.point, GuiRoot, self.sv.relPoint, self.sv.offsetX, self.sv.offsetY)
@@ -6550,14 +6739,22 @@ local function OnAddonLoaded(event, addonName)
     end)
 
     local function OnRoleStateChanged()
-        if KoS.ui.window and not KoS.ui.window:IsHidden() and KoS.activeTab == "group" then
-            KoS:SyncRoleButtons()
+        if KoS.ui.window and not KoS.ui.window:IsHidden() then
+            if KoS.activeTab == "group" then
+                KoS:SyncRoleButtons()
+            elseif KoS.activeTab == "pledges" then
+                KoS:SyncQueueButtons()
+            end
         end
     end
 
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_RoleUpdate", EVENT_GROUP_MEMBER_ROLE_CHANGED, function()
-        if KoS.ui.window and not KoS.ui.window:IsHidden() and KoS.activeTab == "group" then
-            KoS:RefreshGroupTools()
+        if KoS.ui.window and not KoS.ui.window:IsHidden() then
+            if KoS.activeTab == "group" then
+                KoS:RefreshGroupTools()
+            elseif KoS.activeTab == "pledges" then
+                KoS:SyncQueueButtons()
+            end
         end
     end)
 

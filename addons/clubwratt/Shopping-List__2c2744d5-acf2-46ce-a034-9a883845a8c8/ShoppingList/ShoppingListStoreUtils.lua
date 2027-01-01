@@ -12,10 +12,23 @@
 --             each feature's SaveToTable, so NameSearch, SearchCategory, SearchSubcategory and the
 --             category's own filters by key), the form the game's Search History saves and loads.
 --             It has no itemId, so no item test ever matches it.
+--
+-- The Short List is a list of the same shape with a role: the entries to look for first. An entry
+-- on it stands for the same item or search on the player's own lists, so it holds no note and no
+-- price of its own: those are read from the list that holds it (Store.Holder).
 local SL = ShoppingList
 local StoreUtils = {}
 
 StoreUtils.DEFAULT_LIST_NAME = "Shopping List"
+StoreUtils.SHORT_LIST_NAME = "Short List"
+-- The Short List's id: lists are numbered from 1, so no list ever has it.
+StoreUtils.SHORT_LIST_ID = 0
+
+---A Short List with nothing on it.
+---@return table
+function StoreUtils.NewShortList()
+    return { id = StoreUtils.SHORT_LIST_ID, name = StoreUtils.SHORT_LIST_NAME, entries = {} }
+end
 
 ---Which item a link stands for, as two numbers; nil when the text is not an item link.
 ---Allocates nothing: the pattern test returns positions only.
@@ -181,6 +194,20 @@ function StoreUtils.FindQueryId(list, queryId)
         if entry.query and entry.queryId == queryId then
             return entry, index
         end
+    end
+    return nil, nil
+end
+
+---The entry of a list that stands for the same item or the same search as an entry of another
+---list, and its place. Allocates nothing: it is asked for every row drawn.
+---@param list table
+---@param entry table
+---@return table|nil same, integer|nil index
+function StoreUtils.FindSame(list, entry)
+    if entry.query then
+        return StoreUtils.FindQuery(list, entry.query)
+    elseif entry.itemId then
+        return StoreUtils.FindEntry(list, entry.itemId, entry.quality)
     end
     return nil, nil
 end

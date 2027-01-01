@@ -83,6 +83,8 @@
 -- add-on's code runs after the poll, never around it.
 local GM = GuildMarket
 local Guard = GM.Guard
+local Log = GM.Log
+local Events = GM.Events
 
 local Input = {}
 
@@ -166,6 +168,41 @@ function Input.Held(mark)
   table.sort(held)
   return held
 end
+
+-- The add-on's Back taken off the strip under it, said once for each group of buttons: the strip drops the older of two
+-- buttons on one keybind (zo_keybindstrip.lua:322-344) and does not bring it back. No cover should let it happen; the
+-- line names whose group came, by its first button but Back whose name is a text (a function of the game's may need a
+-- row to name). Not heard: a button the strip swaps as it asks a group's names again (UpdateKeybindButton, :487-488).
+local BACK = "UI_SHORTCUT_NEGATIVE"
+
+local function First(taker)
+  local group = taker.keybindButtonGroupDescriptor or {}
+  for i = 1, #group do
+    if type(group[i].name) == "string" and group[i].keybind ~= BACK then
+      return group[i].name
+    end
+  end
+  return "none named, of " .. #group
+end
+
+local function AfterDuplicate(_, _, taker, state)
+  if state or (taker.keybind ~= BACK and taker.gamepadPreferredKeybind ~= BACK) then
+    return
+  end
+  for _, claim in pairs(claims) do
+    if claim.kind == "group" and not claim.lost and KEYBIND_STRIP.keybindGroups[claim.object] then
+      for i = 1, #claim.object do
+        if claim.object[i].keybind == BACK and claim.object[i] ~= taker then
+          claim.lost = true
+          Log.Add("ui U31", "the Back of %s was taken off the strip by another group's, whose first button is \"%s\"", claim.label,
+            First(taker))
+        end
+      end
+    end
+  end
+end
+
+Events.Hook(KEYBIND_STRIP, "HandleDuplicateAddKeybind", "the strip: a button taken by another", AfterDuplicate)
 
 Input.BUTTONS = {
   primary = "UI_SHORTCUT_PRIMARY", secondary = "UI_SHORTCUT_SECONDARY", tertiary = "UI_SHORTCUT_TERTIARY",

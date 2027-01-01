@@ -10,21 +10,18 @@ local function Copy(value)
     return out
 end
 
--- Ready-made colours. Bar colours stay as chosen for each panel.
 local THEME_KEYS = { "trimColor", "tipColor", "panelColor", "emptyColor", "titleColor", "countColor", "textColor", "timeColor" }
-local WHITE = { 1, 1, 1 }
-local THEMES = {
-    { "Purple and orange" }, -- the defaults
-    { "Gold and navy", { 0.84, 0.6, 0.26 }, { 1, 0.88, 0.6 }, { 0.06, 0.07, 0.16, 0.95 }, { 0.02, 0.02, 0.06, 1 }, { 1, 0.85, 0.54 }, { 0.6, 0.85, 1 }, WHITE, { 1, 0.85, 0.54 } },
-    { "Ice", { 0.24, 0.55, 0.85 }, { 0.6, 0.9, 1 }, { 0.03, 0.07, 0.13, 0.95 }, { 0.01, 0.03, 0.06, 1 }, { 0.75, 0.95, 1 }, { 0.5, 1, 0.9 }, WHITE, { 0.75, 0.95, 1 } },
-    { "Blood", { 0.65, 0.12, 0.16 }, { 1, 0.45, 0.35 }, { 0.1, 0.03, 0.04, 0.95 }, { 0.04, 0.01, 0.01, 1 }, { 1, 0.7, 0.6 }, { 1, 0.85, 0.3 }, WHITE, { 1, 0.85, 0.3 } },
-    { "Forest", { 0.2, 0.55, 0.28 }, { 0.8, 0.85, 0.35 }, { 0.03, 0.08, 0.05, 0.95 }, { 0.01, 0.03, 0.02, 1 }, { 0.85, 1, 0.55 }, { 0.55, 1, 0.4 }, WHITE, { 1, 0.9, 0.5 } },
-    { "Plain dark", { 0.4, 0.42, 0.46 }, { 0.62, 0.64, 0.68 }, { 0.06, 0.06, 0.07, 0.95 }, { 0.02, 0.02, 0.02, 1 }, WHITE, { 0.75, 0.78, 0.82 }, WHITE, WHITE },
-}
+local THEMES = PGB.THEMES
 
-local function ThemeColor(theme, i)
-    return theme[i + 1] or PGB.DEFAULTS[THEME_KEYS[i]]
-end
+-- Quick effects: how lively the bars are.
+local FX_KEYS = { "motion", "sweep", "spark", "pop", "flash", "frameFx" }
+local EFFECTS = {
+    { "Gentle", "off", false, false, true, false, "none" },
+    { "None", "off", false, false, false, false, "none" },
+    { "Glow", "off", true, true, true, false, "pulse" },
+    { "Arcade", "slow", false, true, true, true, "none" },
+    { "Show time", "fast", true, true, true, true, "rainbow" },
+}
 
 -- Quick styles: a few options changed together.
 local STYLE_KEYS = { "nameStyle", "barExtra", "rowGap", "showIcon", "showTitle", "showCount", "showNames", "showTime" }
@@ -37,7 +34,7 @@ local STYLES = {
 }
 
 -- These always belong to a panel. Everything else is shared unless overridden.
-local PANEL_KEYS = { buff = true, customId = true, color = true, when = true }
+local PANEL_KEYS = { buff = true, customId = true, color = true, color2 = true, when = true, build = true, gear = true }
 
 local function Same(a, b)
     if type(a) ~= "table" or type(b) ~= "table" then
@@ -102,6 +99,31 @@ function PGB.SetPosition(axis, value)
     end
 end
 
+-- Everyone shares one set of settings unless this character has its own.
+function PGB.LoadSettings()
+    local own = Copy(PGB.DEFAULTS)
+    own.useOwn, own.started = false, false
+    PGB.accountSettings = ZO_SavedVars:NewAccountWide("PixelGroupBuffs_SV", 1, nil, PGB.DEFAULTS)
+    PGB.characterSettings = ZO_SavedVars:NewCharacterIdSettings("PixelGroupBuffs_SV", 1, "Character", own)
+    for _, saved in ipairs({ PGB.accountSettings, PGB.characterSettings }) do
+        for _, panel in ipairs(saved.panels) do
+            panel.buff = PGB.RENAMED[panel.buff] or panel.buff
+        end
+    end
+    PGB.sv = PGB.characterSettings.useOwn and PGB.characterSettings or PGB.accountSettings
+end
+
+-- The first time, a character starts from a copy of the shared settings.
+function PGB.UseCharacterSettings(use)
+    local character = PGB.characterSettings
+    if use and not character.started then
+        for key in pairs(PGB.DEFAULTS) do character[key] = Copy(PGB.accountSettings[key]) end
+        character.started = true
+    end
+    character.useOwn = use
+    PGB.sv = use and character or PGB.accountSettings
+end
+
 local cleared -- the picks to bring back; forgotten once a new buff is picked
 
 function PGB.ResetSettings()
@@ -140,6 +162,8 @@ end
 function PGB.ResetPanel(index)
     local cfg, base = PGB.sv.panels[index], PGB.DEFAULTS.panels[index]
     cfg.look, cfg.own, cfg.color, cfg.when = {}, false, Copy(base.color), base.when
+    cfg.color2 = Copy(base.color2)
+    cfg.build, cfg.gear = "always", {}
     PGB.ApplySettings()
 end
 
@@ -151,7 +175,12 @@ end
 function PGB.CreateSettings()
     local LHAS = LibHarvensAddonSettings
     if not LHAS then return false end
-    local sv, defaults, Panels = PGB.sv, PGB.DEFAULTS, PGB.Panels
+    local defaults, Panels, Build = PGB.DEFAULTS, PGB.Panels, PGB.Build
+    -- Always the settings in use, even after switching to this character's own.
+    local sv = setmetatable({}, {
+        __index = function(_, key) return PGB.sv[key] end,
+        __newindex = function(_, key, value) PGB.sv[key] = value end,
+    })
     local menu = LHAS:AddAddon("Pixel Group Buffs", {
         allowDefaults = true, allowRefresh = true, defaultsFunction = PGB.ResetSettings,
     })
@@ -166,7 +195,7 @@ function PGB.CreateSettings()
         return true
     end
     local function Redraw()
-        if menu.UpdateControls then menu:UpdateControls() end
+        if menu.UpdateControls then pcall(menu.UpdateControls, menu) end
     end
 
     local function Add(kind, label, tooltip, id, get, set, extra)
@@ -264,11 +293,26 @@ function PGB.CreateSettings()
         return "panel " .. PGB.editing .. (buff and " (" .. buff.name .. ")" or "")
     end
 
+    Section(function()
+        return PGB.problem and "Stopped after a problem: " .. PGB.problem or "Who are these settings for?"
+    end)
+    Pick("useOwn", "Settings for", "This character only keeps its own buffs, look and positions. It starts as a copy of your shared settings.",
+        function() return PGB.characterSettings.useOwn end,
+        function(use) cleared = nil PGB.UseCharacterSettings(use) end,
+        { { "All my characters", false }, { "This character only", true } }, false)
+
     Section("1. Preview")
     Pick("previewMode", "Preview", "Shows pretend players so you can see your changes. 'Stays on' keeps it up after you leave the menu, until you turn it off here.",
         function() return Panels.previewMode end, function(mode) Panels:SetPreviewMode(mode) end,
         { { "While in this menu", "menu" }, { "Stays on", "always" }, { "Off", "off" } }, "menu")
     Slider(Shared, "previewCount", "Preview players", nil, 1, 12, 1)
+
+    Pick("moving", "Move with right stick", "Turn on, then push the right stick to slide the panels. Editing, further down, picks all panels or just one. Turn off when you are done, or just leave the menu.",
+        function() return PGB.Move.on end,
+        function(on) if on then PGB.Move:Start() else PGB.Move:Stop() end end,
+        { { "Off", false }, { "On", true } }, false)
+    Button("Undo move", "Puts everything back to where it was when you turned moving on.",
+        function() PGB.Move:Undo() end, function() return not PGB.Move:CanUndo() end)
 
     Section("2. Buffs to track")
     local buffs = {}
@@ -292,12 +336,31 @@ function PGB.CreateSettings()
     Pick("editing", "Editing", "Everything below changes what you pick here.",
         function() return PGB.editing end, function(value) PGB.editing = value end, targets, 0)
     Bundle("style", "Quick style", "Changes the whole shape in one go.", STYLE_KEYS, STYLES, function(entry, n) return entry[n + 1] end)
-    Bundle("theme", "Colour theme", "Changes the frame, panel and text colours in one go.", THEME_KEYS, THEMES, ThemeColor)
+    Bundle("theme", "Colour theme", "Changes the frame, panel and text colours in one go.", THEME_KEYS, THEMES, function(entry, n) return entry[n + 1] end)
+    Bundle("effects", "Quick effects", "How lively the bars are. Fine-tune under Effects.", FX_KEYS, EFFECTS, function(entry, n) return entry[n + 1] end)
+    local palettes = {}
+    for i, palette in ipairs(PGB.PALETTES) do palettes[i] = { palette[1], i } end
+    palettes[#palettes + 1] = { "My own", 0 }
+    local function FirstPanel() return PGB.editing > 0 and PGB.editing or 1 end
+    local function LastPanel() return PGB.editing > 0 and PGB.editing or PGB.NUM_PANELS end
+    Pick("palette", "Bar colour set", "A matching colour for every panel in one go.", function()
+            for n, palette in ipairs(PGB.PALETTES) do
+                local same = true
+                for i = FirstPanel(), LastPanel() do
+                    if not Same(palette[i + 1], sv.panels[i].color) then same = false end
+                end
+                if same then return n end
+            end
+            return 0
+        end, function(n)
+            if n == 0 then return end
+            for i = FirstPanel(), LastPanel() do sv.panels[i].color = Copy(PGB.PALETTES[n][i + 1]) end
+        end, palettes, 1)
     Color("color", "Bar colour")
-    local function Position(axis) return function() return PGB.GetPosition(axis) end, function(value) PGB.SetPosition(axis, value) end end
+    local function Position(axis) return function() return math.floor(PGB.GetPosition(axis) * 2 + 0.5) / 2 end, function(value) PGB.SetPosition(axis, value) end end
     Slider(function() return Position("x") end, "x", "Left / right", nil, 0, 100, 0.5, "%", "%.1f")
     Slider(function() return Position("y") end, "y", "Up / down", nil, 0, 100, 0.5, "%", "%.1f")
-    Slider(Edited, "scale", "Size", "Whole numbers look sharpest.", 1, 5, 0.5, "x", "%.1f")
+    Slider(Edited, "scale", "Size", "Whole numbers look sharpest.", 1, 5, 0.25, "x", "%.2f")
     Slider(Edited, "panelWidth", "Width", nil, 90, 240, 2, " px")
     Button("Line panels up again", "Puts panels you moved on their own back with the rest.", function()
         for _, cfg in ipairs(sv.panels) do cfg.own = false end
@@ -306,16 +369,50 @@ function PGB.CreateSettings()
     Button("Reset this panel's look", "Makes the panel you are editing match the others again.",
         function() if PGB.editing > 0 then PGB.ResetPanel(PGB.editing) end end, EditingAll)
 
+    Section(function() return "Follow my build: " .. EditName() end)
+    Pick("build", "Show for", function()
+            local text = "Changes by itself when you swap gear or load an Armory build. The preview still shows hidden panels."
+            local buff = PGB.editing > 0 and PGB.BuffFor(sv.panels[PGB.editing])
+            if not buff then return text end
+            local source = Build:SourceOf(buff)
+            return text .. "\n\n" .. buff.name .. ": " .. (source and "found in " .. source or "not found in what you have on now") .. "."
+        end,
+        function() return PGB.GetOption("build") end,
+        function(value)
+            PGB.SetOption("build", value)
+            if value == "gear" then PGB.SetOption("gear", Build:CurrentGear()) end
+        end,
+        { { "Every build", "always" }, { "Builds that give this buff", "auto" }, { "The sets I have on now", "gear" } }, "always")
+    Button("Remember the sets I have on now", "Replaces the sets saved for The sets I have on now.",
+        function() PGB.SetOption("gear", Build:CurrentGear()) PGB.ApplySettings() end,
+        function() return PGB.GetOption("build") ~= "gear" end)
+
     local function Title(text) return function() return text .. ": " .. EditName() end end
     Section(Title("Bars"))
     Dropdown(Edited, "nameStyle", "Name position", nil, { { "On the bar", "over" }, { "Above a thin bar", "above" } })
-    Dropdown(Edited, "pattern", "Pattern", nil, { { "Striped", "stripe" }, { "Plain", "plain" } })
+    Dropdown(Edited, "pattern", "Pattern", nil, PGB.PATTERNS)
+    Dropdown(Edited, "colorMode", "Bar colouring", "By time left goes green, yellow, then red.",
+        { { "One colour", "one" }, { "Two-colour fade", "fade" }, { "By time left", "time" }, { "Rainbow", "rainbow" } })
+    Color("color2", "Second bar colour", "Used by the two-colour fade.", function() return PGB.GetOption("colorMode") ~= "fade" end)
     Slider(Edited, "barExtra", "Thicker bars", nil, 0, 7, 1, " px")
     Slider(Edited, "rowGap", "Gap between players", nil, 0, 8, 1, " px")
     Dropdown(Edited, "drain", "Drains towards", nil, { { "The left", "left" }, { "The right", "right" } })
     Slider(Edited, "opacity", "Opacity", nil, 10, 100, 5, "%")
 
+    Section(Title("Effects"))
+    Check(Edited, "smooth", "Smooth drain", "Bars glide every frame instead of stepping a pixel at a time.")
+    Dropdown(Edited, "motion", "Moving pattern", "Plain, Glossy and Scan lines have no pattern to move.",
+        { { "Still", "off" }, { "Slow", "slow" }, { "Fast", "fast" } })
+    Check(Edited, "sweep", "Shine", "A light passes along the bars every few seconds.")
+    Check(Edited, "spark", "Glowing edge", "A bright tip where the bar is draining.")
+    Check(Edited, "pop", "Flash when refreshed", "A quick flash when someone gains or refreshes the buff.")
+    Dropdown(Edited, "frameFx", "Frame glow", nil, { { "Still", "none" }, { "Breathing", "pulse" }, { "Rainbow", "rainbow" } })
+
     Section(Title("Text and icons"))
+    local fonts = {}
+    for i, font in ipairs(PGB.FONTS) do fonts[i] = { font.name, font.key } end
+    Dropdown(Edited, "font", "Player font", nil, fonts)
+    Dropdown(Edited, "titleFont", "Buff name font", nil, fonts)
     Check(Edited, "showTitle", "Buff name")
     Check(Edited, "showIcon", "Buff icon")
     Check(Edited, "showCount", "Count", "How many players have the buff, such as 8/12.")
@@ -342,13 +439,15 @@ function PGB.CreateSettings()
     Slider(Edited, "warnAt", "Warn at", nil, 1, 10, 1, " sec")
     Check(Edited, "warnOn", "Change colour")
     Color("warnColor", "Warning colour", nil, OnlyWhen("warnOn"))
-    Check(Edited, "flash", "Flash")
+    Check(Edited, "flash", "Pulse", "The bar softly pulses while it is about to drop.")
 
     Section(Title("Which rows show"))
     Dropdown(Edited, "rows", "Players to list", nil,
         { { "Everyone", "all" }, { "Only with the buff", "have" }, { "Only missing the buff", "missing" } })
     Dropdown(Edited, "sort", "Order", nil,
         { { "Group order", "group" }, { "Needs it first", "needs" }, { "Longest left first", "longest" }, { "A to Z", "name" } })
+    Dropdown(Edited, "who", "Who to track", "Just me shows only your own character, in or out of a group.",
+        { { "Whole group", "group" }, { "Just me", "me" } })
     Dropdown(Edited, "when", "Show the panel", "The preview always shows it.",
         { { "Always", "always" }, { "When someone is missing it", "missing" }, { "When someone has it", "have" } })
     Add(LHAS.ST_EDIT, "Custom ability ID", "First set this panel's buff to Custom. Follows any buff or debuff by its ability ID.", "customId",

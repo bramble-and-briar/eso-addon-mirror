@@ -291,7 +291,7 @@ function PTI.Settings.Initialize()
         type = "panel",
         name = "PvPTargetInfo",
         displayName = "PvPTargetInfo",
-        author = "YourName",
+        author = "Bucketmore",
         version = PTI.version,
         slashCommand = "/pti",
         registerForRefresh = true,
@@ -316,6 +316,10 @@ function PTI.Settings.Initialize()
         end)
         CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed", function(panel)
             if panel ~= lamPanel then return end
+            if PTI.UI and PTI.UI.previewFromSettings then
+                PTI.UI.EndPreview()
+                PTI.UI.RefreshVisibility()
+            end
             if PTI.UI and PTI.UI.SetSettingsOpen then PTI.UI.SetSettingsOpen(false) end
         end)
     end
@@ -343,10 +347,11 @@ function PTI.Settings.Initialize()
         {
             type = "checkbox",
             name = "プレビュー表示(サンプルデータで位置・大きさを確認)",
-            tooltip = "ONにすると、ターゲットが居なくてもパネルにサンプルデータが表示されます。位置・大きさの調整が終わったらOFFに戻してください。",
+            tooltip = "ONにすると、ターゲットが居なくてもパネルにサンプルデータが表示されます。設定画面を閉じると自動でOFFになります。",
             getFunc = function() return PTI.sv.previewMode end,
             setFunc = function(value)
                 PTI.sv.previewMode = value
+                PTI.UI.previewFromSettings = value and true or false
                 PTI.UI.RefreshVisibility()
             end,
         },
@@ -442,6 +447,18 @@ function PTI.Settings.Initialize()
         text = "敵にかかっている「重要なバフ」を表示するパネルです。",
     })
     BuildPanelControls(buffControls, "buff", "buffUI", { x = -180, y = -250 })
+    table.insert(buffControls, {
+        type = "dropdown",
+        name = "表示するタイミング",
+        tooltip = "戦闘中のみ: 戦闘に入ると表示します。常時: 戦闘前でも、敵プレイヤーに照準を合わせると確認できます。",
+        choices = { "戦闘中のみ(既定)", "常時" },
+        choicesValues = { "combat", "always" },
+        getFunc = function() return PTI.sv.buffUI.displayMode or "combat" end,
+        setFunc = function(value)
+            PTI.sv.buffUI.displayMode = value
+            PTI.UI.RefreshVisibility()
+        end,
+    })
     -- v2.1.0: 敵BUFF表示に関する注意書き(文言はv2.0.8から不変。表示のみで検知ロジック・設定値には無関係)。
     -- 暗く読みにくかったため、明るい白(#F2F2F2)の色コードで囲み、設定項目より上
     -- (説明文の直後)へ移動した。直後に空行の説明を1つ挟み、設定項目との余白を確保する。
@@ -467,6 +484,18 @@ function PTI.Settings.Initialize()
         text = "敵にかかっている「重要なデバフ(状態異常等)」を表示するパネルです。",
     })
     BuildPanelControls(debuffControls, "debuff", "debuffUI", { x = 180, y = -250 })
+    table.insert(debuffControls, {
+        type = "dropdown",
+        name = "表示するタイミング",
+        tooltip = "戦闘中のみ: 戦闘に入ると表示します。常時: 戦闘前でも、敵プレイヤーに照準を合わせると確認できます。",
+        choices = { "戦闘中のみ(既定)", "常時" },
+        choicesValues = { "combat", "always" },
+        getFunc = function() return PTI.sv.debuffUI.displayMode or "combat" end,
+        setFunc = function(value)
+            PTI.sv.debuffUI.displayMode = value
+            PTI.UI.RefreshVisibility()
+        end,
+    })
     BuildWatchControls(debuffControls, "debuff", "PTI_DebuffPendingDropdown")
     table.insert(optionsTable, {
         type = "submenu",
@@ -714,7 +743,7 @@ function PTI.Settings.Initialize()
 
     table.insert(thControls, {
         type = "description",
-        text = "石化(Petrify/ファシライズ)と腐食鎧(Corrosive Armor)を、技名の一致で検知して警告します。「撃たれる前」ではなく、自分に効果やダメージが入った時点の警告です。名前は英語表記で照合します。",
+        text = "石化(Petrify/ファシライズ)と腐食鎧(Corrosive Armor)を、AbilityIdと技名で検知して警告します。「撃たれる前」ではなく、自分に効果やダメージが入った時点の警告です。",
     })
     table.insert(thControls, {
         type = "checkbox",
@@ -859,7 +888,7 @@ function PTI.Settings.Initialize()
     table.insert(thControls, { type = "header", name = "検知ログ(診断)" })
     table.insert(thControls, {
         type = "description",
-        text = "警告が出ない時の原因確認用です。自分に入ったCC(スタン等)の技名とID、検知した経路が残ります。名前が合わない場合は、ここに出る名前を確認してください。",
+        text = "警告が出ない時の原因確認用です。自分に入ったCC(スタン等)の技名とID、検知した経路が残ります。下段の「対象外の被ダメージ」には、警告対象外だった技の名前とIDが残ります。",
     })
     table.insert(thControls, {
         type = "button",

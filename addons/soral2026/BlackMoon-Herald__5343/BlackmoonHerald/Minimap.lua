@@ -37,13 +37,19 @@ function HUD.NewPanel(name, w, h, place)
         if scene then scene:AddFragment(fragment) end
     end
     local panel = { name = name, root = root, place = place, fragment = fragment }
+    function panel.Drop()
+        HUD.sv.panelPos = HUD.sv.panelPos or {}
+        HUD.sv.panelPos[name] = { zo_round(root:GetRight()), zo_round(root:GetTop()) }
+        HUD.PlacePanel(panel)
+    end
+    function panel.Reset()
+        if HUD.sv.panelPos then HUD.sv.panelPos[name] = nil end
+        HUD.PlacePanel(panel)
+    end
     local grip = WM:CreateControl("BlackmoonHerald" .. name .. "Grip", root, CT_CONTROL)
     grip:SetMouseEnabled(true)
     grip:SetDrawLayer(DL_OVERLAY)
-    HUD.DressGrip(grip, "BlackmoonHerald" .. name .. "Grip", function()
-        if HUD.sv.panelPos then HUD.sv.panelPos[name] = nil end
-        HUD.PlacePanel(panel)
-    end)
+    HUD.DressGrip(grip, "BlackmoonHerald" .. name .. "Grip", panel.Reset)
     grip:SetHandler("OnMouseDown", function(_, button)
         if button == MOUSE_BUTTON_INDEX_LEFT then
             panel.dragging = true
@@ -56,9 +62,7 @@ function HUD.NewPanel(name, w, h, place)
         panel.dragging = false
         root:StopMovingOrResizing()
         root:SetMovable(false)
-        HUD.sv.panelPos = HUD.sv.panelPos or {}
-        HUD.sv.panelPos[name] = { zo_round(root:GetRight()), zo_round(root:GetTop()) }
-        HUD.PlacePanel(panel)
+        panel.Drop()
     end)
     grip:SetHidden(true)
     panel.grip = grip
@@ -66,6 +70,7 @@ function HUD.NewPanel(name, w, h, place)
     return panel
 end
 
+function HUD.EachPanel(run) for _, panel in pairs(panels) do run(panel) end end
 function HUD.UnlockPanels(on) unlocked = on end
 function HUD.ResetPanels()
     HUD.sv.panelPos = nil
@@ -842,7 +847,12 @@ local function DressWorldMap()
         lastW, lastH, lastFloors = w, h, floors
         local small = ZO_WorldMapTitleBar and not ZO_WorldMapTitleBar:IsHidden() or false
         local k = zo_clamp(zo_min(w, h) / 1167, 0.42, 1.25)
-        local out = (P.band - P.inside) * k
+        -- In gamepad mode text stands right above and buttons right below the map: there a slim
+        -- frame lies on its edge, without blades and dragons.
+        local pad = HUD.IsPad()
+        if pad then k = k * 0.55 end
+        local out = pad and 0 or (P.band - P.inside) * k
+        for _, piece in ipairs({ above, below, left, right }) do piece:SetHidden(pad) end
         frame:ClearAnchors()
         frame:SetAnchor(TOPLEFT, ZO_WorldMap, TOPLEFT, -out, -out)
         frame:SetAnchor(BOTTOMRIGHT, ZO_WorldMap, BOTTOMRIGHT, out, out)
@@ -856,7 +866,7 @@ local function DressWorldMap()
             Lay(c.armV, c.at, 0, band, band, arm - band, 0, cut, cut, 1)
             Lay(c.brace, c.at, band, band, arm - band, arm - band, cut, 1, cut, 1)
             -- The small window has its title and buttons there; the large one its floor buttons.
-            c.brace:SetHidden(small or i == 4 and floors)
+            c.brace:SetHidden(pad or small or i == 4 and floors)
         end
         local sw, sh = P.swordsW * k, P.swordsH * k
         for i, piece in ipairs({ above, below }) do
@@ -876,7 +886,7 @@ local function DressWorldMap()
         Lay(left, TOPLEFT, 0, y, P.dragonW * k, P.dragonH * k, 0, P.dragonW / 256, 0, P.dragonH / 1024)
         Lay(right, TOPRIGHT, 0, y, P.dragonW * k, P.dragonH * k, 0, P.dragonW / 256, 0, P.dragonH / 1024)
         -- The name of what the mouse points at stands below the blades.
-        if ZO_WorldMapMouseoverName and ZO_WorldMapScroll then
+        if ZO_WorldMapMouseoverName and ZO_WorldMapScroll and not pad then
             local under = not small and HUD.sv.mapFrame and 40 or 10
             ZO_WorldMapMouseoverName:ClearAnchors()
             ZO_WorldMapMouseoverName:SetAnchor(TOPLEFT, ZO_WorldMapScroll, TOPLEFT, 20, under)
@@ -896,9 +906,10 @@ end
 
 local function InitBorder()
     HUD.sv.mapFrameError = nil
-    if not ZO_WorldMap or not ZO_WorldMapMapFrame or IsInGamepadPreferredMode() then return end
+    if not ZO_WorldMap or not ZO_WorldMapMapFrame then return end
     border = DressWorldMap()
     ShowBorder()
+    HUD.OnSwitch("mapFrame", function() ShowBorder() border.Layout() end)
 end
 
 function HUD.OnMapFrameCommand()
@@ -1081,8 +1092,7 @@ local function Bosses()
     local home = BOSS_SAME[key] or key
     local fixes = BOSS_FIX[home] or {}
     -- With Destinations' own boss marks on, only what it does not have.
-    local LMP = LibMapPins
-    local theirs = LMP:IsEnabled("DEST_PinSet_Champion") and LMP:IsEnabled("DEST_PinSet_Champion_Done")
+    local theirs = HUD.Pins.Shown("DEST_PinSet_Champion") and HUD.Pins.Shown("DEST_PinSet_Champion_Done")
     for _, entry in ipairs(not theirs and BossTable()[home] or {}) do
         local id = entry[3] .. ":" .. entry[4]
         local name, completed, required = GetAchievementCriterion(entry[3], entry[4])
@@ -1099,35 +1109,34 @@ end
 
 local function InitBosses()
     HUD.sv.bossError = nil
-    local LMP = LibMapPins
-    if not LMP or HUD.bossPins then return end
+    if HUD.bossPins then return end
     HUD.bossPins = true
     local function Layer(pinType, doors)
         return Guarded("bossError", nil, function()
             if not HUD.sv.bosses then return end
             for _, boss in ipairs(Bosses()) do
-                if (boss.door and true or false) == doors then LMP:CreatePin(pinType, boss, boss.x, boss.y) end
+                if (boss.door and true or false) == doors then HUD.Pins.Put(pinType, boss, boss.x, boss.y) end
             end
         end)
     end
-    local tooltip = { tooltip = ZO_MAP_TOOLTIP_MODE.INFORMATION, creator = Guarded("bossError", nil, function(pin)
+    local tell = Guarded("bossError", nil, function(pin)
         local _, boss = pin:GetPinTypeAndTag()
         local head = boss.door == "door" and "Through here to the boss" or boss.door and "Boss on another floor" or boss.done and "Boss, defeated" or "Boss"
-        InformationTooltip:AddLine(head, "", 0.85, 0.66, 0.35)
-        for _, name in ipairs(boss.names) do InformationTooltip:AddLine(name, "", 1, 1, 1) end
-    end) }
-    LMP:AddPinType(BOSS_PIN, Layer(BOSS_PIN, false), nil, { level = 46, size = 46, texture = function(pin)
+        HUD.Pins.Say(head, { 0.85, 0.66, 0.35 })
+        for _, name in ipairs(boss.names) do HUD.Pins.Say(name, { 1, 1, 1 }) end
+    end)
+    HUD.Pins.Add(BOSS_PIN, { level = 46, size = 46, texture = function(pin)
         local _, boss = pin:GetPinTypeAndTag()
         return boss and boss.done and "/esoui/art/icons/poi/poi_groupboss_complete.dds" or "/esoui/art/icons/poi/poi_groupboss_incomplete.dds"
-    end }, tooltip)
-    LMP:AddPinType(DOOR_PIN, Layer(DOOR_PIN, true), nil, { level = 45, size = 34, texture = "/esoui/art/icons/poi/poi_delve_incomplete.dds" }, tooltip)
+    end }, Layer(BOSS_PIN, false), tell)
+    HUD.Pins.Add(DOOR_PIN, { level = 45, size = 34, texture = "/esoui/art/icons/poi/poi_delve_incomplete.dds" }, Layer(DOOR_PIN, true), tell)
 end
 
 function HUD.OnBossesCommand()
     HUD.sv.bosses = not HUD.sv.bosses
     if not HUD.bossPins then return end
-    LibMapPins:RefreshPins(BOSS_PIN)
-    LibMapPins:RefreshPins(DOOR_PIN)
+    HUD.Pins.Refresh(BOSS_PIN)
+    HUD.Pins.Refresh(DOOR_PIN)
 end
 HUD.TestBosses = Bosses
 
@@ -1246,7 +1255,7 @@ local function AddShapeButton()
 end
 
 function HUD.InitMinimap()
-    -- Once everything is loaded, so that the map pin library and Destinations are there.
+    -- Once everything is loaded, so that Destinations is there.
     EM:RegisterForEvent(NAME .. "Bosses", EVENT_PLAYER_ACTIVATED, function()
         EM:UnregisterForEvent(NAME .. "Bosses", EVENT_PLAYER_ACTIVATED)
         Guarded("bossError", nil, InitBosses)()
@@ -1254,7 +1263,7 @@ function HUD.InitMinimap()
     end)
     Guarded("mapFrameError", nil, InitBorder)()
     HUD.sv.mapError, HUD.sv.mapHarvestError, HUD.sv.mapQuestError, HUD.sv.clockError, HUD.sv.coordsError = nil, nil, nil, nil, nil
-    if not HUD.sv.map or IsInGamepadPreferredMode() then return end
+    if not HUD.sv.map then return end
     map = HUD.NewPanel("Map", 390, 390, function(root)
         root:SetAnchor(TOPRIGHT, GuiRoot, TOPRIGHT, -GAP_RIGHT - (HUD.layout and HUD.layout.inset or 0), GAP_TOP)
     end)
@@ -1309,6 +1318,10 @@ function HUD.InitMinimap()
             tilesFor = nil
         end))
     end
+    HUD.OnSwitch("map", function()
+        HUD.PlacePanel(map)
+        tilesFor = nil
+    end)
     EM:RegisterForUpdate(NAME .. "Follow", 16, Guarded("mapError", NAME .. "Follow", Follow))
     EM:RegisterForUpdate(NAME .. "Pulse", 50, Guarded("mapError", NAME .. "Pulse", Pulse))
     EM:RegisterForUpdate(NAME .. "Look", 500, Guarded("mapError", NAME .. "Look", Look))

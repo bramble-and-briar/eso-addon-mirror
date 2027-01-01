@@ -132,8 +132,43 @@ local function StyleTab(tab, active)
     t[3]:SetTextureCoords(width - TAB_END_SHARE, width, 0, bottom)
 end
 
+-- The small chat of gamepad mode: the same stone and bronze. The pieces hang on the game's own
+-- background, so they come and go with it; only its colours are taken away, never its place.
+local padStyled
+local function StylePadChat()
+    local ground = ZO_GamepadTextChatBg
+    if not ground then return end
+    ground:SetCenterColor(0, 0, 0, 0)
+    ground:SetEdgeColor(0, 0, 0, 0)
+    if padStyled then return end
+    padStyled = true
+    -- On a low screen it can come up over the end of the quest page: then it covers that part.
+    ZO_GamepadTextChat:SetDrawTier(DT_HIGH)
+    local function Add(suffix, ...) return Piece(ground, "BlackmoonHeraldPadChat" .. suffix, ...) end
+    local shade = Add("Shade", "fr_flat.dds", 10, 10, { 0, 1, 0, 1 }, 0)
+    shade:SetColor(0.03, 0.028, 0.025, 0.72)
+    shade:SetAnchor(TOPLEFT, ground, TOPLEFT, 4, 4)
+    shade:SetAnchor(BOTTOMRIGHT, ground, BOTTOMRIGHT, -4, -4)
+    local panel = Add("Panel", "chat_panel.dds", 10, 10, { 0, 1, 0, 1 }, 1)
+    panel:SetAnchor(TOPLEFT, ground, TOPLEFT, 3, 3)
+    panel:SetAnchor(BOTTOMRIGHT, ground, BOTTOMRIGHT, -3, -3)
+    local wx, hy, w, h, o = 63 / 64, 66 / 128, CORNER_W, CORNER_H, OVER
+    for i, c in ipairs({ { TOPLEFT, -o, -o, 0, wx, 0, hy }, { TOPRIGHT, o, -o, wx, 0, 0, hy }, { BOTTOMLEFT, -o, o, 0, wx, hy, 0 }, { BOTTOMRIGHT, o, o, wx, 0, hy, 0 } }) do
+        Add("Corner" .. i, "chat_corner.dds", w, h, { c[4], c[5], c[6], c[7] }, 4):SetAnchor(c[1], ground, c[1], c[2], c[3])
+    end
+    local ex, ey, rail = w - o - 2, h - o - 2, 13 / 16
+    for i, r in ipairs({ { "chat_edge_h", TOPLEFT, TOPRIGHT, ex, 0, { 0, 1, 0, rail } }, { "chat_edge_h", BOTTOMLEFT, BOTTOMRIGHT, ex, 0, { 0, 1, rail, 0 } },
+        { "chat_edge_v", TOPLEFT, BOTTOMLEFT, 0, ey, { 0, rail, 0, 1 } }, { "chat_edge_v", TOPRIGHT, BOTTOMRIGHT, 0, ey, { rail, 0, 0, 1 } } }) do
+        local t = Add("Rail" .. i, r[1] .. ".dds", RAIL, RAIL, r[6], 2)
+        t:SetAnchor(r[2], ground, r[2], r[4], r[5])
+        t:SetAnchor(r[3], ground, r[3], -r[4], -r[5])
+    end
+    Add("Ornament1", "chat_top.dds", TOP_W, TOP_H, { 0, 192 / 256, 0, 24 / 32 }, 5):SetAnchor(BOTTOM, ground, TOP, 0, RAIL)
+end
+
 local function StyleChat()
-    if not HUD.sv.chat or IsInGamepadPreferredMode() then return end
+    if not HUD.sv.chat then return end
+    if not HUD.KeyboardChat() then return StylePadChat() end
     StyleWindow(ZO_ChatWindow)
     for _, container in pairs((KEYBOARD_CHAT_SYSTEM or CHAT_SYSTEM or {}).containers or {}) do
         StyleWindow(container.control) -- tabs pulled out into windows of their own
@@ -270,9 +305,13 @@ local function InTab(container, text)
 end
 
 local function SayLine(text)
-    if not broken and HUD.sv.progressTab and HUD.sv.messages and not IsInGamepadPreferredMode() and KEYBOARD_CHAT_SYSTEM then
+    if not broken and HUD.sv.progressTab and HUD.sv.messages and KEYBOARD_CHAT_SYSTEM then
         local container = tab and TabHome()
+        -- The chat of gamepad mode has no tabs. The lines wait in the tab, or are shown there as well.
+        local small = not HUD.KeyboardChat()
+        if small and HUD.sv.padLines and GAMEPAD_CHAT_SYSTEM and GAMEPAD_CHAT_SYSTEM.OnFormattedChatMessage then GAMEPAD_CHAT_SYSTEM:OnFormattedChatMessage(text, CHAT_CATEGORY_SYSTEM) end
         if container then return InTab(container, text) end
+        if small and #early >= 60 then table.remove(early, 1) end
         if not tab and #early < 60 then
             early[#early + 1] = text
             return
@@ -283,14 +322,16 @@ end
 
 local function WatchTab()
     local system, sv = KEYBOARD_CHAT_SYSTEM, HUD.sv
-    if not system or not system.loaded or system.isTransferring or IsInGamepadPreferredMode() then return end
+    if not system or not system.loaded or system.isTransferring then return end
     if not sv.progressTab or not sv.messages then return end
     if not tab then
-        tab = FindTab() or MakeTab()
+        tab = FindTab() or HUD.KeyboardChat() and MakeTab() or nil
+        if not tab then return end
         gone = 0
     end
     local container, index = TabHome()
     if not container then
+        if not HUD.KeyboardChat() then return end
         gone = gone + 1
         if gone < 3 then return end
         tab, sv.progressTab = nil, false
@@ -309,7 +350,7 @@ end
 
 -- An answer to a command goes to the tab that is open.
 function HUD.PrintInTab(text)
-    local container = tab and HUD.sv.progressTab and not IsInGamepadPreferredMode() and TabHome()
+    local container = tab and HUD.sv.progressTab and HUD.KeyboardChat() and TabHome()
     if not container or container.currentBuffer ~= tab.buffer then return false end
     InTab(container, text)
     return true
@@ -319,6 +360,11 @@ local function Flush()
     local lines = early
     early = {}
     for _, text in ipairs(lines) do CHAT_ROUTER:AddSystemMessage(text) end
+end
+
+function HUD.OnPadLinesCommand()
+    HUD.sv.padLines = not HUD.sv.padLines
+    BlackmoonHerald.Print("Blackmoon Herald: in the chat of gamepad mode the lines of the Progression tab are " .. (HUD.sv.padLines and "shown as well." or "not shown."))
 end
 
 function HUD.OnProgressTabCommand()

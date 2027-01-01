@@ -1,0 +1,14 @@
+CZ Map Styles 2
+Author: @CZminus
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+Independent non-commercial fan project for ESO. The Elder Scrolls
+fictional geography, names and marks belong to their respective owners.
+Game Science's Black Myth: Wukong served only as an artistic reference;
+Civilization VI and Minecraft serve only as artistic references.
+No extracted assets from those titles are distributed. The project is
+not affiliated with, endorsed by, or sponsored by Game Science, Firaxis,
+2K, Mojang, Microsoft, or their affiliates.
+Original illustrative assets and Lua implementation were developed
+with AI assistance by @CZminus. See README.txt for credits and details.

@@ -457,14 +457,15 @@ local function NameCell(row, place)
     if L.held == 1 then
       quality, level = KindWords(L.item, L.kind)
     end
-    return Words.Name(List.Name(row), level, quality, true, ShoppingList.Marked(L.item))
+    return Words.Name(List.Name(row), level, quality, true, ShoppingList.Marked(L.item), ShoppingList.HoldsShort(L.item))
   end
   local R, slot, item = At(row, place)
   if not R then
     return ""
   end
   local quality, level = KindWords(item, R.kind[slot])
-  return Words.Name(Items.Name(item), level, quality, BuyList.OfItem(item, 1) ~= nil, ShoppingList.Marked(item))
+  return Words.Name(Items.Name(item), level, quality, BuyList.OfItem(item, 1) ~= nil, ShoppingList.Marked(item),
+    ShoppingList.HoldsShort(item))
 end
 
 -- The icon of the kind the row's name is worded for: the listing that stands for the item.

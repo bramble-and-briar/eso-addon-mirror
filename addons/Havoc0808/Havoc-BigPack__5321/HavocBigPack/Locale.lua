@@ -36,6 +36,76 @@ function HavocBigPack.NewWorldSavedVars(var, version, namespace, defaults)
     if namespace then ZO_SavedVars:NewAccountWide(var,version,nil,{},profile,account) end
     return ZO_SavedVars:NewAccountWide(var,version,namespace,defaults,profile,account)
 end
+
+-- A physical-reference layout for Havoc's own HUD, independent of ESO's input-mode scale.
+-- Native menu and input settings are not changed. Positions remain in the original UI's units.
+local stable={}
+HavocBigPack.StableUI=stable
+local tracked,reference,current,logicalW,logicalH,pending={},nil,nil,nil,nil,false
+local function validScale(v) return type(v)=="number" and v>0 and v<10 end
+local function actualScale()
+    local v=GetUIGlobalScale()
+    return validScale(v) and v or 1
+end
+local function ratio() return reference/current end
+local function init()
+    if reference then return end
+    local profile=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,"StableUI",{})
+    current=actualScale()
+    reference=validScale(profile.referenceScale) and profile.referenceScale or current
+    profile.referenceScale=reference
+    logicalW,logicalH=GuiRoot:GetWidth()/ratio(),GuiRoot:GetHeight()/ratio()
+end
+local function apply(control,record)
+    if record.scale then control:SetScale(record.scale*ratio()) end
+    if record.point then
+        local factor=record.relative==GuiRoot and ratio() or 1
+        control:ClearAnchors()
+        control:SetAnchor(record.point,record.relative,record.relativePoint,record.x*factor,record.y*factor)
+    end
+end
+local function refresh(bounds)
+    init();current=actualScale()
+    if bounds then logicalW,logicalH=GuiRoot:GetWidth()/ratio(),GuiRoot:GetHeight()/ratio() end
+    for control,record in pairs(tracked) do apply(control,record) end
+end
+local function changed()
+    refresh(false)
+    if pending then return end
+    pending=true
+    -- Some engine builds apply the new root dimensions after the mode event.
+    zo_callLater(function() pending=false;refresh(true) end,50)
+end
+function stable.Ratio() init();return ratio() end
+function stable.Width() init();return logicalW end
+function stable.Height() init();return logicalH end
+function stable.Mouse()
+    local x,y=GetUIMousePosition();local r=stable.Ratio()
+    return x and x/r,y and y/r
+end
+function stable.Left(c) return c:GetLeft()/stable.Ratio() end
+function stable.Top(c) return c:GetTop()/stable.Ratio() end
+function stable.Center(c)
+    local x,y=c:GetCenter();local r=stable.Ratio()
+    return x and x/r,y and y/r
+end
+function stable.Create(manager,name)
+    init();local c=manager:CreateTopLevelWindow(name)
+    local record={scale=1};tracked[c]=record;apply(c,record);return c
+end
+function stable.SetScale(c,scale)
+    init();local record=tracked[c] or {};tracked[c]=record;record.scale=scale;apply(c,record)
+end
+function stable.Anchor(c,point,relative,relativePoint,x,y)
+    init();local record=tracked[c] or {};tracked[c]=record
+    record.point,record.relative,record.relativePoint,record.x,record.y=point,relative,relativePoint,x,y
+    apply(c,record)
+end
+function stable.Forget(c) tracked[c]=nil end
+for _,event in ipairs({EVENT_GAMEPAD_PREFERRED_MODE_CHANGED,EVENT_SCREEN_RESIZED,EVENT_ALL_GUI_SCREENS_RESIZED}) do
+    EM:RegisterForEvent(A.."StableUI"..tostring(event),event,changed)
+end
+
 -- Older personal imports must never populate a different megaserver.
 function HavocBigPack.IsLegacyWorld(var)
     local world, account = GetWorldName(), GetDisplayName()

@@ -50,7 +50,9 @@
 --                                    name on a listing or a sale)
 --   Colours.Conf(text, conf)         a confidence by its band: purple from 90, blue from 70, green from 40, else as
 --                                    it is
---   Colours.Marked(text, starred, listed)   a name with its marks before it, in one fixed order: the Buy List's
+--   Colours.Marked(text, starred, listed, short)   a name with its marks before it, in one fixed order: the Short
+--                                    List's green star where short (the game's own favourite star, as the Shopping List
+--                                    add-on draws it on its own rows), then the Buy List's
 --                                    gold star where starred (its listing, or its item on the Market, is on the
 --                                    Buy List), then the Shopping List's purple asterisk where listed (its item is
 --                                    on the active Shopping List); the text as it is with neither. Both marks are
@@ -78,6 +80,7 @@ local QUALITY = { [0] = "|cC3C3C3", "|cFFFFFF", GREEN, BLUE, PURPLE, "|cEECA2A",
 local STAR = "|cFFD24A*|r "
 local LISTED = PURPLE .. "*|r "      -- (the star's glyph and space, in the epic quality's purple)
 local BOTH = STAR .. LISTED
+local SHORT = "|c33FF33|t28:28:EsoUI/Art/Collections/Favorite_StarOnly.dds:inheritcolor|t|r "
 local GOLD = "|cDBC14D"
 local WEEK_S = 7 * 86400                    -- a week: a sale that old reads dim (D3 "dimmer as it grows")
 Colours.UP_S = { 86400, WEEK_S, 14 * 86400 }
@@ -197,15 +200,15 @@ function Colours.Conf(text, conf)
   return text
 end
 
-function Colours.Marked(text, starred, listed)
+function Colours.Marked(text, starred, listed, short)
   if starred and listed then
-    return BOTH .. text
+    text = BOTH .. text
   elseif starred then
-    return STAR .. text
+    text = STAR .. text
   elseif listed then
-    return LISTED .. text
+    text = LISTED .. text
   end
-  return text
+  return short and SHORT .. text or text
 end
 
 function Colours.Gold(text)

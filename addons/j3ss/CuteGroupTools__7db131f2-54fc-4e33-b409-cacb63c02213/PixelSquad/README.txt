@@ -1,4 +1,4 @@
-PIXEL SQUAD 2.1.3
+PIXEL SQUAD 2.2.0
 
 INSTALL (PC)
 1. Unzip into Documents/Elder Scrolls Online/live/AddOns so you have AddOns/PixelSquad/PixelSquad.addon
@@ -18,7 +18,7 @@ GOOD TO KNOW
 - Artaeum Group Tool uses the same sharing libraries, so ults work both ways with its users.
 - Shared ult values can take up to 3 seconds to arrive, so a groupmate's ULTED! can be a moment late. Yours is instant.
 - Controller: Settings > Pixel Squad > Move with the controller, or type /squadmove. Left stick moves, right stick resizes.
-- The frames never hide during a fight, whatever is open. "Hide while a menu is open" can be turned off to keep them up always.
+- The frames never hide during a fight, except behind the full-screen map, where they pause so it opens at full speed. "Hide while a menu is open" can be turned off to keep them up always.
 - Bars missing or something odd? Type /squadcheck and it prints what Pixel Squad sees, including the last error.
 - Turn on "Preview with a pretend group" to move and colour the frames while solo.
 

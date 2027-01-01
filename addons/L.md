@@ -326,7 +326,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibTextFilter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/LibTextFilter__1311) | sirinsidiator | PC / Mac | 1.0.7 |
 | [LibTextFormat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/saranicole1980/LibTextFormat__cec7b602-5dc0-4af0-a949-cd5483dc7329) | saranicole1980 | Console | — |
 | [LibTextFormat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thisbeaurielle/LibTextFormat__4380) | thisbeaurielle | PC / Mac | 0.1.9 |
-| [LibTimsUtilities](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim-p/LibTimsUtilities__5263) | tim-p | PC / Mac | 1.1.0 |
+| [LibTimsUtilities](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim-p/LibTimsUtilities__5263) | tim-p | PC / Mac | 1.2.0 |
 | [LibTrack](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/LibTrack__081ea199-9758-4f43-b194-ba2df6ad9562) | codeWarrior82 | Console | — |
 | [LibTrack](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/LibTrack__bd83501c-9afa-4af7-b2da-d23bd3b627ed) | codeWarrior82 | Console | — |
 | [LibTraitResearch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Delte/LibTraitResearch__deb4d4a9-52ea-4c0d-b446-dbcf31a7d437) | Delte | Console | — |

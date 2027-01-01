@@ -3,7 +3,7 @@
 -- the Buy List's round starts it). Its interface is the steps' names: its module holds nothing.
 --
 -- Its context holds what is sought and where to go on a miss:
---   context.seek = { item, kind, guildId, stack, price, ends, seller, alike, cheaper }
+--   context.seek = { item, kind, guildId, stack, price, ends, seller, alike, cheaper, gone, read }
 --                         the item and kind (facts/Items), the trader's guild, the stack, the price of the whole
 --                         stack, when it ends (seconds) and the seller's name, each nil where it is not asked for.
 --                         Whether a listing of the page is the one sought is Listings.Match's to say: the same one,
@@ -15,7 +15,15 @@
 --                         cheaper true: there, with none alike either, the cheapest of the item's kind and stack
 --                         priced under it will do (CHEAPER; the Buy List's round: a seller who took the listing down and put
 --                         it up again for less, export 160: four stations at 93K found gone, their seller's at 90K
---                         bought by hand right after, console.log 128638-128773)
+--                         bought by hand right after, console.log 128638-128773);
+--                         gone: by the game's id of a listing, true where it refused a purchase of it as already
+--                         gone: the page in hand shows it still (the game builds its results anew after a purchase
+--                         made alone, tradinghouse_browseresults_gamepad.lua:240-244), and it is passed over;
+--                         read: the identity of a search (TradingHouse.Search) whose page came and was read since the
+--                         listing was sought first: that page in hand says "gone" as the flow's own search does
+--   context.seek of a flow that looks for no one listing (the Short List's round) names what "handoff: search" sends,
+--   beside guildId: link (an item's, the facts may not know it) or search (a saved one: the game's table of it),
+--   cheapest (the cheapest for one first), page (that page of the search in hand, in place of a new search)
 --   context.missed        the name of the borrowing flow's step to go to when the trader could not be searched
 --   "handoff: look on the page"    looks for the listing on the page the trader's results hold now. Found:
 --                         context.listing = { id, price, link, stack, secondsLeft, seller, quality, name }, as
@@ -43,11 +51,12 @@
 --                         the flow goes to context.missed. So whatever the game does with it, the search is over
 --                         within ANSWER_MS and READ_MS, and a flow that searched goes on with no read of its page
 --                         still being written
--- The verdicts of a page that does not hold the listing: "not on this page" (the search has more pages), "ranged"
--- (a price or level range set at the trader may hide it), "gone" (the item's own search showed all of it, and
+-- The verdicts of a page that does not hold the listing: "not on this page" (the search has more pages, or another than
+-- its first is in hand), "ranged" (a range set at the trader that the item's search leaves standing may hide it), "gone" (the item's own search showed all of it, and
 -- capture read that page: it writes what went, from the same page), "not read" (the item's own search showed all
 -- of it, but capture did not read that page: nothing can be said gone), "not shown" (the page is of another
--- search).
+-- search, or no page is in hand: another search was begun since it came, his or another add-on's, which empties the
+-- list).
 --
 -- Signals, for the trail: "listing found" (the listing sought is on the page in hand: "handoff: look on the
 -- page"), "trader busy" ("handoff: wait for the trader" found it not yet free: an answer awaited or its cooldown)
@@ -74,21 +83,24 @@ local READ_MS = 10000           -- a page's read is a few frames' work; past thi
 -- (tradinghouse_shared.lua:529-530, 553); a whole search came back in under a second on his console (console.log
 -- 75389, 75437). One the game still holds unsent past this never went out (export 186, console.log 75467-75555).
 local SEND_MS = 3000
+-- A saved search's words are no exact name: the game's match of them may be over many items' names before it sends. Not
+-- measured on the console.
+local SAVED_SEND_MS = 8000
 
 Signal.Declare("listing found")
 Signal.Declare("trader busy")
 
 -- What the page on show says of a listing it does not hold: gone only on the page of the item's own search that
--- came and was read (context.read).
+-- came and was read (context.read, or the search its starter says was: seek.read).
 local function PageVerdict(context)
-  local _, kind, plain, _, more = TradingHouse.Search()
-  if kind ~= TradingHouse.ITEM or Items.Find(TradingHouse.Item() or "") ~= context.seek.item then
+  local search, kind, plain, page, more = TradingHouse.Search()
+  if kind ~= TradingHouse.ITEM or not TradingHouse.Held() or Items.Find(TradingHouse.Item() or "") ~= context.seek.item then
     return "not shown"
-  elseif more then
+  elseif more or page > 0 then
     return "not on this page"
   elseif not plain then
     return "ranged"
-  elseif not context.read then
+  elseif not context.read and context.seek.read ~= search then
     return "not read"
   end
   return "gone"
@@ -102,9 +114,9 @@ local function Look(seek)
   local best, bestGrade, bestApart = nil, nil, 0
   local cheaper, least, count = nil, seek.price, 0
   for slot = 1, TradingHouse.Slots() do
-    local link, stack, price, _, _, seller, secondsLeft = TradingHouse.Listing(slot)
+    local link, stack, price, _, _, seller, secondsLeft, id = TradingHouse.Listing(slot)
     local item, kind = nil, nil
-    if link then
+    if link and not (seek.gone and seek.gone[id]) then
       item, kind = Items.Find(link)
     end
     if item == seek.item then
@@ -171,6 +183,20 @@ local function Missed(context, verdict)
   return Flow.To(context.missed)
 end
 
+local function Kind(seek)
+  return seek.search and TradingHouse.SAVED or TradingHouse.ITEM
+end
+
+-- Hands the game the search, or the page, the seek names.
+local function Send(seek, link)
+  if seek.page then
+    return TradingHouse.AskPage(seek.page)
+  elseif seek.search then
+    return Search.Saved(seek.search)
+  end
+  return Search.Item(link, seek.cheapest)
+end
+
 local WAITS = { "search asked", "page came", "search failed" }
 
 Flow.Step("handoff: search", function(flow, context, signal, first, why, ...)
@@ -178,14 +204,14 @@ Flow.Step("handoff: search", function(flow, context, signal, first, why, ...)
   if signal == nil then
     local seek = context.seek
     context.scanStopped = context.scanStopped or Scan.Running() ~= nil
-    context.verdict, context.link, context.came, context.read = nil, Items.Link(seek.item, seek.kind), nil, false
-    local handed = Search.Item(context.link)
-    if not handed then
+    context.verdict, context.came, context.read = nil, nil, false
+    context.link = not seek.search and (seek.link or Items.Link(seek.item, seek.kind)) or nil
+    if not Send(seek, context.link) then
       context.verdict = "refused"
       return Flow.To(context.missed)
     end
     context.searched, context.searchSent, context.handedAt = true, false, now
-    return Flow.Wait(SEND_MS, WAITS[1], WAITS[2], WAITS[3])
+    return Flow.Wait(seek.search and SAVED_SEND_MS or SEND_MS, WAITS[1], WAITS[2], WAITS[3])
   end
   if context.came then
     -- (its page came: the next step waits for capture's read of it to be over, READ_MS from its coming)
@@ -196,8 +222,9 @@ Flow.Step("handoff: search", function(flow, context, signal, first, why, ...)
     end
     return Flow.Wait(context.readBy - now, "search read", "search not read")
   end
-  local search, kind = TradingHouse.Search()
-  if signal == "page came" and kind == TradingHouse.ITEM and TradingHouse.Item() == context.link then
+  local search, kind, _, page = TradingHouse.Search()
+  local asked = Kind(context.seek)
+  if signal == "page came" and kind == asked and TradingHouse.Item() == context.link and page == (context.seek.page or 0) then
     local reading = Search.Reading(search)
     if not reading then
       return Flow.NEXT          -- (capture, which heard the page first, reads it not)
@@ -208,11 +235,11 @@ Flow.Step("handoff: search", function(flow, context, signal, first, why, ...)
     return Flow.Wait(READ_MS, "search read", "search not read")
   elseif signal == "search failed" then
     return Missed(context, why == "timed out" and "no answer" or why)
-  elseif signal == "search asked" and why == TradingHouse.ITEM then
+  elseif signal == "search asked" and why == asked then
     context.searchSent = true
   elseif signal == Flow.TIMEOUT and not context.searchSent then
     -- (held unsent past SEND_MS: taken back, so that it never goes out after the flow has gone on)
-    TradingHouse.Withdraw(TradingHouse.ITEM)
+    TradingHouse.Withdraw(asked)
     return Missed(context, "not sent")
   elseif now >= context.handedAt + ANSWER_MS then
     return Missed(context, "no answer")

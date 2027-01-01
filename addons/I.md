@@ -93,7 +93,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Inventory 2.0](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/blekays/Inventory-2.0__5009) | blekays | PC / Mac | 1.0.6 |
 | [Inventory Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zsban/Inventory-Assistant__2015) | zsban | PC / Mac | 1.21.261002-beta |
 | [Inventory Bank Sort](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/rlinosaur/Inventory-Bank-Sort__3344) | rlinosaur | PC / Mac | 1.2 |
-| [Inventory Companion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim-p/Inventory-Companion__4997) | tim-p | PC / Mac | 1.11.1 |
+| [Inventory Companion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim-p/Inventory-Companion__4997) | tim-p | PC / Mac | 1.11.2 |
 | [Inventory Extensions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Panicida/Inventory-Extensions__2801) | Panicida | PC / Mac | 1.0.0 |
 | [Inventory Grid View](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DunkleMaterie/Inventory-Grid-View__2227) | DunkleMaterie | PC / Mac | 2.0.9.2c |
 | [Inventory Grid View Skin: Abyss](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/vixion/Inventory-Grid-View-Skin-Abyss__900) | vixion | PC / Mac | 1 |
@@ -111,7 +111,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Inventory Grid View Vanilla Skin](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Nolan-Kotulan/Inventory-Grid-View-Vanilla-Skin__966) | Nolan Kotulan | PC / Mac | 1.0.4 |
 | [Inventory Insight](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/Inventory-Insight__731) | manavortex | PC / Mac | 3.93 |
 | [Inventory Item Borders (for Update 6)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Garkin/Inventory-Item-Borders-for-Update-6__626) | Garkin | PC / Mac | 1.4 |
-| [Inventory Reforged](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Inventory-Reforged__5151) | atharti | PC / Mac | 1.3 |
+| [Inventory Reforged](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Inventory-Reforged__5151) | atharti | PC / Mac | 1.4 |
 | [Inventory Space Display](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/L8Knight/Inventory-Space-Display__222) | L8Knight | PC / Mac | 1.7 |
 | [Inventory Space Warning](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Pachvara/Inventory-Space-Warning__3674) | Pachvara | PC / Mac | 0.4 |
 | [InventoryManager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/iwontsay/InventoryManager__1642) | iwontsay | PC / Mac | 2.5.2 |

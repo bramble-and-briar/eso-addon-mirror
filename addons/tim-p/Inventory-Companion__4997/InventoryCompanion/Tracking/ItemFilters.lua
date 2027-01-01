@@ -118,7 +118,7 @@ end
 local function ReportUnavailable(key, detail)
     if not reportedUnavailable[key] then
         reportedUnavailable[key] = true
-        this.Utils.UserWarning("Item filter prerequisite unavailable: " .. detail
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Item filter prerequisite unavailable: " .. detail
             .. ". Matching may omit items for safety.")
     end
 end

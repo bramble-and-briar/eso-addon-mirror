@@ -361,7 +361,7 @@ local function InitializeCurrencyPanelPreferences()
 end
 
 local function FormatResourceValue(amount, cap)
-    local formattedAmount = this.Utils.FormatBigNumber(amount)
+    local formattedAmount = LibTimsUtilities.Text.FormatBigNumber(amount)
     if type(cap) == "number" and cap > 0 then
         local percent = math.floor(amount / cap * 100 + 0.5)
         return string.format("%s (%d%%)", formattedAmount, percent)
@@ -1015,7 +1015,7 @@ end
 -- forcedLevel ("normal", "warning" or "danger") overrides the thresholds; the debug demo uses it.
 function this.FormatCappedBalance(currencyType, amount, cap, abbreviated, forcedLevel)
     local function FormatAmount(value)
-        return abbreviated and this.Utils.FormatBigNumber(value) or tostring(value)
+        return abbreviated and LibTimsUtilities.Text.FormatBigNumber(value) or tostring(value)
     end
     local percent = cap > 0 and amount / cap or 0
     local text = string.format("%s/%s (%d%%)", FormatAmount(amount), FormatAmount(cap), zo_floor(percent * 100))
@@ -1043,7 +1043,7 @@ end
 
 local function FormatCurrencyBalances(currencyType, balances, abbreviated, forcedLevel)
     local function FormatAmount(amount)
-        return abbreviated and this.Utils.FormatBigNumber(amount) or tostring(amount)
+        return abbreviated and LibTimsUtilities.Text.FormatBigNumber(amount) or tostring(amount)
     end
 
     if GetCurrencyPlayerStoredLocation(currencyType) == CURRENCY_LOCATION_ACCOUNT then
@@ -1074,7 +1074,7 @@ local function SendBalanceWarning(chatText, hudText, chat, hud)
     assert(type(chat) == "boolean" and type(hud) == "boolean",
         "Balance notification destinations must be boolean")
     if not chat and not hud then return false end
-    this.Utils.UserWarning(chat and chatText or nil, hud and hudText or nil, true)
+    LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, chat and chatText or nil, hud and hudText or nil, true)
     return true
 end
 
@@ -1082,7 +1082,7 @@ local function ShowCurrencyNotification(currencyType, delta, balances, forcedLev
     local currencyName = GetCurrencyName(currencyType, false, false)
     local header = this.FormatCurrencyChangeHeader(currencyType, delta > 0 and "gain" or "spend")
     local exactChange = tostring(math.abs(delta))
-    local abbreviatedChange = this.Utils.FormatBigNumber(math.abs(delta))
+    local abbreviatedChange = LibTimsUtilities.Text.FormatBigNumber(math.abs(delta))
     local exactBalances = FormatCurrencyBalances(currencyType, balances, false, forcedLevel)
     local abbreviatedBalances = FormatCurrencyBalances(currencyType, balances, true, forcedLevel)
     local direction = delta > 0 and "Gained" or "Spent"
@@ -1113,7 +1113,7 @@ local function ShowCurrencyTransfer(currencyType, reason, amount, balances, chat
         string.format(
             "%s Transferred %s %s from %s to %s. You now have %s",
             header,
-            this.Utils.FormatBigNumber(amount),
+            LibTimsUtilities.Text.FormatBigNumber(amount),
             currencyName,
             fromLocation,
             toLocation,
@@ -2056,7 +2056,7 @@ function this.RefreshCurrencyPanel()
             cell.icon:SetTexture(entry.texture or "")
             cell.icon:SetTextureCoords(0, 1, 0, 1)
         else
-            this.IconPicker.SetSummaryTexture(cell.icon, entry.texture or "")
+            LibTimsUtilities.IconPicker.SetSummaryTexture(cell.icon, entry.texture or "")
         end
         if entry.iconColor then cell.icon:SetColor(unpack(entry.iconColor))
         else cell.icon:SetColor(1, 1, 1, 1) end

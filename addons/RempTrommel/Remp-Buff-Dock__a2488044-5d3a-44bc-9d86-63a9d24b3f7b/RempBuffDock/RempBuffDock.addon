@@ -1,0 +1,9 @@
+## Title: Remp Buff Dock 0.1.6
+## Author: RempTrommel
+## Version: 0.1.6
+## AddOnVersion: 106
+## APIVersion: 101051
+## Description: 指定したバフのアイコンと残り時間を表示します。
+## SavedVariables: RempBuffDockSaved
+
+RempBuffDock.lua

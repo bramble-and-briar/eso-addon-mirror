@@ -2,12 +2,16 @@
 --todo
 --add map pins for doors at keeps in cyrodiil
 --maybe add shalks and other armour debuffs
---shattered rocks, arcanist stun and maybe others
+--arcanist stun and maybe others
 
-appName = "CyroAlerts"
+appStart = appStart or {}
+appStart.functions = appStart.functions or {}
+local functions = appStart.functions
 
-appStart = {}
-appStart.appVersion = 1  -- bump this on each update
+appStart.appName = "CyroAlerts"
+appStart.appVersion = 2  -- bump this on each update
+appStart.name = "Cyrodiil Alerts"
+appStart.info = "What's New:\nAdded Notification when you are targeted by Petrified, Fossilize or Shattered Rocks, enabled by default.\nYou only get 1 second to Roll Dodge so be quick XD"
 appStart.isVamp = false
 appStart.vampStage = 0
 appStart.loaded = false
@@ -21,6 +25,12 @@ appStart.hammerPinsName = "CyroHammerPins"
 appStart.LMP = LibMapPins
 appStart.isMenuOpen = false
 
+appStart.stunIds = {
+    [29037] = "Petrify",
+    [32685] = "Fossilize",
+    [32678] = "Shattering Rocks",
+}
+
 appStart.defaults = {
     alertsEnabled = true,
     alertStatusEnabled = true,
@@ -29,12 +39,15 @@ appStart.defaults = {
     trackVampireStage = true,
     trackCorrosive = true,
     trackOnslaught = true,
+    trackDkstun = true,
     yAxisText = 0,
     xAxisText = 1380,
     yAxisTextCorro = 210,
-    xAxisTextCorro = 640,
+    xAxisTextCorro = 0,
     yAxisTextOnslaught = 270,
-    xAxisTextOnslaught = 640,
+    xAxisTextOnslaught = 0,
+    yAxisTextDkstun = 330,
+    xAxisTextDkstun = 0,
     showWellMapPins = false,
     showHammerMapPins = false,
     lastSeenVersion = 0
@@ -53,12 +66,12 @@ end
 function appStart.OnAddOnLoaded(event, name)
 
     --if add-on loaded was not this add-on quit
-    if name ~= appName then
+    if name ~= appStart.appName then
         return
     end
 
     --unregister for notifications of add-on loaded
-    EVENT_MANAGER:UnregisterForEvent(appName, EVENT_ADD_ON_LOADED)
+    EVENT_MANAGER:UnregisterForEvent(appStart.appName, EVENT_ADD_ON_LOADED)
 
     --load saved variables
     appStart.savedVariables = ZO_SavedVars:NewCharacterIdSettings("cyrodiilAlertsSavedVariables", 1, "Settings", appStart.defaults, GetUnitName("player"))
@@ -76,11 +89,13 @@ function appStart.OnAddOnLoaded(event, name)
     cyroText:SetMovable(true)
     combatStateText:SetMovable(true)
     vampText:SetMovable(true)
-    corrosiveText:SetMovable(true)
-    onslaughtText:SetMovable(true)
+    corrosiveTextLabel:SetMovable(true)
+    onslaughtTextLabel:SetMovable(true)
+    dkstunTextLabel:SetMovable(true)
     functions.setAnchor(appStart.savedVariables.xAxisText, appStart.savedVariables.yAxisText)
     functions.setAnchorCorro(appStart.savedVariables.xAxisTextCorro, appStart.savedVariables.yAxisTextCorro)
     functions.setAnchorOnslaught(appStart.savedVariables.xAxisTextOnslaught, appStart.savedVariables.yAxisTextOnslaught)
+    functions.setAnchorDkstun(appStart.savedVariables.xAxisTextDkstun, appStart.savedVariables.yAxisTextDkstun)
 
     --setup alerts active text
     cyroTextLabel:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_36)|soft-shadow-thick")
@@ -101,7 +116,7 @@ function appStart.OnAddOnLoaded(event, name)
     combatStateTextLabel:SetText("Not in Combat")
     if appStart.savedVariables.combatState then
         --register for combat state notifications
-        EVENT_MANAGER:RegisterForEvent(appName, EVENT_PLAYER_COMBAT_STATE, functions.combatStatusChanged)
+        EVENT_MANAGER:RegisterForEvent(appStart.appName, EVENT_PLAYER_COMBAT_STATE, functions.combatStatusChanged)
     else
         combatStateTextLabel:SetHidden(true)
     end
@@ -125,8 +140,8 @@ function appStart.OnAddOnLoaded(event, name)
 
     --register for combat event alerts, for dk corrosive
     if appStart.savedVariables.trackCorrosive then
-        EVENT_MANAGER:RegisterForEvent(appName, EVENT_COMBAT_EVENT, functions.combatAlert)
-        EVENT_MANAGER:AddFilterForEvent(appName, EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, appStart.corrosiveID)
+        EVENT_MANAGER:RegisterForEvent(appStart.appName, EVENT_COMBAT_EVENT, functions.combatAlert)
+        EVENT_MANAGER:AddFilterForEvent(appStart.appName, EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, appStart.corrosiveID)
     end
 
     --setup onslaught alert text
@@ -142,8 +157,25 @@ function appStart.OnAddOnLoaded(event, name)
         EVENT_MANAGER:AddFilterForEvent("onslaughtAlert", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, appStart.onslaughtID)
     end
 
+    --setup dk stun alert text
+    dkstunTextLabel:SetFont("$(GAMEPAD_MEDIUM_FONT)|$(GP_61)|soft-shadow-thick")
+    dkstunTextLabel:SetHidden(true)
+    local preTextDk = "|cFF0000Alert |r "
+    local iconTextDk = zo_iconTextFormat("esoui/art/icons/ability_dragonknight_014.dds", 60, 60, " ")
+    dkstunTextLabel:SetText(iconTextDk .. preTextDk .. "Stun Incoming- DODGE!")
+
+    --register for combat event alerts, for dk stuns
+    if appStart.savedVariables.trackDkstun then
+        for abilityId in pairs(appStart.stunIds) do
+            local eventName = appStart.appName .. "_combat_" .. abilityId
+            EVENT_MANAGER:RegisterForEvent(eventName, EVENT_COMBAT_EVENT, functions.onPetrifyDebuff)
+            EVENT_MANAGER:AddFilterForEvent(eventName, EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, abilityId)
+            EVENT_MANAGER:AddFilterForEvent(eventName, EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+        end
+    end
+
     --register for zone change notifications, leaving this always active
-    EVENT_MANAGER:RegisterForEvent(appName, EVENT_PLAYER_ACTIVATED, functions.zoneChanged)
+    EVENT_MANAGER:RegisterForEvent(appStart.appName, EVENT_PLAYER_ACTIVATED, functions.zoneChanged)
 
     --setup map pins for ayleid wells
     functions.registerPins()
@@ -177,4 +209,4 @@ function appStart.OnAddOnLoaded(event, name)
 end
 
 --register for notification that an addon has been loaded
-EVENT_MANAGER:RegisterForEvent(appName, EVENT_ADD_ON_LOADED, appStart.OnAddOnLoaded)
+EVENT_MANAGER:RegisterForEvent(appStart.appName, EVENT_ADD_ON_LOADED, appStart.OnAddOnLoaded)

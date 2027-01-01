@@ -1,15 +1,19 @@
 ## Title: Pixel Group Buffs
 ## Description: 32-bit pixel cooldown bars showing which group members have your chosen buffs, and for how long.
-## Version: 2.1.0
-## AddOnVersion: 210
+## Version: 3.1.0
+## AddOnVersion: 310
 ## APIVersion: 101051 101052
 ## SavedVariables: PixelGroupBuffs_SV
 ## OptionalDependsOn: LibHarvensAddonSettings
 
 Buffs.lua
 Font.lua
+Themes.lua
 Pixel.lua
 Tracker.lua
+Build.lua
 Panels.lua
+Effects.lua
+Move.lua
 Settings.lua
 PixelGroupBuffs.lua

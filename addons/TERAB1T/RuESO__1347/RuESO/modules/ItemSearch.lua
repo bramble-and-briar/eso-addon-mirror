@@ -103,13 +103,11 @@ local function GetPrimaryKeys(descriptor)
 end
 
 -- Adds bag/slot pairs whose English item name contains the query.
-local function AddEnglishMatches(manager, taskId)
-    local context, filterTarget = manager:GetInProgressTaskInfoById(taskId)
-    if filterTarget ~= BACKGROUND_LIST_FILTER_TARGET_BAG_SLOT then
+local function AddEnglishMatches(contextSearch, filterTarget)
+    if filterTarget ~= BACKGROUND_LIST_FILTER_TARGET_BAG_SLOT or not RuESO:GetOption(OPTION.ITEM_SEARCH) then
         return
     end
-    local contextSearch = manager.contextSearches[context]
-    local descriptor = contextSearch and contextSearch.filterTargetDescriptors[filterTarget]
+    local descriptor = contextSearch.filterTargetDescriptors[filterTarget]
     if not descriptor then
         return
     end
@@ -146,16 +144,5 @@ local function AddEnglishMatches(manager, taskId)
 end
 
 function ItemSearch:Install()
-    -- The native merge always runs: without it the search task never
-    -- completes and the search hangs. Our error is raised after it.
-    Hooks.Wrap(TEXT_SEARCH_MANAGER, "OnBackgroundListFilterComplete", function(original, self, taskId, ...)
-        local ok, err = true, nil
-        if RuESO:GetOption(OPTION.ITEM_SEARCH) then
-            ok, err = Hooks.ProtectedCall(AddEnglishMatches, self, taskId)
-        end
-        original(self, taskId, ...)
-        if not ok then
-            error(err, 0)
-        end
-    end)
+    Hooks.BeforeSearchMerge(AddEnglishMatches)
 end

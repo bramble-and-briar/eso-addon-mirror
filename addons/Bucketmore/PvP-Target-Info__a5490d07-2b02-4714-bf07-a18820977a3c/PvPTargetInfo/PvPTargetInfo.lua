@@ -389,7 +389,7 @@ local PTI = PvPTargetInfo
 --   ・設定画面を 基本/検知/表示の残し方/パネル/詳細設定 の順に整理(設定キーは変更なし)。
 --   ・決闘中の相手(GetDuelInfo)を敵として扱う(任意変更・PS5実機未検証)。
 PTI.name = "PvPTargetInfo"
-PTI.version = "2.7.1"
+PTI.version = "2.7.2"
 
 -- v2.5.1: 「プレビュー表示」判定の共通関数。手動のプレビュー表示(sv.previewMode)がONの間、
 -- または設定画面を開いている間(PTI.UI.settingsOpen。保存はしない一時フラグ)はtrue。
@@ -571,13 +571,13 @@ local function PrintHelp()
     -- 開始と誤認され、以降が欠落する)。ESOのチャットで"|"を文字として
     -- そのまま表示するには"||"(2つ重ねる)必要があるため、区切りに使う
     -- 全ての"|"を"||"に修正した。
-    d("|c55CCFF[PvPTargetInfo]|r コマンド一覧: (対象は buff=UI①重要バフ / debuff=UI②重要デバフ / proc=UI③Condition)")
+    d("|c55CCFF[PvPTargetInfo]|r コマンド一覧: (対象は buff=UI①重要バフ / debuff=UI②重要デバフ / proc=UI③Condition / cd=UI④Proc CD)")
     d("  /pti move <buff||debuff||proc||cd> up||down||left||right [px] - パネルを移動 (既定10px)")
     d("  /pti pos <buff||debuff||proc||cd> <x> <y>                   - パネルの位置を絶対座標で指定")
     d("  /pti scale <buff||debuff||proc||cd> <倍率>                  - パネルの拡大縮小 (例: 1.2)")
     d("  /pti fontsize <buff||debuff||proc||cd> <10〜32>              - 文字サイズを変更")
     d("  /pti maxrows <buff||debuff||proc||cd> <1〜10>                - 最大表示件数を変更(省略で現在値を表示)")
-    d("  /pti resetpos <buff||debuff||proc||all>                  - 位置・大きさをリセット")
+    d("  /pti resetpos <buff||debuff||proc||cd||all>              - 位置・大きさをリセット")
     d("  /pti <buff||debuff||proc||cd> on||off                        - 個別のパネル表示を切替")
     d("  /pti hold <秒>                                        - ターゲット解除後にパネルを保持する秒数")
     d("  /pti enemy                                           - 現在のターゲットの敵味方判定の診断表示")

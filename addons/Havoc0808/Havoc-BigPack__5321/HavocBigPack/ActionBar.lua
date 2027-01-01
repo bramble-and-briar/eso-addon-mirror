@@ -6,6 +6,7 @@ local ADDON="HavocBigPack"
 local EM,WM=EVENT_MANAGER,WINDOW_MANAGER
 local settings,root,dragGrip,quick,ultimate,companion,rows,drag,previousNativeAlpha
 local width,height=0,0
+local bindingLabels={}
 local nativeParts,suppressNative={},false
 local nextBuffScan,cruxCount=0,0
 local buffById,buffByName,stackMeta={},{},{}
@@ -14,7 +15,7 @@ local GOLD={.94,.76,.39,1}
 local DIM={.42,.26,.13,.95}
 local function clamp(n,a,b) return math.max(a,math.min(b,n)) end
 local function rect(c,p,x,y,w,h)
-    c:ClearAnchors();c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y);c:SetDimensions(w,h)
+    c:ClearAnchors();if p==GuiRoot then HavocBigPack.StableUI.Anchor(c,TOPLEFT,p,TOPLEFT,x,y) else c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y) end;c:SetDimensions(w,h)
 end
 local function backdrop(p,body)
     local c=WM:CreateControl(nil,p,CT_BACKDROP)
@@ -22,7 +23,7 @@ local function backdrop(p,body)
     c:SetEdgeColor(unpack(GOLD));c:SetMouseEnabled(false)
     return c
 end
-local function cell(key,isUltimate)
+local function cell(key,isUltimate,bindingAction,gamepadAction)
     local frame=backdrop(root,{.095,.018,.024,.98})
     local icon=WM:CreateControl(nil,frame,CT_TEXTURE)
     icon:SetAnchor(TOPLEFT,frame,TOPLEFT,2,2);icon:SetAnchor(BOTTOMRIGHT,frame,BOTTOMRIGHT,-2,-2)
@@ -36,9 +37,15 @@ local function cell(key,isUltimate)
     local edge=backdrop(frame,{1,.16,.18,.95});edge:SetEdgeColor(0,0,0,0);edge:SetDrawLayer(DL_OVERLAY);edge:SetDrawLevel(2);edge:SetHidden(true)
     local stack=WM:CreateControl(nil,frame,CT_LABEL)
     stack:SetAnchor(TOPRIGHT,frame,TOPRIGHT,key=="Q" and -4 or -9,key=="Q" and 3 or 2);stack:SetDimensions(27,22);stack:SetFont("$(BOLD_FONT)|20|soft-shadow-thick");stack:SetVerticalAlignment(TEXT_ALIGN_CENTER);stack:SetHorizontalAlignment(TEXT_ALIGN_RIGHT);stack:SetColor(1,.82,.39,1);stack:SetMouseEnabled(false);stack:SetDrawLayer(DL_OVERLAY);stack:SetDrawLevel(4);stack:SetHidden(true)
-    if key then
+    if bindingAction then
         local keyLabel=WM:CreateControl(nil,frame,CT_LABEL)
-        keyLabel:SetAnchor(BOTTOMLEFT,frame,BOTTOMLEFT,3,-2);keyLabel:SetDimensions(25,18);keyLabel:SetFont("ZoFontGameBold");keyLabel:SetText(key);keyLabel:SetColor(.98,.85,.53,1);keyLabel:SetDrawLayer(DL_OVERLAY);keyLabel:SetDrawLevel(5);keyLabel:SetMouseEnabled(false)
+        keyLabel:SetAnchor(BOTTOMLEFT,frame,TOPLEFT,0,-1)
+        keyLabel:SetAnchor(BOTTOMRIGHT,frame,TOPRIGHT,0,-1)
+        keyLabel:SetHeight(17);keyLabel:SetFont("$(BOLD_FONT)|14|soft-shadow-thick")
+        keyLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER);keyLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        keyLabel:SetColor(.98,.85,.53,1);keyLabel:SetDrawLayer(DL_OVERLAY);keyLabel:SetDrawLevel(5)
+        keyLabel:SetMouseEnabled(false);keyLabel:SetHidden(true)
+        bindingLabels[#bindingLabels+1]={label=keyLabel,action=bindingAction,gamepad=gamepadAction}
     end
     local charge,chargeFill,chargeBg
     if isUltimate then
@@ -58,32 +65,52 @@ local function cell(key,isUltimate)
     end
     return {frame=frame,icon=icon,shade=shade,timer=timer,edge=edge,stack=stack,peak=0,charge=charge,chargeBg=chargeBg,chargeFill=chargeFill}
 end
+-- ESO's own binding helper resolves the current key, mouse button and modifiers.
+-- Recompute only on binding/input events, not during the 60ms ability timer.
+local function refreshBindings()
+    local visible=settings.showBindings~=false
+    local gamepad=ZO_Keybindings_ShouldUseGamepadAction()
+    for _,entry in ipairs(bindingLabels) do
+        local value
+        if visible then
+            local texture=gamepad and KEYBIND_TEXTURE_OPTIONS_EMBED_MARKUP or KEYBIND_TEXTURE_OPTIONS_NONE
+            if gamepad and entry.gamepad then
+                value=ZO_Keybindings_GetHighestPriorityBindingStringFromAction(entry.gamepad,KEYBIND_TEXT_OPTIONS_ABBREVIATED_NAME,texture,nil,nil,70)
+            end
+            if not value or value=="" then
+                value=ZO_Keybindings_GetHighestPriorityBindingStringFromAction(entry.action,KEYBIND_TEXT_OPTIONS_ABBREVIATED_NAME,texture,nil,nil,70)
+            end
+        end
+        entry.label:SetText(value or "")
+        entry.label:SetHidden(not visible or not value or value=="")
+    end
+end
 local function position()
     local scale=clamp(settings.scale,70,250)/100
-    local sw,sh=GuiRoot:GetWidth(),GuiRoot:GetHeight()
+    local sw,sh=HavocBigPack.StableUI.Width(),HavocBigPack.StableUI.Height()
     local w,h=width*scale,height*scale
     local x=settings.x or (sw-w)/2
     local y=settings.y or (sh-h-22)
     x=clamp(x,0,math.max(0,sw-w));y=clamp(y,0,math.max(0,sh-h))
-    root:ClearAnchors();root:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,x,y);root:SetScale(scale)
+    root:ClearAnchors();HavocBigPack.StableUI.Anchor(root,TOPLEFT,GuiRoot,TOPLEFT,x,y);HavocBigPack.StableUI.SetScale(root,scale)
     root:SetDimensions(width,height)
     settings.x,settings.y=x,y
 end
 local function layout()
     local size,gap=47,2
     local side=64
-    local y=0
+    local y=settings.showBindings~=false and 19 or 0
     local gx=side+7
     local totalHeight=2*size+gap
     quick.logicalSize=side;ultimate.logicalSize=side;companion.logicalSize=side
-    rect(quick.frame,root,0,(totalHeight-side)/2,side,side)
+    rect(quick.frame,root,0,y+(totalHeight-side)/2,side,side)
     for n,row in ipairs(rows) do
         for i,c in ipairs(row) do c.logicalSize=size;rect(c.frame,root,gx+(i-1)*(size+gap),y+(n-1)*(size+gap),size,size) end
     end
     local rx=gx+5*(size+gap)+5
-    rect(ultimate.frame,root,rx,(totalHeight-side)/2,side,side)
-    rect(companion.frame,root,rx+side+6,(totalHeight-side)/2,side,side)
-    width=rx+2*side+6;height=totalHeight
+    rect(ultimate.frame,root,rx,y+(totalHeight-side)/2,side,side)
+    rect(companion.frame,root,rx+side+6,y+(totalHeight-side)/2,side,side)
+    width=rx+2*side+6;height=totalHeight+y
     dragGrip:ClearAnchors();dragGrip:SetAnchor(TOPLEFT,root,TOPLEFT,-4,-27)
     dragGrip:SetAnchor(TOPRIGHT,root,TOPRIGHT,4,-27);dragGrip:SetHeight(24)
     position()
@@ -299,13 +326,21 @@ end
 local function loaded(_,name)
     if name~=ADDON then return end
     EM:UnregisterForEvent(ADDON.."ActionBar",EVENT_ADD_ON_LOADED)
-    settings=HavocBigPack.NewWorldSavedVars("HavocBigPackBarSettings",1,nil,{scale=100,enabled=true})
-    root=WM:CreateTopLevelWindow(ADDON.."DualBar")
+    settings=HavocBigPack.NewWorldSavedVars("HavocBigPackBarSettings",1,nil,{scale=100,enabled=true,showBindings=true})
+    root=HavocBigPack.StableUI.Create(WM,ADDON.."DualBar")
     root:SetMouseEnabled(false);root:SetHidden(true)
     root:SetDrawLayer(DL_OVERLAY)
-    quick=cell("Q");ultimate=cell("R",true);companion=cell(nil,true)
+    quick=cell("Q",false,"ACTION_BUTTON_9","GAMEPAD_ACTION_BUTTON_9")
+    ultimate=cell("R",true,"ACTION_BUTTON_"..(ACTION_BAR_ULTIMATE_SLOT_INDEX+1),"GAMEPAD_ACTION_BUTTON_"..(ACTION_BAR_ULTIMATE_SLOT_INDEX+1))
+    companion=cell(nil,true,"COMMAND_PET","COMMAND_PET")
     rows={{},{}}
-    for _,row in ipairs(rows) do for i=1,5 do row[i]=cell() end end
+    -- Both weapon bars use the same five bindings; one row of labels avoids duplication.
+    for n,row in ipairs(rows) do
+        for i=1,5 do
+            local action=n==1 and "ACTION_BUTTON_"..(i+2) or nil
+            row[i]=cell(nil,false,action,action and "GAMEPAD_"..action or nil)
+        end
+    end
     dragGrip=backdrop(root,{.14,.026,.032,.97})
     local title=WM:CreateControl(nil,dragGrip,CT_LABEL)
     title:SetAnchorFill(dragGrip);title:SetFont("ZoFontGameSmall");title:SetColor(unpack(GOLD))
@@ -314,11 +349,11 @@ local function loaded(_,name)
     dragGrip:SetHidden(true)
     dragGrip:SetHandler("OnMouseDown",function(_,key)
         if key~=MOUSE_BUTTON_INDEX_LEFT then return end
-        local mx,my=GetUIMousePosition()
-        drag={dx=mx-root:GetLeft(),dy=my-root:GetTop()}
+        local mx,my=HavocBigPack.StableUI.Mouse()
+        drag={dx=mx-HavocBigPack.StableUI.Left(root),dy=my-HavocBigPack.StableUI.Top(root)}
         dragGrip:SetHandler("OnUpdate",function()
-            if not drag then return end
-            local x,y=GetUIMousePosition()
+            if not drag or IsInGamepadPreferredMode() then return end
+            local x,y=HavocBigPack.StableUI.Mouse()
             settings.x,settings.y=x-drag.dx,y-drag.dy;position()
         end)
     end)
@@ -326,10 +361,16 @@ local function loaded(_,name)
     dragGrip:SetHandler("OnMouseWheel",function(_,delta) settings.scale=clamp(settings.scale+(delta>0 and 5 or -5),70,250);position() end)
     EM:RegisterForEvent(ADDON.."BarDrag",EVENT_GLOBAL_MOUSE_UP,function(_,key) if key==MOUSE_BUTTON_INDEX_LEFT then stopDrag() end end)
     layout()
+    refreshBindings()
+    for i,event in ipairs({EVENT_KEYBINDING_SET,EVENT_KEYBINDING_CLEARED,EVENT_KEYBINDINGS_LOADED,EVENT_GAMEPAD_PREFERRED_MODE_CHANGED,EVENT_INPUT_TYPE_CHANGED,EVENT_KEYBIND_DISPLAY_MODE_CHANGED}) do
+        EM:RegisterForEvent(ADDON.."BarBinding"..i,event,refreshBindings)
+    end
     SLASH_COMMANDS["/havocbigpackbar"]=function(arg)
         local n=tonumber(arg)
         if n then settings.scale=clamp(n,70,250);position()
         elseif arg=="reset" then settings.x=nil;settings.y=nil;settings.scale=100;position()
+        elseif arg=="tastenan" then settings.showBindings=true;layout();refreshBindings()
+        elseif arg=="tastenaus" then settings.showBindings=false;layout();refreshBindings()
         elseif arg=="aus" then settings.enabled=false
         elseif arg=="an" then settings.enabled=true
         else SetGameCameraUIMode(true) end

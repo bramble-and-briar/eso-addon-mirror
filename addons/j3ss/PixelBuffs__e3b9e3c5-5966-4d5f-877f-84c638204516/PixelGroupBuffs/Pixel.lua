@@ -5,13 +5,20 @@ local Pixel = {}
 PGB.Pixel = Pixel
 
 local ART = "PixelGroupBuffs/art/"
-local FONT = PGB.FONT
-local GLYPHS = {}
-for i = 1, #FONT.order do
-    local x, y, w = ((i - 1) % 12) * 40, math.floor((i - 1) / 12) * 48, FONT.widths[i]
-    GLYPHS[FONT.order:sub(i, i)] = { w = w, x / 512, (x + (w + 2) * 4) / 512, y / 512, (y + 44) / 512 }
+-- Every font picture uses the same grid: 10 letters a row, 12 x 13 pixels each.
+local FONTS = {}
+for _, font in ipairs(PGB.FONTS) do
+    font.file, font.glyphs = "font_" .. font.key .. ".dds", {}
+    for i = 1, #PGB.FONT_ORDER do
+        local x, y, w = ((i - 1) % 10) * 48, math.floor((i - 1) / 10) * 52, font.widths[i]
+        font.glyphs[PGB.FONT_ORDER:sub(i, i)] = { w = w, x / 512, (x + (w + 2) * 4) / 512, y / 512, (y + 52) / 512 }
+    end
+    FONTS[font.key] = font
 end
-local SPACE = 3
+
+function Pixel.Font(key)
+    return FONTS[key] or FONTS.bold
+end
 
 -- Common accented letters, so character names stay readable.
 local PLAIN = {}
@@ -59,24 +66,29 @@ function Pixel.NewText(parent, level)
     return setmetatable({ control = control, level = level, chars = {}, shown = 0 }, Text)
 end
 
-function Pixel.Width(text)
+function Pixel.Width(text, font)
+    font = Pixel.Font(font)
     local width = 0
     for i = 1, #text do
-        local glyph = GLYPHS[text:sub(i, i)]
-        width = width + (glyph and glyph.w or SPACE) + 1
+        local glyph = font.glyphs[text:sub(i, i)]
+        width = width + (glyph and glyph.w or font.space) + 1
     end
     return width
 end
 
 -- Shortens text until it fits, in pixels.
-function Pixel.Fit(text, width)
-    while #text > 0 and Pixel.Width(text) > width do text = text:sub(1, -2) end
+function Pixel.Fit(text, width, font)
+    while #text > 0 and Pixel.Width(text, font) > width do text = text:sub(1, -2) end
     return text
 end
 
-function Text:SetScale(scale)
-    if self.scale == scale then return end
-    self.scale = scale
+function Text:SetStyle(scale, fontKey)
+    local font = Pixel.Font(fontKey)
+    if self.scale == scale and self.font == font then return end
+    if self.font ~= font then
+        for _, tex in ipairs(self.chars) do tex:SetTexture(ART .. font.file) end
+    end
+    self.scale, self.font = scale, font
     local text = self.text
     self.text = nil
     if text then self:Set(text) end
@@ -86,23 +98,23 @@ end
 function Text:Set(text)
     if self.text == text then return end
     self.text = text
-    local x, s = 0, self.scale
+    local x, s, font = 0, self.scale, self.font
     for i = 1, #text do
         local tex = self.chars[i]
         if not tex then
-            tex = Pixel.NewTexture(self.control, "font.dds", self.level)
+            tex = Pixel.NewTexture(self.control, font.file, self.level)
             self.chars[i] = tex
             if self.r then tex:SetColor(self.r, self.g, self.b, 1) end
         end
-        local glyph = GLYPHS[text:sub(i, i)]
+        local glyph = font.glyphs[text:sub(i, i)]
         if glyph then
             tex:SetTextureCoords(glyph[1], glyph[2], glyph[3], glyph[4])
             tex:ClearAnchors()
-            tex:SetAnchor(TOPLEFT, self.control, TOPLEFT, x * s, 0)
-            tex:SetDimensions((glyph.w + 2) * s, 11 * s)
+            tex:SetAnchor(TOPLEFT, self.control, TOPLEFT, x * s, font.dy * s)
+            tex:SetDimensions((glyph.w + 2) * s, 13 * s)
         end
         tex:SetHidden(glyph == nil)
-        x = x + (glyph and glyph.w or SPACE) + 1
+        x = x + (glyph and glyph.w or font.space) + 1
     end
     for i = #text + 1, self.shown do self.chars[i]:SetHidden(true) end
     self.shown = #text
@@ -138,6 +150,14 @@ function Pixel.NewBox(parent, tips)
     return box
 end
 
+-- Recolours the border only. Cheap enough to animate.
+function Box:Tint(r, g, b)
+    for i = 7, 18 do
+        local shade = i > 12 and 0.48 or ((i == 8 or i > 10) and 0.8 or 1)
+        self.rects[i]:SetColor(r * shade, g * shade, b * shade, 1)
+    end
+end
+
 function Box:Layout(x, y, w, h, s, trim, tip, fill)
     local c, r = self.control, self.rects
     c:ClearAnchors()
@@ -157,26 +177,55 @@ function Box:Layout(x, y, w, h, s, trim, tip, fill)
     end
 end
 
--- Bar: striped fill inside a two-tone outline --------------------------------
+-- Bar ------------------------------------------------------------------------
+-- Everything that moves hangs off the fill, so a frame only changes one width.
 local Bar = {}
 Bar.__index = Bar
+local PATTERN = 16      -- bar art repeats every 16 pixels
+local SPARK, SWEEP = 7, 18
 
 function Pixel.NewBar(parent, level)
     local bar = setmetatable({ rects = NewRects(parent, 13, level) }, Bar)
     for _, tex in ipairs(bar.rects) do tex:SetDrawLevel(level) end
     bar.solid = Pixel.NewTexture(parent, nil, level + 1)
-    bar.fill = Pixel.NewTexture(parent, "stripe.dds", level + 2)
+    bar.fill = Pixel.NewTexture(parent, nil, level + 2)
     bar.shine = Pixel.NewTexture(parent, nil, level + 3)
+    bar.sweep = Pixel.NewTexture(parent, "sweep.dds", level + 4)
+    bar.spark = Pixel.NewTexture(parent, "spark.dds", level + 5)
+    bar.flash = Pixel.NewTexture(parent, nil, level + 6)
+    bar.shine:SetColor(1, 1, 1, 0.35)
+    bar.solid:SetAnchorFill(bar.fill)
+    bar.flash:SetAnchorFill(bar.fill)
+    for _, tex in ipairs({ bar.sweep, bar.spark, bar.flash }) do tex:SetHidden(true) end
     return bar
 end
 
 function Bar:Layout(parent, y, w, h, s, tip, empty, pattern, drain)
     self.parent, self.y, self.w, self.h, self.scale = parent, y, w, h, s
-    self.steps, self.height, self.step = w - 4, h - 4, nil
-    self.empty, self.right = empty, drain == "right"
+    self.steps, self.height = w - 4, h - 4
+    self.right = drain == "right"
+    self.px, self.offset, self.red, self.red2 = nil, nil, nil, nil
     self.fill:SetTexture(ART .. pattern .. ".dds")
     Ring(self.rects, 1, parent, s, 0, y, w, h, BLACK, 1, 1)
     self:SetDim(nil, tip)
+    Pixel.Rect(self.rects[13], parent, s, 2, y + 2, self.steps, self.height, empty)
+
+    local fill, side = self.fill, self.right and TOPRIGHT or TOPLEFT
+    fill:ClearAnchors()
+    fill:SetAnchor(side, parent, TOPLEFT, (self.right and w - 2 or 2) * s, (y + 2) * s)
+    fill:SetDimensions(1, self.height * s)
+    self.shine:ClearAnchors()
+    self.shine:SetAnchor(TOPLEFT, fill, TOPLEFT, 0, 0)
+    self.shine:SetAnchor(TOPRIGHT, fill, TOPRIGHT, 0, 0)
+    self.shine:SetHeight(s)
+    -- The spark rides on the moving end.
+    local edge = self.right and TOPLEFT or TOPRIGHT
+    self.spark:ClearAnchors()
+    self.spark:SetAnchor(edge, fill, edge, 0, 0)
+    self.spark:SetDimensions(SPARK * s, self.height * s)
+    self.spark:SetTextureCoords(self.right and 1 or 0, self.right and 0 or 1, 0, 1)
+    self.sweep:SetHeight(self.height * s)
+    self:Hide()
 end
 
 -- Darkens the outline for members who are missing the buff (dim is 0 to 1, or nil).
@@ -185,29 +234,90 @@ function Bar:SetDim(dim, tip)
     Ring(self.rects, 7, self.parent, self.scale, 1, self.y + 1, self.w - 2, self.h - 2, tip, shade, shade * 0.81)
 end
 
--- The bar empties one pixel at a time.
-function Bar:Set(fraction, r, g, b)
-    local step = math.ceil(math.min(1, math.max(0, fraction)) * self.steps)
-    if step ~= self.step then
-        self.step = step
-        self.solid:SetHidden(step == 0)
-        self.fill:SetHidden(step == 0)
-        self.shine:SetHidden(step == 0)
-        -- The empty part only covers what the fill does not.
-        self.rects[13]:SetHidden(step == self.steps)
-        if step < self.steps then
-            Pixel.Rect(self.rects[13], self.parent, self.scale, 2 + (self.right and 0 or step), self.y + 2, self.steps - step, self.height, self.empty)
-        end
-        if step > 0 then
-            -- Use the bottom rows of the art so thin bars keep their shaded edge.
-            local x = 2 + (self.right and self.steps - step or 0)
-            self.fill:SetTextureCoords(0, step / 256, (16 - self.height) / 16, 1)
-            -- Plain colour underneath, so the bar shows even if its pattern has not loaded.
-            Pixel.Rect(self.solid, self.parent, self.scale, x, self.y + 2, step, self.height, WHITE)
-            Pixel.Rect(self.fill, self.parent, self.scale, x, self.y + 2, step, self.height, WHITE)
-            Pixel.Rect(self.shine, self.parent, self.scale, x, self.y + 2, step, 1, WHITE, 1, 0.35)
-        end
+function Bar:Show(shown)
+    if self.shown == shown then return end
+    self.shown = shown
+    for _, tex in ipairs({ self.solid, self.fill, self.shine }) do tex:SetHidden(not shown) end
+    if not shown then
+        self:Spark(nil)
+        self:Sweep(nil)
+        self:Flash(nil)
     end
-    self.solid:SetColor(r * 0.85, g * 0.85, b * 0.85, 1)
-    self.fill:SetColor(r, g, b, 1)
+end
+
+function Bar:Hide()
+    self.shown = nil
+    self:Show(false)
+    self.px = 0
+end
+
+-- px: length of the bar in pixels, fractions allowed. offset: how far the
+-- pattern has moved.
+function Bar:SetLength(px, offset)
+    if px < 0.05 then
+        if self.shown then self:Hide() end
+        return
+    end
+    self:Show(true)
+    local longer = math.abs(px - (self.px or -1)) > 0.02
+    if longer then self.fill:SetWidth(px * self.scale) end
+    if longer or offset ~= self.offset then
+        self.px, self.offset = px, offset
+        -- The pattern stays put while the bar drains over it.
+        local first = offset + (self.right and self.steps - px or 0)
+        self.fill:SetTextureCoords(first / 256, (first + px) / 256, (PATTERN - self.height) / PATTERN, 1)
+    end
+end
+
+local function Paint(tex, k, r, g, b, r2, g2, b2, wasFaded)
+    if r2 then
+        tex:SetGradientColors(ORIENTATION_HORIZONTAL, r * k, g * k, b * k, 1, r2 * k, g2 * k, b2 * k, 1)
+    else
+        if wasFaded then tex:ClearGradientColors() end
+        tex:SetColor(r * k, g * k, b * k, 1)
+    end
+end
+
+-- One colour, or a fade when a second colour is given.
+function Bar:SetColor(r, g, b, r2, g2, b2)
+    if self.red == r and self.green == g and self.blue == b and self.red2 == r2 and self.green2 == g2 and self.blue2 == b2 then return end
+    self.red, self.green, self.blue, self.red2, self.green2, self.blue2 = r, g, b, r2, g2, b2
+    Paint(self.solid, 0.85, r, g, b, r2, g2, b2, self.faded)
+    Paint(self.fill, 1, r, g, b, r2, g2, b2, self.faded)
+    self.faded = r2 ~= nil
+end
+
+local function Fade(bar, name, alpha)
+    local tex, key = bar[name], name .. "On"
+    local on = alpha ~= nil and alpha > 0.01
+    if bar[key] ~= on then
+        bar[key] = on
+        tex:SetHidden(not on)
+    end
+    if on then tex:SetAlpha(alpha) end
+    return on
+end
+
+function Bar:Spark(alpha)
+    if Fade(self, "spark", alpha) then
+        self.spark:SetWidth(math.min(SPARK, self.px) * self.scale)
+    end
+end
+
+function Bar:Flash(alpha)
+    Fade(self, "flash", alpha)
+end
+
+-- at: 0 to 1 across the bar, or nil. Clipped so it never leaves the fill.
+function Bar:Sweep(at)
+    local from = at and (self.steps + SWEEP) * at - SWEEP
+    if from and self.right then from = from - (self.steps - self.px) end
+    local left = from and math.max(0, from)
+    local width = from and math.min(self.px, from + SWEEP) - left
+    if Fade(self, "sweep", width and width > 0.1 and 0.55 or nil) then
+        self.sweep:ClearAnchors()
+        self.sweep:SetAnchor(TOPLEFT, self.fill, TOPLEFT, left * self.scale, 0)
+        self.sweep:SetWidth(width * self.scale)
+        self.sweep:SetTextureCoords((left - from) / SWEEP, (left - from + width) / SWEEP, 0, 1)
+    end
 end

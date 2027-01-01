@@ -41,7 +41,8 @@
 --                                          answer is awaited (DoSearchWhenReady), and then "search asked" follows
 --   "search asked" (search, kind, page)    a request went out. kind: TradingHouse.STORE (this add-on's own search
 --                                          of the whole store, newest first), TradingHouse.ITEM (its own search
---                                          of one item), TradingHouse.OTHER (anyone else's)
+--                                          of one item), TradingHouse.SAVED (its own run of a saved search),
+--                                          TradingHouse.OTHER (anyone else's)
 --   "page came" (search, page, slots, more)   the answer came and the game's results list holds it: the page's
 --                                          number (the first is 0), how many slots it has (0: an answer with no
 --                                          listing) and whether the game says another page follows
@@ -54,8 +55,8 @@
 --                                          narrows it (STORE, OTHER); for ITEM, none but the item's own (no price
 --                                          range and no level range, which the game leaves as the player set them)
 --   TradingHouse.Item()                    the link an ITEM search was sent for
---   TradingHouse.Searched() -> n           how many requests of a search not the add-on's STORE search went out
---                                          this visit: 0 while the player has started nothing here
+--   TradingHouse.Searched() -> n           how many requests of a search not the add-on's own went out this visit: 0
+--                                          while the player has started nothing here
 --   TradingHouse.Slots() -> n              the slots of the page the results list holds
 --   TradingHouse.Listing(slot) -> link, stack, price, quality, name, seller, secondsLeft, id, special, currency
 --                                          one slot's listing as the results list holds it (nothing asked of the
@@ -72,10 +73,19 @@
 --                                          order is kept aside and is the search's again at his next search of his
 --                                          own and as the trader is left; until then the page on show, the search
 --                                          and the list's header agree
---   TradingHouse.SearchItem(link) -> true, filled; or false   the game's own search of one item (LoadSearchItem,
---                                          then the Browse tab's Search), in the player's order, with the item
+--   TradingHouse.SearchSaved(search) -> true or false   the game's own run of a saved search (LoadSearchTable, as its
+--                                          Search History's, then the Browse tab's Search), the cheapest for one
+--                                          first; his own order is kept aside as SearchStore keeps it
+--   TradingHouse.SearchItem(link, cheapest) -> true, filled; or false   the game's own search of one item (LoadSearchItem,
+--                                          then the Browse tab's Search), in the player's order, or with `cheapest`
+--                                          the cheapest for one first (his order kept aside), with the item
 --                                          category the game fills taken off (All Items: its exact name finds it in
---                                          any): `filled` names the category it had filled, nothing for All
+--                                          any): `filled` names the category it had filled, nothing for All; and
+--                                          with no price range (the game leaves his standing, which would hide the
+--                                          item's listings outside it: KeepFilters first)
+--   TradingHouse.Held() -> true or false   the page that came last is still in hand: false from the first line of
+--                                          any request of the game's search, whoever's (its ResetPageData empties the
+--                                          list while the search's id still stands), to the next page
 --   TradingHouse.KeepFilters() -> kept     the Browse tab's filters as they stand, by the game's own table of
 --                                          them (CreateSearchTable), with the visit and the search in hand;
 --                                          nothing where no trader is open
@@ -83,7 +93,10 @@
 --                                          sets them again by the game's own means (LoadSearchTable, as its search
 --                                          history does): only at the same trader, and only where nothing was
 --                                          searched since they were kept or the search in hand is the add-on's
---                                          own of an item (a search of his made since keeps his filters)
+--                                          own of an item or a saved one (a search of his made since keeps his
+--                                          filters, one that waits for the cooldown too). As the trader is left the
+--                                          tab has none: they are set as the next one opens, since the game keeps its
+--                                          filters between traders
 --   TradingHouse.AskPage(page) -> true or false
 --                                          asks for a page of the search in hand: the lines of the game's own next
 --                                          page (SearchNextPage) with the page named, so a page that did not come
@@ -99,7 +112,8 @@
 --                                          unsent (its cooldown, or another answer awaited), as the results' own
 --                                          Back does (CancelPendingSearch): kind TradingHouse.STORE for its search
 --                                          of the whole store and the pages it asks for, TradingHouse.ITEM for its
---                                          search of one item, TradingHouse.OTHER for a page it asked of his own
+--                                          search of one item, TradingHouse.SAVED for its run of a saved one,
+--                                          TradingHouse.OTHER for a page it asked of his own
 --                                          search (Find Deals). One already sent cannot be taken back: its answer is
 --                                          noted as awaited by nobody (TradingHouse.Unawaited) and comes as any
 --                                          page does. False where nothing of that kind waits unsent
@@ -176,7 +190,7 @@ local Guard = GM.Guard
 
 local TradingHouse = {}
 
-TradingHouse.STORE, TradingHouse.ITEM, TradingHouse.OTHER = "store", "item", "other"
+TradingHouse.STORE, TradingHouse.ITEM, TradingHouse.OTHER, TradingHouse.SAVED = "store", "item", "other", "saved"
 TradingHouse.STALL, TradingHouse.BANKER = "stall", "banker"
 TradingHouse.ASKING = "page asking"
 
@@ -196,15 +210,17 @@ local attached, attachTries = false, 0
 local inside = false            -- between the trader's opening and its closing, as the game's events say
 local guildId, guildName = nil, ""
 local kiosk, stores = false, 0  -- the game's sign of where the store open was opened (TradingHouse.Where)
--- The search in hand. `expect` is what this add-on's own next new search is (STORE or ITEM), `asking` is true
--- inside one of its own requests, `theirs` holds the player's order while the scan's is the search's.
+-- The search in hand. `expect` is what this add-on's own next new search is (STORE, ITEM or SAVED), `asking` is true
+-- inside one of its own requests, `theirs` holds the player's order while the add-on's (ourField, ourUp) is the search's.
 local s = { id = 0, kind = TradingHouse.OTHER, plain = false, page = 0, more = false, slots = 0, awaiting = false,
   field = nil, up = nil, cameAt = 0, link = nil }
 local expect, expectLink, asking = nil, nil, false
 local others = 0
 local ownPage = false           -- a page this add-on asked for (AskPage) has not been sent yet
 local yielding = false          -- TradingHouse.Yield is taking a search back
-local theirs = { kept = false, field = nil, up = nil }
+local theirs = { kept = false, field = nil, up = nil, ourField = nil, ourUp = nil }
+local left = { guildId = nil, id = 0, kind = nil }   -- the trader left last, and the search in hand there
+local owed = nil                -- his filters, kept at a trader left before they were put back
 local awaitedAt = 0             -- when the game last said it awaits an answer (ms)
 local unheardAt = nil           -- when a request went out that the game has not yet said it awaits (ms), or nil
 local UNHEARD_MS = 1000
@@ -272,6 +288,15 @@ local function SetOrder(field, up)
   end
 end
 
+-- The search in an order of the add-on's, his own kept aside.
+local function Order(field, up)
+  if not theirs.kept then
+    theirs.kept, theirs.field, theirs.up = true, TRADING_HOUSE_SEARCH.sortField, TRADING_HOUSE_SEARCH.sortOrder
+  end
+  theirs.ourField, theirs.ourUp = field, up
+  SetOrder(field, up)
+end
+
 local function GiveOrderBack()
   if theirs.kept then
     theirs.kept = false
@@ -282,13 +307,14 @@ end
 -- After the search's ResetPageData, the first line of every request it makes (DoSearch): a new search of the
 -- player's own is sent in his order, and an order he chose himself stands.
 local function OnPageDataReset()
+  s.held = false
   local search = TRADING_HOUSE_SEARCH
-  if not theirs.kept or asking or expect == TradingHouse.STORE then
+  if not theirs.kept or asking or expect then
     return
   end
   if not search.useLastExecutedSearchFilters then
     GiveOrderBack()
-  elseif search.sortField ~= TRADING_HOUSE_SORT_EXPIRY_TIME or search.sortOrder ~= ZO_SORT_ORDER_DOWN then
+  elseif search.sortField ~= theirs.ourField or search.sortOrder ~= theirs.ourUp then
     theirs.kept = false
   end
 end
@@ -302,8 +328,8 @@ local function OnExecuted(page, field, up, same)
     local kind = TradingHouse.OTHER
     if expect == TradingHouse.STORE and unfiltered then
       kind = TradingHouse.STORE
-    elseif expect == TradingHouse.ITEM then
-      kind = TradingHouse.ITEM
+    elseif expect == TradingHouse.ITEM or expect == TradingHouse.SAVED then
+      kind = expect
     end
     s.id, s.kind, s.link = s.id + 1, kind, kind == TradingHouse.ITEM and expectLink or nil
     s.plain = (kind == TradingHouse.ITEM and noRange) or (kind ~= TradingHouse.ITEM and unfiltered)
@@ -320,7 +346,7 @@ local function OnExecuted(page, field, up, same)
   if ours and not handed.sent then
     handed.sent, handed.heard = Clock.Ms(), heard
   end
-  if s.kind ~= TradingHouse.STORE then
+  if s.kind == TradingHouse.OTHER then
     others = others + 1
   end
   Signal.Emit("search asked", s.id, s.kind, page)
@@ -365,7 +391,7 @@ local function OnListFilled()
     expect, expectLink = nil, nil
     Signal.Emit("search failed", s.id, "not sent", Outcome(search:GetSearchOutcome()))
   elseif state == TRADING_HOUSE_SEARCH_STATE_COMPLETE and s.awaiting then
-    s.awaiting, orphan.came, orphan.asked = false, orphan.asked, false
+    s.awaiting, s.held, orphan.came, orphan.asked = false, true, orphan.asked, false
     s.page, s.more, s.slots, s.cameAt = search:GetPage(), search:HasNextPage() == true, search:GetNumItemsOnPage(), Clock.Seconds()
     Signal.Emit("page came", s.id, s.page, s.slots, s.more)
   end
@@ -475,6 +501,7 @@ local function Leave()
   DropAsk()
   GiveOrderBack()
   orphan.asked, orphan.came = false, false
+  left.guildId, left.id, left.kind, s.held = was, s.id, s.kind, false
   guildId, guildName, unheardAt = nil, "", nil
   s.id, s.kind, s.plain, s.awaiting, s.slots, s.more = s.id + 1, TradingHouse.OTHER, false, false, 0, false
   expect, expectLink = nil, nil
@@ -510,6 +537,10 @@ function Enter()
   s.id, s.kind, s.plain, s.awaiting = s.id + 1, TradingHouse.OTHER, false, false
   handed.at = nil
   Look("as a trader opened")
+  if owed then
+    TRADING_HOUSE_SEARCH:LoadSearchTable(owed)
+    owed = nil
+  end
   Signal.Emit("trader opened", guildId, guildName)
 end
 
@@ -599,6 +630,10 @@ end
 
 function TradingHouse.Search()
   return s.id, s.kind, s.plain, s.page, s.more
+end
+
+function TradingHouse.Held()
+  return s.held == true
 end
 
 function TradingHouse.Item()
@@ -708,7 +743,6 @@ function TradingHouse.SearchStore(clear)
   if not guildId or not attached then
     return false, "no trader"
   end
-  local search = TRADING_HOUSE_SEARCH
   asking = true
   if not ReadFilters() and clear then
     GAMEPAD_TRADING_HOUSE_BROWSE:ResetSearch()
@@ -717,10 +751,7 @@ function TradingHouse.SearchStore(clear)
     asking = false
     return false, "filters"
   end
-  if not theirs.kept then
-    theirs.kept, theirs.field, theirs.up = true, search.sortField, search.sortOrder
-  end
-  SetOrder(TRADING_HOUSE_SORT_EXPIRY_TIME, ZO_SORT_ORDER_DOWN)
+  Order(TRADING_HOUSE_SORT_EXPIRY_TIME, ZO_SORT_ORDER_DOWN)
   expect, expectLink = TradingHouse.STORE, nil
   Signal.Emit("search handed", TradingHouse.STORE)
   Anew()
@@ -749,7 +780,19 @@ local function CategoryOff()
   return type(name) == "string" and name ~= "" and name or tostring(params:GetKey())
 end
 
-function TradingHouse.SearchItem(link)
+-- A search of the add-on's whose filters are set goes out.
+local function Send(kind, cheapest)
+  if cheapest then
+    Order(TRADING_HOUSE_SORT_SALE_PRICE_PER_UNIT, ZO_SORT_ORDER_UP)
+  end
+  Signal.Emit("search handed", kind)
+  Anew()
+  Hand(TRADING_HOUSE_GAMEPAD.EnterBrowseResults, TRADING_HOUSE_GAMEPAD)
+  asking = false
+  return true
+end
+
+function TradingHouse.SearchItem(link, cheapest)
   if not guildId or not attached or type(link) ~= "string" then
     return false
   end
@@ -758,11 +801,19 @@ function TradingHouse.SearchItem(link)
   expect, expectLink = TradingHouse.ITEM, link
   TRADING_HOUSE_SEARCH:LoadSearchItem(link)
   local filled = CategoryOff()
-  Signal.Emit("search handed", TradingHouse.ITEM)
-  Anew()
-  Hand(TRADING_HOUSE_GAMEPAD.EnterBrowseResults, TRADING_HOUSE_GAMEPAD)
-  asking = false
-  return true, filled
+  TRADING_HOUSE_SEARCH.features.priceRangeFeature:ResetSearch()
+  return Send(TradingHouse.ITEM, cheapest), filled
+end
+
+function TradingHouse.SearchSaved(saved)
+  if not guildId or not attached then
+    return false
+  end
+  asking = true
+  GAMEPAD_TRADING_HOUSE_BROWSE:ResetSearch()   -- (a part the saved one does not name would stand as the last search left it)
+  TRADING_HOUSE_SEARCH:LoadSearchTable(saved)
+  expect, expectLink = TradingHouse.SAVED, nil   -- (after the reset, which takes a search back and what was awaited with it)
+  return Send(TradingHouse.SAVED, true)
 end
 
 function TradingHouse.KeepFilters()
@@ -773,11 +824,16 @@ function TradingHouse.KeepFilters()
 end
 
 function TradingHouse.PutFiltersBack(kept)
-  if not guildId or not attached or type(kept) ~= "table" or kept.guildId ~= guildId
-      or (s.id ~= kept.search and s.kind ~= TradingHouse.ITEM) then
+  local at, search = guildId and s or left, TRADING_HOUSE_SEARCH
+  if not attached or type(kept) ~= "table" or kept.guildId ~= (guildId or left.guildId)
+      or (at.id ~= kept.search and at.kind ~= TradingHouse.ITEM and at.kind ~= TradingHouse.SAVED)
+      or (search.waitingToSearch and not (expect or ownPage)) then
+    return false
+  elseif not guildId then
+    owed = kept.filters
     return false
   end
-  TRADING_HOUSE_SEARCH:LoadSearchTable(kept.filters)
+  search:LoadSearchTable(kept.filters)
   return true
 end
 

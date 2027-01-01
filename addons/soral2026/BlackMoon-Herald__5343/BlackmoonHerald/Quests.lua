@@ -525,7 +525,7 @@ end
 
 function HUD.InitQuests()
     HUD.sv.questError = nil
-    if not HUD.sv.quests or IsInGamepadPreferredMode() or not FOCUSED_QUEST_TRACKER then return end
+    if not HUD.sv.quests or not FOCUSED_QUEST_TRACKER then return end
     width = zo_clamp(HUD.sv.questWidth, 280, 600)
     panel = HUD.NewPanel("Quests", width, 1, function(root)
         if HUD.mapPanel then
@@ -591,5 +591,11 @@ function HUD.InitQuests()
             dirty = true
         end))
     end
+    HUD.OnSwitch("quests", function()
+        HUD.PlacePanel(panel)
+        HideGameList()
+        HangTrackers()
+        dirty = true
+    end)
     EM:RegisterForUpdate(NAME, 100, HUD.Guarded("questError", NAME, Update))
 end

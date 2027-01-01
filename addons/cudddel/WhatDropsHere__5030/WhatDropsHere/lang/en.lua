@@ -13,8 +13,8 @@ local WDH_STRINGS = {
     -- Debug
     DEBUG_ON            = "|c88FF88[WDH]|r Debug mode ON.",
     DEBUG_OFF           = "|c88FF88[WDH]|r Debug mode OFF.",
-    -- %s = source, %s = zone, %s = targetType, %s = AoE target, %s = AoE setting, %d = gold, %s = type
-    DEBUG_SESSION       = "%s |cAAAAAA(zone: %s, targetType=%s, AoE target=%s, AoE setting=%s, gold=%d, type=%s)|r",
+    -- %s = source, %s = zone, %s = targetType, %s = AoE setting, %d = gold, %s = type
+    DEBUG_SESSION       = "%s |cAAAAAA(zone: %s, targetType=%s, AoE setting=%s, gold=%d, type=%s)|r",
     -- %s = item, %d = count, %s = category
     DEBUG_PREV          = "Leftovers of %s? Distance %.1f m",
     DEBUG_ITEM          = "  %s x%d |cAAAAAA-> %s|r",
@@ -24,9 +24,12 @@ local WDH_STRINGS = {
     -- %s = source
     DEBUG_REOPEN        = "%s reopened, only known leftovers - not counted again.",
     DEBUG_FROM_CONTAINER = "  |cAAAAAAsource name from the container used in the backpack: %s|r",
+    -- %s = source, %s = name of the game setting
+    DEBUG_AOE_SKIPPED   = "%s: \"%s\" is on, not counted:",
     DEBUG_NO_NAME       = "Loot without a source name discarded:",
     -- %s = action, %s = target
     DEBUG_INTERACT_DIALOG = "%s opens a dialog: no loot source",
+    DEBUG_HARVEST       = "Harvested in %.1f s (from the interact key to the loot)",
     DEBUG_INTERACT      = "Interaction: %s - %s |cAAAAAA(info=%s, context=%s, unit=%s)|r",
     -- %s = item link, %d = count, %s = source of the open loot window
     DEBUG_DURING_WINDOW = "Loot during loot window, but not in its list (not counted): %s x%d (window: %s)",
@@ -38,7 +41,7 @@ local WDH_STRINGS = {
     -- Statistics (/wdh)
     -- %s = source, %s = zone, %d = loots, %d = gold
     RECORD_HEADER       = "|cFFFFFF%s|r |cAAAAAA(%s)|r - looted %dx, %d gold",
-    RECORD_AOE          = " |cFFAA00[group loot]|r",
+    RECORD_ALL_ZONES    = "all %d zones",  -- instead of the zone, %d = number of zones
     RECORD_PICKPOCKET   = " |cFFAA00[pickpocketing]|r",
     RECORD_THEFT        = " |cFF6666[theft]|r",
     RECORD_LOOSE        = "Loose items",
@@ -63,6 +66,10 @@ local WDH_STRINGS = {
     -- Crosshair display
     -- %d = loots
     HUD_HEADER          = "|cAAAAAAlooted %dx|r",
+    -- %d = number of zones (resource nodes combined over all zones)
+    -- %s = name of the game setting
+    HUD_AOE_HINT        = "|cFFAA00\"%s\" is on: not counted|r",
+    HUD_ZONES           = "|cAAAAAA · %d zones|r",
     -- %d = gold per loot
     HUD_GOLD            = "|cAAAAAA · avg %d gold|r",
     -- %s = name (colored), %d = count, %d = percent
@@ -119,7 +126,15 @@ local WDH_STRINGS = {
 
 -- Settings menu (LibAddonMenu)
 WDH_STRINGS.MENU_INTRO            = "Remembers what every loot source has given you so far and shows it at the crosshair.\n" ..
-                                    "|cFFFF88All loot is always recorded.|r The display settings only decide what appears at the crosshair."
+                                    "|cFFFF88All loot is recorded (for corpses see below).|r The display settings only decide what appears at the crosshair."
+WDH_STRINGS.MENU_AOE_HEADER       = "Exact counts for corpses"
+WDH_STRINGS.MENU_AOE_ON           = "|cFFAA00The game setting \"%s\" is on: corpses are not counted.|r\n" ..
+                                    "The game puts the loot of several corpses into one window and only gives one name. All other sources are still counted."
+WDH_STRINGS.MENU_AOE_OFF          = "|c88FF88The game setting \"%s\" is off: corpses are counted.|r"
+WDH_STRINGS.MENU_AOE_BUTTON       = "Turn off"
+WDH_STRINGS.MENU_AOE_BUTTON_TT    = "Turns off the game setting \"%s\". You then have to loot every corpse separately."
+WDH_STRINGS.MENU_AOE_HINT         = "Hint at the crosshair"
+WDH_STRINGS.MENU_AOE_HINT_TT      = "Shows a hint at corpses while \"%s\" is on and they are therefore not counted."
 WDH_STRINGS.MENU_HUD_HEADER       = "Crosshair display"
 WDH_STRINGS.MENU_HUD              = "Enable display"
 WDH_STRINGS.MENU_HUD_TT           = "Shows next to the crosshair what the targeted source has given you so far. Hidden in combat."
@@ -146,11 +161,13 @@ WDH_STRINGS.MENU_SETS_DUNGEON     = "Dungeon sets"
 WDH_STRINGS.MENU_SETS_DUNGEON_TT  = "Sets of dungeons and arenas, including monster sets. Only shown inside the dungeon or arena."
 WDH_STRINGS.MENU_SETS_TRIAL       = "Trial sets"
 WDH_STRINGS.MENU_SETS_TRIAL_TT    = "Sets of trials. Only shown inside the trial."
-WDH_STRINGS.MENU_UNITS_TT         = "Shows the statistics as soon as you target a living enemy (outside of combat). Only clear assignments, no group loot."
+WDH_STRINGS.MENU_UNITS_TT         = "Shows the statistics as soon as you target a living enemy (outside of combat)."
 WDH_STRINGS.MENU_CONTAINERS       = "Chests and containers"
 WDH_STRINGS.MENU_CONTAINERS_TT    = "Chests, sacks, barrels, crates, backpacks and other containers with a loot window."
 WDH_STRINGS.MENU_RESOURCES        = "Resources"
 WDH_STRINGS.MENU_RESOURCES_TT     = "Ore, wood, plants, fibers, runestones, solvents."
+WDH_STRINGS.MENU_ALL_ZONES        = "Combine resources of all zones"
+WDH_STRINGS.MENU_ALL_ZONES_TT     = "Shows the statistics of a resource node or collected critter (e.g. butterfly) from all zones together, at the crosshair and with /wdh. Leads are only shown for the current zone. Fishing holes, chests, Psijic portals and stolen goods stay separate per zone. The data is still stored per zone."
 WDH_STRINGS.MENU_OTHER            = "Critters and other"
 WDH_STRINGS.MENU_OTHER_TT         = "Critters picked up with \"Take\" and items without a loot window."
 WDH_STRINGS.MENU_THEFT            = "Theft"

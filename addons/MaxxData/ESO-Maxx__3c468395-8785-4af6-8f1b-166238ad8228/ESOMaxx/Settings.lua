@@ -200,7 +200,10 @@ end
 local function Validate(key, value, loading)
 	if ESOMaxxMapProfiler.IsRootKey(key) then return ESOMaxxMapProfiler.Validate(key, value) end
 	if ESOMaxxSkillBar.IsKey(key) then return ESOMaxxSkillBar.Validate(key, value) end
-	if ESOMaxxRoute.IsKey(key) then return ESOMaxxRoute.Validate(key, value) end
+	if ESOMaxxRoute.IsKey(key) then
+		if key == "routeCueMarker" and (type(value) ~= "string" or not MarkerIndex(value)) then Fail("invalid " .. key .. ": " .. tostring(value)) end
+		return ESOMaxxRoute.Validate(key, value)
+	end
 	local field = profileFields[key]
 	if field then
 		if field == "Size" then
@@ -280,12 +283,14 @@ local function Shown(item)
 	return item
 end
 
-local RELEASE_NOTES = "ESO Maxx 1.3.0 adds a Route Test: mark up to three points on a map and follow a compass cue and distance text to each in turn. It is a small test of the idea, and it is off by default. Settings you saved earlier are kept.\n\n"
-	.. "Route Test: the Route Test section is after Quest Flares. Turn on Route cue, then use Point to mark to choose Start, Middle or End, and press Mark my position where you stand, or Mark my waypoint to use your personal waypoint on the map. Marking again replaces that point and restarts the route. Clear point, Clear route, Restart route and Skip to next point are in the same section, and the three Route points rows show what is marked and on which map.\n\n"
-	.. "How it guides: a gold star cue appears below the compass toward the next point, and text under the reticle shows its name and distance, for example Start 123 m. Route points shown chooses Next point only (default) or All remaining points, where later points are smaller and dimmer. A point marked at your position counts as reached within Arrival distance (5 to 50 meters, default 15) and the route moves to the next point; when the last is reached, Route complete shows briefly. Cue size, Cue vertical offset (default sits below the waypoint cue) and Text size are adjustable.\n\n"
-	.. "Limits: points show only while you are on the map they were marked on, and only where the map shows your position, so some interiors cannot be marked. A point marked at your personal waypoint has no distance and is not reached automatically; use Skip to next point. Progress restarts when the game reloads. Restore defaults does not erase your points. Distance assumes ESO's world units are centimeters. There are no lines, map flares or in-world markers for routes yet, and three points is a test limit, not the final design.\n\n"
+local RELEASE_NOTES = "ESO Maxx 1.3.4 adds a Route text setting to Map Routing and fixes which point counts as nearest. By default the route text under the reticle, such as Route 1: 2/4, 120 m, now appears only while a route point is near the center of your view, and it describes the point you are facing. Choose Nearest point for the old always-on text, or Off to hide it; the compass cues and the map drawing stay either way. Nearest is now judged by distance on the map, so a point whose distance in meters is not yet known, such as a waypoint point before the distance calibration is ready, is no longer ranked behind farther points. 1.3.3 renamed Routes to Map Routing, moved it after Map Profiler in the feature menus, and hides routes while the world map zooms, drawing them once shortly after the map stops changing size. 1.3.2 made routes follow the map's zoom, including Map Magnifier zoom, and panning. 1.3.1 turned the 1.3.0 Route Test into Routes, and shows distances of 1000 meters or more in kilometers with one decimal, for example 1.3 km; shorter distances stay in whole meters. Routes are off by default. Settings you saved earlier are kept, and a 1.3.0 Route Test is converted into Route 1 on its map.\n\n"
+	.. "Map Routing: each map can hold up to ten routes, and each route up to twelve points: a Start, up to ten Middle points and an End. Open ESO Maxx settings on the map you want to plan, go to the Map Routing section (after Map Profiler) and turn on Show routes. Choose Route to edit, then Add point at my position or Add point at my waypoint. A new point is inserted after the point chosen in Point to edit, so keep adding to build a route in order. Replace, Move earlier, Move later, Remove point and Clear route fix mistakes. Whatever way a point is marked it is only a copy of the coordinates, so your waypoint is free to mark every other point. Show selected route turns one route on or off without erasing it, and the Routes on this map rows list all ten.\n\n"
+	.. "What you see: on that map's world map each shown route is drawn as lines between its points and a flare on each, with an X/Y label where X is the point's place in the route and Y the number of points, for example 3/7. Map style chooses lines, flares or both. Line width and color, Start, Middle and End colors, flare motion, size and time, and label size are adjustable. On the compass, points near you show as cues below it, nearest first and larger, with the text under the reticle naming the point you are facing and its distance, as set by Route text. Distant points fade or, if chosen, disappear beyond the Fade distance (default 500 meters), and become solid as you get closer. Route cue image, size, offset, Route text, text size and Compass cues shown are adjustable. Routes only point the way; they do not track your progress.\n\n"
+	.. "Distance: a point added at your position has an exact distance. A point at your waypoint only has coordinates, so ESO Maxx learns a scale for each map while Show routes is on and you move: walk a short way in both directions and the Distance calibration row changes from none to partial to ready. If the learned scale proves wrong it starts over. Until then such points show on the map and compass without a distance or fade.\n\n"
+	.. "Limits: routes belong to the map they were added on and appear only there. Adding at your position works only where the map shows your position, so some interiors cannot be used. Restore defaults does not erase routes. Distance assumes ESO's world units are centimeters. There are no in-world markers or custom images for routes.\n\n"
+
 	.. "Skill Bar Timers, from 1.2.0 to 1.2.2: ESO counts down how long a skill's effect lasts on the slot you cast it from. Skill Bar Timers makes that count larger, colors it, frames the slot while the effect runs, and changes the number, frame and color when the effect is close to ending, so you know when to cast it again.\n\n"
-	.. "Where: all Skill Bar Timers settings are in the Skill Bar Timers section after Route Test, including Skill bar timers, Skill bar warning time and Skill bar warning sound. DEBUG has Skill bar diagnostics. Skill bar timers is off by default, so it is opt-in. A choice you already saved is kept.\n\n"
+	.. "Where: all Skill Bar Timers settings are in the Skill Bar Timers section after Quest Flares, including Skill bar timers, Skill bar warning time and Skill bar warning sound. DEBUG has Skill bar diagnostics. Skill bar timers is off by default, so it is opt-in. A choice you already saved is kept.\n\n"
 	.. "Number display: Overlay (default) draws the countdown as our own number centered over the slot and hides ESO's number. ESO's number keeps the 1.2.0 method of restyling ESO's own number. In 1.2.0 on PS5 that number did not change size, probably because ESO draws it with a font the add-on cannot resize, so Overlay is the new default.\n\n"
 	.. "Overlay size: Overlay timer size and Overlay warning size are in points, 20 to 80 in steps of 2. Defaults: 36 and 48. Timer number size and Warning number size (100% to 400%) apply only to ESO's number. Style timer numbers off leaves ESO's number alone.\n\n"
 	.. "Warning time: 0.5 to 10 seconds in steps of 0.25, counted back from the end of the effect. For a 15 second effect with 2.5 seconds chosen, the warning starts at 12.5 seconds and lasts to the end. If you recast and the effect lasts longer, the warning moves with it. Default: 3 seconds.\n\n"
@@ -297,7 +302,7 @@ local RELEASE_NOTES = "ESO Maxx 1.3.0 adds a Route Test: mark up to three points
 	.. "Play sample: plays the chosen sound with your Sound repeat interval across your Skill bar warning time, so you can judge them together. It is unavailable while the sound is Off.\n\n"
 	.. "Needs: ESO's Action Bar Timers setting (Settings > Combat) turned on. Only the active bar is styled. Enemy debuffs and damage over time are not shown. ESO Maxx and Skill bar timers must both be on.\n\n"
 	.. "Not included: a choice of where the number sits, and a pulse when a skill is ready.\n\n"
-	.. "Not yet verified on PS5: the whole Route Test, including marking, the compass cue and its position, the distance text, arrival, and whether position and map data are correct while the settings menu is open; also the Skill Bar Timers overlay number and its size, hiding ESO's number, the repeating cue during a real warning, the Play sample sequence, and how the red row names look. The remaining sounds other than Countdown tick have not been confirmed to be distinct. PS5 testing is needed."
+	.. "Not yet verified on PS5: Map Routing, including the Route text setting and its aim of about 10 degrees (the 1.3.4 change), nearest-point ordering by map distance, drawing on the world map while panning, draw order against ESO's pins, the distance calibration, fading by distance, the compass cues, ten routes of twelve points, and whether position and map data are correct while the settings menu is open; also the Skill Bar Timers overlay number and its size, hiding ESO's number, the repeating cue during a real warning, the Play sample sequence, and how the red row names look. The remaining sounds other than Countdown tick have not been confirmed to be distinct. PS5 testing is needed."
 
 function ESOMaxxInitializeSettings(onChange, version, diagnose, diagnoseSkillBar)
 	if type(version) ~= "string" or version == "" then Fail("add-on version is unavailable") end
@@ -391,9 +396,10 @@ function ESOMaxxInitializeSettings(onChange, version, diagnose, diagnoseSkillBar
 	end
 	saved.waypointPointerOffset = pointerOffset
 	saved.positionPinFlareSize = positionSize
-	-- Route points are not in defaults (Restore defaults must not erase them); they are created on first use and checked on every load.
-	if saved.routePoints == nil then saved.routePoints = {} end
-	ESOMaxxRoute.ValidatePoints(saved.routePoints)
+	-- Routes and learned scales are not in defaults (Restore defaults must not erase them); they are created on first use and checked on every load.
+	ESOMaxxRoute.Migrate(saved)
+	ESOMaxxRoute.ValidateRoutes(saved.routes)
+	ESOMaxxRoute.ValidateScales(saved.routeScale)
 	if saved.positionPinFlareMin > positionSize then Fail("position flare minimum exceeds maximum") end
 	if not saved.positionPinFlareDefaultMigrated then
 		saved.positionPinFlareEnabled = true
@@ -687,51 +693,131 @@ function ESOMaxxInitializeSettings(onChange, version, diagnose, diagnoseSkillBar
 	end
 	local function AddRouteSection()
 		local route = ESOMaxxRoute
-		panel:AddSetting({ type = lib.ST_SECTION, label = "Route Test", tooltip = Description("Route Test", "Mark up to three route points on a map, Start, Middle and End, and follow a compass cue and distance text to each in turn. A test of the route idea: points are shown only on the map they were marked on.") })
-		Heading("ROUTE", false, HEADING_COLORS.compass)
-		Add(lib.ST_CHECKBOX, "Route cue", "Show a compass cue and distance text toward the next route point. Requires ESO Maxx. Default: Off.", "routeEnabled")
-		panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Route points shown", items = route.ShowModes, default = "Next point only",
-			tooltip = Description("Route points shown", "Next point only shows one cue, toward the point you are heading to. All remaining points also shows the later points, smaller and dimmer. Default: Next point only."),
-			getFunction = function() for _, mode in ipairs(route.ShowModes) do if mode.value == saved.routeShow then return mode end end end,
-			setFunction = function(_, name) for _, mode in ipairs(route.ShowModes) do if mode.name == name then Set("routeShow", mode.value) end end end })
-		Add(lib.ST_SLIDER, "Arrival distance", "How close you must get to a point you marked at your position for it to count as reached. Points marked at your personal waypoint have no distance, so use Skip to next point. 5 to 50 meters in steps of 5. Default: 15 meters.", "routeArrival",
-			{ min = route.MinArrival, max = route.MaxArrival, step = route.ArrivalStep, format = "%.0f", unit = "m" })
-		Add(lib.ST_SLIDER, "Route cue size", "Size of the route cue below the compass. Default: 100%.", "routeCueSize", { min = route.MinSize, max = route.MaxSize, step = route.SizeStep, format = "%.0f", unit = "%" })
-		Add(lib.ST_SLIDER, "Route cue vertical offset", "Relative to compass bottom: positive is up, negative is down. The default sits below the personal waypoint cue. Default: -70 UI units.", "routeCueOffset", { min = route.MinOffset, max = route.MaxOffset, step = route.OffsetStep, format = "%.0f", unit = " UI units" })
-		Add(lib.ST_SLIDER, "Route text size", "Scale the route distance text under the reticle. Default: 150%.", "routeTextScale", { min = route.MinText, max = route.MaxText, step = route.TextStep, format = "%.0f", unit = "%" })
-		Heading("MARK POINTS", true, HEADING_COLORS.worldMap)
-		local markedSlot = 1
-		panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Point to mark", items = route.Slots, default = "Start", ignoreDefault = true,
-			tooltip = Description("Point to mark", "Choose which route point the Mark buttons set. Marking replaces any point already there and restarts the route. Restore defaults does not erase your points."),
-			getFunction = function() return route.Slots[markedSlot] end,
-			setFunction = function(_, name) for index, slot in ipairs(route.Slots) do if slot.name == name then markedSlot = index end end end })
+		panel:AddSetting({ type = lib.ST_SECTION, label = "Map Routing", tooltip = Description("Map Routing", "Plan up to ten routes on each map. A route is a Start, up to ten Middle points and an End, marked where you stand or at your personal waypoint. Routes are drawn on that map's world map and shown on the compass, and never track your progress.") })
+		Heading("ROUTES", false, HEADING_COLORS.compass)
+		Add(lib.ST_CHECKBOX, "Show routes", "Show your routes on the world map and on the compass. Requires ESO Maxx. Default: Off.", "routeEnabled")
+		Heading("EDIT ROUTES", true, HEADING_COLORS.worldMap)
+		local routeNumber, pointIndex = 1, 1
+		local routeItems = {}
+		for number = 1, route.MaxRoutes do routeItems[number] = { name = "Route " .. number } end
 		local function Report(ok, message)
 			d("ESO Maxx route: " .. (ok and message or ("not done, " .. tostring(message))))
 			Changed()
 		end
-		panel:AddSetting({ type = lib.ST_BUTTON, label = "Mark my position", buttonText = "Mark", ignoreDefault = true, disable = function() return not saved.enabled end,
-			tooltip = Description("Mark my position", "Set the chosen route point to where you stand now. This point has a distance and counts as reached when you come within the arrival distance. Works only where the map shows your position, not in some interiors. Requires ESO Maxx."),
-			clickHandler = function() Report(route.Mark(saved, route.Slots[markedSlot].key, "player")) end })
-		panel:AddSetting({ type = lib.ST_BUTTON, label = "Mark my waypoint", buttonText = "Mark", ignoreDefault = true, disable = function() return not saved.enabled end,
-			tooltip = Description("Mark my waypoint", "Set the chosen route point to your personal waypoint on this map. This point has no distance and is not reached automatically; use Skip to next point. Requires ESO Maxx."),
-			clickHandler = function() Report(route.Mark(saved, route.Slots[markedSlot].key, "waypoint")) end })
-		panel:AddSetting({ type = lib.ST_BUTTON, label = "Clear point", buttonText = "Clear", ignoreDefault = true,
-			tooltip = Description("Clear point", "Remove the chosen route point and restart the route."),
-			clickHandler = function() route.Clear(saved, route.Slots[markedSlot].key) Report(true, route.Slots[markedSlot].name .. " cleared") end })
-		Heading("ROUTE POINTS", true, HEADING_COLORS.quick)
-		for _, slot in ipairs(route.Slots) do
-			panel:AddSetting({ type = lib.ST_LABEL, canSelect = true, label = function() return route.Status(saved, slot.key) end,
-				tooltip = Description(slot.name .. " route point", "Whether this route point is marked, how, and on which map. Choose it in Point to mark to change it.") })
+		panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Route to edit", items = routeItems, default = "Route 1", ignoreDefault = true,
+			tooltip = Description("Route to edit", "Choose which of this map's ten routes the other buttons change. Routes belong to the map you are standing on, and Restore defaults does not erase them."),
+			getFunction = function() return routeItems[routeNumber] end,
+			setFunction = function(_, name)
+				for number, item in ipairs(routeItems) do if item.name == name then routeNumber, pointIndex = number, 1 end end
+				Changed()
+			end })
+		panel:AddSetting({ type = lib.ST_CHECKBOX, label = "Show selected route", ignoreDefault = true,
+			tooltip = Description("Show selected route", "Turn the chosen route on or off for the world map and compass without erasing it. A new route is shown. Routes are per map, so this works on the map you are standing on."),
+			getFunction = function() return route.IsActive(saved, route.CurrentMap(), routeNumber) end,
+			setFunction = function(value)
+				local mapId = route.CurrentMap()
+				if not mapId or not route.SetActive(saved, mapId, routeNumber, value) then Report(false, "the map is unavailable") return end
+				Changed()
+			end })
+		panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Point to edit", ignoreDefault = true,
+			items = function() return route.PointItems(saved, route.CurrentMap(), routeNumber) end,
+			tooltip = Description("Point to edit", "Choose a point of the chosen route, for example 3/7 Middle. The first point is the Start, the last is the End and the ones between are Middle points. Add inserts after this point, so keep adding to build a route in order."),
+			getFunction = function()
+				local items = route.PointItems(saved, route.CurrentMap(), routeNumber)
+				return items[math.max(1, math.min(pointIndex, #items))]
+			end,
+			setFunction = function(_, name)
+				local index = route.PointIndex(saved, route.CurrentMap(), routeNumber, name)
+				if index then pointIndex = index end
+				Changed()
+			end })
+		local function Edit(label, buttonText, help, action)
+			panel:AddSetting({ type = lib.ST_BUTTON, label = label, buttonText = buttonText, ignoreDefault = true, disable = function() return not saved.enabled end,
+				tooltip = Description(label, help .. " Requires ESO Maxx."),
+				clickHandler = function()
+					local ok, message, place = action()
+					if ok and place then pointIndex = place end
+					Report(ok, message)
+				end })
 		end
-		panel:AddSetting({ type = lib.ST_BUTTON, label = "Clear route", buttonText = "Clear", ignoreDefault = true,
-			tooltip = Description("Clear route", "Remove all three route points."),
-			clickHandler = function() route.ClearAll(saved) Report(true, "all points cleared") end })
-		panel:AddSetting({ type = lib.ST_BUTTON, label = "Restart route", buttonText = "Restart", ignoreDefault = true,
-			tooltip = Description("Restart route", "Head for the first point again. Progress is also reset when the game reloads."),
-			clickHandler = function() route.Restart() Report(true, "restarted at the first point") end })
-		panel:AddSetting({ type = lib.ST_BUTTON, label = "Skip to next point", buttonText = "Skip", ignoreDefault = true,
-			tooltip = Description("Skip to next point", "Count the point you are heading to as reached and head for the next. Needed for points marked at your waypoint."),
-			clickHandler = function() Report(route.Skip(saved)) end })
+		Edit("Add point at my position", "Add", "Insert a new point after the chosen point, where you stand now. It stores the position and a world position, so it has an exact distance. Works only where the map shows your position, not in some interiors. The route holds up to twelve points.",
+			function() return route.Add(saved, routeNumber, pointIndex, "player") end)
+		Edit("Add point at my waypoint", "Add", "Insert a new point after the chosen point, at your personal waypoint on this map. The point keeps only its coordinates, so moving the waypoint afterwards does not move it and you can reuse the waypoint for every point.",
+			function() return route.Add(saved, routeNumber, pointIndex, "waypoint") end)
+		Edit("Replace point with my position", "Replace", "Move the chosen point to where you stand now. Use it to fix a mistake or fine tune.",
+			function() return route.Replace(saved, routeNumber, pointIndex, "player") end)
+		Edit("Replace point with my waypoint", "Replace", "Move the chosen point to your personal waypoint on this map. Use it to fix a mistake or fine tune.",
+			function() return route.Replace(saved, routeNumber, pointIndex, "waypoint") end)
+		Edit("Move point earlier", "Move", "Swap the chosen point with the one before it, changing the order and the Start, Middle and End roles.",
+			function() return route.Move(saved, route.CurrentMap(), routeNumber, pointIndex, -1) end)
+		Edit("Move point later", "Move", "Swap the chosen point with the one after it, changing the order and the Start, Middle and End roles.",
+			function() return route.Move(saved, route.CurrentMap(), routeNumber, pointIndex, 1) end)
+		Edit("Remove point", "Remove", "Remove the chosen point. The points around it stay and the roles are renumbered.",
+			function() return route.Remove(saved, route.CurrentMap(), routeNumber, pointIndex) end)
+		Edit("Clear route", "Clear", "Remove every point of the chosen route on this map.",
+			function() local ok, message = route.Clear(saved, route.CurrentMap(), routeNumber) pointIndex = 1 return ok, message end)
+		Heading("ROUTES ON THIS MAP", true, HEADING_COLORS.quick)
+		panel:AddSetting({ type = lib.ST_LABEL, canSelect = true, label = function()
+				local mapId = route.CurrentMap()
+				return "Map: " .. (mapId and (route.MapName(mapId) or tostring(mapId)) or "unavailable")
+			end,
+			tooltip = Description("Map", "The map your routes are edited on. Open the settings on the map you want to plan; routes appear only there.") })
+		for number = 1, route.MaxRoutes do
+			panel:AddSetting({ type = lib.ST_LABEL, canSelect = true, label = function() return route.Summary(saved, route.CurrentMap(), number) end,
+				tooltip = Description("Route " .. number, "How many points this route has on your current map and whether it is shown. Choose it in Route to edit.") })
+		end
+		panel:AddSetting({ type = lib.ST_LABEL, canSelect = true, label = function() return route.ScaleText(saved, route.CurrentMap()) end,
+			tooltip = Description("Distance calibration", "Points at your waypoint get a distance from a scale ESO Maxx learns as you move on this map. Walk a short way in both directions with Show routes on. Points added at your position always have an exact distance.") })
+
+		Heading("WORLD MAP", true, HEADING_COLORS.worldMap)
+		panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Map style", items = route.MapStyles, default = "Lines and flares",
+			tooltip = Description("Map style", "Draw routes on the world map as lines between points, flares on the points, or both. Every point keeps its X/Y label. Default: Lines and flares."),
+			getFunction = function() for _, mode in ipairs(route.MapStyles) do if mode.value == saved.routeMapStyle then return mode end end end,
+			setFunction = function(_, name) for _, mode in ipairs(route.MapStyles) do if mode.name == name then Set("routeMapStyle", mode.value) end end end })
+		local ranges = route.Ranges
+		local function Slider(label, help, key, format, unit)
+			local range = ranges[key]
+			Add(lib.ST_SLIDER, label, help, key, { min = range[1], max = range[2], step = range[3], format = format, unit = unit })
+		end
+		local function RouteColor(label, help, name, default)
+			local keys = route.ColorKeys(name)
+			panel:AddSetting({ type = lib.ST_COLOR, label = label, tooltip = Description(label, help), default = default,
+				getFunction = function() return saved[keys[1]], saved[keys[2]], saved[keys[3]], saved[keys[4]] end,
+				setFunction = function(r, g, b, a)
+					for index, value in ipairs({ r, g, b, a }) do Validate(keys[index], value) end
+					saved[keys[1]], saved[keys[2]], saved[keys[3]], saved[keys[4]] = r, g, b, a
+					Changed()
+				end })
+		end
+		Slider("Line width", "Thickness of the lines between route points. Default: 6.", "routeLineWidth", "%.0f", "")
+		RouteColor("Line color", "Color and opacity of the lines between route points. Default: opaque cyan.", "Line", { 0, 1, 1, 1 })
+		RouteColor("Start color", "Color of the Start point's flare, label and compass cue. Default: opaque green.", "Start", { 0, 1, 0, 1 })
+		RouteColor("Middle color", "Color of Middle points' flares, labels and compass cues. Default: opaque yellow.", "Middle", { 1, 1, 0, 1 })
+		RouteColor("End color", "Color of the End point's flare, label and compass cue. Default: opaque red.", "End", { 1, 0, 0, 1 })
+		panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Route flare motion", items = route.Motions, default = "Grow",
+			tooltip = Description("Route flare motion", "Choose Grow, Shrink or Static for the flares on route points. Default: Grow."),
+			getFunction = function() for _, item in ipairs(route.Motions) do if item.name == saved.routeFlareMotion then return item end end end,
+			setFunction = function(_, name) Set("routeFlareMotion", name) end })
+		Slider("Route flare size", "Largest size of a route point flare on the world map. Default: 60 UI units.", "routeFlareSize", "%.0f", "")
+		Slider("Route flare travel time", "Seconds for one Grow or Shrink cycle. Unused by Static. Default: 1.50s.", "routeFlareTime", "%.2f", "s")
+		Slider("Route label size", "Size of the X/Y labels on route points. Default: 100%.", "routeLabelSize", "%.0f", "%")
+
+		Heading("COMPASS", true, HEADING_COLORS.compass)
+		AddMarkerPicker("Route cue image", "routeCueMarker")
+		Add(lib.ST_CHECKBOX, "Route use image colors", "Show the cue image's original colors instead of the Start, Middle and End colors. Distance fading still applies. Default: Off.", "routeUseImageColors")
+		Slider("Route cue size", "Size of the route cues below the compass. The nearest point is larger. Default: 100%.", "routeCueSize", "%.0f", "%")
+		Slider("Route cue vertical offset", "Relative to compass bottom: positive is up, negative is down. Default: -70 UI units.", "routeCueOffset", "%.0f", " UI units")
+		panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Route text", items = route.TextModes, default = "When aimed at a point",
+			tooltip = Description("Route text", "The route point and distance shown under the reticle. When aimed at a point shows text only while a route point is near the center of your view, for the point you are facing. Nearest point always shows the nearest point. Off hides the text; the compass cues and map drawing stay. Default: When aimed at a point."),
+			getFunction = function() for _, mode in ipairs(route.TextModes) do if mode.value == saved.routeTextMode then return mode end end end,
+			setFunction = function(_, name) for _, mode in ipairs(route.TextModes) do if mode.name == name then Set("routeTextMode", mode.value) end end end })
+		Slider("Route text size", "Scale the route text under the reticle. Default: 150%.", "routeTextScale", "%.0f", "%")
+		panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Distant points", items = route.FarModes, default = "Fade with distance",
+			tooltip = Description("Distant points", "Fade with distance makes points more transparent the farther away they are, down to a faint floor. Hide beyond fade distance shows only points inside the fade distance. Applies to the compass and the world map. Default: Fade with distance."),
+			getFunction = function() for _, mode in ipairs(route.FarModes) do if mode.value == saved.routeFarMode then return mode end end end,
+			setFunction = function(_, name) for _, mode in ipairs(route.FarModes) do if mode.name == name then Set("routeFarMode", mode.value) end end end })
+		Slider("Fade distance", "Distance at which a point reaches its faintest or, with Hide beyond fade distance, disappears. Points at your waypoint need the distance calibration. Default: 500 meters.", "routeFadeDistance", "%.0f", "m")
+		Slider("Compass cues shown", "The most points shown on the compass at once, nearest first. Default: 6.", "routeCueCount", "%.0f", "")
 	end
 	local function AddWaypointSection()
 	panel:AddSetting({ type = lib.ST_SECTION, label = "My Waypoint", tooltip = Description("My Waypoint", "Personal waypoint map flare, pointer and distance settings.") })
@@ -904,10 +990,10 @@ function ESOMaxxInitializeSettings(onChange, version, diagnose, diagnoseSkillBar
 	AddLoreSection()
 	AddMagnifierSection()
 	mapProfiler.AddProfiler()
+	AddRouteSection()
 	AddPositionSection()
 	AddWaypointSection()
 	AddQuestSection()
-	AddRouteSection()
 	skillBarMenu.AddSection()
 
 	-- HELP / SUPPORT is a heading (a section that opens no submenu); the Version submenu below it holds the release notes, tutorials and debug switches.

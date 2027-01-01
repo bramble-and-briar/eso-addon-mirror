@@ -132,10 +132,10 @@ local function ApplyMedia(globalScale)
     SetColor(A.footer, highContrast and A.C.highRow or A.C.header)
     SetColor(A.more, highContrast and A.C.white or A.C.muted)
     for kind, alert in pairs(A.bossAlerts) do
-        if A.ApplyAlertPalette then A.ApplyAlertPalette(kind, alert) end
+        A.ApplyAlertPalette(kind, alert)
         if alert.title then
             if alert.titleText then
-                A.SetAlertText(kind, alert.titleText, alert.subtitleText)
+                A.SetAlertText(kind, alert.titleText, alert.subtitleText, alert.secondText, alert.subjectCount)
             else
                 SetStableFont(alert.title, FontFor(alert.titleSize))
                 SetStableFont(alert.subtitle, FontFor(alert.subtitleSize))
@@ -183,6 +183,7 @@ local function ApplyMedia(globalScale)
         -- The actual urgency tint stays on the solid base. Subtle translucent
         -- texture detail does not change taunt severity or obscure the labels.
         row.bgTexture:SetColor(1, 1, 1, A.saved.opacity)
+        row.lastBackgroundOpacity = A.saved.opacity
         -- A second, optional textured control avoids a texture-clearing bug
         -- when switching back to the original solid-colour bar.
         if barPath and row.mediaTexturePath ~= barPath then
@@ -243,11 +244,39 @@ local function FitAlertLabel(alert, label, text, preferred, minimum, family)
     SetStableFont(label, font)
 end
 
+local function GroupNames(first, second, count, compact)
+    if compact then return first .. "  +" .. (count - 1) end
+    return first .. "  ·  " .. second .. (count > 2 and "  +" .. (count - 2) or "")
+end
+
+-- Color codes have no width. Membership, markers and media changes still
+-- go through SetAlertText, which fits the group again at the current width.
+function A.RecolorAlertNames(alert, first, second)
+    alert.subtitleText, alert.secondText = first, second
+    alert.subtitle:SetText(GroupNames(first, second, alert.subjectCount, alert.compactNames))
+end
+
 -- Resolve once per banner. A later media change still uses the current font.
-function A.SetAlertText(kind, title, subtitle)
+function A.SetAlertText(kind, title, subtitle, second, count)
     local alert = A.bossAlerts[kind]
     alert.titleText, alert.subtitleText = title, subtitle
+    alert.secondText, alert.subjectCount = second, count
     local family = FontFamily(false)
     FitAlertLabel(alert, alert.title, title, alert.titleSize or 20, alert.titleMinimum or 10, family)
-    FitAlertLabel(alert, alert.subtitle, subtitle, alert.subtitleSize or 17, alert.subtitleMinimum or 11, family)
+    local minimum = alert.subtitleMinimum or 11
+    alert.compactNames = false
+    if second then
+        local names = GroupNames(subtitle, second, count)
+        local measure = alert.measure
+        if measure then
+            measure:SetFont(SizedFont(family, minimum))
+            measure:SetText(names)
+            if measure:GetTextDimensions() > alert.textWidth then
+                alert.compactNames = true
+                names = GroupNames(subtitle, second, count, true)
+            end
+        end
+        subtitle = names
+    end
+    FitAlertLabel(alert, alert.subtitle, subtitle, alert.subtitleSize or 17, minimum, family)
 end

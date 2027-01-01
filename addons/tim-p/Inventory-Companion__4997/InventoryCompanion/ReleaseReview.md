@@ -1,59 +1,101 @@
+
 # ESOUI Release Standards Review
 
-## Review for release of InventoryCompanion
+Use this template for any ESO add-on, regardless of its features, test framework, or release tooling. The report layout and review standards are together here: the standards are listed in the checks table. The release checklist defines the process. The timestamp is an audit record, not a freshness gate.
+
+##Review for release of InventoryCompanion
 Status: [Approved for Release]
-Reviewed (UTC): 2026-12-30T10:36:00Z
-Reviewer: Claude (Claude Code), in sessions separate from the ones that wrote the code
+Reviewed (UTC): 2026-12-31T19:00:38Z
+Reviewer: Claude Code, model Claude Opus 5.6
 Add-on: InventoryCompanion
-Reviewed source: commit a2137c44
-Baseline review: approved v1.11.0 review, tag v1.11.0
+Reviewed source: commit `4f329e8bcb3257a11acd5af40e65e588a6578b4e` (runtime files and manifest)
+Baseline review: approved `ReleaseReview.md` at v1.11.1, source release commit `2f1b6e394b5332532744f7fa983cc9b0f95e0ca5`, reviewed 2026-12-30T10:36:00Z
 Review mode: DELTA
-Release version: 1.11.1
-Release commit: e509e0ddfa24381ab985bb638047232cca243f95
+Release version: 1.11.2
+Release commit: 7f4f26ea0689deb72f66b5839ec552c4c44314ae
 Report location: ReleaseReview.md in the checkout root; Freeze packages the completed review
-Review status: COMPLETE - no open findings
+Review status: COMPLETE - no findings
+
+Before Freeze, leave Status `[Not Approved]` and keep only the three package checks pending. Freeze completes those checks and sets Status to `[Approved for Release]` only when all checks pass, no findings remain unresolved, and Pending items is `- None.`. UAT is Tim's action step once preparation is complete; this status does not substitute for Tim's UAT observations or his single release approval.
+
+
 
 ### Review scope
 
-Everything that changed since v1.11.0, up to ac98e939, was reviewed by a session that did not write it. The small fixes that followed from that review, in a2137c44, have not had a separate review. They are covered by the offline tests and the in-game round. This release answers points from Baertram's review of 1.11.0 on ESOUI.
+- [x] Record the reviewed release source identity and comparison baseline. Use DELTA for routine reviews with an identifiable approved baseline; explain FULL for a first baseline, unavailable/unverifiable baseline, broad architectural changes, or a specific concern requiring complete inspection. A previous ZIP or test report alone is not an approved source-review baseline.
 
 ### Checks performed and results
+
+Complete one row for every applicable criterion. Leave the three package rows `PENDING` before Freeze; Freeze fills them with its verified results. Enter `Yes` or `No` in Changed. Enter `PASS`, `FAIL`, `PENDING`, `UNRESOLVED`, `N/A`, or `ACCEPTED F-<number>` in Result, with concise rationale and evidence. An explicitly author-accepted finding satisfies the release gate without claiming the underlying issue passed or was fixed; use the finding format below and link each affected check as `ACCEPTED F-1: <rationale>`. Use `PENDING` for a review-form criterion not yet assessable because required evidence is outstanding; do not infer a result or mark unperformed tests `FAIL`. In the Pending items subsection, list only review-form criteria whose result is `PENDING`, not tests or metrics as standalone items. Tests, metrics, and process steps/approvals may be mentioned only as missing evidence explaining why a criterion is pending. Use `FAIL` only when an assessed criterion actually failed. A `No` may pass by a cited prior review only when the relevant files and behavior are unchanged. A `Yes` requires assessment of the current source/materials; tests alone are not a pass. Preserve the template's prefilled results, especially author certifications; only populate blank fields unless an existing result is explicitly authorized for revision.
+
+For an author-accepted finding, use one line in Findings in the form `- **F-1 — ACCEPTED BY AUTHOR.** @Tim-P accepted for 1.9.0 [review]: <finding, consequences, and rationale>`, substituting the actual finding number and release version. A failing Release Test Suite run cannot be author-accepted as a UAT waiver or as a passing result; fix and retest it. For other author-accepted failed test results, use `[synthetic-tests x/y]` or `[user-tests x/y]` with the exact recorded pass/fail rate instead of `[review]`. Each accepted finding must be referenced by an affected check. Preserve actual test rates and observations in this review document, not as a history in SavedVariables. SavedVariables may hold the latest result for inspection. Or may be replaced by the addon or otherwise at any time. Only the record at the time of review is preserved (here)
 
 | Check | Changed | Result |
 |---|---|---|
 | **Package and installation:** Confirm the intended top-level add-on folder(s), matching manifest basenames, and every required runtime file at its intended path; Freeze verifies the release-named folder and manifest-listed files are included exactly once. | Yes | PASS: Freeze verified the single InventoryCompanion/ folder and required runtime files. |
 | **Package and installation:** Exclude executables unless a documented ESOUI exception permits them; Freeze checks that hidden paths, version-control files, executables, and scripts are absent from the package. | Yes | PASS: Freeze verified hidden paths, version-control files, executables, scripts, and unrelated files are absent. |
 | **Package and installation:** Required upload files are the ReadMe, Changelog, and ZIP file; Freeze verifies `ReadMe.bbcode`, `Changelog.bbcode`, and `ReleaseReview.md` are included and byte-verified in the ZIP. | Yes | PASS: Freeze verified ReadMe.bbcode, Changelog.bbcode, and ReleaseReview.md are present and byte-verified. |
-| **Listing:** The description explains the functionality, lists the required dependencies near the beginning and carries the AI disclosure. | Yes | See documentation review |
-| **Uploader certifications:** The files are free of malware, the add-on is free of charge with no advertisements, and the uploader has the rights to all material. | No | Certified by @Tim-P |
-| **Supported functionality:** No player movement, combat actions, skill casts or quickslot use, and no public chat is sent. | Yes | PASS: none found. The checks that replaced game functions are no longer in the add-on. |
-| **Supported functionality:** Items move only through supported calls, and stop when the interaction ends. | Yes | PASS: Quick Transfers and the right-click transfers move items as before. The old bank test command, which moved a real item, is removed. |
-| **Supported functionality:** No external communication, and only Lua and XML are loaded. | No | PASS: unchanged. |
-| **Manifest and dependencies:** Correct format, files that exist, and guards for optional add-ons. | Yes | PASS: LibCustomMenu 7.3.0 or newer is now listed as required, and FCO ItemSaver as optional. A search of every name the code uses found no other unlisted library. Every listed file exists. |
-| **Saved data:** Older settings convert without loss, and damaged data is handled. | No | PASS: neither the settings version nor the diagnostic format changed. |
-| **Core behavior:** The changed paths and their callers work as documented. | Yes | PASS: the right-click entries use LibCustomMenu's registration. They are added once, after the game's own entries. |
-| **Events and lifecycle:** Listeners and timers stop when they are not needed. | Yes | PASS: every inventory slot listener in normal use is now filtered by bag. |
-| **User interface:** Settings, buttons and commands match the documentation. | Yes | PASS: the manual describes the read-only checks that /ictest now runs. Attributes that ESO does not have were removed from the layout files. |
-| **Performance:** No expensive work runs repeatedly without need. | Yes | PASS: no repeating work was added, and the slot listeners now fire only for the bags they need. |
+| **Package and installation:** If this is a compilation, list all included add-ons in the description. If a WTF folder is included, replace personal information with generic information and inspect the submitted copy. | No | N/A: this is not a compilation and no WTF folder is included. |
+| **Listing, rights, and uploader certifications:** The description accurately explains the submitted functionality and installation, lists every required dependency at or near the beginning, and uses English where practical. Update details belong in the Changelog, not in place of the description. For console-only releases, state platform support in the name and description. | Yes | See documentation review |
+| **Listing, rights, and uploader certifications:** Record the author's assertion that the submitted files are free of viruses, trojans, spyware, malware, and worms to their knowledge; include ToS/Add-on Terms conformity in the single consolidated confirmation if not already supplied. | Yes | Certified by @Tim-P |
+| **Listing, rights, and uploader certifications:** The add-on is free of charge (including elsewhere), has no paid/trial/time limit, and contains no advertisements, promotions, or nag screens. Submitted code, description, credits, and images are neither harmful nor offensive; names/descriptions contain no profanity. | Yes | Certified by @Tim-P |
+| **Listing, rights, and uploader certifications:** The uploader owns or has submission permission for all material. Credit borrowed code, concepts, assets, and information, including material identified through AI-assisted research; record applicable licenses/permissions. The author confirms they can maintain the resulting code. | Yes | Certified by @Tim-P |
+| **Listing, rights, and uploader certifications:** If AI generated code the author cannot personally verify as correct, efficient, maintainable, and safe, place AI disclosure at the beginning of the description. Disclosure is optional for ideation-only use when the author wrote and validated the final code. Record which case applies. | Yes | See documentation review |
+| **Listing, rights, and uploader certifications:** For a patch/takeover of another author's add-on, record the license, original-author contact and response, and required permission before proceeding. An unanswered request is not permission; unresolved authorization blocks approval. | Yes | Certified by @Tim-P |
+| **Listing, rights, and uploader certifications:** Confirm the listing's patch/companion-add-on option matches the author's intent and that the author monitors ESOUI private messages for moderator requests. Confirm the submission meets the upload requirements assessed in this report. | Yes | Certified by @Tim-P |
+| **Supported functionality:** No gameplay actions run before entering the world or during character selection/creation, loading screens, Crown Store use, scrying, or Tales of Tribute. Necessary add-on initialization is distinct from performing gameplay actions. | No | PASS: the start-up code changed only in registering with LibTimsUtilities. It performs no gameplay action. |
+| **Supported functionality:** No player movement, combat actions, skill casts, movement/combat keybind activation, or quickslot use is triggered by the add-on. | No | PASS: unchanged since the approved v1.11.1 review. |
+| **Supported functionality:** The player initiates interactions; the add-on does not start them. Any actions performed within an interaction use supported APIs, including the required protected-call mechanism, and stop when the interaction or permission is no longer valid. | Yes | PASS: what moves items, and when, is unchanged. The transfer code changed only in how it shows messages and compares two sets of values. |
+| **Supported functionality:** Public chat is never sent automatically; text may only be prepared for the player to send. Local diagnostic/chat-window output is not public-chat transmission. | Yes | PASS: messages go only to the local chat window and the screen, now through LibTimsUtilities. |
+| **Supported functionality:** No bypass of combat/gameplay restrictions, private/locked API use, or loophole exploits. If a feature's permissibility is unresolved, require a supplied ESOUI/ZOS clarification before approval rather than inventing an exception. | Yes | PASS: the changes use public API functions, the game's own layout constants and LibTimsUtilities. No protected function was added. |
+| **Supported functionality:** No real-time external-service communication or prohibited group-data exchange through MapPings or other workarounds. Runtime file access uses supported saved-variable APIs only; any external non-real-time client must not modify files held in memory by the running game. | No | PASS: unchanged since the approved v1.11.1 review. |
+| **Supported functionality:** Runtime-loaded code/assets use supported Lua, XML, and DDS formats plus the manifest, stay within `live/AddOns`, and are no more than three subfolder levels below the manifest. Distinguish runtime-loaded assets from permitted archive documentation/images. | Yes | PASS: Lua, XML and the manifest only. The add-on's own icon picker files are gone, as LibTimsUtilities has them. |
+| **Supported functionality:** No malicious/disruptive behavior or control of another player's actions. No custom sounds/videos, unsupported external 3D objects, prohibited nameplate/restricted-UI changes, or 2D-projection workaround for restricted 3D markers; any markers use supported APIs and respect location restrictions. | Yes | PASS: no restricted interface is changed. With a gamepad the add-on moves only its own tracker. |
+| **Manifest and dependencies:** Use `.txt` for PC-only or `.addon` for console support, not both for the same add-on. The UTF-8 manifest has no BOM. Every line is at most 301 bytes; comment lines must also stay within 1,024 characters (the stricter byte limit still applies). | Yes | PASS: PC-only `.txt` manifest; UTF-8 without BOM, and its longest line has 106 bytes. |
+| **Manifest and dependencies:** Require `Title`, positive-integer `AddOnVersion`, `APIVersion` (one or two integer values), and the ESOUI/Minion `Version`. Directives use `## Name: value`; repeated directives are used only where supported. Required dependencies use space-separated `Name>=integer` entries; optional dependencies must not become required. | Yes | PASS: Title, APIVersion 101051, Version 1.11.2 and AddOnVersion 11102 are present and match the runtime version. LibTimsUtilities>=10200 is a new required dependency; the optional ones stay optional. |
+| **Manifest and dependencies:** Resolve every manifest/XML include relative to its containing file, confirm existence and intended load order, and inspect any variable expansion or special-folder usage. Layout files use only attributes that ESO has. Assess platform-specific directives if present. | Yes | PASS: every listed file exists, and the removed files are no longer listed. `Core/Init.lua` comes first and registers with the library. The automatic ESOUI rules check found no unknown layout attributes. |
+| **Manifest and dependencies:** Check the manifest's `APIVersion` and dependency declarations against available source/local evidence. Record runtime API and installed-dependency versions during the step 8 checkout test round when available. Do not claim a runtime version was observed without evidence or infer newest published versions from local files. | Yes | PASS: runtime API 101051 was recorded in the game on 2026-12-31, the same as the manifest. LibAddonMenu-2.0 (43), LibCustomMenu (730) and LibTimsUtilities (at least 10200) are installed. |
+| **Manifest and dependencies:** Every library that the code uses is in the manifest. Look at the code for this, as a library can add functions under names without its own, as LibCustomMenu does with `AddCustomMenuItem`. Check dependency minimums and relevant fixes or obsolete bundled-library/LibStub patterns from available evidence. Mark N/A if the code uses no library. | Yes | PASS: the code uses LibAddonMenu-2.0, LibCustomMenu and LibTimsUtilities, and all three are listed with a minimum version. The automatic ESOUI rules check found no unlisted library. LibTimsUtilities 1.2.0 is published on ESOUI. |
+| **Manifest and dependencies:** For optional dependencies, inspect absence guards. Test loading during checkout UAT when needed and record it. Mark N/A if there are no optional dependencies. | No | PASS: the guards for AutoCategory, FCO ItemSaver and Tamriel Trade Centre are unchanged, and offline tests cover them. |
+| **Test discovery and coverage:** Identify existing test coverage relevant to changed or specifically risky behavior, and distinguish real implementation coverage from mocks or mirrored expectations. Tests are supplementary evidence; do not require execution of unrelated tests or a new suite just to satisfy this checklist. | Yes | PASS: 615/615 offline tests run the real add-on files together with the real library, with stand-ins for the game. They cover matching, snapping, the refresh queue, the confirmation windows and the tracker with a gamepad. |
+| **Test discovery and coverage:** Note significant gaps or environmental limits that affect the review, and explain what source/integration paths were inspected instead. Recommend new tests only where justified by risk, not merely to satisfy a fixed checklist. | Yes | PASS: offline stand-ins can't prove appearance or event delivery. Not seen in the game: the tracker at a merchant and at a fence with a gamepad, and with the item comparison open beside it. For those the code was compared with the game's own source. |
+| **Testing contract:** Assess the add-on against the [testing contract and review checklist](../ReviewTestingContract.md) and record the result and supporting evidence. | No | N/A: the add-on has not opted into that contract. |
+| **Initialization, naming, and saved data:** Prefer locals and one prefixed add-on global table; prefix necessary saved-variable, control, binding, scene, dialog, and event namespace names. No released file, tests included, replaces a game function. Explain necessary global exceptions and material maintainability concerns. | Yes | PASS: one global table, and `Core/Utils.lua` with its general helpers is gone. The rules check found no replaced game functions. |
+| **Initialization, naming, and saved data:** Initialize saved variables only after the matching `EVENT_ADD_ON_LOADED`, check the add-on name, and unregister completed initialization callbacks. Use supported saved-variable wrappers, appropriate scope (account, or character by ID and never by name), and an intentional NA/EU sharing policy. | No | PASS: initialization is unchanged, except that the add-on registers with LibTimsUtilities as it loads. The library reads the debug setting only when it needs it. Settings are shared between NA and EU on purpose. |
+| **Initialization, naming, and saved data:** Review defaults, persistence, scope isolation, malformed/older data, and preservation of unrelated user settings where changed or otherwise in scope. Review migrations/import/export/cleanup only if implemented or changed. Cite prior or relevant test evidence when available; assess material migration risks without mutating live saved data. | Yes | PASS: the settings version and format are unchanged. The tracker's place beside the gamepad windows is never saved, so the player's own position stays. Group names are cleaned by the library with the same result. |
+| **Core behavior and correctness:** Identify the add-on's main responsibilities and expected outcomes from its code and supplied documentation. Trace representative normal, empty, invalid, boundary, repeated, and interrupted operations as applicable. Inspect changed paths and callers; cite relevant prior or current test evidence only as supporting context, and record material defects or limitations. | Yes | PASS: every changed file was reviewed by sessions that did not write the code: the first part, the second part, and the tracker with a gamepad. Each review found nothing serious, and its small findings were dealt with. Groups match the same items as before. |
+| **Core behavior and correctness:** Review assumptions about API availability, permissions, optional features, state validity, and operation ordering. Check explicit failure handling, recovery, and user-data integrity. Record concrete limitations and maintainability concerns without claiming the code is bug-free. | Yes | PASS: the add-on requires the library and has no fallback. The shared icon picker is closed only if this add-on opened it. If the tracker doesn't fit beside the gamepad windows, it is hidden there. |
+| **Events and lifecycle:** Inventory relevant event listeners, hooks, periodic updates, and delayed callbacks. Assess their lifecycle, shared consumers, duplicate prevention, cancellation/cleanup, and stale-state or re-entrant behavior as applicable. For changed paths, inspect registrations and teardown directly; cite existing tests as supporting evidence and note relevant gaps. Always-on registrations may be justified by their purpose and cost. | Yes | PASS: no new event is listened to. The refresh queue is now the library's: it combines requests, and drops those that nobody needs any more. The listeners of `/icfilterperf` are removed when it ends, stops or fails. |
+| **Events and lifecycle:** For frequently firing events, review applicable filters, matching namespace/event IDs, supported parameters, and successful application. Avoid duplicate filter types on one registration; use distinct namespaces where distinct values require them. Inventory slot listeners are filtered by bag. Assess debounce/coalescing/throttling or other mitigation without assuming every listener needs it. Distinguish code inspection and synthetic invocation from actual game event delivery; assess actual delivery during checkout UAT before Freeze. | Yes | PASS: every inventory slot listener is filtered by bag, now also the ones of the measuring command `/icfilterperf`. Delivery in the game was covered by the round of 2026-12-31. |
+| **User interface and configuration:** Where present, inspect settings, controls, commands, and other user entry points for valid defaults, bounds, state changes, and consistency with documented behavior. Cite relevant existing tests as supporting evidence. Mark UI/configuration checks N/A for add-ons that do not provide them. | Yes | PASS: the confirmation windows keep their titles, texts, buttons and actions. The icon picker, keeping the cursor, and deleting a group were checked in the game on 2026-12-31. |
+| **User interface and configuration:** Where present, review formatting/localization, messages, notification frequency, visibility/restoration, and separation of local output from public communication. Distinguish code/data inspection from rendering, usability, and actual input handling; obtain human observation during checkout UAT before Freeze. A passing guided test that explicitly asks for and records the user's observation satisfies this for the behavior it covers; do not request a duplicate free-form report. | Yes | PASS: large numbers lose needless zeros. The limit on repeated messages is now shared with the other add-ons that use the library. With a gamepad, the tracker was seen in the game standing clear of the item list and the item details. |
+| **Performance and queued operations:** Inspect potentially expensive routines affected by changes or presenting a specific risk: high-frequency callbacks, repeated/bulk work, allocations, polling, data-heavy APIs, and queued/retried operations. Assess scaling, per-frame work, queue bounds, retry limits, ordering, cancellation, and backlog recovery where applicable. Reference lifecycle findings rather than repeating them. | Yes | PASS: nothing new runs all the time. While a gamepad window is open, placing the tracker is a short sum in the update that already ran while a panel is wanted. |
+| **Performance and queued operations:** Assess how identified costs are mitigated through filtering, debounce, coalescing, caching, batching, bounded work, or other appropriate design. Existing measurements may support the assessment but are not required for every routine. Do not demand instrumentation or debounce without a concrete risk. | Yes | PASS: a scan now checks one item against every group, as the library remembers the last name, and groups without patterns skip the matching. Refreshes are combined within half a second. |
+| **Performance and queued operations:** For relevant existing measurements, record workload/data size, repetitions, timing method, environment, measured values, and the limits used; do not impose universal millisecond targets. Preserve timing-only failures/outliers and assess gameplay impact when material. Do not mutate live data to obtain benchmarks. | Yes | PASS: measured offline while building, a scan of 600 made-up items against 10 groups of 3 patterns took 4.0 ms, and 4.5 ms before the change. The game was running during the final offline run, and no speed test went over its limit. |
 
 ### Test results
 
-- 611/611 synthetic tests passed
-- 108/108 user driven unit tests passed
-- UAT: PASS; runtime identity: BC1A7A1A0F1454A66EE57DDC8243811F4158C51B378CB6B6E4558117CAFB5883; Tim passed all four guided steps in the game: the right-click entries appear once and together with the rest of the menu, a single deposit and withdrawal, a Quick Transfer of a group each way, and the look and right-click menus of the panels.
+For user-observable behavior, a guided test that explicitly asks for and records
+the user's Pass satisfies the corresponding UAT observation; cite the test and
+result instead of requesting a separate report. Automated results or a UI
+trigger alone do not establish a human observation. Record only relevant
+behavior or environment differences not covered by passing guided tests.
 
-The tests that replace game functions now run from a private test add-on, against exactly the files that are released.
+- 615/615 synthetic tests passed
+- 108/108 user driven unit tests passed
+- UAT: PASS; runtime identity: B90CF7029EAB98F64EA0F2DBDE9D48733C53061E10FA6050D5A90FEF4C76F8A9; carried over from the check in the game on 2026-12-31, as the runtime files are the same. The 108 automatic tests passed on these files, and Tim passed the step with the gamepad screens on them. The six steps for the icon picker, the cursor and deleting a group passed just before, on commit 7f7ea5e1; after it only `Tracking/PanelLayout.lua` changed.
+
 
 ### Summary
 
-The review is complete with no open findings, and the in-game checks passed. Only the final package checks remain.
+The source review found no open problems, all offline tests pass, and the check in the game passed. Only the package checks and the release approval are still to come.
 
 
 Final package verification passed.### Findings
 
-- No open findings. The review found nothing serious. Its small findings were fixed, apart from the limitation below.
-- Known limitation: "Add to Tracked Items" does not appear on an item for which the game itself offers no menu, such as a worn item while the character is dead.
-- Not checked in the game: starting without LibCustomMenu.
+- No findings identified in the assessed scope.
+- Not seen in the game: the tracker with a gamepad at a merchant and at a fence, and with the item comparison open beside it.
+- Left for a later release, from the optional suggestions in Baertram's review of 1.11.0: a few checks for things that the game always has, some defensive error handling, and chat commands that are set up while the files load. They are harmless, and the next code clean-up will look at them.
 
 ### Pending items
 
@@ -63,18 +105,30 @@ Final package verification passed.### Findings
 
 | Document | Check | Result |
 |---|---|---|
-| `Project/Publishing/Source Documents/ReadMe-Header.bbcode` | Does it name the required dependencies and include the AI disclosure? | PASS |
-| `Project/Publishing/Source Documents/ReadMe-Body.bbcode` | Is the feature overview accurate and up to date? | PASS |
-| `Project/Publishing/Source Documents/Changelog.bbcode` | Does it cover all changes since the last release, newest version first? | PASS |
+| `Project/Publishing/Source Documents/ReadMe-Header.bbcode` | Does the listing header identify any required dependency (name and minimum version), and include the required AI disclosure when applicable? | PASS: the three required libraries are listed first with their minimum versions, and the AI disclosure is included. |
+| `Project/Publishing/Source Documents/ReadMe-Body.bbcode` | Is the feature overview accurate and up to date with the current implemented add-on? | PASS: the features are the same as in 1.11.1, and the text still describes them. |
+| `Project/Publishing/Source Documents/Changelog.bbcode` | Does the changelog accurately cover all cumulative unreleased changes, with the newest version first? | PASS: 1.11.2 comes first, and names the new required library, the tracker with a gamepad, the numbers and the shared message limit. |
 
 ### Version recommendation
 
-1.11.1, agreed by the author: it holds fixes, and settings are unchanged. It adds one required library.
+1.11.2, agreed by the author: there is no new headline feature, and settings are unchanged. It adds one required library.
 
 ### Changes reviewed
 
-- Removed: `Core/AutoCategoryInvestigation.lua`, `Core/AcceptanceTests.lua`, `Core/RuleTests.lua`.
-- Changed in `Core`: `Constants`, `ContextMenus`, `DiagnosticLog`, `Init` (version only), `Settings`, `Tests`.
-- Changed in `Tracking`: `AutoCategoryIntegration`, `CurrencyPanel.xml`, `EditPanelGroupsTab`, `ItemTrackerPanel.lua` and `.xml`.
-- Changed in `Banking`: `BankTransfers`, `ItemTransfersPanel`, `ResourceProgressBars.xml`.
-- Changed elsewhere: the manifest.
+- `Core/Init.lua`: version and `LibraryRegistration`; `RunWritInvestigation`.
+- `Core/Utils.lua`: removed; its callers use LibTimsUtilities.
+- `Core/Events.lua`: the refresh queue, in `OnInventorySlotUpdate`, `OnCurrencyUpdate`, `OnCurrencyCapsChanged`, `OnCapacityChanged` and `UpdateEventRegistry`.
+- `Core/Settings.lua`: the confirmation windows, and `CreateSettingsPanel`.
+- `Core/ScanPerformance.lua`: `RunFilterPerformanceComparison` and `/icfilterperf`.
+- `Core/FCOItemSaver.lua`, `Core/TamrielTradeCentre.lua`, `Core/Tests.lua`, `Tracking/ItemFilters.lua`: messages only.
+- `Banking/BankTransfers.lua`: messages, and how transfers compare values. `Banking/ItemTransfersPanel.lua`: messages, numbers and icons.
+- `Tracking/PanelLayout.lua`: `ResolveContext`, `SnapDrop`, `EnterContext`, `PlaceTrackerInFreeMiddle`, `UpdateVisibility`, `UpdateContext`, `OnMoveStop` and `ResetPanelPosition`.
+- `Tracking/ItemDatabase.lua`: `InvalidateRuleCache`, `GetRuntimeRules`, `SetRuleIcon`, `RestoreEditorState`, `ItemMatchesCompiledRule`, `ItemMatchesRule` and `HandleTrackedItemInventoryUpdate`; `GetMovedSequence`, `SavedValuesEqual` and `CompilePatterns` removed.
+- `Tracking/TrackingSnapshot.lua`: `GetPreparedMasterItemList` and `AdoptSlotIndex`.
+- `Tracking/AutoCategoryIntegration.lua`: prepared patterns, escaped names, `BuildPlans`, `ShowAssignmentRepair`, `ShowIntegrationReset`, `ShowTestMutation` and `MoveEntries`.
+- `Tracking/EditPanelGroupsTab.lua`: `CommitGroupNameEdit`, `PopulateSingleGroupPane`, `RefreshGroupsEditor`, closing the window, and the confirmation windows.
+- `Tracking/EditPanelAutoCategoryTab.lua`, `Tracking/EditPanelCurrenciesTab.lua`, `Tracking/EditPanelTabManager.lua`: moving entries, escaping and comparing.
+- `Tracking/CurrencyPanel.lua`, `Tracking/ItemTrackerPanel.lua`: numbers, messages, icons and `GetTruncatedDisplayLabel`.
+- `Tracking/IconPicker.lua`, `IconPicker.xml`, `IconPickerCatalog.lua` and `IconTextureBounds.lua`: removed, as the library has them.
+
+No other code changes were present and so they were not rechecked.

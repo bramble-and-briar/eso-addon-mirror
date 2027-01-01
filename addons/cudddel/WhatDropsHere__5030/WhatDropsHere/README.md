@@ -1,6 +1,6 @@
 # What Drops Here? (Beta)
 
-> **Beta-Version 0.6.0.** Die Grundfunktionen sind getestet, aber vieles lässt sich allein nicht in absehbarer Zeit prüfen:
+> **Beta-Version 0.7.2.** Die Grundfunktionen sind getestet, aber vieles lässt sich allein nicht in absehbarer Zeit prüfen:
 > Verliese und Prüfungen, Weltbosse, Taschendiebstahl, Diebstahl, Spuren, andere Auto-Loot-Addons, Gamepad-Modus.
 > Rückmeldungen sind sehr willkommen, siehe [Beta-Rückmeldung](#beta-rückmeldung).
 >
@@ -38,6 +38,8 @@ Sie sind keine Beutequelle, sondern nur der Gegenstand selbst, immer von geringe
 Jeder Fund wird vollständig gespeichert: mit seiner Item-ID und seiner Kategorie (z. B. „Schmiedematerial").
 Ob ein Item am Fadenkreuz mit Namen oder zusammengefasst in seiner Kategorie erscheint, entscheidet erst die Anzeige.
 Die Statistik gilt pro Quelle und Zone und für alle Charaktere deines Accounts, getrennt je Server (EU/NA).
+Rohstoffvorkommen und eingesammelte Kleintiere (z. B. Schmetterlinge) werden in der Anzeige über alle Zonen zusammengefasst (im Menü abschaltbar), Spuren nur für die aktuelle
+Zone. Fischgründe, Truhen, Psijik-Portale und Diebesgut bleiben je Zone getrennt.
 
 ## Anzeige am Fadenkreuz
 
@@ -104,18 +106,18 @@ erscheint bei einem fremden Behälter die Diebstahl-Statistik.
 
 ## Bekannte Einschränkungen
 
-### Flächenplündern (mehrere Leichen auf einmal)
+### Beute zusammenfassen (mehrere Leichen auf einmal)
 
-Ist in den Spieleinstellungen **Flächenplündern** aktiv (manche Auto-Loot-Addons wie *Much Smarter AutoLoot*
-schalten es selbst ein), legt ESO die Beute aller Leichen in der Nähe in **ein** Lootfenster.
-Das Spiel nennt dabei nur **einen** Namen als Quelle. Welcher Gegenstand von welcher Leiche stammt,
-ist nicht mehr feststellbar, z. B. bei einem Weltboss mit seinen Begleitern.
+Ist die Spieleinstellung **„Beute zusammenfassen“** an (englisch „Consolidate Area Loot“), legt ESO die Beute aller Leichen
+in der Nähe in **ein** Lootfenster und nennt nur **einen** Namen als Quelle. Welcher Gegenstand von welcher Leiche stammt,
+ist nicht mehr feststellbar, und das Spiel verrät auch nicht, ob ein Fenster wirklich mehrere Leichen umfasst.
 
-What Drops Here? speichert solche Plünderungen deshalb **getrennt als „Sammelplünderung"**,
-statt sie dem einen genannten Gegner gutzuschreiben. Sie verfälschen also nicht die Statistik der Einzelquellen.
-Bei lebenden Zielen am Fadenkreuz werden nur die eindeutigen Zuordnungen gezeigt.
+What Drops Here? **zählt Leichen deshalb nur, wenn die Einstellung aus ist.** Sonst erscheint an Leichen ein Hinweis am
+Fadenkreuz (abschaltbar). Das Menü zeigt den Stand und hat einen Knopf zum Ausschalten; von selbst ändert das Addon die
+Einstellung nie. Alle anderen Quellen zählen immer.
 
-**Für genaue Zahlen pro Gegner:** Flächenplündern in den Spieleinstellungen abschalten.
+*Lykeion's AutoLoot+* (früher *Much Smarter AutoLoot*) schaltet die Einstellung ein, wenn man es in seinem Menü aktiviert;
+danach einmal ausschalten genügt. Die alte Version 6.1.1 schaltet sie nach jedem Login wieder ein: bitte aktualisieren.
 
 ### Weitere Einschränkungen
 
@@ -150,11 +152,18 @@ Taschendiebstahl, Diebstahl, Spuren, Gamepad-Modus und andere Auto-Loot-Addons.
 3. Fällt etwas auf (falsche Quelle, falsche Kategorie, fehlende Beute, Lua-Fehler), die betreffenden Chatzeilen
    mit kurzer Beschreibung in die Kommentare auf ESOUI schreiben.
 
-## Zusammenspiel mit Auto-Loot-Addons
+## Zusammenspiel mit Auto-Loot-Addons und Beuteanzeigen
 
-Getestet mit *Much Smarter AutoLoot* und *Smarter AutoLoot*, für Handwerksaufträge mit *SimpleDailyCraft* und
-*Dolgubon's Lazy Writ Crafter*. Erfasst wird, was eine Quelle **angeboten** hat,
-nicht nur was genommen wurde. Die Filter deines Auto-Loot-Addons verfälschen die Statistik also nicht.
+What Drops Here? nimmt selbst keine Beute und schließt kein Lootfenster. Es erfasst, was eine Quelle angeboten hat,
+nicht nur was genommen wurde – sofern es das Fenster lesen kann.
+
+- **Lykeion's AutoLoot+** (früher *Much Smarter AutoLoot*): „Lootfenster automatisch überspringen“ am besten ausschalten.
+  Sonst schließt es das Fenster manchmal, bevor What Drops Here? es liest; dann zählt nur, was im Inventar ankommt,
+  und liegen gelassene Beute fehlt. Ist „Autoloot Währungen“ aus, bleibt Gold liegen.
+- **Smarter AutoLoot**: keine Besonderheiten. Nur ein Auto-Loot-Addon gleichzeitig nutzen.
+- **LootDrop Reborn**: zeigt nur an. „Standard-Beuteverlauf ausblenden“ (dort Standard) unterdrückt die Beutemeldungen
+  des Spiels, z. B. für Gold; die Beute kommt trotzdem an.
+- Für Handwerksaufträge getestet mit *SimpleDailyCraft* und *Dolgubon's Lazy Writ Crafter*.
 
 ## Installation
 

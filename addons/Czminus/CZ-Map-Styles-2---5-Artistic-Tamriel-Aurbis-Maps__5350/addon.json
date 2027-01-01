@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Czminus/CZ-Map-Styles-2---5-Artistic-Tamriel-Aurbis-Maps__5350",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Czminus",
+  "canonical_id": "esoui:5350",
+  "category_id": "24",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5350",
+  "deleted": false,
+  "directories": [
+    "CZMapStyles2"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5350/",
+  "fingerprint": "54a83b68ec57961a0102db25312632053df451a588791eb902a8fc0a64ed13d1",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5350",
+  "source_url": "https://www.esoui.com/downloads/info5350-CZMapStyles2-5ArtisticTamrielAurbisMaps.html",
+  "stats": {
+    "downloads": 0,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "CZ Map Styles 2 - 5 Artistic Tamriel & Aurbis Maps",
+  "updated_at": 1798791045000,
+  "version": "1.2.3"
+}

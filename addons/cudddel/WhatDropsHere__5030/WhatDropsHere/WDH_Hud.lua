@@ -6,10 +6,10 @@
 --      SecurePostHook on RETICLE:TryHandlingInteraction. The game calls it every frame
 --      while no loot window is open (see ZO_Reticle:UpdateInteractText in the UI source).
 --      The label is attached to RETICLE.interact and hides together with the interaction prompt.
+--      With the game setting "area loot" on, a hint at corpses says that they are not counted.
 --   2. Living targets (enemies, animals, NPCs under the crosshair, "reticleover")
 --      SecurePostHook on RETICLE:UpdateInteractText; afterwards it is known whether the interaction
 --      prompt is visible. Only if it is not, the display for the living target appears.
---      Only unambiguous records (name + zone) are shown, no collective loots (#aoe).
 --
 -- Both displays are hidden in combat. The text is only rebuilt
 -- when the target or the data changes.
@@ -28,6 +28,7 @@ local function NewView()
     return {
         label     = nil,
         shownKey  = nil,   -- key of the target the text currently belongs to
+        shownZone = nil,   -- and its zone
         hasText   = false, -- whether there is data for this target
         dirty     = true,  -- data changed, rebuild the text
     }
@@ -109,7 +110,7 @@ local function BuildText(rec, minQuality)
             if byName then
                 if quality >= minQuality then
                     AddEntry(entries, quality, string.format(WDH_STRINGS.HUD_ITEM,
-                        WDH.ColorByQuality(quality, WDH.ItemName(id)), s.n, Percent(s.hits, rec.loots)), s.n)
+                        WDH.ColorByQuality(quality, WDH.ItemName(id)), s.n, Percent(s.hits, s.loots or rec.loots)), s.n)
                 end
             elseif cat then
                 hiddenBest[cat] = math.max(hiddenBest[cat] or quality, quality)
@@ -127,7 +128,7 @@ local function BuildText(rec, minQuality)
             local quality = hiddenBest[key] or WDH.BestQuality(s.q)
             if quality >= minQuality then
                 AddEntry(entries, quality, string.format(WDH_STRINGS.HUD_ITEM,
-                    WDH.ColorByQuality(quality, WDH.CatName(key)), s.n, Percent(s.hits, rec.loots)), s.n)
+                    WDH.ColorByQuality(quality, WDH.CatName(key)), s.n, Percent(s.hits, s.loots or rec.loots)), s.n)
             end
         end
     end
@@ -135,6 +136,7 @@ local function BuildText(rec, minQuality)
     table.sort(entries, SortEntries)
 
     local header = string.format(WDH_STRINGS.HUD_HEADER, rec.loots)
+    if rec.zones then header = header .. string.format(WDH_STRINGS.HUD_ZONES, rec.zones) end
     if rec.gold > 0 then
         header = header .. string.format(WDH_STRINGS.HUD_GOLD, zo_round(rec.gold / rec.loots))
     end
@@ -184,21 +186,31 @@ end
 -- Shows the statistics for name (or hides the label if name is nil or there is no data).
 -- isOwned: target belongs to someone -> theft record instead of the normal one
 -- lock: lock quality of a locked container -> record of that lock quality
-local function ShowFor(view, name, isOwned, lock)
+-- critter: critter collected alive -> combined over all zones
+-- uncounted: corpse that is not counted because of the game setting "area loot" -> hint above the statistics
+local function ShowFor(view, name, isOwned, lock, critter, uncounted)
     if not name or name == "" then
         view.label:SetHidden(true)
         return
     end
     name = zo_strformat("<<C:1>>", name)
     local key = WDH.RecordKey(name, isOwned, lock)
-    if view.dirty or key ~= view.shownKey then
-        view.shownKey, view.dirty = key, false
-        local rec = WDH.FindRecord(WDH.CurrentZoneId(), key)
+    local zoneId = WDH.CurrentZoneId()
+    if view.dirty or key ~= view.shownKey or zoneId ~= view.shownZone or critter ~= view.shownCritter
+       or uncounted ~= view.shownUncounted then
+        view.shownKey, view.shownZone, view.shownCritter, view.shownUncounted = key, zoneId, critter, uncounted
+        view.dirty = false
+        local rec = WDH.DisplayRecord(zoneId, key, critter)
         local minQuality = rec and MinQuality(rec)
-        view.hasText = minQuality ~= nil
+        local text = minQuality and BuildText(rec, minQuality)
+        if uncounted then
+            local hint = string.format(WDH_STRINGS.HUD_AOE_HINT, WDH.AoeSettingName())
+            text = text and hint .. "\n" .. text or hint
+        end
+        view.hasText = text ~= nil
         if view.hasText then
             ApplyFont(view.label)
-            view.label:SetText(BuildText(rec, minQuality))
+            view.label:SetText(text)
         end
     end
     view.label:SetHidden(not view.hasText)
@@ -228,8 +240,10 @@ local function OnTryHandlingInteraction(_, interactionPossible)
         interactView.label:SetHidden(true)
         return
     end
-    local _, name, _, isOwned, addInfo, ctxInfo = GetGameCameraInteractableActionInfo()
-    ShowFor(interactView, name, isOwned, addInfo == ADDITIONAL_INTERACT_INFO_LOCKED and ctxInfo or nil)
+    local action, name, _, isOwned, addInfo, ctxInfo = GetGameCameraInteractableActionInfo()
+    ShowFor(interactView, name, isOwned, addInfo == ADDITIONAL_INTERACT_INFO_LOCKED and ctxInfo or nil,
+        WDH.IsCritterTarget(action),
+        Settings().aoeHint and not isOwned and WDH.IsCorpseTarget(action) and WDH.IsAoeSettingOn())
     if LeaveToFisherman(interactView) then interactView.label:SetHidden(true) end
 end
 

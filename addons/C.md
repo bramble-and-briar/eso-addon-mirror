@@ -105,7 +105,9 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ChatMultiWindow (for Update 5)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Garkin/ChatMultiWindow-for-Update-5__635) | Garkin | PC / Mac | 1.8c |
 | [ChatSetup](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xevo/ChatSetup__3854) | xevo | PC / Mac | 0.2 |
 | [ChatTravel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/ChatTravel__13922290-437b-460e-8c74-52fbf5ba4f64) | user562x | Console | — |
+| [ChatUIMover](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/ChatUIMover__97f210a5-231f-4aa1-8574-5c48e87a3ac1) | j3ss. | Console | — |
 | [Chess multiplayer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Drako-Ei/Chess-multiplayer__2082) | Drako-Ei | PC / Mac | 5.0 |
+| [Chest & Sack Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Chest-Sack-Tracker__5346) | sshogrin | PC / Mac | 1.0.1 |
 | [Chest Master 9000](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CrazyDutchGuy/Chest-Master-9000__713) | CrazyDutchGuy | PC / Mac | 2.3 |
 | [ChestFarmer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xgoku1/ChestFarmer__3045) | xgoku1 | PC / Mac | 1.22 |
 | [Chill Item Share](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HellWhyNot/Chill-Item-Share__5054) | HellWhyNot | PC / Mac | 2.0 |
@@ -159,6 +161,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Code's Combat Alerts](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Code-s-Combat-Alerts__fe065445-3217-4a76-8932-23a0a1c9c16c) | code65536 | Console | — |
 | [Code's Combat Alerts](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Code-s-Combat-Alerts__1855) | code65536 | PC / Mac | 2.7.4 |
 | [Cogs Assistants](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/coginthemachine/Cogs-Assistants__4687) | coginthemachine | PC / Mac | 0.1.5 |
+| [Collect Data](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/Collect-Data__cd6f1824-802d-4d9f-a410-24c43a64a177) | codeWarrior82 | Console | — |
 | [Collect Them All](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Springpeace2575/Collect-Them-All__75167780-fb8c-479c-86be-c0a208443b97) | Springpeace2575 | Console | — |
 | [CollectablesTesting](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/brossin13/CollectablesTesting__9cb042d4-e427-4f0c-9c9c-48e1a355c970) | brossin13 | Console | — |
 | [Collectible Toggler](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Collectible-Toggler__2699) | MrPikPik | PC / Mac | 1.2 |
@@ -384,9 +387,10 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [CZ Encounter Guide](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Encounter-Guide__5309) | Czminus | PC / Mac | 1.2.1 |
 | [CZ Hare Alerts - Medieval Stealth & Justice Notifications](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Hare-Alerts---Medieval-Stealth-Justice-Notifications__5344) | Czminus | PC / Mac | 1.0.8 |
 | [CZ Health Bars – MOBA-Inspired Overhead HUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Health-Bars-MOBA-Inspired-Overhead-HUD__5327) | Czminus | PC / Mac | 1.0.10 |
+| [CZ Map Styles 2 - 5 Artistic Tamriel & Aurbis Maps](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Map-Styles-2---5-Artistic-Tamriel-Aurbis-Maps__5350) | Czminus | PC / Mac | 1.2.3 |
 | [CZ Mini Games](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Mini-Games__5310) | Czminus | PC / Mac | 1.2.4 |
 | [CZ MiniMap – MOBA-Style Minimap & Party Frames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-MiniMap-MOBA-Style-Minimap-Party-Frames__5334) | Czminus | PC / Mac | 1.0.0 |
 | [CZ MOBA UI Pack – All-in-One Interface](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-MOBA-UI-Pack-All-in-One-Interface__5335) | Czminus | PC / Mac | 1.0.0 |
 | [CZ NPC Subtitles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-NPC-Subtitles__5306) | Czminus | PC / Mac | 1.2.2 |
 | [CZ Quickslot Wheel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Quickslot-Wheel__5326) | Czminus | PC / Mac | 1.1.1 |
-| [CZ Ultra-Realistic Map Overhaul&#65281;](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Ultra-Realistic-Map-Overhaul__5325) | Czminus | PC / Mac | 1.3.15 |
+| [CZ Ultra-Realistic Map Overhaul&#65281;](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Ultra-Realistic-Map-Overhaul__5325) | Czminus | PC / Mac | 1.3.16 |

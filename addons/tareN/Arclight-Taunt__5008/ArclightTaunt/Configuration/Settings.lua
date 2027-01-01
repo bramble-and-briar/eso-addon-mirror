@@ -32,15 +32,64 @@ local function Colored(text, color)
     return "|c" .. hex .. text .. "|r"
 end
 
+-- Format only when the settings panel requests the numbers. Fixed-point
+-- formatting keeps large counters out of scientific notation in Lua 5.1.
+local function FormatTotal(value)
+    local separator = A.language == "de" and "." or A.language == "en" and "," or " "
+    local digits = string.format("%.0f", value)
+    local first = (#digits - 1) % 3 + 1
+    return digits:sub(1, first) .. digits:sub(first + 1):gsub("(%d%d%d)", separator .. "%1")
+end
+
+local function StatsSince()
+    local date = tostring(A.tauntTotals.since)
+    local year, month, day = date:sub(1, 4), date:sub(5, 6), date:sub(7, 8)
+    local separator = (A.language == "de" or A.language == "ru") and "." or "/"
+    local formatted = A.language == "en" and year .. "-" .. month .. "-" .. day
+        or day .. separator .. month .. separator .. year
+    return Colored(string.format(T("Since %s"), formatted), "AEBCCA")
+end
+
+-- One collapsible footer. Neither the layout nor its text is updated in combat.
+local function RefreshStatistics(row)
+    A.SetHidden(row, not A.saved.statisticsEnabled)
+    if not A.saved.statisticsEnabled then return end
+    local stats = A.tauntTotals
+    if row.lastEnemies ~= stats.enemies then
+        row.lastEnemies = stats.enemies
+        row.enemies:SetText(Colored(T("Enemies taunted"), "2FE6C4") .. "\n" .. FormatTotal(stats.enemies))
+    end
+    if row.lastBosses ~= stats.bosses then
+        row.lastBosses = stats.bosses
+        row.bosses:SetText(Colored(T("Of which bosses"), "FBE5B8") .. "\n" .. FormatTotal(stats.bosses))
+    end
+    if row.lastSince ~= stats.since then
+        row.lastSince = stats.since
+        row.since:SetText(StatsSince())
+    end
+end
+local function CreateStatistics(row)
+    local width = row:GetWidth()
+    local function Column(x)
+        local label = A.WM:CreateControl(nil, row, CT_LABEL)
+        label:SetFont("ZoFontGame")
+        label:SetWidth(width / 2 - 4)
+        label:SetAnchor(TOPLEFT, row, TOPLEFT, x, 0)
+        return label
+    end
+    row.enemies, row.bosses = Column(0), Column(width / 2)
+    row.since = A.WM:CreateControl(nil, row, CT_LABEL)
+    row.since:SetFont("ZoFontGameSmall")
+    row.since:SetAnchor(TOPLEFT, row.enemies, BOTTOMLEFT, 0, 3)
+    RefreshStatistics(row)
+end
+
 local function TargetMarkerLabel()
     local label = T("ESO target markers")
     for _, name in ipairs({"TARGET_MARKER_TYPE_ONE", "TARGET_MARKER_TYPE_TWO", "TARGET_MARKER_TYPE_THREE"}) do
         local texture = A.GetTargetMarkerTexture(_G[name])
-        -- Inline texture tags have separators of their own. Keep unsafe mapper
-        -- output out of the label while still accepting custom texture paths.
-        if type(texture) == "string" and texture ~= "" and not texture:find("[|:%c]") then
-            label = label .. " |t16:16:" .. texture .. "|t"
-        end
+        local icon = A.InlineTargetMarker(texture, 16)
+        if icon then label = label .. " " .. icon end
     end
     return label
 end
@@ -272,6 +321,14 @@ local function MakeSettings()
         A.SavePosition()
         A.dragActive = false
     end
+    local resettingDefaults
+    local function ResetDefaults()
+        if resettingDefaults then return end
+        resettingDefaults = true
+        local ok, err = pcall(A.ResetActiveProfileSettings)
+        resettingDefaults = false
+        if not ok then error(err, 0) end
+    end
     local panelData = {
         type = "panel",
         -- LAM deliberately strips markup from the LEFT addon list; only the
@@ -279,36 +336,33 @@ local function MakeSettings()
         name = "Arclight Taunt",
         displayName = "|c2FE6C4Arclight Taunt|r",
         author = "|cF7B95BtareN|r",
-        version = "1.5.0",
+        version = "1.6.0",
         website = "https://www.esoui.com/downloads/info5008-ArclightTauntMulti-TargetTankHUD.html",
         feedback = "https://www.esoui.com/downloads/info5008-ArclightTauntMulti-TargetTankHUD.html#comments",
         registerForRefresh = true,
         registerForDefaults = true,
-        resetFunc = function()
-            -- LAM resets widgets in order; ending a drag can restore its old
-            -- preview state. Settle runtime switches after all widget defaults.
-            A.FinishPositionDrags()
-            A.EndDisplayPreviews(true)
-            A.ClearTauntListVisibilityOverride()
-            A.saved.barDisplay, A.saved.highContrast = defaults.barDisplay, defaults.highContrast
-            A.saved.highlightTarget = defaults.highlightTarget
-            A.ApplyMedia()
-            -- Widget defaults run before the panel reset, while the old quick
-            -- style may still determine the font/bar minimum. Resolve spacing
-            -- once more against the final restored style and measured media.
-            local full = defaults.barDisplay == "full"
-            A.saved.rowHeightExtra = math.max(0, (full and A.ROW_HEIGHT or A.COMPACT_ROW_HEIGHT)
-                - A.MinimumRowHeight(full))
-            A.SetPositionLocked(defaults.lockPosition)
-            A.SetDemoEnabled(false)
-            A.reticlePreview, A.reticlePreviewAt = nil, nil
-            A.reticlePreviewCrosshair = nil
-            A.ResetAllReticleSettings()
-        end,
+        resetFunc = ResetDefaults,
     }
     local panel = LAM:RegisterAddonPanel(panelName, panelData)
+    -- LAM's native confirmation invokes this registered panel method.
+    -- Keep that dialog and its final refresh, but skip per-widget setters.
+    -- LAM can register alternate, non-keyboard options without a panel object.
+    if panel then
+        function panel:ForceDefaults()
+            if resettingDefaults then return end
+            ResetDefaults()
+            CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", self)
+        end
+    end
     A.RefreshSettingsPanel = function()
-        CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", panel)
+        if panel and not resettingDefaults then CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", panel) end
+    end
+    local totalsHelp = T("Track enemies once per fight for this character. Only ESO-confirmed bosses count. Turning this off pauses and hides statistics for all characters without deleting them.")
+    local resetTitle = T("Reset statistics")
+    local resetWarning = T("Reset both counters and the start date for this character? This cannot be undone. Other characters and profiles are unaffected.")
+    local function ResetTotals()
+        A.ResetTauntTotals()
+        A.RefreshSettingsPanel()
     end
 
     local function DisplayMediaChoices(keys)
@@ -1031,8 +1085,20 @@ local function MakeSettings()
                     setFunc = A.SetRemoveDead,
                     default = defaults.removeDead,
                 },
+                {
+                    type = "checkbox", name = T("Track statistics"), width = "full",
+                    tooltip = totalsHelp, getFunc = function() return A.saved.statisticsEnabled end,
+                    setFunc = A.SetStatisticsEnabled,
+                },
+                ActionRow({{
+                    name = resetTitle, tooltip = resetWarning,
+                    disabled = function() return not A.saved.statisticsEnabled end,
+                    func = function() LAM.util.ShowConfirmationDialog(resetTitle, resetWarning, ResetTotals) end,
+                }}, 280, true),
             },
         },
+        { type = "custom", width = "full", minHeight = 0, maxHeight = 120,
+            createFunc = CreateStatistics, refreshFunc = RefreshStatistics },
     }
     function A.RefreshMediaChoices(mediaType)
         for reference, spec in pairs(mediaSpecs) do
@@ -1095,7 +1161,6 @@ local function MakeSettings()
             A.settingsOpen = true
             AlignSoundControls(opened)
             A.RefreshMediaChoices()
-            A.ApplyMedia()
             A.Tick()
         end
     end)

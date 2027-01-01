@@ -6,6 +6,14 @@ local function IsFinite(value)
 	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
 end
 
+-- Whole meters below 1000 m; from 1000 m, kilometers with one decimal (rounded in integer tenths to avoid float formatting surprises).
+local function FormatDistance(centimeters)
+	local meters = math.floor(centimeters / 100 + 0.5)
+	if meters < 1000 then return string.format("%d m", meters) end
+	local tenths = math.floor(meters / 100 + 0.5)
+	return string.format("%d.%d km", math.floor(tenths / 10), tenths % 10)
+end
+
 local function CompassOffset(x, y, px, py, heading, width, size)
 	local angle = (math.atan2(x - px, py - y) + heading + math.pi) % (2 * math.pi) - math.pi
 	local position = math.max(-1, math.min(1, angle / (COMPASS_FIELD_OF_VIEW / 2)))
@@ -314,7 +322,7 @@ function ESOMaxxInitializeWaypoint(settings)
 		if selectedType then
 			local description, centimeters = selectedDescription, selectedDistance
 			if IsFinite(centimeters) and centimeters >= 0 and centimeters < 214748364700 then
-				distance:SetText(string.format("%d m", math.floor(centimeters / 100 + 0.5)))
+				distance:SetText(FormatDistance(centimeters))
 				distance:SetHidden(false)
 				if details then
 					local hasDescription = settings.showPinDesc and type(description) == "string" and description ~= ""

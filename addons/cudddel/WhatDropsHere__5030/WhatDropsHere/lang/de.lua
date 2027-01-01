@@ -18,8 +18,8 @@ Override(WDH_STRINGS, {
     -- Debug
     DEBUG_ON            = "|c88FF88[WDH]|r Debug-Modus AN.",
     DEBUG_OFF           = "|c88FF88[WDH]|r Debug-Modus AUS.",
-    -- %s = source, %s = zone, %s = targetType, %s = AoE target, %s = AoE setting, %d = gold, %s = type
-    DEBUG_SESSION       = "%s |cAAAAAA(Zone: %s, targetType=%s, AoE-Ziel=%s, AoE-Einstellung=%s, Gold=%d, Art=%s)|r",
+    -- %s = source, %s = zone, %s = targetType, %s = AoE setting, %d = gold, %s = type
+    DEBUG_SESSION       = "%s |cAAAAAA(Zone: %s, targetType=%s, AoE-Einstellung=%s, Gold=%d, Art=%s)|r",
     -- %s = item, %d = count, %s = category
     DEBUG_PREV          = "Reste von %s? Abstand %.1f m",
     DEBUG_ITEM          = "  %s x%d |cAAAAAA-> %s|r",
@@ -29,9 +29,12 @@ Override(WDH_STRINGS, {
     -- %s = source
     DEBUG_REOPEN        = "%s erneut geöffnet, nur bekannte Reste - nicht erneut gezählt.",
     DEBUG_FROM_CONTAINER = "  |cAAAAAAName der Quelle vom benutzten Behälter im Inventar: %s|r",
+    -- %s = source, %s = name of the game setting
+    DEBUG_AOE_SKIPPED   = "%s: „%s“ ist an, nicht gezählt:",
     DEBUG_NO_NAME       = "Plünderung ohne Namen der Quelle verworfen:",
     -- %s = action, %s = target
     DEBUG_INTERACT_DIALOG = "%s öffnet einen Dialog: keine Beutequelle",
+    DEBUG_HARVEST       = "Geerntet in %.1f Sek. (vom Tastendruck bis zur Beute)",
     DEBUG_INTERACT      = "Interaktion: %s - %s |cAAAAAA(Info=%s, Kontext=%s, Einheit=%s)|r",
     -- %s = item link, %d = count, %s = source of the open loot window
     DEBUG_DURING_WINDOW = "Beute während Lootfenster, aber nicht in dessen Liste (nicht gezählt): %s x%d (Fenster: %s)",
@@ -42,7 +45,7 @@ Override(WDH_STRINGS, {
     -- Statistics (/wdh)
     -- %s = source, %s = zone, %d = loots, %d = gold
     RECORD_HEADER       = "|cFFFFFF%s|r |cAAAAAA(%s)|r - %dx geplündert, %d Gold",
-    RECORD_AOE          = " |cFFAA00[Sammelplünderung]|r",
+    RECORD_ALL_ZONES    = "alle %d Zonen",
     RECORD_PICKPOCKET   = " |cFFAA00[Taschendiebstahl]|r",
     RECORD_THEFT        = " |cFF6666[Diebstahl]|r",
     RECORD_LOOSE        = "Einzelne Gegenstände",
@@ -67,6 +70,9 @@ Override(WDH_STRINGS, {
     -- Crosshair display
     -- %d = loots
     HUD_HEADER          = "|cAAAAAA%dx geplündert|r",
+    -- %s = name of the game setting
+    HUD_AOE_HINT        = "|cFFAA00„%s“ ist an: wird nicht gezählt|r",
+    HUD_ZONES           = "|cAAAAAA · %d Zonen|r",
     -- %d = gold per loot
     HUD_GOLD            = "|cAAAAAA · Ø %d Gold|r",
     -- %s = name (colored), %d = count, %d = percent
@@ -120,7 +126,15 @@ Override(WDH_STRINGS, {
 
 -- Settings menu (LibAddonMenu)
 WDH_STRINGS.MENU_INTRO            = "Merkt sich, was dir jede Beutequelle bisher gegeben hat, und zeigt es am Fadenkreuz an.\n" ..
-                                    "|cFFFF88Alle Plünderungen werden immer gespeichert.|r Die Anzeige-Einstellungen bestimmen nur, was am Fadenkreuz erscheint."
+                                    "|cFFFF88Alle Plünderungen werden gespeichert (Leichen siehe unten).|r Die Anzeige-Einstellungen bestimmen nur, was am Fadenkreuz erscheint."
+WDH_STRINGS.MENU_AOE_HEADER       = "Leichen genau zählen"
+WDH_STRINGS.MENU_AOE_ON           = "|cFFAA00Die Spieleinstellung „%s“ ist an: Leichen werden nicht gezählt.|r\n" ..
+                                    "Das Spiel legt die Beute mehrerer Leichen in ein Fenster und nennt nur einen Namen. Alle anderen Quellen zählen weiter."
+WDH_STRINGS.MENU_AOE_OFF          = "|c88FF88Die Spieleinstellung „%s“ ist aus: Leichen werden gezählt.|r"
+WDH_STRINGS.MENU_AOE_BUTTON       = "Ausschalten"
+WDH_STRINGS.MENU_AOE_BUTTON_TT    = "Schaltet die Spieleinstellung „%s“ aus. Danach musst du jede Leiche einzeln plündern."
+WDH_STRINGS.MENU_AOE_HINT         = "Hinweis am Fadenkreuz"
+WDH_STRINGS.MENU_AOE_HINT_TT      = "Zeigt an Leichen einen Hinweis, solange „%s“ an ist und sie deshalb nicht gezählt werden."
 WDH_STRINGS.MENU_HUD_HEADER       = "Anzeige am Fadenkreuz"
 WDH_STRINGS.MENU_HUD              = "Anzeige einschalten"
 WDH_STRINGS.MENU_HUD_TT           = "Zeigt neben dem Fadenkreuz, was die anvisierte Quelle dir bisher gegeben hat. Im Kampf ausgeblendet."
@@ -147,11 +161,13 @@ WDH_STRINGS.MENU_SETS_DUNGEON     = "Sets aus Verliesen"
 WDH_STRINGS.MENU_SETS_DUNGEON_TT  = "Sets aus Verliesen und Arenen, auch Monstersets. Nur im jeweiligen Verlies bzw. in der Arena."
 WDH_STRINGS.MENU_SETS_TRIAL       = "Sets aus Prüfungen"
 WDH_STRINGS.MENU_SETS_TRIAL_TT    = "Sets aus Prüfungen. Nur in der jeweiligen Prüfung."
-WDH_STRINGS.MENU_UNITS_TT         = "Zeigt die Statistik schon beim Anvisieren eines lebenden Ziels (außerhalb des Kampfes). Nur eindeutige Zuordnungen, keine Sammelplünderungen."
+WDH_STRINGS.MENU_UNITS_TT         = "Zeigt die Statistik schon beim Anvisieren eines lebenden Ziels (außerhalb des Kampfes)."
 WDH_STRINGS.MENU_CONTAINERS       = "Truhen und Behälter"
 WDH_STRINGS.MENU_CONTAINERS_TT    = "Truhen, Säcke, Fässer, Kisten, Rucksäcke und andere Behälter mit Lootfenster."
 WDH_STRINGS.MENU_RESOURCES        = "Rohstoffe"
 WDH_STRINGS.MENU_RESOURCES_TT     = "Erz, Holz, Pflanzen, Fasern, Runensteine, Lösungsmittel."
+WDH_STRINGS.MENU_ALL_ZONES        = "Rohstoffe aller Zonen zusammenfassen"
+WDH_STRINGS.MENU_ALL_ZONES_TT     = "Zeigt die Statistik eines Rohstoffvorkommens oder eingesammelten Kleintiers (z. B. Schmetterling) aus allen Zonen zusammen, am Fadenkreuz und mit /wdh. Spuren erscheinen nur für die aktuelle Zone. Fischgründe, Truhen, Psijik-Portale und Diebesgut bleiben je Zone getrennt. Gespeichert wird weiterhin je Zone."
 WDH_STRINGS.MENU_OTHER            = "Kleintiere und Sonstiges"
 WDH_STRINGS.MENU_OTHER_TT         = "Mit \"Nehmen\" eingesammelte Kleintiere und Gegenstände ohne Lootfenster."
 WDH_STRINGS.MENU_THEFT            = "Diebstahl"

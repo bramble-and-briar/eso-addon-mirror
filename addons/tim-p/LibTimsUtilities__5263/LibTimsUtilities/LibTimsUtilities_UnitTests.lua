@@ -25,9 +25,9 @@ end
 
 local function Capture(operation)
     local clock = 10000
-    lib.BeginMessageCapture(function() return clock end)
+    lib.Messages.BeginMessageCapture(function() return clock end)
     local ok, failure = pcall(operation, function(value) clock = value end)
-    local messages = lib.EndMessageCapture()
+    local messages = lib.Messages.EndMessageCapture()
     if not ok then error(failure, 0) end
     return messages
 end
@@ -35,11 +35,11 @@ end
 local function TestDuplicates()
     local a, b = TestRegistrations()
     local messages = Capture(function(setClock)
-        lib.UserMessage(a, "synthetic duplicate", "first")
+        lib.Messages.UserMessage(a, "synthetic duplicate", "first")
         setClock(10499)
-        lib.UserMessage(b, "synthetic duplicate", "second")
+        lib.Messages.UserMessage(b, "synthetic duplicate", "second")
         setClock(10500)
-        lib.UserMessage(b, "synthetic duplicate", "third")
+        lib.Messages.UserMessage(b, "synthetic duplicate", "third")
     end)
     Expect(#messages, 3, "Duplicate message count")
     Expect(not messages[1].suppressed, true, "First message not suppressed")
@@ -54,10 +54,10 @@ local function TestBurst()
     local messages = Capture(function(setClock)
         for index = 1, 7 do
             setClock(10000 + index)
-            lib.UserMessage(a, "synthetic chat " .. index, "synthetic HUD " .. index)
+            lib.Messages.UserMessage(a, "synthetic chat " .. index, "synthetic HUD " .. index)
         end
         setClock(13007)
-        lib.UserMessage(a, "synthetic reset", "synthetic reset HUD")
+        lib.Messages.UserMessage(a, "synthetic reset", "synthetic reset HUD")
     end)
     Expect(#messages, 8, "Burst message count")
     for index = 1, 5 do
@@ -78,29 +78,29 @@ local function TestRestrictedDestinations()
     local hud = Capture(function(setClock)
         for index = 1, 7 do
             setClock(10000 + index)
-            lib.UserWarning(a, nil, "synthetic restricted HUD " .. index, true)
+            lib.Messages.UserWarning(a, nil, "synthetic restricted HUD " .. index, true)
         end
     end)
     local chat = Capture(function(setClock)
         for index = 1, 7 do
             setClock(10000 + index)
-            lib.UserWarning(a, "synthetic restricted chat " .. index, nil, true)
+            lib.Messages.UserWarning(a, "synthetic restricted chat " .. index, nil, true)
         end
     end)
     local keys = Capture(function(setClock)
-        lib.UserWarning(a, nil, "synthetic one", true)
+        lib.Messages.UserWarning(a, nil, "synthetic one", true)
         setClock(10001)
-        lib.UserWarning(a, nil, "synthetic two", true)
+        lib.Messages.UserWarning(a, nil, "synthetic two", true)
         setClock(10002)
-        lib.UserWarning(a, nil, "synthetic two", true)
+        lib.Messages.UserWarning(a, nil, "synthetic two", true)
     end)
     local mixed = Capture(function(setClock)
         for index = 1, 7 do
             setClock(10000 + index)
-            lib.UserWarning(a, "synthetic mixed chat " .. index, "synthetic mixed HUD " .. index, true)
+            lib.Messages.UserWarning(a, "synthetic mixed chat " .. index, "synthetic mixed HUD " .. index, true)
         end
         setClock(10008)
-        lib.UserWarning(a, "synthetic mixed chat 7", "synthetic mixed HUD 7", true)
+        lib.Messages.UserWarning(a, "synthetic mixed chat 7", "synthetic mixed HUD 7", true)
     end)
     Expect(#hud, 6, "Restricted HUD message count")
     Expect(hud[6].chat, nil, "Restricted HUD sixth chat")
@@ -122,16 +122,22 @@ local function TestRestrictedDestinations()
 end
 
 local function TestFormatting()
-    Expect(lib.FormatTime(61), "1m 1s", "FormatTime(61)")
-    Expect(lib.FormatBigNumber(1000000), "1.00m", "FormatBigNumber(1000000)")
-    Expect(lib.Clamp(12, 5, 10), 5, "Clamp(12, 5, 10)")
+    Expect(lib.Text.FormatTime(61), "1m 1s", "FormatTime(61)")
+    Expect(lib.Text.FormatBigNumber(1000000), "1m", "FormatBigNumber(1000000)")
+    Expect(lib.Text.FormatBigNumber(1500000), "1.5m", "FormatBigNumber(1500000)")
+    Expect(lib.Text.FormatBigNumber(1050000), "1.05m", "FormatBigNumber(1050000)")
+    Expect(lib.Text.FormatBigNumber(999960), "1m", "FormatBigNumber(999960)")
+    Expect(select("#", lib.Text.FormatBigNumber(1000000)), 1, "FormatBigNumber result count")
+    Expect(lib.Text.Clean(" \t caf\195\169|\1 "), "caf\195\169|", "Clean")
+    Expect(lib.Text.Shorten("caf\195\169s", 4), "caf\195\169", "Shorten to 4 characters")
+    Expect(lib.Geometry.Clamp(12, 5, 10), 5, "Clamp(12, 5, 10)")
     return true
 end
 
 local function TestPerformance()
     local started = GetGameTimeMilliseconds()
     for index = 1, 1000 do
-        local actualType = type(lib.FormatTime(index))
+        local actualType = type(lib.Text.FormatTime(index))
         if actualType ~= "string" then
             error("FormatTime result type at " .. index .. ": expected string, got " .. actualType, 2)
         end
@@ -188,10 +194,25 @@ function reviewtests.writeReviewProgress(reviewId, apiVersion, passed, total)
     assert(type(total) == "number" and total % 1 == 0 and total > 0 and passed <= total,
         "total must be a positive integer no smaller than passed")
     local releaseSuite = lib.Diagnostics.releaseSuite
-    releaseSuite.testReports = string.format("%d | %s | %d/%d tests passed",
+    assert(releaseSuite.testReportsReviewId == reviewId,
+        "Review progress ID does not match the active report")
+    assert(type(releaseSuite.testReports) == "string"
+        and releaseSuite.testReports:match("| IN PROGRESS$"),
+        "Review progress is not in progress")
+    assert(releaseSuite.testReportsApiVersion == apiVersion,
+        "Review progress API version does not match the active report")
+    releaseSuite.testReports = string.format("%d | %s | %d/%d tests passed | COMPLETE",
         GetTimeStamp(), lib.Version, passed, total)
+end
+
+function reviewtests.beginReviewProgress(reviewId, apiVersion)
+    ValidateReviewId(reviewId)
+    assert(type(apiVersion) == "number" and apiVersion % 1 == 0 and apiVersion > 0,
+        "apiVersion must be a positive integer")
+    local releaseSuite = lib.Diagnostics.releaseSuite
     releaseSuite.testReportsReviewId = reviewId
     releaseSuite.testReportsApiVersion = apiVersion
+    releaseSuite.testReports = string.format("%d | %s | IN PROGRESS", GetTimeStamp(), lib.Version)
 end
 
 function reviewtests.TriggerUnitTests(reviewId)

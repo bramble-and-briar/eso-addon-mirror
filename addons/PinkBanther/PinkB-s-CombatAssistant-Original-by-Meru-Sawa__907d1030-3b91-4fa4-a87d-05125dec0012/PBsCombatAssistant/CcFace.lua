@@ -41,13 +41,15 @@
 -- A hit or a debuff on the player from one of four skills, their morphs included, turns the face red, with a
 -- quicker glow, and plays its own sound (the "danger" switch, the "dangerSound" choice):
 --
---   corrosive  Magma Armor, Magma Shell, Corrosive Armor (腐食する鎧): the damage it deals round the knight
+--   corrosive  Corrosive Armor (腐食する鎧): the damage it deals round the knight, and the direct attacks and crowd
+--              controls of an enemy known to wear it (Incoming.lua). Magma Armor and Magma Shell deal no damage
+--              since Update 49; their ids are kept
 --   petrify    Petrify (石化), Fossilize, Shattering Rocks: the stun, its root and its damage
 --   colossus   Frozen Colossus (凍えた巨像), Pestilent Colossus, Glacial Colossus: the smashes, the stun
 --   negate     Negate Magic (魔法無効化), Suppression Field, Absorption Field: the silence or stun, the damage
 --
--- Known by the ability id (DANGER below: the ids LuiExtended's data gives these skills; none measured on a PS5
--- by this add-on) or by the name (the names of the skills' own ids read from the client at start-up, so in the
+-- Known by the ability id (DANGER below: the ids LuiExtended's data gives these skills, checked against UESP's
+-- mined skill data, with the Vengeance campaign's own versions; none measured on a PS5 by this add-on) or by the name (the names of the skills' own ids read from the client at start-up, so in the
 -- player's language, and the English and Japanese ones written here). The Major Vulnerability, Minor Breach and
 -- Minor Vulnerability they apply are left out: those carry their own names and last 12 s or more. What counts:
 --
@@ -103,20 +105,22 @@ local DANGER = {
 		names = { "Magma Armor", "Magma Shell", "Corrosive Armor", "腐食する鎧" },
 	},
 	petrify = {
-		ids = { 29037, 54918, 259090, 32685, 54931, 259128, 61785, 32678, 259136, 259138, 32684 },
-		nameIds = { 29037, 32685, 32678 },
-		names = { "Petrify", "Fossilize", "Shattering Rocks", "石化" },
+		ids = { 29037, 54918, 259090, 32685, 54931, 259128, 61785, 32678, 259136, 259138, 32684,
+			237787, 261043 },
+		nameIds = { 29037, 32685, 32678, 237787 },
+		names = { "Petrify", "Fossilize", "Shattering Rocks", "石化", "Vengeance Petrify" },
 	},
 	colossus = {
 		ids = { 122174, 122380, 122184, 122178, 122395, 122396, 122398, 122399, 122400, 122401, 122388, 122390, 122391,
-			122392, 122394 },
-		nameIds = { 122174, 122395, 122388 },
-		names = { "Frozen Colossus", "Pestilent Colossus", "Glacial Colossus", "凍えた巨像" },
+			122392, 122394, 238129, 238130, 238132 },
+		nameIds = { 122174, 122395, 122388, 238129 },
+		names = { "Frozen Colossus", "Pestilent Colossus", "Glacial Colossus", "凍えた巨像", "Vengeance Frozen Colossus" },
 	},
 	negate = {
-		ids = { 27706, 29824, 47147, 28341, 28343, 47159, 47160, 80435, 28348, 47167, 47168, 80405 },
-		nameIds = { 27706, 28341, 28348 },
-		names = { "Negate Magic", "Suppression Field", "Absorption Field", "魔法無効化" },
+		ids = { 27706, 29824, 47147, 28341, 28343, 47159, 47160, 80435, 28348, 47167, 47168, 80405,
+			237856, 237857, 237858, 237860 },
+		nameIds = { 27706, 28341, 28348, 237856 },
+		names = { "Negate Magic", "Suppression Field", "Absorption Field", "魔法無効化", "Vengeance Negate Magic" },
 	},
 }
 A.DANGER = DANGER
@@ -211,7 +215,7 @@ local cc = {
 		name = nil,
 		abilityId = nil,
 		soundAt = nil,
-		seen = { hit = 0, effect = 0, sounds = 0, times = 0 },
+		seen = { hit = 0, effect = 0, wearer = 0, sounds = 0, times = 0 },
 		names = 0, -- names known (written here and read from the client)
 		followed = 0, -- the harmful results registered
 	},
@@ -363,7 +367,8 @@ function A:PlayDangerNow(now)
 	return self:PlayDangerSound()
 end
 
--- One of the four hit the player (source "hit") or put a debuff on them ("effect"): red, a sound when it turns
+-- One of the four hit the player (source "hit") or put a debuff on them ("effect"), or someone wearing Corrosive
+-- Armor attacked them ("wearer"): red, a sound when it turns
 -- red or another of them comes. Returns true.
 local function Danger(family, abilityId, name, source, now)
 	local fresh = danger.finish <= now
@@ -387,10 +392,10 @@ local function Danger(family, abilityId, name, source, now)
 	return true
 end
 
--- A hit aimed at the player (from here, Watch.lua's CC results and the slow results): true when it was one of
+-- A hit aimed at the player (every one comes through Incoming.lua's HitBy, which leaves out the player's own): true when it was one of
 -- the four (and the red face is on), so the caller plays no crowd-control sound for it.
-function A:DangerResult(abilityId, name, sourceType, now)
-	if sourceType == COMBAT_UNIT_TYPE_PLAYER or not DangerOn() then
+function A:DangerResult(abilityId, name, now)
+	if not DangerOn() then
 		return false
 	end
 	local family = A.DangerFamily(abilityId, name)
@@ -400,6 +405,15 @@ function A:DangerResult(abilityId, name, sourceType, now)
 	now = now or A.Now()
 	danger.hitUntil = math.max(danger.hitUntil, now + HOLD_S)
 	return Danger(family, abilityId, name, "hit", now)
+end
+
+-- A direct attack or a crowd control by someone wearing Corrosive Armor (Incoming.lua): true when it is red.
+function A:DangerWearer(abilityId, name, now)
+	if not DangerOn() then
+		return false
+	end
+	danger.hitUntil = math.max(danger.hitUntil, now + HOLD_S)
+	return Danger("corrosive", abilityId, name, "wearer", now)
 end
 
 local function DangerEffect(changeType, name, beginTime, endTime, effectType, abilityId, sourceType)
@@ -509,20 +523,20 @@ local function OnDuration(_, _, isError, name, _, _, _, sourceType, _, targetTyp
 	end
 end
 
-local function OnSlowResult(_, result, isError, name, _, _, _, sourceType, _, targetType, _, _, _, _, _, _, abilityId)
+local function OnSlowResult(_, result, isError, name, _, _, sourceName, sourceType, _, targetType, _, _, _, _, sourceUnitId, _, abilityId)
 	if isError or targetType ~= COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER then
 		return
 	end
-	A:DangerResult(abilityId, name, sourceType)
+	A:HitBy(result, abilityId, name, sourceName, sourceType, sourceUnitId)
 	A:CcResult(cc.slowKey[result] or "ccSlow", abilityId, name)
 end
 
 -- A harmful hit on the player (damage, absorbed, blocked, silenced): one of the dangerous skills?
-local function OnDangerHit(_, _, isError, name, _, _, _, sourceType, _, targetType, _, _, _, _, _, _, abilityId)
+local function OnDangerHit(_, result, isError, name, _, _, sourceName, sourceType, _, targetType, _, _, _, _, sourceUnitId, _, abilityId)
 	if isError or targetType ~= COMBAT_UNIT_TYPE_PLAYER then
 		return
 	end
-	A:DangerResult(abilityId, name, sourceType)
+	A:HitBy(result, abilityId, name, sourceName, sourceType, sourceUnitId)
 end
 
 -- The player is no longer stunned: every hard CC is over (Break Free too).
@@ -969,8 +983,8 @@ end
 function A:DangerLine()
 	local sv = self.sv
 	local s = danger.seen
-	return string.format("dangerous skills: on %s, sound %d; names %d, results followed %d; red %d times (hits %d, debuffs %d), sounds %d; last %s \"%s\" (id %s); red now %s",
-		sv.danger and "yes" or "no", sv.dangerSound or 0, danger.names, danger.followed, s.times, s.hit, s.effect, s.sounds,
+	return string.format("dangerous skills: on %s, sound %d; names %d, results followed %d; red %d times (hits %d, debuffs %d, wearers' attacks %d), sounds %d; last %s \"%s\" (id %s); red now %s",
+		sv.danger and "yes" or "no", sv.dangerSound or 0, danger.names, danger.followed, s.times, s.hit, s.effect, s.wearer, s.sounds,
 		tostring(danger.family), tostring(danger.name), tostring(danger.abilityId), DangerEntry(A.Now()) and "yes" or "no")
 end
 

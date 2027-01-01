@@ -110,7 +110,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [BiteTrack](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PersistentMemory/BiteTrack__2820) | PersistentMemory | PC / Mac | 1.1.1 |
 | [Blacklist Sync - Guild Blacklist Manager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ZaiZah/Blacklist-Sync---Guild-Blacklist-Manager__4175) | ZaiZah | PC / Mac | 1.3.0 |
 | [Blacklisted Collections](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/Blacklisted-Collections__5234) | DakJaniels | PC / Mac | 1.0.1 |
-| [BlackMoon Herald](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/soral2026/BlackMoon-Herald__5343) | soral2026 | PC / Mac | 0.0.5 |
+| [BlackMoon Herald](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/soral2026/BlackMoon-Herald__5343) | soral2026 | PC / Mac | 0.0.6 |
 | [Blackrose Escape Plan](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/brossin13/Blackrose-Escape-Plan__6efaaa07-4ad5-48db-bda4-46d60c31b7cd) | brossin13 | Console | — |
 | [Blackrose Prison Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/Blackrose-Prison-Helper__2181) | andy.s | PC / Mac | 1.0.6 |
 | [Blackrose Prison Helper (Patch)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Blackrose-Prison-Helper-Patch__4252) | sshogrin | PC / Mac | 1.0.7 |
@@ -205,6 +205,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [bugfixxxxx](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/bugfixxxxx__b057d22b-1ffd-455c-834a-af582e3e270a) | Vixen_Hunny | Console | — |
 | [BUGGED](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j.hhh/BUGGED__8c264217-f547-488b-ad19-55ac23a45e88) | j.hhh | Console | — |
 | [Buggy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/Buggy__358b7452-c5b6-44d4-b562-da05e5dd4ed1) | FiNk3F13 | Console | — |
+| [Build Swap Wheel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Jrstegman/Build-Swap-Wheel__37c5ac25-1087-4f14-8fe5-61105b3757da) | Jrstegman | Console | — |
 | [BuildAdvisor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/yodased-mods/BuildAdvisor__c0db4e1c-b7ae-4821-b7e8-4a8cfed56e96) | yodased-mods | Console | — |
 | [Bulk buy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Copper0/Bulk-buy__0ad00225-1c8b-4f4a-8e95-ca8986209a7f) | Copper0 | Console | — |
 | [Bunny's Dice Roller](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheBunnynator1001/Bunny-s-Dice-Roller__2931) | TheBunnynator1001 | PC / Mac | 1.0.1.1a |

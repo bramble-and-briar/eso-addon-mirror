@@ -103,8 +103,7 @@ function A.ApplyPalette(refresh)
     C.timeDanger = Readable(C.highDanger, C.highFullDanger, contrast)
     A.paletteRevision=(A.paletteRevision or 0)+1
     if refresh~=false then
-        if A.ApplyMedia then A.ApplyMedia() end
-        for kind,alert in pairs(A.bossAlerts) do A.ApplyAlertPalette(kind,alert) end
+        A.ApplyMedia() -- includes the palette of both banners
         A.Tick()
     end
 end
@@ -124,7 +123,9 @@ function A.SetCustomUrgencyColor(key,r,g,b)
     local values={r,g,b}
     local fallback=HexColor(A.defaults[key])
     for i=1,3 do values[i]=math.floor(A.FiniteBoundedNumber(values[i],fallback[i],0,1)*255+0.5) end
-    A.saved[key]=string.format("%02X%02X%02X",unpack(values))
+    local hex=string.format("%02X%02X%02X",unpack(values))
+    if A.saved[key]==hex then return end
+    A.saved[key]=hex
     if A.saved.colorProfile=="custom" then A.ApplyPalette() end
 end
 function A.ResetCustomUrgencyColors()

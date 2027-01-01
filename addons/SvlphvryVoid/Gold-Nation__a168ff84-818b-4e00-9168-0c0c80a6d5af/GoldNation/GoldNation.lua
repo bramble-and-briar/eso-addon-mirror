@@ -2,7 +2,7 @@
 GoldNation = GoldNation or {}
 
 GoldNation.name = "GoldNation"
-GoldNation.version = "1.2.5.1"
+GoldNation.version = "1.2.5.3"
 GoldNation.author = "SvlphvryVoid"
 GoldNation.initialized = false
 GoldNation.DebugMode = false
@@ -33,6 +33,8 @@ local defaultVariables = {
     GN_AutoCollect = true,
     GN_LoreBooks = false,
     GN_SkyShards = false,
+    GN_OpenSystemMail = false,
+    GN_CollectRaffleFunds = false,
 
     GN_RSTrader = false,
         RS_SellItem = "",
@@ -117,6 +119,14 @@ function GoldNation.Initialize()
 
     if GoldNation.Guild then
         GoldNation.Guild.Initialize()
+    end
+
+    if GoldNation.Raffle then
+        GoldNation.Raffle.Initialize()
+    end
+
+    if GoldNation.HandleMail then
+        GoldNation.HandleMail.Initialize()
     end
 
     if GoldNation.Settings then

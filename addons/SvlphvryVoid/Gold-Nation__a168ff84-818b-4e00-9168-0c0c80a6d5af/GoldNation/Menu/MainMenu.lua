@@ -116,6 +116,54 @@ local function updateConsoleGuildDropdown(guildNames)
     return true
 end
 
+local function updateRaffleStatusText()
+    local hasRafflePermissions = GoldNation.Raffle ~= nil
+        and GoldNation.Raffle.HasRequiredPermissions()
+    local color = hasRafflePermissions and "00FF00" or "FF0000"
+    local raffleText = string.format("|c%sRaffle|r", color)
+    local raffleControl = _G["GoldNationRaffleStatus"]
+    if raffleControl then
+        raffleControl.UpdateValue = function(descriptionControl)
+            descriptionControl.desc:SetFont("ZoFontGameSmall")
+            descriptionControl.desc:SetText(raffleText)
+        end
+        raffleControl:UpdateValue()
+    end
+
+    local convertedOption, consoleSetting = getConsoleOptionSetting("Raffle")
+    if convertedOption and consoleSetting then
+        local function getConsoleRaffleText()
+            local consoleControl = consoleSetting.control
+            if consoleControl and consoleControl.label then
+                consoleControl.label:SetFont("ZoFontGameSmall")
+            end
+            return raffleText
+        end
+
+        convertedOption.label = raffleText
+        convertedOption.labelText = getConsoleRaffleText
+        consoleSetting.label = raffleText
+        consoleSetting.labelText = getConsoleRaffleText
+        consoleSetting:UpdateControl()
+    end
+
+    local raffleCollectionControl = _G["GoldNationCollectRaffleFunds"]
+    if raffleCollectionControl and raffleCollectionControl.UpdateDisabled then
+        raffleCollectionControl:UpdateDisabled()
+    end
+
+    local collectOption, collectSetting = getConsoleOptionSetting("Collect Raffle Funds")
+    if collectOption and collectSetting then
+        local disabled = not hasRafflePermissions
+        local isDisabled = function()
+            return disabled
+        end
+        collectOption.disabled = isDisabled
+        collectSetting.disabled = isDisabled
+        collectSetting:UpdateControl()
+    end
+end
+
 local function updateGuildPermissionText()
     local permissions = GoldNation.Guild.GetSelectedGuildPermissions()
     for _, row in ipairs(guildPermissionRows) do
@@ -153,6 +201,8 @@ local function updateGuildPermissionText()
             consoleSetting:UpdateControl()
         end
     end
+
+    updateRaffleStatusText()
 end
 
 function GoldNation.Menu.RefreshRSTraderControls(itemNames)
@@ -213,6 +263,10 @@ end
 
 function GoldNation.Menu.RefreshGuildPermissions()
     updateGuildPermissionText()
+end
+
+function GoldNation.Menu.RefreshRaffleStatus()
+    updateRaffleStatusText()
 end
 
 local function loadAddonMenu()
@@ -376,6 +430,15 @@ local function loadAddonMenu()
                         end
                     end,
                 },
+                [7] = {
+                    type = "checkbox",
+                    name = "Open System Mail",
+                    tooltip = "Open system and customer-service mail with attachments, collect them, then delete the mail.",
+                    getFunc = function() return savedVariables.GN_OpenSystemMail end,
+                    setFunc = function(value)
+                        GoldNation.HandleMail.SetSystemMailEnabled(value)
+                    end,
+                },
             }
         },
         [3] = {
@@ -427,6 +490,35 @@ local function loadAddonMenu()
                 [8] = {
                     type = "description",
                     text = "https://discord.gg/NKqEwWXD5K",
+                },
+                [9] = {
+                    type = "submenu",
+                    name = "Raffle",
+                    controls = {
+                        [1] = {
+                            type = "description",
+                            text = "Raffle",
+                            reference = "GoldNationRaffleStatus",
+                        },
+                        [2] = {
+                            type = "checkbox",
+                            name = "Collect Raffle Funds",
+                            tooltip = "Collect exact 1,000-gold multiples from selected-guild members and add the ticket count to their member note.",
+                            getFunc = function() return savedVariables.GN_CollectRaffleFunds end,
+                            setFunc = function(value)
+                                if not GoldNation.HandleMail.SetRaffleCollectionEnabled(value) then
+                                    GoldNation.DeliverMessage(
+                                        "Collect Raffle Funds requires the Raffle or Guild Master rank with all required permissions.",
+                                        "error"
+                                    )
+                                end
+                            end,
+                            disabled = function()
+                                return not GoldNation.Raffle or not GoldNation.Raffle.HasRequiredPermissions()
+                            end,
+                            reference = "GoldNationCollectRaffleFunds",
+                        },
+                    },
                 },
             }
         },

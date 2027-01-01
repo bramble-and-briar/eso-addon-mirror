@@ -169,8 +169,7 @@ local function InstallScopedHooks()
     end)
 
     -- Location in friends, guild and group lists (keyboard and gamepad).
-    Hooks.WrapGlobal("ZO_SocialList_SharedSocialSetup", function(original, control, rowData, ...)
-        original(control, rowData, ...)
+    Hooks.PostHook(_G, "ZO_SocialList_SharedSocialSetup", function(control, rowData)
         if IsActive() and rowData and rowData.hasCharacter and rowData.formattedZone then
             local zoneLabel = control:GetNamedChild("Zone")
             if zoneLabel then

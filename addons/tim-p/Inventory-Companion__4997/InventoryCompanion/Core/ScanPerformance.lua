@@ -291,11 +291,12 @@ local function RunFilterPerformanceComparison(onComplete)
         if onComplete then return onComplete(report) end
         error(report, 0)
     end
-    local function Watch(code, suffix)
+    local function Watch(code, suffix, bagId)
         if code then
             local name = this.Name .. "_FilterPerformance_" .. suffix
             EVENT_MANAGER:RegisterForEvent(name, code, function() changed = true end)
             eventNames[#eventNames + 1] = { name = name, code = code }
+            if bagId then EVENT_MANAGER:AddFilterForEvent(name, code, REGISTER_FILTER_BAG_ID, bagId) end
         end
     end
 
@@ -347,7 +348,9 @@ local function RunFilterPerformanceComparison(onComplete)
     if not setupOk then return Finish("Setup failed: " .. tostring(setup)) end
     local watchOk, watchError = pcall(function()
         assert(EVENT_INVENTORY_SINGLE_SLOT_UPDATE, "Inventory slot update event is unavailable")
-        Watch(EVENT_INVENTORY_SINGLE_SLOT_UPDATE, "Slot")
+        for _, bagId in ipairs(setup.bagIds) do
+            Watch(EVENT_INVENTORY_SINGLE_SLOT_UPDATE, "Slot" .. bagId, bagId)
+        end
         Watch(EVENT_INVENTORY_FULL_UPDATE, "Full")
     end)
     if not watchOk then return Finish("Could not observe inventory updates: " .. tostring(watchError)) end
@@ -367,17 +370,19 @@ local function RunFilterPerformanceComparison(onComplete)
         for key, rule in pairs(setup.baseRules) do
             for _, rules in pairs(variants) do rules[key] = rule end
         end
-        local keys = {}
+        local keys, noPatterns = {}, LibTimsUtilities.Text.PrepareWildcards({})
         for index, condition in ipairs(mode.conditions) do
             local key = "__ic_filter_performance_" .. index
             assert(setup.baseRules[key] == nil, "Performance group key collides with an existing group")
             keys[index] = key
             local plain = {
-                displayName = mode.labels[index], compiledPatterns = {}, compiledExcludedPatterns = {},
+                displayName = mode.labels[index],
+                compiledPatterns = noPatterns, compiledExcludedPatterns = noPatterns,
                 display = { show = true, notify = false, bank = false, group = true },
             }
             local conditioned = {
-                displayName = plain.displayName, compiledPatterns = {}, compiledExcludedPatterns = {},
+                displayName = plain.displayName,
+                compiledPatterns = noPatterns, compiledExcludedPatterns = noPatterns,
                 display = plain.display,
             }
             if mode.name == "filters" then
@@ -465,7 +470,7 @@ local function RunFilterPerformanceComparison(onComplete)
         local markerIds = this.FCOItemSaver.GetActiveMarkerIds(variants.conditioned)
         local contextOk, initial = pcall(CaptureContext, markerIds, variants.conditioned)
         if not contextOk then return Finish("Context capture failed: " .. tostring(initial)) end
-        if not this.SavedValuesEqual(setup.bagIds, initial.bagIds)
+        if not LibTimsUtilities.ValuesEqual(setup.bagIds, initial.bagIds)
             or this.accountWide.fcoIntegrationState ~= setup.fcoState then
             return Finish("Aborted: storage or FCO context changed during the comparison.")
         end
@@ -481,8 +486,8 @@ local function RunFilterPerformanceComparison(onComplete)
             if changed then return Finish("Aborted: inventory changed during the comparison.") end
             local unchanged = this.GetSettingsProfile() == setup.profile
                 and this.accountWide.fcoIntegrationState == setup.fcoState
-                and this.SavedValuesEqual(setup.profile.trackedRules, setup.savedRules)
-                and this.SavedValuesEqual(this.GetActiveTrackedItems(), setup.savedItems)
+                and LibTimsUtilities.ValuesEqual(setup.profile.trackedRules, setup.savedRules)
+                and LibTimsUtilities.ValuesEqual(this.GetActiveTrackedItems(), setup.savedItems)
             if not unchanged then return Finish("Aborted: tracked groups or profile changed during the comparison.") end
             local variant = ((iteration + run + step) % 3) + 1
             local ok, snapshot, elapsed = pcall(function()
@@ -505,7 +510,7 @@ local function RunFilterPerformanceComparison(onComplete)
             if step == 3 then
                 local captureOk, current = pcall(CaptureContext, markerIds, variants.conditioned)
                 if not captureOk then return Finish("Context capture failed: " .. tostring(current)) end
-                if changed or not this.SavedValuesEqual(initial, current) then
+                if changed or not LibTimsUtilities.ValuesEqual(initial, current) then
                     return Finish("Aborted: inventory, markers or storage context changed during the comparison.")
                 end
                 step, iteration = 0, iteration + 1
@@ -559,7 +564,7 @@ SLASH_COMMANDS["/icfilterperf"] = function()
         for line in (report .. "\n"):gmatch("(.-)\n") do reportLines[#reportLines + 1] = line end
         local recorded, reason = this.DiagnosticLog.RecordTestReport(reportLines)
         if not recorded then
-            this.Utils.UserError("Filter timing report could not be saved: " .. tostring(reason), "Filter timing")
+            LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "Filter timing report could not be saved: " .. tostring(reason), "Filter timing")
             return
         end
         d(string.format("[InventoryCompanion filter timing] Report #%d recorded. /reloadui or log out to save it to disk.",

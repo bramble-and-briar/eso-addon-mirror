@@ -1,0 +1,23 @@
+## Title: |cB9A27ACZ Map Styles 2|r / CZ 地图样式 2
+## Author: @CZminus
+## Description: AI-assisted original Ink Wash, Nautical Chart, Pixel Map, Palette Knife and Stained Glass artwork. Standalone or optional unified map selector with CZMapStyles 1.3.15.
+## Version: 1.2.3
+## AddOnVersion: 10203
+## APIVersion: 101051
+## DependsOn: LibAddonMenu-2.0>=43
+## OptionalDependsOn: CZMapStyles
+## SavedVariables: CZMapStyles2_Saved
+
+Main.lua
+InkEffects.lua
+PixelEffectAssets.lua
+PixelEffects.lua
+HoverGeometry.lua
+HoverTiles.lua
+NauticalGeometry.lua
+PixelGeometry.lua
+PaletteGeometry.lua
+GlassGeometry.lua
+Hover.lua
+Navigation.lua
+Settings.lua

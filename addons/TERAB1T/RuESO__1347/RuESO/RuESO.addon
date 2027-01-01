@@ -1,8 +1,8 @@
 ## Title: RuESO
 ## Author: TERAB1T
 ## Description: Дополнительные функции для русской локализации.
-## Version: 50.1
-## AddOnVersion: 5001
+## Version: 50.2
+## AddOnVersion: 5002
 ## APIVersion: 101051 101052
 ## SavedVariables: RuEsoVariables
 ## DependsOn: LibAddonMenu-2.0>=43 LibAsync>=30105

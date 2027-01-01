@@ -2,8 +2,8 @@
 ## Title: LibTimsUtilities
 ## Description: Shared utilities for ESO addons.
 ## Author: @Tim-P
-## Version: 1.1.0
-## AddOnVersion: 10100
+## Version: 1.2.0
+## AddOnVersion: 10200
 ## IsLibrary: true
 ## SavedVariables: LibTimsUtilities_SavedVariables LibTimsUtilities_Diagnostics
 
@@ -11,6 +11,11 @@ LibTimsUtilities.lua
 Messages.lua
 Formatting.lua
 Geometry.lua
+OldNames.lua
+Tables.lua
+Dialogs.lua
+Interactions.lua
+RefreshQueue.lua
 Timing.lua
 IconPickerCatalog.lua
 IconTextureBounds.lua

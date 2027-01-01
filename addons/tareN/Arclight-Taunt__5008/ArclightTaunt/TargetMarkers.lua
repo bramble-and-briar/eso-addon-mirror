@@ -15,16 +15,25 @@ local function GetTargetMarkerTexture(marker)
     local ok, texture = pcall(ZO_GetPlatformTargetMarkerIcon, marker)
     if ok and type(texture) == "string" and texture ~= "" then return texture end
 end
+-- A custom texture path may be valid on a control but unsafe in an inline tag.
+function A.InlineTargetMarker(texture, size)
+    if type(texture) == "string" and texture ~= "" and not texture:find("[|:%c]") then
+        return "|t" .. size .. ":" .. size .. ":" .. texture .. "|t"
+    end
+end
 -- Marker metadata is display-only. Direct event identity takes priority.
 -- A separately validated own-effect correlation may update symbols only;
 -- it never grants direct identity, death authority or a new taunt deadline.
-local function ObserveTargetMarker(target, unitTag)
+local function ObserveTargetMarker(target, unitTag, exists)
     if not A.saved.showTargetMarkers then return false end
-    if type(unitTag) ~= "string" or unitTag == "" or not DoesUnitExist(unitTag) then
+    if exists == nil then
+        exists = type(unitTag) == "string" and unitTag ~= "" and DoesUnitExist(unitTag)
+    end
+    if not exists then
         -- Follow-up effect events may omit their usable unitTag. The current
         -- reticle is still safe only when its prior direct event identity
         -- belongs to this exact live record; timer-based focus is not proof.
-        if A.reticleUnitId ~= target.unitId or A.targets[target.unitId] ~= target
+        if unitTag == "reticleover" or A.reticleUnitId ~= target.unitId or A.targets[target.unitId] ~= target
             or not DoesUnitExist("reticleover") then return false end
         unitTag = "reticleover"
     end
@@ -45,6 +54,7 @@ local function ObserveTargetMarker(target, unitTag)
         end
     end
     target.targetMarker, target.targetMarkerTexture = marker, texture
+    if changed then A.alertMarkersDirty = true end
     return changed
 end
 
@@ -76,6 +86,7 @@ end
 
 function A.ResetTargetMarkers()
     CancelTargetMarkerRefresh()
+    A.alertMarkersDirty = true
     for _, target in pairs(A.targets) do target.targetMarker, target.targetMarkerTexture = nil, nil end
 end
 

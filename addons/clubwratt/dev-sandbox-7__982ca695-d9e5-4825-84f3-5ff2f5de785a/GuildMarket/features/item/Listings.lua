@@ -231,11 +231,12 @@ end
 local function Name(row)
   if not Has(row) then
     return His(row) and Colours.Marked(Colours.Quality(ItemWords.Name(shown.item, 0), Quality(row)), false,
-      ShoppingList.Marked(shown.item)) or ""
+      ShoppingList.Marked(shown.item), ShoppingList.HoldsShort(shown.item)) or ""
   end
   return Colours.Marked(Colours.Quality(ItemWords.Name(shown.item, R.level[row]), Quality(row)),
     BuyList.Marked(shown.item, R.kind[row], Guild(row), R.stack[row], R.total[row], R.ends[row],
-      Sellers.Of(R.trader[row], R.seller[row]), Alike(row)), ShoppingList.Marked(shown.item))
+      Sellers.Of(R.trader[row], R.seller[row]), Alike(row)), ShoppingList.Marked(shown.item),
+    ShoppingList.HoldsShort(shown.item))
 end
 
 local function Words(row, place, add)

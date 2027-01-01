@@ -1,0 +1,11 @@
+## Title: |cFFD700Chest|r |c2046e5&|r |c39B027Sack|r |c2046e5Tracker|r
+## Author: |c2046e5sshogrin|r
+## Version: 1.0.1
+## AddOnVersion: 100001
+## APIVersion: 101051 101052
+## SavedVariables: ChestAndSackTrackerVars
+## DependsOn: LibAddonMenu-2.0>=43
+## OptionalDependsOn: LibGroupBroadcast
+
+ChestAndSackTracker.lua
+Settings.lua

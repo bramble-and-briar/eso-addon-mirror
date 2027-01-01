@@ -1,0 +1,10 @@
+## Title: Chat UI Mover
+## Description: Move the chat window anywhere, change its size and its text size, all with the controller.
+## Author: YourNameHere
+## Version: 1.2.0
+## AddOnVersion: 120
+## APIVersion: 101051 101052
+## SavedVariables: ChatUIMoverSV
+## OptionalDependsOn: LibHarvensAddonSettings LibVotans
+
+ChatUIMover.lua

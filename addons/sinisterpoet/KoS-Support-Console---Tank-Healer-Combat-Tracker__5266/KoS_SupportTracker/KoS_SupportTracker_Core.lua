@@ -406,6 +406,8 @@ function K.CloneEncounterForPersistence(enc)
         outcome = (enc.outcome == "kill" or enc.outcome == "wipe") and enc.outcome or nil,
         isPhaseSplit = enc.isPhaseSplit == true,
         activeTimeMs = Num(enc.activeTimeMs, 0),
+        firstActionMs = Num(enc.firstActionMs, 0),
+        lastActionMs = Num(enc.lastActionMs, 0),
         buffActiveTimeMs = Num(enc.buffActiveTimeMs, 0),
         buffUptimeMs = {},
         buffDropCount = {},
@@ -692,6 +694,8 @@ function K.CloneEncounterForPersistence(enc)
                 label = tostring(st.label or mKey),
                 uptimeMs = Num(st.uptimeMs, 0),
                 procCount = Num(st.procCount, 0),
+                selfProcs = Num(st.selfProcs, 0),
+                grpProcs = Num(st.grpProcs, 0),
                 lastProcMs = Num(st.lastProcMs, 0),
                 lastEndMs = Num(st.lastEndMs, 0),
                 active = false,
@@ -1666,6 +1670,8 @@ function K.CarryForwardLiveStateToNextPhase(prevEnc, nextEnc)
                 label = tostring(st.label or mKey),
                 uptimeMs = 0,
                 procCount = 0,
+                selfProcs = 0,
+                grpProcs = 0,
                 lastProcMs = carryNow,
                 lastEndMs = 0,
                 active = true,
@@ -2735,12 +2741,26 @@ function K.UpdateBossBestRecord(enc)
     if not key or Num(enc.activeTimeMs, 0) < 20000 then return nil end
     local coverage, covGrade, checklistUptimes = K.GetTrackedCoverageSummary(enc)
     if covGrade == "N/A" then return nil end
+    local checklistSkillCounts = {}
+    for skName, sk in pairs(enc.skillStats or {}) do
+        if type(sk) == "table" then
+            local sl = string.lower(tostring(skName or ""))
+            if sl == "combat prayer" or sl == "energy orb" or sl == "necrotic orb" or sl == "healing orb" or sl == "radiating regeneration" then
+                local bucketKey = (sl == "necrotic orb" or sl == "healing orb") and "energy orb" or sl
+                local cur = checklistSkillCounts[bucketKey] or { casts = 0, hits = 0 }
+                cur.casts = cur.casts + Num(sk.casts, 0)
+                cur.hits = cur.hits + Num(sk.healTicks, 0)
+                checklistSkillCounts[bucketKey] = cur
+            end
+        end
+    end
     local record = {
         bossName = enc.bossName,
         mode = K.GetEncounterMode(enc),
         role = enc.role,
         coveragePct = coverage,
         checklistUptimes = checklistUptimes,
+        checklistSkillCounts = checklistSkillCounts,
         durationSec = Num(enc.activeTimeMs, 0) / 1000,
         label = tostring(enc.label or enc.bossName),
         savedAt = (GetDateStringFromTimestamp and GetTimeStamp and GetDateStringFromTimestamp(GetTimeStamp())) or "",
@@ -2908,7 +2928,7 @@ function K.BuildChecklistExportSummary(enc)
 end
 
 -- v3.2.0 Meta Set & Proc Tracker, Horn/Force Overlap, Lowest Ally, Next-Pull Fixes
-function K.RecordMetaSetEffect(enc, lowerName, isGainedOrUpdated, isFaded, changeType, nowMs)
+function K.RecordMetaSetEffect(enc, lowerName, isGainedOrUpdated, isFaded, changeType, nowMs, isPlayerSource)
     if not enc or not lowerName or lowerName == "" then return end
     if type(K.META_SET_TRACKER) ~= "table" then return end
     enc.metaSetProcs = enc.metaSetProcs or {}
@@ -2923,13 +2943,18 @@ function K.RecordMetaSetEffect(enc, lowerName, isGainedOrUpdated, isFaded, chang
         if matched then
             local st = enc.metaSetProcs[def.key]
             if not st then
-                st = { label = def.label, uptimeMs = 0, procCount = 0, lastProcMs = 0, lastEndMs = 0, active = false }
+                st = { label = def.label, uptimeMs = 0, procCount = 0, selfProcs = 0, grpProcs = 0, lastProcMs = 0, lastEndMs = 0, active = false }
                 enc.metaSetProcs[def.key] = st
             end
             if isGainedOrUpdated then
                 local lastProc = Num(st.lastProcMs, 0)
                 if (not st.active or changeType == EFFECT_RESULT_GAINED) and (lastProc == 0 or (nowMs - lastProc) >= 2000) then
                     st.procCount = Num(st.procCount, 0) + 1
+                    if isPlayerSource == true then
+                        st.selfProcs = Num(st.selfProcs, 0) + 1
+                    else
+                        st.grpProcs = Num(st.grpProcs, 0) + 1
+                    end
                     st.lastProcMs = nowMs
                 end
                 st.active = true
@@ -3133,16 +3158,36 @@ function K.GetTopBossDebuffs(enc, maxRows)
     return sliced
 end
 
+function K.GetEncounterActionDurationSec(enc)
+    if not enc then return 0 end
+    local combatSec = Num(enc.activeTimeMs, 0) / 1000
+    local fa = Num(enc.firstActionMs, 0)
+    local la = Num(enc.lastActionMs, 0)
+    if fa > 0 and la > fa then
+        local span = (la - fa) / 1000
+        if span >= 1 and span <= combatSec then
+            return span
+        end
+    end
+    return combatSec
+end
+
 function K.GetTopMetaSets(enc, maxRows)
     local denom = math.max(1, Num(enc.activeTimeMs, 0))
     local out = {}
     for _, st in pairs(enc.metaSetProcs or {}) do
         if type(st) == "table" and (Num(st.procCount, 0) > 0 or Num(st.uptimeMs, 0) > 0) then
             local pct = math.min(100, (Num(st.uptimeMs, 0) / denom) * 100)
+            local sp = Num(st.selfProcs, 0)
+            local gp = Num(st.grpProcs, 0)
+            local srcTag = (sp > 0 and gp > 0) and "S+G" or ((sp > 0) and "Self" or ((gp > 0) and "Grp" or ""))
             table.insert(out, {
                 label = tostring(st.label or "Set"),
                 pct = pct,
                 procs = Num(st.procCount, 0),
+                selfProcs = sp,
+                grpProcs = gp,
+                sourceTag = srcTag,
                 active = st.active == true,
                 lastProcMs = Num(st.lastProcMs, 0),
                 lastEndMs = Num(st.lastEndMs, 0),
@@ -4348,6 +4393,7 @@ local function UpsertSyncedPeer(unitTag, kind, data)
             rawNm = string.gsub(rawNm, "%s+$", "")
             if string.len(rawNm) > 10 then
                 rawNm = string.sub(rawNm, 1, 10)
+                rawNm = string.gsub(rawNm, "%s+$", "")
             end
             ultName = rawNm
         end

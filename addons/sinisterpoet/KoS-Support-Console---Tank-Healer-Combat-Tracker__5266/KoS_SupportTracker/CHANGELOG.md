@@ -1,5 +1,20 @@
 # KoS Support Console — Changelog
 
+## v4.1.8 (AddOnVersion 40108)
+- **Full Hover Tooltip Pass:** Added `K.AttachControlTooltip` and wired consistent hover tooltips across the console header (`Title`, dynamic `Subtitle` with In-Combat vs. Active Time & HPS), `[NS]` unslotted checklist rows (explicitly explaining *Not Slotted* and *no grade penalty*), `Meta Sets & Procs` bars, all action/history/filter buttons (`Size`, `Clear`, `Export`, `Discord`, `Prev`/`Next`/`Live`/`Fights`, `Boss Filter`, `Compare Target`), `LiveHUD` mini-bar controls, Summary Card `Prev`/`Next`, and panel abbreviation headers (`gXs`, `OH`, `Shd`, `P/S/BF`, `[Grp]`).
+- **`Compare` Tab `[NS]` Cleanup:** Unslotted checklist skills with `0%` uptime now display `[NS]` instead of a misleading bare `0%`.
+- **Active vs. In-Combat Time (CMX Parity):** Tracked `firstActionMs` / `lastActionMs` (`K.GetEncounterActionDurationSec`) so hovering the header subtitle compares **In-Combat** and **Active** duration and HPS side by side with CMX.
+- **Group-Sourced Proc Tags (`Meta Sets & Procs`):** Tracked `selfProcs` vs. `grpProcs` on `metaSetProcs` so group-sourced procs (like a tank's `Turning Tide` or `Saxhleel`) are clearly marked **`[Grp]`** / **`[G]`** (or **`[S+G]`** when mixed).
+- **`Base Regeneration` Tracking:** Captured self `Base Regeneration` ticks cleanly so total healing and hit counts match CMX down to the single tick without double-counting self-events.
+
+## v4.1.7 (AddOnVersion 40107)
+- **Incoming Tab Column Alignment:** Replaced the single space-padded header string with 7 individually anchored column header labels (`ABILITY`, `TYPE`, `SHARE`, `TOTAL`, `HITS`, `BLK/DDG`, `MAX`) matching row offsets pixel-for-pixel at all UI scales (`70%–140%`).
+- **Timeline Axis & Healing Peak Clarity:** Replaced the space-padded timeline axis with 5 anchored tick labels (`0%`, `25%`, `50%`, `75%`, `100%`) under both charts so `1:13` aligns with the right edge, and split Chart 1 stats into `Pk Eff`, `Pk Raw`, `Avg Eff`, and `OH` instead of showing the combined raw+overheal spike as `Peak`.
+- **Group Tab `TRACKED BUFFS` Accuracy:** Replaced `"combat prayer"` with `"minor resolve"` inside `K.CORE_GROUP_BUFFS` (removing bogus `(-CP)` flags since Combat Prayer applies `Minor Berserk` and `Minor Resolve`), and widened 4-Man `TRACKED BUFFS` names from `24` to `31` chars so handles like `(@Thatwhatshesaid)` no longer truncate.
+- **Peer Sync Clarity:** Renamed `HEALER OUTPUT (PEER SYNC)` to `SUPPORT OUTPUT (PEER SYNC)` (reflecting both synced Tanks and Healers) and trimmed trailing whitespace after truncating peer ultimate names (fixing `Vengeance :`).
+- **Summary Card & Checklist Alignment:** Updated `BuildBuildDiagnosis` to check 4-Man/12-Man key buff targets (`Major Courage`, `Minor Berserk`, `Major Force`) so the Summary Card no longer reports `"look steady."` while a key buff is below target, and colored checklist bars relative to the active rubric target.
+- **Compare Tab & Cast Debounce:** Saved `checklistSkillCounts` into `bestBossFights` so `BEST FOR THIS BOSS` shows `Xc / Yh` instead of `Cast (active)` on new pulls, and tightened the heal cast debounce from `400ms` to `900ms` (matching ESO's 1.0s GCD) to prevent duplicate cast counts.
+
 ## v4.1.6 (AddOnVersion 40106)
 - Fixed right-side header subtitle truncation (`Squall FIGHT 17/19 179.0s [B ...`) at 140% UI scale by rebalancing `DetailWindow_Title` (`490px`) and `DetailWindow_Subtitle` (`250px`), shortening `FIGHT %d/%d` to `#%d/%d`, and omitting the boss prefix when space is tight so `@account` and the full grade badge (`[B 72%]`) both stay completely visible.
 - Updated `README.md` to document `/koshud [auto|on|off]` and `/kost hud [auto|on|off]`.

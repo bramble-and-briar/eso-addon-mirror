@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/xAkita/Temporary-Testing-Addon__a561b6b4-4caf-4dc9-b8b8-c0e18620388b",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "xAkita-",
+  "canonical_id": "bethesda:a561b6b4-4caf-4dc9-b8b8-c0e18620388b",
+  "content_id": "a561b6b4-4caf-4dc9-b8b8-c0e18620388b",
+  "deleted": false,
+  "fingerprint": "1063ad2cc8488b803fb18dc2d0dc0d727a64bf74d796f4d19284c6738e56c2ee",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "a561b6b4-4caf-4dc9-b8b8-c0e18620388b",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/a561b6b4-4caf-4dc9-b8b8-c0e18620388b",
+  "title": "Temporary Testing Addon"
+}

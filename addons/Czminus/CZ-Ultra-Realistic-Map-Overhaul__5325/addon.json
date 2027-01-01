@@ -18,7 +18,7 @@
     "CZMapStyles"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5325/",
-  "fingerprint": "babccff12ea0214eafee604053b3846cf26dd34ef79d13c772966051329d54a6",
+  "fingerprint": "42774a8538328f0c71a50475248bd66eb5d04dc6b5888d63c7c1369e6fef988d",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19954.png",
     "https://cdn-eso.mmoui.com/preview/pvw19952.png",
@@ -30,11 +30,11 @@
   "source_id": "5325",
   "source_url": "https://www.esoui.com/downloads/info5325-CZUltra-RealisticMapOverhaul65281.html",
   "stats": {
-    "downloads": 82,
+    "downloads": 98,
     "favorites": 2,
-    "monthly_downloads": 52
+    "monthly_downloads": 95
   },
   "title": "CZ Ultra-Realistic Map Overhaul&#65281;",
-  "updated_at": 1798667155000,
-  "version": "1.3.15"
+  "updated_at": 1798750320000,
+  "version": "1.3.16"
 }

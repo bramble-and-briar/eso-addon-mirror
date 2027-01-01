@@ -443,6 +443,132 @@ local function BindUIHandlers()
         discordBtn:SetHandler("OnClicked", function() K.ShowDiscordModal() end)
     end
 
+    if K.AttachControlTooltip then
+        -- Header Title & Subtitle (dynamic Active vs In-Combat time for CMX parity)
+        K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_Title, function()
+            return {
+                "|cE0B229KoS Support Console v" .. tostring(K.VERSION) .. "|r",
+                "Mode: " .. tostring(state.modeProfile or "Auto") .. "   Active Role: " .. tostring(state.role or "healer"),
+                "Slash: /kost   HUD: /koshud [auto|on|off]",
+                "|cA8A49BStandalone endgame Tank & Healer tracker.|r",
+            }
+        end, TOP, 0, 6)
+        K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_Subtitle, function()
+            local enc = (state.selectedEncounterIndex and state.encounters[state.selectedEncounterIndex]) or state.current
+            local combatSec = math.max(0, Num(enc and enc.activeTimeMs, 0) / 1000)
+            local actSec = (K.GetEncounterActionDurationSec and K.GetEncounterActionDurationSec(enc)) or combatSec
+            local effH = Num(enc and enc.effectiveHealing, 0)
+            local cHps = (combatSec > 0) and (effH / combatSec) or 0
+            local aHps = (actSec > 0) and (effH / actSec) or 0
+            return {
+                "|cE0B229Encounter Timer & CMX Parity|r",
+                string.format("In-Combat: |cEAE4D8%.1fs|r   Active: |c5BB988%.1fs|r", combatSec, actSec),
+                string.format("HPS (In-Combat): |cEAE4D8%s/s|r   HPS (Active): |c5BB988%s/s|r", K.FormatCompactNumber(cHps), K.FormatCompactNumber(aHps)),
+                "|cA8A49BCMX rates use Active time; KoS uses In-Combat.|r",
+            }
+        end, TOP, 0, 6)
+
+        -- Header / Action / History buttons
+        K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_ScaleBtn, {
+            "|cE0B229Console Scale|r",
+            "Left-click: cycle 70%–140%",
+            "Right-click: shrink   Middle-click: reset 100%",
+        }, TOP, 0, 6)
+        K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_ClearBtn, {
+            "|cC90D0EClear Fights|r",
+            "Clears saved encounter history (up to 50 pulls).",
+        }, TOP, 0, 6)
+        K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_ExportBtn, {
+            "|cE0B229Export Log|r",
+            "Writes the current encounter report to SavedVariables.",
+            "Cmd: /kost export  or  /kost exportfull",
+        }, TOP, 0, 6)
+        K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_DiscordBtn, {
+            "|cE0B229Discord Copy|r",
+            "Opens a 1-click formatted summary for Discord.",
+            "Cmd: /kosdiscord",
+        }, TOP, 0, 6)
+        K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_PrevFightBtn, {
+            "|cE0B229Previous Fight|r",
+            "View an older saved encounter.",
+        }, TOP, 0, 6)
+        K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_NextFightBtn, {
+            "|cE0B229Next Fight|r",
+            "Step forward toward the latest encounter.",
+        }, TOP, 0, 6)
+        K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_LiveFightBtn, {
+            "|c5BB988Live View|r",
+            "Return to the active / most recent encounter.",
+        }, TOP, 0, 6)
+        K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_FightBrowserBtn, {
+            "|cE0B229Saved Fights Browser|r",
+            "Browse, filter (Boss-Only), and jump across 50 fights.",
+            "Cmd: /kost fights",
+        }, TOP, 0, 6)
+        K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_BossFilterBtn, {
+            "|cE0B229Boss Debuff Filter|r",
+            "Cycles debuff uptime scope between All Bosses or a single boss.",
+        }, LEFT, -6, 0)
+        K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_CmpTargetBtn, {
+            "|cE0B229Compare Baseline|r",
+            "Cycles: Prev Pull -> Best Pull -> Co-Healer -> Co-Tank.",
+        }, LEFT, -6, 0)
+
+        -- Live HUD mini-bar & controls
+        K.AttachControlTooltip(KoS_SupportTracker_LiveHUD, {
+            "|cE0B229Live Support HUD|r",
+            "ALLY: Ally HPS   HPS: Total Eff HPS   OH: Overheal %",
+            "BLK: Block Rate   TNTS: Taunts   ULT: Ultimate/sec",
+            "Right-click HUD toggle: reset Auto   Cmd: /koshud",
+        }, TOP, 0, 6)
+        K.AttachControlTooltip(KoS_SupportTracker_LiveHUD_ModeBtn, {
+            "|cE0B229Content Mode|r",
+            "Click to cycle Auto / Solo / 4-Man / 12-Man / PvP.",
+        }, TOP, 0, 6)
+        K.AttachControlTooltip(KoS_SupportTracker_LiveHUD_RoleBtn, {
+            "|cE0B229Active Support Role|r",
+            "Click to switch between Healer and Tank tracking.",
+        }, TOP, 0, 6)
+        K.AttachControlTooltip(KoS_SupportTracker_LiveHUD_LockBtn, {
+            "|cE0B229Lock / Unlock HUD|r",
+            "[LCK] locked in place   [MOV] drag to reposition.",
+        }, TOP, 0, 6)
+
+        -- Summary Card controls
+        K.AttachControlTooltip(KoS_SupportTracker_SummaryCard_PrevBtn, {
+            "|cE0B229Previous Summary|r",
+            "View the previous fight summary card.",
+        }, TOP, 0, 6)
+        K.AttachControlTooltip(KoS_SupportTracker_SummaryCard_NextBtn, {
+            "|cE0B229Next Summary|r",
+            "View the next fight summary card.",
+        }, TOP, 0, 6)
+
+        -- Panel header legend tooltips (safe labels only — never blocks bars/buttons)
+        K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_Col1SubHdr, {
+            "|cE0B229Panel Key|r",
+            "OH: Overheal %   Shd: Absorbed Shields",
+            "gXs: Longest buff gap   [NS]: Not Slotted (no grade penalty)",
+            "(-Buff): Buff missing on that player for the whole fight",
+        }, LEFT, -6, 0)
+        K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_Col2Hdr, {
+            "|cE0B229Group / Checklist Key|r",
+            "[NS]: Not Slotted on bars (excluded from grade)",
+            "P/S/BF: Purges / Synergies / Break Frees",
+            "Peer Sync requires LibGroupCombatStats.",
+        }, TOP, 0, 6)
+        K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_Col3SubHdr, {
+            "|cE0B229Meta Sets & Sync Key|r",
+            "[Grp]/[G]: Group-sourced proc   [S+G]: Self + Group",
+            "Sync shows live @AccountName HPS, OH% & Ult charge.",
+        }, LEFT, -6, 0)
+        K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_IncomingHost_HitMixLbl, {
+            "|cE0B229Incoming Hit Mix|r",
+            "Nrm: Normal  Crt: Crit  Blk: Blocked  Ddg: Dodged  Shd: Shielded",
+        }, LEFT, -6, 0)
+    end
+
+
     local prevBtn = KoS_SupportTracker_DetailWindow_PrevFightBtn
     if prevBtn then
         prevBtn:SetHandler("OnClicked", function()

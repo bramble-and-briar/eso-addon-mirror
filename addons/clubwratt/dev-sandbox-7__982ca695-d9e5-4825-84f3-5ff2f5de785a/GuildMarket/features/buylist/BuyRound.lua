@@ -22,7 +22,8 @@
 -- The round. Three steps, registered by name so that the flow of the arrival at a trader lists them, the first
 -- ahead of the step that puts the add-on's screen up, the other two after it (and before the scan):
 --   "buylist: begin the round", "buylist: take the next", "buylist: await its end"
--- They ask nothing of the flow's context and keep their own under context.round. The first writes one thing for
+-- They ask one thing of the flow's context, context.opened (he opened the Market at the trader himself: a search of his
+-- own holds the round back no more, and its searches go out over his), and keep their own under context.round. The first writes one thing for
 -- the step that puts the screen up: context.show = { place, given, cursor, words }, the Market (place "market")
 -- opened on the item the round offers first (given { item, kind }, the cursor word "held": the Market's view lands
 -- its cursor on that item's row), words naming it for the log; nil where no round runs. The flow goes on to its
@@ -32,9 +33,12 @@
 -- nothing is looked for there by itself). Not at all while a scan or a flow "buy" or "findDeals" runs, or
 -- once the player has searched here himself. It sends SEARCHES_MOST of the trader's item searches an opening at the
 -- most (each a request the game spaces out, about 3 s apart on the console: export 114 read 55 pages in 170 s); a
--- listing found on the page in hand costs none. What is left waits on the list for the next opening.
--- First, each entry of the list at this trader whose kept end has passed (Listings.Stands) is gone without a search:
--- taken off, told as a listing found gone is, its B04 line saying its end passed. Then for each entry of the list at
+-- listing found on the page in hand costs none, and where the last search of this round was of the same item and kind,
+-- was read and showed all of it, one it did not show is gone without another (round.readOf, the hand-off's seek.read). The entries of the item last
+-- looked for go first. What is left waits on the list for the next opening, and one alert says how many.
+-- First, each entry of the list at this trader whose end has passed (BuyList.Over) is gone without a search:
+-- taken off, told as a listing found gone is, its line saying its end passed. (Those at the other traders go as he puts
+-- a listing on, told by their number: so the list holds what he marked and may still stand.) Then for each entry of the list at
 -- this trader, newest first, alike entries each one purchase (the entry in hand is
 -- found again by BuyList.Key after the list changed under it, and is the one its purchase takes off: BuyList.Hand).
 -- On the trader's page it is sought by the seller's name it keeps; where the page shows all of the item and none of
@@ -52,8 +56,11 @@
 -- over and nothing more is searched for.
 --   "done" (bought)        off the list by the booking itself (capture/Purchases, whatever flow bought it); the next
 --   "back" (his Back)      it stays, and the round is over: he is left on the Market, the scan follows
---   "refused"              the game's reason "already gone": off the list, and one alert says so; any other
---                          reason: it stays; the next
+--   "refused"              the game's reason "already gone": the listing sent is gone, and no more is proven (it may
+--                          be another alike to the entry's). The page in hand shows it still, so the round passes it
+--                          over from here on (round.refused, the hand-off's seek.gone) and looks for the entry again:
+--                          the next alike is asked about, or the search says it is gone. Any other reason: it stays;
+--                          the next
 --   "not found"            verdict "gone" (the item's own search showed all of it, on a page that came and was
 --                          read: capture/Search): off the list, and one alert says so; "not on this page",
 --                          "ranged": it stays; the next. Any other verdict (the trader could not be searched,
@@ -85,7 +92,6 @@ local TradingHouse = GM.TradingHouse
 local Saved = GM.Saved
 local Items = GM.Items
 local BuyList = GM.BuyList
-local Listings = GM.Listings
 local Sellers = GM.Sellers
 local Scan = GM.Scan
 local Views = GM.Views
@@ -141,16 +147,64 @@ local function SellerNumber(get, row)
 end
 
 -- The place on the list the row holds, nothing where it holds none: an entry its own; a row that stands for its
--- item, any listing of the item; a listing, as every page marks it (BuyList.Marked, by the row's `alike`: which of
+-- item, the listing it shows, else any of the item; a listing, as every page marks it (BuyList.Marked, by the row's `alike`: which of
 -- the listings alike to it the row is, 1 where the view does not say).
 local function OnList(get, row, what)
   if what == "entry" then
     return get(row, "entry")
-  elseif what == "item" then
-    return BuyList.OfItem(get(row, "item"))
   end
   return BuyList.Marked(get(row, "item"), get(row, "kind"), get(row, "guild"), get(row, "stack"), get(row, "total"),
-    get(row, "ends"), SellerNumber(get, row), get(row, "alike"))
+    get(row, "ends"), SellerNumber(get, row), get(row, "alike")) or what == "item" and BuyList.OfItem(get(row, "item")) or nil
+end
+
+-- Tells him on the screen what was found gone since he was last told (SaidGone): before the next question, and as the
+-- round is over, however it is over.
+local function TellGone(round)
+  if round.goneCount > 0 then
+    Alert.Tell("buy B03", (round.goneCount == 1 and round.goneWords .. " is"
+      or Text.Whole(round.goneCount) .. " of " .. round.goneWords .. " are") .. " no longer listed here: taken off your Buy List.")
+    round.goneWords, round.goneCount = nil, 0
+  end
+end
+
+-- One listing of the list gone here: off the list by the caller, said in the log; on the screen with those alike to it
+-- found gone one after another, in one message (a batch of 23 sold is no 23 messages).
+local function SaidGone(round, words, why)
+  Log.Add("buy B03", "the Buy List: %s is gone here, %s", words, why)
+  if round.goneWords ~= words then
+    TellGone(round)
+  end
+  round.goneWords, round.goneCount = words, round.goneCount + 1
+end
+
+-- The entries whose end has passed (BuyList.Over), at this trader, or with no `guildId` at every one: gone without a
+-- search, each taken off and said by gone(words). How many.
+local function TakeOffEnded(guildId, gone)
+  local now, n = Clock.Seconds(), 0
+  for place = BuyList.Count(), 1, -1 do       -- (the oldest first: a place taken off moves none of those still to come)
+    local _, _, guild, price, stack = BuyList.Read(place)
+    if (guildId == nil or guild == guildId) and BuyList.Over(place, now) then
+      local words = Words(BuyList.Name(place), stack, price)
+      BuyList.Remove(place)
+      n = n + 1
+      gone(words)
+    end
+  end
+  if n > 0 then
+    Saved.Flush()
+  end
+  return n
+end
+
+-- As he puts a listing on: the ended at every trader, told on the screen by their number alone.
+local function Tidy()
+  local n = TakeOffEnded(nil, function(words)
+    Log.Add("buy B03", "the Buy List: %s is taken off: its end passed", words)
+  end)
+  if n > 0 then
+    Alert.Tell("buy B03", Text.Whole(n) .. (n == 1 and " listing on your Buy List has" or " listings on your Buy List have")
+      .. " ended: taken off.")
+  end
 end
 
 Actions.Declare({
@@ -179,6 +233,8 @@ Actions.Declare({
         get(row, "ends"), get(row, "seller"), get(row, "alike")) then
       Log.Add("buy B03", "the Buy List: %s was not put on: the list cannot keep it", Words(Items.Name(item), stack, price))
       return
+    else
+      Tidy()
     end
     Saved.Flush()
     Signal.Emit("buy list set")
@@ -189,12 +245,12 @@ Actions.Declare({
 })
 
 -- Why no round runs at the trader open now; nothing where one may.
-local function Barred(guildId)
+local function Barred(guildId, opened)
   if not guildId then
     return "no trader is open"
   elseif visited == guildId then
     return "this opening had its round"
-  elseif TradingHouse.Searched() > 0 then
+  elseif not opened and TradingHouse.Searched() > 0 then
     return "he has searched here himself"
   elseif Flow.Running(Scan.FLOW) or Flow.Running(BUY) or Flow.Running("findDeals") then
     return "the trader's pages are in use"
@@ -202,58 +258,42 @@ local function Barred(guildId)
   return nil
 end
 
--- The place on the list of the next listing at this trader the round is not past (round.past) that the gold carried covers;
--- each one passed over for gold is said once a round (round.poor), in the log and on the screen: he came for a question
--- that does not come (James, 2026-12-12: "The second thing did not pop up"). Both by the entry's key: a place names
--- another entry as soon as he takes one off or puts one on.
-local function Next(round)
-  local gold = GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_CHARACTER)
+-- Tells him of the entries here he has not the gold for, each listing's words once a round (round.poor), up to a place:
+-- those the round comes past on its way to the next, or all once there is none. He came for a question that does not come
+-- (James, 2026-12-12: "The second thing did not pop up").
+local function TellPoor(round, upTo, gold)
   local place = BuyList.AtTrader(round.guildId, 1)
-  while place do
+  while place and place < upTo do
     local _, _, _, price, stack = BuyList.Read(place)
-    local key = BuyList.Key(place)
-    if not round.past[key] and price <= gold then
-      return place
-    elseif not round.past[key] and not round.poor[key] then
-      round.poor[key] = true
-      Log.Add("buy B03", "the Buy List: not enough gold for %s (he carries %s): passed over, it stays",
-        Words(BuyList.Name(place), stack, price), Text.Gold(gold))
-      Alert.Tell(nil, "Not enough gold for " .. Words(BuyList.Name(place), stack, price) .. " on your Buy List.")
+    local words = Words(BuyList.Name(place), stack, price)
+    if price > gold and not round.past[BuyList.Key(place)] and not round.poor[words] then
+      round.poor[words] = true
+      Log.Add("buy B03", "the Buy List: not enough gold for %s (he carries %s): passed over, it stays", words, Text.Gold(gold))
+      Alert.Tell(nil, "Not enough gold for " .. words .. " on your Buy List.")
     end
     place = BuyList.AtTrader(round.guildId, place + 1)
   end
-  return nil
 end
 
--- One listing of the list gone here: off the list by the caller, said in the log and on the screen.
-local function SaidGone(words, why)
-  Log.Add("buy B03", "the Buy List: %s is gone here, %s", words, why)
-  Alert.Tell("buy B03", words .. " is no longer listed here: taken off your Buy List.")
-end
-
-local ROUNDED_S = 1800         -- an entry's end is kept to the nearest hour: the listing may stand half an hour longer
-
--- The entries at this trader whose kept end has passed (Listings.Stands): gone without a search, each taken off and
--- told as the round tells a listing gone. An entry that keeps no end (1.0.15's) is sought as any other.
-local function TakeOffEnded(round)
-  local now = Clock.Seconds()
+-- The place on the list of the next listing at this trader the round is not past (round.past, by the entry's key: a place
+-- names another entry as soon as he takes one off or puts one on) that the gold carried covers, and how many of those
+-- there are. The item last looked for goes first (round.item, round.kind), whatever order he put them on in: its page is in hand, so
+-- 23 of each of two items are two searches.
+local function Next(round)
+  local gold = GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_CHARACTER)
+  local first, same, n = nil, nil, 0
   local place = BuyList.AtTrader(round.guildId, 1)
   while place do
-    local ends = BuyList.Ends(place)
-    if ends and not Listings.Stands(ends + ROUNDED_S, now) then
-      local _, _, _, price, stack = BuyList.Read(place)
-      local words = Words(BuyList.Name(place), stack, price)
-      BuyList.Remove(place)
-      round.gone = round.gone + 1
-      SaidGone(words, "its end passed")
-      place = BuyList.AtTrader(round.guildId, place)      -- (the next older entry now holds this place)
-    else
-      place = BuyList.AtTrader(round.guildId, place + 1)
+    local item, kind, _, price = BuyList.Read(place)
+    if price <= gold and not round.past[BuyList.Key(place)] then
+      first, n = first or place, n + 1
+      same = same or item == round.item and kind == round.kind and place or nil
     end
+    place = BuyList.AtTrader(round.guildId, place + 1)
   end
-  if round.gone > 0 then
-    Saved.Flush()
-  end
+  local pick = same or first
+  TellPoor(round, pick or BuyList.Count() + 1, gold)
+  return pick, n
 end
 
 -- How many listings of the list stand at this trader.
@@ -272,18 +312,21 @@ Flow.Step(BuyRound.STEPS[1], function(flow, context)
   if not guildId or not BuyList.AtTrader(guildId, 1) then
     return Flow.NEXT
   end
-  local barred = Barred(guildId)
+  local barred = Barred(guildId, context.opened)
   if barred then
     Log.Add("buy B03", "the Buy List's round does not run: %s; %s of the list here", barred, Text.Whole(Here(guildId)))
     return Flow.NEXT
   end
   visited = guildId
   local round = { guildId = guildId, here = Here(guildId), offered = 0, searches = 0, read = 0, asked = 0, bought = 0,
-    gone = 0, began = Clock.Ms(), past = {}, poor = {} }
+    gone = 0, began = Clock.Ms(), past = {}, poor = {}, refused = {}, goneWords = nil, goneCount = 0, item = nil, kind = nil, readOf = nil, rest = false }
   context.round = round
   RoundTimes.Begin()
   Flow.Took(flow, RoundTimes.Over)
-  TakeOffEnded(round)
+  Flow.Took(flow, TellGone, round)
+  round.gone = TakeOffEnded(guildId, function(words)
+    SaidGone(round, words, "its end passed")
+  end)
   local first = Next(round)
   if first then
     local item, kind = BuyList.Read(first)
@@ -297,6 +340,7 @@ local function Over(context, why)
   local round = context.round
   context.round = nil
   BuyList.Hand(nil)
+  TellGone(round)
   Log.Add("buy B03", "the Buy List's round is over (%s): %s of the list here, %s looked for with %s search(es) (%s page(s) of "
     .. "them came and were read), %s asked, %s bought, %s gone; the list holds %s; %.1f s from its start", why,
     Text.Whole(round.here), Text.Whole(round.offered), Text.Whole(round.searches), Text.Whole(round.read),
@@ -310,23 +354,28 @@ local function Ended(context, reason, bought)
   local round = context.round
   BuyList.Hand(nil)
   local place = BuyList.Seek(round.key)
-  local gone = (reason == "not found" and bought.verdict == "gone") or (reason == "refused" and bought.why == "already gone")
+  local gone = reason == "not found" and bought.verdict == "gone"
   round.searches = round.searches + (bought.searched and 1 or 0)
   round.read = round.read + (bought.read and 1 or 0)
   round.asked = round.asked + (bought.offered or 0)
+  if bought.read then
+    local search, _, plain, _, more = TradingHouse.Search()
+    round.readOf = search == bought.came and plain and not more and search or nil
+  end
   if reason == "left" or TradingHouse.Open() ~= round.guildId then
     return Flow.End("left")
+  elseif reason == "refused" and bought.why == "already gone" then
+    round.refused[bought.listing.id] = true
   elseif reason == "done" or gone then
     -- (Bought: the booking took one of it off the list, capture/Purchases; where that was another alike entry, the
-    -- one in hand is offered again. Gone: taken off here.)
+    -- one in hand is offered again. Gone: taken off here, where he has not taken it off himself meanwhile.)
     round.bought = round.bought + (gone and 0 or 1)
-    round.gone = round.gone + (gone and 1 or 0)
+    round.rest = gone and not bought.searched
     if gone and place then
       BuyList.Remove(place)
       Saved.Flush()
-    end
-    if gone then
-      SaidGone(Words(round.name, round.stack, round.price), Text.Whole(bought.others or 0) .. " other listing(s) of it")
+      round.gone = round.gone + 1
+      SaidGone(round, Words(round.name, round.stack, round.price), Text.Whole(bought.others or 0) .. " other listing(s) of it")
     end
   elseif reason == "back" then
     return Over(context, "his Back on the question")
@@ -347,7 +396,7 @@ local function EndPurchase(bought)
   end
 end
 
-Flow.Step(BuyRound.STEPS[2], function(flow, context)
+Flow.Step(BuyRound.STEPS[2], function(flow, context, signal)
   local round = context.round
   if not round then
     return Flow.NEXT
@@ -355,21 +404,36 @@ Flow.Step(BuyRound.STEPS[2], function(flow, context)
     context.round = nil
     return Flow.End("left")
   end
-  local place = Next(round)
+  if round.rest and signal == nil then
+    round.rest = false
+    return Flow.Wait(1)       -- (found gone off the page in hand, with no wait: each of a long batch has a frame of its own)
+  end
+  local place, left = Next(round)
   if not place then
     return Over(context, "no more of the list here")
   elseif not Shell.Place() then
     return Over(context, "the add-on's screen is not up to ask beside")
-  elseif round.searches >= BuyRound.SEARCHES_MOST then
-    return Over(context, "the most searches an opening; the rest wait for the next")
   end
   local item, kind, _, price, stack = BuyList.Read(place)
+  if item ~= round.item or kind ~= round.kind then
+    round.readOf = nil         -- (the game's search of an item is of its link's quality too: it says nothing of another kind)
+  end
+  if round.searches >= BuyRound.SEARCHES_MOST and not round.readOf then
+    Alert.Tell("buy B03", Text.Whole(left) .. " more on your Buy List here " .. (left == 1 and "was" or "were")
+      .. " not looked for yet: talk to the trader again.")
+    return Over(context, "the most searches an opening; the rest wait for the next")
+  end
   round.stack, round.price, round.name = stack, price, BuyList.Name(place)
   round.key, round.seller = BuyList.Key(place), BuyList.Seller(place)
-  round.offered = round.offered + 1
+  round.offered, round.item, round.kind = round.offered + 1, item, kind
+  if round.goneWords ~= Words(round.name, stack, price) then
+    TellGone(round)
+  end
   round.buying = { seek = { item = item, kind = kind, guildId = round.guildId, stack = stack, price = price,
-    seller = round.seller, ends = BuyList.Ends(place), alike = true, cheaper = true }, byItself = true, quietMiss = true }
+    seller = round.seller, ends = BuyList.Ends(place), alike = true, cheaper = true, gone = round.refused,
+    read = round.readOf }, byItself = true, quietMiss = true }
   BuyList.Hand(round.key)
+  round.buying.over = context.opened
   local started = Flow.Start(BUY, round.buying)
   if not started then
     return Over(context, "a purchase is under way")

@@ -11,16 +11,16 @@ local function formatted(n)
     return (tostring(math.floor(tonumber(n) or 0)):reverse():gsub("(%d%d%d)","%1"..separator):reverse():gsub("^%D",""))
 end
 local function rect(c,p,x,y,w,h)
-    c:ClearAnchors();c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y);c:SetDimensions(w,h)
+    c:ClearAnchors();if p==GuiRoot then HavocBigPack.StableUI.Anchor(c,TOPLEFT,p,TOPLEFT,x,y) else c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y) end;c:SetDimensions(w,h)
 end
 local function refresh() if count then count:SetText(formatted(sv.kills)) end end
 local function layout()
     local size=math.max(65,math.min(200,tonumber(sv.size) or 100));sv.size=size
     local h=size*.92
-    local x=sv.x or (GuiRoot:GetWidth()-size)/2
-    local y=sv.y or (GuiRoot:GetHeight()-h)/2
-    sv.x=math.max(0,math.min(x,GuiRoot:GetWidth()-size))
-    sv.y=math.max(0,math.min(y,GuiRoot:GetHeight()-h))
+    local x=sv.x or (HavocBigPack.StableUI.Width()-size)/2
+    local y=sv.y or (HavocBigPack.StableUI.Height()-h)/2
+    sv.x=math.max(0,math.min(x,HavocBigPack.StableUI.Width()-size))
+    sv.y=math.max(0,math.min(y,HavocBigPack.StableUI.Height()-h))
     rect(win,GuiRoot,sv.x,sv.y,size,h)
     rect(icon,win,size*.26,5,size*.48,size*.48)
     rect(count,win,4,size*.5,size-8,size*.37)
@@ -35,7 +35,7 @@ local function updateVisibility()
     if not editing and drag then drag=nil;grip:SetHandler("OnUpdate",nil) end
 end
 local function create()
-    win=WM:CreateTopLevelWindow(ADDON.."KillCounter")
+    win=HavocBigPack.StableUI.Create(WM,ADDON.."KillCounter")
     win:SetMouseEnabled(false);win:SetHidden(true);win:SetDrawLayer(DL_OVERLAY)
     icon=WM:CreateControl(nil,win,CT_TEXTURE)
     icon:SetTexture("EsoUI/Art/Icons/poi/poi_groupboss_incomplete.dds");icon:SetColor(unpack(gold));icon:SetMouseEnabled(false)
@@ -44,9 +44,9 @@ local function create()
     grip=WM:CreateControl(nil,win,CT_CONTROL);grip:SetMouseEnabled(false)
     grip:SetHandler("OnMouseDown",function(_,key)
         if key~=MOUSE_BUTTON_INDEX_LEFT then return end
-        local x,y=GetUIMousePosition();drag={dx=x-win:GetLeft(),dy=y-win:GetTop()}
+        local x,y=HavocBigPack.StableUI.Mouse();drag={dx=x-HavocBigPack.StableUI.Left(win),dy=y-HavocBigPack.StableUI.Top(win)}
         grip:SetHandler("OnUpdate",function()
-            if drag then local mx,my=GetUIMousePosition();sv.x,sv.y=mx-drag.dx,my-drag.dy;layout() end
+            if drag and not IsInGamepadPreferredMode() then local mx,my=HavocBigPack.StableUI.Mouse();sv.x,sv.y=mx-drag.dx,my-drag.dy;layout() end
         end)
     end)
     local function stop(_,key) if key==MOUSE_BUTTON_INDEX_LEFT then drag=nil;grip:SetHandler("OnUpdate",nil) end end

@@ -441,6 +441,11 @@ local function HookGamepadLayoutItem(tooltip)
         end
         return Hooks.WithStrings(overrides, original, self, link, ...)
     end)
+    -- Builds "Name (count)" with SI_TOOLTIP_ITEM_NAME_WITH_QUANTITY before
+    -- calling LayoutItem.
+    Hooks.Wrap(tooltip, "LayoutItemWithStackCount", function(original, self, link, ...)
+        return Hooks.WithStrings(BuildOverrides(link, true), original, self, link, ...)
+    end)
 end
 
 local function GetExtractionLink(slot)
@@ -452,14 +457,13 @@ end
 
 local function InstallGamepadHooks()
     for _, tooltipType in ipairs({ GAMEPAD_LEFT_TOOLTIP, GAMEPAD_RIGHT_TOOLTIP, GAMEPAD_MOVABLE_TOOLTIP, GAMEPAD_LEFT_DIALOG_TOOLTIP }) do
-        local tooltip = GAMEPAD_TOOLTIPS:GetTooltip(tooltipType)
-        HookGamepadLayoutItem(tooltip)
-        -- Builds "Name (count)" with SI_TOOLTIP_ITEM_NAME_WITH_QUANTITY
-        -- before calling LayoutItem.
-        Hooks.Wrap(tooltip, "LayoutItemWithStackCount", function(original, self, link, ...)
-            return Hooks.WithStrings(BuildOverrides(link, true), original, self, link, ...)
-        end)
+        HookGamepadLayoutItem(GAMEPAD_TOOLTIPS:GetTooltip(tooltipType))
     end
+    -- Only the tooltips: the station methods around them also set up crafting
+    -- animations and keybinds (see Hooks.PostHook).
+    HookGamepadLayoutItem(ZO_RETRAIT_STATION_RETRAIT_GAMEPAD.sourceTooltip.tip)
+    HookGamepadLayoutItem(ZO_RETRAIT_STATION_RETRAIT_GAMEPAD.resultTooltip.tip)
+    HookGamepadLayoutItem(ZO_RETRAIT_STATION_RECONSTRUCT_GAMEPAD.resultTooltip.tip)
 
     HookMethod(ZO_GamepadSmithingCreation, "SetupResultTooltip", function(_, ...)
         return GetSmithingPatternResultLink(...)
@@ -480,22 +484,6 @@ local function InstallGamepadHooks()
     end)
     HookMethod(ZO_GamepadSmithingExtraction, "RefreshTooltip", function(self)
         return GetExtractionLink(self.extractionSlot)
-    end)
-    HookMethod(ZO_RetraitStation_Retrait_Gamepad, "LayoutSourceItemTooltip", function(_, itemData)
-        return itemData and GetItemLink(itemData.bagId, itemData.slotIndex) or ""
-    end)
-    HookMethod(ZO_RetraitStation_Retrait_Gamepad, "LayoutResultItemTooltip", function(self, traitData)
-        local itemData = self.inventory and self.inventory:CurrentSelection()
-        if itemData and traitData then
-            return GetResultingItemLinkAfterRetrait(itemData.bagId, itemData.slotIndex, traitData.trait)
-        end
-        return ""
-    end)
-    HookMethod(ZO_RetraitStation_Reconstruct_Gamepad, "RefreshResultTooltip", function(self)
-        if self.itemSetPieceData and self:IsOptionsModeShowing() then
-            return self.itemSetPieceData:GetItemLink()
-        end
-        return ""
     end)
 
     -- Provisioning result tooltip: the tooltip itself is hooked rather than the

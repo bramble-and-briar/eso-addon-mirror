@@ -71,12 +71,82 @@ function Hooks.WrapGlobal(name, wrapper)
     return Hooks.Wrap(_G, name, wrapper)
 end
 
+-- Runs hook(...) after target[name], with the same arguments. Uses the game's
+-- SecurePostHook: the original keeps running as trusted code.
+--
+-- Taint: while a function of an add-on is on the call stack, everything the
+-- game creates is untrusted, including the closures it stores for later (slot
+-- actions, keybind callbacks). Such a closure fails later when it calls a
+-- private function (PickupInventoryItem from a bank keybind). So game code
+-- that can create them (list refresh, scroll list commit, keybind updates)
+-- must never run inside Hooks.Wrap or Hooks.Around: use PostHook, or hook a
+-- leaf function (a getter, a comparison, a tooltip layout) instead.
+function Hooks.PostHook(target, name, hook)
+    if type(target[name]) ~= "function" then
+        error("RuESO: cannot hook " .. name .. ": not a function", 2)
+    end
+    SecurePostHook(target, name, hook)
+end
+
 -- Calls before() and after() around the method (after() is guaranteed to run).
+-- Only for leaf functions (see Hooks.PostHook).
 function Hooks.Around(target, name, before, after)
     return Hooks.Wrap(target, name, function(original, ...)
         local state = before(...)
         return finalize(after, state, protectedCall(original, ...))
     end)
+end
+
+---------------------------------------------------------------------------
+-- Text search results
+---------------------------------------------------------------------------
+
+-- Callbacks that add results to a finished text search before the game merges
+-- them: callback(contextSearch, filterTarget). ZO_TextSearchManager cannot be
+-- wrapped (its merge refreshes the lists, see Hooks.PostHook), so the task is
+-- recorded when it starts and the callbacks run from the result count getter,
+-- which the merge calls once before reading the results. Errors are reported
+-- after the merge, which must finish or the search never completes.
+local searchCallbacks = {}
+local searchTasks = {}
+
+local function RaiseLater(err)
+    zo_callLater(function()
+        error(err, 0)
+    end, 0)
+end
+
+function Hooks.BeforeSearchMerge(callback)
+    if #searchCallbacks == 0 then
+        Hooks.WrapGlobal("StartBackgroundListFilter", function(original, taskId, ...)
+            local context, filterTarget = TEXT_SEARCH_MANAGER:GetInProgressTaskInfoById(taskId)
+            -- Also clears a stale entry if the id is reused by another task.
+            searchTasks[taskId] = context and { context = context, filterTarget = filterTarget } or nil
+            return original(taskId, ...)
+        end)
+        -- A new search cancels the tasks of the previous one.
+        Hooks.WrapGlobal("DestroyBackgroundListFilter", function(original, taskId, ...)
+            searchTasks[taskId] = nil
+            return original(taskId, ...)
+        end)
+        Hooks.WrapGlobal("GetNumBackgroundListFilterResults", function(original, taskId, ...)
+            local task = searchTasks[taskId]
+            if task then
+                searchTasks[taskId] = nil
+                local contextSearch = TEXT_SEARCH_MANAGER.contextSearches[task.context]
+                if contextSearch then
+                    for _, searchCallback in ipairs(searchCallbacks) do
+                        local ok, err = protectedCall(searchCallback, contextSearch, task.filterTarget)
+                        if not ok then
+                            RaiseLater(err)
+                        end
+                    end
+                end
+            end
+            return original(taskId, ...)
+        end)
+    end
+    searchCallbacks[#searchCallbacks + 1] = callback
 end
 
 ---------------------------------------------------------------------------

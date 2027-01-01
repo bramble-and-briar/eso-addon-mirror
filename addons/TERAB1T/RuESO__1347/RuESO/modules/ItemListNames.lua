@@ -94,19 +94,11 @@ local function ApplyTwoLineLayout(rowControl, nameLabel, layout, primary, second
     label:SetHidden(false)
 end
 
--- Store and buyback rows carry no bag slot; their slot type (set by the game
--- before the row is filled) tells how to resolve the link from the index.
-local LINK_BY_SLOT_TYPE = {
-    [SLOT_TYPE_STORE_BUY] = GetStoreItemLink,
-    [SLOT_TYPE_STORE_BUYBACK] = GetBuybackItemLink,
-}
-
--- Item link behind list data: bag slots resolve directly, other lists (store,
--- buyback) store the link in ruesoItemLink before setup and sorting, or it is
--- derived from the row's slot type. Provisioner recipe entries (gamepad
+-- Item link behind list data: bag slots resolve directly, other lists by the
+-- fields of their entries; the link is kept in ruesoItemLink. Provisioner recipe entries (gamepad
 -- cooking and furnishing lists) resolve to the recipe result; their label is
 -- the recipe name, which IsPlainItemName checks against the result name.
-local function GetDataLink(data, rowControl)
+local function GetDataLink(data)
     if type(data) ~= "table" then
         return nil
     end
@@ -130,15 +122,23 @@ local function GetDataLink(data, rowControl)
         data.ruesoItemLink = GetLootItemLink(data.lootId)
         return data.ruesoItemLink
     end
+    if not data.slotIndex then
+        return nil
+    end
     -- Gamepad store and buyback entries carry a ready link next to their index.
     -- Other lists may hold a related item link (a recipe result), so the index
     -- is required as well.
-    if data.slotIndex and type(data.itemLink) == "string" and data.itemLink ~= "" then
+    if type(data.itemLink) == "string" and data.itemLink ~= "" then
         return data.itemLink
     end
-    local getLink = rowControl and rowControl.slotType and LINK_BY_SLOT_TYPE[rowControl.slotType]
-    if getLink and data.slotIndex then
-        data.ruesoItemLink = getLink(data.slotIndex)
+    -- Keyboard store entries (ZO_StoreManager_GetStoreItems) and buyback
+    -- entries (buyback_keyboard.lua) hold only the entry index.
+    if data.entryType then
+        data.ruesoItemLink = GetStoreItemLink(data.slotIndex)
+        return data.ruesoItemLink
+    end
+    if data.stackBuyPrice then
+        data.ruesoItemLink = GetBuybackItemLink(data.slotIndex)
         return data.ruesoItemLink
     end
     return nil
@@ -149,8 +149,8 @@ local function UpdateRow(rowControl, slotData)
     if not nameLabel then
         return
     end
-    -- The row may be updated twice during one setup (status icons hook and the
-    -- window's own setup hook): recover the game's text if ours is still there.
+    -- The game also updates status icons without a new row setup
+    -- (ZO_ScrollList_RefreshVisible): recover its text if ours is still there.
     if nameLabel.ruesoAppliedText and nameLabel:GetText() == nameLabel.ruesoAppliedText then
         nameLabel:SetText(nameLabel.ruesoSourceText)
     end
@@ -162,7 +162,7 @@ local function UpdateRow(rowControl, slotData)
     if mode == MODE.RU then
         return
     end
-    local link = GetDataLink(slotData, rowControl)
+    local link = GetDataLink(slotData)
     if not link or link == "" then
         return
     end
@@ -228,29 +228,18 @@ local function FillEnglishSortName(entry, nameKey)
 end
 
 -- Item lists keep their own (often file-local) sort key tables, so name
--- comparisons are redirected in ZO_TableOrderingFunction, only while one of
--- the game's item lists is sorting (SORT_SCOPES). Other add-ons keep their order.
-local sortScopeDepth = 0
--- Read once when the outermost scope starts: the ordering function runs for
--- every comparison (tens of thousands per sort), so in Russian-first modes it
--- must exit on a single upvalue check.
+-- comparisons of item data are redirected in ZO_TableOrderingFunction. The
+-- sorting methods themselves cannot be wrapped (see Hooks.PostHook), so this
+-- applies to any item list sorted by name, other add-ons included.
+-- Updated on option changes: the ordering function runs for every comparison
+-- (tens of thousands per sort), so in Russian-first modes it must exit on a
+-- single upvalue check.
 local sortByEnglish = false
 
-local function EnterSortScope()
-    if sortScopeDepth == 0 then
-        sortByEnglish = SortsByEnglish()
-    end
-    sortScopeDepth = sortScopeDepth + 1
-end
-
-local function LeaveSortScope()
-    sortScopeDepth = sortScopeDepth - 1
-end
-
--- Whether list data refers to an item (bag slot, store/buyback entry).
+-- Whether list data refers to an item (see GetDataLink).
 local function HasItemSource(entry)
     return entry.bagId ~= nil or entry.ruesoItemLink ~= nil
-        or (entry.slotIndex ~= nil and entry.itemLink ~= nil)
+        or (entry.slotIndex ~= nil and (entry.itemLink ~= nil or entry.entryType ~= nil or entry.stackBuyPrice ~= nil))
 end
 
 local function IsItemSortCall(entry1, entry2, sortKey, sortKeys)
@@ -275,10 +264,11 @@ local function GetEnglishKeyDefinition(nameDefinition)
 end
 
 local function InstallSortHook()
+    sortByEnglish = SortsByEnglish()
     -- The function recurses through the global name for tiebreakers, so "name"
     -- used as a tiebreaker (price, quality, ...) is redirected as well.
     Hooks.WrapGlobal("ZO_TableOrderingFunction", function(original, entry1, entry2, sortKey, sortKeys, sortOrder, ...)
-        if sortByEnglish and sortScopeDepth > 0 and IsItemSortCall(entry1, entry2, sortKey, sortKeys) then
+        if sortByEnglish and IsItemSortCall(entry1, entry2, sortKey, sortKeys) then
             local englishKey = ENGLISH_SORT_KEYS[sortKey]
             if not sortKeys[englishKey] then
                 sortKeys[englishKey] = GetEnglishKeyDefinition(sortKeys[sortKey])
@@ -289,92 +279,32 @@ local function InstallSortHook()
         end
         return original(entry1, entry2, sortKey, sortKeys, sortOrder, ...)
     end)
-
-    -- Methods that sort the game's item lists. Each is wrapped so that the
-    -- ordering function above knows it is sorting one of them.
-    local SORT_SCOPES = {
-        -- Keyboard
-        { ZO_InventoryManager, "ApplySort" },
-        { ZO_Quickslot_Keyboard, "SortData" },
-        { ZO_CompanionEquipment_Keyboard, "SortData" },
-        -- Sorts on its own after each item change, without SortData.
-        { ZO_CompanionEquipment_Keyboard, "UpdateList" },
-        { ZO_CraftingInventory, "SortData" },
-        { ZO_Repair, "ApplySort" },
-        { BUY_BACK_WINDOW, "ApplySort" },
-        { STORE_WINDOW, "SortData" },
-        -- Gamepad
-        { ZO_GamepadInventoryList, "GenerateSlotTable" },
-        { ZO_GamepadInventory, "RefreshActiveItemList" },
-        { ZO_GamepadCraftingInventory, "AddFilteredDataToList" },
-        { ZO_CompanionEquipment_Gamepad, "RefreshItemList" },
-        { ZO_GamepadStoreList, "UpdateList" },
-    }
-    for _, scope in ipairs(SORT_SCOPES) do
-        local target, methodName = scope[1], scope[2]
-        if target then
-            Hooks.Around(target, methodName, EnterSortScope, LeaveSortScope)
-        end
-    end
-    -- Gamepad store lists copy ZO_GamepadStoreList.UpdateList into their own
-    -- fields when they are created (at UI load, before this add-on).
-    for _, component in pairs(STORE_WINDOW_GAMEPAD.components) do
-        Hooks.Around(component.list, "UpdateList", EnterSortScope, LeaveSortScope)
-        Hooks.Around(component.list, "RefreshList", EnterSortScope, LeaveSortScope)
-    end
 end
 
 ---------------------------------------------------------------------------
 -- Store windows
 ---------------------------------------------------------------------------
 
--- Stores the item link in every entry of a list (data only has a store or
--- buyback index, not a bag slot).
-local function AnnotateList(list, getLink)
-    for _, entry in ipairs(ZO_ScrollList_GetDataList(list)) do
-        local data = entry.data
-        if data and data.slotIndex then
-            data.ruesoItemLink = getLink(data.slotIndex)
-        end
-    end
-end
-
--- Sets the link before setup and sorting; refreshes the row after setup when
--- the window does not call ZO_UpdateStatusControlIcons itself.
-local function HookListWindow(target, setupMethod, sortMethod, getLink, updateAfterSetup)
-    if not target then
-        return
-    end
-    Hooks.Wrap(target, setupMethod, function(original, window, control, data, ...)
-        if getLink and data and data.slotIndex then
-            data.ruesoItemLink = getLink(data.slotIndex)
-        end
-        original(window, control, data, ...)
-        if updateAfterSetup then
-            UpdateRow(control, data)
-        end
-    end)
-    if getLink and sortMethod then
-        Hooks.Wrap(target, sortMethod, function(original, window, ...)
-            if window.list then
-                AnnotateList(window.list, getLink)
-            end
-            return original(window, ...)
-        end)
-    end
-end
-
+-- Row setup of windows that do not call ZO_UpdateStatusControlIcons
+-- themselves (or not on every path). Keyboard only.
 local function InstallStoreHooks()
-    -- Buy tab: calls ZO_UpdateStatusControlIcons during setup, but the row is
-    -- also updated after setup in case that path is bypassed.
-    HookListWindow(STORE_WINDOW, "SetUpBuySlot", "SortData", GetStoreItemLink, true)
+    local function UpdateAfterSetup(window, control, data)
+        UpdateRow(control, data)
+    end
+    local function HookSetup(target, methodName)
+        if target then
+            Hooks.PostHook(target, methodName, UpdateAfterSetup)
+        end
+    end
+    -- Buy tab.
+    HookSetup(STORE_WINDOW, "SetUpBuySlot")
     -- Buyback tab: a file-local class, hooked on its instance.
-    HookListWindow(BUY_BACK_WINDOW, "SetupBuyBackSlot", "ApplySort", GetBuybackItemLink, true)
-    -- Repair tab: bag slot data, only the row setup is needed.
-    HookListWindow(ZO_Repair, "SetupRepairItem", nil, nil, true)
-    -- Keyboard loot window: the list calls self:SetUpLootItem through a
-    -- closure, so the method is looked up on every row setup.
-    HookListWindow(LOOT_WINDOW, "SetUpLootItem", nil, nil, true)
+    HookSetup(BUY_BACK_WINDOW, "SetupBuyBackSlot")
+    -- Repair tab.
+    HookSetup(ZO_Repair, "SetupRepairItem")
+    -- Loot window: the list calls self:SetUpLootItem through a closure, so
+    -- the method is looked up on every row setup.
+    HookSetup(LOOT_WINDOW, "SetUpLootItem")
 end
 
 ---------------------------------------------------------------------------
@@ -504,8 +434,7 @@ end
 local function InstallGamepadHooks()
     -- Every parametric list runs entry setup through this method, including
     -- lists whose setup functions were registered before this add-on loaded.
-    Hooks.Wrap(ZO_ParametricScrollList, "RunSetupOnControl", function(original, list, control, dataIndex, ...)
-        original(list, control, dataIndex, ...)
+    Hooks.PostHook(ZO_ParametricScrollList, "RunSetupOnControl", function(list, control, dataIndex)
         seenGamepadLists[list] = true
         UpdateGamepadEntry(control, list:GetDataForDataIndex(dataIndex))
     end)
@@ -538,15 +467,14 @@ end
 local function InstallRecipeSortHook()
     -- Order the current recipe lists were last sorted in; reset on rebuild.
     local sortedByEnglish = false
-    Hooks.Wrap(PROVISIONER_MANAGER, "BuildRecipeListData", function(original, ...)
-        original(...)
+    Hooks.PostHook(PROVISIONER_MANAGER, "BuildRecipeListData", function()
         sortedByEnglish = false
     end)
-    Hooks.Wrap(PROVISIONER_MANAGER, "GetRecipeListData", function(original, ...)
-        local recipeLists = original(...)
+    -- The caller gets the same tables, sorted in place before it uses them.
+    Hooks.PostHook(PROVISIONER_MANAGER, "GetRecipeListData", function(manager)
         local wantEnglish = IsInGamepadPreferredMode() and SortsByEnglish()
         if wantEnglish ~= sortedByEnglish then
-            for _, recipeList in pairs(recipeLists) do
+            for _, recipeList in pairs(manager.recipeLists) do
                 local recipes = recipeList.recipes
                 if wantEnglish then
                     for _, recipe in ipairs(recipes) do
@@ -559,23 +487,18 @@ local function InstallRecipeSortHook()
             end
             sortedByEnglish = wantEnglish
         end
-        return recipeLists
     end)
 end
 
 function ItemListNames:Install()
-    -- Called at the end of row setup by the inventory, crafting stations,
-    -- stores and companion equipment lists.
-    Hooks.WrapGlobal("ZO_UpdateStatusControlIcons", function(original, rowControl, slotData, ...)
-        original(rowControl, slotData, ...)
-        UpdateRow(rowControl, slotData)
-    end)
+    -- Called at the end of row setup by the inventory, crafting stations and
+    -- companion equipment lists.
+    Hooks.PostHook(_G, "ZO_UpdateStatusControlIcons", UpdateRow)
 
     -- The quickslot window sets up item rows on its own (collectibles use a
     -- separate method and stay untouched). Keyboard only.
     if ZO_Quickslot_Keyboard then
-        Hooks.Wrap(ZO_Quickslot_Keyboard, "SetUpQuickSlot", function(original, quickslot, control, data, ...)
-            original(quickslot, control, data, ...)
+        Hooks.PostHook(ZO_Quickslot_Keyboard, "SetUpQuickSlot", function(quickslot, control, data)
             UpdateRow(control, data)
         end)
     end
@@ -589,6 +512,7 @@ end
 -- The quickslot and loot windows rebuild their lists when shown, and they
 -- cannot be open while the settings menu is.
 function ItemListNames:Refresh()
+    sortByEnglish = SortsByEnglish()
     for _, inventoryType in ipairs({ INVENTORY_BACKPACK, INVENTORY_BANK, INVENTORY_CRAFT_BAG }) do
         PLAYER_INVENTORY:RefreshAllInventorySlots(inventoryType)
     end

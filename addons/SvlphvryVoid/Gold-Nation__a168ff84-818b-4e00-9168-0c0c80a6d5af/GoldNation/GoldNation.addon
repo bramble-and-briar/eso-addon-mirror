@@ -13,6 +13,8 @@ Modules/AutoRecharge.lua
 Modules/RS_Trader.lua
 Modules/MoneyMaking.lua
 Modules/Guild.lua
+Modules/Raffle.lua
+Modules/HandleMail.lua
 Modules/Settings.lua
 Modules/LoreBooks.lua
 Modules/SkyShards.lua

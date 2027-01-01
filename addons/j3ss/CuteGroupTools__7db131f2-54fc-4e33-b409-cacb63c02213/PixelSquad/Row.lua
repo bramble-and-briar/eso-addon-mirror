@@ -322,7 +322,13 @@ function Row:Refresh(sv, m, now)
         self.health:SetText(HealthString(sv, m))
     end
     self.health:SetColors(not m.online and c.offlineText or c.healthText, c.textOutline)
-    self.health:Place(self.px, self.healthLetter, self.textInset, self.healthTop, LEFT, room)
+    local slide = 0
+    if sv.healthPos > 0 then
+        -- Centred on the whole bar, and stopping short of the distance.
+        local text = self.health:WidthWithin(self.px, self.healthLetter, room)
+        slide = zo_max(0, zo_min((self.W - self.textInset * 2 - text) * sv.healthPos / 100, room - text))
+    end
+    self.health:Place(self.px, self.healthLetter, self.textInset + slide, self.healthTop, LEFT, room)
 
     if Changed(self, "border", not m.online and "offline" or m.dead and "dead" or "normal") then
         self.bar.inner:Paint(not m.online and c.offline or m.dead and c.dead or c.barBorder)
@@ -428,14 +434,24 @@ function Row:Refresh(sv, m, now)
         self.cp:SetHidden(not cp)
         if cp then self.cp:SetText(cp) end
     end
+    local cpLeft = left
     if cp then
         self.cp:SetColors(c.cp, c.textOutline)
-        self.cp:Place(self.px, self.nameLetter, left, self.textTop, LEFT, zo_max(10, right - left))
-        left = left + self.cp.width + 4 * self.k
+        left = left + self.cp:WidthWithin(self.px, self.nameLetter, zo_max(10, right - cpLeft)) + 4 * self.k
     end
     local space = right - left
     if Changed(self, "nameHidden", space < 16 * self.k) then self.name:SetHidden(self.shown.nameHidden) end
-    if not self.shown.nameHidden then self.name:Place(self.px, self.nameLetter, left, self.textTop, LEFT, space) end
+    -- Class, CP and name slide along together, measured over the whole bar, and never run into the crown or a callout.
+    local slide = 0
+    if sv.namePos > 0 then
+        local group = left - 4 + (self.shown.nameHidden and 0 or self.name:WidthWithin(self.px, self.nameLetter, space))
+        slide = zo_max(0, zo_min((self.W - 7 - group) * sv.namePos / 100, right - 4 - group))
+    end
+    if class and Changed(self, "classX", slide) then
+        Put(self.class, self.root, self.px, 3 + slide, self.textTop - self.k, self.classSize, self.classSize)
+    end
+    if cp then self.cp:Place(self.px, self.nameLetter, cpLeft + slide, self.textTop, LEFT, zo_max(10, right - cpLeft)) end
+    if not self.shown.nameHidden then self.name:Place(self.px, self.nameLetter, left + slide, self.textTop, LEFT, space) end
 end
 
 -- Eases a bar toward its goal: it speeds up and slows down gently instead of jumping.

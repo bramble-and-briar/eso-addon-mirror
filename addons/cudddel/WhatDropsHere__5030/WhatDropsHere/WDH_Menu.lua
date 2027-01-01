@@ -145,6 +145,25 @@ function Menu:Init()
             text = WDH_STRINGS.MENU_INTRO,
         },
 
+        -- Game setting "area loot": corpses are only counted while it is off
+        { type = "header", name = WDH_STRINGS.MENU_AOE_HEADER },
+        {
+            type = "description",
+            text = function()
+                local text = WDH.IsAoeSettingOn() and WDH_STRINGS.MENU_AOE_ON or WDH_STRINGS.MENU_AOE_OFF
+                return string.format(text, WDH.AoeSettingName())
+            end,
+        },
+        {
+            type     = "button",
+            name     = WDH_STRINGS.MENU_AOE_BUTTON,
+            tooltip  = string.format(WDH_STRINGS.MENU_AOE_BUTTON_TT, WDH.AoeSettingName()),
+            disabled = function() return not WDH.IsAoeSettingOn() end,
+            func     = function() SetSetting(SETTING_TYPE_LOOT, LOOT_SETTING_AOE_LOOT, 0) end,
+        },
+        HudCheckbox("aoeHint", WDH_STRINGS.MENU_AOE_HINT,
+            string.format(WDH_STRINGS.MENU_AOE_HINT_TT, WDH.AoeSettingName()), HudDisabled),
+
         -- Crosshair display
         { type = "header", name = WDH_STRINGS.MENU_HUD_HEADER },
         {
@@ -210,6 +229,10 @@ function Menu:Init()
         end),
         TypeDropdown("showContainer", WDH_STRINGS.MENU_CONTAINERS, WDH_STRINGS.MENU_CONTAINERS_TT, typeNames, typeValues),
         TypeDropdown("showResource",  WDH_STRINGS.MENU_RESOURCES,  WDH_STRINGS.MENU_RESOURCES_TT,  typeNames, typeValues),
+        HudCheckbox("resourceAllZones", WDH_STRINGS.MENU_ALL_ZONES, WDH_STRINGS.MENU_ALL_ZONES_TT, function()
+            -- Critters follow the threshold for enemies
+            return HudDisabled() or (Settings().showResource == WDH.SHOW_OFF and Settings().showEnemy == WDH.SHOW_OFF)
+        end),
         TypeDropdown("showOther",     WDH_STRINGS.MENU_OTHER,      WDH_STRINGS.MENU_OTHER_TT,      typeNames, typeValues),
         TypeDropdown("showTheft",     WDH_STRINGS.MENU_THEFT,      WDH_STRINGS.MENU_THEFT_TT,      typeNames, typeValues),
         TypeDropdown("showExcavation", WDH_STRINGS.MENU_EXCAVATION, WDH_STRINGS.MENU_EXCAVATION_TT, typeNames, typeValues),

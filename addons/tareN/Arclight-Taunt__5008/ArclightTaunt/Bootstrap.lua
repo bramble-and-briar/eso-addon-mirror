@@ -60,7 +60,14 @@ local function OnLoaded(_, name)
         end
     end
     EM:RegisterForEvent(ADDON .. "_Combat", EVENT_PLAYER_COMBAT_STATE, A.CombatChanged)
-    EM:RegisterForEvent(ADDON .. "_ScreenResized", EVENT_SCREEN_RESIZED, A.PositionBossAlerts)
+    EM:RegisterForEvent(ADDON .. "_PlayerDeath", EVENT_PLAYER_DEAD, function()
+        if A.bossAlerts.early.subjects then A.HideBossWarning("early") end
+    end)
+    EM:RegisterForEvent(ADDON .. "_ScreenResized", EVENT_SCREEN_RESIZED, function()
+        A.PositionBossAlerts()
+        -- Frozen previews have no periodic update to fit the resized screen.
+        if A.demo and A.demoPausedAt and not A.dragActive then A.Tick() end
+    end)
     EM:RegisterForEvent(ADDON .. "_Reticle", EVENT_RETICLE_TARGET_CHANGED, A.ReticleChanged)
     A.ConfigureTargetMarkerEvents()
     EM:RegisterForEvent(ADDON .. "_ReticleVisibility", EVENT_RETICLE_HIDDEN_UPDATE, A.ReticleVisibilityChanged)
@@ -74,7 +81,12 @@ local function OnLoaded(_, name)
     EM:AddFilterForEvent(ADDON .. "_ReticleDeath", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "reticleover")
     EM:RegisterForEvent(ADDON .. "_Bosses", EVENT_BOSSES_CHANGED, function()
         A.reticleUnitId = nil -- boss tags may now refer to different units
-        A.ResetTargetMarkers()
+        -- Offscreen marks are last observations, not boss-tag identities.
+        A.CancelTargetMarkerRefresh()
+        A.alertMarkersDirty = true
+        for _, target in pairs(A.targets) do
+            if target.isBoss then target.targetMarker, target.targetMarkerTexture = nil, nil end
+        end
         A.TargetChanged()
         A.Tick()
     end)

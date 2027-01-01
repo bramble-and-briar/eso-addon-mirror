@@ -4,7 +4,8 @@
 --
 -- The question is the add-on's own (ui/Confirm.lua): the side panel at the left of the screen on show, the row in
 -- sight beside it. It is asked only with the add-on's screen up: with none (he closed it while the trader was
--- searched) nothing is asked and the flow ends "no box".
+-- searched) nothing is asked and the flow ends "no box": at once as he backs out of it, where he pressed Buy and no
+-- question had come, so his own filters are on the Browse tab again as he comes to it.
 --
 -- The action "buy" (the quinary button) on a row. A row is read only through its view's get(row, name), by the
 -- names every view answers: `what`, `item`, `kind`, `trader`, `guild`, `stack`, `total`, `seller`. A row can be
@@ -23,13 +24,18 @@
 --     seek        the listing wanted: the trader's guild, the price of the whole stack, its end (seconds) or nil, the
 --                 seller's name or nil; found again as features/handoff says
 --     byItself    the box is raised by the add-on, not at a press of his: its Buy works HOLD_MS after it is up
+--                 (seek.read, the search its starter had read: where that page shows the listing gone, none is sent)
 --     quietMiss   the starter words a listing not found itself (context.verdict says why, as Handoff gives it)
+--     over        the search of the item goes out over a search of the player's own in hand, which else stands: set by
+--                 his press of Buy on a row (that listing is what he wants searched, whatever he searched before; his
+--                 Browse filters come back as the flow ends) and by the round of a Market he opened himself; not by
+--                 what the add-on begins unasked
 -- Its steps: capture's "search: keep the Browse filters" (his name, category and price range come back as the
 -- flow ends), "buy: hold the scan" (Flow.Hold of the scan, released however the flow ends), "handoff: look on the
 -- page", "buy: at hand" (the listing is on the page the results hold: to the box; else, where a scan of this
 -- trader is under way (held) and its read was shown the listing (Scan.Shown), to the box with that listing,
 -- bought by its id: nothing is searched and the scan reads on, its read whole if it reaches the end; else, where
--- the search in hand is the player's own, nothing is searched: verdict "his search"), "handoff: wait for the trader", "handoff:
+-- the search in hand is the player's own and not `over`, nothing is searched: verdict "his search"), "handoff: wait for the trader", "handoff:
 -- search", "handoff: look on the page", "buy: price it" (what the listing is worth, for the question; an item too heavy to
 -- price in one frame is made by a job's steps, and the question waits for it), "buy: confirm" (the question, in BuyQuestion's words: the listing found
 -- on the page, its price, the Fair Price and what it leaves resold there (engine/Figures), his gold after; Buy goes
@@ -207,11 +213,12 @@ local function Pressed(row, place)
   end
   local get = Getter(row, place)
   local seek = { item = get(row, "item"), kind = get(row, "kind"), guildId = get(row, "guild"), stack = get(row, "stack"),
-    price = get(row, "total"), seller = get(row, "seller"), ends = get(row, "ends") }
+    price = get(row, "total"), seller = get(row, "seller"), ends = get(row, "ends"),
+    cheapest = get(row, "cheapest") }     -- (a row found by a search the cheapest first is looked for by one: ShortView's)
   local trader = get(row, "trader")
   local run = get(row, "what") == "item" and trader ~= nil and not Flow.Running(Scan.FLOW)
     and Cheapest(seek.item, trader, Clock.Seconds()) > 1
-  if not Flow.Start(Buy.FLOW, { seek = seek, run = run }) then
+  if not Flow.Start(Buy.FLOW, { seek = seek, run = run, over = true }) then
     Refused()
   end
 end
@@ -260,9 +267,11 @@ Flow.Step("buy: at hand", function(flow, context)
   if context.offPage then
     context.listing, context.verdict = context.offPage, nil
     return Flow.To("buy: price it")
+  elseif context.verdict == "gone" and context.seek.read then
+    return Flow.To("buy: confirm")          -- (the page in hand was read for its starter and shows all of the item)
   end
   local _, kind = TradingHouse.Search()
-  if kind == TradingHouse.OTHER and TradingHouse.Searched() > 0 then
+  if kind == TradingHouse.OTHER and TradingHouse.Searched() > 0 and not context.over then
     context.verdict = "his search"
     return Flow.To("buy: confirm")
   end
@@ -405,7 +414,7 @@ Flow.Step("buy: show it bought", function(flow, context)
     local count, kind, stack, price, ends, seller = Cheapest(seek.item, trader, Clock.Seconds())
     if count > 0 and price * context.listing.stack <= context.listing.price * stack then
       seek.kind, seek.stack, seek.price, seek.ends, seek.seller = kind, stack, price, ends, SellerName(trader, seller)
-      context.listing, context.verdict, context.byItself = nil, nil, true
+      context.listing, context.verdict, context.byItself, context.over = nil, nil, true, nil
       return Flow.To("handoff: look on the page")
     end
   end
@@ -522,7 +531,8 @@ Signal.On("flow ended", function(name, reason, context)
       and ("; gone, a cheaper one asked instead: " .. ListingWords(context.listing)) or "",
     context.asked and "; " .. Dealings.Trace() or "")
   if context.again then
-    Flow.Start(Buy.FLOW, { seek = seek, run = context.run, searchOnly = true, byItself = true, untold = context.untold })
+    Flow.Start(Buy.FLOW, { seek = seek, run = context.run, over = context.over, searchOnly = true, byItself = true,
+      untold = context.untold })
   elseif context.scanStopped and reason ~= "left" and TradingHouse.Open() == seek.guildId then
     Flow.Start(AGAIN, { guildId = seek.guildId })
   end
@@ -554,6 +564,15 @@ end)
 
 Signal.On("purchase given up", function()
   Actions.Refresh()
+end)
+
+-- (No scan is taken up after it: Back on the Market stops one.)
+Signal.On("screen hiding", function()
+  local flow = Flow.Running(Buy.FLOW)
+  if flow and not flow.context.byItself and (flow.context.offered or 0) == 0 then
+    flow.context.scanStopped = nil
+    Flow.Cancel(flow, "no box")
+  end
 end)
 
 Signal.On("trader left", function()

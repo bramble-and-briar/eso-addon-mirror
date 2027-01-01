@@ -438,7 +438,7 @@ local function Name(row)
     return ""
   end
   return Colours.Marked(Colours.Quality(ItemWords.Name(shown.item, Level(row)),
-    Quality(Kind(row))), false, ShoppingList.Marked(shown.item))
+    Quality(Kind(row))), false, ShoppingList.Marked(shown.item), ShoppingList.HoldsShort(shown.item))
 end
 
 -- The Fair Price of a row's own level and quality, from the item's figures as the reading saw them (Took).

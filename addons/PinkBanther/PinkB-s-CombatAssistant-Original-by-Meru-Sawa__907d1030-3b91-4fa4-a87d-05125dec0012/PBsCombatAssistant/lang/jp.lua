@@ -127,7 +127,7 @@ local jp = {
 	off = "通知はお休み中です。",
 	on = "通知を出します。",
 	styleSet = "デザインを %s にしました。",
-	help = "/pbca [status | test | buffs | cc | on | off | style ember|meru | size <50-200> | flip]  -  status: 状態の表示、test: 全部のお知らせを見せる、style: デザインの切り替え、buffs: 今のバフと見分け方の表示、cc: 最近のCCと時間の出どころの表示、flip: テクスチャ回転の向きを反転（頭と顔がずれる時だけ）",
+	help = "/pbca [status | test | buffs | cc | hits | on | off | style ember|meru | size <50-200> | flip]  -  status: 状態の表示、test: 全部のお知らせを見せる、style: デザインの切り替え、buffs: 今のバフと見分け方の表示、cc: 最近のCCと時間の出どころの表示、hits: 最近受けた攻撃と相手の表示、flip: テクスチャ回転の向きを反転（頭と顔がずれる時だけ）",
 	testStarted = "ゲーム画面でテストを再生します。",
 	sizeSet = "大きさを %d%% にしました。",
 	flipSet = "テクスチャ回転の向き：%s。",
@@ -136,6 +136,7 @@ local jp = {
 	buffsHeader = "今のバフ（%d個）：",
 	buffsNone = "今かかっているバフはありません。",
 	ccNone = "ログインしてからCCは来ていません。",
+	hitsNone = "ログインしてから攻撃は受けていません。",
 }
 for key, value in pairs(jp) do
 	s[key] = value

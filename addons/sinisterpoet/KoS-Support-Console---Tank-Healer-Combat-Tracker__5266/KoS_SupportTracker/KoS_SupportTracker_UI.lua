@@ -171,8 +171,9 @@ function K.FormatMetaSetLines(enc, maxRows)
         else
             stateTag = COL_GRAY .. "--|r"
         end
-        table.insert(out, string.format("%s%-16s|r %s%3.0f%%|r %s(%dx)|r %s",
-            COL_WHT, shortL, col, ms.pct, COL_GRAY, ms.procs, stateTag))
+        local srcSuffix = (ms.sourceTag == "Grp") and (" " .. COL_GOLD .. "[Grp]|r") or ((ms.sourceTag == "S+G") and (" " .. COL_GRAY .. "[S+G]|r") or "")
+        table.insert(out, string.format("%s%-14s|r %s%3.0f%%|r %s(%dx)|r%s %s",
+            COL_WHT, shortL, col, ms.pct, COL_GRAY, ms.procs, srcSuffix, stateTag))
     end
     return table.concat(out, "\n")
 end
@@ -350,6 +351,7 @@ end
 
 local SHORT_BUFF_LABELS = {
     ["combat prayer"] = "CP",
+    ["minor resolve"] = "Resolve",
     ["minor berserk"] = "Berserk",
     ["major courage"] = "Courage",
     ["major force"] = "Force",
@@ -481,7 +483,7 @@ function K.FormatPlayerBuffCoverageLines(enc, maxRows, startAt)
             local summary = FormatMemberBuffCoverage(enc, key)
             local isSmall = (Num(maxRows, 6) <= 4)
             local sep = isSmall and "\n  " or " "
-            local nameLim = isSmall and 24 or 16
+            local nameLim = isSmall and 31 or 16
             rows[#rows + 1] = {
                 nameLower = string.lower(name),
                 line = string.format("%s%s%s|r%s%s", FormatMemberRoleBadge(enc, key), COL_GOLD, SmartTruncate(name, nameLim), sep, summary),
@@ -877,8 +879,35 @@ function K.BuildBuildDiagnosis(enc)
         end
         return COL_OK .. "Flag:|r Taunts, resists, block/dodge rates & debuffs look solid."
     else
+        local modeTag = K.GetEncounterMode and K.GetEncounterMode(enc) or "4-Man"
+        local lowKeyBuff, lowKeyPct, lowKeyRatio = nil, nil, nil
+        if (modeTag == "4-Man" or modeTag == "12-Man") and K.LookupEffectTiming then
+            local keyTargets = {
+                { name = "Major Courage", target = (modeTag == "4-Man") and 65 or 80 },
+                { name = "Minor Berserk", target = (modeTag == "4-Man") and 60 or 80 },
+                { name = "Major Force",   target = (modeTag == "4-Man") and 20 or 40 },
+            }
+            for _, kt in ipairs(keyTargets) do
+                local _, kp = K.LookupEffectTiming(enc, "buff", kt.name)
+                local rawP = math.max(0, math.min(100, Num(kp, 0)))
+                if K.ComputeGroupBuffStats then
+                    local grpAvg, coveredEver, grpSize = K.ComputeGroupBuffStats(enc, kt.name, rawP)
+                    if grpSize > 1 and coveredEver > 0 then
+                        rawP = math.max(0, math.min(100, Num(grpAvg, rawP)))
+                    end
+                end
+                local ratio = rawP / kt.target
+                if rawP < kt.target and (not lowKeyRatio or ratio < lowKeyRatio) then
+                    lowKeyBuff = kt.name
+                    lowKeyPct = rawP
+                    lowKeyRatio = ratio
+                end
+            end
+        end
         if buffPct < 75 then
             return COL_GOLD .. "Flag:|r Support buff uptime has gaps; overheal is context."
+        elseif lowKeyBuff then
+            return string.format("%sFlag:|r %s at %.0f%% — check stack/Horn timing.", COL_GOLD, lowKeyBuff, lowKeyPct)
         elseif ultWasteSec >= 8 then
             return string.format("%sFlag:|r Sat at max Ultimate for %.1fs — cast Horn/Barrier sooner.", COL_GOLD, ultWasteSec)
         elseif magNet < -6000 then
@@ -933,8 +962,14 @@ function K.FormatBossBestEffectLines(enc, showBest)
         local isCastSkill = (lName == "combat prayer" or lName == "energy orb" or lName == "necrotic orb" or lName == "healing orb" or lName == "radiating regeneration")
         if chkKind == "buff" and isCastSkill then
             if showBest then
+                local bestKey = (lName == "necrotic orb" or lName == "healing orb") and "energy orb" or lName
+                local bestSk = record and type(record.checklistSkillCounts) == "table" and record.checklistSkillCounts[bestKey] or nil
                 local bestVal = Num(values[name], 0)
-                if bestVal >= 99 then
+                if type(bestSk) == "table" and Num(bestSk.casts, 0) > 0 then
+                    lines[#lines + 1] = string.format("%s: %dc / %dh", name, Num(bestSk.casts, 0), Num(bestSk.hits, 0))
+                elseif type(bestSk) == "table" and Num(bestSk.hits, 0) > 0 then
+                    lines[#lines + 1] = string.format("%s: %dh", name, Num(bestSk.hits, 0))
+                elseif bestVal >= 99 then
                     lines[#lines + 1] = string.format("%s: Cast (active)", name)
                 else
                     lines[#lines + 1] = string.format("%s: %.0f%%", name, bestVal)
@@ -953,6 +988,8 @@ function K.FormatBossBestEffectLines(enc, showBest)
                     lines[#lines + 1] = string.format("%s: %dc / %dh", name, skCasts, skHits)
                 elseif skHits > 0 then
                     lines[#lines + 1] = string.format("%s: %dh", name, skHits)
+                elseif Num(values[name], 0) == 0 and K.IsSkillSlottedOnPlayerBars and not K.IsSkillSlottedOnPlayerBars(name) then
+                    lines[#lines + 1] = string.format("%s%s: [NS]|r", COL_GRAY, name)
                 else
                     lines[#lines + 1] = string.format("%s: %.0f%%", name, Num(values[name], 0))
                 end
@@ -1505,7 +1542,28 @@ local function BuildChecklistBarItems(enc, checklist, kind, isBuffGroup)
                 suffix = " " .. COL_OK .. "ON|r"
             end
         end
-        local col = (dispPct >= 85) and COL_OK or ((dispPct >= 60) and COL_GOLD or COL_RED)
+        local colTarget = nil
+        if kind == "buff" then
+            local mTag = K.GetEncounterMode and K.GetEncounterMode(enc) or "4-Man"
+            if mTag == "4-Man" then
+                if lowerItem == "major courage" then colTarget = 65
+                elseif lowerItem == "minor berserk" then colTarget = 60
+                elseif lowerItem == "major force" then colTarget = 20
+                end
+            elseif mTag == "12-Man" then
+                if lowerItem == "major courage" then colTarget = 80
+                elseif lowerItem == "minor berserk" then colTarget = 80
+                elseif lowerItem == "major force" then colTarget = 40
+                end
+            end
+        end
+        local col
+        if colTarget then
+            local ratio = dispPct / colTarget
+            col = (ratio >= 1.0) and COL_OK or ((ratio >= 0.7) and COL_GOLD or COL_RED)
+        else
+            col = (dispPct >= 85) and COL_OK or ((dispPct >= 60) and COL_GOLD or COL_RED)
+        end
         local dropTxt = (drops > 0) and string.format(" %sx%d|r", COL_GOLD, drops) or ""
         local isSkillItem = (lowerItem == "combat prayer" or lowerItem == "energy orb" or lowerItem == "radiating regeneration")
         local dispItemName = (lowerItem == "radiating regeneration") and "Radiating Regen" or itemName
@@ -1521,6 +1579,12 @@ local function BuildChecklistBarItems(enc, checklist, kind, isBuffGroup)
         if isUnslotted then
             lblText = COL_GRAY .. lblText .. " [NS]|r"
             customBarColor = { 0.25, 0.25, 0.28, 0.45 }
+            skillTips = {
+                COL_GOLD .. tostring(itemName) .. " [NS]|r",
+                COL_GRAY .. "Not Slotted on your active front or back bar.|r",
+                COL_OK .. "Does not affect your support grade.|r",
+                COL_GRAY .. "Optional checklist reminder for group optimization.|r",
+            }
         end
         out[#out + 1] = {
             label = lblText,
@@ -1608,11 +1672,21 @@ local function BuildMetaSetBarItems(enc, maxRows)
     local out = {}
     for _, ms in ipairs(sets) do
         local col = (ms.pct >= 75) and COL_OK or ((ms.pct >= 40) and COL_GOLD or COL_RED)
+        local srcShort = (ms.sourceTag == "Grp") and (" " .. COL_GOLD .. "[G]|r") or ((ms.sourceTag == "S+G") and (" " .. COL_GRAY .. "[S+G]|r") or "")
+        local srcDesc = (ms.sourceTag == "Grp") and "Group / Ally (e.g., Tank or Co-Healer)"
+            or ((ms.sourceTag == "S+G") and string.format("Mixed (Self %dx / Group %dx)", Num(ms.selfProcs, 0), Num(ms.grpProcs, 0))
+            or ((ms.sourceTag == "Self") and "Self (your equipped gear/skills)" or "Tracked set proc"))
         out[#out + 1] = {
-            label = SmartTruncate(ms.label, 18),
+            label = SmartTruncate(ms.label, (srcShort ~= "") and 15 or 18),
             pct = ms.pct,
             colorPct = (ms.pct >= 75) and 90 or ((ms.pct >= 40) and 70 or 30),
-            valueText = string.format("%s%.0f%%|r %s(%dx)|r", col, ms.pct, COL_GRAY, ms.procs),
+            valueText = string.format("%s%.0f%%|r %s(%dx)|r%s", col, ms.pct, COL_GRAY, ms.procs, srcShort),
+            tooltipLines = {
+                COL_GOLD .. tostring(ms.label) .. "|r",
+                string.format("Uptime: %s%.0f%%|r  |  Procs: %d", col, ms.pct, Num(ms.procs, 0)),
+                COL_GRAY .. "Source: " .. srcDesc .. "|r",
+                COL_GRAY .. "[G] = group-sourced proc, [S+G] = self + group.|r",
+            },
         }
     end
     return out
@@ -1945,10 +2019,41 @@ end
 -- ============================================================================
 local incomingRowPool = {}
 local incomingTypePool = {}
+local incomingHdrBuilt = false
 local MAX_INCOMING_ROWS = 12
 local MAX_TYPE_ROWS = 5
 
+local function EnsureIncomingHeaders()
+    if incomingHdrBuilt then return end
+    local bar = KoS_SupportTracker_DetailWindow_IncomingHost_ColBarBG
+    if not bar or not WINDOW_MANAGER then return end
+    if KoS_SupportTracker_DetailWindow_IncomingHost_ColBarText then
+        KoS_SupportTracker_DetailWindow_IncomingHost_ColBarText:SetText("")
+    end
+    local cols = {
+        { id = "Name",  anchor = LEFT,  x = 29,  w = 210, align = TEXT_ALIGN_LEFT,   text = "ABILITY" },
+        { id = "Type",  anchor = LEFT,  x = 241, w = 44,  align = TEXT_ALIGN_CENTER, text = "TYPE" },
+        { id = "Share", anchor = LEFT,  x = 287, w = 54,  align = TEXT_ALIGN_RIGHT,  text = "SHARE" },
+        { id = "Tot",   anchor = LEFT,  x = 347, w = 66,  align = TEXT_ALIGN_RIGHT,  text = "TOTAL" },
+        { id = "Hits",  anchor = LEFT,  x = 419, w = 42,  align = TEXT_ALIGN_RIGHT,  text = "HITS" },
+        { id = "BD",    anchor = LEFT,  x = 467, w = 58,  align = TEXT_ALIGN_RIGHT,  text = "BLK/DDG" },
+        { id = "Max",   anchor = RIGHT, x = -6,  w = 62,  align = TEXT_ALIGN_RIGHT,  text = "MAX" },
+    }
+    for _, c in ipairs(cols) do
+        local lbl = WINDOW_MANAGER:CreateControl("KoS_ST_IncHdr_" .. c.id, bar, CT_LABEL)
+        lbl:SetFont("ZoFontGameSmall")
+        lbl:SetAnchor(c.anchor, bar, c.anchor, c.x, 0)
+        lbl:SetDimensions(c.w, 18)
+        lbl:SetHorizontalAlignment(c.align)
+        lbl:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        lbl:SetDrawLayer(DL_OVERLAY)
+        lbl:SetText(COL_GOLD .. c.text .. "|r")
+    end
+    incomingHdrBuilt = true
+end
+
 local function EnsureIncomingRows()
+    EnsureIncomingHeaders()
     if #incomingRowPool > 0 then return incomingRowPool end
     local host = KoS_SupportTracker_DetailWindow_IncomingHost_RowsHost
     if not host or not WINDOW_MANAGER then return incomingRowPool end
@@ -2195,7 +2300,7 @@ local function RenderIncomingTab(enc, elapsedSec)
     end
 end
 
-local timelineCols = { c1 = {}, c2 = {}, c3 = {} }
+local timelineCols = { c1 = {}, c2 = {}, c3 = {}, t1 = {}, t2 = {} }
 local TIMELINE_SLOTS = 60
 
 local function FormatClock(sec)
@@ -2258,6 +2363,34 @@ local function EnsureTimelineBars()
         return ref
     end
 
+    local function MakeAxisTicks(axisCtrl, prefix)
+        local ticks = {}
+        if not axisCtrl then return ticks end
+        axisCtrl:SetText("")
+        local specs = {
+            { pt = LEFT,   ox = 0,    align = TEXT_ALIGN_LEFT },
+            { pt = CENTER, ox = -230, align = TEXT_ALIGN_CENTER },
+            { pt = CENTER, ox = 0,    align = TEXT_ALIGN_CENTER },
+            { pt = CENTER, ox = 230,  align = TEXT_ALIGN_CENTER },
+            { pt = RIGHT,  ox = 0,    align = TEXT_ALIGN_RIGHT },
+        }
+        for i, sp in ipairs(specs) do
+            local lbl = WINDOW_MANAGER:CreateControl(prefix .. "_Tick_" .. i, axisCtrl, CT_LABEL)
+            lbl:SetFont("ZoFontGameSmall")
+            lbl:SetAnchor(sp.pt, axisCtrl, sp.pt, sp.ox, 0)
+            lbl:SetDimensions(60, 14)
+            lbl:SetHorizontalAlignment(sp.align)
+            lbl:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+            lbl:SetDrawLayer(DL_OVERLAY)
+            lbl:SetText("")
+            ticks[i] = lbl
+        end
+        return ticks
+    end
+
+    timelineCols.t1 = MakeAxisTicks(KoS_SupportTracker_DetailWindow_TimelineHost_Chart1Axis, "KoS_ST_TL1")
+    timelineCols.t2 = MakeAxisTicks(KoS_SupportTracker_DetailWindow_TimelineHost_Chart2Axis, "KoS_ST_TL2")
+
     for i = 1, TIMELINE_SLOTS do
         timelineCols.c1[i] = MakeChartColumn(p1, "KoS_ST_TL1", i)
         timelineCols.c2[i] = MakeChartColumn(p2, "KoS_ST_TL2", i)
@@ -2275,7 +2408,7 @@ local function RenderTimelineTab(enc, elapsedSec)
 
     -- Downsample timeline buckets cleanly into TIMELINE_SLOTS columns
     local slots = {}
-    local maxH, maxD = 1, 1
+    local maxH, maxEff, maxD = 1, 0, 1
     local sumEff, sumOvh, sumInc, hornCount, deathCount = 0, 0, 0, 0, 0
     if nB > 0 then
         local count = math.min(TIMELINE_SLOTS, nB)
@@ -2308,6 +2441,7 @@ local function RenderTimelineTab(enc, elapsedSec)
             local oRate = ovhH / spanSec
             local dRate = incD / spanSec
             if (hRate + oRate) > maxH then maxH = hRate + oRate end
+            if hRate > maxEff then maxEff = hRate end
             if dRate > maxD then maxD = dRate end
             sumEff = sumEff + effH
             sumOvh = sumOvh + ovhH
@@ -2428,8 +2562,8 @@ local function RenderTimelineTab(enc, elapsedSec)
 
     local s1 = KoS_SupportTracker_DetailWindow_TimelineHost_Chart1Stats
     if s1 then
-        s1:SetText(string.format("%sPeak:|r %s%s/s|r   %sAvg Eff:|r %s%s/s|r   %sTotal OH:|r %s",
-            COL_GRAY, COL_OK, K.FormatCompactNumber(maxH), COL_GRAY, COL_WHT, K.FormatCompactNumber(sumEff / math.max(1, elapsedSec)), COL_GRAY, K.FormatCompactNumber(sumOvh)))
+        s1:SetText(string.format("%sPk Eff:|r %s%s/s|r  %sPk Raw:|r %s%s/s|r  %sAvg Eff:|r %s%s/s|r  %sOH:|r %s",
+            COL_GRAY, COL_OK, K.FormatCompactNumber(maxEff), COL_GRAY, COL_GOLD, K.FormatCompactNumber(maxH), COL_GRAY, COL_WHT, K.FormatCompactNumber(sumEff / math.max(1, elapsedSec)), COL_GRAY, K.FormatCompactNumber(sumOvh)))
     end
     local s2 = KoS_SupportTracker_DetailWindow_TimelineHost_Chart2Stats
     if s2 then
@@ -2443,10 +2577,19 @@ local function RenderTimelineTab(enc, elapsedSec)
         s3:SetText(string.format("%sAny Buff:|r %s%.0f%%|r   %sAny Debuff:|r %s%.0f%%|r   %sUlt Casts:|r %s%d|r",
             COL_GRAY, COL_GOLD, bPct, COL_GRAY, COL_RED, dPct, COL_GRAY, COL_WHT, hornCount))
     end
-    local axisStr = string.format("%s0:00                                        %s                                        %s                                        %s                                        %s|r",
-        COL_GRAY, FormatClock(elapsedSec * 0.25), FormatClock(elapsedSec * 0.50), FormatClock(elapsedSec * 0.75), FormatClock(elapsedSec))
-    if KoS_SupportTracker_DetailWindow_TimelineHost_Chart1Axis then KoS_SupportTracker_DetailWindow_TimelineHost_Chart1Axis:SetText(axisStr) end
-    if KoS_SupportTracker_DetailWindow_TimelineHost_Chart2Axis then KoS_SupportTracker_DetailWindow_TimelineHost_Chart2Axis:SetText(axisStr) end
+    local tickTexts = {
+        COL_GRAY .. "0:00|r",
+        COL_GRAY .. FormatClock(elapsedSec * 0.25) .. "|r",
+        COL_GRAY .. FormatClock(elapsedSec * 0.50) .. "|r",
+        COL_GRAY .. FormatClock(elapsedSec * 0.75) .. "|r",
+        COL_GRAY .. FormatClock(elapsedSec) .. "|r",
+    }
+    for i = 1, 5 do
+        if cols.t1[i] then cols.t1[i]:SetText(tickTexts[i]) end
+        if cols.t2[i] then cols.t2[i]:SetText(tickTexts[i]) end
+    end
+    if KoS_SupportTracker_DetailWindow_TimelineHost_Chart1Axis then KoS_SupportTracker_DetailWindow_TimelineHost_Chart1Axis:SetText("") end
+    if KoS_SupportTracker_DetailWindow_TimelineHost_Chart2Axis then KoS_SupportTracker_DetailWindow_TimelineHost_Chart2Axis:SetText("") end
 end
 
 local function SetDetailBodyPanelsVisible(showColumns, showIncoming, showTimeline)
@@ -2637,7 +2780,7 @@ function K.UpdateDetailWindow()
             KoS_SupportTracker_DetailWindow_Col1SubHdr:SetText(COL_GOLD .. "TRACKED BUFFS (1-4)|r")
             KoS_SupportTracker_DetailWindow_Row2:SetText(K.FormatPlayerBuffCoverageLines(enc, 4, 1))
             KoS_SupportTracker_DetailWindow_Col2BG:SetHidden(false)
-            KoS_SupportTracker_DetailWindow_Col2Hdr:SetText(COL_GOLD .. "HEALER OUTPUT (PEER SYNC)|r")
+            KoS_SupportTracker_DetailWindow_Col2Hdr:SetText(COL_GOLD .. "SUPPORT OUTPUT (PEER SYNC)|r")
             KoS_SupportTracker_DetailWindow_Row3:SetText(K.FormatPeerOutputLines(enc, 4))
             KoS_SupportTracker_DetailWindow_Col2SubHdr:SetText(COL_GOLD .. "PEER SYNC NOTE|r")
             KoS_SupportTracker_DetailWindow_Row4:SetText(COL_GRAY .. "Peer sync shares live HPS, OH%, and current Ult charge/cost (using the peer's actual Ult name when known, or Ult). Live Ult/s is not broadcast by LibGroupCombatStats.|r")
@@ -3014,6 +3157,31 @@ function K.BuildGradeTooltipLines(enc)
         end
     end
     return lines
+end
+
+function K.AttachControlTooltip(ctrl, linesOrFn, anchorSide, ox, oy)
+    if not ctrl or not ctrl.SetHandler then return end
+    if ctrl.SetMouseEnabled then ctrl:SetMouseEnabled(true) end
+    local side = anchorSide or BOTTOM
+    local offX = ox or 0
+    local offY = oy or -4
+    ctrl:SetHandler("OnMouseEnter", function(control)
+        if not InitializeTooltip or not InformationTooltip then return end
+        local lines = (type(linesOrFn) == "function") and linesOrFn() or linesOrFn
+        if type(lines) ~= "table" or #lines == 0 then return end
+        InitializeTooltip(InformationTooltip, control, side, offX, offY)
+        for idx, line in ipairs(lines) do
+            local font = (idx == 1) and "ZoFontWinH4" or "ZoFontGameSmall"
+            InformationTooltip:AddLine(tostring(line), font)
+        end
+    end)
+    ctrl:SetHandler("OnMouseExit", function()
+        if ClearTooltip and InformationTooltip then
+            ClearTooltip(InformationTooltip)
+        elseif InformationTooltip then
+            InformationTooltip:ClearLines()
+        end
+    end)
 end
 
 function K.ShowGradeTooltip(anchorCtrl, enc)

@@ -20,6 +20,54 @@ local function ValidTauntRange(beginTime, endTime, now)
     return duration > 0 and duration <= MAX_NATIVE_SECONDS
         and remaining > 0 and remaining <= MAX_NATIVE_SECONDS
 end
+-- Persist only two totals and their start date. In this fight nil means unseen,
+-- false means counted, true means also counted as an ESO boss.
+local combatCounts, totals
+local function ValidTotal(n, limit)
+    if not FiniteNumber(n) or n < 0 or n > limit then return 0 end
+    return math.floor(n)
+end
+function A.SetStatisticsEnabled(enabled)
+    A.saved.statisticsEnabled = enabled == true
+end
+function A.InitializeTauntTotals(stored)
+    combatCounts, totals = nil, stored
+    totals.enemies = ValidTotal(totals.enemies, 9007199254740991)
+    totals.bosses = ValidTotal(totals.bosses, totals.enemies)
+    local since = totals.since
+    if not FiniteNumber(since) or since < 20000101 or since > 99991231 or since % 1 ~= 0
+        or since % 100 < 1 or since % 100 > 31 or since % 10000 < 101 or since % 10000 > 1231 then
+        totals.since = GetDate()
+    end
+    A.tauntTotals = totals
+    A.SetStatisticsEnabled(A.saved.statisticsEnabled ~= false)
+end
+function A.ResetTauntTotals()
+    combatCounts = nil
+    totals.enemies, totals.bosses, totals.since = 0, 0, GetDate()
+end
+local function ConfirmCountedBoss(t)
+    if A.saved.statisticsEnabled and t.isBoss and combatCounts and combatCounts[t.unitId] == false then
+        combatCounts[t.unitId] = true
+        totals.bosses = totals.bosses + 1
+    end
+end
+local function CountEnemy(t)
+    if not combatCounts then combatCounts = {} end
+    if combatCounts[t.unitId] == nil then
+        combatCounts[t.unitId] = false
+        totals.enemies = totals.enemies + 1
+    end
+    ConfirmCountedBoss(t)
+end
+local function ExcludeCountedPlayer(key)
+    -- A pause blocks new counts, but cannot turn an earlier player hit into an NPC.
+    if not combatCounts or combatCounts[key] == nil then return end
+    totals.enemies = totals.enemies - 1
+    if combatCounts[key] then totals.bosses = totals.bosses - 1 end
+    combatCounts[key] = nil
+end
+
 local playerTargetIds, playerTargetCount = {}, 0
 -- ESO can replay an application after its row or its successor has gone.
 -- Keep at most one pool of 128 effect signatures, never row/target objects.
@@ -63,9 +111,10 @@ local RefreshTargetMarker = A.RefreshTargetMarker
 local CancelTargetMarkerRefresh = A.CancelTargetMarkerRefresh
 -- Event sourceType describes the caster, never the affected target. Only a
 -- currently valid unit tag can establish player/NPC type for this exact ID.
-local function ObservePlayerTarget(key, unitTag)
-    if type(unitTag) == "string" and unitTag ~= "" and DoesUnitExist(unitTag) then
+local function ObservePlayerTarget(key, unitTag, exists)
+    if exists then
         if IsUnitPlayer(unitTag) then
+            ExcludeCountedPlayer(key)
             if not playerTargetIds[key] then
                 if playerTargetCount >= MAX_TRACKED_TARGETS then
                     playerTargetIds, playerTargetCount = {}, 0
@@ -77,9 +126,8 @@ local function ObservePlayerTarget(key, unitTag)
             playerTargetIds[key] = nil
             playerTargetCount = playerTargetCount - 1
         end
-        return playerTargetIds[key] == true, true
     end
-    return playerTargetIds[key] == true, false
+    return playerTargetIds[key] == true
 end
 local function CancelPendingBossWarning(key)
     local pending = A.pendingBossWarnings
@@ -135,10 +183,17 @@ local function MaintainLiveTargets(now, active, lost, bossOnly)
     for key, t in pairs(A.targets) do
         if not t.expiredAt and t.endTime <= now then t.expiredAt = now end
         if t.expiredAt and not A.saved.showExpired and now - t.expiredAt >= EXPIRED_LINGER then
-            CancelTargetMarkerRefresh(t)
-            A.targets[key] = nil
-            CancelPendingBossWarning(key)
-            if A.reticleUnitId == key then A.reticleUnitId = nil end
+            -- Keep the target until a newly queued warning can settle, but
+            -- do not extend the row's display linger.
+            local warning = A.pendingBossWarnings and A.pendingBossWarnings[key]
+            local batchAt = A.pendingFirstAt
+            if not warning or warning.target ~= t or not batchAt
+                or now - batchAt >= A.ALERT_BATCH_SECONDS then
+                CancelTargetMarkerRefresh(t)
+                A.targets[key] = nil
+                CancelPendingBossWarning(key)
+                if A.reticleUnitId == key then A.reticleUnitId = nil end
+            end
         elseif active and (not bossOnly or A.BossVisible(t)) then
             local list = t.expiredAt and lost or active
             list[#list + 1] = t
@@ -165,7 +220,7 @@ end
 -- world-/delve-/Craglorn bosses but are not a perfect boss classifier.
 -- A rank is only taken from the *same identified unit* (unitTag or a uniquely
 -- matched reticle taunt), never from a shared display name.
-local function SelectVisible(active, lost, capacity)
+local function SelectLiving(active, lost, capacity)
     local items, nonBossActive, nonBossLost = {}, active, lost
     -- Optional boss priority: pin only *positively identified* bosses.
     -- Reserve visible slots before processing regular targets, even if the
@@ -210,6 +265,35 @@ local function SelectVisible(active, lost, capacity)
     lostCount = math.min(#nonBossLost, remainingSlots - activeCount)
     for i = 1, lostCount do items[#items + 1] = nonBossLost[i] end
     for i = 1, activeCount do items[#items + 1] = nonBossActive[i] end
+    return items
+end
+
+-- Only demote confirmed deaths when space is contested. Gather's original
+-- arrays still determine the overflow count, including retained dead rows.
+local function SelectVisible(active, lost, capacity)
+    if A.saved.removeDead or #active + #lost <= capacity then
+        return SelectLiving(active, lost, capacity)
+    end
+    local dead, liveActive, liveLost
+    for pass = 1, 2 do
+        local list = pass == 1 and active or lost
+        local kept
+        for i, t in ipairs(list) do
+            if t.dead then
+                if not kept then
+                    kept = {}
+                    for j = 1, i - 1 do kept[j] = list[j] end
+                end
+                dead = dead or {}
+                dead[#dead + 1] = t
+            elseif kept then kept[#kept + 1] = t end
+        end
+        if pass == 1 then liveActive = kept or list else liveLost = kept or list end
+    end
+    local items = SelectLiving(liveActive, liveLost, capacity)
+    if dead then
+        for i = 1, math.min(#dead, capacity - #items) do items[#items + 1] = dead[i] end
+    end
     return items
 end
 -- Preserve a normal expired record's last displayed rank during its existing
@@ -269,12 +353,15 @@ end
 -- One native buff scan serves the existing focus/indicator observation and
 -- the optional, stricter marker correlation. A marker-only call never changes
 -- focus, indicator observations or boss state.
-local function FindReticleTaunts(now, observeReticle)
-    local candidates = {}
+local function HasActiveCandidate(now)
     for _, t in pairs(A.targets) do
-        if not t.dead and not IsLost(t, now) then candidates[#candidates + 1] = t end
+        if not t.dead and not IsLost(t, now) then return true end
     end
-    if #candidates == 0 and not observeReticle then return end
+    return false
+end
+local function FindReticleTaunts(now, observeReticle)
+    if not observeReticle and not HasActiveCandidate(now) then return end
+    local candidates
     local focusId, markerTarget, focusAmbiguous
     local markerBlocked = not A.saved.showTargetMarkers
     local buffCount = GetNumBuffs("reticleover")
@@ -297,6 +384,13 @@ local function FindReticleTaunts(now, observeReticle)
                 A.reticleObservation = observation
                 observation.startTime, observation.endTime = beginTime, endTime
                 A.reticleTaunt = observation
+            end
+            -- An untaunted or foreign-only unit needs no candidate array.
+            if not candidates then
+                candidates = {}
+                for _, t in pairs(A.targets) do
+                    if not t.dead and not IsLost(t, now) then candidates[#candidates + 1] = t end
+                end
             end
             local match, matchCount, strictMatch, strictCount = nil, 0, nil, 0
             for _, t in ipairs(candidates) do
@@ -362,7 +456,7 @@ local function TargetChanged(eligibleWithoutRecords)
     local identified = A.reticleUnitId and A.targets[A.reticleUnitId]
     local player
     if identified then
-        identified.isPlayer=ObservePlayerTarget(identified.unitId,"reticleover")
+        identified.isPlayer = ObservePlayerTarget(identified.unitId, "reticleover", true)
         if identified.isPlayer and not A.saved.trackPlayerTargets then DropPlayerTarget(identified.unitId);return end
     else
         player = IsUnitPlayer("reticleover")
@@ -383,10 +477,14 @@ local function TargetChanged(eligibleWithoutRecords)
     local bossFilter = A.saved.reticleStyle ~= "off" and A.saved.reticleBossOnly
         and A.inCombat
     if identified then
-        ObserveTargetMarker(identified, "reticleover")
+        ObserveTargetMarker(identified, "reticleover", true)
         -- Direct identity already resolves focus; timing guesses need no buff
         -- scan here. Boss observation still follows the current valid unit tag.
-        if A.activeTarget or bossFilter then A.ObserveBoss(identified, "reticleover") end
+        if A.activeTarget or bossFilter then
+            local wasBoss = identified.isBoss
+            A.ObserveBoss(identified, "reticleover", true)
+            if not wasBoss and identified.isBoss then ConfirmCountedBoss(identified) end
+        end
         if bossFilter then A.reticleBossTarget = identified end
         if A.activeTarget then
             if A.saved.reticleStyle ~= "off" then A.reticleTaunt = identified end
@@ -399,14 +497,14 @@ local function TargetChanged(eligibleWithoutRecords)
         local observation = A.reticleObservation or {}
         A.reticleObservation = observation
         observation.isBoss, observation.bossDifficulty, observation.isPlayer = nil, nil, player
-        A.ObserveBoss(observation, "reticleover")
+        A.ObserveBoss(observation, "reticleover", true)
         A.reticleBossTarget = observation
     end
     -- Without a boss observation these native existence/player facts are
     -- still from this call. Re-read them after the classification boundary.
     local knownPlayer
     if not bossFilter then knownPlayer = player end
-    local observeReticle = A.ReticleNeedsUpdate and A.ReticleNeedsUpdate(knownPlayer)
+    local observeReticle = A.ReticleNeedsUpdate(knownPlayer)
     local markerTarget
     A.activeTarget, markerTarget = FindReticleTaunts(now, observeReticle)
     if markerTarget and A.targets[markerTarget.unitId] == markerTarget
@@ -415,6 +513,7 @@ local function TargetChanged(eligibleWithoutRecords)
     end
     local matched = A.activeTarget and A.targets[A.activeTarget]
     if not matched then return end
+    local wasBoss = matched.isBoss
     if bossFilter then
         -- A unique match may reuse this unit's already-read classification.
         local observation = A.reticleBossTarget
@@ -425,6 +524,7 @@ local function TargetChanged(eligibleWithoutRecords)
     else
         A.ObserveBoss(matched, "reticleover")
     end
+    if not wasBoss and matched.isBoss then ConfirmCountedBoss(matched) end
 end
 
 local function ReticleChanged()
@@ -438,9 +538,8 @@ local function ReticleChanged()
     A.Tick()
 end
 
-local function ObserveReticleIdentity(key, unitTag)
-    if type(unitTag) ~= "string" or unitTag == "" or not DoesUnitExist("reticleover") then return end
-    if unitTag == "reticleover" or (DoesUnitExist(unitTag) and AreUnitsEqual(unitTag, "reticleover")) then
+local function ObserveReticleIdentity(key, unitTag, exists)
+    if exists and (unitTag == "reticleover" or (DoesUnitExist("reticleover") and AreUnitsEqual(unitTag, "reticleover"))) then
         A.reticleUnitId = key
     end
 end
@@ -471,10 +570,23 @@ local function MakeSpaceForTrackedTarget(now)
     return false -- do not evict an active taunt in order to accept another
 end
 
-local function ReticleContextContradicts(key, unitTag, beginTime, endTime, abilityId, sourceType, now, previous)
-    if unitTag ~= "reticleover" or A.reticleUnitId == key or sourceType ~= COMBAT_UNIT_TYPE_PLAYER
-        or not ValidTauntRange(beginTime, endTime, now) or beginTime <= 0
-        or not DoesUnitExist("reticleover") then return false end
+local function ReticleContextContradicts(key, beginTime, endTime, abilityId, sourceType, now, previous, unitName)
+    local identified = A.reticleUnitId
+    if identified == key then return false end
+    local competing = identified and A.targets[identified]
+    if competing and not competing.dead then return true end
+    -- A dynamic tag can outlive an aim change. A different concrete name is
+    -- negative evidence only; equal names never prove the same combat ID.
+    if type(unitName) == "string" and unitName ~= "" then
+        local current = GetRawUnitName("reticleover")
+        if current ~= unitName and type(current) == "string" and current ~= "" then
+            local eventName = zo_strformat("<<!aC:1>>", unitName)
+            local currentName = zo_strformat("<<!aC:1>>", current)
+            if eventName ~= "" and currentName ~= "" and eventName ~= currentName then return true end
+        end
+    end
+    if sourceType ~= COMBAT_UNIT_TYPE_PLAYER or not ValidTauntRange(beginTime, endTime, now)
+        or beginTime <= 0 then return false end
     -- A queued effect can carry a dynamic tag after the aim point changed.
     -- Different currently visible own-taunt timing is a contradiction, not
     -- permission to identify any other record from that timing. No visible
@@ -548,12 +660,16 @@ local function EffectChanged(_, changeType, _, _, unitTag, beginTime, endTime,
     if t and t.startKnown ~= false and startKnown then
         if startTime < t.startTime - TAUNT_TIME_EPSILON then return end
     end
+    -- Share one existence read only within this event. A later observation
+    -- must resolve the dynamic tag again, even for an identical effect.
     local observationTag = unitTag
-    if ReticleContextContradicts(key, unitTag, beginTime, endTime, abilityId, sourceType, now, t) then
-        observationTag = nil
+    local exists = type(unitTag) == "string" and unitTag ~= "" and DoesUnitExist(unitTag)
+    if exists and unitTag == "reticleover"
+        and ReticleContextContradicts(key, beginTime, endTime, abilityId, sourceType, now, t, unitName) then
+        observationTag, exists = nil, false
     end
-    local isPlayer, playerTypeKnown = ObservePlayerTarget(key, observationTag)
-    if (isPlayer or (t and t.isPlayer and not playerTypeKnown)) and not A.saved.trackPlayerTargets then
+    local isPlayer = ObservePlayerTarget(key, observationTag, exists)
+    if (isPlayer or (t and t.isPlayer and not exists)) and not A.saved.trackPlayerTargets then
         if DropPlayerTarget(key) then A.RequestEffectTick() end
         return
     end
@@ -561,12 +677,21 @@ local function EffectChanged(_, changeType, _, _, unitTag, beginTime, endTime,
     -- from duplicate EFFECT_RESULT_UPDATED notifications with the same timer.
     local renewed = not t or t.expiredAt ~= nil or t.abilityId ~= abilityId or t.sourceType ~= sourceType
         or (startKnown and t.startKnown and startTime > t.startTime + TAUNT_TIME_EPSILON)
+        -- A retained, undated application can share its deadline with a new
+        -- cast. Require a real start after the observed death, never a guess.
+        or (t.deadAt and startKnown and startTime >= t.deadAt and startTime <= now)
         or endTime > (t.endTime or 0) + 0.1
+    -- A refresh can restore an existing effect on login. A corrected deadline
+    -- with the same known start is not another application either.
+    local countApplication = A.saved.statisticsEnabled and renewed and sourceType == COMBAT_UNIT_TYPE_PLAYER
+        and changeType ~= EFFECT_RESULT_FULL_REFRESH
+        and not (t and t.startKnown and startKnown and t.abilityId == abilityId
+            and t.sourceType == sourceType and math.abs(t.startTime - startTime) <= TAUNT_TIME_EPSILON)
     if t and renewed then RememberEndedApplication(t, now) end
     -- A confirmed new application takes over from configuration samples.
     -- Exact duplicate updates and fades are not another taunt action.
     if not t and not MakeSpaceForTrackedTarget(now) then return end
-    if renewed and A.EndDisplayPreviews then A.EndDisplayPreviews(true) end
+    if renewed then A.EndDisplayPreviews(true) end
     local observationChanged = renewed or t.startTime ~= startTime or t.endTime ~= endTime
         or t.sourceType ~= sourceType or t.dead
     local oldReticleId = A.reticleUnitId
@@ -589,18 +714,20 @@ local function EffectChanged(_, changeType, _, _, unitTag, beginTime, endTime,
     t.startKnown = startKnown
     -- Accurate on events where ESO identifies the affected unit as bossN,
     -- or where a reticle unit is confirmed to equal an exposed boss tag.
-    if playerTypeKnown or isPlayer then t.isPlayer=isPlayer end
-    A.ObserveBoss(t, observationTag)
-    observationChanged = ObserveTargetMarker(t, observationTag) or observationChanged
-    ObserveReticleIdentity(key, observationTag)
+    if exists or isPlayer then t.isPlayer = isPlayer end
+    A.ObserveBoss(t, observationTag, exists)
+    if countApplication and not t.isPlayer then CountEnemy(t)
+    elseif not oldBoss and t.isBoss then ConfirmCountedBoss(t) end
+    observationChanged = ObserveTargetMarker(t, observationTag, exists) or observationChanged
+    ObserveReticleIdentity(key, observationTag, exists)
     observationChanged = observationChanged or oldReticleId ~= A.reticleUnitId
         or oldBoss ~= t.isBoss or oldDifficulty ~= t.bossDifficulty or oldPlayer ~= t.isPlayer
     t.expiredAt = nil -- re-taunt immediately removes the red lost marker
     if renewed then
         t.tauntGeneration = (t.tauntGeneration or 0) + 1
         t.bossWarnQueued = nil
-        t.bossLossText, t.bossLossSound = nil, nil
-        t.dead = nil
+        t.bossLossText, t.bossLossSound, t.bossLossFirstAt = nil, nil, nil
+        t.dead, t.deadAt = nil, nil
         CancelPendingBossWarning(key)
         -- Also handle re-taunts after the expired entry left the HUD, but
         -- while its 2.5-second notification is still visible.
@@ -628,6 +755,7 @@ local function CombatChanged(_, inCombat)
     if A.saved.reticleStyle ~= "off" then A.reticleDirty = true end
     if not A.inCombat then
         CancelTargetMarkerRefresh()
+        combatCounts = nil
         A.lastVisibleItems = nil
         A.listPeakRows, A.listPeakFooter = nil, nil
         playerTargetIds,playerTargetCount={},0
@@ -651,7 +779,11 @@ local function RemoveDeadUnit(unitId, deferTick)
     if target then
         CancelTargetMarkerRefresh(target)
         -- Mark death regardless of the display removal preference.
-        if not target.dead then RememberEndedApplication(target, Now()) end
+        if not target.dead then
+            local now = Now()
+            RememberEndedApplication(target, now)
+            if not A.saved.removeDead and not target.startKnown then target.deadAt = now end
+        end
         target.dead = true
         if A.activeTarget == key then A.activeTarget = nil end
         if A.reticleUnitId == key then A.reticleUnitId = nil end

@@ -67,6 +67,10 @@ local function ApplySettings(copy)
     for key in pairs(scalarDefaults) do saved[key] = copy[key] end
     saved.rowHeightExtra, saved.rowHeight = copy.rowHeightExtra, copy.rowHeight
     local storedShapes = saved.reticleProfiles
+    if not storedShapes then
+        storedShapes = {circle = {}, bar = {}}
+        saved.reticleProfiles = storedShapes
+    end
     for _, shape in ipairs(shapes) do
         for _, key in ipairs(geometry) do storedShapes[shape][key] = copy.reticleProfiles[shape][key] end
     end
@@ -457,6 +461,35 @@ local function ReconcileProfile(previous, refreshPreviewControls)
     A.Tick(SelectionChanged(previous, saved))
     if animationChanged then A.UpdateBossAlert(A.Now()) end
     if refreshPreviewControls and A.settingsOpen and A.RefreshSettingsPanel then A.RefreshSettingsPanel() end
+end
+
+function A.ResetActiveProfileSettings()
+    A.FinishPositionDrags()
+    if not A.EndDisplayPreviews(true) then A.SetDemoEnabled(false) end
+    A.reticlePreview, A.reticlePreviewAt, A.reticlePreviewCrosshair = nil, nil, nil
+    A.ClearTauntListVisibilityOverride()
+
+    local previous = CopySettings(A.saved)
+    local candidate = PrepareSettings(A.defaults)
+    -- Not a menu preference any more: native Defaults did not touch it.
+    candidate.backgroundKey = previous.backgroundKey
+    local x, y, scale = A.screenX, A.screenY, A.renderScale or previous.scale
+    -- As with profile loading, commit preferences only if native appearance
+    -- and event setup succeed, before any irreversible combat cleanup.
+    local ok, err = pcall(function()
+        ApplySettings(candidate)
+        A.saved.rowHeightExtra = nil -- resolve spacing against the final media
+        RefreshAppearance(previous)
+        A.ConfigureTargetMarkerEvents()
+    end)
+    if not ok then
+        ApplySettings(previous)
+        pcall(A.ConfigureTargetMarkerEvents)
+        pcall(RefreshAppearance, candidate, x, y, scale)
+        error(err, 0)
+    end
+    A.reticleDirty = true
+    ReconcileProfile(previous, false)
 end
 
 function A.LoadSettingsProfile(id, hotkey)

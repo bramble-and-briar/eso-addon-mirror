@@ -1,0 +1,19 @@
+## Title: |cFF69B4PB's Quick Slot Extension|r 0.1.0
+## Author: |cFF69B4PinkBanther|r
+## Description: Changes how many items the quickslot page of the utility wheel holds (2 to 32, set in the settings). Items are registered on the game's own quickslot screen.
+## Version: 0.1.0
+## AddOnVersion: 1
+## APIVersion: 101051 101052
+## OptionalDependsOn: LibHarvensAddonSettings>=20106
+## SavedVariables: PBsQuickSlotExtention_Data
+
+lang/strings.lua
+lang/$(language).lua
+Core.lua
+Swap.lua
+Wheel.lua
+Assign.lua
+Settings.lua
+Main.lua
+
+## This Add-On is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls© and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

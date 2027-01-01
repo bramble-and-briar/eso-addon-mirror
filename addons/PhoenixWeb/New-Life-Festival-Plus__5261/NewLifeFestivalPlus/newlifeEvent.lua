@@ -1,9 +1,7 @@
-phoenixWeb_NewLifeFestivalPlus = phoenixWeb_NewLifeFestivalPlus or {}
-local tny = phoenixWeb_NewLifeFestivalPlus
 -- ************************************************************
 -- **** https://en.uesp.net/wiki/Online:New_Life_Festival  ****
 -- ************************************************************
-tny = {
+local tny = {
 	name           = "NewLifeFestivalPlus",
 	author         = "|c595959tim99|r, |c8334ebPhoenix|rWeb",
 	srvName        = string.sub(GetWorldName(),1,2),
@@ -11,7 +9,6 @@ tny = {
 	closeNewQuestOnAdded = false,
 	chatterGeneration = 0,
 	isOnAvaBreak   = false,
---	isWait4Drink   = false,
 	limitConversationSteps = false,
 	isRegGetInv    = false,
 	closeBanker    = false,
@@ -20,34 +17,15 @@ tny = {
 	conversationStep = 0,
 	svChr          = {},
 	svAcc          = {},
+	questIdByName  = {},
 	c_TNY          = ZO_ColorDef:New("9B30FF"),
 	cl_red         = ZO_ColorDef:New("FF6666"), cd_red = ZO_ColorDef:New("FF0000"),
 	cl_grn         = ZO_ColorDef:New("66FF66"), cd_grn = ZO_ColorDef:New("00FF00"), 
 	c3_gry         = ZO_ColorDef:New("333333"), c6_gry = ZO_ColorDef:New("666666"), c9_gry = ZO_ColorDef:New("999999"),
 	c_orng         = ZO_ColorDef:New("FF9900"),	
 	cl_blu         = ZO_ColorDef:New("6699FF"),
-  --[[▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-      ██████████████████████████████████████████████████████© tim99████
-      ██1█▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀████
-      ████         ▄▄▄ ▄ ▄ ▄▄▄ ▄▄  ▄▄▄     ▄▄  ▄▄▄ ▄▄▄ ▄▄▄         ████
-      ██3█         █■■ █ █ █■■ █ █  █  ▄▄▄ █ █ █■█  █  █■■         ████
-      █3██         ▀▀▀  ▀  ▀▀▀ ▀ ▀  ▀      ▀▀  ▀ ▀  ▀  ▀▀▀         ████
-      ██7█▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄████
-      █████████████████████████ event-start ███████████████████████████
-      ████▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀████--]]
-  --[[████--]]           EVENT_START_DAY   = 16               ,--[[████--]]
-  --[[████--]]           EVENT_START_MONTH = 12               ,--[[████--]]
-  --[[████--]]           EVENT_START_YEAR  = 2026             ,--[[████--]]
-  --[[████▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄████
-      ██████████████████████████ event-end ████████████████████████████
-      ████▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀████--]]
-  --[[████--]]           EVENT_END_DAY     = 06               ,--[[████--]]
-  --[[████--]]           EVENT_END_MONTH   = 01               ,--[[████--]]
-  --[[████--]]           EVENT_END_YEAR    = 2027             ,--[[████
-      ████▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄██2█
-      ██████████████████████████████████████████████████████████████4██
-      ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀--]]
 }
+NLFP = tny
 tny.svDefChr = {}
 tny.svDefAcc = {
 	anchor         = {TOPLEFT, TOPLEFT, 100, 100},
@@ -56,7 +34,6 @@ tny.svDefAcc = {
 	isHidden       = false,
 	debugLog       = false,
 	autoTrackQ     = true,
---	useMead        = false,
 	autoFollowQ    = false,
 	markTrackedQ   = true,
 	showShrine     = false,
@@ -106,14 +83,31 @@ local NLFeventQuests = {
 	[9]	= {questid = 5845, achie = 1667, fastTravel = 15,  locations = 1 }, --Stormhaven
 	[10]= {questid = 6588, achie = 0   , fastTravel = 0,   locations = 0 }, --random selection
 	[11]= {questid = 7334, achie = 0   , fastTravel = 87,  locations = 1, fastTravelFallback = true, parentQuest = 6 }, --Cold War
-	[12]= {questid = 7346, achie = 0   , fastTravel = 177, locations = 1, parentQuest = 3 }, --Food for New Life (Vulkhel Guard)
+	[12]= {questid = 7346, achie = 0   , fastTravel = 177, locations = 1, fastTravelFallback = true, fastTravelByQuestLocation = true, parentQuest = 3 }, --Food for New Life (Vulkhel Guard)
 	[13]= {questid = 7355, achie = 0   , fastTravel = 162, locations = 1, fastTravelFallback = true, parentQuest = 7 }, --The Dragon's Hoard
-	[14]= {questid = 7361, achie = 0   , fastTravel = 47,  locations = 1, fastTravelFallback = true, parentQuest = 2 }, --The Hunt for Dakoi (Stillrise)
-	[15]= {questid = 7362, achie = 0   , fastTravel = 164, locations = 1, fastTravelFallback = true, parentQuest = 4 }, --The Mudman
+	[14]= {questid = 7361, achie = 0   , fastTravel = 47,  locations = 1, fastTravelByQuestLocation = true, parentQuest = 2 }, --The Hunt for Dakoi
+	[15]= {questid = 7362, achie = 0   , fastTravel = 164, locations = 1, fastTravelByQuestLocation = true, parentQuest = 4 }, --The Mudman
 	[16]= {questid = 7364, achie = 0   , fastTravel = 181, locations = 1, fastTravelFallback = true, parentQuest = 5 }, --Betnihk's Boon
 	[17]= {questid = 7365, achie = 0   , fastTravel = 110, locations = 1, fastTravelFallback = true }, --The Judgment of Garth (Skald's Retreat)
 	[18]= {questid = 7366, achie = 0   , fastTravel = 43,  locations = 1, fastTravelFallback = true, parentQuest = 8 }, --The Desert and the Sea (Sentinel)
 }
+local NLFeventQuestIndexById = {}
+for questIndex, questData in ipairs(NLFeventQuests) do
+	NLFeventQuestIndexById[questData.questid] = questIndex
+end
+local function getFestivalQuestIndex(journalIndex)
+	if not IsValidQuestIndex(journalIndex) then return nil end
+	return NLFeventQuestIndexById[GetJournalQuestId(journalIndex)]
+end
+local function rememberFestivalQuestName(journalIndex)
+	local questIndex = getFestivalQuestIndex(journalIndex)
+	if not questIndex then return nil end
+	local questId = GetJournalQuestId(journalIndex)
+	local questName = GetJournalQuestName(journalIndex)
+	-- Completion events expose only the localized name, not the journal quest ID.
+	if questName then tny.questIdByName[questName] = questId end
+	return questId, questIndex, questName
+end
 local function buildQuestDisplayOrder(oldLifePairedQuest)
 	local displayOrder = {}
 	local function addChildren(parentQuest, depth)
@@ -214,9 +208,27 @@ local NLFeventQuestsTranslate = {
 		[18]= "The Desert and the Sea"
 	}
 }
+local function migrateLegacyCompletionSettings()
+	if tny.svChr._completionByQuestIdMigrated then return end
+	-- Import old localized-name keys once; new writes use stable quest IDs.
+	local legacySettings = ZO_SavedVars:NewCharacterNameSettings(
+		"NewLifeFestivalPlusSettings", 1, nil, tny.svDefChr, GetWorldName())
+	for questIndex, questData in ipairs(NLFeventQuests) do
+		local latestTimestamp = tny.svChr[questData.questid]
+		for _, localizedQuestNames in pairs(NLFeventQuestsTranslate) do
+			local legacyTimestamp = legacySettings[localizedQuestNames[questIndex]]
+			if legacyTimestamp and (not latestTimestamp or legacyTimestamp > latestTimestamp) then
+				latestTimestamp = legacyTimestamp
+			end
+		end
+		if latestTimestamp then
+			tny.svChr[questData.questid] = latestTimestamp
+		end
+	end
+	tny.svChr._completionByQuestIdMigrated = true
+end
 local Startquest = {["Das Neujahrsfest"]=true,["The New Life Festival"]=true,["Le Festival de la Nouvelle vie"]=true,["Праздник Новой жизни"]=true,}	
 -- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
--- /script local quoff=select(2,GetOfferedQuestInfo()) StartChatInput("[\""..quoff.."\"]=true,")
 -- FalseAlertQuestOffered is only needed if you wanna stop at QuestAccept, to accept manually but skip all the text before
 -- right now its not implemented, you autoAccept the offered quest. Changed my mind a couple times about that last step, so i leave it here
 local FalseAlertQuestOffered = { --just needed if (skipDialogs=true AND autoAcceptQuests=false); currently not used
@@ -230,7 +242,6 @@ local TipOrKill = {
 	["Nun gut. Ich bin bereit zu spenden."]=true,["All right. I'm ready to donate."]=true,["Très bien. Je suis prêt à donner."]=true,["Хорошо. Я готов сделать пожертвование."]=true,
 }
 --Naming and shaming
--- /script local _,name=GetGameCameraInteractableActionInfo()  StartChatInput("[\""..name.."\"]=true, ")
 local MAIN_NPC_QUEST = {
 	["Breda"]=true, ["Breda"]=true, ["Брэда"]=true, ["Bréda"]=true, 
 	["Petronius Galenus"]=true, ["Петроний Гален"]=true, --same in DE,EN,FR
@@ -316,33 +327,29 @@ tny.GETFROMBANK={
 	[3]  = {cnt=1, name="Seegurke",      id=100395, link="|H1:item:100395:27:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h"},
 }
 
---local logger = LibDebugLogger("phoenixWeb_NewLifeFestivalPlus")
 ----------------------------------------------------------------------------------------------------
 ----------------------------------------------------------------------------------------------------
-local function GetNiceDateTime(i_unixtime) return os.date("%d.%m.%Y %X", i_unixtime) end
-local function GetNiceDate(i_unixtime) return os.date("%d.%m.%Y", i_unixtime) end
-local function GetNiceTime(i_unixtime) return os.date("%X", i_unixtime) end
 ----------------------------------------------------------------------------------------------------
 --from xml-layout
-function PhoenixWeb_NLFP_NewYearEventSaveAnchor()
-	local isValidAnchor, point, relativeTo, relativePoint, offsetX, offsetY = PhoenixWebNewLifeUI:GetAnchor()
+function tny.saveAnchor()
+	local isValidAnchor, point, relativeTo, relativePoint, offsetX, offsetY = NLFPNewLifeUI:GetAnchor()
 	if isValidAnchor then tny.svAcc.anchor={point, relativePoint, offsetX, offsetY} end
 end
 ----------------------------------------------------------------------------------------------------
 --from xml-bindings
-function PhoenixWeb_NLFP_ToggleNewLifeMainWindow()
-	if PhoenixWebNewLifeUI:IsHidden() then
-		PhoenixWebNewLifeUI:SetHidden(false)
+function tny.toggleMainWindow()
+	if NLFPNewLifeUI:IsHidden() then
+		NLFPNewLifeUI:SetHidden(false)
 		tny.svAcc.isHidden=false
-		tny.refreshUI(true)
+		tny.refreshUI()
 	else
-		PhoenixWebNewLifeUI:SetHidden(true)
+		NLFPNewLifeUI:SetHidden(true)
 		tny.svAcc.isHidden=true
 	end
 end
 ----------------------------------------------------------------------------------------------------
 --from xml-bindings
-function PhoenixWeb_NLFP_PortToSnowballHouse()
+function tny.portToSnowballHouse()
 	if IsCollectibleUnlocked(GetCollectibleIdForHouse(63))==true then
 		RequestJumpToHouse(63,true)
 	else
@@ -353,115 +360,6 @@ function PhoenixWeb_NLFP_PortToSnowballHouse()
 		end
 	end
 end
-----------------------------------------------------------------------------------------------------
---local function OnPlayerAlive()
---	EVENT_MANAGER:UnregisterForEvent(tny.name, EVENT_PLAYER_ALIVE)
---	if tny.svAcc.useMead==true and tny.isOnAvaBreak==false and tny.isWait4Drink==false then 
---		tny.drinkAndVerify()
---	end
---end
-----------------------------------------------------------------------------------------------------
---local function OnPlayerNotSwimming()
---	EVENT_MANAGER:UnregisterForEvent(tny.name, EVENT_PLAYER_NOT_SWIMMING)
---	if tny.svAcc.useMead==true and tny.isOnAvaBreak==false and tny.isWait4Drink==false then 
---		tny.drinkAndVerify()
---	end
---end
-----------------------------------------------------------------------------------------------------
---local function OnMounted(eventCode,mounted)
---	EVENT_MANAGER:UnregisterForEvent(tny.name, EVENT_MOUNTED_STATE_CHANGED)
---	if mounted==false and tny.svAcc.useMead==true and tny.isOnAvaBreak==false and tny.isWait4Drink==false then 
---		tny.drinkAndVerify() 
---	end
---end
-----------------------------------------------------------------------------------------------------
---function tny.useBredasPott()
---	--EVENT_MANAGER:UnregisterForUpdate("BredasCallback")
---	if tny.isOnAvaBreak==false and tny.isWait4Drink==false then
---		tny.isWait4Drink=true
---		local control=WINDOW_MANAGER:GetControlByName("PHOENIXWEB_NLFP_NewYear_Mug")
---		if control~=nil then control:SetMouseEnabled(false) end
---		if IsCollectibleUsable(1168) and not IsCollectibleBlocked(1168) then
---			local cooldown,duration = GetCollectibleCooldownAndDuration(1168)
---			if cooldown + duration == 0 then
---				if tny.svAcc.debugLog then CHAT_SYSTEM:AddMessage(tny.c_orng:Colorize("UseCollectible(1168)")) end
---				StopAllMovement()
---				UseCollectible(1168)
---			else
---				if tny.svAcc.debugLog then CHAT_SYSTEM:AddMessage(tny.c_orng:Colorize("Not used UseCollectible(1168). Was still in duration or cooldown.")) end
---			end 
---		else
---			local blockReason=GetCollectibleBlockReason(1168)
---			if tny.svAcc.debugLog then CHAT_SYSTEM:AddMessage(string.format("blockReason= ",tostring(blockReason))) end
---			if blockReason == COLLECTIBLE_USAGE_BLOCK_REASON_BLOCKED_BY_SUBZONE or blockReason == COLLECTIBLE_USAGE_BLOCK_REASON_BLOCKED_BY_ZONE then
---				--paused cause AvA
---				--REACTIVATED in tny.OnPlayerActivated()
---			elseif blockReason == COLLECTIBLE_USAGE_BLOCK_REASON_DEAD then
---				--paused cause death
---				EVENT_MANAGER:RegisterForEvent(tny.name, EVENT_PLAYER_ALIVE, OnPlayerAlive)
---			elseif blockReason == COLLECTIBLE_USAGE_BLOCK_REASON_IN_WATER then
---				--paused cause swimming
---				EVENT_MANAGER:RegisterForEvent(tny.name, EVENT_PLAYER_NOT_SWIMMING, OnPlayerNotSwimming)
---			elseif blockReason == COLLECTIBLE_USAGE_BLOCK_REASON_ON_MOUNT then
---				--paused cause riding
---				EVENT_MANAGER:RegisterForEvent(tny.name, EVENT_MOUNTED_STATE_CHANGED, OnMounted)
---			elseif blockReason == COLLECTIBLE_USAGE_BLOCK_REASON_ON_COOLDOWN then
---				--no handling: maybe not for this collectible possible
---			elseif blockReason == COLLECTIBLE_USAGE_BLOCK_REASON_NOT_BLOCKED then --WTF...blockreason:REASON_NOT_BLOCKED?
---				--no handling: find and avoid if happens
---			else
---				if tny.svAcc.debugLog then CHAT_SYSTEM:AddMessage(tny.c_orng:Colorize("-E- Unknown blockreason...")) end
---				--EVENT_MANAGER:RegisterForUpdate("BredasCallback", 10000, BredasCallback) --try again in 10s
---			end
---		end
---		zo_callLater(function()
---			local cooldown,duration = GetCollectibleCooldownAndDuration(1168)
---			zo_callLater(function()
---				tny.isWait4Drink=false
---				if control~=nil then control:SetMouseEnabled(true) end
---			end,(cooldown+duration+100))
---		end,500)
---	end
---end
-----------------------------------------------------------------------------------------------------
---function tny.hasXpBuffEnabled()
---	local foundIt=false
---	for i = 1, GetNumBuffs("player") do
---		local _,_,timeEnding,_,_,_,_,_,_,_,abilityId,_,_=GetUnitBuffInfo("player",i)
---		if abilityId==91449 or abilityId==86075 then
---			if tny.svAcc.debugLog then local duration=timeEnding-(GetGameTimeMilliseconds()/1000) CHAT_SYSTEM:AddMessage(string.format("hasXpBuffEnabled, duration=%ss (%smin)",tostring(math.floor(duration)),tostring(math.floor(duration/60)))) end
---			foundIt=true
---			break
---		end
---	end
---	return foundIt
---end
-----------------------------------------------------------------------------------------------------
---function tny.drinkAndVerify()
---	--dont trigger yourself
---	if tny.isWait4Drink==true then return end
---	--use meadmug if not ava, but chatmessage can be sent though if buff ran out
---	if tny.isOnAvaBreak==false then tny.useBredasPott() end
---	--check if really applied
---	zo_callLater(function() 
---		if not tny.hasXpBuffEnabled() then
---			ZO_Alert(ERROR, SOUNDS.GENERAL_ALERT_ERROR ,GetString(aPHOENIXWEB_NLFP_INGAME_ERR_USEBUFF))
---			CHAT_SYSTEM:AddMessage("[NLF] "..tny.c_orng:Colorize(GetString(aPHOENIXWEB_NLFP_INGAME_ERR_USEBUFF)))
---			--no loop: if it doesnt work... user should just activate it manually 
---		end
---	end,5000)
---end
-----------------------------------------------------------------------------------------------------
---function tny.refreshXPBuffLabel()
---	--sadly sometimes the event doesn't trigger (maybe in loading screen), so check every loading screen for it
---	local ctrlB=WINDOW_MANAGER:GetControlByName("PHOENIXWEB_NLFP_NewYear_Bg")
---	if not ctrlB then return end
---	if tny.hasXpBuffEnabled() then
---		ctrlB:SetHidden(true)
---	else
---		ctrlB:SetHidden(false)
---	end
---end
 ----------------------------------------------------------------------------------------------------
 --Menü
 function tny.initMenu()
@@ -474,91 +372,74 @@ function tny.initMenu()
 	local LAM2 = LibAddonMenu2
 	local panelData = {
 		type        = "panel",
-		--name        = "|c9B30FF"..GetString(aPHOENIXWEB_NLFP_MENU_TITLE).."|r",
 		name        = "|c9B30FFNew Life-Festival Plus|r", --do not translate in Addon-Menu, too confusing
 		author      = "|c595959tim99|r, |c8334ebPhoenix|rWeb",
 		version	    = "666",
 		website		= "https://www.esoui.com/downloads/info3263-NewLifeFestival.html",
-		--feedback	= "https://www.esoui.com/downloads/info3263-NewLifeFestival.html#comments",
 		donation	= "https://www.esoui.com/forums/member.php?userid=33743",
 		registerForRefresh = true,	--will refresh all options controls when a setting is changed and when the panel is shown
 		registerForDefaults = true	--will set all options controls back to default values
 	}
-	LAM2:RegisterAddonPanel("PhoenixWeb_NLFP_NewLifeFestival_AddonOptions", panelData)
-	phoenixWeb_NewLifeFestivalPlus.fragment = ZO_FadeSceneFragment:New(PhoenixWebNewLifeUI, true, 0)
+	LAM2:RegisterAddonPanel("NLFP_NewLifeFestival_AddonOptions", panelData)
+	NLFP.fragment = ZO_FadeSceneFragment:New(NLFPNewLifeUI, true, 0)
 
 	CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(panel)
-		if panel~=PhoenixWeb_NLFP_NewLifeFestival_AddonOptions then return end
-		SCENE_MANAGER:GetScene('gameMenuInGame'):AddFragment(phoenixWeb_NewLifeFestivalPlus.fragment)
+		if panel~=NLFP_NewLifeFestival_AddonOptions then return end
+		SCENE_MANAGER:GetScene('gameMenuInGame'):AddFragment(NLFP.fragment)
 	end)
 	CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed", function(panel)
-		if panel~=PhoenixWeb_NLFP_NewLifeFestival_AddonOptions then return end
-		SCENE_MANAGER:GetScene('gameMenuInGame'):RemoveFragment(phoenixWeb_NewLifeFestivalPlus.fragment)
+		if panel~=NLFP_NewLifeFestival_AddonOptions then return end
+		SCENE_MANAGER:GetScene('gameMenuInGame'):RemoveFragment(NLFP.fragment)
 	end)
 --===============================================================================================--
 	local optionsData = {
 		{	type		= "description",
-			title		= "|c9B30FF"..GetString(aPHOENIXWEB_NLFP_MENU_HEADER1_HEADER).."...|r",
-			text		=  "|cffaa00*|r |c999999"..GetString(aPHOENIXWEB_NLFP_MENU_HEADER1_DESCR_1).."|r\n"..
-							"|cffaa00*|r |c999999"..GetString(aPHOENIXWEB_NLFP_MENU_HEADER1_DESCR_2).."|r\n"..
-							"|cffaa00*|r |c999999"..GetString(aPHOENIXWEB_NLFP_MENU_HEADER1_DESCR_3).."|r",
+			title		= "|c9B30FF"..GetString(aNLFP_MENU_HEADER1_HEADER).."...|r",
+			text		=  "|cffaa00*|r |c999999"..GetString(aNLFP_MENU_HEADER1_DESCR_1).."|r\n"..
+							"|cffaa00*|r |c999999"..GetString(aNLFP_MENU_HEADER1_DESCR_2).."|r\n"..
+							"|cffaa00*|r |c999999"..GetString(aNLFP_MENU_HEADER1_DESCR_3).."|r",
 			width 		= "full",
 		}, ------------------------------------------------------------------------
 		{	type		= "description",
-			title		= "|c9B30FF"..GetString(aPHOENIXWEB_NLFP_MENU_HEADER2_HEADER).."|r",
-			text		=  "|cffaa00*|r |c999999"..GetString(aPHOENIXWEB_NLFP_MENU_HEADER2_DESCR_1).."|r\n"..
-							"|cffaa00*|r |c999999"..GetString(aPHOENIXWEB_NLFP_MENU_HEADER2_DESCR_2).."|r\n"..
-							"|cffaa00*|r |c999999"..GetString(aPHOENIXWEB_NLFP_MENU_HEADER2_DESCR_3).."|r\n"..
-							"|cffaa00*|r |c999999"..GetString(aPHOENIXWEB_NLFP_MENU_HEADER2_DESCR_4).."|r",
+			title		= "|c9B30FF"..GetString(aNLFP_MENU_HEADER2_HEADER).."|r",
+			text		=  "|cffaa00*|r |c999999"..GetString(aNLFP_MENU_HEADER2_DESCR_1).."|r\n"..
+							"|cffaa00*|r |c999999"..GetString(aNLFP_MENU_HEADER2_DESCR_2).."|r\n"..
+							"|cffaa00*|r |c999999"..GetString(aNLFP_MENU_HEADER2_DESCR_3).."|r\n"..
+							"|cffaa00*|r |c999999"..GetString(aNLFP_MENU_HEADER2_DESCR_4).."|r",
 			width		= "half",
 		}, ----------------------------------------------------------------------------
 		{	type		= "texture",
 			image		= "/esoui/art/icons/assistant_banker_01.dds",
-			--text      = "I have come here to chew bubblegum and kick ass... and I'm all out of bubblegum",
 			imageWidth	= 96,
 			imageHeight	= 96,
 			width		= "half",
 		}, 
 		--========================================================================--
 		{	type = "submenu",
-			name = string.format("%s %s",tny.c_TNY:Colorize(zo_iconFormatInheritColor("/esoui/art/tutorial/menubar_system_up.dds",40,40)),tny.c_TNY:Colorize(GetString(aPHOENIXWEB_NLFP_MENU_MAIN_SETTINGS))),
+			name = string.format("%s %s",tny.c_TNY:Colorize(zo_iconFormatInheritColor("/esoui/art/tutorial/menubar_system_up.dds",40,40)),tny.c_TNY:Colorize(GetString(aNLFP_MENU_MAIN_SETTINGS))),
 			controls = {
 				{	type = "dropdown",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_SHOWWINDOW_TEXT),
+					name = GetString(aNLFP_MENU_SHOWWINDOW_TEXT),
 					choices = {
-						(GetString(aPHOENIXWEB_NLFP_MENU_SHOWWINDOW_OPT1)),
-						(GetString(aPHOENIXWEB_NLFP_MENU_SHOWWINDOW_OPT2)),
-						(GetString(aPHOENIXWEB_NLFP_MENU_SHOWWINDOW_OPT3)),
-						(GetString(aPHOENIXWEB_NLFP_MENU_SHOWWINDOW_OPT4)),
+						(GetString(aNLFP_MENU_SHOWWINDOW_OPT1)),
+						(GetString(aNLFP_MENU_SHOWWINDOW_OPT2)),
+						(GetString(aNLFP_MENU_SHOWWINDOW_OPT3)),
+						(GetString(aNLFP_MENU_SHOWWINDOW_OPT4)),
 					},
 					choicesValues = {"keybind", "hudall", "hud", "hudui",},
 					getFunc = function() return tny.svAcc.shownBy end,
 					setFunc = function(value) tny.svAcc.shownBy=value end,
 					default = tny.svDefAcc.shownBy,
 				}, -------------------------------------------
---				{	type = "checkbox",
---					name = GetString(aPHOENIXWEB_NLFP_MENU_USEXPBUFF_TEXT),
---					getFunc = function() return tny.svAcc.useMead end,
---					setFunc = function(value) 
---						tny.svAcc.useMead=value
---						if value then
---							if not tny.hasXpBuffEnabled() then 
---								zo_callLater(function() tny.drinkAndVerify() end,1000)
---							end
---						end
---					end,
---					default = tny.svDefAcc.useMead,
---					width = "full",
---				}, -------------------------------------------
 				{	type = "checkbox",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_AUTOTRACKQUEST),
+					name = GetString(aNLFP_MENU_AUTOTRACKQUEST),
 					getFunc = function() return tny.svAcc.autoTrackQ end,
 					setFunc = function(value) tny.svAcc.autoTrackQ=value end,
 					default = tny.svDefAcc.autoTrackQ,
 					width = "full",
 				}, -------------------------------------------
 				{	type = "checkbox",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_PORTRAWLHOME_TEXT),
+					name = GetString(aNLFP_MENU_PORTRAWLHOME_TEXT),
 					getFunc = function() return tny.svAcc.portRawlHome end,
 					setFunc = function(value) tny.svAcc.portRawlHome=value end,
 					default = tny.svDefAcc.portRawlHome,
@@ -568,7 +449,7 @@ function tny.initMenu()
 					alpha = 0.4,
 				}, -------------------------------------------
 				{	type = "checkbox",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_SKIPDIALOGS_TEXT),
+					name = GetString(aNLFP_MENU_SKIPDIALOGS_TEXT),
 					getFunc = function() return tny.svAcc.skipDlg end,
 					setFunc = function(value)
 						tny.svAcc.skipDlg=value
@@ -581,7 +462,7 @@ function tny.initMenu()
 						elseif value==true then 
 							EVENT_MANAGER:RegisterForEvent(tny.name,EVENT_CHATTER_BEGIN,tny.onChatterBegin)
 						else
-							CHAT_SYSTEM:AddMessage(tny.cd_red:Colorize(string.format(GetString(aPHOENIXWEB_NLFP_MENU_SKIPDIALOGS_ERR),tostring(value))))
+							CHAT_SYSTEM:AddMessage(tny.cd_red:Colorize(string.format(GetString(aNLFP_MENU_SKIPDIALOGS_ERR),tostring(value))))
 						end
 					end,
 					default = tny.svDefAcc.skipDlg,
@@ -589,7 +470,7 @@ function tny.initMenu()
 					requiresReload = true,
 				}, -------------------------------------------
 				{	type = "checkbox",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_AUTOFOLLOWQ_TEXT),
+					name = GetString(aNLFP_MENU_AUTOFOLLOWQ_TEXT),
 					getFunc = function() return tny.svAcc.autoFollowQ end,
 					setFunc = function(value) tny.svAcc.autoFollowQ=value end,
 					default = tny.svDefAcc.autoFollowQ,
@@ -597,11 +478,11 @@ function tny.initMenu()
 					disabled = function() return not tny.svAcc.skipDlg end,
 				}, -------------------------------------------
 				{	type = "dropdown",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_TIPORKILL_TEXT),
+					name = GetString(aNLFP_MENU_TIPORKILL_TEXT),
 					choices = {
-						(GetString(aPHOENIXWEB_NLFP_MENU_TIPORKILL_OPT1)),
-						(GetString(aPHOENIXWEB_NLFP_MENU_TIPORKILL_OPT2)),
-						(GetString(aPHOENIXWEB_NLFP_MENU_TIPORKILL_OPT3)),
+						(GetString(aNLFP_MENU_TIPORKILL_OPT1)),
+						(GetString(aNLFP_MENU_TIPORKILL_OPT2)),
+						(GetString(aNLFP_MENU_TIPORKILL_OPT3)),
 					},
 					choicesValues = {"tip", "kill", "ask",},
 					getFunc = function() return tny.svAcc.tipOrKill end,
@@ -613,7 +494,7 @@ function tny.initMenu()
 					alpha = 0.4,
 				}, -------------------------------------------
 				{	type = "checkbox",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_GETFISHBANK_TEXT),
+					name = GetString(aNLFP_MENU_GETFISHBANK_TEXT),
 					getFunc = function() return tny.svAcc.getFish end,
 					setFunc = function(value) tny.svAcc.getFish=value end,
 					default = tny.svDefAcc.getFish,
@@ -621,7 +502,7 @@ function tny.initMenu()
 					requiresReload = true,
 				}, -------------------------------------------
 				{	type = "checkbox",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_CLOSEBANK_TEXT),
+					name = GetString(aNLFP_MENU_CLOSEBANK_TEXT),
 					getFunc = function() return tny.svAcc.closeBanker end,
 					setFunc = function(value) tny.svAcc.closeBanker=value end,
 					default = tny.svDefAcc.closeBanker,
@@ -629,7 +510,7 @@ function tny.initMenu()
 					disabled = function() return not tny.svAcc.getFish end,
 				}, -------------------------------------------
 				{	type = "checkbox",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_DISMISBANK_TEXT),
+					name = GetString(aNLFP_MENU_DISMISBANK_TEXT),
 					getFunc = function() return tny.svAcc.dismisBanker end,
 					setFunc = function(value) tny.svAcc.dismisBanker=value end,
 					default = tny.svDefAcc.dismisBanker,
@@ -640,8 +521,8 @@ function tny.initMenu()
 					alpha = 0.4,
 				}, -------------------------------------------
 				{	type = "checkbox",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_FASTWAYSHRINE_TEXT),
-					tooltip = GetString(aPHOENIXWEB_NLFP_MENU_FASTWAYSHRINE_TTIP),
+					name = GetString(aNLFP_MENU_FASTWAYSHRINE_TEXT),
+					tooltip = GetString(aNLFP_MENU_FASTWAYSHRINE_TTIP),
 					getFunc = function() return tny.svAcc.enableFastWs end,
 					setFunc = function(value) 
 						tny.svAcc.enableFastWs=value
@@ -650,7 +531,7 @@ function tny.initMenu()
 						elseif value==true then 
 							EVENT_MANAGER:RegisterForEvent(tny.name,EVENT_START_FAST_TRAVEL_INTERACTION,tny.onFastTravelInteraction)
 						else
-							CHAT_SYSTEM:AddMessage(tny.cd_red:Colorize(string.format(GetString(aPHOENIXWEB_NLFP_MENU_SKIPDIALOGS_ERR),tostring(value))))
+							CHAT_SYSTEM:AddMessage(tny.cd_red:Colorize(string.format(GetString(aNLFP_MENU_SKIPDIALOGS_ERR),tostring(value))))
 						end
 					end,
 					default = tny.svDefAcc.enableFastWs,
@@ -658,7 +539,7 @@ function tny.initMenu()
 					requiresReload = true,
 				}, -------------------------------------------
 				{	type = "checkbox",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_CHATTRAVEL_TEXT),
+					name = GetString(aNLFP_MENU_CHATTRAVEL_TEXT),
 					getFunc = function() return tny.svAcc.chatTravelInfo end,
 					setFunc = function(value) tny.svAcc.chatTravelInfo=value end,
 					disabled = function() return not tny.svAcc.enableFastWs end,
@@ -669,7 +550,7 @@ function tny.initMenu()
 					alpha = 0.4,
 				}, -------------------------------------------
 				{	type = "description",
-					title = GetString(aPHOENIXWEB_NLFP_MENU_DELITEM_TEXT),
+					title = GetString(aNLFP_MENU_DELITEM_TEXT),
 					width = "full",
 				}, -------------------------------------------
 				{	type = "checkbox",
@@ -690,10 +571,10 @@ function tny.initMenu()
 		},
 		--========================================================================--
 		{	type = "submenu",
-			name = string.format("%s %s",tny.c_TNY:Colorize(zo_iconFormatInheritColor("/esoui/art/tutorial/inventory_tabicon_junk_up.dds",40,40)),tny.c_TNY:Colorize(GetString(aPHOENIXWEB_NLFP_MENU_MAIN_WHITEJUNK))),
+			name = string.format("%s %s",tny.c_TNY:Colorize(zo_iconFormatInheritColor("/esoui/art/tutorial/inventory_tabicon_junk_up.dds",40,40)),tny.c_TNY:Colorize(GetString(aNLFP_MENU_MAIN_WHITEJUNK))),
 			controls = {
 				{	type = "description",
-					title = " "..tny.c_TNY:Colorize(GetString(aPHOENIXWEB_NLFP_MENU_JUNKITEMS_LIST)),
+					title = " "..tny.c_TNY:Colorize(GetString(aNLFP_MENU_JUNKITEMS_LIST)),
 					text =  "|u1:30::|u"..zo_iconFormat(GetItemLinkIcon(itemTrash[1]),24,24).."   "..itemTrash[1].."\n"..
 							"|u1:30::|u"..zo_iconFormat(GetItemLinkIcon(itemTrash[2]),24,24).."   "..itemTrash[2].."\n"..
 							"|u1:30::|u"..zo_iconFormat(GetItemLinkIcon(itemTrash[3]),24,24).."   "..itemTrash[3].."\n"..
@@ -704,7 +585,7 @@ function tny.initMenu()
 					alpha = 0.4,
 				}, -------------------------------------------
 				{	type = "checkbox",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_MARKJUNK),
+					name = GetString(aNLFP_MENU_MARKJUNK),
 					getFunc = function() return tny.svAcc.markJunk end,
 					setFunc = function(value) 
 						tny.svAcc.markJunk=value
@@ -716,7 +597,7 @@ function tny.initMenu()
 					width = "half",
 				}, -------------------------------------------
 				{	type = "checkbox",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_CHATMARKJUNK_TEXT),
+					name = GetString(aNLFP_MENU_CHATMARKJUNK_TEXT),
 					getFunc = function() return tny.svAcc.chatMarkJunk end,
 					setFunc = function(value) tny.svAcc.chatMarkJunk=value end,
 					disabled = function() return not tny.svAcc.markJunk end,
@@ -724,7 +605,7 @@ function tny.initMenu()
 					width = "half",
 				}, -------------------------------------------
 				{	type = "checkbox",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_DELETEJUNK),
+					name = GetString(aNLFP_MENU_DELETEJUNK),
 					getFunc = function() return tny.svAcc.deleteJunk end,
 					setFunc = function(value) 
 						tny.svAcc.deleteJunk=value
@@ -736,7 +617,7 @@ function tny.initMenu()
 					width = "half",
 				}, -------------------------------------------
 				{	type = "checkbox",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_CHATDELJUNK_TEXT),
+					name = GetString(aNLFP_MENU_CHATDELJUNK_TEXT),
 					getFunc = function() return tny.svAcc.chatDelJunk end,
 					setFunc = function(value) tny.svAcc.chatDelJunk=value end,
 					disabled = function() return not tny.svAcc.deleteJunk end,
@@ -747,14 +628,14 @@ function tny.initMenu()
 		},
 		--========================================================================--
 		{	type = "submenu",
-			name = string.format("%s %s",tny.c_TNY:Colorize(zo_iconFormatInheritColor("/esoui/art/tutorial/inventory_tabicon_junk_up.dds",40,40)),tny.c_TNY:Colorize(GetString(aPHOENIXWEB_NLFP_MENU_MAIN_GOLDENJUNK))),
+			name = string.format("%s %s",tny.c_TNY:Colorize(zo_iconFormatInheritColor("/esoui/art/tutorial/inventory_tabicon_junk_up.dds",40,40)),tny.c_TNY:Colorize(GetString(aNLFP_MENU_MAIN_GOLDENJUNK))),
 			controls = {
 				{	type = "description",
-					title = " "..tny.c_TNY:Colorize(GetString(aPHOENIXWEB_NLFP_MENU_DELITEM_TEXT)),
+					title = " "..tny.c_TNY:Colorize(GetString(aNLFP_MENU_DELITEM_TEXT)),
 					width = "full",
 				}, -------------------------------------------
 				{	type = "checkbox",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_ALLGOLDONOFF_TEXT),
+					name = GetString(aNLFP_MENU_ALLGOLDONOFF_TEXT),
 					getFunc = function() return 
 						tny.svAcc.snowball and 
 						tny.svAcc.kaninchen  and 
@@ -849,7 +730,7 @@ function tny.initMenu()
 					alpha = 0.4,
 				}, -------------------------------------------
 				{	type = "checkbox",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_CHATDELJUNK_TEXT),
+					name = GetString(aNLFP_MENU_CHATDELJUNK_TEXT),
 					getFunc = function() return tny.svAcc.chatDelRunes end,
 					setFunc = function(value) tny.svAcc.chatDelRunes=value end,
 					default = tny.svDefAcc.chatDelRunes,
@@ -859,14 +740,14 @@ function tny.initMenu()
 		},
 		--========================================================================--
 		{	type = "submenu",
-			name = string.format("%s %s",tny.c_TNY:Colorize(zo_iconFormatInheritColor("/esoui/art/tutorial/dyes_toolicon_fill_up.dds",40,40)),tny.c_TNY:Colorize(GetString(aPHOENIXWEB_NLFP_MENU_MAIN_VISUALS))),
+			name = string.format("%s %s",tny.c_TNY:Colorize(zo_iconFormatInheritColor("/esoui/art/tutorial/dyes_toolicon_fill_up.dds",40,40)),tny.c_TNY:Colorize(GetString(aNLFP_MENU_MAIN_VISUALS))),
 			controls = {
 				{	type = "checkbox",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_SHOWSHRINE_TEXT),
+					name = GetString(aNLFP_MENU_SHOWSHRINE_TEXT),
 					getFunc = function() return tny.svAcc.showShrine end,
 					setFunc = function(value)
 						tny.svAcc.showShrine=value
-						local button=WINDOW_MANAGER:GetControlByName("PHOENIXWEB_NLFP_NewYear_JumpToBreda2")
+						local button=WINDOW_MANAGER:GetControlByName("NLFP_NewYear_JumpToBreda2")
 						if value then
 							if button then button:SetHidden(false) end
 						else
@@ -877,7 +758,7 @@ function tny.initMenu()
 					width = "full",
 				}, -------------------------------------------
 				{	type = "checkbox",
-					name = GetString(aPHOENIXWEB_NLFP_MENU_TRACKEDQUEST_TEXT),
+					name = GetString(aNLFP_MENU_TRACKEDQUEST_TEXT),
 					getFunc = function() return tny.svAcc.markTrackedQ end,
 					setFunc = function(value) 
 						tny.svAcc.markTrackedQ=value 
@@ -890,10 +771,10 @@ function tny.initMenu()
 		},
 		--========================================================================--
 		{	type = "header",
-			name = string.format("%s %s",tny.c_TNY:Colorize(zo_iconFormatInheritColor("/esoui/art/tutorial/help_tabicon_tutorial_up.dds",40,40)),tny.c_TNY:Colorize(GetString(aPHOENIXWEB_NLFP_MENU_MAIN_OTHERS))),
+			name = string.format("%s %s",tny.c_TNY:Colorize(zo_iconFormatInheritColor("/esoui/art/tutorial/help_tabicon_tutorial_up.dds",40,40)),tny.c_TNY:Colorize(GetString(aNLFP_MENU_MAIN_OTHERS))),
 		}, ------------------------------------------------------------------------
 		{	type = "checkbox",
-			name = GetString(aPHOENIXWEB_NLFP_MENU_SHOWDEBUG_TEXT),
+			name = GetString(aNLFP_MENU_SHOWDEBUG_TEXT),
 			getFunc = function() return tny.svAcc.debugLog end,
 			setFunc = function(value) tny.svAcc.debugLog=value end,
 			default = tny.svDefAcc.debugLog,
@@ -901,7 +782,46 @@ function tny.initMenu()
 		}, ------------------------------------------------------------------------
 		
 	}
-	LAM2:RegisterOptionControls("PhoenixWeb_NLFP_NewLifeFestival_AddonOptions", optionsData)
+	LAM2:RegisterOptionControls("NLFP_NewLifeFestival_AddonOptions", optionsData)
+end
+----------------------------------------------------------------------------------------------------
+local function getNearestKnownWayshrineForQuest(journalIndex)
+	local _,_,zoneIndex,poiIndex=GetJournalQuestLocationInfo(journalIndex)
+	if not zoneIndex or zoneIndex==0 or not poiIndex or poiIndex==0 then return nil end
+
+	local zoneId=GetZoneId(zoneIndex)
+	if not zoneId or zoneId==0 then return nil end
+	local parentZoneId=GetParentZoneId(zoneId)
+	if not parentZoneId or parentZoneId==0 then return nil end
+	local parentZoneIndex=GetZoneIndex(parentZoneId)
+	local mapIndex=GetMapIndexByZoneId(parentZoneId)
+	if not parentZoneIndex or parentZoneIndex==0 or not mapIndex or mapIndex==0 then return nil end
+
+	local previousMapIndex=GetCurrentMapIndex()
+	if SetMapToMapListIndex(mapIndex)==SET_MAP_RESULT_FAILED then return nil end
+
+	local objectiveX,objectiveY=GetPOIMapInfo(parentZoneIndex,poiIndex)
+	local bestNodeIndex,bestDistance
+	if objectiveX and objectiveY and (objectiveX~=0 or objectiveY~=0) then
+		for nodeIndex=1,GetNumFastTravelNodes() do
+			local known,_,nodeX,nodeY,_,_,poiType,isShownInCurrentMap=GetFastTravelNodeInfo(nodeIndex)
+			if known and isShownInCurrentMap and poiType==POI_TYPE_WAYSHRINE and nodeX and nodeY then
+				local deltaX=nodeX-objectiveX
+				local deltaY=nodeY-objectiveY
+				local distance=deltaX*deltaX+deltaY*deltaY
+				if not bestDistance or distance<bestDistance then
+					bestNodeIndex=nodeIndex
+					bestDistance=distance
+				end
+			end
+		end
+	end
+
+	local restoredMap=previousMapIndex and SetMapToMapListIndex(previousMapIndex)~=SET_MAP_RESULT_FAILED
+	if not restoredMap then
+		SetMapToPlayerLocation()
+	end
+	return bestNodeIndex
 end
 ----------------------------------------------------------------------------------------------------
 function tny.portToNearestWayshrine(i,btn)
@@ -979,37 +899,41 @@ function tny.onSceneChangeAll(oldState, newState)
 	if tny.isOnAvaBreak==true then return end
 	local mScene = SCENE_MANAGER:GetCurrentScene():GetName()
 	if tny.svAcc.shownBy == "hudall" then
-		if mScene=="hud" or mScene=="hudui" then PhoenixWebNewLifeUI:SetHidden(false) else PhoenixWebNewLifeUI:SetHidden(true) end
+		if mScene=="hud" or mScene=="hudui" then NLFPNewLifeUI:SetHidden(false) else NLFPNewLifeUI:SetHidden(true) end
 	elseif tny.svAcc.shownBy == "hud" then
-		if mScene=="hud" then PhoenixWebNewLifeUI:SetHidden(false) else PhoenixWebNewLifeUI:SetHidden(true) end
+		if mScene=="hud" then NLFPNewLifeUI:SetHidden(false) else NLFPNewLifeUI:SetHidden(true) end
 	elseif tny.svAcc.shownBy == "hudui" then
-		if mScene=="hudui" then PhoenixWebNewLifeUI:SetHidden(false) else PhoenixWebNewLifeUI:SetHidden(true) end
+		if mScene=="hudui" then NLFPNewLifeUI:SetHidden(false) else NLFPNewLifeUI:SetHidden(true) end
 	else --"keybind"
 		if tny.svAcc.isHidden==false then
-			if mScene=="hud" or mScene=="hudui" then PhoenixWebNewLifeUI:SetHidden(false) else PhoenixWebNewLifeUI:SetHidden(true) end
+			if mScene=="hud" or mScene=="hudui" then NLFPNewLifeUI:SetHidden(false) else NLFPNewLifeUI:SetHidden(true) end
 		end
 	end
 end
 ----------------------------------------------------------------------------------------------------
 function tny.refreshTrackedQuest()
 	if tny.isOnAvaBreak==true then return end
+	local activeQuestInfoById = {}
+	for journalIndex = 1, MAX_JOURNAL_QUESTS do
+		local questId, questIndex = rememberFestivalQuestName(journalIndex)
+		if questIndex then
+			local _,_,_,_,_,_,tracked = GetJournalQuestInfo(journalIndex)
+			activeQuestInfoById[questId] = {tracked = tracked}
+		end
+	end
 	for i = 1, #NLFeventQuests do
-		local ctrlQ = WINDOW_MANAGER:GetControlByName("PHOENIXWEB_NLFP_NewYearEvent_Quest"..i)
+		local ctrlQ = WINDOW_MANAGER:GetControlByName("NLFP_NewYearEvent_Quest"..i)
 		if not ctrlQ then return end
-		for j=1,MAX_JOURNAL_QUESTS do
-			if IsValidQuestIndex(j) then
-				local questName,_,_,_,_,_,tracked,_,_,_,_=GetJournalQuestInfo(j)
-				if questName==NLFeventQuests[i].qname then
-					if tny.svAcc.markTrackedQ and tracked then
-						ctrlQ:SetNormalFontColor( 1, 1, 0, 1) --//#FFFF00 yellow
-						ctrlQ:SetMouseOverFontColor( 1, 1, 0,.7)
-						ctrlQ:SetPressedFontColor( 1, 1, 0,.4)
-					else
-						ctrlQ:SetNormalFontColor( 1,.6, 0, 1) --//#FF9900 orange
-						ctrlQ:SetMouseOverFontColor( 1,.6, 0,.7)
-						ctrlQ:SetPressedFontColor( 1,.6, 0,.4)
-					end
-				end
+		local activeQuest = activeQuestInfoById[NLFeventQuests[i].questid]
+		if activeQuest then
+			if tny.svAcc.markTrackedQ and activeQuest.tracked then
+				ctrlQ:SetNormalFontColor( 1, 1, 0, 1) --//#FFFF00 yellow
+				ctrlQ:SetMouseOverFontColor( 1, 1, 0,.7)
+				ctrlQ:SetPressedFontColor( 1, 1, 0,.4)
+			else
+				ctrlQ:SetNormalFontColor( 1,.6, 0, 1) --//#FF9900 orange
+				ctrlQ:SetMouseOverFontColor( 1,.6, 0,.7)
+				ctrlQ:SetPressedFontColor( 1,.6, 0,.4)
 			end
 		end
 	end
@@ -1020,8 +944,8 @@ local OldLifePairingZones = {
 	{zoneId = 382, pairedQuest = 13}, --Reaper's March: The Dragon's Hoard
 	{zoneId = 103, pairedQuest = 17}, --The Rift: The Judgment of Garth
 }
-local function getOldLifePairedQuest(activeQuestInfoByName)
-	local oldLifeQuest = activeQuestInfoByName[NLFeventQuests[10].qname]
+local function getOldLifePairedQuest(activeQuestInfoById)
+	local oldLifeQuest = activeQuestInfoById[NLFeventQuests[10].questid]
 	if oldLifeQuest and oldLifeQuest.activeStepText then
 		for _, pairing in ipairs(OldLifePairingZones) do
 			local zoneName = zo_strformat("<<1>>",GetZoneNameById(pairing.zoneId))
@@ -1032,22 +956,20 @@ local function getOldLifePairedQuest(activeQuestInfoByName)
 	end
 	return nil
 end
-function tny.refreshUI(getBuff)
+function tny.refreshUI()
 	local todayReset
-	getBuff=getBuff or false
-	local activeQuestInfoByName = {}
+	local activeQuestInfoById = {}
 	for journalIndex = 1, MAX_JOURNAL_QUESTS do
-		if IsValidQuestIndex(journalIndex) then
-			local questName,_,activeStepText,_,_,_,tracked = GetJournalQuestInfo(journalIndex)
-			if questName then
-				activeQuestInfoByName[questName] = {
-					activeStepText = activeStepText,
-					tracked = tracked,
-				}
-			end
+		local questId, questIndex = rememberFestivalQuestName(journalIndex)
+		if questIndex then
+			local _,_,activeStepText,_,_,_,tracked = GetJournalQuestInfo(journalIndex)
+			activeQuestInfoById[questId] = {
+				activeStepText = activeStepText,
+				tracked = tracked,
+			}
 		end
 	end
-	local displayOrder = buildQuestDisplayOrder(getOldLifePairedQuest(activeQuestInfoByName))
+	local displayOrder = buildQuestDisplayOrder(getOldLifePairedQuest(activeQuestInfoById))
 	local displayPositionByQuest = {}
 	local displayDepthByQuest = {}
 	for displayPosition, row in ipairs(displayOrder) do
@@ -1055,11 +977,11 @@ function tny.refreshUI(getBuff)
 		displayDepthByQuest[row.questIndex] = row.depth
 	end
 	for i = 1, #NLFeventQuests do
-		local ctrlQ = WINDOW_MANAGER:GetControlByName("PHOENIXWEB_NLFP_NewYearEvent_Quest"..i)
+		local ctrlQ = WINDOW_MANAGER:GetControlByName("NLFP_NewYearEvent_Quest"..i)
 		if not ctrlQ then return end
 		local depth = displayDepthByQuest[i]
 		ctrlQ:ClearAnchors()
-		ctrlQ:SetAnchor(TOPLEFT,PhoenixWebNewLifeUIHeader,BOTTOMLEFT,10+(depth*16),(displayPositionByQuest[i]-1)*ctrlQ:GetHeight()+8)
+		ctrlQ:SetAnchor(TOPLEFT,NLFPNewLifeUIHeader,BOTTOMLEFT,10+(depth*16),(displayPositionByQuest[i]-1)*ctrlQ:GetHeight()+8)
 		
 		--Achievement-icon
 		local ico=" "
@@ -1075,7 +997,7 @@ function tny.refreshUI(getBuff)
 		end
 		
 		--Colors
-		if tny.svChr[NLFeventQuests[i].qname] and tny.svChr[NLFeventQuests[i].qname]>0 then
+		if tny.svChr[NLFeventQuests[i].questid] and tny.svChr[NLFeventQuests[i].questid]>0 then
 			if tny.srvName=="EU" then
 				local diff=zo_floor(GetDiffBetweenTimeStamps(GetTimeStamp(),1641006000)/(24*60*60))
 				todayReset=1641006000+(diff*24*60*60) --04:00 (UTC+1)
@@ -1083,7 +1005,7 @@ function tny.refreshUI(getBuff)
 				local diff=zo_floor(GetDiffBetweenTimeStamps(GetTimeStamp(),1641031200)/(24*60*60))
 				todayReset=1641031200+(diff*24*60*60) --11:00 (UTC+1)
 			end
-			if tny.svChr[NLFeventQuests[i].qname]>=todayReset then
+			if tny.svChr[NLFeventQuests[i].questid]>=todayReset then
 				ctrlQ:SetNormalFontColor(0,1,0,1) --//#66ff66=(.4,1,.4,1) //#00FF00=(0,1,0,1)
 				ctrlQ:SetMouseOverFontColor(0,1,0,0.7)
 				ctrlQ:SetPressedFontColor(0,1,0,0.4)
@@ -1102,7 +1024,7 @@ function tny.refreshUI(getBuff)
 		if i==10 then --init
 			ctrlQ:SetMouseEnabled(false) 
 		end
-		local activeQuest = activeQuestInfoByName[NLFeventQuests[i].qname]
+		local activeQuest = activeQuestInfoById[NLFeventQuests[i].questid]
 		if activeQuest then
 			if tny.svAcc.markTrackedQ and activeQuest.tracked then
 				ctrlQ:SetNormalFontColor( 1, 1, 0, 1) --//#FFFF00 yellow
@@ -1154,40 +1076,11 @@ function tny.refreshUI(getBuff)
 		local indent=depth*16
 		local myLabelWidth=ctrlQ:GetLabelControl():GetTextWidth()+25+indent
 		ctrlQ:SetWidth(myLabelWidth)
-		if myLabelWidth > PhoenixWebNewLifeUI:GetWidth() then PhoenixWebNewLifeUI:SetWidth(myLabelWidth) end
+		if myLabelWidth > NLFPNewLifeUI:GetWidth() then NLFPNewLifeUI:SetWidth(myLabelWidth) end
 	end
 
---	if getBuff==true then
---		--xp-buff icon and maybe activate
---		local ctrlB=WINDOW_MANAGER:GetControlByName("PHOENIXWEB_NLFP_NewYear_Bg")
---		if not ctrlB then return end
---		if tny.hasXpBuffEnabled() then
---			ctrlB:SetHidden(true)
---		else
---			ctrlB:SetHidden(false)
---			if tny.svAcc.useMead then zo_callLater(function() tny.drinkAndVerify() end,1000) end
---		end
---	end
 end
 ----------------------------------------------------------------------------------------------------
---function tny.onEffectChanged(eventCode,changeType,_,effectName,_,beginTime,endTime,_,iconName, _, _, _, _, _, _,abilityId)
---	local durationSeconds=(endTime-beginTime)
---	if tny.svAcc.debugLog then
---		CHAT_SYSTEM:AddMessage(string.format("|c9B30FFonEffectChanged,  changeType [|r%s|c9B30FF], abilityId [|r%s -%s|c9B30FF]|r",changeType,abilityId,effectName)) --1=GAINED 2-FADED 3-UPDATED 4-FULL_REFRESH 5=TRANSFER
---		CHAT_SYSTEM:AddMessage(string.format("|c9B30FF beginTime [|r%s|c9B30FF] - endTime [|r%s|c9B30FF]  duration [|r%s sec |c9B30FFoder|r %s min|c9B30FF]|r",GetNiceTime(beginTime),GetNiceTime(endTime),math.floor(durationSeconds),math.floor(durationSeconds/60)))
---	end
---	local ctrlB=WINDOW_MANAGER:GetControlByName("PHOENIXWEB_NLFP_NewYear_Bg")
---	if not ctrlB then CHAT_SYSTEM:AddMessage("-E- |c9B30FFonEffectChanged, WM:GetControlByName failed|r") end
---	--xp-buff
---	if durationSeconds < 1 then
---		if ctrlB then ctrlB:SetHidden(false) end
---		if tny.svAcc.useMead then --auto drink
---			zo_callLater(function() tny.drinkAndVerify() end,1000)
---		end
---	else
---		if ctrlB then ctrlB:SetHidden(true) end
---	end
---end
 ----------------------------------------------------------------------------------------------------
 function tny.closeNewLifeQuestChatter()
 	EVENT_MANAGER:UnregisterForEvent(tny.name, EVENT_CONVERSATION_UPDATED)
@@ -1202,14 +1095,12 @@ end
 ----------------------------------------------------------------------------------------------------
 function tny.onQuestCompleteDialog(eventCode,journalQuestIndex)
 	local isNewLifeDaily=false
-	if IsValidQuestIndex(journalQuestIndex) then
-		local completedQuestName=GetJournalQuestName(journalQuestIndex)
-		for i=11,#NLFeventQuests do
-			if completedQuestName==NLFeventQuests[i].qname then
-				isNewLifeDaily=true
-				break
-			end
-		end
+	local questIndex = getFestivalQuestIndex(journalQuestIndex)
+	if questIndex then
+		local questId = GetJournalQuestId(journalQuestIndex)
+		local questName = GetJournalQuestName(journalQuestIndex)
+		if questName then tny.questIdByName[questName] = questId end
+		isNewLifeDaily = questIndex >= 11
 	end
 	if tny.svAcc.debugLog then CHAT_SYSTEM:AddMessage(tny.cl_blu:Colorize("CompleteQuest")) end
 	CompleteQuest()
@@ -1232,13 +1123,13 @@ function tny.ConversationUpdated(eventCode,bodyText,optionCount)
 	if tny.svAcc.debugLog then CHAT_SYSTEM:AddMessage("optionCount="..tostring(optionCount)..",  optionString="..tostring(optionString)..",  optionType="..tostring(optionType)) end
 	if tostring(optionType)=="102" and TipOrKill[tostring(optionString)] then
 		if tny.svAcc.tipOrKill=="tip" then
-			CHAT_SYSTEM:AddMessage(string.format("|c9B30FF[NLF]|r %s...",GetString(aPHOENIXWEB_NLFP_INGAME_GRAHTINFO_DONATE)))
+			CHAT_SYSTEM:AddMessage(string.format("|c9B30FF[NLF]|r %s...",GetString(aNLFP_INGAME_GRAHTINFO_DONATE)))
 			SelectChatterOption(1)
 		elseif tny.svAcc.tipOrKill=="kill" then
-			CHAT_SYSTEM:AddMessage(string.format("|c9B30FF[NLF]|r %s...",GetString(aPHOENIXWEB_NLFP_INGAME_GRAHTINFO_KILL)))
+			CHAT_SYSTEM:AddMessage(string.format("|c9B30FF[NLF]|r %s...",GetString(aNLFP_INGAME_GRAHTINFO_KILL)))
 			INTERACTION:CloseChatter()
 		else
-			CHAT_SYSTEM:AddMessage(string.format("|c9B30FF[NLF]|r %s...",GetString(aPHOENIXWEB_NLFP_INGAME_GRAHTINFO_ASK)))
+			CHAT_SYSTEM:AddMessage(string.format("|c9B30FF[NLF]|r %s...",GetString(aNLFP_INGAME_GRAHTINFO_ASK)))
 			--ask me each time: do nothing
 		end
 	else
@@ -1255,8 +1146,6 @@ function tny.onChatterBegin(eventCode,optionCount)
 
 	--MODIFIED HOFTS AWESOME SCRIPTS FOR HERE (1st=NPC, 2nd=OfferedQuest)
 	--Usage: copy to ingame chat while having the specific dialog to the NPC open 
-	-- /script local _,name=GetGameCameraInteractableActionInfo() StartChatInput(zo_strformat("NPCname==\""..tostring(name).."\" or	--<<1>>,", GetUnitZone('player')))
-	-- /script local quoff=select(2,GetOfferedQuestInfo()) StartChatInput("[\""..quoff.."\"]=true,")
 	
 	-- Event-Writs
 	if tostring(NPCname)=="nil" and tostring(optionType)=="4000" and (COOK[tostring(optionString)] or WOOD[tostring(optionString)] or CLOTH[tostring(optionString)] or FORGE[tostring(optionString)]) then
@@ -1351,26 +1240,22 @@ function tny.onChatterBegin(eventCode,optionCount)
 		SelectChatterOption(1)
 
 	end	
-	-- /script SelectChatterOption(1)
 end
 ----------------------------------------------------------------------------------------------------
 function tny.onQuestAdded(eventCode,journalIndex,questName,objectiveName)
 	--jetzt ists a scho wurscht
-	for i=1,#NLFeventQuests do
-		if questName==NLFeventQuests[i].qname then
-			if i==1 and IsCollectibleUnlocked(GetCollectibleIdForHouse(3))==true then --Stonefalls
-				ZO_Alert(UI_ALERT_CATEGORY_ALERT,SOUNDS.POSITIVE_CLICK,"|cffff00Info - house is nearby at SECOND quest position (3/4)|r")
-				break
-			elseif i==3 and IsCollectibleUnlocked(GetCollectibleIdForHouse(4))==true then --Auridon
-				ZO_Alert(UI_ALERT_CATEGORY_ALERT,SOUNDS.POSITIVE_CLICK,"|cffff00Info - house is nearby at quest position|r")
-				break
-			elseif i==6 and IsCollectibleUnlocked(GetCollectibleIdForHouse(29))==true then --Eastmarch
-				ZO_Alert(UI_ALERT_CATEGORY_ALERT,SOUNDS.POSITIVE_CLICK,"|cffff00Info - house is nearby at FIRST quest position (1/3)|r")
-				break
-			elseif i==7 and IsCollectibleUnlocked(GetCollectibleIdForHouse(23))==true then --ReapersMarch
-				ZO_Alert(UI_ALERT_CATEGORY_ALERT,SOUNDS.POSITIVE_CLICK,"|cffff00Info - house is somewhere at quest position|r")
-				break
-			end
+	local questIndex = getFestivalQuestIndex(journalIndex)
+	if questIndex then
+		local questId = GetJournalQuestId(journalIndex)
+		if questName then tny.questIdByName[questName] = questId end
+		if questIndex==1 and IsCollectibleUnlocked(GetCollectibleIdForHouse(3))==true then --Stonefalls
+			ZO_Alert(UI_ALERT_CATEGORY_ALERT,SOUNDS.POSITIVE_CLICK,"|cffff00Info - house is nearby at SECOND quest position (3/4)|r")
+		elseif questIndex==3 and IsCollectibleUnlocked(GetCollectibleIdForHouse(4))==true then --Auridon
+			ZO_Alert(UI_ALERT_CATEGORY_ALERT,SOUNDS.POSITIVE_CLICK,"|cffff00Info - house is nearby at quest position|r")
+		elseif questIndex==6 and IsCollectibleUnlocked(GetCollectibleIdForHouse(29))==true then --Eastmarch
+			ZO_Alert(UI_ALERT_CATEGORY_ALERT,SOUNDS.POSITIVE_CLICK,"|cffff00Info - house is nearby at FIRST quest position (1/3)|r")
+		elseif questIndex==7 and IsCollectibleUnlocked(GetCollectibleIdForHouse(23))==true then --ReapersMarch
+			ZO_Alert(UI_ALERT_CATEGORY_ALERT,SOUNDS.POSITIVE_CLICK,"|cffff00Info - house is somewhere at quest position|r")
 		end
 	end
 	tny.refreshUI()
@@ -1378,11 +1263,10 @@ end
 ----------------------------------------------------------------------------------------------------
 function tny.onQuestComplete(eventCode,questName,level,previousExperience,currentExperience,championPoints,questType,instanceDisplayType)
 	if questType==QUEST_TYPE_HOLIDAY_EVENT then
-		for i=1, #NLFeventQuests do
-			if NLFeventQuests[i].qname==questName then 
-				tny.svChr[questName]=GetTimeStamp() 
-				tny.refreshUI()
-			end
+		local questId = questName and tny.questIdByName[questName]
+		if questId then
+			tny.svChr[questId] = GetTimeStamp()
+			tny.refreshUI()
 		end
 	end
 end
@@ -1390,7 +1274,6 @@ end
 function tny.onInventorySingleSlotUpdate(eventCode,bagId,slotId,isNew)
 	if not isNew then return end
 	if IsUnderArrest() then return end
-	--if IsItemJunk(bagId, slotId) then return end
 	local itemLink=GetItemLink(bagId,slotId)
 	local itemId=select(4,ZO_LinkHandler_ParseLink(itemLink))
 	--white junk
@@ -1405,7 +1288,7 @@ function tny.onInventorySingleSlotUpdate(eventCode,bagId,slotId,isNew)
 				SetItemIsJunk(bagId,slotId,true)
 				if tny.svAcc.chatMarkJunk or tny.svAcc.debugLog then
 					CHAT_SYSTEM:AddMessage(string.format("|c666666[NLF]|r %s: |cFFFFFF%s|rx%s|cFFFFFF[%s]|r",
-						GetString(aPHOENIXWEB_NLFP_INGAME_MARKJUNK), stackCnt, zo_iconFormat(GetItemLinkIcon(itemLink),24,24), itemLink))
+						GetString(aNLFP_INGAME_MARKJUNK), stackCnt, zo_iconFormat(GetItemLinkIcon(itemLink),24,24), itemLink))
 				end
 				return
 			elseif tny.svAcc.deleteJunk==true then
@@ -1413,7 +1296,7 @@ function tny.onInventorySingleSlotUpdate(eventCode,bagId,slotId,isNew)
 				DestroyItem(bagId,slotId)
 				if tny.svAcc.chatDelJunk or tny.svAcc.debugLog then
 					CHAT_SYSTEM:AddMessage(string.format("|c666666[NLF]|r %s: |cFFFFFF%s|rx%s|cFFFFFF[%s]|r",
-						GetString(aPHOENIXWEB_NLFP_INGAME_DELJUNK), stackCnt, zo_iconFormat(GetItemLinkIcon(itemLink),24,24), itemLink))
+						GetString(aNLFP_INGAME_DELJUNK), stackCnt, zo_iconFormat(GetItemLinkIcon(itemLink),24,24), itemLink))
 				end
 				return
 			end	
@@ -1433,7 +1316,7 @@ function tny.onInventorySingleSlotUpdate(eventCode,bagId,slotId,isNew)
 		local stackCnt,_=GetSlotStackSize(BAG_BACKPACK,slotId)
 		DestroyItem(bagId,slotId)
 		if tny.svAcc.chatDelRunes then
-			CHAT_SYSTEM:AddMessage(string.format("|c666666[NLF]|r %s: |cFFFFFF%s|rx%s|cFFFFFF[%s]|r",GetString(aPHOENIXWEB_NLFP_INGAME_DELJUNK), stackCnt, zo_iconFormat(GetItemLinkIcon(itemLink),24,24), itemLink))
+			CHAT_SYSTEM:AddMessage(string.format("|c666666[NLF]|r %s: |cFFFFFF%s|rx%s|cFFFFFF[%s]|r",GetString(aNLFP_INGAME_DELJUNK), stackCnt, zo_iconFormat(GetItemLinkIcon(itemLink),24,24), itemLink))
 		end
 		return
 	end
@@ -1453,7 +1336,7 @@ function tny.onInventorySingleSlotUpdate(eventCode,bagId,slotId,isNew)
 		local stackCnt,_=GetSlotStackSize(BAG_BACKPACK,slotId)
 		DestroyItem(bagId,slotId)
 		if tny.svAcc.chatDelRunes then
-			CHAT_SYSTEM:AddMessage(string.format("|c666666[NLF]|r %s: |cFFFFFF%s|rx%s|cFFFFFF[%s]|r",GetString(aPHOENIXWEB_NLFP_INGAME_DELJUNK), stackCnt, zo_iconFormat(GetItemLinkIcon(itemLink),24,24), itemLink))
+			CHAT_SYSTEM:AddMessage(string.format("|c666666[NLF]|r %s: |cFFFFFF%s|rx%s|cFFFFFF[%s]|r",GetString(aNLFP_INGAME_DELJUNK), stackCnt, zo_iconFormat(GetItemLinkIcon(itemLink),24,24), itemLink))
 		end
 		return
 	end
@@ -1463,7 +1346,6 @@ end
 ----------------------------------------------------------------------------------------------------
 local function onStoreInventory(eventCode,bagId,slotIndex,isNewItem)
 	local myCol="9B30FF"
-	--d(string.format("onStoreInventory;  eventCode=%s  bagId=%s  slotIndex=%s",eventCode,bagId,slotIndex))
 	if (bagId==BAG_BACKPACK) then
 		--CHECK RECEIVED
 		if eventCode~=0 and slotIndex~=0 then --would be first run
@@ -1471,13 +1353,11 @@ local function onStoreInventory(eventCode,bagId,slotIndex,isNewItem)
 			local _itemLink=GetItemLink(bagId,slotIndex)
 			local _itemId=GetItemLinkItemId(_itemLink)
 			if not(_itemId==tny.waitForInvItem) then 
-				--d("|cff0000 not the expected one: |r".._itemId.."/"..tny.waitForInvItem) 
 				return 
 			end
 			--check that we have the expected quantity
 			local _quantity=GetSlotStackSize(bagId,slotIndex)
 			if not(_quantity==tny.waitForInvQuan) then 
-				--d("|cff0000 not the expected qty: |r".._quantity.."/"..tny.waitForInvQuan) 
 			end
 		end
 		--SEND NEXT
@@ -1487,7 +1367,6 @@ local function onStoreInventory(eventCode,bagId,slotIndex,isNewItem)
 			if tny.GETFROMBANK[i].bagId~=0 and tny.GETFROMBANK[i].slotIdx~=0 and GetSlotStackSize(tny.GETFROMBANK[i].bagId,tny.GETFROMBANK[i].slotIdx)>0 then
 				local invCnt,bankCnt,crftBagCnt=GetItemLinkStacks(tny.GETFROMBANK[i].link) --leider haben craftgear-items IMMER 0
 				if invCnt<tny.GETFROMBANK[i].cnt then --nur items moven, von denen mir was fehlt im Inv
-					--d(string.format("%s - %s / %s",tny.GETFROMBANK[i].link,invCnt,tny.GETFROMBANK[i].cnt))
 					local bag=tny.GETFROMBANK[i].bagId
 					local slot=tny.GETFROMBANK[i].slotIdx
 					local cnt=invCnt>0 and tny.GETFROMBANK[i].cnt-invCnt or tny.GETFROMBANK[i].cnt
@@ -1495,22 +1374,18 @@ local function onStoreInventory(eventCode,bagId,slotIndex,isNewItem)
 					cnt=cnt>maxcnt and maxcnt or cnt
 					local itemLink=GetItemLink(bag,slot)
 					local itemId=GetItemLinkItemId(itemLink)
-					--local uniqueIdString=Id64ToString(GetItemUniqueId(bag,slot))
-					--d("itemLink2="..itemLink..";  bag="..bag.."  slot="..slot)
 					tny.waitForInvItem=itemId
 					tny.waitForInvQuan=cnt
 					tny.GETFROMBANK[i].bagId=0   --reset damit im nächsten Loop nicht das gleiche Item wieder probiert wird
 					tny.GETFROMBANK[i].slotIdx=0 --reset damit im nächsten Loop nicht das gleiche Item wieder probiert wird
 					foundNext=true
 					if not tny.isRegGetInv then
-						EVENT_MANAGER:RegisterForEvent("PhoenixWebNLFPStoreInv",EVENT_INVENTORY_SINGLE_SLOT_UPDATE,onStoreInventory)
-						EVENT_MANAGER:AddFilterForEvent("PhoenixWebNLFPStoreInv",EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_BAG_ID,BAG_BACKPACK)
+						EVENT_MANAGER:RegisterForEvent("NLFPStoreInv",EVENT_INVENTORY_SINGLE_SLOT_UPDATE,onStoreInventory)
+						EVENT_MANAGER:AddFilterForEvent("NLFPStoreInv",EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_BAG_ID,BAG_BACKPACK)
 						tny.isRegGetInv=true
 					end
 					local emptySlot=FindFirstEmptySlotInBag(BAG_BACKPACK)
-					--d(string.format("move bagFrom=%s  slotFrom=%s  bagTo=%s   slotTo=%s  cnt=%s",bag,slot,BAG_BACKPACK,emptySlot,cnt))
 					CallSecureProtected("RequestMoveItem",bag,slot,BAG_BACKPACK,emptySlot,cnt)
-					--CHAT_SYSTEM:AddMessage(string.format("|c666666[NewLifeFestival]|r    -%sx [%s] |c9B30FFpicked|r",tostring(cnt),tostring(itemLink)))
 					tny.closeBanker=true
 					break
 				end
@@ -1527,12 +1402,12 @@ local function onStoreInventory(eventCode,bagId,slotIndex,isNewItem)
 			local invCnt,bankCnt,crftBagCnt=GetItemLinkStacks("|H1:item:100395:27:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h")
 			myCol=invCnt>0 and "66ff66" or "ff6666"
 			CHAT_SYSTEM:AddMessage("    |H1:item:100395:27:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h : |c"..myCol..invCnt.." / "..bankCnt.."|r")
-			EVENT_MANAGER:UnregisterForEvent("PhoenixWebNLFPStoreInv",EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+			EVENT_MANAGER:UnregisterForEvent("NLFPStoreInv",EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
 			tny.isRegGetInv=false
 			StackBag(BAG_BACKPACK)
 			StackBag(BAG_BANK)
 			StackBag(BAG_SUBSCRIBER_BANK)
-			CHAT_SYSTEM:AddMessage(string.format("|c9B30FF[NLF]|r %s",GetString(aPHOENIXWEB_NLFP_INGAME_FISHTAKEN)))
+			CHAT_SYSTEM:AddMessage(string.format("|c9B30FF[NLF]|r %s",GetString(aNLFP_INGAME_FISHTAKEN)))
 			if tny.closeBanker and tny.svAcc.closeBanker then
 				local function recursiveCall() 
 					zo_callLater(function() 
@@ -1555,13 +1430,9 @@ function tny.onOpenBank(event,bagId)
 	
 	for j=1,MAX_JOURNAL_QUESTS do
 		if IsValidQuestIndex(j) then
-			local questName,_,_,_,_,_,tracked,_,_,_,_=GetJournalQuestInfo(j)
-			if questName==NLFeventQuests[2].qname then
-			--if questName=="Mahlstrom-Arena" then --test outside of event
-				--CHAT_SYSTEM:AddMessage(string.format("|c666666[NewLifeFestival]|r|c9B30FF > moving list to inventory...|r"))
+			if GetJournalQuestId(j)==NLFeventQuests[2].questid then
 				local bag=SHARED_INVENTORY:GenerateFullSlotData(nil,BAG_BANK,BAG_SUBSCRIBER_BANK)
 				for i=1,#tny.GETFROMBANK do
-					--d(tny.GETFROMBANK[i].link)
 					tny.GETFROMBANK[i].bagId=0
 					tny.GETFROMBANK[i].slotIdx=0
 					for j,data in pairs(bag) do 
@@ -1582,8 +1453,7 @@ function tny.onOpenBank(event,bagId)
 end
 ----------------------------------------------------------------------------------------------------
 function tny.onCloseBank()
-	--EVENT_MANAGER:UnregisterForEvent("Tim99PreStoreBank",EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
-	EVENT_MANAGER:UnregisterForEvent("PhoenixWebNLFPStoreInv",EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+	EVENT_MANAGER:UnregisterForEvent("NLFPStoreInv",EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
 end
 ----------------------------------------------------------------------------------------------------
 ----------------------------------------------------------------------------------------------------
@@ -1591,27 +1461,19 @@ function tny.onFastTravelInteraction(event,nodeIndex)
 	if IsShiftKeyDown() then return end
 	for journIdx=1,MAX_JOURNAL_QUESTS do
 		if IsValidQuestIndex(journIdx) then
-			local questName,_,activeStepText,_,activeStepTrackerOverrideText,completed,tracked,_,_,questType,_=GetJournalQuestInfo(journIdx)
+			local questName,_,_,_,_,_,tracked,_,_,questType,_=GetJournalQuestInfo(journIdx)
 			if questType==QUEST_TYPE_HOLIDAY_EVENT and tracked==true then
+				local questIndex = getFestivalQuestIndex(journIdx)
 				if Startquest[questName] then	--Startquest
 					local known,name,_,_,icon=GetFastTravelNodeInfo(89)
 					if known and tny.svAcc.chatTravelInfo then CHAT_SYSTEM:AddMessage(string.format("|c9B30FF[NLF] port:|r%s%s",zo_iconFormat(icon,24,24),zo_strformat("<<1>>",name))) end
 					FastTravelToNode(89)
 					return
 				end
-				for j=1,#NLFeventQuests do
-					if questName==NLFeventQuests[j].qname then
+				if questIndex then
+					local j = questIndex
 						for stepIdx=1,GetJournalQuestNumSteps(journIdx) do
 							local stepText,_,_,trackerOverrideText,numConditions=GetJournalQuestStepInfo(journIdx,stepIdx)
-							
-							--if GetDisplayName()=="@tïm'99" then
-							--	if stepText==activeStepText and trackerOverrideText==activeStepTrackerOverrideText then
-							--		d("|c00ff00wäre gutgegangen|r")
-							--	else
-							--		d("|cff0000wäre schiefgegangen!!!|r")
-							--	end
-							--end
-							
 							local questText=(trackerOverrideText==nil or trackerOverrideText=="") and stepText or trackerOverrideText
 							if tny.svAcc.debugLog then CHAT_SYSTEM:AddMessage(string.format("|c0000ff questText =|r %s",tostring(questText))) end
 							local shrineArr=(j==10) and destOld or destOrg
@@ -1631,6 +1493,19 @@ function tny.onFastTravelInteraction(event,nodeIndex)
 								end
 							end
 						end
+						if NLFeventQuests[j].fastTravelByQuestLocation then
+							local travelIdx=getNearestKnownWayshrineForQuest(journIdx)
+							if travelIdx then
+								local _,name,_,_,icon=GetFastTravelNodeInfo(travelIdx)
+								if tny.svAcc.chatTravelInfo then
+									CHAT_SYSTEM:AddMessage(string.format("|c9B30FF[NLF] port:|r%s%s",zo_iconFormat(icon,24,24),zo_strformat("<<1>>",name)))
+								end
+								FastTravelToNode(travelIdx)
+								return
+							elseif tny.svAcc.debugLog then
+								CHAT_SYSTEM:AddMessage("|c9B30FF[NLF] no discovered wayshrine for the current quest objective|r")
+							end
+						end
 						if NLFeventQuests[j].fastTravelFallback then
 							local travelIdx=NLFeventQuests[j].fastTravel
 							local known,name,_,_,icon=GetFastTravelNodeInfo(travelIdx)
@@ -1647,7 +1522,6 @@ function tny.onFastTravelInteraction(event,nodeIndex)
 							end
 						end
 						return
-					end
 				end
 			end
 		end
@@ -1655,27 +1529,23 @@ function tny.onFastTravelInteraction(event,nodeIndex)
 end
 ----------------------------------------------------------------------------------------------------
 function tny.initUI()
-	--phoenixWeb_NewLifeFestivalPlus.fragment = ZO_FadeSceneFragment:New(PhoenixWebNewLifeUI, true, 0)
-	--HUD_SCENE:AddFragment(phoenixWeb_NewLifeFestivalPlus.fragment)
-    --HUD_UI_SCENE:AddFragment(phoenixWeb_NewLifeFestivalPlus.fragment)
-	PhoenixWebNewLifeUI:ClearAnchors();
-	PhoenixWebNewLifeUI:SetAnchor(tny.svAcc.anchor[1],PhoenixWebNewLifeUI.parent,tny.svAcc.anchor[2],tny.svAcc.anchor[3],tny.svAcc.anchor[4])
-	PhoenixWebNewLifeUI:GetNamedChild("Header"):SetText(GetString(aPHOENIXWEB_NLFP_MENU_TITLE))
+	NLFPNewLifeUI:ClearAnchors();
+	NLFPNewLifeUI:SetAnchor(tny.svAcc.anchor[1],NLFPNewLifeUI.parent,tny.svAcc.anchor[2],tny.svAcc.anchor[3],tny.svAcc.anchor[4])
+	NLFPNewLifeUI:GetNamedChild("Header"):SetText(GetString(aNLFP_MENU_TITLE))
 	local h = 0
 	--questlabels
 	for displayPosition = 1, #NLFeventQuestDisplayOrder do
 		local row = NLFeventQuestDisplayOrder[displayPosition]
 		local i = row.questIndex
-		local ctrl = WINDOW_MANAGER:CreateControl("PHOENIXWEB_NLFP_NewYearEvent_Quest"..i,PhoenixWebNewLifeUI,CT_BUTTON)
+		local ctrl = WINDOW_MANAGER:CreateControl("NLFP_NewYearEvent_Quest"..i,NLFPNewLifeUI,CT_BUTTON)
 		ctrl:SetHeight(26)
 		local indent = row.depth*16
 		ctrl:ClearAnchors()
-		ctrl:SetAnchor(TOPLEFT,PhoenixWebNewLifeUIHeader,BOTTOMLEFT,10+indent,(displayPosition-1)*ctrl:GetHeight()+8)
+		ctrl:SetAnchor(TOPLEFT,NLFPNewLifeUIHeader,BOTTOMLEFT,10+indent,(displayPosition-1)*ctrl:GetHeight()+8)
 		ctrl:SetText(NLFeventQuests[i].qname)
 		ctrl:SetFont("$(MEDIUM_FONT)|14|soft-shadow-thin")
 		ctrl:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 		ctrl:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
-		--ctrl:SetHandler('OnMouseDown',function(self,button) d(tostring(button)) end)	
 		if NLFeventQuests[i].locations==0 then
 			ctrl:SetMouseEnabled(false)
 		else
@@ -1691,60 +1561,60 @@ function tny.initUI()
 			ctrl:SetClickSound(SOUNDS.DIALOG_ACCEPT)
 			local questIndex=i
 			if questIndex==11 then
-				ctrl:SetHandler("OnClicked",function() PhoenixWeb_NLFP_PortToSnowballHouse() end)
+				ctrl:SetHandler("OnClicked",function() tny.portToSnowballHouse() end)
 			else
-				ctrl:SetHandler("OnClicked",function(self,button) tny.portToNearestWayshrine(NLFeventQuests[questIndex].fastTravel,button) end)
+				ctrl:SetHandler("OnClicked",function(self,button)
+					local questData=NLFeventQuests[questIndex]
+					if questData.fastTravelByQuestLocation then
+						for journalIndex=1,MAX_JOURNAL_QUESTS do
+							if IsValidQuestIndex(journalIndex) and GetJournalQuestId(journalIndex)==questData.questid then
+								local nodeIndex=getNearestKnownWayshrineForQuest(journalIndex)
+								if nodeIndex then
+									tny.portToNearestWayshrine(nodeIndex,button)
+								elseif questData.fastTravelFallback then
+									tny.portToNearestWayshrine(questData.fastTravel,button)
+								elseif tny.svAcc.debugLog then
+									CHAT_SYSTEM:AddMessage("|c9B30FF[NLF] no discovered wayshrine for the current quest objective|r")
+								end
+								return
+							end
+						end
+					end
+					tny.portToNearestWayshrine(questData.fastTravel,button)
+				end)
 			end
 		end
 		h = h + ctrl:GetHeight()
 	end
---	--mead-mug
---	local button=WINDOW_MANAGER:CreateControl("PHOENIXWEB_NLFP_NewYear_Mug",PhoenixWebNewLifeUI,CT_BUTTON)
---	button:SetDimensions(36,36)
---	button:SetAnchor(TOPRIGHT,PhoenixWebNewLifeUI,TOPRIGHT,0,0)
---	button:SetNormalTexture("/esoui/art/icons/housing_gen_inc_mugwood001.dds")
---	button:SetClickSound(SOUNDS.TELVAR_GAINED)
---	button:SetHandler("OnMouseEnter",function(button) ZO_Tooltips_ShowTextTooltip(button,BOTTOM,GetString(aPHOENIXWEB_NLFP_INGAME_USEMUGNOW)) end)
---	button:SetHandler("OnMouseExit",function(button) ZO_Tooltips_HideTextTooltip() end)
---	button:SetHandler("OnClicked",function(...) tny.drinkAndVerify() end)
---	--mead-mug background
---	local button=WINDOW_MANAGER:CreateControl("PHOENIXWEB_NLFP_NewYear_Bg",PhoenixWebNewLifeUI,CT_BUTTON)
---	button:SetDimensions(110,100)
---	button:SetAnchor(TOPRIGHT,PhoenixWebNewLifeUI,TOPRIGHT,35,-33)
---	button:SetNormalTexture("/esoui/art/crafting/burst_gold.dds")
---	button:SetVerticalAlignment(TEXT_ALIGN_CENTER)
---	button:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
---	button:SetDrawLayer(0)
---	button:SetHidden(true)
 	--port to breda -house
-	local button=WINDOW_MANAGER:CreateControl("PHOENIXWEB_NLFP_NewYear_JumpToBreda1",PhoenixWebNewLifeUI,CT_BUTTON)
+	local button=WINDOW_MANAGER:CreateControl("NLFP_NewYear_JumpToBreda1",NLFPNewLifeUI,CT_BUTTON)
 	button:SetDimensions(32,32)
-	button:SetAnchor(TOPLEFT,PhoenixWebNewLifeUI,TOPLEFT,-4,-4)
+	button:SetAnchor(TOPLEFT,NLFPNewLifeUI,TOPLEFT,-4,-4)
 	button:SetNormalTexture("/esoui/art/login/authentication_trusted_up.dds")
 	button:SetPressedTexture("/esoui/art/login/authentication_trusted_down.dds")
 	button:SetMouseOverTexture("/esoui/art/login/authentication_trusted_over.dds")
 	button:SetClickSound(SOUNDS.DIALOG_ACCEPT)
 	button:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-	button:SetHandler("OnMouseEnter",function(button) ZO_Tooltips_ShowTextTooltip(button,BOTTOM,GetString(aPHOENIXWEB_NLFP_INGAME_JUMPBREDAHOUSE)) end)
+	button:SetHandler("OnMouseEnter",function(button) ZO_Tooltips_ShowTextTooltip(button,BOTTOM,GetString(aNLFP_INGAME_JUMPBREDAHOUSE)) end)
 	button:SetHandler("OnMouseExit",function(button) ZO_Tooltips_HideTextTooltip() end)
-	button:SetHandler("OnClicked",function(...)	PhoenixWeb_NLFP_PortToSnowballHouse() end)
+	button:SetHandler("OnClicked",function(...)	tny.portToSnowballHouse() end)
 	--port to breda -wayshrine
-	local button=WINDOW_MANAGER:CreateControl("PHOENIXWEB_NLFP_NewYear_JumpToBreda2",PhoenixWebNewLifeUI,CT_BUTTON)
+	local button=WINDOW_MANAGER:CreateControl("NLFP_NewYear_JumpToBreda2",NLFPNewLifeUI,CT_BUTTON)
 	button:SetDimensions(38,32)
-	button:SetAnchor(TOPLEFT,PHOENIXWEB_NLFP_NewYear_JumpToBreda1,TOPRIGHT,-15,0)
+	button:SetAnchor(TOPLEFT,NLFP_NewYear_JumpToBreda1,TOPRIGHT,-15,0)
 	button:SetNormalTexture("/NewLifeFestivalPlus/icon/wayshrine_up.dds")
 	button:SetPressedTexture("/NewLifeFestivalPlus/icon/wayshrine_down.dds")
 	button:SetMouseOverTexture("/NewLifeFestivalPlus/icon/wayshrine_over.dds")
 	button:SetClickSound(SOUNDS.DIALOG_ACCEPT)
 	button:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-	button:SetHandler("OnMouseEnter",function(button) ZO_Tooltips_ShowTextTooltip(button,BOTTOM,GetString(aPHOENIXWEB_NLFP_INGAME_JUMPBREDAWS)) end)
+	button:SetHandler("OnMouseEnter",function(button) ZO_Tooltips_ShowTextTooltip(button,BOTTOM,GetString(aNLFP_INGAME_JUMPBREDAWS)) end)
 	button:SetHandler("OnMouseExit",function(button) ZO_Tooltips_HideTextTooltip() end)
 	button:SetHandler("OnClicked",function(...)	FastTravelToNode(89) end)
 	if tny.svAcc.showShrine==false then button:SetHidden(true) end
 	--main window
-	PhoenixWebNewLifeUI:SetHeight(h+18+PhoenixWebNewLifeUIHeader:GetHeight())
-	PhoenixWebNewLifeUI:SetAlpha(1)
-	PhoenixWebNewLifeUI:SetHidden(tny.svAcc.isHidden)
+	NLFPNewLifeUI:SetHeight(h+18+NLFPNewLifeUIHeader:GetHeight())
+	NLFPNewLifeUI:SetAlpha(1)
+	NLFPNewLifeUI:SetHidden(tny.svAcc.isHidden)
 end
 ----------------------------------------------------------------------------------------------------
 function tny.onPlayerActivated()
@@ -1752,7 +1622,7 @@ function tny.onPlayerActivated()
 	if tny.firstCall==true then
 		tny.firstCall=false
 		--Load data (colors, icon)
-		tny.refreshUI(true)
+		tny.refreshUI()
 		--handle visibility
 		SCENE_MANAGER:RegisterCallback("SceneStateChanged",tny.onSceneChangeAll)
 		--Skip Questdialoges
@@ -1780,20 +1650,6 @@ function tny.onPlayerActivated()
 			EVENT_MANAGER:RegisterForEvent(tny.name,EVENT_OPEN_BANK,tny.onOpenBank)
 			EVENT_MANAGER:RegisterForEvent(tny.name,EVENT_CLOSE_BANK,tny.onCloseBank)
 		end
-		--watch for XP buff but dont push it-just try once then fuck it
---		EVENT_MANAGER:RegisterForEvent(tny.name.."91449",EVENT_EFFECT_CHANGED,tny.onEffectChanged)
---			EVENT_MANAGER:AddFilterForEvent(tny.name.."91449",EVENT_EFFECT_CHANGED,REGISTER_FILTER_ABILITY_ID,91449)
---			EVENT_MANAGER:AddFilterForEvent(tny.name.."91449",EVENT_EFFECT_CHANGED,REGISTER_FILTER_UNIT_TAG_PREFIX, "player")
---			EVENT_MANAGER:AddFilterForEvent(tny.name.."91449",EVENT_EFFECT_CHANGED,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
---		EVENT_MANAGER:RegisterForEvent(tny.name.."86075",EVENT_EFFECT_CHANGED,tny.onEffectChanged)
---			EVENT_MANAGER:AddFilterForEvent(tny.name.."86075",EVENT_EFFECT_CHANGED,REGISTER_FILTER_ABILITY_ID,86075)
---			EVENT_MANAGER:AddFilterForEvent(tny.name.."86075",EVENT_EFFECT_CHANGED,REGISTER_FILTER_UNIT_TAG_PREFIX, "player")
---			EVENT_MANAGER:AddFilterForEvent(tny.name.."86075",EVENT_EFFECT_CHANGED,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
-		--if me then always drink at first login, just to refresh (guess noone else really wants this lol)
---		local displayName=GetDisplayName()
---		if displayName=="@tïm'99" or displayName=="@dmin666" or displayName=="@bofh666" or displayName=="@wu666" then
---			if tny.svAcc.useMead then tny.drinkAndVerify() end
---		end
 		--switch on "automatic quest tracking" - this addon makes no sense otherwise
 		if tny.svAcc.autoTrackQ==true then
 			if tostring(GetSetting(SETTING_TYPE_UI,UI_SETTING_AUTOMATIC_QUEST_TRACKING))~=tostring(1) then
@@ -1805,20 +1661,15 @@ function tny.onPlayerActivated()
 	--each loading screen
 	if IsPlayerInAvAWorld() or IsInImperialCity() or IsActiveWorldBattleground() then
 		tny.isOnAvaBreak=true
-		PhoenixWebNewLifeUI:SetHidden(true)
+		NLFPNewLifeUI:SetHidden(true)
 	else
 		local justReturnedFromAva=tny.isOnAvaBreak
 		tny.isOnAvaBreak = false
 		if justReturnedFromAva==true then
 			if tny.svAcc.isHidden==false then
-				PhoenixWebNewLifeUI:SetHidden(false)
-				tny.refreshUI(true)
+				NLFPNewLifeUI:SetHidden(false)
+				tny.refreshUI()
 			end
-			--if tny.svAcc.useMead==true and not tny.hasXpBuffEnabled() then tny.drinkAndVerify() end
-		
-		else
-			--if buff run out during loading screen we never get the event 
-			--if tny.svAcc.isHidden==false then tny.refreshXPBuffLabel() end
 		end
 	end
 end
@@ -1827,14 +1678,8 @@ function tny.addonLoaded(event, addonName)
 	if addonName~=tny.name then return end
 	EVENT_MANAGER:UnregisterForEvent(tny.name,EVENT_ADD_ON_LOADED)
 
-	--Leave right away, if event is not running (first and last day it shows all day, even if event not (yet/any more) running)
-	--i'm totally fine with that to not need messing around with MEZ, UTC, CET, GMT, FML...)
-	local startDate=os.time{year=tny.EVENT_START_YEAR, month=tny.EVENT_START_MONTH, day=tny.EVENT_START_DAY, hour=0, min=0, sec=0, false}
-	local endsDate=os.time{year=tny.EVENT_END_YEAR, month=tny.EVENT_END_MONTH, day=tny.EVENT_END_DAY+1, hour=0, min=0, sec=0, false}
-	--if not (os.time() > startDate and os.time() < endsDate) then PhoenixWebNewLifeUI:SetHidden(true) return end
-
 	--SavedVariabes (Acc=Settings, Char=QuestCompletion)
-	tny.svChr=ZO_SavedVars:NewCharacterNameSettings("NewLifeFestivalPlusSettings",1,nil,tny.svDefChr,GetWorldName())
+	tny.svChr=ZO_SavedVars:NewCharacterIdSettings("NewLifeFestivalPlusSettings",1,nil,tny.svDefChr,GetWorldName())
 	tny.svAcc=ZO_SavedVars:NewAccountWide("NewLifeFestivalPlusSettings",1,nil,tny.svDefAcc,GetWorldName())
 
 	--Callback when loading screen completed
@@ -1848,6 +1693,7 @@ function tny.addonLoaded(event, addonName)
 			data.qname = NLFeventQuestsTranslate[myLang][k]
 		end
 	end
+	migrateLegacyCompletionSettings()
 	for i = 1,#destOrg do
 		if     myLang == "de" then destOrg[i].qstep = destOrg[i].qstepDE
 		elseif myLang == "ru" then destOrg[i].qstep = destOrg[i].qstepRU
@@ -1870,9 +1716,9 @@ function tny.addonLoaded(event, addonName)
 	tny.initMenu()
 
 	--Keybinds (PortToBreda, ToggleWindow)
-	ZO_CreateStringId("SI_BINDING_NAME_PHOENIXWEB_NLFP_KEYBIND_2",string.format("|cEECA2A%s|r",GetString(aPHOENIXWEB_NLFP_KEYBIND_2)))
-	ZO_CreateStringId("SI_BINDING_NAME_PHOENIXWEB_NLFP_KEYBIND_1",string.format("|cEECA2A%s|r",GetString(aPHOENIXWEB_NLFP_KEYBIND_1)))
-	ZO_CreateStringId("SI_BINDING_NAME_PHOENIXWEB_NLFP_KEYBIND_3",string.format("|cEECA2A%s|r",GetString(aPHOENIXWEB_NLFP_KEYBIND_3)))
+	ZO_CreateStringId("SI_BINDING_NAME_NLFP_KEYBIND_2",string.format("|cEECA2A%s|r",GetString(aNLFP_KEYBIND_2)))
+	ZO_CreateStringId("SI_BINDING_NAME_NLFP_KEYBIND_1",string.format("|cEECA2A%s|r",GetString(aNLFP_KEYBIND_1)))
+	ZO_CreateStringId("SI_BINDING_NAME_NLFP_KEYBIND_3",string.format("|cEECA2A%s|r",GetString(aNLFP_KEYBIND_3)))
 
 	--Dont show anything on reticle for some guys
 	ZO_PreHook(RETICLE,"TryHandlingInteraction",function(_, interactionPossible)
@@ -1890,135 +1736,9 @@ function tny.addonLoaded(event, addonName)
 
 
 	SLASH_COMMANDS['/nlfplus']=function()
-		PhoenixWeb_NLFP_ToggleNewLifeMainWindow()
+		tny.toggleMainWindow()
 	end
 	
-	--Settings, Features
-	--[[
-	SLASH_COMMANDS['/tnl']=function()
-		CHAT_SYSTEM:AddMessage(string.format("|c666666[%s]|r |c9B30FF######  New Life Festival Plus chat commands:  ######|r",GetTimeString()))
-		CHAT_SYSTEM:AddMessage("  |c9B30FF*|r |c999999/tquests|r     |c9B30FF-prints all your current quests|r")
-		CHAT_SYSTEM:AddMessage("  |c9B30FF*|r |c999999/tshow|r")
-		CHAT_SYSTEM:AddMessage("       |c9B30FF-|r |c999999/tshow hudall|r   |c9B30FF-visible window in cursor-mode AND game-mode|r")
-		CHAT_SYSTEM:AddMessage("       |c9B30FF-|r |c999999/tshow hud|r      |c9B30FF-visible window in game-mode only|r")
-		CHAT_SYSTEM:AddMessage("       |c9B30FF-|r |c999999/tshow hudui|r    |c9B30FF-visible window in cursor-mode only|r")
-		CHAT_SYSTEM:AddMessage("       |c9B30FF-|r |c999999/tshow keybind|r  |c9B30FF-window mode is controlled by keybind|r")
-		CHAT_SYSTEM:AddMessage(" |c9B30FF- - - - - - - - - - - - - - - - - - - - - - - - -|r ")
-		CHAT_SYSTEM:AddMessage(" |c9B30FFCurrent settings (accountwide):|r ")
-		CHAT_SYSTEM:AddMessage(string.format("|c9B30FF [1]|r    |c999999/tskip|r %s", tny.svAcc.skipDlg==true and "on" or "off"))
-		CHAT_SYSTEM:AddMessage(string.format("|c9B30FF [2]|r    |c999999/tshow|r %s", tny.svAcc.shownBy))
-		CHAT_SYSTEM:AddMessage("|c9B30FF------------------------------------------------------------|r")
-	end
-	--]]
-
-	--Chat-Commands
-	--[[
-	SLASH_COMMANDS['/tskip']=function(n)
-		if n=="off" or n=="on" then
-			if n=="off" then 
-				tny.svAcc.skipDlg = false
-				EVENT_MANAGER:UnregisterForEvent(tny.name,EVENT_CHATTER_BEGIN)
-				EVENT_MANAGER:UnregisterForEvent(tny.name,EVENT_CONVERSATION_UPDATED)
-				EVENT_MANAGER:UnregisterForEvent(tny.name,EVENT_QUEST_OFFERED)
-				EVENT_MANAGER:UnregisterForEvent(tny.name,EVENT_QUEST_COMPLETE_DIALOG)
-				EVENT_MANAGER:UnregisterForEvent(tny.name,EVENT_CHATTER_END)
-			elseif n=="on" then 
-				tny.svAcc.skipDlg = true
-				EVENT_MANAGER:RegisterForEvent(tny.name,EVENT_CHATTER_BEGIN,tny.onChatterBegin)
-			end
-			CHAT_SYSTEM:AddMessage(string.format("|c9B30FF-I- Skipping dialogues changed to:|r |c999999/tskip|r |c00ffff%s|r",tny.svAcc.skipDlg==true and "on" or "off"))
-		else
-			CHAT_SYSTEM:AddMessage(string.format("|c9B30FF/? Skipping dialogues is set to:|r |c999999/tskip|r %s|c9B30FF. Options are...|r",tny.svAcc.skipDlg==true and "on" or "off"))
-			CHAT_SYSTEM:AddMessage("     |c9B30FF-|r |c999999/tskip off|r   |c9B30FF-dont skip any dialogues.|r")
-			CHAT_SYSTEM:AddMessage("     |c9B30FF-|r |c999999/tskip on|r   |c9B30FF-skip as much dialogues as possible.|r")
-		end
-	end
-	--]]
-
-	--[[
-	SLASH_COMMANDS['/tshow']=function(n)
-		if n=="hudall" or n=="hud" or n=="hudui" or n=="keybind" then
-			tny.svAcc.shownBy = n
-			CHAT_SYSTEM:AddMessage(string.format("|c9B30FF-I- Current visibility changed to:|r |c999999/tshow|r |c00ffff%s|r",tny.svAcc.shownBy))
-		else
-			CHAT_SYSTEM:AddMessage(string.format("|c9B30FF/? Current visibility is set to:|r |c999999/tshow|r %s|c9B30FF. Options are...|r",tny.svAcc.shownBy))
-			CHAT_SYSTEM:AddMessage("     |c9B30FF-|r |c999999/tshow hudall|r   |c9B30FF-for visible window in cursor-mode AND game-mode|r")
-			CHAT_SYSTEM:AddMessage("     |c9B30FF-|r |c999999/tshow hud|r   |c9B30FF-for visible window in game-mode only|r")
-			CHAT_SYSTEM:AddMessage("     |c9B30FF-|r |c999999/tshow hudui|r   |c9B30FF-for visible window in cursor-mode only|r")
-			CHAT_SYSTEM:AddMessage("     |c9B30FF-|r |c999999/tshow keybind|r   |c9B30FF-window mode is controlled by keybind|r")
-		end
-	end
-	--]]
-
-	--[[
-	SLASH_COMMANDS['/tquests']=function()
-		local myNumJournalQuests=GetNumJournalQuests()
-		local preQuest=0
-		local myCol
-		CHAT_SYSTEM:AddMessage(string.format(" |c9B30FFCurrent quests in journal [|r%s|c9B30FF]:|r",tostring(myNumJournalQuests)))
-		for i=1,MAX_JOURNAL_QUESTS do
-			if IsValidQuestIndex(i) then
-				myCol=(i==preQuest+1) and "9B30FF" or "FF0000"
-				CHAT_SYSTEM:AddMessage(string.format(" |c%s[%02s] =|r |c999999\"%s\"|r",myCol,tostring(i),tostring(GetJournalQuestName(i))))
-			end
-			preQuest=i
-		end 
-	end
-	--]]
-
-	--[[
-	SLASH_COMMANDS['/tsteps']=function(questIdx)
-		if tonumber(questIdx)==nil then d("|cff6666Para not a number->journalQuestIdx, do|r |c999999/tquests|r |cff6666to find it|r") return end
-		questIdx=tonumber(questIdx)
-		if (questIdx < 1) or (questIdx > MAX_JOURNAL_QUESTS) then d("|cff6666Para too small/big->journalQuestIdx, do|r |c999999/tquests|r |cff6666to find it|r") return end
-		CHAT_SYSTEM:AddMessage("|c4da6ff**************************************************************|r")
-		if GetJournalQuestIsComplete(questIdx) then d("|c9B30FFstrange: QuestIsComplete|r") end
-		
-		local questName,backgroundText,activeStepText,activeStepType,activeStepTrackerOverrideText,completed,tracked,questLevel,pushed,questType,instanceDisplayType=GetJournalQuestInfo(questIdx)
-		local myHoliday=(tostring(questType)==tostring(QUEST_TYPE_HOLIDAY_EVENT)) and "HOLIDAY" or tostring(questType)
-		CHAT_SYSTEM:AddMessage(string.format("|c9B30FFquestName|r[%s]|c9B30FF, type[%s]|r", questName,myHoliday))
-		CHAT_SYSTEM:AddMessage(string.format("|c9B30FFactiveStepTxt=|r|c666666\"%s\"|r", tostring(activeStepText))) --string.sub(activeStepText,1,150)))
-		
-		local QuestNumSteps = GetJournalQuestNumSteps(questIdx)
-		CHAT_SYSTEM:AddMessage(string.format("|c9B30FFNUM-STEPS=|r[ %s ]", QuestNumSteps))
-		
-		for stepIdx=1,QuestNumSteps do
-			CHAT_SYSTEM:AddMessage(string.format("|c9B30FF------------------ STEP %s ------------------|r", stepIdx))
-			local stepText,_,stepType,trackerOverrideText,QuestNumConditions=GetJournalQuestStepInfo(questIdx,stepIdx)
-			CHAT_SYSTEM:AddMessage(string.format("|c9B30FFNUM-Conditions=|r[%s]|c9B30FF, stepTxt=|r|c666666\"%s...\"|r",QuestNumConditions,string.sub(stepText,1,55)))
-			CHAT_SYSTEM:AddMessage(string.format("|c9B30FFtrackerOverrideText=|r[ %s ]", trackerOverrideText))
-			
-			for condIdx=1,QuestNumConditions do
-				local txt,cur,maxn,_,isComplete,_,isVisible,condType=GetJournalQuestConditionInfo(questIdx,stepIdx,condIdx)
-				CHAT_SYSTEM:AddMessage(string.format("|c9B30FF     Condition: |r%s|c9B30FF - Cur=|r%s|c9B30FF,  Max=|r%s|c9B30FF,  Txt=|r|c666666\"%s...\"|r",condIdx,cur,maxn,string.sub(txt,1,55)))
-			end
-		end
-		CHAT_SYSTEM:AddMessage("|c4da6ff*****************************ENDE*****************************|r")
-	end
-	--]]
-	
-	--[[
-	SLASH_COMMANDS['/tshowtable']=function()
-		CHAT_SYSTEM:AddMessage("|c4da6ff*********INTERNAL***QUESTTABLE*********************************|r")
-		for i, t in ipairs(NLFeventQuests) do
-			CHAT_SYSTEM:AddMessage(string.format("[|c6666FF%02d|r] = { qname=|c666666'%s'|r, achie=|c6666FF%04d|r, fastTravel=|c6666FF%03d|r, locations=|c6666FF%d|r },",
-				i, tostring(NLFeventQuests[i].qname), NLFeventQuests[i].achie, NLFeventQuests[i].fastTravel, NLFeventQuests[i].locations))
-		end
-		CHAT_SYSTEM:AddMessage("|c4da6ff**********************************************************|r")
-	end
-	--]]
-
-	--[[
-	SLASH_COMMANDS['/tdate']=function()
-		local startDate=os.time{year=tny.EVENT_START_YEAR,month=tny.EVENT_START_MONTH,day=tny.EVENT_START_DAY,hour=0,min=0,sec=0,false}
-		local endsDate=os.time{year=tny.EVENT_END_YEAR,month=tny.EVENT_END_MONTH,day=tny.EVENT_END_DAY+1,hour=0,min=0,sec=0,false}
-		local m_now=os.time()
-		CHAT_SYSTEM:AddMessage(string.format("|c9B30FFStart-Date: |r%s|c9B30FF  [%s]|r",GetNiceDateTime(startDate),startDate))
-		CHAT_SYSTEM:AddMessage(string.format("|c9B30FFEnd - Date: |r%s|c9B30FF  [%s]|r",GetNiceDateTime(endsDate),endsDate))
-		CHAT_SYSTEM:AddMessage(string.format("|c9B30FFNow(): |r%s|c9B30FF  [%s] >>|r %s",GetNiceDateTime(m_now),m_now,tostring(m_now>startDate and m_now<endsDate)))
-	end
-	--]]
-
 end
 ----------------------------------------------------------------------------------------------------
 ----------------------------------------------------------------------------------------------------

@@ -10,7 +10,7 @@ local gold={.94,.76,.39,1}
 
 local function tr(de,en) return HavocBigPack.Locale.IsGerman() and de or en end
 local function rect(c,p,x,y,w,h)
-    c:ClearAnchors();c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y);c:SetDimensions(w,h)
+    c:ClearAnchors();if p==GuiRoot then HavocBigPack.StableUI.Anchor(c,TOPLEFT,p,TOPLEFT,x,y) else c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y) end;c:SetDimensions(w,h)
 end
 local function label(p,x,y,w,h,font,tint)
     local c=WM:CreateControl(nil,p,CT_LABEL)
@@ -27,10 +27,10 @@ local function box(p,x,y,w,h,tint,edge)
 end
 local function position()
     local scale=math.max(.6,math.min(2.5,settings.scale/100))
-    local sw,sh=GuiRoot:GetWidth(),GuiRoot:GetHeight()
+    local sw,sh=HavocBigPack.StableUI.Width(),HavocBigPack.StableUI.Height()
     settings.x=math.max(0,math.min(settings.x or (sw-W*scale)/2,sw-W*scale))
     settings.y=math.max(25,math.min(settings.y or 90,sh-H*scale))
-    root:ClearAnchors();root:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,settings.x,settings.y);root:SetScale(scale)
+    root:ClearAnchors();HavocBigPack.StableUI.Anchor(root,TOPLEFT,GuiRoot,TOPLEFT,settings.x,settings.y);HavocBigPack.StableUI.SetScale(root,scale)
 end
 local function original(hide)
     if not nativeControl and UNIT_FRAMES and UNIT_FRAMES.GetFrame then
@@ -110,7 +110,7 @@ local function loaded(_,name)
     if name~=ADDON then return end
     EM:UnregisterForEvent(ADDON.."Target",EVENT_ADD_ON_LOADED)
     settings=HavocBigPack.NewWorldSavedVars("HavocBigPackTargetSettings",1,nil,{enabled=true,scale=100})
-    root=WM:CreateTopLevelWindow(ADDON.."Target")
+    root=HavocBigPack.StableUI.Create(WM,ADDON.."Target")
     root:SetDimensions(W,H+20);root:SetMouseEnabled(false);root:SetHidden(true);root:SetDrawLayer(DL_OVERLAY)
     nameLabel=label(root,0,0,W,24,"ZoFontWinH4",gold)
     classLabel=label(root,0,24,W,20,"ZoFontGameSmall",{.92,.78,.51,1})
@@ -122,9 +122,9 @@ local function loaded(_,name)
     local tip=label(dragGrip,0,0,W,22,"ZoFontGameSmall",gold);tip:SetText(tr("Ziehen: Position  |  Mausrad: Größe","Drag: position  |  Mouse wheel: scale"))
     dragGrip:SetHandler("OnMouseDown",function(_,key)
         if key~=MOUSE_BUTTON_INDEX_LEFT then return end
-        local x,y=GetUIMousePosition();drag={dx=x-root:GetLeft(),dy=y-root:GetTop()}
+        local x,y=HavocBigPack.StableUI.Mouse();drag={dx=x-HavocBigPack.StableUI.Left(root),dy=y-HavocBigPack.StableUI.Top(root)}
         dragGrip:SetHandler("OnUpdate",function()
-            if drag then local mx,my=GetUIMousePosition();settings.x=mx-drag.dx;settings.y=my-drag.dy;position() end
+            if drag and not IsInGamepadPreferredMode() then local mx,my=HavocBigPack.StableUI.Mouse();settings.x=mx-drag.dx;settings.y=my-drag.dy;position() end
         end)
     end)
     local function stop(_,key) if key==MOUSE_BUTTON_INDEX_LEFT then drag=nil;dragGrip:SetHandler("OnUpdate",nil) end end

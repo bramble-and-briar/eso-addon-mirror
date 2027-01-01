@@ -47,7 +47,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [What's Left?](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Complicative/What-s-Left__3495) | Complicative | PC / Mac | 1.0.2 |
 | [What's Missing? - Skill Point Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xbutch/What-s-Missing---Skill-Point-Tracker__ea5313bb-c034-4b91-8816-546e4d37a355) | xbutch | Console | — |
 | [What's My Build Again](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/What-s-My-Build-Again__61ffae27-7976-4d4b-a9fa-0fafb387434a) | Eldibabalo | Console | — |
-| [WhatDropsHere?](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/cudddel/WhatDropsHere__5030) | cudddel | PC / Mac | 0.6.0 |
+| [WhatDropsHere?](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/cudddel/WhatDropsHere__5030) | cudddel | PC / Mac | 0.7.2 |
 | [Wheewheel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/murphyx/Wheewheel__6b001219-cfeb-4b80-b418-e3c7da481d73) | murphyx | Console | — |
 | [Where Are You](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kadeer/Where-Are-You__2664) | kadeer | PC / Mac | v0.3 alpha |
 | [Where Is It?](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/Where-Is-It__45d919f9-f85b-4930-9348-94fe2e245f98) | user562x | Console | — |
@@ -58,6 +58,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Wheres My Stuff?](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/Wheres-My-Stuff__c61dc71a-d181-4bdb-9c34-d8bed975d08e) | j3ss. | Console | — |
 | [WhichBar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/WhichBar__01931420-b794-49a6-b4ae-4947d58a439d) | Hopthings | Console | — |
 | [WhichBar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/WhichBar__5a4c4018-30a5-4e74-a5ea-f55ab5321c55) | Hopthings | Console | — |
+| [WhichUltimate](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/WhichUltimate__1ef7564e-f7ac-4068-8b85-dd2c671d3515) | Hopthings | Console | — |
 | [Whiskers' Butterfly Counter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Whiskers/Whiskers-Butterfly-Counter__4393) | Whiskers | PC / Mac | 1.2 |
 | [Whisper Notifier](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/War-Genesis/Whisper-Notifier__4089) | War Genesis | PC / Mac | 1.0.1 |
 | [Whispers Beyond](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Volcano_Beetle/Whispers-Beyond__5aa01879-0f7a-42e6-a52d-979261f97cf1) | Volcano_Beetle | Console | — |

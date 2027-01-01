@@ -120,16 +120,47 @@ local function SetStaticBossVisual(alert, now)
     SetAlertAlpha(alert, 1)
 end
 
--- Animation frames are useful only while a visible banner animates. Keep
--- hidden slots detached even when decorative animations are enabled.
-local function SetBossAlertFrameUpdates(alert, enabled)
+-- The red slot has a fixed deadline. Native fades leave its opaque middle
+-- entirely idle. Only the sliding, dynamically regrouped early slot needs frames.
+local function SetBossAlertMotion(alert, enabled, now)
+    if alert.kind == "expired" then
+        if not enabled and not alert.visibleUntil and alert.alpha == 0 then return end
+        local from = enabled and alert.root:GetAlpha()
+        if alert.fadeTimeline then alert.fadeTimeline:Stop() end
+        alert.alpha = nil -- native motion owns the actual control opacity
+        if not enabled then
+            if alert.visibleUntil then SetAlertAlpha(alert, 1) end
+            return
+        end
+        local ms = math.ceil((alert.visibleUntil - (now or Now())) * 1000)
+        if ms <= 0 then return end
+        if not alert.fadeTimeline then
+            local timeline = ANIMATION_MANAGER:CreateTimeline()
+            alert.fadeTimeline = timeline
+            alert.enter = timeline:InsertAnimation(ANIMATION_ALPHA, alert.root, 0)
+            alert.exit = timeline:InsertAnimation(ANIMATION_ALPHA, alert.root, 0)
+            alert.enter:SetEasingFunction(ReadableEase)
+            alert.exit:SetEasingFunction(SettleEase)
+        end
+        local exitMs = math.min(ms, math.ceil(alert.fadeOutSeconds * 1000))
+        local enterMs = math.min(ms - exitMs, math.ceil(alert.fadeInSeconds * 1000))
+        alert.root:SetAlpha(from)
+        alert.enter:SetEnabled(enterMs > 0 and from < 1)
+        alert.enter:SetAlphaValues(from, 1)
+        alert.enter:SetDuration(math.max(1, enterMs))
+        alert.exit:SetAlphaValues(enterMs > 0 and 1 or from, 0)
+        alert.exit:SetDuration(exitMs)
+        alert.fadeTimeline:SetAnimationOffset(alert.exit, ms - exitMs)
+        alert.fadeTimeline:PlayFromStart()
+        return
+    end
     enabled = enabled and alert.root and alert.frameHandler and true or false
     if alert.root and alert.frameUpdatesEnabled ~= enabled then
         alert.root:SetHandler("OnUpdate", enabled and alert.frameHandler or nil)
         alert.frameUpdatesEnabled = enabled
     end
 end
-A.SetBossAlertFrameUpdates = SetBossAlertFrameUpdates
+A.SetBossAlertMotion = SetBossAlertMotion
 
 local previewStateActive = false
 local function IsBossWarningPreviewActive()
@@ -153,13 +184,16 @@ local function HideBossWarning(kind, deferPreviewRefresh)
     A.pendingBossPreview = nil
     for key, alert in pairs(A.bossAlerts) do
         if not kind or kind == key or (sequenceActive and alert.isPreview) then
-            if A.StopAlertProgress then A.StopAlertProgress(alert) end
+            A.StopAlertProgress(alert)
+            A.StopNameReveal(alert)
+            alert.focusKey = nil
             alert.visibleUntil, alert.visibleFrom = nil, nil
             alert.subjects, alert.currentCount, alert.isPreview = nil, nil, nil
+            alert.sampleSubjects = nil
             alert.progressUntil, alert.duration = nil, nil
             alert.previewRequest, alert.revealFrom = nil, nil
             if alert.root then
-                SetBossAlertFrameUpdates(alert, false)
+                SetBossAlertMotion(alert, false)
                 A.SetHidden(alert.root, true)
                 SetAlertAlpha(alert, 0)
             end
@@ -184,21 +218,69 @@ local function FinishBossWarningShow(result, preview, deferPreviewRefresh)
     return result
 end
 
-local function CountAlertSubjects(subjects)
-    local count, lastName = 0, nil
-    for _, subject in pairs(subjects) do
-        count, lastName = count + 1, subject.name
+local function SubjectLabel(subject, kind, focused)
+    if not subject then return end
+    local name = subject.name or A.T("Boss")
+    if focused then name = "|cD4F0FF" .. name .. "|r" end
+    local target = subject.target
+    if A.saved.showTargetMarkers then
+        local texture
+        if subject.sampleMarker then
+            texture = A.GetTargetMarkerTexture(subject.sampleMarker)
+        elseif target and A.targets[target.unitId] == target and subject.generation == (target.tauntGeneration or 0) then
+            texture = target.targetMarkerTexture
+        end
+        local icon = A.InlineTargetMarker(texture, kind == "early" and 14 or 16)
+        if icon then return icon .. " " .. name end
     end
-    return count, lastName
+    return name
 end
-local function RefreshAlertText(alert)
-    local count, lastName = CountAlertSubjects(alert.subjects)
+
+-- Direct identity still works just after expiry. Never match by name or
+-- borrow live focus for an example in the settings menu.
+local function GroupFocus(alert)
+    if not A.saved.highlightTarget then return end
+    if alert.isPreview then return 1 end
+    local key = A.reticleUnitId or A.activeTarget
+    local subject = key and alert.subjects[key]
+    if subject and subject.target and subject.target == A.targets[key]
+        and subject.generation == (subject.target.tauntGeneration or 0) then return key end
+end
+
+-- Pick the two earliest deadlines without sorting or changing warning ownership.
+-- Exact ties use the stable record key, never the translated display name.
+local function RefreshAlertText(alert, focusOnly)
+    local subjects = alert.subjects or alert.sampleSubjects
+    local count, first, second = 0
+    local firstEnd, secondEnd = math.huge, math.huge
+    for key, subject in pairs(subjects) do
+        count = count + 1
+        local deadline = subject.endTime or math.huge
+        if not first or deadline < firstEnd or (deadline == firstEnd and key < first) then
+            second, secondEnd = first, firstEnd
+            first, firstEnd = key, deadline
+        elseif not second or deadline < secondEnd or (deadline == secondEnd and key < second) then
+            second, secondEnd = key, deadline
+        end
+    end
     if count == 0 then
         HideBossWarning(alert.kind)
         return
     end
+    local focus = count > 1 and GroupFocus(alert) or nil
+    alert.focusKey = focus
+    local name = SubjectLabel(subjects[first], alert.kind, focus == first)
+    local other = SubjectLabel(subjects[second], alert.kind, focus == second)
+    if alert.currentCount == count and alert.subtitleText == name and alert.secondText == other then return end
+    local regroup = alert.visibleUntil and alert.currentCount and alert.currentCount ~= count
     alert.currentCount = count
-    A.SetAlertText(alert.kind, A.BossAlertText(alert.kind, count, lastName))
+    if focusOnly then
+        A.RecolorAlertNames(alert, name, other)
+    else
+        local title = A.BossAlertText(alert.kind, count, name)
+        A.SetAlertText(alert.kind, title, name, other, count)
+    end
+    if regroup then A.RevealName(alert) end
 end
 
 local function IsEarlySubjectCurrent(key, subject, now)
@@ -222,8 +304,7 @@ end
 local function PruneEarlyWarning(now, frameOnly)
     local alert = A.bossAlerts.early
     if not alert.visibleUntil or alert.isPreview then return end
-    if not A.inCombat or not A.saved.bossEarlyWarning
-        or IsUnitDead("player") then
+    if not A.inCombat or not A.saved.bossEarlyWarning then
         HideBossWarning("early")
         return
     end
@@ -234,6 +315,12 @@ local function PruneEarlyWarning(now, frameOnly)
         and alert.checkedBossMode == A.saved.bossMode
         and alert.checkedElites == A.saved.bossAlertElites
         and alert.checkedEarlySeconds == A.saved.bossEarlySeconds then return end
+    -- EVENT_PLAYER_DEAD handles death immediately. Check again on the shared
+    -- logic tick or when revalidating changed subjects, never on steady frames.
+    if IsUnitDead("player") then
+        HideBossWarning("early")
+        return
+    end
     local changed = false
     local firstEnd, lastEnd = math.huge, 0
     for key, subject in pairs(alert.subjects) do
@@ -242,6 +329,7 @@ local function PruneEarlyWarning(now, frameOnly)
             changed = true
         else
             local endTime = A.targets[key].endTime
+            if subject.endTime ~= endTime then subject.endTime, changed = endTime, true end
             firstEnd, lastEnd = math.min(firstEnd, endTime), math.max(lastEnd, endTime)
         end
     end
@@ -252,6 +340,9 @@ local function PruneEarlyWarning(now, frameOnly)
     if alert.visibleUntil then
         alert.progressUntil, alert.visibleUntil = firstEnd, lastEnd
         alert.duration = A.saved.bossEarlySeconds
+        if alert.nativeProgressUntil ~= firstEnd or alert.nativeDuration ~= alert.duration then
+            A.AnimateAlertProgress(alert, now)
+        end
     end
 end
 
@@ -264,7 +355,10 @@ local function DismissBossAlertForTarget(unitId, kind)
             and alert.visibleUntil and alert.subjects[key] then
             alert.subjects[key] = nil
             RefreshAlertText(alert)
-            if slot == "early" and alert.visibleUntil then RefreshEarlyTiming(alert) end
+            if slot == "early" and alert.visibleUntil then
+                RefreshEarlyTiming(alert)
+                A.AnimateAlertProgress(alert, Now())
+            end
         end
     end
 end
@@ -304,14 +398,15 @@ local function ShowBossWarning(count, bossName, preview, kind, subjects, preview
         subjects = alert.subjects
     end
     alert.subjects = not preview and subjects or nil
-    if subjects and not preview then
-        count, bossName = CountAlertSubjects(subjects)
-    elseif merge then
-        count = (alert.currentCount or 1) + count
+    alert.sampleSubjects = preview and subjects or nil
+    alert.isPreview, alert.previewRequest = preview == true, nil
+    if subjects then
+        RefreshAlertText(alert)
+    else
+        if merge then count = (alert.currentCount or 1) + count end
+        alert.currentCount = count
+        A.SetAlertText(kind, A.BossAlertText(kind, count, bossName))
     end
-    alert.currentCount, alert.isPreview = count, preview == true
-    alert.previewRequest = nil
-    A.SetAlertText(kind, A.BossAlertText(kind, count, bossName))
     if kind == "early" and not preview then
         RefreshEarlyTiming(alert)
     else
@@ -325,7 +420,7 @@ local function ShowBossWarning(count, bossName, preview, kind, subjects, preview
     alert.fadeInSeconds = math.min(kind == "early" and 0.18 or 0.14, life * 0.25)
     alert.fadeOutSeconds = math.min(kind == "early" and 0.12 or 0.28, life * 0.15)
     alert.revealSeconds = math.min(REVEAL_SECONDS, math.max(0.01, (alert.progressUntil - now) * 0.4))
-    if merge then
+    if merge and kind == "early" then
         alert.fadeFrom, alert.fadeStartedAt = alert.alpha or 0, now
     end
     -- Adding another early subject updates the group without restarting its
@@ -346,7 +441,7 @@ local function ShowBossWarning(count, bossName, preview, kind, subjects, preview
         SetAlertAlpha(alert, alert.fadeFrom)
     end
     A.SetHidden(alert.root, false)
-    SetBossAlertFrameUpdates(alert, not A.saved.reduceAnimations)
+    SetBossAlertMotion(alert, not A.saved.reduceAnimations, now)
     A.AnimateAlertProgress(alert, now)
     return FinishBossWarningShow(true, preview, deferPreviewRefresh)
 end
@@ -366,9 +461,13 @@ local function PreviewBossWarnings()
     local now = Now()
     if A.saved.bossEarlyWarning then
         local early = A.bossAlerts.early
-        if ShowBossWarning(1, A.T("Bone Colossus"), true, "early", nil, A.saved.bossEarlySeconds, true) then
+        if ShowBossWarning(2, nil, true, "early", {
+            [1] = {name = A.T("Bone Colossus"), sampleMarker = TARGET_MARKER_TYPE_ONE},
+            [2] = {name = A.T("Gargoyle"), sampleMarker = TARGET_MARKER_TYPE_TWO},
+        }, A.saved.bossEarlySeconds, true) then
             PlayEarlyBossSound(true)
-            local request = {stage = "expired", owner = "early", at = early.visibleUntil}
+            local request = {stage = "expired", owner = "early", at = early.visibleUntil,
+                renewAt = now + A.saved.bossEarlySeconds * .5}
             early.previewRequest, A.pendingBossPreview = request, request
         end
     else
@@ -392,7 +491,17 @@ local function ProcessBossPreview(now)
     local request = A.pendingBossPreview
     if not request then return end
     if not A.saved.bossEarlyWarning then A.pendingBossPreview = nil; return end
-    if now < request.at then return end
+    if now < request.at then
+        if request.renewAt and now >= request.renewAt then
+            request.renewAt = nil
+            local early = A.bossAlerts.early
+            if early.isPreview and early.previewRequest == request and early.sampleSubjects then
+                early.sampleSubjects[2] = nil
+                RefreshAlertText(early)
+            end
+        end
+        return
+    end
     local owner = A.bossAlerts[request.owner]
     local live = false
     for _, alert in pairs(A.bossAlerts) do
@@ -410,12 +519,18 @@ local function ProcessBossPreview(now)
     if request.stage == "expired" then
         HideBossWarning("early", true)
         local duration = math.max(A.saved.bossAlertDuration, PREVIEW_EARLY_DELAY + 1)
-        ShowBossWarning(1, A.T("Bone Colossus"), true, "expired", nil, duration, true)
+        ShowBossWarning(1, nil, true, "expired", {
+            [1] = {name = A.T("Bone Colossus"), sampleMarker = TARGET_MARKER_TYPE_ONE},
+        }, duration, true)
         PlayBossAlertSound(false)
         request.stage, request.owner, request.at = "overlap", "expired", now + PREVIEW_EARLY_DELAY
         A.bossAlerts.expired.previewRequest, A.pendingBossPreview = request, request
     else
-        ShowBossWarning(1, A.T("Daedra Guardian"), true, "early", nil, A.saved.bossEarlySeconds, true)
+        ShowBossWarning(3, nil, true, "early", {
+            [1] = {name = A.T("Daedra Guardian"), sampleMarker = TARGET_MARKER_TYPE_TWO},
+            [2] = {name = A.T("Frost Atronach")},
+            [3] = {name = A.T("Flame Atronach")},
+        }, A.saved.bossEarlySeconds, true)
         -- Red has audio priority; the second early sample never queues a sound.
     end
 end
@@ -439,7 +554,7 @@ local function CheckEarlyBossWarnings(now)
                 or previous.target ~= target or previous.name ~= target.name then
                 if not subjects and IsUnitDead("player") then return end
                 subjects = subjects or {}
-                subjects[key] = { name = target.name, generation = target.tauntGeneration or 0, target = target }
+                subjects[key] = { name = target.name, endTime = target.endTime, generation = target.tauntGeneration or 0, target = target }
                 local generation = target.tauntGeneration or 0
                 if target.earlySoundGeneration ~= generation then
                     -- Consume the opportunity even when muted/suppressed. Never
@@ -476,10 +591,15 @@ local function QueueBossLosses(targets, now)
     local playerDead
     for _, target in pairs(targets) do
         if target.endTime <= now and not target.bossWarnQueued then
+            -- Start at the first evaluation after a possible stall. Keeping a
+            -- row at zero must not allow a later classification to replay it.
+            local first = target.bossLossFirstAt
+            if not first then first = now; target.bossLossFirstAt = now end
             if target.bossLossText == nil then
                 target.bossLossText, target.bossLossSound = textEnabled, soundEnabled
             end
             if (target.bossLossText and textEnabled or target.bossLossSound and soundEnabled)
+                and now - first < A.EXPIRED_LINGER
                 and A.targets[target.unitId] == target and EligibleForBossAlert(target) then
                 if playerDead == nil then playerDead = IsUnitDead("player") end
                 if not playerDead then
@@ -510,7 +630,7 @@ local function ProcessBossWarnings(now)
                 count = count + 1
                 singleName = target.name
                 subjects = subjects or {}
-                subjects[key] = { name = target.name, generation = entry.generation }
+                subjects[key] = { name = target.name, endTime = target.endTime, generation = entry.generation, target = target }
             elseif target.bossLossSound and saved.bossAlertSound then
                 DismissBossAlertForTarget(key, "early")
             end
@@ -528,20 +648,30 @@ local function ExpireBossAlert(now)
     ProcessBossPreview(now)
     PruneEarlyWarning(now)
     for kind, alert in pairs(A.bossAlerts) do
-        if alert.visibleUntil and now >= alert.visibleUntil then HideBossWarning(kind, true) end
+        if alert.visibleUntil and now >= alert.visibleUntil then
+            HideBossWarning(kind, true)
+        elseif alert.subjects or alert.sampleSubjects then
+            if A.alertMarkersDirty then
+                RefreshAlertText(alert)
+            elseif alert.currentCount > 1 and alert.focusKey ~= GroupFocus(alert) then
+                RefreshAlertText(alert, true)
+            end
+        end
     end
+    A.alertMarkersDirty = nil
     -- Natural completion needs only the existing logic tick. Phase changes
     -- retain the stop label; idle ticks do no preview-state work.
     if previewStateActive then RefreshBossWarningPreviewState() end
 end
-local function AnimateBossAlert(alert, now)
-    if not alert.root or not alert.visibleUntil then return end
+local function AnimateEarlyWarning(alert, now)
+    if not alert.root then return end
     if A.saved.reduceAnimations then
         SetStaticBossVisual(alert, now)
-        A.AnimateAlertProgress(alert, now)
         return
     end
     local left = alert.visibleUntil - now
+    -- The native progress timeline runs independently between the fades.
+    if alert.alpha == 1 and not alert.revealFrom and left >= alert.fadeOutSeconds then return end
     -- Roots stay fixed so thin borders do not resample while fading. Only the
     -- compact content reveals beneath red; early merges keep visibleFrom.
     if alert.revealFrom then
@@ -558,15 +688,19 @@ local function AnimateBossAlert(alert, now)
     -- Fade in place; moving a deadline warning away would weaken its meaning.
     if left < alert.fadeOutSeconds then alpha = math.min(alpha, SettleEase(left / alert.fadeOutSeconds)) end
     SetAlertAlpha(alert, alpha)
-    A.AnimateAlertProgress(alert, now)
 end
 local function UpdateBossAlert(now, kind)
-    ProcessBossPreview(now)
-    if kind == "early" or not kind then PruneEarlyWarning(now, true) end
-    for slot, alert in pairs(A.bossAlerts) do
-        if not kind or slot == kind then
-            if alert.visibleUntil and now >= alert.visibleUntil then HideBossWarning(slot, true) end
-            AnimateBossAlert(alert, now)
+    if A.pendingBossPreview then ProcessBossPreview(now) end
+    if kind ~= "early" then
+        local deadline = A.bossAlerts.expired.visibleUntil
+        if deadline and now >= deadline then HideBossWarning("expired", true) end
+    end
+    if kind ~= "expired" then
+        PruneEarlyWarning(now, true)
+        local early = A.bossAlerts.early
+        if early.visibleUntil then
+            if now >= early.visibleUntil then HideBossWarning("early", true)
+            else AnimateEarlyWarning(early, now) end
         end
     end
 end
@@ -582,10 +716,11 @@ end
 
 -- GetUnitDifficulty is an ESO API for valid unitTags, NOT for combat unit IDs.
 -- Store the observed rank only after a safe unit identification.
-local function ObserveBoss(t, unitTag)
+local function ObserveBoss(t, unitTag, exists)
     if type(unitTag) ~= "string" or unitTag == "" then return end
     if not t.isBoss and IsBossTag(unitTag) then t.isBoss = true end
-    if DoesUnitExist(unitTag) then
+    if exists == nil then exists = DoesUnitExist(unitTag) end
+    if exists then
         local rank = GetUnitDifficulty(unitTag)
         if type(rank) == "number" and rank >= 0 and rank <= 10 then
             t.bossDifficulty = math.max(t.bossDifficulty or 0, rank)

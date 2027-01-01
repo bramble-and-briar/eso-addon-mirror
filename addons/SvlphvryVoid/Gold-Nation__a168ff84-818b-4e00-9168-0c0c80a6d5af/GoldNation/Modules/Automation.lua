@@ -84,6 +84,50 @@ local containerItemTypes = {
     [ITEMTYPE_CONTAINER_STACKABLE] = true,
 }
 
+local autoLootItemTypeNames = {
+    "ITEMTYPE_ALCHEMY_BASE",
+    "ITEMTYPE_BLACKSMITHING_RAW_MATERIAL",
+    "ITEMTYPE_BLACKSMITHING_MATERIAL",
+    "ITEMTYPE_BLACKSMITHING_BOOSTER",
+    "ITEMTYPE_CLOTHIER_RAW_MATERIAL",
+    "ITEMTYPE_CLOTHIER_MATERIAL",
+    "ITEMTYPE_CLOTHIER_BOOSTER",
+    "ITEMTYPE_ENCHANTING_RUNE_ASPECT",
+    "ITEMTYPE_ENCHANTING_RUNE_POTENCY",
+    "ITEMTYPE_ENCHANTING_RUNE_ESSENCE",
+    "ITEMTYPE_FISH",
+    "ITEMTYPE_FLAVORING",
+    "ITEMTYPE_FURNISHING",
+    "ITEMTYPE_FURNISHING_MATERIAL",
+    "ITEMTYPE_INGREDIENT",
+    "ITEMTYPE_JEWELRYCRAFTING_RAW_MATERIAL",
+    "ITEMTYPE_JEWELRYCRAFTING_RAW_BOOSTER",
+    "ITEMTYPE_JEWELRYCRAFTING_MATERIAL",
+    "ITEMTYPE_JEWELRYCRAFTING_BOOSTER",
+    "ITEMTYPE_JEWELRYCRAFTING_TRAIT",
+    "ITEMTYPE_LURE",
+    "ITEMTYPE_PROVISIONING_RAW_MATERIAL",
+    "ITEMTYPE_REAGENT",
+    "ITEMTYPE_SCRIBING_INK",
+    "ITEMTYPE_STYLE_MATERIAL",
+    "ITEMTYPE_TRAIT_ITEM",
+    "ITEMTYPE_WOODWORKING_RAW_MATERIAL",
+    "ITEMTYPE_WOODWORKING_MATERIAL",
+    "ITEMTYPE_WOODWORKING_BOOSTER",
+}
+
+local autoLootItemTypes = {}
+for _, itemTypeName in ipairs(autoLootItemTypeNames) do
+    local itemType = _G[itemTypeName]
+    if itemType ~= nil then
+        autoLootItemTypes[itemType] = true
+    end
+end
+
+local function DeliverLootAction(action, quality, itemLink)
+    GoldNation.DeliverMessage(action .. " -> " .. tostring(ItemQualityToRGB(quality, itemLink)), "info")
+end
+
 local isOpeningContainer = false
 local pendingLootUpdate
 
@@ -211,23 +255,15 @@ function GoldNation.Automation.LootUpdated(event, self) --This triggers when the
                 -- Handle the sell, discard, keep
                 if savedVariables.AL_Armour_Handle == "Sell" then 
                     table.insert(savedVariables.DB_Sell, link)
-                    GoldNation.DeliverMessage("Sell -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Looted)", "info")
+                    DeliverLootAction("Sell", quality, link)
                 elseif savedVariables.AL_Armour_Handle == "Discard" then 
                     DestroyItem(BAG_BACKPACK, i)
-                    GoldNation.DeliverMessage("Destroy -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Discarded)", "info")
+                    DeliverLootAction("Destroy", quality, link)
                 else
-                    GoldNation.DeliverMessage("Keep -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Looted)", "info")
+                    DeliverLootAction("Keep", quality, link)
                 end
             end
-        end
-
-        -- Item is a food or drink
-        if itemType == ITEMTYPE_FOOD or itemType == ITEMTYPE_DRINK then
-            
-        end
-
-        -- Item is a weapon
-        if itemType == ITEMTYPE_WEAPON or itemType == ITEMTYPE_GLYPH_WEAPON or itemType == ITEMTYPE_WEAPON_TRAIT then
+        elseif itemType == ITEMTYPE_WEAPON or itemType == ITEMTYPE_GLYPH_WEAPON or itemType == ITEMTYPE_WEAPON_TRAIT then
             if savedVariables.AL_Weapons then
                 LootItemById(lootId)
 
@@ -248,29 +284,23 @@ function GoldNation.Automation.LootUpdated(event, self) --This triggers when the
                 -- Handle the sell, discard, keep
                 if savedVariables.AL_Weapons_Handle == "Sell" then 
                     table.insert(savedVariables.DB_Sell, link)
-                    GoldNation.DeliverMessage("Sell -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Looted)", "info")
+                    DeliverLootAction("Sell", quality, link)
                 elseif savedVariables.AL_Weapons_Handle == "Discard" then 
                     DestroyItem(BAG_BACKPACK, i)
-                    GoldNation.DeliverMessage("Destroy -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Discarded)", "info")
+                    DeliverLootAction("Destroy", quality, link)
                 else
-                    GoldNation.DeliverMessage("Keep -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Looted)", "info")
+                    DeliverLootAction("Keep", quality, link)
                 end
             end
-        end
-
-        -- Item is a poison or a potion
-        if itemType == ITEMTYPE_POISON or itemType == ITEMTYPE_POTION or itemType == ITEMTYPE_DRINK then
+        elseif itemType == ITEMTYPE_POISON or itemType == ITEMTYPE_POTION or itemType == ITEMTYPE_DRINK then
             if savedVariables.AL_Consumables then
                 LootItemById(lootId)
-                GoldNation.DeliverMessage("Keep -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Looted)", "info")
+                DeliverLootAction("Keep", quality, link)
             end
-        end
-
-        if itemType == ITEMTYPE_CONTAINER or itemType == ITEMTYPE_CONTAINER_CURRENCY or itemType == ITEMTYPE_CONTAINER_STACKABLE then
+        elseif itemType == ITEMTYPE_CONTAINER or itemType == ITEMTYPE_CONTAINER_CURRENCY or itemType == ITEMTYPE_CONTAINER_STACKABLE then
             LootItemById(lootId)
-            GoldNation.DeliverMessage("Keep -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Container)", "info")
-        end
-        if itemType == ITEMTYPE_JEWELRY_RAW_TRAIT or itemType == ITEMTYPE_JEWELRY_TRAIT or itemType == ITEMTYPE_GLYPH_JEWELRY then
+            DeliverLootAction("Keep", quality, link)
+        elseif itemType == ITEMTYPE_JEWELRY_RAW_TRAIT or itemType == ITEMTYPE_JEWELRY_TRAIT or itemType == ITEMTYPE_GLYPH_JEWELRY then
             if savedVariables.AL_Jewellery then
                 LootItemById(lootId)
 
@@ -291,36 +321,23 @@ function GoldNation.Automation.LootUpdated(event, self) --This triggers when the
                 -- Handle the sell, discard, keep
                 if savedVariables.AL_Jewellery_Handle == "Sell" then 
                     table.insert(savedVariables.DB_Sell, link)
-                    GoldNation.DeliverMessage("Sell -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Looted)", "info")
+                    DeliverLootAction("Sell", quality, link)
                 elseif savedVariables.AL_Jewellery_Handle == "Discard" then 
                     DestroyItem(BAG_BACKPACK, i)
-                    GoldNation.DeliverMessage("Destroy -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Discarded)", "info")
+                    DeliverLootAction("Destroy", quality, link)
                 else
-                    GoldNation.DeliverMessage("Keep -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Looted)", "info")
+                    DeliverLootAction("Keep", quality, link)
                 end
             end
-        end
-        if itemType == ITEMTYPE_TREASURE or itemType == ITEMTYPE_TROPHY or itemType == ITEMTYPE_COLLECTIBLE or itemType == ITEMTYPE_RACIAL_STYLE_MOTIF then
+        elseif itemType == ITEMTYPE_TREASURE or itemType == ITEMTYPE_TROPHY or itemType == ITEMTYPE_COLLECTIBLE or itemType == ITEMTYPE_RACIAL_STYLE_MOTIF then
             LootItemById(lootId)
-            GoldNation.DeliverMessage("Keep -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Looted)", "info")
-        end
-        if itemType == ITEMTYPE_REAGENT or itemType == ITEMTYPE_LURE or itemType == ITEMTYPE_FURNISHING or itemType == ITEMTYPE_STYLE_MATERIAL then
+            DeliverLootAction("Keep", quality, link)
+        elseif autoLootItemTypes[itemType] then
             LootItemById(lootId)
-            GoldNation.DeliverMessage("Keep -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Looted)", "info")
-        end
-        if itemType == ITEMTYPE_RACIAL_STYLE_MOTIF or itemType == ITEMTYPE_FISH or itemType == ITEMTYPE_FLAVORING or itemType == ITEMTYPE_SCRIBING_INK or itemType == ITEMTYPE_INGREDIENT then
+            DeliverLootAction("Keep", quality, link)
+        elseif itemType == ITEMTYPE_TRASH then
             LootItemById(lootId)
-            GoldNation.DeliverMessage("Keep -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Looted)", "info")
-        end
-        if itemType == ITEMTYPE_TRASH then
-            LootItemById(lootId)
-            GoldNation.DeliverMessage("Keep -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Trash)", "info")    
-        end
-
-
-
-        if savedVariables.GN_DebugMode then 
-            GoldNation.DeliverMessage("Looted -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(" .. itemType .. ")", "info")
+            DeliverLootAction("Keep", quality, link)
         end
 
     end

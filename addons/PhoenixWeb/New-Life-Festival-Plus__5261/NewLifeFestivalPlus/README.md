@@ -1,4 +1,4 @@
-# New Life Festival Plus (Updated for 2025)
+# New Life Festival Plus (Season 2 Compatible)
 
 A separately installable update of the New Life Festival helper originally created by tim99. The original author credit is retained; PhoenixWeb maintains this fork.
 
@@ -8,12 +8,12 @@ A separately installable update of the New Life Festival helper originally creat
 - Added the eight newer daily quests to the quest display: Cold War, Food for New Life, The Dragon's Hoard, The Hunt for Dakoi, The Mudman, Betnihk's Boon, The Judgment of Garth, and The Desert and the Sea.
 - Grouped same-area newer quests as indented, individually clickable rows beneath their original New Life quests: Cold War under Snow Bear Plunge, Food for New Life under Mud Ball Merriment, The Dragon's Hoard under The Trial of Five-Clawed Guile, The Hunt for Dakoi under Fish Boon Feast, The Mudman under War Orphan's Sojourn, Betnihk's Boon under Stonetooth Bash, and The Desert and the Sea under Signal Fire Sprint.
 - Old Life Observance dynamically appears as a same-level sibling immediately after Food for New Life, The Dragon's Hoard, or The Judgment of Garth when its selected shrine is in Auridon, Reaper's March, or the Rift; it remains standalone for other destinations. Lava Foot Stomp and Castle Charm Challenge remain standalone.
-- Updated quest travel: Cold War uses the Snow Globe home, The Hunt for Dakoi uses Stillrise (or The Ample Domicile when owned), The Mudman uses Elden Root, The Judgment of Garth uses Skald's Retreat, and The Desert and the Sea uses Sentinel.
-- Wayshrine fast-travel now falls back to the configured destination for new quests with a verified route when their objective text has no specific match. Food for New Life is excluded because its later delivery route is unverified.
+- Updated quest travel: Cold War uses the Snow Globe home, The Judgment of Garth uses Skald's Retreat, and The Desert and the Sea uses Sentinel.
+- Wayshrine fast-travel for Food for New Life, The Hunt for Dakoi, and The Mudman now uses the nearest discovered wayshrine to the active quest objective. Food for New Life falls back to Vulkhel Guard when the objective location is unavailable.
 - Added automatic dialogue progression and closing after acceptance for the new quest givers, with a dialogue-loop guard for those givers.
 - Renamed addon globals, controls, bindings, localization IDs, and saved variables so this fork can coexist with the original addon.
 
-Food for New Life initially routes to Vulkhel Guard. The later delivery objective does not yet have a verified objective-specific route.
+Food for New Life's delivery destination varies by recipe; the active quest marker determines the nearest discovered wayshrine.
 
 ## Credits
 

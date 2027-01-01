@@ -3,7 +3,11 @@
 --
 -- The saved variables hold one book of lists per megaserver (GetWorldName), since an account's
 -- NA and EU characters shop at different traders:
---   savedVars.worlds[worldName] = { lists = { list, ... }, activeListId = id|nil, nextListId = n }
+--   savedVars.worlds[worldName] = { lists = { list, ... }, activeListId = id|nil, nextListId = n,
+--                                   nextQueryId = n, shortList = list }
+-- The Short List stands beside the lists, not among them: the list functions (GetLists and the
+-- rest) never meet it, so no add-on written for API 2 or 3 can make it active, rename it or delete
+-- it, and version 1.4.0, which reads `lists` alone, leaves it as it is.
 -- Every change is told once through the change event, SL.EVENT_CHANGED (change, listId, itemLink);
 -- a search's change names the search's id in itemLink's place ("search added", "search removed").
 -- A list's entries are items and searches in one order (ShoppingListStoreUtils.lua); the API's
@@ -17,7 +21,7 @@ local NOT_LOADED = "not loaded yet"
 
 -- Until the saved variables have loaded (this add-on's EVENT_ADD_ON_LOADED) a read sees this empty
 -- book, and a change that would write is refused: nothing is taken that could not be kept.
-local EMPTY_BOOK = { lists = {}, activeListId = nil, nextListId = 1 }
+local EMPTY_BOOK = { lists = {}, activeListId = nil, nextListId = 1, shortList = StoreUtils.NewShortList() }
 
 ---The lists of the current megaserver.
 ---@return table book
@@ -29,7 +33,7 @@ function Store.Book()
     local world = GetWorldName() or ""
     local book = savedVars.worlds[world]
     if not book then
-        book = { lists = {}, activeListId = nil, nextListId = 1 }
+        book = { lists = {}, activeListId = nil, nextListId = 1, shortList = StoreUtils.NewShortList() }
         savedVars.worlds[world] = book
     end
     return book
@@ -40,6 +44,8 @@ end
 function Store.Load(savedVars)
     savedVars.worlds = savedVars.worlds or {}
     for _, book in pairs(savedVars.worlds) do
+        -- 1.4.0 and earlier had no Short List.
+        book.shortList = book.shortList or StoreUtils.NewShortList()
         for _, list in ipairs(book.lists or {}) do
             for _, entry in ipairs(list.entries or {}) do
                 StoreUtils.Upgrade(entry)
@@ -58,6 +64,63 @@ end
 
 local function Changed(change, listId, itemLink)
     SL.Fire(SL.EVENT_CHANGED, change, listId, itemLink)
+end
+
+-- ---------------------------------------------------------------- the Short List's own rules
+
+---The Short List itself (not a copy).
+---@return table list
+function Store.ShortList()
+    return Store.Book().shortList
+end
+
+---The entry of the player's own lists that stands for the same item or search as this one: the
+---active list's where it holds one, else the first list's that does.
+---@param entry table
+---@return table|nil
+function Store.Holder(entry)
+    local active = ListFor(nil)
+    local held = active and StoreUtils.FindSame(active, entry)
+    if held then
+        return held
+    end
+    for _, list in ipairs(Store.Book().lists) do
+        held = StoreUtils.FindSame(list, entry)
+        if held then
+            return held
+        end
+    end
+    return nil
+end
+
+---Whether an entry of any list is on the Short List too. Allocates nothing.
+---@param entry table
+---@return boolean
+function Store.IsShort(entry)
+    return StoreUtils.FindSame(Store.ShortList(), entry) ~= nil
+end
+
+---An entry just taken off a list leaves the Short List too, unless another list still holds it.
+---@param entry table
+---@return table|nil left the Short List's entry that went
+local function LeaveShortList(entry)
+    local short = Store.ShortList()
+    local _, index = StoreUtils.FindSame(short, entry)
+    if not index or Store.Holder(entry) then
+        return nil
+    end
+    return table.remove(short.entries, index)
+end
+
+---Tell a change of the Short List: an item by its link, a search by its id.
+---@param entry table the Short List's entry
+---@param isOn boolean put on, else taken off
+local function ShortChanged(entry, isOn)
+    if entry.query then
+        Changed(isOn and "short search added" or "short search removed", StoreUtils.SHORT_LIST_ID, entry.queryId)
+    else
+        Changed(isOn and "short added" or "short removed", StoreUtils.SHORT_LIST_ID, entry.itemLink)
+    end
 end
 
 -- ---------------------------------------------------------------- public: lists
@@ -133,17 +196,25 @@ function SL.RenameList(listId, name)
     return true
 end
 
----Delete a list and its entries. When it was the active list, the first list left becomes active.
+---Delete a list and its entries, which leave the Short List too where no other list holds them.
+---When it was the active list, the first list left becomes active.
 ---@param listId integer
 ---@return boolean deleted
 function SL.DeleteList(listId)
     local book = Store.Book()
-    local _, index = StoreUtils.FindList(book.lists, listId)
+    local list, index = StoreUtils.FindList(book.lists, listId)
     if not index then
         return false
     end
     table.remove(book.lists, index)
+    local left = {}
+    for _, entry in ipairs(list.entries) do
+        left[#left + 1] = LeaveShortList(entry)
+    end
     Changed("deleted", listId, nil)
+    for _, entry in ipairs(left) do
+        ShortChanged(entry, false)
+    end
     if book.activeListId == listId then
         book.activeListId = nil
         if book.lists[1] then
@@ -233,7 +304,7 @@ function SL.SetEntryDetails(itemLink, listId, details)
     return true
 end
 
----Take an item off a list.
+---Take an item off a list; it leaves the Short List too where no other list holds it.
 ---@param itemLink string
 ---@param listId integer|nil nil: the active list
 ---@return boolean removed false when it was not on that list
@@ -248,7 +319,11 @@ function SL.RemoveItem(itemLink, listId)
         return false
     end
     table.remove(list.entries, index)
+    local left = LeaveShortList(entry)
     Changed("removed", list.id, entry.itemLink)
+    if left then
+        ShortChanged(left, false)
+    end
     return true
 end
 
@@ -411,22 +486,214 @@ function SL.FindSearch(search, listId)
     return entry and entry.queryId or nil
 end
 
----Take a search off a list.
+---Take a search off a list; it leaves the Short List too where no other list holds the same search.
 ---@param searchId integer
 ---@param listId integer|nil nil: the active list
 ---@return boolean removed false when it was not on that list
 function SL.RemoveSearch(searchId, listId)
     local list = ListFor(listId)
-    local _, index = nil, nil
+    local entry, index = nil, nil
     if list then
-        _, index = StoreUtils.FindQueryId(list, searchId)
+        entry, index = StoreUtils.FindQueryId(list, searchId)
     end
     if not index then
         return false
     end
     table.remove(list.entries, index)
+    local left = LeaveShortList(entry)
     Changed("search removed", list.id, searchId)
+    if left then
+        ShortChanged(left, false)
+    end
     return true
+end
+
+-- ---------------------------------------------------------------- public: the Short List
+
+-- The Short List's id, as the change event names it. The list functions above know no list by it.
+SL.SHORT_LIST_ID = StoreUtils.SHORT_LIST_ID
+
+---The search entry with this id, on any list or on the Short List. Allocates nothing.
+---@param searchId integer
+---@return table|nil
+local function SearchEntry(searchId)
+    for _, list in ipairs(Store.Book().lists) do
+        local entry = StoreUtils.FindQueryId(list, searchId)
+        if entry then
+            return entry
+        end
+    end
+    return (StoreUtils.FindQueryId(Store.ShortList(), searchId))
+end
+
+---The Short List's items and searches in one order, as copies: an item { itemLink, note, maxPrice },
+---a search { searchId, label, search }. An item's note and highest price are those of the list
+---that holds it (the active list first), nil where none does.
+---@return table[]
+function SL.GetShortList()
+    local out = {}
+    for index, entry in ipairs(Store.ShortList().entries) do
+        if entry.query then
+            out[index] = { searchId = entry.queryId, label = entry.label, search = StoreUtils.CopySearch(entry.query) }
+        else
+            local held = Store.Holder(entry)
+            out[index] = { itemLink = entry.itemLink, note = held and held.note, maxPrice = held and held.maxPrice }
+        end
+    end
+    return out
+end
+
+---Put an item on the Short List. It stays on its own lists; one on no list may be put on it too.
+---@param itemLink string
+---@return boolean added
+---@return string reason "added", "already", "not an item", "not loaded yet"
+function SL.AddToShortList(itemLink)
+    local itemId, quality = StoreUtils.ItemOf(itemLink)
+    if not itemId then
+        return false, "not an item"
+    end
+    if not SL.state.savedVars then
+        return false, NOT_LOADED
+    end
+    local short = Store.ShortList()
+    if StoreUtils.FindEntry(short, itemId, quality) then
+        return false, "already"
+    end
+    local entry = { itemLink = itemLink, itemId = itemId, quality = quality }
+    short.entries[#short.entries + 1] = entry
+    ShortChanged(entry, true)
+    return true, "added"
+end
+
+---Take an item off the Short List alone.
+---@param itemLink string
+---@return boolean removed false when it was not on it
+function SL.RemoveFromShortList(itemLink)
+    local itemId, quality = StoreUtils.ItemOf(itemLink)
+    if not itemId then
+        return false
+    end
+    local short = Store.ShortList()
+    local entry, index = StoreUtils.FindEntry(short, itemId, quality)
+    if not index then
+        return false
+    end
+    table.remove(short.entries, index)
+    ShortChanged(entry, false)
+    return true
+end
+
+---Whether an item is on the Short List. Allocates nothing.
+---@param itemLink string
+---@return boolean
+function SL.IsOnShortList(itemLink)
+    local itemId, quality = StoreUtils.ItemOf(itemLink)
+    return itemId ~= nil and StoreUtils.FindEntry(Store.ShortList(), itemId, quality) ~= nil
+end
+
+---Put a saved search on the Short List: one of a list by its id, or any search as SL.AddSearch
+---takes one. It keeps the id and the label it has on a list; one on no list is given its own.
+---@param search integer|table a search's id, or a search
+---@param options table|nil { label = string }, for a search on no list
+---@return boolean added
+---@return string reason "added", "already", "no such search" (an id no list has), "not loaded yet", and SL.AddSearch's refusals
+---@return integer|nil searchId
+function SL.AddSearchToShortList(search, options)
+    local held, query
+    if type(search) == "number" then
+        held = SearchEntry(search)
+        if not held then
+            return false, SL.state.savedVars and "no such search" or NOT_LOADED, nil
+        end
+        query = StoreUtils.CopySearch(held.query)
+    else
+        local checked, refused = Store.CheckSearch(search)
+        if not checked then
+            return false, refused, nil
+        end
+        if not SL.state.savedVars then
+            return false, NOT_LOADED, nil
+        end
+        query, held = checked, Store.Holder({ query = checked })
+    end
+    local short = Store.ShortList()
+    local known = StoreUtils.FindQuery(short, query)
+    if known then
+        return false, "already", known.queryId
+    end
+    local entry = { query = query }
+    if held then
+        entry.queryId, entry.label = held.queryId, held.label
+    else
+        local book = Store.Book()
+        entry.queryId = book.nextQueryId or 1
+        book.nextQueryId = entry.queryId + 1
+        entry.label = StoreUtils.CleanNote(type(options) == "table" and options.label) or SL.DescribeSearch(query)
+    end
+    short.entries[#short.entries + 1] = entry
+    ShortChanged(entry, true)
+    return true, "added", entry.queryId
+end
+
+---The Short List's entry for the search of this id, whichever list's id it is, and its place.
+local function ShortSearch(searchId)
+    local entry = SearchEntry(searchId)
+    if not entry then
+        return nil, nil
+    end
+    return StoreUtils.FindQuery(Store.ShortList(), entry.query)
+end
+
+---Take a saved search off the Short List alone.
+---@param searchId integer its id on the Short List, or on any list that holds the same search
+---@return boolean removed false when it was not on it
+function SL.RemoveSearchFromShortList(searchId)
+    local entry, index = ShortSearch(searchId)
+    if not index then
+        return false
+    end
+    table.remove(Store.ShortList().entries, index)
+    ShortChanged(entry, false)
+    return true
+end
+
+---Whether a saved search is on the Short List. Allocates nothing.
+---@param searchId integer its id on the Short List, or on any list that holds the same search
+---@return boolean
+function SL.IsSearchOnShortList(searchId)
+    return ShortSearch(searchId) ~= nil
+end
+
+---Told by an add-on that can search the Short List by itself: the Short List's view then says so,
+---naming the add-on and its setting. Kept for the UI load, so it is told at each one; a second
+---announcement takes the first's place.
+---@param addOnName string as the player knows it
+---@param settingName string the setting's name on that add-on's settings page
+---@return boolean taken false when either name is missing
+function SL.AnnounceShortListSearch(addOnName, settingName)
+    if type(addOnName) ~= "string" or addOnName == "" or type(settingName) ~= "string" or settingName == "" then
+        return false
+    end
+    SL.state.shortListSearch = { addOnName = addOnName, settingName = settingName }
+    return true
+end
+
+---Put an entry of any list on the Short List, or take it off, for the add-on's own rows.
+---@param entry table
+---@return boolean isOn whether it is on the Short List now
+function Store.ToggleShort(entry)
+    if Store.IsShort(entry) then
+        if entry.query then
+            SL.RemoveSearchFromShortList(entry.queryId)
+        else
+            SL.RemoveFromShortList(entry.itemLink)
+        end
+    elseif entry.query then
+        SL.AddSearchToShortList(entry.queryId)
+    else
+        SL.AddToShortList(entry.itemLink)
+    end
+    return Store.IsShort(entry)
 end
 
 ---The active list itself (not a copy), for the add-on's own trader part and screen.
@@ -435,10 +702,13 @@ function Store.ActiveList()
     return ListFor(nil)
 end
 
----A list itself (not a copy), for the add-on's own trader part and screen.
+---A list itself (not a copy), for the add-on's own trader part and screen; the Short List by its id.
 ---@param listId integer
 ---@return table|nil list
 function Store.List(listId)
+    if listId == StoreUtils.SHORT_LIST_ID then
+        return Store.ShortList()
+    end
     return (StoreUtils.FindList(Store.Book().lists, listId))
 end
 

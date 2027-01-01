@@ -1,16 +1,17 @@
--- Remp Furniture Stock 0.5.9 -- gamepad / console test build
+-- Remp Furniture Stock 1.0.0 -- gamepad / console release
 -- Read-only: no inventory moves, purchases, crafting or external dependencies.
-local NAME, VERSION = "RempFurnitureStock", "0.5.9"
+local NAME, VERSION = "RempFurnitureStock", "1.0.0"
 local PREFIX = "[" .. NAME .. "] "
 local RFS = { debug = false, enabled = true, context = "none", status = "idle" }
 local ROOT, slots
-local DEFAULT_LAYOUT = {size=100, side="right", x=100, y=4}
-local layout = {size=100, side="right", x=100, y=4}
+local DEFAULT_LAYOUT = {size=100, side="right", x=100, y=10}
+local layout = {size=100, side="right", x=100, y=10}
 local previewSelected, previewScene, previewShown = false, nil, false
 local settingsPanel, settingsLib, settingsAttempted
 local positionSettings, repeatState = {}, nil
 local repeatTimer, writingSlider = false, false
 local rowWidth = 1
+local craftClosed, craftReadyAt = false, 0
 local function stopRepeat()
     repeatState = nil
     if repeatTimer then
@@ -40,6 +41,11 @@ local function call(fn, ...)
     local ok, a, b, c, e, f = pcall(fn, ...)
     if ok then return a, b, c, e, f end
     return nil
+end
+
+local function isJapanese()
+    local lang = call(GetCVar, "language.2")
+    return lang == nil or lang == "jp" or lang == "ja"
 end
 
 local function field(obj, key)
@@ -123,7 +129,7 @@ local function initCache()
     layout.size = boundedNumber(layout.size, 100, 50, 200)
     layout.side = layout.side == "left" and "left" or "right"
     layout.x = boundedNumber(layout.x, 100, 0, 4096)
-    layout.y = boundedNumber(layout.y, 4, 0, 2160)
+    layout.y = boundedNumber(layout.y, DEFAULT_LAYOUT.y, 0, 2160)
     -- Remove only the retired add-on-owned fields; preserve shared stock.
     saved.characters, saved.characterAttempts = nil, nil
     local cc = saved.chests
@@ -425,7 +431,7 @@ local ICON_Y = {-2, 0, 0, 0}
 local function makeOverlay()
     ROOT = WINDOW_MANAGER:CreateTopLevelWindow(NAME .. "Overlay")
     ROOT:SetDimensions(1, 42)
-    ROOT:SetAnchor(TOPRIGHT, GuiRoot, TOPRIGHT, -100, 4)
+    ROOT:SetAnchor(TOPRIGHT, GuiRoot, TOPRIGHT, -DEFAULT_LAYOUT.x, DEFAULT_LAYOUT.y)
     ROOT:SetMouseEnabled(false)
     ROOT:SetMovable(false)
     ROOT:SetDrawTier(DT_HIGH)
@@ -458,7 +464,9 @@ local function countString(data)
 end
 
 local function render(data, sample)
-    local key = tostring(sample == true) .. ":" .. countString(data) .. ":" .. tostring(RFS.vaultCached) .. ":" .. tostring(RFS.chestCached) .. ":" .. tostring(homeId ~= nil)
+    local jp = isJapanese()
+    local unknownText = jp and "未取得" or "Unknown"
+    local key = unknownText .. ":" .. tostring(sample == true) .. ":" .. countString(data) .. ":" .. tostring(RFS.vaultCached) .. ":" .. tostring(RFS.chestCached) .. ":" .. tostring(homeId ~= nil)
     if RFS.renderKey == key then return end
     -- Measure in unscaled UI units, then scale the complete row.
     if type(field(ROOT, "SetScale")) == "function" then ROOT:SetScale(1) end
@@ -472,7 +480,7 @@ local function render(data, sample)
         slot.icon:SetHidden(not visible)
         slot.label:SetHidden(not visible)
         if visible then
-            local value = sample and "00" or (unknown and "未取得" or tostring(n))
+            local value = sample and "00" or (unknown and unknownText or tostring(n))
             if unknown then slot.label:SetColor(0.72, 0.72, 0.72, 1)
             elseif (sample and i >= 3) or (not sample and ((i == 4 and RFS.vaultCached) or (i == 3 and RFS.chestCached))) then
                 slot.label:SetColor(1, 0.85, 0.30, 1)
@@ -482,6 +490,7 @@ local function render(data, sample)
             -- Measure unconstrained text rather than reusing the previous
             -- count width (which might have been only one digit).
             slot.label:SetDimensions(math.max(512, #value * 34), 42)
+            slot.label:SetFont(not sample and unknown and jp and "ZoFontGamepad27" or "ZoFontGamepad34")
             slot.label:SetText(value)
             local measured = slot.label:GetTextWidth()
             -- Use the actual text width: a fixed minimum/per-digit
@@ -490,7 +499,7 @@ local function render(data, sample)
             if type(measured) == "number" and measured > 0 then
                 width = math.ceil(measured) + 2
             else
-                width = (unknown and 3 * 34 or #value * 22) + 2
+                width = (unknown and jp and 3 * 27 or #value * 22) + 2
             end
             if groups > 0 then offset = offset + GROUP_GAP end
             slot.label:SetDimensions(width, 42)
@@ -776,6 +785,13 @@ local function selectedLink()
         return (method(ITEM_PREVIEW_GAMEPAD, "IsInteractionCameraPreviewEnabled") and "npc-preview" or "npc"), link, why
     end
     if name:find("provisioner", 1, true) and not name:find("fillet", 1, true) then
+        -- The shared provisioning list may still contain the previous station's
+        -- selection while its scene is opening or closing.
+        local state = method(scene, "GetState")
+        if craftClosed or now() < craftReadyAt
+            or (state ~= nil and SCENE_SHOWN ~= nil and state ~= SCENE_SHOWN) then
+            return "craft", nil, "craft transition"
+        end
         local owner = GAMEPAD_PROVISIONER or PROVISIONER_GAMEPAD
         if PROVISIONER_SPECIAL_INGREDIENT_TYPE_FURNISHING ~= nil
             and field(owner, "filterType") ~= PROVISIONER_SPECIAL_INGREDIENT_TYPE_FURNISHING then
@@ -796,6 +812,11 @@ local function selectedLink()
 end
 
 local lastKey, lastRaw, resolved, lastCountAt, lastRevision, lastContext
+local function clearStockDisplay()
+    hide()
+    RFS.stock, RFS.api, RFS.link, RFS.lastCountedLink = nil, nil, nil, nil
+    lastRaw, resolved, lastCountAt, lastRevision, lastContext, lastKey = nil, nil, nil, nil, nil, nil
+end
 local function cachePending()
     return (homeId ~= nil and not vault.complete and not (vault.finished and vaultRetries >= 2))
         or (chestHome ~= nil and not chest.complete and not (chest.finished and chestRetries >= 2))
@@ -911,6 +932,31 @@ local function wake()
     if not playerActive then return end
     settleUntil = math.max(settleUntil, now() + 1000)
     setPolling(200)
+end
+local function craftOpen()
+    craftClosed, craftReadyAt = false, now() + 400
+    clearStockDisplay()
+    wake()
+end
+local function craftClose()
+    craftClosed = true
+    clearStockDisplay()
+    wake()
+end
+local function sceneChanged(changedScene, oldState, newState)
+    local name = type(changedScene) == "string" and changedScene or method(changedScene, "GetName") or field(changedScene, "name")
+    if type(name) == "string" and name:lower():find("provisioner", 1, true) then
+        if (SCENE_SHOWING ~= nil and newState == SCENE_SHOWING)
+            or (SCENE_HIDING ~= nil and newState == SCENE_HIDING)
+            or (SCENE_HIDDEN ~= nil and newState == SCENE_HIDDEN) then
+            clearStockDisplay()
+        elseif SCENE_SHOWN ~= nil and newState == SCENE_SHOWN then
+            -- A further tick after SHOWN lets the new list finish selecting.
+            craftReadyAt = math.max(craftReadyAt, now() + 200)
+            clearStockDisplay()
+        end
+    end
+    wake()
 end
 local function invalidateHome()
     local id = ownHouse()
@@ -1359,8 +1405,7 @@ local function installSettings()
     local panel = lib:AddAddon("Remp Furniture Stock " .. VERSION, {allowRefresh=false})
     if not panel or type(panel.AddSettings) ~= "function" then return end
     settingsLib, settingsPanel = lib, panel
-    local lang = call(GetCVar, "language.2")
-    local jp = lang == nil or lang == "jp" or lang == "ja"
+    local jp = isJapanese()
     local function L(ja,en) return jp and ja or en end
     local right, left = L("右寄せ","Right"), L("左寄せ","Left")
     local function slider(label, tip, key, lo, hi, step)
@@ -1453,7 +1498,7 @@ local function command(args)
         stopRepeat(); changeLayout("reset"); refreshPreviewLimits(); refreshSettingsList()
     elseif args == "layout" then
         log("size=" .. layout.size .. " position=" .. layout.side .. " x=" .. layout.x .. " y=" .. layout.y)
-        log("/rfs size 100 | /rfs position right | /rfs x 100 | /rfs y 4 | /rfs reset")
+        log("/rfs size 100 | /rfs position right | /rfs x 100 | /rfs y 10 | /rfs reset")
     elseif args == "scan" then
         invalidateHome()
         stockRevision = stockRevision + 1
@@ -1505,6 +1550,7 @@ local function initialize(_, addonName)
     if EVENT_PLAYER_ACTIVATED ~= nil then
         EVENT_MANAGER:RegisterForEvent(NAME .. "PlayerActive", EVENT_PLAYER_ACTIVATED, function()
             playerActive = true; homeId, chestHome = nil, nil
+            craftClosed, craftReadyAt = false, 0
             tryInstallSettings()
             invalidateVault(2000); invalidateChests(2000); wake()
         end)
@@ -1557,8 +1603,8 @@ local function initialize(_, addonName)
     register("StoreOpen", EVENT_OPEN_STORE, wake)
     register("GuildBankOpen", EVENT_OPEN_GUILD_BANK, wake)
     register("GuildStoreOpen", EVENT_OPEN_TRADING_HOUSE, wake)
-    register("CraftOpen", EVENT_CRAFTING_STATION_INTERACT, wake)
-    register("CraftClose", EVENT_END_CRAFTING_STATION_INTERACT, wake)
+    register("CraftOpen", EVENT_CRAFTING_STATION_INTERACT, craftOpen)
+    register("CraftClose", EVENT_END_CRAFTING_STATION_INTERACT, craftClose)
     register("Place", EVENT_HOUSING_FURNITURE_PLACED, invalidateHome)
     register("Retrieve", EVENT_HOUSING_FURNITURE_REMOVED, invalidateHome)
     register("Editor", EVENT_HOUSING_EDITOR_MODE_CHANGED, wake)
@@ -1566,7 +1612,7 @@ local function initialize(_, addonName)
     -- On every scene transition allow time for its active list to initialize.
     -- The manager callback is a public Lua callback used by vanilla UI.
     local fn = field(SCENE_MANAGER, "RegisterCallback")
-    if type(fn) == "function" then sceneWatch = pcall(fn, SCENE_MANAGER, "SceneStateChanged", wake) end
+    if type(fn) == "function" then sceneWatch = pcall(fn, SCENE_MANAGER, "SceneStateChanged", sceneChanged) end
     wake()
     log("v" .. VERSION .. " loaded (test)")
 end

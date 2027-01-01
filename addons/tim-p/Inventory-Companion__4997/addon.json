@@ -18,7 +18,7 @@
     "InventoryCompanion"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4997/",
-  "fingerprint": "f4c97df3f42d5b414cea5c7926598d0b6410cc2c9db67297fe12dd8d04b96ab6",
+  "fingerprint": "9ed2c498f1aecb4f07dfcb3277437ed4ef07eb6f37ad9aee7cc69ebf65c23e73",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18156.png",
     "https://cdn-eso.mmoui.com/preview/pvw18159.png",
@@ -32,11 +32,11 @@
   "source_id": "4997",
   "source_url": "https://www.esoui.com/downloads/info4997-InventoryCompanion.html",
   "stats": {
-    "downloads": 363,
-    "favorites": 1,
-    "monthly_downloads": 168
+    "downloads": 406,
+    "favorites": 2,
+    "monthly_downloads": 189
   },
   "title": "Inventory Companion",
-  "updated_at": 1798627040000,
-  "version": "1.11.1"
+  "updated_at": 1798744081000,
+  "version": "1.11.2"
 }

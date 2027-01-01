@@ -204,7 +204,7 @@ local function Allowed(kind, spot)
     local theirs = spot and spot.travel and spot.travel[1] or kind.theirs
     if type(theirs) == "table" then theirs = theirs[spot.type] end
     if type(theirs) == "function" then theirs = theirs() end
-    if theirs and _G[theirs] and LibMapPins:IsEnabled(theirs) then return end
+    if theirs and HUD.Pins.Shown(theirs) then return end
     return show
 end
 
@@ -532,7 +532,7 @@ local function Collect()
     local skills = HUD.SKILL_QUESTS and Allowed(BY_KEY.skills)
     if skills then AddSkillMarks(key, zone, zoneIndex, skills, list) end
     local show = Allowed(BY_KEY.undiscovered)
-    local extras = HUD.sv.placesInfo and not (_G.DEST_PinSet_FakeKnown and LibMapPins:IsEnabled("DEST_PinSet_FakeKnown") and Destinations and Destinations.SV and Destinations.SV.settings and Destinations.SV.settings.ImproveCrafting)
+    local extras = HUD.sv.placesInfo and not (HUD.Pins.Shown("DEST_PinSet_FakeKnown") and Destinations and Destinations.SV and Destinations.SV.settings and Destinations.SV.settings.ImproveCrafting)
     if not zoneIndex or not (show or extras) then return end
     local info = PoiInfo(zone)
     for i = 1, GetNumPOIs(zoneIndex) do
@@ -554,7 +554,6 @@ end
 -- The marks --------------------------------------------------------------------------------
 local PLACE, SPOT, DEED, DETAIL, SHARD, BADGE = NAME .. "Place", NAME .. "Spot", NAME .. "Deed", NAME .. "Detail", NAME .. "Shard", NAME .. "Badge"
 local PINS = { PLACE, SPOT, DEED, DETAIL, SHARD, BADGE }
-local COMPASS = NAME .. "Compass"
 
 local function PinOf(spot)
     if spot.shard then return spot.inside and BADGE or SHARD end
@@ -574,9 +573,7 @@ local function Icon(spot)
 end
 
 local GOLD, WHITE, QUIET, DONE = { 0.85, 0.66, 0.35 }, { 1, 1, 1 }, { 0.72, 0.70, 0.64 }, { 0.45, 0.78, 0.45 }
-local function Say(text, c, long)
-    if text and text ~= "" then InformationTooltip:AddLine(text, long and "ZoFontGame" or "", c[1], c[2], c[3], TOPLEFT, MODIFY_TEXT_TYPE_NONE, TEXT_ALIGN_CENTER, true) end
-end
+local Say = HUD.Pins.Say
 
 local function SayExtra(kind, extra)
     if kind == 25 then
@@ -619,7 +616,6 @@ local function TellSkill(spot)
 end
 
 local function Tell(pin)
-    if IsInGamepadPreferredMode() then return end
     local _, spot = pin:GetPinTypeAndTag()
     if spot.skill then return TellSkill(spot) end
     if spot.shard then
@@ -677,8 +673,8 @@ end
 local queued
 local function Refresh()
     queued, stale = false, true
-    for _, pin in ipairs(PINS) do LibMapPins:RefreshPins(pin) end
-    if COMPASS_PINS then COMPASS_PINS:RefreshPins(COMPASS) end
+    for _, pin in ipairs(PINS) do HUD.Pins.Refresh(pin) end
+    HUD.Pins.RefreshCompass()
 end
 
 -- Many things can change at once: one new look for all of them.
@@ -708,26 +704,25 @@ function HUD.OnlyOnBigMap(kind, pin)
 end
 
 function HUD.InitPlaces()
-    local LMP = LibMapPins
-    if not LMP or HUD.placePins or not HUD.PLACES then return end
+    if HUD.placePins or not HUD.PLACES then return end
     HUD.sv.placeError, HUD.sv.shardLook = nil, nil
     HUD.placePins = {}
-    local tooltip = { tooltip = ZO_MAP_TOOLTIP_MODE.INFORMATION, creator = HUD.Guarded("placeError", nil, Tell) }
+    local tell = HUD.Guarded("placeError", nil, Tell)
     local function Add(name, level, size)
-        LMP:AddPinType(name, HUD.Guarded("placeError", nil, function()
+        local kind = HUD.Pins.Add(name, { level = level, size = size, tint = Tint, texture = function(pin)
+            local _, spot = pin:GetPinTypeAndTag()
+            return name == BADGE and MEDIA:format("shard") or Icon(spot)
+        end }, HUD.Guarded("placeError", nil, function()
             Collect()
             if name == DETAIL then
-                for _, spot in ipairs(details) do LMP:CreatePin(name, spot, spot.x, spot.y) end
+                for _, spot in ipairs(details) do HUD.Pins.Put(name, spot, spot.x, spot.y) end
                 return
             end
             for _, spot in ipairs(list) do
-                if PinOf(spot) == name and not spot.drawn then LMP:CreatePin(name, spot, spot.x, spot.y) end
+                if PinOf(spot) == name and not spot.drawn then HUD.Pins.Put(name, spot, spot.x, spot.y) end
             end
-        end), nil, { level = level, size = size, tint = Tint, texture = function(pin)
-            local _, spot = pin:GetPinTypeAndTag()
-            return name == BADGE and MEDIA:format("shard") or Icon(spot)
-        end }, tooltip)
-        HUD.placePins[_G[name]] = true
+        end), tell)
+        if kind then HUD.placePins[kind] = true end
     end
     Add(DETAIL, 20, 34)
     Add(DEED, 36, 26)
@@ -738,29 +733,17 @@ function HUD.InitPlaces()
     -- is as large as that mark and at the same spot, so the two stay together at every zoom.
     Add(BADGE, 61, 40)
     -- The compass shows what is close and not done.
-    if COMPASS_PINS then
-        COMPASS_PINS:AddCustomPin(COMPASS, HUD.Guarded("placeError", nil, function(pins)
-            if not HUD.sv.placesCompass then return end
-            Collect()
-            for _, spot in ipairs(list) do
-                if not spot.done and not spot.big then pins:CreatePin(COMPASS, spot, spot.x, spot.y) end
-            end
-        end), { maxDistance = 0.04, texture = FISH_ICON, additionalLayout = {
-            update = function(pin)
-                local spot = pin.pinTag
-                if pin.heraldPlace == spot then return end
-                pin.heraldPlace = spot
-                local picture, water = pin:GetNamedChild("Background"), WATER[spot.type]
-                picture:SetTexture(Icon(spot))
-                if water then picture:SetColor(water[6][1], water[6][2], water[6][3], 1) else picture:SetColor(1, 1, 1, 1) end
-            end,
-            reset = function(pin)
-                if not pin.heraldPlace then return end
-                pin.heraldPlace = nil
-                pin:GetNamedChild("Background"):SetColor(1, 1, 1, 1)
-            end } })
-        COMPASS_PINS:RefreshPins(COMPASS)
-    end
+    HUD.Pins.InitCompass(function()
+        local close = {}
+        if not HUD.sv.placesCompass then return close end
+        Collect()
+        for _, spot in ipairs(list) do if not spot.done and not spot.big then close[#close + 1] = spot end end
+        return close
+    end, function(picture, spot)
+        local water = WATER[spot.type]
+        picture:SetTexture(Icon(spot))
+        if water then picture:SetColor(water[6][1], water[6][2], water[6][3], 1) else picture:SetColor(1, 1, 1, 1) end
+    end)
     CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", function() stale = true end)
     for _, event in ipairs({ EVENT_POI_UPDATED, EVENT_ACHIEVEMENT_UPDATED, EVENT_ACHIEVEMENT_AWARDED, EVENT_QUEST_ADDED, EVENT_QUEST_COMPLETE, EVENT_QUEST_REMOVED, EVENT_SKYSHARDS_UPDATED, EVENT_LORE_BOOK_LEARNED }) do
         EVENT_MANAGER:RegisterForEvent(NAME, event, Later)

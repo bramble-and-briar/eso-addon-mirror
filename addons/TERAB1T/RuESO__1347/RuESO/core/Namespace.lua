@@ -11,7 +11,7 @@ RuESO = RuESO or {}
 local RuESO = RuESO
 
 RuESO.name = "RuESO"
-RuESO.version = "50.1"
+RuESO.version = "50.2"
 RuESO.author = "TERAB1T"
 RuESO.website = "https://rueso.ru/rueso"
 

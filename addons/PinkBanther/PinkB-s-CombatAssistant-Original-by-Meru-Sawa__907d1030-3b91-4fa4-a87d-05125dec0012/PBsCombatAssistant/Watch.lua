@@ -378,14 +378,14 @@ end
 
 -- (eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType,
 --  targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId)
-local function OnCombatCc(_, result, isError, abilityName, _, _, _, sourceType, _, targetType, _, _, _, _, _, _, abilityId)
+local function OnCombatCc(_, result, isError, abilityName, _, _, sourceName, sourceType, _, targetType, _, _, _, _, sourceUnitId, _, abilityId)
 	if isError or targetType ~= COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER then
 		return
 	end
 	local what = watch.ccKey[result]
 	if what then
-		-- one of the dangerous skills: the red face and its own sound (CcFace.lua)
-		local danger = A:DangerResult(abilityId, abilityName, sourceType)
+		-- one of the dangerous skills, or by a wearer of Corrosive Armor: the red face and its own sound (Incoming.lua)
+		local danger = A:HitBy(result, abilityId, abilityName, sourceName, sourceType, sourceUnitId, true)
 		A:CrowdControlled(what, nil, danger)
 		-- the face shows it whether or not the sound is on (its own switch)
 		A:CcResult(what, abilityId, abilityName)

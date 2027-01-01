@@ -45,7 +45,7 @@
 -- Up to version 0.4.2 the pieces were the text itself, as "ESOB2|<sum>|<piece>|<pieces>|<part>".
 
 local NAME = "EsoBuildCompanion"
-local VERSION = "0.7.0" -- the same as in the .addon file (a test checks it)
+local VERSION = "0.7.1" -- the same as in the .addon file (a test checks it)
 local FORMAT = "ESOB3"
 -- Packed text per code. With the piece's heading that fills a code of 81 modules a side, the
 -- largest that still draws at the module size the first versions used.
@@ -613,7 +613,8 @@ function addon.Pieces(text)
 	return parts
 end
 
--- The dark modules as horizontal runs: { column, row, length }, zero-based.
+-- The dark modules as horizontal runs: three bytes each, for the column and row from 0 and the length.
+-- (A table for each took 130 KB a code, and the console gives add-ons little memory.)
 -- Fewer, wider rectangles keep the number of controls small.
 function addon.Runs(matrix)
 	local size = #matrix
@@ -625,12 +626,12 @@ function addon.Runs(matrix)
 			if dark and not start then
 				start = x
 			elseif not dark and start then
-				runs[#runs + 1] = { start - 1, y - 1, x - start }
+				runs[#runs + 1] = string.char(start - 1, y - 1, x - start)
 				start = nil
 			end
 		end
 	end
-	return runs, size
+	return table.concat(runs), size
 end
 
 function addon:Window()
@@ -650,7 +651,7 @@ function addon:Window()
 	return window
 end
 
--- Draws piece `index`. Its rectangles are worked out once and kept.
+-- Draws piece `index`. Its rectangles are worked out once and kept while the codes are up.
 function addon:Draw(index)
 	local window = self:Window()
 	local drawn = self.drawn[index]
@@ -669,7 +670,9 @@ function addon:Draw(index)
 	window:ClearAnchors()
 	window:SetAnchor(TOPRIGHT, GuiRoot, TOPRIGHT, -48, 48)
 	window:SetDimensions(side, side)
-	for i, run in ipairs(runs) do
+	local count = #runs / 3
+	for i = 1, count do
+		local column, row, length = string.byte(runs, 3 * i - 2, 3 * i)
 		local tex = self.textures[i]
 		if not tex then
 			tex = WINDOW_MANAGER:CreateControl(NAME .. "Module" .. i, window, CT_TEXTURE)
@@ -678,11 +681,11 @@ function addon:Draw(index)
 			self.textures[i] = tex
 		end
 		tex:ClearAnchors()
-		tex:SetAnchor(TOPLEFT, window, TOPLEFT, (run[1] + QUIET) * module, (run[2] + QUIET) * module)
-		tex:SetDimensions(run[3] * module, module)
+		tex:SetAnchor(TOPLEFT, window, TOPLEFT, (column + QUIET) * module, (row + QUIET) * module)
+		tex:SetDimensions(length * module, module)
 		tex:SetHidden(false)
 	end
-	for i = #runs + 1, #self.textures do
+	for i = count + 1, #self.textures do
 		self.textures[i]:SetHidden(true)
 	end
 	return true
@@ -714,6 +717,7 @@ end
 
 function addon:Hide()
 	EVENT_MANAGER:UnregisterForUpdate(NAME)
+	self.pieces, self.drawn, self.at = {}, {}, 0
 	if self.window then
 		self.window:SetHidden(true)
 	end

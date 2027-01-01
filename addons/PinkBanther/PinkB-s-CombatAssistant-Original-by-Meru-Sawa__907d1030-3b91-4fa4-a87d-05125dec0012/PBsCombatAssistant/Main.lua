@@ -115,6 +115,7 @@ function A:StatusLines()
 		face and face.frames or 0, face and face.shows or 0, face and face.seen.effect or 0, face and face.seen.duration or 0,
 		YesNo(face and face.durationFollowed), face and face.seen.guess or 0, face and face.count or 0)
 	add("%s", self:DangerLine())
+	add("%s", self:WearerLine())
 	for _, line in ipairs(self:StacksLines()) do
 		add("%s", line)
 	end
@@ -174,6 +175,17 @@ function A:PrintCc()
 	end
 end
 
+-- The last hits on the player: their ids, names and sources (why a dangerous skill did not turn the face red).
+function A:PrintHits()
+	local lines = self:HitLines()
+	if #lines == 0 then
+		self:Say(PREFIX .. S.hitsNone)
+	end
+	for _, line in ipairs(lines) do
+		self:Say(PREFIX .. line)
+	end
+end
+
 -- ---------------------------------------------------------------------------------------
 -- Commands
 -- ---------------------------------------------------------------------------------------
@@ -194,6 +206,8 @@ function A:Command(input)
 		self:PrintBuffs()
 	elseif verb == "cc" then
 		self:PrintCc()
+	elseif verb == "hits" then
+		self:PrintHits()
 	elseif verb == "on" or verb == "off" then
 		self:Set("enabled", verb == "on")
 		self:ApplyEnabled()
@@ -279,6 +293,7 @@ function A:Init(how)
 	Step("tiles", self.InitTiles, self)
 	Step("skill tiles", self.InitSkills, self)
 	Step("crowd-control face", self.InitCcFace, self)
+	Step("incoming hits", self.InitIncoming, self)
 	Step("stack crystals", self.InitStacks, self)
 	Step("watching the game", self.InitWatch, self)
 	Step("settings panel", self.InitSettings, self)

@@ -270,9 +270,9 @@ local function FinishGuildBankPartialWithdrawal(operation, message, isError)
     guildBankPartialWithdrawal = nil
     if message then
         if isError then
-            this.Utils.UserError(message, message)
+            LibTimsUtilities.Messages.UserError(this.LibraryRegistration, message, message)
         else
-            this.Utils.UserMessage(message, message)
+            LibTimsUtilities.Messages.UserMessage(this.LibraryRegistration, message, message)
         end
     end
 end
@@ -285,7 +285,7 @@ local function ReportGuildBankTransferFailure(operation, functionName, failure, 
     FinishGuildBankPartialWithdrawal(operation)
     local message = string.format("%s failed: %s. %s",
         functionName, tostring(failure), context)
-    this.Utils.UserError(message, message)
+    LibTimsUtilities.Messages.UserError(this.LibraryRegistration, message, message)
 end
 
 local function ProcessGuildBankPartialWithdrawal(operation, planIndex)
@@ -421,19 +421,19 @@ end
 
 function this.DepositGuildBankPartial(sourceSlot, amount, sourceCount)
     if groupTransfer or SharedTransferIsActive() or contextStorageWithdrawal or contextTransferWork then
-        this.Utils.UserWarning("Another storage transfer is already in progress.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Another storage transfer is already in progress.")
         return
     end
     if guildBankPartialDeposit then
-        this.Utils.UserWarning("A guild-bank partial deposit is already in progress.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "A guild-bank partial deposit is already in progress.")
         return
     end
     if guildBankPartialWithdrawal then
-        this.Utils.UserWarning("A guild-bank partial withdrawal is already in progress.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "A guild-bank partial withdrawal is already in progress.")
         return
     end
     if not this.CanUseGuildBankPartialDeposits() then
-        this.Utils.UserError("Guild-bank partial deposits require guild-bank deposit access.")
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "Guild-bank partial deposits require guild-bank deposit access.")
         return
     end
 
@@ -442,15 +442,15 @@ function this.DepositGuildBankPartial(sourceSlot, amount, sourceCount)
     local currentCount = select(2, GetItemInfo(BAG_BACKPACK, sourceSlot))
     if not itemLink or itemLink == "" or not itemId or itemId <= 0 or currentCount ~= sourceCount
         or amount < 1 or amount >= sourceCount then
-        this.Utils.UserError("The backpack stack changed before the partial guild-bank deposit could start.")
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "The backpack stack changed before the partial guild-bank deposit could start.")
         return
     end
     if not FindFirstEmptySlotInBag(BAG_BACKPACK) then
-        this.Utils.UserError(string.format("You need one free slot to deposit %d to a guild bank.", amount))
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, string.format("You need one free slot to deposit %d to a guild bank.", amount))
         return
     end
     if GetNumBagFreeSlots(BAG_GUILDBANK) == 0 or IsItemStolen(BAG_BACKPACK, sourceSlot) then
-        this.Utils.UserError("The guild bank has no free slot or this item cannot be deposited.")
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "The guild bank has no free slot or this item cannot be deposited.")
         return
     end
 
@@ -459,35 +459,35 @@ function this.DepositGuildBankPartial(sourceSlot, amount, sourceCount)
             if not succeeded then
                 local message = string.format("Partial guild-bank deposit failed: %s. Check your cursor, backpack, and guild bank.",
                     tostring(depositFailure))
-                this.Utils.UserError(message, message)
+                LibTimsUtilities.Messages.UserError(this.LibraryRegistration, message, message)
                 return
             end
 
             local message = string.format("Depositing x%d %s to Guild Bank", operation.amount, operation.itemLink)
-            this.Utils.UserMessage(message, message)
+            LibTimsUtilities.Messages.UserMessage(this.LibraryRegistration, message, message)
         end)
     if not started then
         local message = string.format("Partial guild-bank deposit failed: %s. Check your cursor, backpack, and guild bank.",
             tostring(failure))
-        this.Utils.UserError(message, message)
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, message, message)
     end
 end
 
 function this.WithdrawGuildBankPartial(sourceSlot, requestedAmount, sourceCount)
     if groupTransfer or SharedTransferIsActive() or contextStorageWithdrawal or contextTransferWork then
-        this.Utils.UserWarning("Another storage transfer is already in progress.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Another storage transfer is already in progress.")
         return
     end
     if guildBankPartialWithdrawal then
-        this.Utils.UserWarning("A guild-bank partial withdrawal is already in progress.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "A guild-bank partial withdrawal is already in progress.")
         return
     end
     if guildBankPartialDeposit then
-        this.Utils.UserWarning("A guild-bank partial deposit is already in progress.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "A guild-bank partial deposit is already in progress.")
         return
     end
     if not this.CanUseGuildBankPartialWithdrawals() then
-        this.Utils.UserError("Guild-bank partial withdrawal requires guild-bank withdrawal and deposit access.")
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "Guild-bank partial withdrawal requires guild-bank withdrawal and deposit access.")
         return
     end
 
@@ -496,16 +496,16 @@ function this.WithdrawGuildBankPartial(sourceSlot, requestedAmount, sourceCount)
     local currentCount = select(2, GetItemInfo(BAG_GUILDBANK, sourceSlot))
     if not itemLink or itemLink == "" or not itemId or itemId <= 0 or currentCount ~= sourceCount
         or requestedAmount < 1 or requestedAmount >= sourceCount then
-        this.Utils.UserError("The guild-bank stack changed before the partial withdrawal could start.")
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "The guild-bank stack changed before the partial withdrawal could start.")
         return
     end
     if GetNumBagFreeSlots(BAG_BACKPACK) < 2 then
-        this.Utils.UserError(string.format(
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, string.format(
             "You need at least 2 slots free to withdraw %d from a guild bank.", sourceCount))
         return
     end
     if not DoesBagHaveSpaceFor(BAG_BACKPACK, BAG_GUILDBANK, sourceSlot) then
-        this.Utils.UserError("There is not enough backpack space to withdraw the guild-bank stack.")
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "There is not enough backpack space to withdraw the guild-bank stack.")
         return
     end
 
@@ -535,7 +535,7 @@ function this.WithdrawGuildBankPartial(sourceSlot, requestedAmount, sourceCount)
             local message = string.format(
                 "Guild-bank partial withdrawal timed out; detected %d of %d withdrawn items in the backpack.",
                 addedCount, operation.sourceCount)
-            this.Utils.UserError(message, message)
+            LibTimsUtilities.Messages.UserError(this.LibraryRegistration, message, message)
         end
     end, GUILD_BANK_WITHDRAW_TIMEOUT_MS)
 
@@ -558,7 +558,7 @@ end
 local function ExecuteTransferInstruction(work, instruction)
     assert(type(instruction.amount) == "number" and instruction.amount > 0, "Invalid chest transfer amount")
     if GetCursorContentType() ~= MOUSE_CONTENT_EMPTY then
-        this.Utils.UserWarning("Automatic chest transfer stopped: the cursor is busy.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Automatic chest transfer stopped: the cursor is busy.")
         return false, "notAttempted"
     end
     local pickedUp, failure = CallSecureProtected(
@@ -566,34 +566,34 @@ local function ExecuteTransferInstruction(work, instruction)
     if not pickedUp then
         local returned = GetCursorContentType() == MOUSE_CONTENT_EMPTY
             or SharedCursorOwnsInstruction(instruction) and ClearCursor()
-        this.Utils.UserWarning("Automatic chest transfer stopped: PickupInventoryItem failed: "
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Automatic chest transfer stopped: PickupInventoryItem failed: "
             .. tostring(failure) .. ". Check your backpack and cursor.")
         return false, returned and "failed" or "unconfirmed"
     end
     if not SharedCursorOwnsInstruction(instruction) then
-        this.Utils.UserWarning("Automatic chest transfer stopped: pickup cursor ownership is uncertain.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Automatic chest transfer stopped: pickup cursor ownership is uncertain.")
         return false, "unconfirmed"
     end
     if work.cancelled or not SharedTransferContextIsValid(work) then
         if ClearCursor() then return false, "notAttempted" end
-        this.Utils.UserWarning("Automatic chest transfer stopped: could not return the item to its source. Check your cursor.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Automatic chest transfer stopped: could not return the item to its source. Check your cursor.")
         return false, "unconfirmed"
     end
     local placed
     placed, failure = CallSecureProtected("PlaceInTransfer", instruction.targetBag)
     if not placed then
         local returned = SharedCursorOwnsInstruction(instruction) and ClearCursor()
-        this.Utils.UserWarning("Automatic chest transfer stopped: PlaceInTransfer failed: "
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Automatic chest transfer stopped: PlaceInTransfer failed: "
             .. tostring(failure) .. ". Check your backpack and cursor.")
         return false, returned and "failed" or "unconfirmed"
     end
     if SharedCursorOwnsInstruction(instruction) then
         local returned = ClearCursor()
-        this.Utils.UserWarning("Automatic chest transfer stopped: the item was not accepted. Check your backpack and cursor.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Automatic chest transfer stopped: the item was not accepted. Check your backpack and cursor.")
         return false, returned and "failed" or "unconfirmed"
     end
     if GetCursorContentType() ~= MOUSE_CONTENT_EMPTY then
-        this.Utils.UserWarning("Automatic chest transfer stopped: placement cursor ownership is uncertain.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Automatic chest transfer stopped: placement cursor ownership is uncertain.")
         return false, "unconfirmed"
     end
     return true
@@ -716,7 +716,7 @@ end
 
 local function StartSharedTransferQueue(queue)
     if TransferWorkIsBusy() then
-        this.Utils.UserWarning("Another storage transfer is already in progress.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Another storage transfer is already in progress.")
         return false
     end
     if not this.ShowAutomaticItemTransfers() then return false end
@@ -890,7 +890,7 @@ local function ReportContextStorageWithdrawalFailure(operation, reason)
     else
         message = string.format("Storage withdrawal failed: %s. Check your backpack and source storage.", reason)
     end
-    this.Utils.UserError(message, message)
+    LibTimsUtilities.Messages.UserError(this.LibraryRegistration, message, message)
 end
 
 local SendNextContextStorageWithdrawalBatch
@@ -930,7 +930,7 @@ local function PollContextStorageWithdrawal(operation)
         operation.expectedCount = currentCount
         if operation.remainingAmount == 0 then
             contextStorageWithdrawal = nil
-            this.Utils.UserMessage(operation.moveText, operation.moveText)
+            LibTimsUtilities.Messages.UserMessage(this.LibraryRegistration, operation.moveText, operation.moveText)
             return
         end
         if not SendNextContextStorageWithdrawalBatch(operation) then return end
@@ -1080,16 +1080,6 @@ local function CopyTransferValue(value)
     return copy
 end
 
-local function EqualTransferValue(a, b)
-    if type(a) ~= type(b) then return false end
-    if type(a) ~= "table" then return a == b end
-    for key, value in pairs(a) do
-        if not EqualTransferValue(value, b[key]) then return false end
-    end
-    for key in pairs(b) do if a[key] == nil then return false end end
-    return true
-end
-
 local function TransferRuleMembership(rule)
     return {
         patterns = rule.patterns,
@@ -1108,7 +1098,7 @@ local function GroupTransferStillValid(operation)
     if not rule or operation.profile.trackedRules[operation.ruleKey] ~= operation.savedRule then
         return false
     end
-    return EqualTransferValue(operation.membership, TransferRuleMembership(rule))
+    return LibTimsUtilities.ValuesEqual(operation.membership, TransferRuleMembership(rule))
 end
 
 local function CursorIsEmpty()
@@ -1242,7 +1232,7 @@ local function FinishGroupTransfer(operation, reason)
     if failed > 0 or unconfirmed > 0 or notAttempted > 0 or reason then
         local message = string.format("Item transfer: %d failed; %d unconfirmed; %d not attempted%s. Check storage before retrying.",
             failed, unconfirmed, notAttempted, reason and (" (" .. reason .. ")") or "")
-        this.Utils.UserWarning(message, message)
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, message, message)
     end
     lastItemTransferResult = {
         direction = operation.direction,
@@ -1410,7 +1400,7 @@ end
 
 function this.QueueGroupItemTransfers(profile, ruleKey, direction, context)
     if TransferWorkIsBusy() then
-        this.Utils.UserWarning("Another storage transfer is already in progress.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Another storage transfer is already in progress.")
         return false
     end
     local candidates, total = this.CollectGroupTransferCandidates(profile, ruleKey, direction, context)
@@ -1463,8 +1453,8 @@ function this.OnBankOpened(eventCode, bankType)
     local bankName = KNOWN_BANK_NAMES[bankType]
     
     if not bankName then 
-        if this.accountWide.debugEnabled and this.Utils and this.Utils.UserWarning then 
-            this.Utils.UserWarning("Bank ID " .. bankType .. " is not in the list of known banks", "Unknown bank! - ID: " .. bankType)
+        if this.accountWide.debugEnabled then 
+            LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Bank ID " .. bankType .. " is not in the list of known banks", "Unknown bank! - ID: " .. bankType)
         end
         return
     end 
@@ -1487,18 +1477,18 @@ function this.OnBankOpened(eventCode, bankType)
         end
     end
     
-    if this.accountWide.debugEnabled and this.Utils and this.Utils.UserMessage then
-        this.Utils.UserMessage("", "Opened " .. bankName)                 
+    if this.accountWide.debugEnabled then
+        LibTimsUtilities.Messages.UserMessage(this.LibraryRegistration, "", "Opened " .. bankName)                 
     end
 end
 
 function this.StowContextItem(sourceSlot, amount, sourceCount, expectedItemLink, gemmableConfirmed)
     if groupTransfer or SharedTransferIsActive() or contextTransferWork then
-        this.Utils.UserWarning("Another storage transfer is already in progress.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Another storage transfer is already in progress.")
         return
     end
     if contextStorageWithdrawal then
-        this.Utils.UserWarning("A storage withdrawal is already in progress.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "A storage withdrawal is already in progress.")
         return
     end
     if IsGuildBankOpen() then return end
@@ -1507,18 +1497,18 @@ function this.StowContextItem(sourceSlot, amount, sourceCount, expectedItemLink,
     local itemLink = GetItemLink(BAG_BACKPACK, sourceSlot)
     if not itemLink or itemLink == "" or currentCount ~= sourceCount
         or itemLink ~= expectedItemLink or amount < 1 or amount > sourceCount then
-        this.Utils.UserError("The backpack stack changed before the Craft Bag stow could start.")
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "The backpack stack changed before the Craft Bag stow could start.")
         return
     end
     if not HasCraftBagAccess() or not CanItemBeVirtual(BAG_BACKPACK, sourceSlot)
         or IsItemStolen(BAG_BACKPACK, sourceSlot) then
-        this.Utils.UserError("This item can no longer be stowed in the Craft Bag.")
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "This item can no longer be stowed in the Craft Bag.")
         return
     end
 
     local slotData = SHARED_INVENTORY:GenerateSingleSlotData(BAG_BACKPACK, sourceSlot)
     if not slotData or (slotData.isGemmable and not gemmableConfirmed) then
-        this.Utils.UserError("This item requires Craft Bag stow confirmation.")
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "This item requires Craft Bag stow confirmation.")
         return
     end
 
@@ -1526,7 +1516,7 @@ function this.StowContextItem(sourceSlot, amount, sourceCount, expectedItemLink,
         CallSecureProtected("PickupInventoryItem", BAG_BACKPACK, sourceSlot, amount)
     if not pickedUp then
         local message = "Partial Craft Bag stow failed: PickupInventoryItem failed: " .. tostring(pickupFailure)
-        this.Utils.UserError(message, message)
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, message, message)
         return
     end
 
@@ -1534,24 +1524,24 @@ function this.StowContextItem(sourceSlot, amount, sourceCount, expectedItemLink,
     if not stowed then
         local message = "Partial Craft Bag stow failed: PlaceInInventory failed: " .. tostring(stowFailure)
             .. ". The selected items may still be on your cursor."
-        this.Utils.UserError(message, message)
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, message, message)
         return
     end
     TrackContextTransfer(BAG_BACKPACK, sourceSlot, itemLink, sourceCount)
 
     local message = string.format("Stowing x%d %s in Craft Bag", amount, itemLink)
-    this.Utils.UserMessage(message, message)
+    LibTimsUtilities.Messages.UserMessage(this.LibraryRegistration, message, message)
     PlaySound(SOUNDS.DIALOG_ACCEPT)
 end
 
 --- Context Menu single-item or bulk transfer helper
 function this.TransferContextItem(sourceBag, sourceSlot, amount, expectedSourceCount, expectedItemLink)
     if groupTransfer or SharedTransferIsActive() or contextTransferWork then
-        this.Utils.UserWarning("Another storage transfer is already in progress.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Another storage transfer is already in progress.")
         return
     end
     if contextStorageWithdrawal then
-        this.Utils.UserWarning("A storage withdrawal is already in progress.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "A storage withdrawal is already in progress.")
         return
     end
 
@@ -1567,11 +1557,11 @@ function this.TransferContextItem(sourceBag, sourceSlot, amount, expectedSourceC
     local itemLink = GetItemLink(sourceBag, sourceSlot)
     if currentCount ~= expectedSourceCount or not itemLink or itemLink == ""
         or itemLink ~= expectedItemLink then
-        this.Utils.UserError("The source stack changed before the storage transfer could start.")
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "The source stack changed before the storage transfer could start.")
         return
     end
     if amount < 1 or amount > currentCount then
-        this.Utils.UserError("The requested transfer amount is no longer valid for this stack.")
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "The requested transfer amount is no longer valid for this stack.")
         return
     end
 
@@ -1585,7 +1575,7 @@ function this.TransferContextItem(sourceBag, sourceSlot, amount, expectedSourceC
     if isVirtualStorage then
         local itemId = GetItemId(sourceBag, sourceSlot)
         if not itemLink or itemLink == "" or not itemId or itemId <= 0 then
-            this.Utils.UserError("The source stack changed before the storage withdrawal could start.")
+            LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "The source stack changed before the storage withdrawal could start.")
             return
         end
 
@@ -1628,11 +1618,11 @@ function this.TransferContextItem(sourceBag, sourceSlot, amount, expectedSourceC
     local moved, failure = CallSecureProtected("RequestMoveItem", sourceBag, sourceSlot, targetBag, targetSlot, amount)
     if not moved then
         local message = "Storage transfer failed: " .. tostring(failure)
-        this.Utils.UserError(message, message)
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, message, message)
         return
     end
     TrackContextTransfer(sourceBag, sourceSlot, itemLink, currentCount)
 
-    this.Utils.UserMessage(moveText, moveText)
+    LibTimsUtilities.Messages.UserMessage(this.LibraryRegistration, moveText, moveText)
     PlaySound(SOUNDS.DIALOG_ACCEPT)
 end

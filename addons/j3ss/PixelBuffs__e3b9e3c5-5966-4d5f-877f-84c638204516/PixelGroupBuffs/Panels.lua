@@ -47,7 +47,7 @@ function Panels:Create()
     self.root = root
     for i = 1, PGB.NUM_PANELS do
         local control = WINDOW_MANAGER:CreateControl(nil, root, CT_CONTROL)
-        local panel = { control = control, rows = {}, pool = {}, entries = {}, scale = 1 }
+        local panel = { control = control, rows = {}, pool = {}, entries = {}, ends = {}, pops = {}, scale = 1 }
         panel.header = Pixel.NewBox(control, false)
         panel.box = Pixel.NewBox(control, true)
         panel.iconFrame = Pixel.NewTexture(panel.header.control, nil, 10)
@@ -58,9 +58,8 @@ function Panels:Create()
         self.list[i] = panel
     end
     self.note = Pixel.NewText(root, 25)
-    self.note:SetScale(2)
+    self.note:SetStyle(2, "bold")
     self.note:SetColor(1, 0.85, 0.3)
-    self.note:Set("Preview is on. Turn it off in the settings.")
     self.note.control:SetAnchor(TOPLEFT, root, TOPLEFT, 20, 20)
 end
 
@@ -75,6 +74,7 @@ local function GetRow(panel, i)
         row.version = panel.version
         local v, s = panel.view, panel.scale
         local over = v.nameStyle == "over"
+        row.index = i
         local width, height = v.panelWidth - 2 * PAD, RowHeight(v)
         local textX, textY = over and 3 or 0, over and 2 + math.floor(v.barExtra / 2) or 0
         row.control:ClearAnchors()
@@ -83,7 +83,7 @@ local function GetRow(panel, i)
         row.bar:Layout(row.control, over and 0 or NAME_LINE, width, (over and BAR_FULL or BAR_THIN) + v.barExtra, s,
             v.tipColor, v.emptyColor, v.pattern, v.drain)
         for text, point in pairs({ [row.name] = TOPLEFT, [row.time] = TOPRIGHT }) do
-            text:SetScale(s)
+            text:SetStyle(s, v.font)
             text.control:ClearAnchors()
             text.control:SetAnchor(point, row.control, point, (point == TOPLEFT and textX or -textX) * s, textY * s)
         end
@@ -97,7 +97,7 @@ function Panels:Refresh()
     if not self.root then return end
     self.names = {}
     self.version = (self.version or 0) + 1
-    self.maxRows = nil
+    self.maxRows, self.wantMe = nil, false
     local anyBuff = false
     for _, cfg in ipairs(PGB.sv.panels) do anyBuff = anyBuff or PGB.BuffFor(cfg) ~= nil end
     for i, panel in ipairs(self.list) do
@@ -108,6 +108,12 @@ function Panels:Refresh()
         if not panel.buff and self.preview and (PGB.editing == i or (i == 1 and PGB.editing == 0 and not anyBuff)) then
             panel.buff = EMPTY
         end
+        -- Panels for another build disappear; the preview keeps them and says so.
+        panel.away = panel.buff ~= nil and panel.buff ~= EMPTY and not PGB.Build:Allows(cfg, panel.buff)
+        if panel.away and not self.preview then panel.buff = nil end
+        if panel.buff and panel.view.who == "me" then self.wantMe = true end
+        local showing = (panel.buff and panel.buff.key or "") .. tostring(self.preview)
+        if panel.showing ~= showing then panel.showing, panel.ends, panel.pops = showing, {}, {} end
         panel.control:SetHidden(panel.buff == nil)
     end
     self:Update()
@@ -129,19 +135,22 @@ function Panels:DrawPanel(index, panel)
     Pixel.Rect(panel.icon, header, s, 5, 4, 13, 13, WHITE)
     panel.icon:SetTexture(GetAbilityIcon(panel.buff.ids[1]))
 
-    panel.title:SetScale(s)
+    panel.title:SetStyle(s, v.titleFont)
     panel.title.control:ClearAnchors()
     panel.title.control:SetAnchor(TOPLEFT, header, TOPLEFT, left * s, 6 * s)
     panel.title.control:SetHidden(not v.showTitle)
     panel.title:SetColor(v.titleColor[1], v.titleColor[2], v.titleColor[3])
-    local room = v.panelWidth - left - 5 - (v.showCount and Pixel.Width("12/12") + 3 or 0)
+    local room = v.panelWidth - left - 5 - (v.showCount and Pixel.Width("12/12", v.titleFont) + 3 or 0)
     local title = Pixel.Clean((panel.buff.name:gsub(" %(any%)", "")))
-    if Pixel.Width(title) > room then
+    if Pixel.Width(title, v.titleFont) > room then
         title = (panel.buff.title or title):gsub("^Major ", "Maj "):gsub("^Minor ", "Min ")
     end
-    panel.title:Set(Pixel.Fit(title, room))
+    -- A wide font falls back to a narrow one before any letters are cut.
+    local font = Pixel.Width(title, v.titleFont) > room and "caps" or v.titleFont
+    panel.title:SetStyle(s, font)
+    panel.title:Set(Pixel.Fit(title, room, font))
 
-    panel.count:SetScale(s)
+    panel.count:SetStyle(s, v.titleFont)
     panel.count.control:ClearAnchors()
     panel.count.control:SetAnchor(TOPRIGHT, header, TOPRIGHT, -5 * s, 6 * s)
     panel.count.control:SetHidden(not v.showCount)
@@ -149,12 +158,10 @@ function Panels:DrawPanel(index, panel)
 
     -- In the menu, say which panel is which and which one is being edited.
     local editing = PGB.editing == index
-    panel.label.control:SetHidden(not (self.preview and self.menuOpen))
-    panel.label:SetScale(2)
+    panel.label.control:SetHidden(not (self.preview and (self.menuOpen or self.moving)))
+    panel.label:SetStyle(2, "bold")
     panel.label:SetColor(editing and 0.55 or 1, 1, editing and 0.22 or 1)
-    panel.label:Set(editing and "Editing panel " .. index or "Panel " .. index)
-    panel.label.control:ClearAnchors()
-    panel.label.control:SetAnchor(TOPLEFT, panel.control, TOPLEFT, 0, -22)
+    panel.label:Set((editing and "Editing panel " or "Panel ") .. index .. (panel.away and " - other build" or ""))
 end
 
 -- Percent of the free space, so a panel can reach every edge but never leave.
@@ -163,7 +170,7 @@ local function ToPixels(percent, free)
 end
 local function ToPercent(pixels, free)
     if free <= 0 then return 0 end
-    return math.min(100, math.max(0, math.floor(pixels / free * 200 + 0.5) / 2))
+    return math.min(100, math.max(0, pixels / free * 100))
 end
 
 local function Shrink(scale, factor)
@@ -191,26 +198,41 @@ end
 
 -- Works out where every panel goes. Panels wrap onto another line before they
 -- shrink, and always stay on screen with a full group.
-function Panels:PlaceAll(memberCount)
-    if self.maxRows == memberCount then return end
-    self.maxRows = memberCount
+-- listed is how many players group panels show; hasMe is for "just me" panels.
+function Panels:PlaceAll(listed, hasMe)
+    local rowKey = listed * 2 + (hasMe and 1 or 0)
+    if self.maxRows == rowKey and not self.moved then return end
+    -- Sliding panels around only needs new positions, not a full redraw.
+    local redraw = self.maxRows ~= rowKey
+    self.maxRows, self.moved = rowKey, false
+    self.listed, self.hasMe = listed, hasMe
+    for _, panel in ipairs(self.list) do
+        panel.most = panel.view.who == "me" and (hasMe and 1 or 0) or listed
+        panel.active = panel.buff ~= nil and panel.most > 0
+        if not panel.active then panel.control:SetHidden(true) end
+    end
     local sv = PGB.sv
     local screenW, screenH = GuiRoot:GetDimensions()
     local shared = {}
     local function Size(panel, scale)
         local v = panel.view
-        panel.w, panel.h = v.panelWidth * scale, (HeaderHeight(v) + BoxHeight(v, memberCount)) * scale
+        panel.w, panel.h = v.panelWidth * scale, (HeaderHeight(v) + BoxHeight(v, panel.most)) * scale
         return panel.w, panel.h
     end
     local function Place(panel, x, y)
         panel.control:ClearAnchors()
         panel.control:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x, y)
         panel.control:SetDimensions(panel.w, panel.h)
-        panel.x, panel.y = ToPercent(x, screenW - panel.w), ToPercent(y, screenH - panel.h)
+        panel.left, panel.top = x, y
+        panel.freeX, panel.freeY = screenW - panel.w, screenH - panel.h
+        panel.x, panel.y = ToPercent(x, panel.freeX), ToPercent(y, panel.freeY)
+        -- The name tag sits above the panel, or below it at the top of the screen.
+        panel.label.control:ClearAnchors()
+        panel.label.control:SetAnchor(TOPLEFT, panel.control, TOPLEFT, 0, y < 24 and panel.h + 2 or -22)
     end
 
     for _, panel in ipairs(self.list) do
-        if panel.buff then
+        if panel.active then
             local w, h = Size(panel, panel.view.scale)
             if panel.cfg.own then
                 panel.scale = Shrink(panel.view.scale, math.min(screenW / w, screenH / h))
@@ -222,6 +244,7 @@ function Panels:PlaceAll(memberCount)
         end
     end
 
+    self.groupFreeX, self.groupFreeY = nil, nil
     if #shared > 0 then
         local gap = sv.gap * sv.scale
         local best, perLine = 0, #shared
@@ -241,9 +264,10 @@ function Panels:PlaceAll(memberCount)
         -- Placed by the shared size, so restyling one panel does not nudge the rest.
         local plain = {}
         for i = 1, #shared do
-            plain[i] = { w = sv.panelWidth * sv.scale * best, h = (HeaderHeight(sv) + BoxHeight(sv, memberCount)) * sv.scale * best }
+            plain[i] = { w = sv.panelWidth * sv.scale * best, h = (HeaderHeight(sv) + BoxHeight(sv, math.max(1, listed))) * sv.scale * best }
         end
         local plainW, plainH = Measure(plain, perLine, sv.stacked, gap)
+        self.groupFreeX, self.groupFreeY = screenW - plainW, screenH - plainH
         local startX = math.max(0, math.min(screenW - totalW, ToPixels(sv.x, screenW - plainW)))
         local startY = math.max(0, math.min(screenH - totalH, ToPixels(sv.y, screenH - plainH)))
         local along, across = 0, 0
@@ -254,10 +278,59 @@ function Panels:PlaceAll(memberCount)
         end
     end
 
+    -- Keep the on-screen note out of the way of the panels.
+    local noteLow = false
+    for _, panel in ipairs(self.list) do
+        if panel.active and panel.top < 50 and panel.left < 720 then noteLow = true end
+    end
+    self.note.control:ClearAnchors()
+    self.note.control:SetAnchor(TOPLEFT, self.root, TOPLEFT, 20, noteLow and screenH - 140 or 20)
+
+    if not redraw then return end
     self.version = self.version + 1
     for i, panel in ipairs(self.list) do
-        if panel.buff then self:DrawPanel(i, panel) end
+        if panel.active then self:DrawPanel(i, panel) end
     end
+end
+
+-- Slides one panel, or everything (index 0), by screen units. Everything stops
+-- together at the edge, so panels keep their spacing.
+function Panels:MoveBy(index, dx, dy)
+    local sv, moving = PGB.sv, {}
+    if index > 0 then
+        local panel = self.list[index]
+        if not panel.active or not panel.freeX then return end
+        local cfg = panel.cfg
+        if not cfg.own then cfg.own, cfg.x, cfg.y = true, panel.x, panel.y end
+        moving[1] = { cfg, panel.freeX, panel.freeY }
+    else
+        if self.groupFreeX then moving[1] = { sv, self.groupFreeX, self.groupFreeY } end
+        for _, panel in ipairs(self.list) do
+            if panel.active and panel.cfg.own and panel.freeX then
+                moving[#moving + 1] = { panel.cfg, panel.freeX, panel.freeY }
+            end
+        end
+    end
+    for axis, step in pairs({ x = dx, y = dy }) do
+        local slot = axis == "x" and 2 or 3
+        for _, item in ipairs(moving) do
+            local free = math.max(0, item[slot])
+            local at = item[1][axis] * free / 100
+            step = math.max(-at, math.min(free - at, step))
+        end
+        for _, item in ipairs(moving) do
+            if item[slot] > 0 then
+                item[1][axis] = math.min(100, math.max(0, item[1][axis] + step / item[slot] * 100))
+            end
+        end
+    end
+    self.moved = true
+    if self.maxRows then self:PlaceAll(self.listed, self.hasMe) end
+end
+
+function Panels:SetMoving(moving)
+    self.moving = moving
+    self.maxRows = nil
 end
 
 -- Who to show -----------------------------------------------------------------
@@ -294,11 +367,12 @@ end
 
 function Panels:PreviewMembers()
     local sv, members = PGB.sv, {}
-    for i = 1, sv.previewCount do
+    for i = 1, math.max(2, sv.previewCount) do
         local me = i == 2
-        if sv[PREVIEW_ROLES[i]] and (sv.showSelf or not me) then
+        local listed = sv[PREVIEW_ROLES[i]] and (sv.showSelf or not me) and i <= sv.previewCount
+        if listed or (me and self.wantMe) then
             local name = PREVIEW_NAMES[i]
-            members[#members + 1] = { preview = i, me = me,
+            members[#members + 1] = { preview = i, me = me, listed = listed,
                 names = { user = name, bare = name:sub(2), character = (name:sub(2):gsub("[_%-]", " ")) } }
         end
     end
@@ -306,16 +380,22 @@ function Panels:PreviewMembers()
 end
 
 function Panels:Members()
-    local tags, members = {}, {}
+    local tags, members, listedFlags = {}, {}, {}
     if self.preview then return tags, self:PreviewMembers() end
     if IsUnitGrouped("player") then
         for i = 1, GetGroupSize() do
             local tag = GetGroupUnitTagByIndex(i)
-            if tag and DoesUnitExist(tag) and RoleShown(tag)
-                and (PGB.sv.showSelf or not AreUnitsEqual(tag, "player")) then tags[#tags + 1] = tag end
+            if tag and DoesUnitExist(tag) then
+                local me = AreUnitsEqual(tag, "player")
+                local listed = RoleShown(tag) and (PGB.sv.showSelf or not me)
+                if listed or (me and self.wantMe) then
+                    tags[#tags + 1] = tag
+                    listedFlags[#tags] = listed
+                end
+            end
         end
-    elseif PGB.sv.solo then
-        tags[1] = "player"
+    elseif PGB.sv.solo or self.wantMe then
+        tags[1], listedFlags[1] = "player", PGB.sv.solo
     end
     for i, tag in ipairs(tags) do
         local me = tag == "player" or AreUnitsEqual(tag, "player")
@@ -327,6 +407,7 @@ function Panels:Members()
         local member = self.memberPool[i] or {}
         self.memberPool[i] = member
         member.tag, member.names, member.state, member.me = tag, self:NamesFor(tag), state, me
+        member.listed = listedFlags[i]
         members[i] = member
     end
     return tags, members
@@ -367,14 +448,16 @@ end
 function Panels:WantPreview()
     if OnHud() then
         self.menuOpen = false
+        PGB.Move:Stop() -- leaving the menu ends moving
         -- A real fight always shows the real group; the preview returns after it.
         return self.previewMode == "always" and not IsUnitInCombat("player")
     end
-    return self.previewMode ~= "off" and (self.menuOpen or self.previewMode == "always")
+    return self.moving or self.previewMode ~= "off" and (self.menuOpen or self.previewMode == "always")
 end
 
 function Panels:ShouldShow()
     local sv = PGB.sv
+    if PGB.problem then return false end
     if self.preview then return true end
     if not sv.enabled or not OnHud() then return false end
     if sv.combatOnly and not IsUnitInCombat("player") then return false end
@@ -392,9 +475,11 @@ function Panels:Update()
         return self:Refresh()
     end
     local onHud = OnHud()
-    if self.wasOnHud ~= onHud or self.wasMenuOpen ~= self.menuOpen then
-        self.wasOnHud, self.wasMenuOpen = onHud, self.menuOpen
-        self.note.control:SetHidden(not (preview and onHud))
+    if self.wasOnHud ~= onHud or self.wasMenuOpen ~= self.menuOpen or self.wasMoving ~= self.moving then
+        self.wasOnHud, self.wasMenuOpen, self.wasMoving = onHud, self.menuOpen, self.moving
+        self.note:Set(self.moving and "Right stick: move. Turn it off in the menu when you are done."
+            or "Preview is on. Turn it off in the settings.")
+        self.note.control:SetHidden(not (self.moving or (preview and onHud)))
         self.maxRows = nil
     end
 
@@ -412,9 +497,14 @@ function Panels:Update()
 
     local now = GetFrameTimeSeconds()
     Tracker:Update(tags, now)
-    self:PlaceAll(#members)
+    local listed, hasMe = 0, false
+    for _, member in ipairs(members) do
+        if member.listed then listed = listed + 1 end
+        if member.me then hasMe = true end
+    end
+    self:PlaceAll(listed, hasMe)
     for i, panel in ipairs(self.list) do
-        if panel.buff then self:UpdatePanel(panel, i, members, now) end
+        if panel.active then self:UpdatePanel(panel, i, members, now) end
     end
 end
 
@@ -458,21 +548,23 @@ function Panels:UpdatePanel(panel, index, members, now)
     local entries = panel.entries
     local nameKey = v.charNames and "character" or v.showAt and "user" or "bare"
     for order, member in ipairs(members) do
-        local fraction, left, permanent
-        if member.preview then
-            fraction, left, permanent = PreviewTimer(member, index, now)
-        elseif member.state ~= "OFF" and member.state ~= "DEAD" then
-            fraction, left, permanent = Tracker:Get(member.tag, panel.buff.key, now)
-        end
-        if member.state ~= "OFF" then total = total + 1 end
-        if fraction then have = have + 1 end
-        if v.rows == "all" or (v.rows == "have") == (fraction ~= nil) then
-            local entry = panel.pool[order] or {}
-            panel.pool[order] = entry
-            entry.member, entry.order, entry.fraction, entry.left, entry.permanent = member, order, fraction, left, permanent
-            entry.name = member.names[nameKey]
-            count = count + 1
-            entries[count] = entry
+        if (v.who == "me" and member.me) or (v.who ~= "me" and member.listed) then
+            local fraction, left, permanent
+            if member.preview then
+                fraction, left, permanent = PreviewTimer(member, index, now)
+            elseif member.state ~= "OFF" and member.state ~= "DEAD" then
+                fraction, left, permanent = Tracker:Get(member.tag, panel.buff.key, now)
+            end
+            if member.state ~= "OFF" then total = total + 1 end
+            if fraction then have = have + 1 end
+            if v.rows == "all" or (v.rows == "have") == (fraction ~= nil) then
+                local entry = panel.pool[order] or {}
+                panel.pool[order] = entry
+                entry.member, entry.order, entry.fraction, entry.left, entry.permanent = member, order, fraction, left, permanent
+                entry.name = member.names[nameKey]
+                count = count + 1
+                entries[count] = entry
+            end
         end
     end
     for i = #entries, count + 1, -1 do entries[i] = nil end
@@ -480,6 +572,7 @@ function Panels:UpdatePanel(panel, index, members, now)
     local when = panel.cfg.when
     local hidden = not self.preview and ((when == "missing" and have >= total) or (when == "have" and have == 0))
     panel.control:SetHidden(hidden)
+    panel.asleep = hidden
     if hidden then return end
 
     if SORTS[v.sort] then table.sort(entries, SORTS[v.sort]) end
@@ -500,20 +593,26 @@ end
 
 function Panels:UpdateRow(panel, row, entry, now)
     local v = panel.view
-    local c, shade = panel.cfg.color, 1
-    if entry.left and entry.left <= v.warnAt then
-        if v.warnOn then c = v.warnColor end
-        if v.flash and now % 0.5 < 0.25 then shade = 0.5 end
+    -- When the buff ends, so every frame can work out the exact length.
+    row.on, row.endsAt, row.length = entry.fraction ~= nil, nil, nil
+    if entry.left then
+        row.endsAt, row.length = now + entry.left, entry.left / math.max(0.001, entry.fraction)
     end
-    row.bar:Set(entry.fraction or 0, c[1] * shade, c[2] * shade, c[3] * shade)
+    -- A buff that was just gained or refreshed.
+    local who = entry.member.preview or entry.member.names.user
+    local ends = row.on and (row.endsAt or math.huge) or 0
+    local before = panel.ends[who]
+    if before and ends > before + 0.5 then panel.pops[who] = now end
+    panel.ends[who] = ends
+    row.popAt = panel.pops[who]
 
     local label = TimeText(v, entry)
     row.time:Set(label)
     -- Same room for every short timer, so names do not twitch as digits change.
-    local room = v.panelWidth - 2 * PAD - 8 - math.max(v.showTime and Pixel.Width("0.0") or 0, Pixel.Width(label))
+    local room = v.panelWidth - 2 * PAD - 8 - math.max(v.showTime and Pixel.Width("0.0", v.font) or 0, Pixel.Width(label, v.font))
     if row.fitName ~= entry.name or row.fitRoom ~= room or row.fitVersion ~= panel.version then
         row.fitName, row.fitRoom, row.fitVersion = entry.name, room, panel.version
-        row.name:Set(v.showNames and Pixel.Fit(entry.name, room) or "")
+        row.name:Set(v.showNames and Pixel.Fit(entry.name, room, v.font) or "")
     end
 
     local marked = entry.member.me and v.markSelf
@@ -527,4 +626,5 @@ function Panels:UpdateRow(panel, row, entry, now)
         row.time:SetColor(time[1] * k, time[2] * k, time[3] * k)
     end
     row.control:SetHidden(false)
+    PGB.Effects:Row(panel, row, v, now)
 end

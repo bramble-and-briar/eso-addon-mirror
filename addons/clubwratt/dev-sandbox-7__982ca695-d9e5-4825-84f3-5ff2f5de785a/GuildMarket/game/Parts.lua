@@ -10,9 +10,9 @@
 --   Parts.tooltips    the hooks on every item tooltip of the game's, and the price lines they add (game/Tooltips)
 --   Parts.scenes      the listener of every scene change of the game's, and the work widget in the world, which is
 --                     drawn by it (game/Scenes, ui/Bar)
---   Parts.trader      the add-on's held buttons on the guild store's three tabs (features/trader/Detours): View
---                     Listings on a results row, Market on the Sell and Listings tabs, and on the Sell tab View
---                     Listings on Square held, in the place of the game's Search For Item. Off, the
+--   Parts.trader      the add-on's held buttons on the guild store's three tabs (features/trader/Detours): Market on
+--                     the Browse tab, and Market and View Listings on a results row and on an item of the Sell and
+--                     Listings tabs, View Listings in the place of the game's Search For Item. Off, the
 --                     tabs keep the game's own buttons; Scan Trader and Find Deals on the results are not of it
 --   Parts.background  the add-on's work while he is away from it: neither a trader's screen nor a screen of the
 --                     add-on's is up. Off, nothing of the add-on's works then: the scheduler gives no job of any rank

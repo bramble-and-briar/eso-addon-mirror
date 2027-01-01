@@ -32,18 +32,8 @@ local constants = {
 }
 
 ------------------------------------------------------------------
--- Sanitization & Commit Logic
+-- Group Names
 ------------------------------------------------------------------
-local function SanitizeGroupName(name)
-    -- Trim whitespace
-    name = name:match("^%s*(.-)%s*$")
-    -- Strip control characters (\0-\31, \127)
-    name = name:gsub("[%z\1-\31\127]", "")
-    -- Escape pipes (| to ||) to prevent ESO formatting injection
-    name = name:gsub("|", "||")
-    return name
-end
-
 local function GetSortedGroupNames()
     local activeRules = this.GetActiveTrackedRules(true)
     local groupNames = {}
@@ -246,10 +236,11 @@ end
 
 local function CommitGroupNameEdit(editBox, titleLabel, pencilBtn)
     local rawText = editBox:GetText()
-    local sanitized = SanitizeGroupName(rawText)
+    -- The "|" is escaped, so that a name can't change the game's formatting.
+    local sanitized = LibTimsUtilities.Text.EscapeEsoMarkup(LibTimsUtilities.Text.Clean(rawText))
 
     if sanitized == "" then
-        this.Utils.UserWarning("Group name cannot be empty. Changes reverted.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Group name cannot be empty. Changes reverted.")
         editBox:SetHidden(true)
         titleLabel:SetHidden(false)
         pencilBtn:SetHidden(false)
@@ -260,7 +251,7 @@ local function CommitGroupNameEdit(editBox, titleLabel, pencilBtn)
     local finalName = GenerateUniqueGroupName(sanitized, selectedGroupName)
 
     if finalName ~= sanitized then
-        this.Utils.UserMessage(string.format("Group name already exists. Automatically renamed to '%s'.", finalName))
+        LibTimsUtilities.Messages.UserMessage(this.LibraryRegistration, string.format("Group name already exists. Automatically renamed to '%s'.", finalName))
     end
 
     this.UpdateRuleProperty(selectedGroupName, "displayName", finalName)
@@ -380,7 +371,7 @@ local function HandlePatternFocusLost(self, row, rows, targetGroup)
     local pattern = self:GetText()
     local suffix = this.constants.RULE_PATTERN_EXCLUSION_SUFFIX
     if pattern:sub(-#suffix) == suffix then
-        this.Utils.UserWarning("Pattern text cannot end with the reserved exclusion marker.")
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "Pattern text cannot end with the reserved exclusion marker.")
         row.pattern = row.lastSavedPattern
         self:SetText(row.pattern)
         patternDrafts[PatternDraftKey(row)] = nil
@@ -537,7 +528,7 @@ local function PopulateMarkerRow(row, marker, choices, groupName)
                 assert(itemData and itemData.markerId, "Marker selection is missing its ID")
                 if this.accountWide.fcoIntegrationState ~= "enabled" or not this.FCOItemSaver.IsReady()
                     or not this.FCOItemSaver.IsMarkerIdAvailable(itemData.markerId) then
-                    this.Utils.UserError("The selected FCO marker is no longer available.", "FCO")
+                    LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "The selected FCO marker is no longer available.", "FCO")
                     this.RefreshGroupsEditor()
                     return
                 end
@@ -624,7 +615,7 @@ end
 local function GetFilterRoster()
     local names, reason = this.ItemFilters.GetCharacterNames()
     if not names then
-        this.Utils.UserError(reason)
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, reason)
         return nil
     end
     table.sort(names)
@@ -648,7 +639,7 @@ local function PopulateFilterRow(row, filter, definitions, groupName, groupFilte
     local function IsCurrentRow()
         if row.filterToken ~= token or selectedGroupName ~= groupName
             or this.GetSettingsProfile() ~= profile or profile.trackedRules ~= rules then
-            this.Utils.UserError("The group changed while editing the filter. Please try again.")
+            LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "The group changed while editing the filter. Please try again.")
             return false
         end
         return true
@@ -1006,8 +997,8 @@ local function PopulateSingleGroupPane(activeRules)
             local current = assert(this.GetRuntimeRules()[groupKey], "Group icon target disappeared")
             assert(not current.iconAutomatic or iconDraftGroup == groupKey and iconDraftProfile == profile,
                 "Choose icon is disabled in automatic mode")
-            iconPickerGroup, iconPickerProfile = groupKey, profile
-            this.IconPicker.Open(current.icon, current.iconColor, function(icon, color)
+            LibTimsUtilities.IconPicker.Open(InventoryCompanion_GroupsWindow, "Select Group Icon",
+                current.icon, current.iconColor, function(icon, color)
                 assert(selectedGroupName == groupKey and this.GetSettingsProfile() == profile,
                     "Group icon selection targets a previous selection")
                 iconPickerGroup, iconPickerProfile = nil, nil
@@ -1023,6 +1014,8 @@ local function PopulateSingleGroupPane(activeRules)
                     end
                 end
             end)
+            -- Only now is the picker ours: Open fails while another addon has it open.
+            iconPickerGroup, iconPickerProfile = groupKey, profile
         end)
     end
 
@@ -1069,7 +1062,7 @@ local function PopulateSingleGroupPane(activeRules)
             if not choices then
                 assert(type(reason) == "string" and reason ~= "", "Missing FCO marker metadata error")
                 if lastMarkerMetadataError ~= reason then
-                    this.Utils.UserError(reason, "FCO")
+                    LibTimsUtilities.Messages.UserError(this.LibraryRegistration, reason, "FCO")
                     lastMarkerMetadataError = reason
                 end
                 choices = {}
@@ -1082,7 +1075,7 @@ local function PopulateSingleGroupPane(activeRules)
         btnAddMarker:SetEnabled(canSelect)
         btnAddMarker:SetHandler("OnClicked", function()
             if this.accountWide.fcoIntegrationState ~= "enabled" or not this.FCOItemSaver.IsReady() then
-                this.Utils.UserError("FCO ItemSaver is no longer available.", "FCO")
+                LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "FCO ItemSaver is no longer available.", "FCO")
                 this.RefreshGroupsEditor()
                 return
             end
@@ -1334,7 +1327,7 @@ function this.RefreshGroupsEditor()
     end
     if iconPickerGroup and (iconPickerGroup ~= selectedGroupName
         or iconPickerProfile ~= this.GetSettingsProfile()) then
-        this.IconPicker.Cancel()
+        LibTimsUtilities.IconPicker.Cancel()
         iconPickerGroup, iconPickerProfile = nil, nil
     end
     ClearDepartedMarkerDrafts(selectedGroupName, this.GetSettingsProfile())
@@ -1386,8 +1379,8 @@ end)
 
 InventoryCompanion_GroupsWindow:SetHandler("OnEffectivelyHidden", function()
     iconDraftGroup, iconDraftProfile = nil, nil
-    if this.SettingsVersion >= 17 then
-        this.IconPicker.Cancel()
+    if iconPickerGroup then -- The picker is shared: leave one that another addon opened.
+        LibTimsUtilities.IconPicker.Cancel()
         iconPickerGroup, iconPickerProfile = nil, nil
     end
     ClearMarkerDrafts()
@@ -1400,77 +1393,45 @@ end)
 ------------------------------------------------------------------
 -- Custom Confirmation Dialog Registrations
 ------------------------------------------------------------------
-local function DoDeleteGroup(dialog)
-    local data = dialog.data
-    this.DeleteCustomRule(data.groupId)
-    selectedGroupName = nil
-    this.RefreshGroupsEditor()
-    this.RefreshItemTrackerPanel()
-    
+local function RestoreCursor()
     zo_callLater(function() SetGameCameraUIMode(true) end, 50)
 end
 
-local function DoResetGroup(dialog)
-    -- Support dialog.data being either a table with .groupId or a direct string key
-    local groupId = type(dialog.data) == "table" and dialog.data.groupId or dialog.data
-    assert(type(groupId) == "string" and groupId ~= "", "Reset dialog requires a group ID")
-    
-    this.ResetRule(groupId)
-    
-    this.RefreshGroupsEditor()
-    this.RefreshItemTrackerPanel()
-    
-    zo_callLater(function() SetGameCameraUIMode(true) end, 50)
-end
-
-ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_CONFIRM_DELETE_GROUP_DIALOG", {
-    gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
-    title = { text = "Confirm Group Deletion" },
-    mainText = {
-        text = function(dialog)
-            local data = dialog.data
-            return string.format(
-                "Are you sure you want to delete the custom group '%s'?\n\n|cFF5252This action cannot be undone.|r",
-                data.groupName
-            )
-        end
-    },
-    buttons = {
-        [1] = {
-            text = "Delete",
-            callback = DoDeleteGroup
-        },
-        [2] = {
-            text = SI_DIALOG_CANCEL,
-            callback = function(dialog)
-                zo_callLater(function() SetGameCameraUIMode(true) end, 50)
-            end
-        }
-    }
+LibTimsUtilities.RegisterConfirmation("InventoryCompanion_CONFIRM_DELETE_GROUP_DIALOG", {
+    title = "Confirm Group Deletion",
+    text = function(data)
+        return string.format(
+            "Are you sure you want to delete the custom group '%s'?\n\n|cFF5252This action cannot be undone.|r",
+            data.groupName
+        )
+    end,
+    confirmText = "Delete",
+    onConfirm = function(data)
+        this.DeleteCustomRule(data.groupId)
+        selectedGroupName = nil
+        this.RefreshGroupsEditor()
+        this.RefreshItemTrackerPanel()
+        RestoreCursor()
+    end,
+    onDecline = RestoreCursor,
 })
 
-ZO_Dialogs_RegisterCustomDialog("InventoryCompanion_CONFIRM_RESET_GROUP_DIALOG", {
-    gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
-    title = { text = "Confirm Group Reset" },
-    mainText = {
-        text = function(dialog)
-            local data = dialog.data
-            return string.format(
-                "Are you sure you want to reset the name, patterns and markers for '%s' to their defaults?\n\n|cFF5252Its custom name, pattern and marker edits will be cleared. Display settings will be kept.|r",
-                data.groupName
-            )
-        end
-    },
-    buttons = {
-        [1] = {
-            text = "Reset",
-            callback = DoResetGroup
-        },
-        [2] = {
-            text = SI_DIALOG_CANCEL,
-            callback = function(dialog)
-                zo_callLater(function() SetGameCameraUIMode(true) end, 50)
-            end
-        }
-    }
+LibTimsUtilities.RegisterConfirmation("InventoryCompanion_CONFIRM_RESET_GROUP_DIALOG", {
+    title = "Confirm Group Reset",
+    text = function(data)
+        return string.format(
+            "Are you sure you want to reset the name, patterns and markers for '%s' to their defaults?\n\n|cFF5252Its custom name, pattern and marker edits will be cleared. Display settings will be kept.|r",
+            data.groupName
+        )
+    end,
+    confirmText = "Reset",
+    onConfirm = function(data)
+        local groupId = data.groupId
+        assert(type(groupId) == "string" and groupId ~= "", "Reset dialog requires a group ID")
+        this.ResetRule(groupId)
+        this.RefreshGroupsEditor()
+        this.RefreshItemTrackerPanel()
+        RestoreCursor()
+    end,
+    onDecline = RestoreCursor,
 })

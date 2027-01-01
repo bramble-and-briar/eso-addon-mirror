@@ -13,7 +13,7 @@ local gold={.94,.76,.39,1}
 local function tr(de,en) return HavocBigPack.Locale.IsGerman() and de or en end
 local function clamp(n,a,b) return math.max(a,math.min(b,n)) end
 local function rect(c,p,x,y,w,h)
-    c:ClearAnchors();c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y);c:SetDimensions(w,h)
+    c:ClearAnchors();if p==GuiRoot then HavocBigPack.StableUI.Anchor(c,TOPLEFT,p,TOPLEFT,x,y) else c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y) end;c:SetDimensions(w,h)
 end
 local function box(p,tint,edge)
     local c=WM:CreateControl(nil,p,CT_BACKDROP)
@@ -32,11 +32,11 @@ end
 local function position()
     local scale=clamp(settings.scale,70,250)/100
     local x=settings.x or 38
-    local y=settings.y or (GuiRoot:GetHeight()*.62)
-    x=clamp(x,4,math.max(4,GuiRoot:GetWidth()-WIDTH*scale-4))
-    y=clamp(y,math.ceil(60*scale),math.max(25,GuiRoot:GetHeight()-(STEP*3+14)*scale-4))
-    root:ClearAnchors();root:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,x,y)
-    root:SetScale(scale);root:SetDimensions(WIDTH,STEP*3-3)
+    local y=settings.y or (HavocBigPack.StableUI.Height()*.62)
+    x=clamp(x,4,math.max(4,HavocBigPack.StableUI.Width()-WIDTH*scale-4))
+    y=clamp(y,math.ceil(60*scale),math.max(25,HavocBigPack.StableUI.Height()-(STEP*3+14)*scale-4))
+    root:ClearAnchors();HavocBigPack.StableUI.Anchor(root,TOPLEFT,GuiRoot,TOPLEFT,x,y)
+    HavocBigPack.StableUI.SetScale(root,scale);root:SetDimensions(WIDTH,STEP*3-3)
     settings.x,settings.y=x,y
 end
 local function native(hide)
@@ -156,7 +156,7 @@ local function loaded(_,name)
     if name~=ADDON then return end
     EM:UnregisterForEvent(ADDON.."Resources",EVENT_ADD_ON_LOADED)
     settings=HavocBigPack.NewWorldSavedVars("HavocBigPackResourcesSettings",1,nil,{enabled=true,scale=100})
-    root=WM:CreateTopLevelWindow(ADDON.."Resources")
+    root=HavocBigPack.StableUI.Create(WM,ADDON.."Resources")
     root:SetMouseEnabled(false);root:SetHidden(true);root:SetDrawLayer(DL_OVERLAY)
     bars[1]=makeBar(1,COMBAT_MECHANIC_FLAGS_HEALTH,tr("Leben","Health"),{.62,.075,.09,.96})
     bars[2]=makeBar(2,COMBAT_MECHANIC_FLAGS_MAGICKA,tr("Magicka","Magicka"),{.10,.28,.66,.97})
@@ -174,10 +174,10 @@ local function loaded(_,name)
     title:SetAnchorFill(grip)
     grip:SetHandler("OnMouseDown",function(_,key)
         if key~=MOUSE_BUTTON_INDEX_LEFT then return end
-        local x,y=GetUIMousePosition();drag={dx=x-root:GetLeft(),dy=y-root:GetTop()}
+        local x,y=HavocBigPack.StableUI.Mouse();drag={dx=x-HavocBigPack.StableUI.Left(root),dy=y-HavocBigPack.StableUI.Top(root)}
         grip:SetHandler("OnUpdate",function()
-            if not drag then return end
-            local mx,my=GetUIMousePosition();settings.x=mx-drag.dx;settings.y=my-drag.dy;position()
+            if not drag or IsInGamepadPreferredMode() then return end
+            local mx,my=HavocBigPack.StableUI.Mouse();settings.x=mx-drag.dx;settings.y=my-drag.dy;position()
         end)
     end)
     grip:SetHandler("OnMouseUp",function(_,key) if key==MOUSE_BUTTON_INDEX_LEFT then stopDrag() end end)

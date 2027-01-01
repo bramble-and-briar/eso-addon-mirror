@@ -1,0 +1,9 @@
+## Title: collectData
+## Author: codeWarrior82
+## Description: Lightweight combat and effect data collector.
+## APIVersion: 101051
+## OptionalDependsOn: LibChatMessage
+## SavedVariables: collectDataSavedVariables
+
+collectDataJournalViewer.xml
+collectData.lua

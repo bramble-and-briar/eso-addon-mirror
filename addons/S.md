@@ -101,7 +101,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [sheathe timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Stabyoulous/sheathe-timer__08351567-4f9c-4c31-b737-46cea7c712bf) | Stabyoulous | Console | — |
 | [ShibUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shibui/ShibUI__4171) | Shibui | PC / Mac | 1.10.48 |
 | [Shields](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Shields__2621) | MrPikPik | PC / Mac | 2.2.2 |
-| [ShieldWatch (Test)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/ShieldWatch-Test__dc506bb1-c6c6-447c-9766-18d9da74d430) | Hopthings | Console | — |
+| [ShieldWatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/ShieldWatch__dc506bb1-c6c6-447c-9766-18d9da74d430) | Hopthings | Console | — |
 | [Shifty's Craft Cost Calculator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/shiftyshifter/Shifty-s-Craft-Cost-Calculator__4731) | shiftyshifter | PC / Mac | 1.1.0 |
 | [SHIM: Show Helm In coMbat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sunoo/SHIM-Show-Helm-In-coMbat__1018) | Sunoo | PC / Mac | 1.1 |
 | [Shissu Guild Tools Elsweyr Patch V1.3](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Splat/Shissu-Guild-Tools-Elsweyr-Patch-V1.3__2374) | Splat | PC / Mac | 1.3 |
@@ -392,7 +392,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Survey Sidekick](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FoulMouthxAmazon/Survey-Sidekick__5050) | FoulMouthxAmazon | PC / Mac | 0.6.2-beta |
 | [Survey The World](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/Survey-The-World__1817) | manavortex | PC / Mac | 1.5a |
 | [Survey Zone List](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/bulton-fr/Survey-Zone-List__2797) | bulton-fr | PC / Mac | 2.0.1 |
-| [SurvivalMode](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Edricson/SurvivalMode__5226) | Edricson | PC / Mac | 1.0.2 |
+| [SurvivalMode](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Edricson/SurvivalMode__5226) | Edricson | PC / Mac | 1.9.0 |
 | [SurvivalMode](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TankiestTank/SurvivalMode__79d39b6d-3f2c-48e3-a08f-b6c2c69751fd) | TankiestTank | Console | — |
 | [Sustain Monitor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Miguel/Sustain-Monitor__4396) | Miguel | PC / Mac | 1.5.4 |
 | [SWAPS Continued](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dopiate/SWAPS-Continued__947) | dopiate | PC / Mac | 2.7.4 |

@@ -8,6 +8,27 @@ local ROOT="CZMapStyles/art/"
 local TAU=math.pi*2
 local CROP=.68
 local UPDATE="CZMapStylesAurbisMotion"
+local function backgroundFile()
+    return A.saved.aurbisBackground=="bright" and "aurbis_background_bright.dds" or "aurbis_background.dds"
+end
+function C.applyBackground()
+    if not C.background then return end
+    local file=backgroundFile()
+    if C.backgroundFile==file then return end
+    C.background:SetTexture(ROOT..file)
+    C.background:SetAddressMode(TEX_MODE_WRAP)
+    C.background:SetAutoAdjustWrappedCoords(false)
+    local u,v=C.scrollU or .16,C.scrollV or .16
+    C.background:SetTextureCoords(u,u+CROP,v,v+CROP)
+    C.backgroundFile=file
+end
+function C.applyForeground()
+    if not C.foreground then return end
+    local file=A.terrainVariant().globe
+    if C.foregroundFile==file then return end
+    C.foreground:SetTexture(ROOT..file)
+    C.foregroundFile=file
+end
 local function clamp(v) return math.max(0,math.min(1,v)) end
 local function smooth(v) v=clamp(v);return v*v*(3-2*v) end
 local seed=1
@@ -228,6 +249,8 @@ end
 function C.refresh()
     if not C.root then return end
     if not A.aurbisActive or A.mapKind()~="aurbis" then C.hide();return end
+    C.applyBackground()
+    C.applyForeground()
     if not C.running then
         C.running=true
         C.nextAt=nil;C.lastHoverTick=nil;C.lastHoverPoll=nil
@@ -244,13 +267,15 @@ function C.show(parent,tile,style)
         root:SetAnchorFill(parent)
         root:SetDrawTier(tier);root:SetDrawLayer(drawLayer);root:SetDrawLevel(level)
         root:SetMouseEnabled(false);root:SetHidden(true)
-        C.background=layer("CZMapStylesAurbisStars","aurbis_background.dds",root,tier,drawLayer,level)
+        C.backgroundFile=backgroundFile()
+        C.background=layer("CZMapStylesAurbisStars",C.backgroundFile,root,tier,drawLayer,level)
         C.background:SetAnchorFill(root)
         C.background:SetAddressMode(TEX_MODE_WRAP);C.background:SetAutoAdjustWrappedCoords(false)
         C.background:SetTextureCoords(.16,.84,.16,.84)
         C.meteor=layer("CZMapStylesAurbisMeteor","fx/meteor_directions.dds",root,tier,drawLayer,level)
         C.meteor:SetHidden(true)
-        C.foreground=layer("CZMapStylesAurbisGlobe","aurbis_foreground.dds",root,tier,drawLayer,level)
+        C.foregroundFile=A.terrainVariant().globe
+        C.foreground=layer("CZMapStylesAurbisGlobe",C.foregroundFile,root,tier,drawLayer,level)
         C.foreground:SetAnchorFill(root)
         C.clouds={}
         for i=1,2 do

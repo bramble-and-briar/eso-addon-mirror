@@ -1,10 +1,10 @@
 --[[
-    PvPTargetInfo_Threat.lua  (v2.7.1)
+    PvPTargetInfo_Threat.lua  (v2.7.2)
 
     ⑤ 脅威警告(石化・腐食鎧)。UI①〜④とは独立した表示枠で、検知ロジックも別。
     既存のUI①②③④の処理には一切触れない。
 
-    ■ 何を検知するか(技名の一致。AbilityIdは決め打ちしない)
+    ■ 何を検知するか(v2.7.2: AbilityIdで照合し、技名一致は補助)
       ・石化   : Petrify / Fossilize / Shattering Rocks(自分に付いた時に警告)
       ・腐食鎧 : Corrosive Armor(次のどちらかで警告)
                   - 自分にオーラのダメージが入った時(使われてから約1秒後)
@@ -25,8 +25,8 @@
     ■ 限界(コメントに残す)
       ・「撃たれる前」の警告はできない。自分に効果・ダメージが入った時点の検知。
       ・石化は発動から効果までの猶予(掲示板情報で約1秒)が短いと、警告が間に合わない。
-      ・名前は英語表記で照合する。日本語クライアント等で一致しない場合は、診断ログ
-        (自分に入ったCC・検知の記録)に実際の名前とIDが出るので、そこから確認する。
+      ・IDは公開アドオン(LuiExtended)のデータで確認した値。PS5実機で同じIDが届くかは未検証。
+        一致しない場合は検知ログの「対象外の被ダメージ」にIDと名前が残る。
 ]]
 
 PvPTargetInfo = PvPTargetInfo or {}
@@ -49,6 +49,19 @@ local DEFS = {
     corrosive = { label = "腐食鎧", names = { "corrosive armor" } },
     coreflame = { label = "Core of Flame", names = { "core of flame" }, logOnly = true },
 }
+-- v2.7.2: 言語に左右されないAbilityId照合
+local KEY_BY_ID = {
+    [29037] = "petrify", [259090] = "petrify",   -- Petrify
+    [32685] = "petrify", [54931]  = "petrify",   -- Fossilize
+    [32678] = "petrify", [259138] = "petrify",   -- Shattering Rocks
+    [17878] = "corrosive", [17879] = "corrosive",
+}
+-- 表示言語の技名を取得するID(スタン側のIDは汎用名の恐れがあるため使わない)
+local NAME_IDS = { 29037, 32685, 32678, 17878 }
+local OTHER_CAP = 8
+local otherList, otherSeen = {}, {}
+local damageResults = {}
+
 local KEY_BY_NAME = {}
 for key, def in pairs(DEFS) do
     for _, n in ipairs(def.names) do KEY_BY_NAME[n] = key end
@@ -89,7 +102,9 @@ local function NormName(text)
     return zo_strlower(zo_strformat("<<t:1>>", text))
 end
 
-local function Classify(raw)
+local function Classify(raw, abilityId)
+    local byId = abilityId and KEY_BY_ID[abilityId]
+    if byId then return byId end
     if type(raw) ~= "string" or raw == "" then return nil end
     local c = nameCache[raw]
     if c == nil then
@@ -119,21 +134,28 @@ local function Log(throttleKey, text, now)
     logLines[(logN - 1) % LOG_CAP + 1] = { n = logN, text = string.format("[%s] %s", Stamp(now), text) }
 end
 
+local function FormatOther()
+    if #otherList == 0 then return "" end
+    return "\n--- 対象外の被ダメージ(IDごとに初回のみ) ---\n" .. table.concat(otherList, "\n")
+end
+
 function TH.FormatLog()
     if logN == 0 then
-        return "(まだ記録がありません。石化・腐食鎧を受ける、または相手が使うと、ここに名前とIDが残ります)"
+        return "(石化・腐食鎧・CCの記録はまだありません)" .. FormatOther()
     end
     local items = {}
     for _, e in pairs(logLines) do items[#items + 1] = e end
     table.sort(items, function(a, b) return a.n > b.n end)
     local out = {}
     for _, e in ipairs(items) do out[#out + 1] = e.text end
-    return table.concat(out, "\n")
+    return table.concat(out, "\n") .. FormatOther()
 end
 
 function TH.ClearLog()
     ZO_ClearTable(logLines)
     ZO_ClearTable(lastLog)
+    ZO_ClearTable(otherList)
+    ZO_ClearTable(otherSeen)
     logN = 0
 end
 
@@ -350,6 +372,7 @@ local function Fire(key, via, aName, abilityId, endTime)
         end
         alerts[key] = { startAt = now, untilAt = untilAt, via = via, hit = (via == "hit") }
     else
+        if a and now < a.untilAt then return end -- 表示中は鳴らし直さない
         if lastFire[key] and now - lastFire[key] < DEDUPE_SEC then return end
         local sec = tonumber(cfg.petrifySec) or 3
         alerts[key] = { startAt = now, untilAt = now + sec, via = via }
@@ -363,12 +386,16 @@ end
 local function OnCombatEvent(_, result, _, aName, _, _, _, sType, _, _, _, _, _, _, _, _, abilityId)
     if sType == COMBAT_UNIT_TYPE_PLAYER then return end -- 自分が発生源(自分のバフ等)は除外
     if FADED_RESULT and result == FADED_RESULT then return end
-    local key = Classify(aName)
+    local key = Classify(aName, abilityId)
     if key then
         Fire(key, "hit", aName, abilityId)
     elseif ccResults[result] then
         local now = GetGameTimeSeconds()
         Log("cc" .. tostring(abilityId), string.format("自分に入ったCC: %s id=%s result=%s", tostring(aName), tostring(abilityId), tostring(result)), now)
+    elseif damageResults[result] and abilityId and not otherSeen[abilityId] then
+        otherSeen[abilityId] = true
+        table.insert(otherList, 1, string.format("%s id=%s", tostring(aName), tostring(abilityId)))
+        if #otherList > OTHER_CAP then table.remove(otherList) end
     end
 end
 
@@ -377,13 +404,13 @@ local function ScanUnit(unitTag, isSelf, now)
     local n = GetNumBuffs(unitTag) or 0
     for i = 1, n do
         local name, startTime, endTime, _, _, _, _, _, _, _, abilityId, _, castByPlayer = GetUnitBuffInfo(unitTag, i)
-        local key = Classify(name)
+        local key = Classify(name, abilityId)
         if key then
             if isSelf then
                 -- 自分のバフ欄では、自分が使った効果(自分の腐食鎧など)は対象外
                 if castByPlayer ~= true and key ~= "corrosive" then
                     local stamp = (type(startTime) == "number") and startTime or now
-                    local id = key
+                    local id = key .. tostring(abilityId)
                     presentNow[id] = stamp
                     if presentPrev[id] == nil or zo_abs(stamp - presentPrev[id]) > 0.05 then
                         Fire(key, "buff", name, abilityId, endTime)
@@ -464,6 +491,19 @@ function TH.Initialize()
         if v ~= nil then ccResults[v] = true end
     end
     FADED_RESULT = _G["ACTION_RESULT_EFFECT_FADED"]
+    for _, nm in ipairs({ "ACTION_RESULT_DAMAGE", "ACTION_RESULT_CRITICAL_DAMAGE", "ACTION_RESULT_DOT_TICK",
+        "ACTION_RESULT_DOT_TICK_CRITICAL", "ACTION_RESULT_BLOCKED_DAMAGE", "ACTION_RESULT_DAMAGE_SHIELDED" }) do
+        local v = _G[nm]
+        if v ~= nil then damageResults[v] = true end
+    end
+    if GetAbilityName then
+        for _, id in ipairs(NAME_IDS) do
+            local n = NormName(GetAbilityName(id))
+            if n ~= "" then KEY_BY_NAME[n] = KEY_BY_ID[id] end
+        end
+        ZO_ClearTable(nameCache)
+        nameCacheN = 0
+    end
     CreateWindow()
     TH.ApplyPosition()
     TH.ApplyFontSize()

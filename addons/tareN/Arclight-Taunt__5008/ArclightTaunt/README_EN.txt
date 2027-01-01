@@ -1,4 +1,4 @@
-ARCLIGHT TAUNT 1.5.0
+ARCLIGHT TAUNT 1.6.0
 Modern Multi-Target Taunt HUD for The Elder Scrolls Online
 Author: tareN
 In-game contact: @uhtareN (PC/EU)
@@ -8,10 +8,11 @@ Arclight shows your own taunts from standard and Scribing skills, including
 your pets' taunts. Enemies with the same name remain separate. Smooth
 countdowns, target highlighting and boss warnings show what needs attention.
 
-A small bar or circle at the crosshair shows your confirmed own taunt without
-numbers. The indicator is off by default. Enable it under Crosshair.
-An optional pale symbol can show when no own taunt is confirmed. It does not
-prove the enemy is untaunted or aggro has changed; the symbol is off by default.
+A small bar or circle at the crosshair shows how much time is left on your
+confirmed taunt, without using numbers. The indicator is off by default.
+Enable it under Crosshair. An optional pale symbol appears when Arclight can't
+confirm your taunt. It doesn't tell you whether the enemy has changed targets
+or whether it is taunted. The symbol is off by default.
 New setups start with a centered circle when enabled; the bar remains available.
 The selected shape is remembered while off. Existing sizes and positions are
 preserved. Both shapes can be positioned independently of the list.
@@ -42,8 +43,8 @@ Optional cleanup: delete only AddOns/ArclightTaunt before extracting
 the new folder. Old unused files can remain without affecting the addon;
 this step only removes files left behind by copying over earlier versions.
 /reloadui may not load new texture files added while the client was running.
-Settings are account-wide and shared across megaservers. No combat history,
-character progress or other server-specific data is stored.
+Settings and profiles are shared across megaservers on your account.
+Statistics are stored separately for each character on each megaserver.
 
 SETTINGS
 ESC > Settings > Add-ons > Arclight Taunt
@@ -55,12 +56,25 @@ ESC > Settings > Add-ons > Arclight Taunt
 - Crosshair: indicator, preview, reference, size and placement.
 - Appearance & text: bars, highlighting, animation, fonts and custom colors.
 - Targets & markers: ESO markers, player targets, boss detection, names and skulls.
-- Countdown & cleanup: countdown display, warning thresholds and row removal.
+- Countdown & cleanup: countdown display, warning thresholds, row removal and statistics.
+
+CHARACTER STATISTICS
+The bottom of settings shows how many enemies your character has taunted
+and how many of them ESO identified as bosses. Each enemy counts once per
+fight, even after a re-taunt. Identified player targets, pet taunts and
+previews are excluded.
+
+The date below the totals marks the first time this character loaded the
+feature or the last reset. Under Countdown & cleanup, turn off Track statistics
+to pause and hide the totals for all characters without losing any counts.
+Confirm Reset statistics to clear only this character's counts and set the
+start date to today. Switching profiles or restoring defaults keeps the totals.
 
 PROFILES
-Your existing settings become the Default profile when you update. Use Create
-under Profiles to name and activate a copy of your current settings. Changes
-belong to the active profile automatically. ESO writes them to disk at its
+When you upgrade from a version without profiles, your settings become the
+Default profile. Choose Create under Profiles to copy your current settings
+into a new profile and make it active. Changes are saved to the active profile
+automatically. ESO writes them to disk at its
 normal save points, such as when you reload the UI or log out.
 Select a profile to load, duplicate, rename or delete. A duplicate stays
 inactive and has its own settings. Switch away before deleting the active profile.
@@ -69,8 +83,8 @@ in creation order, load a favorite or return to the last active profile.
 Choose your favorite in Profiles. The taunt-list hotkey switches visibility
 temporarily. Tracking, boss warnings and the crosshair keep using the active
 settings. Loading a profile restores its saved list visibility.
-Show profile notifications applies to all profiles. Defaults resets only
-the active profile.
+The profile notification setting applies to all profiles. Resetting to
+defaults affects only the active profile.
 If you used the earlier manual-save test build, a differing earlier save
 appears as a separate profile. Your latest settings remain active.
 
@@ -82,8 +96,8 @@ when off. One click changes the setting, without opening a selection menu.
 
 Show preview simulates a fight in the taunt list. Pause stops the timers and
 keeps new enemies from appearing. Resume to pick up where you left off. The
-enemy pool adapts to list capacity and shows staggered taunts. The preview does not create
-boss warnings. A confirmed new own taunt ends active list, crosshair and warning
+enemy pool adapts to list capacity and shows staggered taunts. The list preview
+does not trigger boss warnings. Your next confirmed taunt ends list, crosshair and warning
 previews so the live information takes over.
 
 Bright bar track changes the empty narrow-bar track; Tint near expiry colors
@@ -118,7 +132,10 @@ Optionally enable your own urgency colors in Custom colors at the bottom of
 Appearance & text. They apply to the list, crosshair and boss banners.
 Arclight colors remain the default; numeric text may be lightened for readability.
 
-ESO target markers can appear beside names, separately from the boss skull.
+When the list fills up, living enemies take priority over confirmed dead ones.
+“+N more” shows how many additional enemies didn't fit in the list.
+
+ESO target markers can appear beside names in the list and boss banners.
 Changes use direct identification or a uniquely matching active own taunt with
 known start and end times. Uncertain matches leave the last observation intact;
 reassigning a symbol clears its previous tracked owner. Changes on unseen enemies
@@ -132,18 +149,22 @@ list icon. Failed icon queries hide the symbol; the taunt timer continues.
 BOSS WARNINGS
 In the default palette, turquoise early warnings appear before a recognized boss taunt expires
 (2.5 seconds by default). Red warns after expiration. Both can appear together;
-each groups its own affected bosses. Re-taunting or a recognized death clears
-the corresponding boss. Boss pinning puts expired bosses ahead of active ones.
+each shows up to two names in expiry order and a count for any others.
+Re-taunting or a confirmed death clears that boss from the banner. With boss
+pinning on, expired boss taunts appear first. If space runs out, living
+enemies take priority over defeated ones.
 
 Choose sound for expiration, early warning, both or neither. Early audio is off
 by default, with Duel boundary warning selected; expiration uses Duel start.
 Visible or pending expiration warnings take priority. Suppressed early sounds
 are not queued or replayed after the expiration alert ends.
 
-Test warning is at the top of Boss warnings. It shows early warning, expiration,
-then both banners. The test samples the expiration banner even if its live
-display is off. The early stage follows your settings, and only enabled sounds
-play. Use Stop warning test to end the sequence.
+Choose Test warning under Boss warnings. With early warnings on, two bosses
+appear first. A simulated re-taunt clears one. The other expires, then new
+early warnings appear below the red banner. Target highlighting picks out
+the boss you're aiming at in a group. With early warnings off, only the
+expiry banner appears. You can test it even if it's off in combat. Only enabled
+sounds play. Choose Stop warning test to end the test.
 Real warnings take priority over the demo. Hide the list to keep configured
 boss banners and sounds without enemy rows. Preview can still show a hidden
 list for configuration.

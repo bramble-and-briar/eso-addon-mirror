@@ -14,7 +14,7 @@ local function clamp(v,lo,hi) return math.max(lo,math.min(hi,v)) end
 local function tr(de,en) return HavocBigPack.Locale.IsGerman() and de or en end
 local function say(de,en) if d then d("|cEFD08AHavocMinimap|r: "..tr(de,en)) end end
 local function pos(c,p,x,y,w,h)
-    c:ClearAnchors();c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y);c:SetDimensions(w,h)
+    c:ClearAnchors();if p==GuiRoot then HavocBigPack.StableUI.Anchor(c,TOPLEFT,p,TOPLEFT,x,y) else c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y) end;c:SetDimensions(w,h)
 end
 local function label(parent,text,color,font)
     local c=WM:CreateControl(nil,parent,CT_LABEL)
@@ -42,18 +42,18 @@ local function hud()
 end
 local function clip()
     local x,y=ui.ring:GetCenter()
-    if x and y and ui.ring.SetCircularClip then ui.ring:SetCircularClip(x,y,sv.size/2) end
+    if x and y and ui.ring.SetCircularClip then ui.ring:SetCircularClip(x,y,sv.size*HavocBigPack.StableUI.Ratio()/2) end
     local ix,iy=ui.view:GetCenter()
-    if ix and iy and ui.view.SetCircularClip then ui.view:SetCircularClip(ix,iy,(sv.size-6)/2) end
+    if ix and iy and ui.view.SetCircularClip then ui.view:SetCircularClip(ix,iy,(sv.size-6)*HavocBigPack.StableUI.Ratio()/2) end
 end
 local function layout()
     if not ui then return end
-    local limit=math.max(180,math.min(650,(GuiRoot:GetWidth()-16)/1.16,(GuiRoot:GetHeight()-90)/1.16))
+    local limit=math.max(180,math.min(650,(HavocBigPack.StableUI.Width()-16)/1.16,(HavocBigPack.StableUI.Height()-90)/1.16))
     sv.size=clamp(tonumber(sv.size) or 300,180,limit)
     local w=sv.size;local pad=math.max(32,math.ceil(w*.085))
-    local x=sv.x<0 and GuiRoot:GetWidth()-w-pad or sv.x
-    x=clamp(x,pad,math.max(pad,GuiRoot:GetWidth()-w-pad))
-    local y=clamp(tonumber(sv.y) or 45,pad,math.max(pad,GuiRoot:GetHeight()-w-pad-86))
+    local x=sv.x<0 and HavocBigPack.StableUI.Width()-w-pad or sv.x
+    x=clamp(x,pad,math.max(pad,HavocBigPack.StableUI.Width()-w-pad))
+    local y=clamp(tonumber(sv.y) or 45,pad,math.max(pad,HavocBigPack.StableUI.Height()-w-pad-86))
     sv.x,sv.y=x,y
     pos(ui.win,GuiRoot,x-pad,y-pad,w+2*pad,w+2*pad+86)
     pos(ui.ringGrip,ui.win,pad-w*.05,pad-w*.05,w*1.10,w*1.10)
@@ -97,13 +97,13 @@ local function refreshZoomContext()
 end
 local function stopDrag() drag=nil;EM:UnregisterForUpdate(NAME.."Drag") end
 local function startDrag()
-    if not hud() or not GetUIMousePosition then return end
-    stopDrag();local x,y=GetUIMousePosition()
+    if not hud() or IsInGamepadPreferredMode() or not GetUIMousePosition then return end
+    stopDrag();local x,y=HavocBigPack.StableUI.Mouse()
     if not x or not y then return end
     drag={x=x,y=y,left=sv.x,top=sv.y}
     EM:RegisterForUpdate(NAME.."Drag",33,function()
-        if not drag or not hud() then stopDrag();return end
-        local mx,my=GetUIMousePosition();if not mx or not my then return end
+        if not drag or not hud() or IsInGamepadPreferredMode() then stopDrag();return end
+        local mx,my=HavocBigPack.StableUI.Mouse();if not mx or not my then return end
         sv.x=drag.left+mx-drag.x;sv.y=drag.top+my-drag.y;layout()
     end)
 end
@@ -138,27 +138,11 @@ local function add(dst,x,y,icon,color,size,edge)
 end
 -- Optional integration: read the live resource positions already exposed by NodeDetection.
 -- No data is recorded, no new detection or map refresh is performed.
+-- ResourceRadar/NodeDetection and private resource addons are not integrated in this public edition.
 local function syncResourcePins(now)
     if now<map.nextResources then return end
     map.nextResources=now+400
     map.resources={}
-    if not sv.markers then return end
-    if HavocRessourcen and HavocRessourcen.ready and HavocRessourcen.GetPins then
-        for _,pin in ipairs(HavocRessourcen:GetPins()) do add(map.resources,pin.x,pin.y,pin.icon,nil,pin.size) end
-        return
-    end
-    local rr=ResourceRadar and ResourceRadar.settings
-    local detector=LibNodeDetection and LibNodeDetection.detection
-    if not rr or not rr.displayNodesOnMap or not rr.pinTextures or not detector or not detector.knownPositionCompassPins then return end
-    if not DoesCurrentMapMatchMapForPlayerLocation() then return end
-    local zoneId=GetZoneId(GetUnitZoneIndex("player"))
-    for _,node in pairs(detector.knownPositionCompassPins) do
-        local kind=node.pinTypeId
-        if kind and type(node.worldX)=="number" and type(node.worldY)=="number" and not (rr.removeOnDetection and rr.removeOnDetection[kind]) then
-            local x,y=GetNormalizedWorldPosition(zoneId,node.worldX*100,0,node.worldY*100)
-            add(map.resources,x,y,rr.pinTextures[kind],rr.pinColors and rr.pinColors[kind],12)
-        end
-    end
 end
 local function addNativeSkyshards()
     if not (ZO_ExplorationUtils_GetZoneStoryZoneIdForCurrentMap and GetNumSkyshardsInZone and GetZoneSkyshardId and GetNormalizedPositionForSkyshardId and GetSkyshardDiscoveryStatus) then return end
@@ -474,7 +458,11 @@ local function rebuildAvAPins(now)
     map.nextAvA=now+2000
     map.ava={}
     if not sv.markers or not DoesCurrentMapMatchMapForPlayerLocation() then return end
-    if not GetMapFilterType or GetMapFilterType()~=MAP_FILTER_TYPE_AVA_CYRODIIL then return end
+    if not GetMapFilterType then return end
+    local filterType=GetMapFilterType()
+    local imperial=filterType==MAP_FILTER_TYPE_AVA_IMPERIAL
+    if not imperial and filterType~=MAP_FILTER_TYPE_AVA_CYRODIIL then return end
+    local imperialOverview=imperial and GetImperialCityMapIndex and GetCurrentMapIndex and GetCurrentMapIndex()==GetImperialCityMapIndex()
     if not (ZO_MapPin and ZO_MapPin.GetStaticPinTexture) then return end
     local pins={}
     local function addPin(pinType,x,y,factor)
@@ -495,14 +483,17 @@ local function rebuildAvAPins(now)
             if keepId and context and IsLocalBattlegroundContext(context) then
                 local kind=GetKeepType and GetKeepType(keepId)
                 local resource=kind==KEEPTYPE_RESOURCE
-                if kind~=KEEPTYPE_IMPERIAL_CITY_DISTRICT and (not resource or filter(MAP_FILTER_RESOURCE_KEEPS)) then
+                local district=kind==KEEPTYPE_IMPERIAL_CITY_DISTRICT
+                if ((imperialOverview and district) or (not imperial and not district)) and (not resource or filter(MAP_FILTER_RESOURCE_KEEPS)) then
                     local pinType,x,y=GetKeepPinInfo(keepId,context)
                     if pinType and pinType~=MAP_PIN_TYPE_INVALID and valid(x,y) and x>0 and x<1 and y>0 and y<1 then
                         local icon=ZO_MapPin.GetStaticPinTexture(pinType)
                         if icon and icon~="" then
                             keepPins[#keepPins+1]={pinType=pinType,x=x,y=y,factor=resource and 1.0 or 1.5}
                             if GetKeepUnderAttack and GetKeepUnderAttack(keepId,context) then
-                                attackPins[#attackPins+1]={pinType=resource and MAP_PIN_TYPE_KEEP_ATTACKED_SMALL or MAP_PIN_TYPE_KEEP_ATTACKED_LARGE,x=x,y=y,factor=resource and 1.5 or 2.0}
+                                local attackType=resource and MAP_PIN_TYPE_KEEP_ATTACKED_SMALL or MAP_PIN_TYPE_KEEP_ATTACKED_LARGE
+                                if district and ZO_MapPin.GetUnderAttackPinForKeepPin then attackType=ZO_MapPin.GetUnderAttackPinForKeepPin(pinType) end
+                                if attackType and attackType~=MAP_PIN_TYPE_INVALID then attackPins[#attackPins+1]={pinType=attackType,x=x,y=y,factor=resource and 1.5 or 2.0} end
                             end
                         end
                     end
@@ -596,6 +587,24 @@ local function syncNativePins(now)
     end
     map.nativeReady=#map.native>0
 end
+local function pinIdentity(p)
+    return p.icon:lower()..":"..math.floor(p.x*10000+.5)..":"..math.floor(p.y*10000+.5)
+end
+local function pinLists()
+    if not map.nativeReady then return {map.poi,map.travel,map.resources,map.quest or {},map.ava or {}} end
+    -- Imperial City may expose only part of its native pin list while the world map is closed.
+    -- Supplement from the existing local-map caches, retaining native colour and avoiding duplicates.
+    if not (DoesCurrentZoneHaveTelvarStoneBehavior and DoesCurrentZoneHaveTelvarStoneBehavior()) then return {map.native,map.quest or {}} end
+    local seen, extra={},{}
+    for _,p in ipairs(map.native) do seen[pinIdentity(p)]=true end
+    for _,list in ipairs({map.poi,map.travel,map.ava or {}}) do
+        for _,p in ipairs(list) do
+            local key=pinIdentity(p)
+            if not seen[key] then seen[key]=true;extra[#extra+1]=p end
+        end
+    end
+    return {extra,map.native,map.quest or {}}
+end
 local function drawPins(left,top,mw,mh,s)
     local count,dotCount,areaCount=0,0,0
     local iconSize=18*clamp(tonumber(sv.pinScale) or 135,75,300)/100;local radius=math.max(1,s/2-iconSize/2-2)
@@ -660,7 +669,7 @@ local function drawPins(left,top,mw,mh,s)
     end
     if sv.markers then
         for _,p in ipairs(map.nativeAreas or {}) do drawArea(p) end
-        local lists=map.nativeReady and {map.native,map.quest or {}} or {map.poi,map.travel,map.resources,map.quest or {},map.ava or {}}
+        local lists=pinLists()
         for _,list in ipairs(lists) do for _,p in ipairs(list) do draw(p) end end
         if not map.nativeReady and GetGroupSize and GetGroupUnitTagByIndex then
             for i=1,GetGroupSize() do
@@ -696,8 +705,8 @@ end
 update=function()
     if not ui then return end
     local visible=sv.visible and hud()
-    ui.ringGrip:SetMouseEnabled(visible and HavocBigPack.Locale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui"))
-    if drag and not HavocBigPack.Locale.CanEditHUD() then stopDrag() end
+    ui.ringGrip:SetMouseEnabled(visible and HavocBigPack.Locale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode())
+    if drag and (not HavocBigPack.Locale.CanEditHUD() or IsInGamepadPreferredMode()) then stopDrag() end
     ui.win:SetHidden(not visible)
     if not visible then if drag then stopDrag() end;return end
     local now=GetFrameTimeMilliseconds()
@@ -756,7 +765,7 @@ local function rememberExplore(key,value)
 end
 local function initialize()
     if ui then return end
-    ui={};ui.win=WM:CreateTopLevelWindow(NAME.."Window")
+    ui={};ui.win=HavocBigPack.StableUI.Create(WM,NAME.."Window")
     ui.win:SetDrawTier(DT_MEDIUM);ui.win:SetMouseEnabled(false);ui.win:SetHidden(true)
     ui.ring=panel(ui.win,.14,.026,.032,1);ui.ring:SetEdgeColor(unpack(GOLD))
     ui.view=WM:CreateControl(nil,ui.win,CT_CONTROL);ui.view:SetMouseEnabled(false)
@@ -764,7 +773,7 @@ local function initialize()
     ui.ringGrip:SetDrawTier(DT_HIGH);ui.ringGrip:SetDrawLayer(DL_OVERLAY);ui.ringGrip:SetMouseEnabled(false)
     ui.ringGrip:SetHandler("OnMouseDown",function(_,key)
         if key~=MOUSE_BUTTON_INDEX_LEFT or not GetUIMousePosition then return end
-        local x,y=GetUIMousePosition();local cx,cy=ui.ring:GetCenter()
+        local x,y=HavocBigPack.StableUI.Mouse();local cx,cy=HavocBigPack.StableUI.Center(ui.ring)
         if not x or not y or not cx or not cy then return end
         local dx,dy=x-cx,y-cy;local rr=dx*dx+dy*dy
         if rr>=(sv.size*.42)^2 and rr<=(sv.size*.55)^2 then startDrag() end

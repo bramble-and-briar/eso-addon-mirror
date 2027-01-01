@@ -33,7 +33,7 @@ end
 local function ReportOnce(key, message)
     if not reported[key] then
         reported[key] = true
-        this.Utils.UserWarning("TTC integration: " .. message)
+        LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, "TTC integration: " .. message)
     end
 end
 

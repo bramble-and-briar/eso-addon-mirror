@@ -1,11 +1,36 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/Thenedus/DoItAll-Mass-Extract-Deconstruct-Move-Mail-attach__690",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "Thenedus",
   "canonical_id": "esoui:690",
   "category_id": "20",
   "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    },
+    {
+      "name": "Season Zero Pt.2",
+      "version": "12.0.0"
+    },
+    {
+      "name": "Season Zero",
+      "version": "11.3.0"
+    },
+    {
+      "name": "Seasons of the Worm Cult Pt2",
+      "version": "11.2.0"
+    },
+    {
+      "name": "Feast of Shadows",
+      "version": "11.1.0"
+    },
     {
       "name": " Seasons of the Worm Cult Pt1",
       "version": "11.0.0"
@@ -53,7 +78,7 @@
     "DoItAll"
   ],
   "download_url": "https://www.esoui.com/downloads/dl690/",
-  "fingerprint": "a4325288899a2b5cdfd3e565c4bbc0063183ac72c7706875d8958a3e1c80a7ee",
+  "fingerprint": "3678589d2acfce790cdfcb8bffe8f738a50fba4e7db1c94785c416c20bc06041",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw2391.jpg"
   ],
@@ -63,9 +88,9 @@
   "source_id": "690",
   "source_url": "https://www.esoui.com/downloads/info690-DoItAllMassExtractDeconstructMoveMailattach....html",
   "stats": {
-    "downloads": 20111,
-    "favorites": 29,
-    "monthly_downloads": 48
+    "downloads": 20353,
+    "favorites": 30,
+    "monthly_downloads": 64
   },
   "title": "DoItAll (Mass Extract/Deconstruct/Move/Mail attach/...)",
   "updated_at": 1738854488000,

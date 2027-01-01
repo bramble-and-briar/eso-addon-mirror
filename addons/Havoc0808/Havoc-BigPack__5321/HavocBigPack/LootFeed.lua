@@ -10,7 +10,7 @@ local gold={.94,.76,.39,1}
 local xpIcon="EsoUI/Art/Icons/Icon_Experience.dds"
 local defaults={enabled=true,items=true,playerXP=true,skillXP=false,companionXP=true,currency=true,scale=100,duration=7}
 local function tr(de,en)return HavocBigPack.Locale.IsGerman() and de or en end
-local function rect(c,p,x,y,w,h)c:ClearAnchors();c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y);c:SetDimensions(w,h)end
+local function rect(c,p,x,y,w,h)c:ClearAnchors();if p==GuiRoot then HavocBigPack.StableUI.Anchor(c,TOPLEFT,p,TOPLEFT,x,y) else c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y) end;c:SetDimensions(w,h)end
 local function box(p,x,y,w,h,color,edge)
     local c=WM:CreateControl(nil,p,CT_BACKDROP);rect(c,p,x,y,w,h);c:SetEdgeTexture("",1,1,1,0);c:SetCenterColor(unpack(color));c:SetEdgeColor(unpack(edge or gold));c:SetMouseEnabled(false);return c
 end
@@ -23,10 +23,10 @@ end
 local function position()
     if not root then return end
     local sc=math.max(.6,math.min(2.5,(tonumber(cfg.scale) or 100)/100))
-    local sw,sh=GuiRoot:GetWidth(),GuiRoot:GetHeight()
+    local sw,sh=HavocBigPack.StableUI.Width(),HavocBigPack.StableUI.Height()
     cfg.x=math.max(0,math.min(cfg.x or sw-W*sc-45,math.max(0,sw-W*sc)))
     cfg.y=math.max(26,math.min(cfg.y or sh*.36,math.max(26,sh-(H+3)*N*sc)))
-    root:ClearAnchors();root:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,cfg.x,cfg.y);root:SetScale(sc)
+    root:ClearAnchors();HavocBigPack.StableUI.Anchor(root,TOPLEFT,GuiRoot,TOPLEFT,cfg.x,cfg.y);HavocBigPack.StableUI.SetScale(root,sc)
 end
 local function stop()drag=nil;if grip then grip:SetHandler("OnUpdate",nil)end end
 local function push(key,title,icon,n,detail,color,suffix,filter)
@@ -125,7 +125,7 @@ local function loaded(_,name)
     EM:UnregisterForEvent(ADDON.."Loot",EVENT_ADD_ON_LOADED)
     cfg=HavocBigPack.NewWorldSavedVars("HavocBigPackSettings",1,"Loot",defaults)
     if not cfg.simpleFeedV1 then cfg.skillXP=false;cfg.simpleFeedV1=true end
-    root=WM:CreateTopLevelWindow(ADDON.."LootFeed");root:SetDimensions(W,(H+3)*N);root:SetDrawLayer(DL_OVERLAY);root:SetMouseEnabled(false);root:SetHidden(true)
+    root=HavocBigPack.StableUI.Create(WM,ADDON.."LootFeed");root:SetDimensions(W,(H+3)*N);root:SetDrawLayer(DL_OVERLAY);root:SetMouseEnabled(false);root:SetHidden(true)
     rows={}
     for i=1,N do
         local frame=box(root,0,(i-1)*(H+3),W,H,{.13,.025,.035,.76},{.68,.46,.24,.8})
@@ -141,8 +141,8 @@ local function loaded(_,name)
     tip:SetText(tr("Beuteanzeige - Ziehen / Mausrad","Loot feed - Drag / Mouse wheel"))
     grip:SetHandler("OnMouseDown",function(_,key)
         if key~=MOUSE_BUTTON_INDEX_LEFT then return end
-        local x,y=GetUIMousePosition();drag={dx=x-root:GetLeft(),dy=y-root:GetTop()}
-        grip:SetHandler("OnUpdate",function()if drag then local mx,my=GetUIMousePosition();cfg.x=mx-drag.dx;cfg.y=my-drag.dy;position()end end)
+        local x,y=HavocBigPack.StableUI.Mouse();drag={dx=x-HavocBigPack.StableUI.Left(root),dy=y-HavocBigPack.StableUI.Top(root)}
+        grip:SetHandler("OnUpdate",function()if drag and not IsInGamepadPreferredMode() then local mx,my=HavocBigPack.StableUI.Mouse();cfg.x=mx-drag.dx;cfg.y=my-drag.dy;position()end end)
     end)
     grip:SetHandler("OnMouseUp",function(_,key)if key==MOUSE_BUTTON_INDEX_LEFT then stop()end end)
     grip:SetHandler("OnMouseWheel",function(_,delta)cfg.scale=math.max(60,math.min(250,cfg.scale+(delta>0 and 5 or -5)));position()end)

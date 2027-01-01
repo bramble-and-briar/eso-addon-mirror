@@ -262,6 +262,20 @@ function HUD.QuietGameExperience()
     if LOOT_HISTORY_KEYBOARD then ZO_PreHook(LOOT_HISTORY_KEYBOARD, "OnExperienceGainUpdate", function() return not HUD.sv.xpText end) end
 end
 
+-- The chat of gamepad mode stands at the right edge, 490 wide, up to 520 above the bottom. On a
+-- narrow screen the numbers on that side keep away from it.
+local CHAT_WIDTH, CHAT_TOP = 500, 520
+local function Place()
+    local layout, small = HUD.layout, not HUD.KeyboardChat()
+    local room = GuiRoot:GetWidth() / 2 - CHAT_WIDTH
+    for name, c in pairs(COLUMNS) do
+        local x, y = (layout and layout.spec.text[name] or c.x) * (layout and layout.fit or 1), c.y
+        if small and name == "outgoing" then x = zo_min(x, room - 205) end
+        if small and name == "gains" and x + 170 > room then y = zo_min(y, GuiRoot:GetHeight() / 2 - CHAT_TOP - 30) end
+        columns[name].x, columns[name].y = x, y
+    end
+end
+
 function HUD.InitCombatText()
     if not HUD.sv.text then return end
     root = WM:CreateTopLevelWindow(NAME)
@@ -275,10 +289,9 @@ function HUD.InitCombatText()
         local scene = SCENE_MANAGER:GetScene(sceneName)
         if scene then scene:AddFragment(fragment) end
     end
-    local layout = HUD.layout
-    for name, c in pairs(COLUMNS) do
-        columns[name] = { x = (layout and layout.spec.text[name] or c.x) * (layout and layout.fit or 1), y = c.y, right = c.right }
-    end
+    for name, c in pairs(COLUMNS) do columns[name] = { right = c.right } end
+    Place()
+    HUD.OnSwitch("text", Place)
     Move = Guard(Move)
 
     -- One registration each for: from me, from my pet, to me. An event that fits two of

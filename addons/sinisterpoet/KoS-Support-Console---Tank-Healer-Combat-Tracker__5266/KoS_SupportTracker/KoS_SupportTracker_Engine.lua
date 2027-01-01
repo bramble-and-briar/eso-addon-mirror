@@ -415,7 +415,7 @@ function K.OnEffectChanged(_, changeType, effectSlot, effectName, unitTag, begin
     end
 
     if K.RecordMetaSetEffect and (isGroupUnit or isPlayerSource or unitTag == "player" or K.TARGET_DEBUFF_NAMES[lowerName]) then
-        K.RecordMetaSetEffect(enc, lowerName, isGainedOrUpdated, isFaded, changeType, now)
+        K.RecordMetaSetEffect(enc, lowerName, isGainedOrUpdated, isFaded, changeType, now, isPlayerSource)
     end
     if K.RecordHornForceOverlap and unitTag == "player" and changeType == EFFECT_RESULT_GAINED then
         K.RecordHornForceOverlap(enc, lowerName, endTime, now)
@@ -648,8 +648,23 @@ function K.OnCombatEvent(_, result, isError, abilityName, abilityGraphic, abilit
         K.CacheAbilityIcon(abilityId, lowerSkill, nil)
     end
 
-    if isPlayerSource then
-        if lowerSkill ~= "" and sourceType == COMBAT_UNIT_TYPE_PLAYER and (result == ACTION_RESULT_BEGIN or result == ACTION_RESULT_EFFECT_GAINED) then
+    local isBaseRegen = isPlayerTarget and (lowerSkill == "base regeneration") and (
+        result == ACTION_RESULT_HEAL or result == ACTION_RESULT_CRITICAL_HEAL
+        or result == ACTION_RESULT_HOT_TICK or result == ACTION_RESULT_HOT_TICK_CRITICAL
+    )
+    if isPlayerSource or isBaseRegen then
+        local curActionMs = Num(enc.activeTimeMs, 0)
+        if isBaseRegen or (result == ACTION_RESULT_HEAL or result == ACTION_RESULT_CRITICAL_HEAL
+            or result == ACTION_RESULT_HOT_TICK or result == ACTION_RESULT_HOT_TICK_CRITICAL
+            or result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE
+            or result == ACTION_RESULT_DOT_TICK or result == ACTION_RESULT_DOT_TICK_CRITICAL
+            or result == ACTION_RESULT_DAMAGE_SHIELDED) then
+            if Num(enc.firstActionMs, 0) <= 0 then
+                enc.firstActionMs = curActionMs
+            end
+            enc.lastActionMs = curActionMs
+        end
+        if isPlayerSource and lowerSkill ~= "" and sourceType == COMBAT_UNIT_TYPE_PLAYER and (result == ACTION_RESULT_BEGIN or result == ACTION_RESULT_EFFECT_GAINED) then
             local isTrackedCast = (lowerSkill == "combat prayer")
                 or (lowerSkill == "energy orb")
                 or (lowerSkill == "necrotic orb")
@@ -667,7 +682,7 @@ function K.OnCombatEvent(_, result, isError, abilityName, abilityGraphic, abilit
             if isTrackedCast then
                 enc._lastCastMsBySkill = (type(enc._lastCastMsBySkill) == "table") and enc._lastCastMsBySkill or {}
                 local prevCastMs = Num(enc._lastCastMsBySkill[lowerSkill], -99999)
-                if (now - prevCastMs) >= 400 then
+                if (now - prevCastMs) >= 900 then
                     enc._lastCastMsBySkill[lowerSkill] = now
                     local csk = K.GetOrCreateSkillEntry(enc, resolvedSkillName)
                     csk.casts = Num(csk.casts, 0) + 1
@@ -690,7 +705,7 @@ function K.OnCombatEvent(_, result, isError, abilityName, abilityGraphic, abilit
             else
                 enc.directHealing = Num(enc.directHealing, 0) + effVal
             end
-            local isSelfTarget = isPlayerTarget and IsSelfHealTarget(targetName, targetUnitId, sourceUnitId)
+            local isSelfTarget = isBaseRegen or (isPlayerTarget and IsSelfHealTarget(targetName, targetUnitId, sourceUnitId))
             local targetKey, targetLabel = GetHealingTargetKey(targetName, targetUnitId, isSelfTarget)
             if isSelfTarget then
                 enc.selfEffectiveHealing = Num(enc.selfEffectiveHealing, 0) + effVal

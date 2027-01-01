@@ -39,9 +39,28 @@ local rightBackdropWindows = {
     Layout_FenceScene = "ZO_PlayerInventory",
 }
 local NORMAL = "Layout_NoScene"
+-- One of the trackerPlaces is open with a gamepad. This isn't a saved layout: all panels but the tracker are as in NORMAL.
+local GAMEPAD_PLACE = "GamepadPlace"
 local SNAP_DISTANCE = 12
 local SNAP_GAP = 5
 local SETTINGS_RIGHT_CLEARANCE = 8
+local Intersects, Clamp = LibTimsUtilities.Geometry.Intersects, LibTimsUtilities.Geometry.Clamp
+-- With a gamepad, the tracker stays visible while one of these is open.
+local trackerPlaces = {
+    [LibTimsUtilities.Interactions.Bank] = true,
+    [LibTimsUtilities.Interactions.Store] = true,
+    [LibTimsUtilities.Interactions.Fence] = true,
+    [LibTimsUtilities.Interactions.Inventory] = true,
+}
+
+local function IsTrackerPlaceOpen()
+    return trackerPlaces[LibTimsUtilities.Interactions.GetActive()] == true
+end
+
+-- Whether panels keep clear of a window there, and have positions of their own.
+local function IsWindowLayout(key)
+    return key ~= NORMAL and key ~= GAMEPAD_PLACE
+end
 
 local function CopyPosition(position)
     return { offsetX = position.offsetX, offsetY = position.offsetY }
@@ -58,15 +77,6 @@ local function SameGeometry(previous, current)
         if previous[index] ~= value then return false end
     end
     return true
-end
-
-local function Intersects(a, b, padding)
-    return a.x < b.x + b.width + padding and a.x + a.width + padding > b.x
-        and a.y < b.y + b.height + padding and a.y + a.height + padding > b.y
-end
-
-local function Clamp(value, size, maximum)
-    return math.max(0, math.min(value, math.max(0, maximum - size)))
 end
 
 -- Pure geometry entry point, also used by the isolated placement tests.
@@ -225,8 +235,8 @@ end
 local function ResolveContext()
     local editor, window = this.IsEditorWindowOpen()
     if editor then return "Layout_EditorScene", window end
-    -- This feature deliberately does not repair or extend gamepad scene handling.
-    if IsInGamepadPreferredMode() then return NORMAL end
+    -- With a gamepad, only the tracker has a place beside the game's windows.
+    if IsInGamepadPreferredMode() then return IsTrackerPlaceOpen() and GAMEPAD_PLACE or NORMAL end
     if this.state.isCurrencySettingsOpen and SCENE_MANAGER:IsShowing("gameMenuInGame") then
         for _, name in ipairs(relatedWindows.Layout_SettingsScene) do
             local control = _G[name]
@@ -330,73 +340,32 @@ local function CollectObstacles(key, window)
     return obstacles
 end
 
+-- Returns where a dropped panel should land. That is the same table when it can stay where it was dropped.
 SnapDrop = function(key, position, movingControl)
     local context, window = ResolveContext()
     if context ~= activeKey then return position end
+    -- First, as this can move Quick Transfers at a bank.
     local obstacles = window and CollectObstacles(context, window) or {}
-    local rect = Rectangle(movingControl, position)
-    local width, height = GuiRoot:GetWidth(), GuiRoot:GetHeight()
-    local targets, overlaps = {}, {}
-    local function AddTarget(control)
-        local target = Rectangle(control, { offsetX = control:GetLeft(), offsetY = control:GetTop() })
-        targets[#targets + 1] = target
-        if Intersects(rect, target, 0) then overlaps[#overlaps + 1] = target end
+    local others, keepFree = {}, {}
+    local function AddPanel(control)
+        others[#others + 1] = Rectangle(control, { offsetX = control:GetLeft(), offsetY = control:GetTop() })
     end
     for _, other in ipairs(order) do
         local control = panels[other]
-        if other ~= key and not control:IsHidden() then AddTarget(control) end
+        if other ~= key and not control:IsHidden() then AddPanel(control) end
     end
-    if storagePanel and storagePanel ~= movingControl and not storagePanel:IsHidden() then AddTarget(storagePanel) end
-    local clearingOverlap = #overlaps > 0
-    local best, bestPriority, bestDistance = position, 0, math.huge
-    local function Consider(dx, dy, priority)
-        local distance = dx * dx + dy * dy
-        if (distance == 0 and priority == 1)
-            or (not clearingOverlap and distance > SNAP_DISTANCE ^ 2) or priority < bestPriority
-            or (priority == bestPriority and distance >= bestDistance) then return end
-        local candidate = { x = rect.x + dx, y = rect.y + dy, width = rect.width, height = rect.height }
-        if candidate.x < 0 or candidate.y < 0 or candidate.x + rect.width > width
-            or candidate.y + rect.height > height then return end
-        for _, obstacle in ipairs(obstacles) do
-            if obstacle.control ~= movingControl and Intersects(candidate, obstacle, 0) then return end
-        end
-        for _, target in ipairs(targets) do
-            if Intersects(candidate, target, 0) then return end
-        end
-        best = distance == 0 and position or { offsetX = candidate.x, offsetY = candidate.y }
-        bestPriority, bestDistance = priority, distance
+    if storagePanel and storagePanel ~= movingControl and not storagePanel:IsHidden() then AddPanel(storagePanel) end
+    -- The library can't tell which rectangle is the panel being moved, and at a bank Quick Transfers is an obstacle itself.
+    for _, obstacle in ipairs(obstacles) do
+        if obstacle.control ~= movingControl then keepFree[#keepFree + 1] = obstacle end
     end
-    for _, target in ipairs(clearingOverlap and overlaps or targets) do
-        local x, y = target.x, target.y
-        local right, bottom = x + target.width, y + target.height
-        local dockX = { x - SNAP_GAP - rect.width - rect.x, right + SNAP_GAP - rect.x }
-        local dockY = { y - SNAP_GAP - rect.height - rect.y, bottom + SNAP_GAP - rect.y }
-        if clearingOverlap then
-            -- For an overlapping drop, choose the shortest clear move, without realigning the other axis.
-            for _, dx in ipairs(dockX) do Consider(dx, 0, 1) end
-            for _, dy in ipairs(dockY) do Consider(0, dy, 1) end
-        else
-            local alignX = { x - rect.x, right - rect.x - rect.width }
-            local alignY = { y - rect.y, bottom - rect.y - rect.height }
-            local gapX = math.max(x - rect.x - rect.width, rect.x - right, 0)
-            local gapY = math.max(y - rect.y - rect.height, rect.y - bottom, 0)
-            if gapY <= SNAP_DISTANCE then
-                for _, dx in ipairs(alignX) do Consider(dx, 0, 1) end
-            end
-            if gapX <= SNAP_DISTANCE then
-                for _, dy in ipairs(alignY) do Consider(0, dy, 1) end
-            end
-            for _, dx in ipairs(dockX) do
-                if gapY == 0 then Consider(dx, 0, 2) end
-                for _, dy in ipairs(alignY) do Consider(dx, dy, 3) end
-            end
-            for _, dy in ipairs(dockY) do
-                if gapX == 0 then Consider(0, dy, 2) end
-                for _, dx in ipairs(alignX) do Consider(dx, dy, 3) end
-            end
-        end
-    end
-    return best
+    local x, y = LibTimsUtilities.Geometry.SnapPanel(Rectangle(movingControl, position), {
+        panels = others, keepFree = keepFree,
+        screenWidth = GuiRoot:GetWidth(), screenHeight = GuiRoot:GetHeight(),
+        distance = SNAP_DISTANCE, gap = SNAP_GAP,
+    })
+    if x == position.offsetX and y == position.offsetY then return position end
+    return { offsetX = x, offsetY = y }
 end
 
 local function CaptureGeometry(obstacles)
@@ -506,11 +475,11 @@ function layout.EnterContext(key, window)
     end
     for _, panelKey in ipairs(order) do
         local saved
-        if key ~= NORMAL then saved = this.GetPanelLayout(panelKey, key, GetCurrentCharacterId()) end
+        if IsWindowLayout(key) then saved = this.GetPanelLayout(panelKey, key, GetCurrentCharacterId()) end
         positions[panelKey] = CopyPosition(saved or this.GetPanelLayout(panelKey, NORMAL))
     end
     geometry = nil
-    if key ~= NORMAL then
+    if IsWindowLayout(key) then
         local obstacles = CollectObstacles(key, window)
         CorrectPositions(obstacles)
         geometry = CaptureGeometry(obstacles)
@@ -519,10 +488,27 @@ function layout.EnterContext(key, window)
     end
 end
 
+-- Puts the tracker between the item details and the comparison. Both count as open all the time, so that the tracker stays
+-- put while the player browses. Returns false if it doesn't fit there.
+local function PlaceTrackerInFreeMiddle()
+    if drag and drag.key == "Tracker" then return true end
+    local width, height = panels.Tracker:GetWidth(), panels.Tracker:GetHeight()
+    local left = ZO_GAMEPAD_QUADRANT_2_RIGHT_OFFSET
+    local right = GuiRoot:GetWidth() + ZO_GAMEPAD_QUADRANT_4_LEFT_OFFSET
+    local bottom = GuiRoot:GetHeight() + ZO_GAMEPAD_QUADRANT_BOTTOM_OFFSET
+    if width + 2 * SNAP_GAP > right - left or height > bottom then return false end
+    positions.Tracker = {
+        offsetX = math.floor((left + right - width) / 2),
+        offsetY = Clamp(this.GetPanelLayout("Tracker", NORMAL).offsetY, height, bottom),
+    }
+    layout.ApplyPanelPosition("Tracker")
+    return true
+end
+
 function layout.UpdateVisibility()
     if not ready then return end
     local inCutscene = ZO_CompassFrame and ZO_CompassFrame:IsHidden()
-    local supported = activeKey ~= NORMAL
+    local supported = IsWindowLayout(activeKey)
     local gamepad = IsInGamepadPreferredMode()
     local otherSettings = not this.state.isCurrencySettingsOpen and SCENE_MANAGER:IsShowing("gameMenuInGame")
     -- Keep observing input mode while the currency settings preview can appear.
@@ -533,8 +519,11 @@ function layout.UpdateVisibility()
         needsTicker = needsTicker or visible
         local exception = supported
         if gamepad then
-            exception = key == "Tracker" and
-                (this.IsEditorWindowOpen() or this.Utils.IsItemInteractionActive())
+            exception = key == "Tracker" and this.IsEditorWindowOpen()
+            if key == "Tracker" and activeKey == GAMEPAD_PLACE then
+                exception = PlaceTrackerInFreeMiddle()
+                visible = visible and exception
+            end
             if key == "Currency" and this.state.isCurrencySettingsOpen
                 and this.GetPanelSettings("Currency").showCurrencyPanel ~= false then
                 visible, exception = true, true
@@ -553,7 +542,7 @@ function layout.UpdateContext()
     local key, window = ResolveContext()
     if key ~= activeKey or this.GetSettingsProfile() ~= activeProfile then
         layout.EnterContext(key, window)
-    elseif key ~= NORMAL and not drag and not storageDragging then
+    elseif IsWindowLayout(key) and not drag and not storageDragging then
         local obstacles = CollectObstacles(key, window)
         local snapshot = CaptureGeometry(obstacles)
         if GeometryChanged(snapshot) then
@@ -587,10 +576,16 @@ function layout.OnMoveStop(key)
     if not drag then return end
     assert(drag.key == key and drag.profile == this.GetSettingsProfile() and drag.layout == activeKey,
         "Panel drag context changed")
+    if activeKey == GAMEPAD_PLACE and key == "Tracker" then
+        drag = nil
+        PlaceTrackerInFreeMiddle()
+        return
+    end
     local control = panels[key]
     local dropped = { offsetX = control:GetLeft(), offsetY = control:GetTop() }
     local position = not IsShiftKeyDown() and SnapDrop(key, dropped, control) or dropped
-    this.SavePanelLayout(key, activeKey, GetCurrentCharacterId(), position.offsetX, position.offsetY)
+    this.SavePanelLayout(key, activeKey == GAMEPAD_PLACE and NORMAL or activeKey, GetCurrentCharacterId(),
+        position.offsetX, position.offsetY)
     positions[key] = position
     drag = nil
     if position ~= dropped then layout.ApplyPanelPosition(key) end
@@ -600,7 +595,7 @@ function layout.ResetPanelPosition(key)
     this.ResetPanelLayouts(key)
     positions[key] = CopyPosition(this.GetPanelLayout(key, NORMAL))
     local context, window = ResolveContext()
-    if context ~= NORMAL then
+    if IsWindowLayout(context) then
         CorrectPositions(CollectObstacles(context, window), key)
     end
     layout.ApplyPanelPosition(key)

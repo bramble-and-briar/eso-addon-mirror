@@ -102,6 +102,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Remove Animation Cancel - ESO Attack Commitment](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Nickxon/Remove-Animation-Cancel---ESO-Attack-Commitment__4576) | Nickxon | PC / Mac | 1.3 |
 | [Remove Learnable Indicator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Remove-Learnable-Indicator__4129) | code65536 | PC / Mac | 1.0.1 |
 | [Remove Potion Sound](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eymix/Remove-Potion-Sound__2851) | Eymix | PC / Mac | 1.4 |
+| [Remp Buff Dock](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RempTrommel/Remp-Buff-Dock__a2488044-5d3a-44bc-9d86-63a9d24b3f7b) | RempTrommel | Console | — |
 | [Remp Build Sheet](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RempTrommel/Remp-Build-Sheet__56ce655e-0675-4ba0-b305-6914dfe512c6) | RempTrommel | Console | — |
 | [Remp Clean Compass](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RempTrommel/Remp-Clean-Compass__c066437d-42eb-4850-a564-c71975802347) | RempTrommel | Console | — |
 | [Remp Emote Wheel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RempTrommel/Remp-Emote-Wheel__3be6d19f-ade3-4be2-8c1a-aec1b5eeb23d) | RempTrommel | Console | — |
@@ -201,7 +202,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [RU Patch for Asylum Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/qulilalti/RU-Patch-for-Asylum-Tracker__2636) | qulilalti | PC / Mac | 1.0 |
 | [RU Patch for Dolgubon's Lazy Writ Crafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/StrangerFull/RU-Patch-for-Dolgubon-s-Lazy-Writ-Crafter__1587) | StrangerFull | PC / Mac | 2.9.1ru31 |
 | [RU Patch for Dolgubon's Lazy Writ Crafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Torvard/RU-Patch-for-Dolgubon-s-Lazy-Writ-Crafter__4157) | Torvard | PC / Mac | 4.0.4.3.ru.48 |
-| [RuESO](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TERAB1T/RuESO__1347) | TERAB1T | PC / Mac | 50.1 |
+| [RuESO](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TERAB1T/RuESO__1347) | TERAB1T | PC / Mac | 50.2 |
 | [Rulebased Inventory](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TaxTalis/Rulebased-Inventory__2136) | TaxTalis | PC / Mac | 2.32 |
 | [Runenwerk](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Torfason/Runenwerk__4910) | Torfason | PC / Mac | 1.0.0 |
 | [RunesVoice](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Nols1000/RunesVoice__2173) | Nols1000 | PC / Mac | 0.1.0 |

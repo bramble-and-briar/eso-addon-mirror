@@ -323,7 +323,7 @@ local function GroupPosition(frame)
         local top = ally.root:GetTop() - ally.lift
         if top < y + height and ally.root:GetLeft() < x + frame.root:GetWidth() then return x, zo_max(top - height, 8) end
     end
-    if chat and not chat:IsHidden() and chat:GetLeft() < x + frame.root:GetWidth() then
+    if chat and HUD.KeyboardChat() and not chat:IsHidden() and chat:GetLeft() < x + frame.root:GetWidth() then
         local top = chat:GetTop() - 76 -- its tabs and frame reach above it
         if chat:GetBottom() > y and top < y + height then
             y = top - height
@@ -393,6 +393,7 @@ local function DefaultPosition(frame)
     if spot.overChat then
         local chat, tall = ZO_ChatWindow, (frame.height or 62) * frame.scale
         local top = chat and not chat:IsHidden() and chat:GetTop() or h * 0.68
+        if not HUD.KeyboardChat() then top = h + 24 end -- only the small plate is below
         return (HUD.layout.inset or 0) + 24, zo_max(top - 84 - tall, 60)
     elseif spot.x then
         local x = w / 2 + spot.x * fit
@@ -445,21 +446,24 @@ local function NewFrame(name, title, fromCentre, fromBottom, w, h)
     frame.handle:SetHidden(true)
     frame.title = Label(root, TITLE, 20, 0, zo_max(h / 2 - 14, 28), w, TEXT_ALIGN_CENTER)
     -- The whole box can be dragged, the bar shows it and holds the button.
-    frame.grip = WM:CreateControl(NAME .. name .. "Grip", root, CT_CONTROL)
-    frame.grip:SetAnchor(TOP, root, TOP, 0, 4)
-    HUD.DressGrip(frame.grip, NAME .. name .. "Grip", function()
+    frame.fragment, frame.label = fragment, title
+    function frame.Reset()
         if HUD.sv.framePos then HUD.sv.framePos[name] = nil end
         PlaceFrame(frame)
         if name == "Player" then PlaceSides() end
-    end)
-    frame.grip:SetHidden(true)
-    frame.title:SetText(title)
-    frame.title:SetHidden(true)
-    root:SetHandler("OnMoveStop", function()
+    end
+    function frame.Drop()
         HUD.sv.framePos = HUD.sv.framePos or {}
         HUD.sv.framePos[name] = { zo_round(root:GetLeft()), zo_round(root:GetTop()) }
         if name == "Player" then PlaceSides() end
-    end)
+    end
+    frame.grip = WM:CreateControl(NAME .. name .. "Grip", root, CT_CONTROL)
+    frame.grip:SetAnchor(TOP, root, TOP, 0, 4)
+    HUD.DressGrip(frame.grip, NAME .. name .. "Grip", frame.Reset)
+    frame.grip:SetHidden(true)
+    frame.title:SetText(title)
+    frame.title:SetHidden(true)
+    root:SetHandler("OnMoveStop", frame.Drop)
     frames[name] = frame
     PlaceFrame(frame)
     return frame
@@ -537,7 +541,7 @@ end
 -- prompt for other players (with it the subtitles, which stand on it) and the battering ram.
 -- The number: how far a hint reaches down past its own control.
 local PROMPTS = { ZO_ActiveCombatTipsTip = 0, ZO_SynergyTopLevelContainer = 0, ZO_TutorialBriefHudTip = 0,
-    ZO_TutorialHudInfoTipKeyboard = 0, ZO_PlayerToPlayerAreaPromptContainer = 62, ZO_RamTopLevel = 0 }
+    ZO_TutorialHudInfoTipKeyboard = 0, ZO_TutorialHudInfoTipGamepad = 0, ZO_PlayerToPlayerAreaPromptContainer = 62, ZO_RamTopLevel = 0 }
 local promptAt = {}
 local function RaisePrompts()
     if HUD.sv.framePos and HUD.sv.framePos.Player then return end
@@ -1382,6 +1386,21 @@ local function SetUnlocked(on)
     if HUD.UnlockPanels then HUD.UnlockPanels(on) end
 end
 
+HUD.SetFramesUnlocked = SetUnlocked
+
+-- Everything that can be moved, for the controller.
+local PANEL_NAMES = { Map = "the minimap", Quests = "the quest page" }
+function HUD.Movables()
+    local list = {}
+    for _, frame in pairs(frames) do
+        list[#list + 1] = { control = frame.root, name = frame.label, fragment = frame.fragment, drop = frame.Drop, reset = frame.Reset, place = function() PlaceFrame(frame) end }
+    end
+    HUD.EachPanel(function(panel)
+        list[#list + 1] = { control = panel.root, name = PANEL_NAMES[panel.name] or panel.name, fragment = panel.fragment, drop = panel.Drop, reset = panel.Reset, place = function() HUD.PlacePanel(panel) end }
+    end)
+    return list
+end
+
 function HUD.OnFramesCommand(value)
     local sv = HUD.sv
     if value == "reset" then
@@ -1395,6 +1414,8 @@ function HUD.OnFramesCommand(value)
     elseif value == "off" or value == "on" then
         sv.frames = value == "on"
         BlackmoonHerald.Reload()
+    elseif HUD.IsPad() then
+        HUD.PadMove()
     else
         SetUnlocked(not unlocked)
         BlackmoonHerald.Print(unlocked and "Blackmoon Herald: drag the gold boxes where you want them, then lock them in the settings, or type /herald frames again." or "Blackmoon Herald: frames are locked.")
@@ -1554,5 +1575,10 @@ function HUD.InitFrames()
     end)
     EM:RegisterForEvent(NAME .. "Screen", EVENT_SCREEN_RESIZED, function()
         for _, frame in pairs(frames) do PlaceFrame(frame) end
+    end)
+    HUD.OnSwitch("frames", function()
+        hide()
+        for _, frame in pairs(frames) do if not frame.moving then PlaceFrame(frame) end end
+        GroupSoon()
     end)
 end

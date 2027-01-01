@@ -1,7 +1,8 @@
 ## Title: AppearanceRoulette
+## Description: An addon that randomly changes your appearance. / 外見をランダムに変更できるアドオンです。
 ## Author: Ellen-dar
 ## APIVersion: 101048 101049 101050 101051
-## Version: 1.0.8
-## AddOnVersion: 9
+## Version: 1.0.9
+## AddOnVersion: 10
 
 AppearanceRoulette.lua

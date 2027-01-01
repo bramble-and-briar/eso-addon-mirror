@@ -2,7 +2,7 @@ KoS_SupportTracker = KoS_SupportTracker or {}
 local K = KoS_SupportTracker
 
 K.ADDON_NAME = "KoS_SupportTracker"
-K.VERSION = "4.1.6"
+K.VERSION = "4.1.8"
 K.MAX_SAVED_FIGHTS = 50
 K.MAX_TIMELINE_BUCKETS = 360
 K.MAX_SAVED_INCOMING_ABILITIES = 28
@@ -538,8 +538,8 @@ K.META_SET_TRACKER = {
 
 -- Core group buffs audited for per-player gaps & lowest-covered ally
 K.CORE_GROUP_BUFFS = {
-    "combat prayer",
     "minor berserk",
+    "minor resolve",
     "major courage",
     "major force",
     "aggressive horn",

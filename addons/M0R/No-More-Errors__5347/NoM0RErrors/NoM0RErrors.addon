@@ -1,0 +1,9 @@
+## Title: |cFFD700No M0R Errors|r
+## APIVersion:  101051
+## Version: 1.1.0
+## AddOnVersion: 110
+## Description: A modification of No, Thank You!'s error suppresion to be standalone, lightweight, and utilize ZOS' error code suppression system.
+## Author: |c0DC1CF@M0R_Gaming|r
+## DependsOn: LibNotification>=15
+
+NoM0RErrors.lua

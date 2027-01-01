@@ -103,7 +103,8 @@ local function NameCell(row)
     return ""
   end
   local _, quality = KindOf(M, row)
-  return Colours.Marked(Colours.Quality(Items.Name(M.item[row]) or "", quality), false, ShoppingList.Marked(M.item[row]))
+  return Colours.Marked(Colours.Quality(Items.Name(M.item[row]) or "", quality), false, ShoppingList.Marked(M.item[row]),
+    ShoppingList.HoldsShort(M.item[row]))
 end
 
 -- The icon of the row's kind of the item; of its first kind where the record's was folded into it (as Link).

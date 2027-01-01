@@ -13,7 +13,7 @@ local defaults={skillX=420,skillY=260,skills=true,skillScale=100,vertical=true}
 local function positive(n) return type(n)=="number" and n>0 end
 local function clock() return GetFrameTimeMilliseconds() end
 local function pos(control,parent,x,y,w,h)
-    control:ClearAnchors();control:SetAnchor(TOPLEFT,parent,TOPLEFT,x,y);control:SetDimensions(w,h)
+    control:ClearAnchors();if parent==GuiRoot then HavocBigPack.StableUI.Anchor(control,TOPLEFT,parent,TOPLEFT,x,y) else control:SetAnchor(TOPLEFT,parent,TOPLEFT,x,y) end;control:SetDimensions(w,h)
 end
 local function hud()
     return SCENE_MANAGER and (SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui"))
@@ -159,23 +159,23 @@ local function newCell(panel)
 end
 local function placePanel(panel,w,h)
     local x,y=settings[panel.key.."X"],settings[panel.key.."Y"]
-    x=math.max(0,math.min(tonumber(x) or 0,math.max(0,GuiRoot:GetWidth()-w)))
-    y=math.max(0,math.min(tonumber(y) or 0,math.max(0,GuiRoot:GetHeight()-h)))
+    x=math.max(0,math.min(tonumber(x) or 0,math.max(0,HavocBigPack.StableUI.Width()-w)))
+    y=math.max(0,math.min(tonumber(y) or 0,math.max(0,HavocBigPack.StableUI.Height()-h)))
     settings[panel.key.."X"],settings[panel.key.."Y"]=x,y
     pos(panel.win,GuiRoot,x,y,w,h)
 end
 local function stopDrag() drag=nil;em:UnregisterForUpdate(NAME.."Drag") end
 local function mouse()
-    if GetUIMousePosition then return GetUIMousePosition() end
+    if GetUIMousePosition then return HavocBigPack.StableUI.Mouse() end
     if wm.GetMousePosition then return wm:GetMousePosition() end
 end
 local function startDrag(panel,_,key)
     if not editing or key~=MOUSE_BUTTON_INDEX_LEFT then return end
     stopDrag()
     local x,y=mouse();if not x or not y then return end
-    drag={panel=panel,x=x,y=y,left=panel.win:GetLeft(),top=panel.win:GetTop()}
+    drag={panel=panel,x=x,y=y,left=HavocBigPack.StableUI.Left(panel.win),top=HavocBigPack.StableUI.Top(panel.win)}
     em:RegisterForUpdate(NAME.."Drag",16,function()
-        if not drag or not editing or not hud() then stopDrag();return end
+        if not drag or not editing or not hud() or IsInGamepadPreferredMode() then stopDrag();return end
         local mx,my=mouse();if not mx or not my then return end
         settings[panel.key.."X"]=drag.left+mx-drag.x;settings[panel.key.."Y"]=drag.top+my-drag.y
         placePanel(panel,panel.win:GetWidth(),panel.win:GetHeight())
@@ -188,7 +188,7 @@ local function resizePanel(panel,delta)
 end
 local function newPanel(key,title)
     local p={key=key,cells={},title=title}
-    p.win=wm:CreateTopLevelWindow(NAME..key)
+    p.win=HavocBigPack.StableUI.Create(wm,NAME..key)
     p.win:SetDrawLayer(DL_OVERLAY);p.win:SetMouseEnabled(false);p.win:SetHidden(true)
     p.header=frame(p.win)
     p.name=label(p.header,title,unpack(GOLD))
@@ -213,19 +213,20 @@ local function render(panel,items)
     local vertical=settings.vertical~=false
     local stepY=48
     if vertical and #items>0 then
-        scale=math.min(scale,math.max(.25,(GuiRoot:GetHeight()-(editing and 26 or 0))/(stepY*#items)))
+        scale=math.min(scale,math.max(.25,HavocBigPack.StableUI.Height()/(stepY*#items)))
     end
-    local cols=vertical and 1 or math.max(1,math.min(8,math.floor(GuiRoot:GetWidth()/(56*scale))))
+    local cols=vertical and 1 or math.max(1,math.min(8,math.floor(HavocBigPack.StableUI.Width()/(56*scale))))
     local columns=math.min(cols,math.max(1,#items))
-    local width=math.max(editing and 220 or 0,columns*56*scale)
+    local width=columns*56*scale
     local rows=math.max(1,math.ceil(#items/cols))
-    local shift=editing and 26 or 0
+    local shift=0
     placePanel(panel,width,rows*stepY*scale+shift)
-    pos(panel.header,panel.win,0,0,width,23)
-    pos(panel.name,panel.header,0,0,width-58,23)
+    local headerWidth=math.max(220,width)
+    pos(panel.header,panel.win,0,-26,headerWidth,23)
+    pos(panel.name,panel.header,0,0,headerWidth-58,23)
     panel.name:SetText(panel.title.."  "..percent.."%")
     panel.header:SetHidden(not editing);panel.header:SetMouseEnabled(editing)
-    pos(panel.minus,panel.win,width-56,0,27,23);pos(panel.plus,panel.win,width-28,0,27,23)
+    pos(panel.minus,panel.win,headerWidth-56,-26,27,23);pos(panel.plus,panel.win,headerWidth-28,-26,27,23)
     for _,button in ipairs({panel.minus,panel.plus}) do button:SetHidden(not editing);button:SetMouseEnabled(editing) end
     local font="$(BOLD_FONT)|"..math.floor(16*scale+.5).."|soft-shadow-thick"
     for i,item in ipairs(items) do

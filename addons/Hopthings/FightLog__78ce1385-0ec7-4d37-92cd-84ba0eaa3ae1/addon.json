@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/Hopthings/FightLog__78ce1385-0ec7-4d37-92cd-84ba0eaa3ae1",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Hopthings",
+  "canonical_id": "bethesda:78ce1385-0ec7-4d37-92cd-84ba0eaa3ae1",
+  "content_id": "78ce1385-0ec7-4d37-92cd-84ba0eaa3ae1",
+  "deleted": false,
+  "fingerprint": "9aa67c8ee7061f0079e03f5d4964165cace316620b02bd1c91dfe5a4c66ce283",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "78ce1385-0ec7-4d37-92cd-84ba0eaa3ae1",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/78ce1385-0ec7-4d37-92cd-84ba0eaa3ae1",
+  "title": "FightLog"
+}

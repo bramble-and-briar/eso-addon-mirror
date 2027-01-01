@@ -5,42 +5,6 @@ local itemCountsCache = {}
 local cacheInvalid = true
 local runtimeRules, cachedSavedRules, cachedBaseline
 local runtimeRuleDiagnostics = {}
-local CompilePatterns
-
-function this.GetMovedSequence(sequence, selection, movement)
-    assert(movement == "top" or movement == "bottom"
-        or movement == -1 or movement == 1 or movement == -5 or movement == 5
-        or movement == -10 or movement == 10, "Unknown sequence movement")
-    local present = {}
-    for _, key in ipairs(sequence) do present[key] = true end
-    for key, selected in pairs(selection) do
-        assert(selected == true and present[key], "Selection references a missing entry: " .. tostring(key))
-    end
-    local result = {}
-    if movement == "top" or movement == "bottom" then
-        for _, selected in ipairs({ movement == "top", movement ~= "top" }) do
-            for _, key in ipairs(sequence) do
-                if (selection[key] == true) == selected then result[#result + 1] = key end
-            end
-        end
-    else
-        for index, key in ipairs(sequence) do result[index] = key end
-        local first, last, step = 2, #result, 1
-        if movement > 0 then first, last, step = #result - 1, 1, -1 end
-        for _ = 1, math.abs(movement) do
-            for index = first, last, step do
-                local neighbour = index - step
-                if selection[result[index]] and not selection[result[neighbour]] then
-                    result[index], result[neighbour] = result[neighbour], result[index]
-                end
-            end
-        end
-    end
-    for index, key in ipairs(result) do
-        if key ~= sequence[index] then return result, true end
-    end
-    return result, false
-end
 
 local function CountEntries(values)
     if type(values) ~= "table" then return 0 end
@@ -587,7 +551,7 @@ local function GetDefaultName(ruleName, base)
 end
 
 function this.InvalidateRuleCache()
-    if candidateSavedRules == nil then cacheInvalid = true end
+    cacheInvalid = true
 end
 
 -- Items
@@ -2022,8 +1986,8 @@ function this.GetRuntimeRules(candidateSavedRules, candidateFCOCreated)
         resolvedRules[ruleName] = {
             displayName = displayName,
             patterns = patterns,
-            compiledPatterns = CompilePatterns(includePatterns),
-            compiledExcludedPatterns = CompilePatterns(excludePatterns),
+            compiledPatterns = LibTimsUtilities.Text.PrepareWildcards(includePatterns),
+            compiledExcludedPatterns = LibTimsUtilities.Text.PrepareWildcards(excludePatterns),
             display = this.ResolveItemDisplay(display),
             isPreloaded = base ~= nil,
             autoCategoryEnabled = saved.autoCategoryEnabled == true,
@@ -2403,7 +2367,7 @@ function this.SetRuleIcon(ruleName, icon, color)
     ValidateGroupPresentation({ icon = icon, iconColor = color }, "Group icon")
     local rule = this.GetRuntimeRules()[ruleName]
     assert(rule ~= nil, "Unknown group: " .. tostring(ruleName))
-    if rule.icon == icon and this.SavedValuesEqual(rule.iconColor, color)
+    if rule.icon == icon and LibTimsUtilities.ValuesEqual(rule.iconColor, color)
         and (icon == nil or not rule.iconAutomatic) then return end
     local savedRules = GetRawSavedRules()
     if savedRules[ruleName] == nil then savedRules[ruleName] = {} end
@@ -2622,16 +2586,6 @@ function this.CopyProfile(sourceKey)
     return true
 end
 
-function this.SavedValuesEqual(left, right)
-    if type(left) ~= type(right) then return false end
-    if type(left) ~= "table" then return left == right end
-    for key, value in pairs(left) do
-        if not this.SavedValuesEqual(value, right[key]) then return false end
-    end
-    for key in pairs(right) do if left[key] == nil then return false end end
-    return true
-end
-
 function this.CaptureEditorState(panel, contextKey, mode)
     local profile = this.GetSettingsProfile()
     if panel == "currencies" then
@@ -2798,7 +2752,7 @@ function this.RestoreEditorState(panel, snapshot, contextKey, mode)
             for _, orderMode in ipairs({ "display", "matching" }) do
                 for _, reference in ipairs(order[orderMode]) do
                     if reference:sub(1, 3) == "ac:" and not available[reference] then
-                        this.Utils.UserError("A category in the opening state no longer exists. Close and reopen the editor.",
+                        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "A category in the opening state no longer exists. Close and reopen the editor.",
                             "Undo changes unavailable")
                         return false
                     end
@@ -2837,26 +2791,8 @@ function this.RestoreEditorState(panel, snapshot, contextKey, mode)
 end
 
 ------------------------------------------------------------------
--- Pattern Compilation & Matching
+-- Pattern Matching
 ------------------------------------------------------------------
-CompilePatterns = function(patterns)
-    local compiled = {}
-    for _, pattern in ipairs(patterns) do
-        if pattern ~= "" then
-            local cleaned = pattern:lower()
-            if cleaned:find("*", 1, true) then
-                local p = cleaned:gsub("([%^%$%(%)%%%.%[%+%-%?])", "%%%1")
-                p = p:gsub("%*", ".*")
-                table.insert(compiled, "^" .. p .. "$")
-            else
-                local p = cleaned:gsub("([%^%$%(%)%%%.%[%+%-%?])", "%%%1")
-                table.insert(compiled, p)
-            end
-        end
-    end
-    return compiled
-end
-
 function this.ItemMatchesCompiledRule(lowerName, rule, bagId, slotIndex, markerAnswers, filterFacts)
     if lowerName == nil or rule.isInactive then return false end
     local conditions = rule.markerConditions
@@ -2882,13 +2818,9 @@ function this.ItemMatchesCompiledRule(lowerName, rule, bagId, slotIndex, markerA
         local _, answers = this.FCOItemSaver.ReadMarkers(ids, bagId, slotIndex)
         markerAnswers = answers
     end
-    local included = false
-    for _, pattern in ipairs(rule.compiledPatterns) do
-        if lowerName:match(pattern) ~= nil then
-            included = true
-            break
-        end
-    end
+    -- Many groups have no patterns, and this runs for every item and group, so skip the call for those.
+    local included = next(rule.compiledPatterns) ~= nil
+        and LibTimsUtilities.Text.MatchesWildcards(lowerName, rule.compiledPatterns)
     if not included and conditions and supportsMarkers then
         for _, markerId in ipairs(conditions.include) do
             if markerAnswers[markerId] then included = true; break end
@@ -2911,9 +2843,8 @@ function this.ItemMatchesCompiledRule(lowerName, rule, bagId, slotIndex, markerA
     end
     if not included then return false end
 
-    for _, pattern in ipairs(rule.compiledExcludedPatterns) do
-        if lowerName:match(pattern) ~= nil then return false end
-    end
+    if next(rule.compiledExcludedPatterns) ~= nil
+        and LibTimsUtilities.Text.MatchesWildcards(lowerName, rule.compiledExcludedPatterns) then return false end
     if conditions and supportsMarkers then
         for _, markerId in ipairs(conditions.exclude) do
             if markerAnswers[markerId] then return false end
@@ -2938,9 +2869,7 @@ end
 function this.ItemMatchesRule(itemLink, pattern)
     local name = GetItemLinkName(itemLink)
     if not name then return false end
-    local compiled = CompilePatterns({pattern})
-    if not compiled[1] then return false end
-    return name:lower():match(compiled[1]) ~= nil
+    return LibTimsUtilities.Text.MatchesWildcards(name, LibTimsUtilities.Text.PrepareWildcards({ pattern }))
 end
 
 function this.ItemMatchesAnyRule(itemLink, patterns)
@@ -3015,7 +2944,7 @@ function this.HandleTrackedItemInventoryUpdate(bagId, slotIndex, stackCountChang
 
         if gained > 0 and not this.IsItemTransferNotificationSuppressed() then
 		
-			local formattedCount = this.Utils.FormatBigNumber(currentCount)
+			local formattedCount = LibTimsUtilities.Text.FormatBigNumber(currentCount)
 			local currentString = tostring(currentCount)
 
 			local messageText = (formattedCount == currentString) and "You now have" or "You have about "
@@ -3023,7 +2952,7 @@ function this.HandleTrackedItemInventoryUpdate(bagId, slotIndex, stackCountChang
 			local hud = string.format("Gained %d x %s. %s %s.", gained, itemLink, messageText, formattedCount)
 			local chat = string.format("%d x %s (%s total)", gained, itemLink, currentString)
 
-            this.Utils.UserWarning(notifyChat and chat or nil, notifyHud and hud or nil, true)
+            LibTimsUtilities.Messages.UserWarning(this.LibraryRegistration, notifyChat and chat or nil, notifyHud and hud or nil, true)
         end
 
         itemCountsCache[itemId] = currentCount

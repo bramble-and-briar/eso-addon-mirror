@@ -18,7 +18,7 @@
     "KoS_SupportTracker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5266/",
-  "fingerprint": "4654d97f072353e0367a44a41d7446ad79f06be244adbd1edea6df99a3560a99",
+  "fingerprint": "60fafdf15c3add4a3bb8881a17ef9b345909028845bd1236076535c0ba08b784",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19596.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw19561.jpg",
@@ -36,11 +36,11 @@
   "source_id": "5266",
   "source_url": "https://www.esoui.com/downloads/info5266-KoSSupportConsole-TankHealerCombatTracker.html",
   "stats": {
-    "downloads": 53,
+    "downloads": 66,
     "favorites": 0,
-    "monthly_downloads": 50
+    "monthly_downloads": 62
   },
   "title": "KoS Support Console - Tank & Healer Combat Tracker",
-  "updated_at": 1798692780000,
-  "version": "4.1.6"
+  "updated_at": 1798733295000,
+  "version": "4.1.8"
 }

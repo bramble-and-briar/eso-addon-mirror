@@ -284,7 +284,8 @@ local function NameOf(row)
 end
 
 function CELLS.name(row)
-  return Colours.Marked(Colours.Quality(NameOf(row), Quality(row)), false, ShoppingList.Marked(held.R.item[row]))
+  return Colours.Marked(Colours.Quality(NameOf(row), Quality(row)), false, ShoppingList.Marked(held.R.item[row]),
+    ShoppingList.HoldsShort(held.R.item[row]))
 end
 
 function CELLS.sold(row)

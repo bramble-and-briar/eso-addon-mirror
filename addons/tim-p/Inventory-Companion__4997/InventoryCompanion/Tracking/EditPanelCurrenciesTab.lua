@@ -55,7 +55,7 @@ end
 local function MoveSelection(movement)
     local byKey = CurrentRows()
     local sequence = Orderable(byKey)
-    local moved, changed = this.GetMovedSequence(sequence, selected, movement)
+    local moved, changed = LibTimsUtilities.MoveSelected(sequence, selected, movement)
     if not changed then return end
     local index = 1
     for position, key in ipairs(shown) do
@@ -237,8 +237,8 @@ local function PopulateRow(control, row, group, child, offset, sequence)
     down:SetHidden(not canOrder)
     if canOrder then
         local moving = selected[row.key] and selected or { [row.key] = true }
-        local _, canMoveUp = this.GetMovedSequence(sequence, moving, -1)
-        local _, canMoveDown = this.GetMovedSequence(sequence, moving, 1)
+        local _, canMoveUp = LibTimsUtilities.MoveSelected(sequence, moving, -1)
+        local _, canMoveDown = LibTimsUtilities.MoveSelected(sequence, moving, 1)
         up:SetEnabled(canMoveUp)
         down:SetEnabled(canMoveDown)
         for _, entry in ipairs({ { up, -1 }, { down, 1 } }) do
@@ -316,7 +316,7 @@ local function ConfigureToolbar(byKey, sequence)
         { "BtnTop", "top" }, { "BtnBottom", "bottom" },
     }) do
         local movement = action[2]
-        local _, changed = this.GetMovedSequence(sequence, selected, movement)
+        local _, changed = LibTimsUtilities.MoveSelected(sequence, selected, movement)
         local button = GetControl(toolbar, action[1])
         button:SetEnabled(changed)
         button:SetHandler("OnClicked", function() MoveSelection(movement) end)

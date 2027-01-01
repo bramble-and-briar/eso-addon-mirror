@@ -440,7 +440,7 @@ function adapter.AddTestGroups()
     end
     local created = adapter.CreateTestGroups(definitions)
     if #unavailable > 0 then
-        this.Utils.UserError("FCO test groups not created: " .. table.concat(unavailable, "; "), "FCO")
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "FCO test groups not created: " .. table.concat(unavailable, "; "), "FCO")
     end
     return created > 0
 end
@@ -486,7 +486,7 @@ function adapter.CreateTestGroups(definitions)
     end
     if #created > 0 then InvalidateFCOChanges() end
     if #collisions > 0 then
-        this.Utils.UserError("FCO test group names already exist: " .. table.concat(collisions, ", "), "FCO")
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "FCO test group names already exist: " .. table.concat(collisions, ", "), "FCO")
     end
     return #created
 end
@@ -538,7 +538,7 @@ function adapter.AddOverlappingTestGroups()
     end
     local count = adapter.CreateTestGroups(definitions)
     if #unavailable > 0 then
-        this.Utils.UserError("FCO test markers unavailable: " .. table.concat(unavailable, "; "), "FCO")
+        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "FCO test markers unavailable: " .. table.concat(unavailable, "; "), "FCO")
     end
     return count > 0
 end

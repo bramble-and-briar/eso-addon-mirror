@@ -209,12 +209,12 @@ function A.RefreshUpdateState()
         or A.bossAlerts.expired.visibleUntil ~= nil or A.bossAlerts.early.visibleUntil ~= nil
         or A.pendingBossPreview ~= nil
         or (A.pendingBossWarnings and next(A.pendingBossWarnings) ~= nil)
-        or (A.ReticleNeedsUpdate and A.ReticleNeedsUpdate())
+        or A.ReticleNeedsUpdate()
     needed = not not needed
     if needed == (A.updateRunning == true) then return end
     A.updateRunning = needed
     if needed then
-        EM:RegisterForUpdate(ADDON .. "_Update", UPDATE_MS, function() A.Tick() end)
+        EM:RegisterForUpdate(ADDON .. "_Update", UPDATE_MS, function() A.Tick(nil, true) end)
     else
         EM:UnregisterForUpdate(ADDON .. "_Update")
     end

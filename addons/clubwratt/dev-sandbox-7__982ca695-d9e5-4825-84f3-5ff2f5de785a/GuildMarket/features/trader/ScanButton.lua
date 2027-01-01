@@ -9,7 +9,8 @@
 -- Scan Trader and Resume Scan begin the scan the one way a scan begins at a trader, the flow TraderScan.FLOW of
 -- the arrival's two steps (Arrival.UP, Arrival.SCAN) with context.asked: the Market goes up over the trader, then
 -- the scan, so it is watched from the Market and Back there stops it (TraderHost); only who asked differs from the
--- arrival's.
+-- arrival's. What is on the Short List and was not searched at this visit is searched first, with the Market up, by the
+-- Short List's own two steps (features/shortlist/Round); Back from its page goes on to the scan.
 -- It is in sight on the results but while Find Deals turns pages, and not at all on a search of his with filters
 -- set (a part of the store: its pages are taken in as they come, capture/Search, with no button; James, 2026-12-12:
 -- "we should pretty much just have the triangle for "Scan Trader" if it was an empty search").
@@ -58,7 +59,7 @@ local Alert = GM.Alert
 local TraderScan = {}
 
 TraderScan.FLOW = "scan trader"
-Flow.Define(TraderScan.FLOW, { Arrival.UP, Arrival.SCAN })
+Flow.Define(TraderScan.FLOW, { "shortlist: begin", Arrival.UP, "shortlist: search", Arrival.SCAN })
 
 
 -- Whether the page on show is of a search with filters set: a part of the store.
@@ -118,10 +119,14 @@ local function Ended(why, context)
   end
 end
 
-Stock.Buttons("results", { { button = "tertiary", name = Name, run = Press,
+-- On the results' rows, and on their column headers, where the game goes while they have no row: after Back on a scan
+-- between two pages, Resume Scan is there too.
+local BUTTON = { { button = "tertiary", name = Name, run = Press,
   shown = function()
     return Scan.Running() ~= nil or (Flow.Running(FindDeals.FLOW) == nil and not Filtered())
-  end } })
+  end } }
+Stock.Buttons("results", BUTTON)
+Stock.Buttons("headers", BUTTON)
 
 Stock.Words(function()
   local guildId, guildName = TradingHouse.Open()

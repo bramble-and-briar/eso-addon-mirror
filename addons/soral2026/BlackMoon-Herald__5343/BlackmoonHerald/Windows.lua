@@ -581,7 +581,12 @@ end
 
 function HUD.InitWindowFrames()
     HUD.sv.windowFrameError = nil
-    if not HUD.sv.windowFrames or IsInGamepadPreferredMode() then return end
+    if not HUD.sv.windowFrames then return end
+    -- The windows of gamepad mode fill the screen in the game's own way and stay as they are.
+    if HUD.IsPad() then
+        HUD.OnSwitch("windowFrames", function(pad) if not pad then HUD.Guarded("windowFrameError", nil, DressAll)() end end)
+        return
+    end
     -- Once everything is laid out: the panels are measured.
     EVENT_MANAGER:RegisterForEvent(FRAMES, EVENT_PLAYER_ACTIVATED, function()
         EVENT_MANAGER:UnregisterForEvent(FRAMES, EVENT_PLAYER_ACTIVATED)

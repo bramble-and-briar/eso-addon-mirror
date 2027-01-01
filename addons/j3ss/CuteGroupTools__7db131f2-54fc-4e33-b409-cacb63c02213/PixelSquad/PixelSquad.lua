@@ -75,8 +75,8 @@ local function Arrange(count)
     window:SetAlpha(sv.opacity / 100)
     header:SetColors(sv.colors.readyCount, sv.colors.textOutline)
     local align = sv.readyAlign
-    header:UseFont(sv.calloutFont)
-    header:Place(px, sv.readyScale * 10 / PS.FONTS[sv.calloutFont].capHeight, align == "left" and 4 or align == "right" and total - 4 or zo_floor(total / 2), 2,
+    header:UseFont(sv.readyFont)
+    header:Place(px, sv.readyScale * 10 / PS.FONTS[sv.readyFont].capHeight, align == "left" and 4 or align == "right" and total - 4 or zo_floor(total / 2), 2,
         align == "left" and LEFT or align == "right" and RIGHT or CENTER, total - 8)
 end
 
@@ -112,9 +112,14 @@ local function Playing()
         or SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")
 end
 
+-- The full map covers everything and is the heaviest screen in the game, so the frames always stand still behind it.
+local function MapOpen()
+    return SCENE_MANAGER:IsShowing("gamepad_worldMap") or SCENE_MANAGER:IsShowing("worldMap")
+end
+
 -- Hides at the very start of opening a map, inventory or any other menu, and comes back as it closes.
 -- While hidden nothing at all is read, laid out or drawn, so menus open at full speed.
--- During a fight they stay up no matter what is open or what the game reports.
+-- During a fight they stay up no matter what else is open or what the game reports.
 local onScreen = false
 local hides = {}            -- the last few times they went away, for /squadcheck
 local function SceneName()
@@ -123,7 +128,7 @@ local function SceneName()
 end
 local function UpdateVisibility()
     local fighting = IsUnitInCombat("player")
-    local show = PS.preview or fighting or not PS.sv.hideInMenus or Playing()
+    local show = PS.preview or not MapOpen() and (fighting or not PS.sv.hideInMenus or Playing())
     if show == onScreen then return end
     onScreen = show
     if not show then
@@ -135,8 +140,9 @@ local function UpdateVisibility()
         PS.quietUntil = zo_max(PS.quietUntil or 0, GetGameTimeMilliseconds() + 500)
         fade = fighting and 1 or 0
         content:SetAlpha(fade)
-        -- Settings may have changed behind the menu, so everything is laid out before the first frame.
-        Tick(true)
+        -- Changed settings are laid out before the first frame. Otherwise the players are caught up on over the next
+        -- few frames, while the bars fade in, so closing a menu is as light as opening one.
+        Tick()
     end
     window:SetHidden(not show or shownCount == 0)
 end
@@ -169,8 +175,13 @@ local function Update(force)
             ZO_UnitFramesGroups:SetHidden(hide)
         end
     end
-    -- When several people join at once they appear one after the other, a tenth of a second apart, so no frame has to build them all.
-    if shownCount > 0 and not PS.preview and force ~= true then count = zo_min(count, shownCount + 1) end
+    -- When several people join at once, or after a reload, they appear one after the other, a tenth of a second apart,
+    -- so no frame has to build them all.
+    if PS.preview or force == true then
+        count = zo_min(count, zo_max(shownCount, #rows) + 1)
+    else
+        count = zo_min(count, shownCount + 1)
+    end
     local settled, before = PS.arrangedId == PS.layoutId, shownCount
     if count ~= shownCount or not settled then
         Arrange(count)
@@ -229,7 +240,12 @@ end
 
 function Tick(force)
     -- Looked at again every time, so a missed scene change can never leave the bars hidden.
-    if force ~= true then UpdateVisibility() end
+    if force ~= true then Try(UpdateVisibility) end
+    if PS.changed then
+        PS.changed = nil
+        PS.layoutId = PS.layoutId + 1
+        Try(PS.PlaceWindow)
+    end
     Try(Update, force)
 end
 
@@ -243,9 +259,14 @@ local function Check()
 end
 
 function PS.Rebuild()
-    PS.layoutId = PS.layoutId + 1
-    PS.PlaceWindow()
+    PS.changed = true
     Tick(true)
+end
+
+-- For the settings menu: only notes that something changed. The next tick draws it once, however many steps a slider took,
+-- and never from inside the menu.
+function PS.Changed()
+    PS.changed = true
 end
 
 function PS.SetPreview(on)
@@ -266,6 +287,11 @@ EM:RegisterForEvent(PS.name, EVENT_ADD_ON_LOADED, function(_, addon)
     if not PS.sv.compactMoved then
         PS.sv.compactMoved = true
         if PS.sv.rowGap == 6 then PS.sv.rowGap = PS.defaults.rowGap end
+    end
+    -- The ults ready message used to share the callout font.
+    if not PS.sv.readyFontMoved then
+        PS.sv.readyFontMoved = true
+        PS.sv.readyFont = PS.sv.calloutFont
     end
     PS.ConnectLibraries()
 

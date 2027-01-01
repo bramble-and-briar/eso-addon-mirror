@@ -18,7 +18,7 @@
     "LibTimsUtilities"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5263/",
-  "fingerprint": "2bc73e69930f0d773af000c261b310f91cead579d43c3fd662ed27cf798b143a",
+  "fingerprint": "6d9ccb775deabe824a06bf13ae9bafc08b831930a66c809176c69b5361eae495",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +26,11 @@
   "source_id": "5263",
   "source_url": "https://www.esoui.com/downloads/info5263-LibTimsUtilities.html",
   "stats": {
-    "downloads": 9,
+    "downloads": 133,
     "favorites": 0,
-    "monthly_downloads": 6
+    "monthly_downloads": 123
   },
   "title": "LibTimsUtilities",
-  "updated_at": 1797852699000,
-  "version": "1.1.0"
+  "updated_at": 1798742068000,
+  "version": "1.2.0"
 }

@@ -318,7 +318,7 @@ function A.SetReticleMoveMode(moving, deferTick)
     A.reticleMoving, A.reticleMoveAt = moving or nil, moving and A.Now() or nil
     A.reticleDirty = true -- keep the independent countdown preview while moving
     A.SetReticleMoving(A.IsReticleDraggable())
-    if A.ApplyPositionLock then A.ApplyPositionLock() end
+    A.ApplyPositionLock()
     if not deferTick then A.Tick() end
 end
 
@@ -463,14 +463,16 @@ end
 local function Layout(r)
     local saved = A.saved
     if r.dragActive then return false end
-    if r.style == saved.reticleStyle and r.size == saved.reticleSize and r.offset == saved.reticleOffsetY
-        and r.offsetX == saved.reticleOffsetX
-        and (saved.reticleStyle ~= "bar" or r.barHeight == saved.reticleBarHeight) then return false end
+    local sameShape = r.style == saved.reticleStyle and r.size == saved.reticleSize
+        and (saved.reticleStyle ~= "bar" or r.barHeight == saved.reticleBarHeight)
+    if sameShape and r.offset == saved.reticleOffsetY and r.offsetX == saved.reticleOffsetX then return false end
+    r.offsetX, r.offset = saved.reticleOffsetX, saved.reticleOffsetY
+    r.root:ClearAnchors()
+    r.root:SetAnchor(CENTER, GuiRoot, CENTER, r.offsetX, r.offset)
+    if sameShape then return true end -- moving the root preserves its native countdown
     Stop(r)
     local circle, size = saved.reticleStyle == "circle", saved.reticleSize
     local width, height = circle and size or size * 2, circle and size or saved.reticleBarHeight
-    r.root:ClearAnchors()
-    r.root:SetAnchor(CENTER, GuiRoot, CENTER, saved.reticleOffsetX, saved.reticleOffsetY)
     r.root:SetDimensions(width, height)
     r.ringOutline:SetAnchorFill(r.root)
     r.barOutline:ClearAnchors()
@@ -495,8 +497,7 @@ local function Layout(r)
     -- The edit-only label can have a backdrop; the actual marker remains an
     -- honest opacity preview even while its larger drag hit area is enabled.
     r.moveTint:SetAnchorFill(r.moveLabel)
-    r.style, r.size, r.offset = saved.reticleStyle, size, saved.reticleOffsetY
-    r.offsetX, r.barHeight = saved.reticleOffsetX, saved.reticleBarHeight
+    r.style, r.size, r.barHeight = saved.reticleStyle, size, saved.reticleBarHeight
     r.width, r.height = width, height
     RingGeometry(r, saved.reticleRingWeight)
     return true

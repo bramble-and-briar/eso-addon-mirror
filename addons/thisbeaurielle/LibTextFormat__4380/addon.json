@@ -18,7 +18,7 @@
     "LibTextFormat"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4380/",
-  "fingerprint": "4e0e90bdc54ad1f6fddfe81d2723d153fd8994e2817ac3e8adf6fa0bacce9452",
+  "fingerprint": "dcf3636d5a8f7bb37456f50f00d5461be73ef33f679aaec21cff14e4a8891438",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +26,11 @@
   "source_id": "4380",
   "source_url": "https://www.esoui.com/downloads/info4380-LibTextFormat.html",
   "stats": {
-    "downloads": 4938,
+    "downloads": 6316,
     "favorites": 1,
-    "monthly_downloads": 310
+    "monthly_downloads": 271
   },
   "title": "LibTextFormat",
-  "updated_at": 1789856811000,
-  "version": "0.1.9"
+  "updated_at": 1798822719000,
+  "version": "0.1.10"
 }

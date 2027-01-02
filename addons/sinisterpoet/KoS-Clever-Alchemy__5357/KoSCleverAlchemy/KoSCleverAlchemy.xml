@@ -1,0 +1,774 @@
+<GuiXml>
+    <Controls>
+        <TopLevelControl name="KoSAlchemistWindow" hidden="true" movable="true" mouseEnabled="true" clampedToScreen="true" resizeHandleSize="16" tier="HIGH" level="1">
+            <Dimensions x="940" y="676" />
+            <DimensionConstraints minX="800" minY="500" />
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" />
+            <Controls>
+                <!-- Outer Gilded Frame -->
+                <Backdrop name="$(parent)Bg" inherits="ZO_DefaultBackdrop" edgeColor="FFE0B229" centerColor="FA0B0C10" level="0">
+                    <AnchorFill />
+                </Backdrop>
+
+                <!-- Header Band + KoS Red Crest Accent -->
+                <Backdrop name="$(parent)HeaderBand" inherits="ZO_DefaultBackdrop" edgeColor="FF3A301A" centerColor="F015141B" level="1">
+                    <Dimensions y="58" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="10" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-16" offsetY="10" />
+                </Backdrop>
+                <Texture name="$(parent)BrandRedBar" color="A90102" alpha="0.95" level="2">
+                    <Dimensions x="4" y="58" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)HeaderBand" relativePoint="TOPLEFT" offsetX="0" offsetY="0" />
+                </Texture>
+                <Texture name="$(parent)BrandLogo" textureFile="KoSCleverAlchemy/KoS_Logo.dds" level="3">
+                    <Dimensions x="80" y="46" />
+                    <Anchor point="LEFT" relativeTo="$(parent)HeaderBand" relativePoint="LEFT" offsetX="12" offsetY="0" />
+                </Texture>
+                <Label name="$(parent)Title" font="ZoFontWinH2" color="E0B229" text="KoS Clever Alchemy v2.4.8-beta" level="3">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)BrandLogo" relativePoint="TOPRIGHT" offsetX="12" offsetY="9" />
+                </Label>
+                <Label name="$(parent)Subtitle" font="ZoFontGameSmall" color="9E957E" text="Pick a recipe  •  Choose quantity  •  Click Craft" level="3">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="2" />
+                </Label>
+                <Button name="$(parent)CloseBtn" inherits="ZO_DefaultButton" text="X" level="3">
+                    <Dimensions x="34" y="28" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)HeaderBand" relativePoint="RIGHT" offsetX="-10" offsetY="0" />
+                </Button>
+                <Button name="$(parent)SettingsBtn" inherits="ZO_DefaultButton" text="Settings" level="3">
+                    <Dimensions x="72" y="28" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)CloseBtn" relativePoint="LEFT" offsetX="-6" offsetY="0" />
+                </Button>
+                <Button name="$(parent)LevelBtn" inherits="ZO_DefaultButton" text="Level 1-50" level="3">
+                    <Dimensions x="110" y="28" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)SettingsBtn" relativePoint="LEFT" offsetX="-6" offsetY="0" />
+                </Button>
+                <Button name="$(parent)ScanBtn" inherits="ZO_DefaultButton" text="Refresh" level="3">
+                    <Dimensions x="64" y="28" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)LevelBtn" relativePoint="LEFT" offsetX="-6" offsetY="0" />
+                </Button>
+
+                <!-- Primary Navigation Tab Bar (KoS Gaming Hub style — 6 spacious equal-width tabs) -->
+                <Backdrop name="$(parent)TabBar" inherits="ZO_DefaultBackdrop" edgeColor="FF3A301A" centerColor="EE0E0F14" level="1">
+                    <Dimensions y="34" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="74" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-16" offsetY="74" />
+                    <Controls>
+                        <Backdrop name="$(parent)CatalogBg" inherits="ZO_DefaultBackdrop" edgeColor="00000000" centerColor="00000000" level="2">
+                            <Dimensions x="148" y="30" />
+                            <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="2" offsetY="0" />
+                        </Backdrop>
+                        <Button name="$(parent)CatalogBtn" inherits="ZO_DefaultButton" text="Recipes" level="3">
+                            <Dimensions x="144" y="28" />
+                            <Anchor point="CENTER" relativeTo="$(parent)CatalogBg" relativePoint="CENTER" />
+                        </Button>
+                        <Texture name="$(parent)CatalogUnderline" color="E0B229" hidden="false" level="4">
+                            <Dimensions x="144" y="2" />
+                            <Anchor point="BOTTOM" relativeTo="$(parent)CatalogBg" relativePoint="BOTTOM" offsetX="0" offsetY="1" />
+                        </Texture>
+
+                        <Backdrop name="$(parent)FavsBg" inherits="ZO_DefaultBackdrop" edgeColor="00000000" centerColor="00000000" level="2">
+                            <Dimensions x="148" y="30" />
+                            <Anchor point="LEFT" relativeTo="$(parent)CatalogBg" relativePoint="RIGHT" offsetX="2" offsetY="0" />
+                        </Backdrop>
+                        <Button name="$(parent)FavsBtn" inherits="ZO_DefaultButton" text="Saved" level="3">
+                            <Dimensions x="144" y="28" />
+                            <Anchor point="CENTER" relativeTo="$(parent)FavsBg" relativePoint="CENTER" />
+                        </Button>
+                        <Texture name="$(parent)FavsUnderline" color="E0B229" hidden="true" level="4">
+                            <Dimensions x="144" y="2" />
+                            <Anchor point="BOTTOM" relativeTo="$(parent)FavsBg" relativePoint="BOTTOM" offsetX="0" offsetY="1" />
+                        </Texture>
+
+                        <Backdrop name="$(parent)RecentBg" inherits="ZO_DefaultBackdrop" edgeColor="00000000" centerColor="00000000" level="2">
+                            <Dimensions x="148" y="30" />
+                            <Anchor point="LEFT" relativeTo="$(parent)FavsBg" relativePoint="RIGHT" offsetX="2" offsetY="0" />
+                        </Backdrop>
+                        <Button name="$(parent)RecentBtn" inherits="ZO_DefaultButton" text="Recent" level="3">
+                            <Dimensions x="144" y="28" />
+                            <Anchor point="CENTER" relativeTo="$(parent)RecentBg" relativePoint="CENTER" />
+                        </Button>
+                        <Texture name="$(parent)RecentUnderline" color="E0B229" hidden="true" level="4">
+                            <Dimensions x="144" y="2" />
+                            <Anchor point="BOTTOM" relativeTo="$(parent)RecentBg" relativePoint="BOTTOM" offsetX="0" offsetY="1" />
+                        </Texture>
+
+                        <Backdrop name="$(parent)LearnBg" inherits="ZO_DefaultBackdrop" edgeColor="00000000" centerColor="00000000" level="2">
+                            <Dimensions x="148" y="30" />
+                            <Anchor point="LEFT" relativeTo="$(parent)RecentBg" relativePoint="RIGHT" offsetX="2" offsetY="0" />
+                        </Backdrop>
+                        <Button name="$(parent)LearnBtn" inherits="ZO_DefaultButton" text="Traits" level="3">
+                            <Dimensions x="144" y="28" />
+                            <Anchor point="CENTER" relativeTo="$(parent)LearnBg" relativePoint="CENTER" />
+                        </Button>
+                        <Texture name="$(parent)LearnUnderline" color="E0B229" hidden="true" level="4">
+                            <Dimensions x="144" y="2" />
+                            <Anchor point="BOTTOM" relativeTo="$(parent)LearnBg" relativePoint="BOTTOM" offsetX="0" offsetY="1" />
+                        </Texture>
+
+                        <Backdrop name="$(parent)WritsBg" inherits="ZO_DefaultBackdrop" edgeColor="00000000" centerColor="00000000" level="2">
+                            <Dimensions x="148" y="30" />
+                            <Anchor point="LEFT" relativeTo="$(parent)LearnBg" relativePoint="RIGHT" offsetX="2" offsetY="0" />
+                        </Backdrop>
+                        <Button name="$(parent)WritsBtn" inherits="ZO_DefaultButton" text="Writs" level="3">
+                            <Dimensions x="144" y="28" />
+                            <Anchor point="CENTER" relativeTo="$(parent)WritsBg" relativePoint="CENTER" />
+                        </Button>
+                        <Texture name="$(parent)WritsUnderline" color="E0B229" hidden="true" level="4">
+                            <Dimensions x="144" y="2" />
+                            <Anchor point="BOTTOM" relativeTo="$(parent)WritsBg" relativePoint="BOTTOM" offsetX="0" offsetY="1" />
+                        </Texture>
+
+                        <Backdrop name="$(parent)MixBg" inherits="ZO_DefaultBackdrop" edgeColor="00000000" centerColor="00000000" level="2">
+                            <Dimensions x="148" y="30" />
+                            <Anchor point="LEFT" relativeTo="$(parent)WritsBg" relativePoint="RIGHT" offsetX="2" offsetY="0" />
+                        </Backdrop>
+                        <Button name="$(parent)MixBtn" inherits="ZO_DefaultButton" text="Mixer" level="3">
+                            <Dimensions x="144" y="28" />
+                            <Anchor point="CENTER" relativeTo="$(parent)MixBg" relativePoint="CENTER" />
+                        </Button>
+                        <Texture name="$(parent)MixUnderline" color="E0B229" hidden="true" level="4">
+                            <Dimensions x="144" y="2" />
+                            <Anchor point="BOTTOM" relativeTo="$(parent)MixBg" relativePoint="BOTTOM" offsetX="0" offsetY="1" />
+                        </Texture>
+                    </Controls>
+                </Backdrop>
+
+                <!-- Calm Status Strip + Consistent Right-Aligned Pagination -->
+                <Backdrop name="$(parent)StatusStrip" inherits="ZO_DefaultBackdrop" edgeColor="FF2E2718" centerColor="E6101015" level="1">
+                    <Dimensions y="28" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="114" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-16" offsetY="114" />
+                    <Controls>
+                        <Button name="$(parent)NextBtn" inherits="ZO_DefaultButton" text="Next" level="3">
+                            <Dimensions x="46" y="22" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-6" offsetY="0" />
+                        </Button>
+                        <Label name="$(parent)PageLabel" font="ZoFontGameSmall" color="E0B229" text="1/1" horizontalAlignment="CENTER" verticalAlignment="CENTER" level="3">
+                            <Dimensions x="40" y="22" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)NextBtn" relativePoint="LEFT" offsetX="-2" offsetY="0" />
+                        </Label>
+                        <Button name="$(parent)PrevBtn" inherits="ZO_DefaultButton" text="Prev" level="3">
+                            <Dimensions x="46" y="22" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)PageLabel" relativePoint="LEFT" offsetX="-2" offsetY="0" />
+                        </Button>
+                        <Label name="$(parent)StatusBar" font="ZoFontGameSmall" color="E6DEC8" text="Can Make: 0/0 • Alchemy 1 • Solvents: 0" wrapMode="ELLIPSIS" maxLineCount="1" level="2">
+                            <Dimensions y="22" />
+                            <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="12" offsetY="0" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)PrevBtn" relativePoint="LEFT" offsetX="-10" offsetY="0" />
+                        </Label>
+                    </Controls>
+                </Backdrop>
+
+                <!-- Contextual Sub-Toolbar: Recipes / Saved / Recent Filter Bar -->
+                <Backdrop name="$(parent)FilterBar" inherits="ZO_DefaultBackdrop" edgeColor="FF3A301A" centerColor="F2121118" level="2">
+                    <Dimensions y="36" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="148" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-16" offsetY="148" />
+                    <Controls>
+                        <Backdrop name="$(parent)SearchBg" inherits="ZO_DefaultBackdrop" edgeColor="FF63522B" centerColor="F80A0A0E" level="2">
+                            <Dimensions x="174" y="26" />
+                            <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="10" offsetY="0" />
+                        </Backdrop>
+                        <Label name="$(parent)SearchPlaceholder" font="ZoFontGameSmall" color="7E7665" text="Search recipes or traits..." verticalAlignment="CENTER" mouseEnabled="false" level="3">
+                            <Dimensions y="22" />
+                            <Anchor point="LEFT" relativeTo="$(parent)SearchBg" relativePoint="LEFT" offsetX="8" offsetY="0" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)SearchBg" relativePoint="RIGHT" offsetX="-6" offsetY="0" />
+                        </Label>
+                        <EditBox name="$(parent)SearchBox" inherits="ZO_DefaultEditForBackdrop" level="4">
+                            <Dimensions y="22" />
+                            <Anchor point="LEFT" relativeTo="$(parent)SearchBg" relativePoint="LEFT" offsetX="7" offsetY="0" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)SearchBg" relativePoint="RIGHT" offsetX="-7" offsetY="0" />
+                        </EditBox>
+
+                        <Backdrop name="$(parent)CraftableBg" inherits="ZO_DefaultBackdrop" edgeColor="38594A29" centerColor="4D0F0F14" level="2">
+                            <Dimensions x="96" y="26" />
+                            <Anchor point="LEFT" relativeTo="$(parent)SearchBg" relativePoint="RIGHT" offsetX="10" offsetY="0" />
+                        </Backdrop>
+                        <Button name="$(parent)CraftableBtn" inherits="ZO_DefaultButton" text="Ready Only" level="3">
+                            <Dimensions x="92" y="24" />
+                            <Anchor point="CENTER" relativeTo="$(parent)CraftableBg" relativePoint="CENTER" />
+                        </Button>
+
+                        <Button name="$(parent)KindBtn" inherits="ZO_DefaultButton" text="All Types" level="3">
+                            <Dimensions x="92" y="26" />
+                            <Anchor point="LEFT" relativeTo="$(parent)CraftableBg" relativePoint="RIGHT" offsetX="8" offsetY="0" />
+                        </Button>
+                        <Button name="$(parent)PresetBtn" inherits="ZO_DefaultButton" text="Role: All" level="3">
+                            <Dimensions x="98" y="26" />
+                            <Anchor point="LEFT" relativeTo="$(parent)KindBtn" relativePoint="RIGHT" offsetX="8" offsetY="0" />
+                        </Button>
+                        <Button name="$(parent)ComboModeBtn" inherits="ZO_DefaultButton" text="Save Rare" level="3">
+                            <Dimensions x="98" y="26" />
+                            <Anchor point="LEFT" relativeTo="$(parent)PresetBtn" relativePoint="RIGHT" offsetX="8" offsetY="0" />
+                        </Button>
+                        <Backdrop name="$(parent)AllU51Bg" inherits="ZO_DefaultBackdrop" edgeColor="38594A29" centerColor="4D0F0F14" level="2">
+                            <Dimensions x="132" y="26" />
+                            <Anchor point="LEFT" relativeTo="$(parent)ComboModeBtn" relativePoint="RIGHT" offsetX="8" offsetY="0" />
+                        </Backdrop>
+                        <Button name="$(parent)AllU51Btn" inherits="ZO_DefaultButton" text="All Combos (888)" level="3">
+                            <Dimensions x="128" y="24" />
+                            <Anchor point="CENTER" relativeTo="$(parent)AllU51Bg" relativePoint="CENTER" />
+                        </Button>
+                    </Controls>
+                </Backdrop>
+
+                <!-- Contextual Sub-Toolbar: Traits Discovery Bar (shown only in Traits tab) -->
+                <Backdrop name="$(parent)TraitsBar" inherits="ZO_DefaultBackdrop" edgeColor="FF3A301A" centerColor="F2121118" hidden="true" level="2">
+                    <Dimensions y="36" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="148" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-16" offsetY="148" />
+                    <Controls>
+                        <Button name="$(parent)LearnAllBtn" inherits="ZO_DefaultButton" text="Learn All Traits" level="3">
+                            <Dimensions x="156" y="26" />
+                            <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="10" offsetY="0" />
+                        </Button>
+                        <Label name="$(parent)SummaryLabel" font="ZoFontGameSmall" color="E6DEC8" text="At an Alchemy Table: click Learn (1x) on a Ready row, or Learn All (click twice)." horizontalAlignment="LEFT" verticalAlignment="CENTER" maxLineCount="1" wrapMode="ELLIPSIS" level="3">
+                            <Dimensions y="24" />
+                            <Anchor point="LEFT" relativeTo="$(parent)LearnAllBtn" relativePoint="RIGHT" offsetX="12" offsetY="0" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-12" offsetY="0" />
+                        </Label>
+                    </Controls>
+                </Backdrop>
+
+                <!-- Trait Mixer Control Panel (shown only in Mixer tab) -->
+                <Backdrop name="$(parent)MixerPanel" inherits="ZO_DefaultBackdrop" edgeColor="FF63522B" centerColor="F5111017" hidden="true" mouseEnabled="true" level="2">
+                    <Dimensions y="186" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="148" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-16" offsetY="148" />
+                    <Controls>
+                        <Button name="$(parent)KindBtn" inherits="ZO_DefaultButton" text="Type: Potion" level="3">
+                            <Dimensions x="108" y="24" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="10" offsetY="7" />
+                        </Button>
+                        <Label name="$(parent)CountLabel" font="ZoFontGameSmall" color="E0B229" text="Selected: 0/3" verticalAlignment="CENTER" level="3">
+                            <Dimensions x="108" y="24" />
+                            <Anchor point="LEFT" relativeTo="$(parent)KindBtn" relativePoint="RIGHT" offsetX="10" offsetY="0" />
+                        </Label>
+                        <Button name="$(parent)ClearBtn" inherits="ZO_DefaultButton" text="Clear Traits" level="3">
+                            <Dimensions x="96" y="24" />
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-10" offsetY="7" />
+                        </Button>
+                        <Label name="$(parent)HintLabel" font="ZoFontGameSmall" color="9E957E" text="Left-click: Want (max 3)  •  Right-click: Exclude" horizontalAlignment="CENTER" verticalAlignment="CENTER" maxLineCount="1" wrapMode="ELLIPSIS" level="3">
+                            <Dimensions y="24" />
+                            <Anchor point="LEFT" relativeTo="$(parent)CountLabel" relativePoint="RIGHT" offsetX="6" offsetY="0" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)ClearBtn" relativePoint="LEFT" offsetX="-6" offsetY="0" />
+                        </Label>
+                        <Control name="$(parent)ChipArea" level="3">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="8" offsetY="36" />
+                            <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-8" offsetY="-6" />
+                        </Control>
+                    </Controls>
+                </Backdrop>
+
+                <!-- Master Writ Automation Bar (shown only in Writs tab) -->
+                <Backdrop name="$(parent)WritsBar" inherits="ZO_DefaultBackdrop" edgeColor="FF63522B" centerColor="F5111017" hidden="true" mouseEnabled="true" level="2">
+                    <Dimensions y="36" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="148" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-16" offsetY="148" />
+                    <Controls>
+                        <Button name="$(parent)PreCraftBtn" inherits="ZO_DefaultButton" text="Pre-Craft All Writs" level="3">
+                            <Dimensions x="156" y="26" />
+                            <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="10" offsetY="0" />
+                        </Button>
+                        <Button name="$(parent)OpenUnknownBtn" inherits="ZO_DefaultButton" text="Open Unknown (0)" level="3">
+                            <Dimensions x="148" y="26" />
+                            <Anchor point="LEFT" relativeTo="$(parent)PreCraftBtn" relativePoint="RIGHT" offsetX="8" offsetY="0" />
+                        </Button>
+                        <Button name="$(parent)TurnInToggleBtn" inherits="ZO_DefaultButton" text="Turn-In Bar: ON" level="3">
+                            <Dimensions x="118" y="26" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-10" offsetY="0" />
+                        </Button>
+                        <Button name="$(parent)CapFilterBtn" inherits="ZO_DefaultButton" text="Cap Only: OFF" level="3">
+                            <Dimensions x="104" y="26" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)TurnInToggleBtn" relativePoint="LEFT" offsetX="-6" offsetY="0" />
+                        </Button>
+                        <Label name="$(parent)SummaryLabel" font="ZoFontGameSmall" color="E6DEC8" text="Sealed: 0 • Ready: 0 • Craft: 0" horizontalAlignment="CENTER" verticalAlignment="CENTER" maxLineCount="1" wrapMode="ELLIPSIS" level="3">
+                            <Dimensions y="24" />
+                            <Anchor point="LEFT" relativeTo="$(parent)OpenUnknownBtn" relativePoint="RIGHT" offsetX="8" offsetY="0" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)CapFilterBtn" relativePoint="LEFT" offsetX="-8" offsetY="0" />
+                        </Label>
+                    </Controls>
+                </Backdrop>
+
+                <!-- Recipe List Container -->
+                <Backdrop name="$(parent)ListPanel" inherits="ZO_DefaultBackdrop" edgeColor="FF443922" centerColor="F50C0C11" mouseEnabled="true" level="1">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="190" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-16" offsetY="-82" />
+                </Backdrop>
+
+                <!-- Pinned Rolis Hlaalu / Faustina Curio Quick-Travel Strip (shown only in Writs tab) -->
+                <Backdrop name="$(parent)WritTravelBar" inherits="ZO_DefaultBackdrop" edgeColor="FF63522B" centerColor="F5111017" hidden="true" mouseEnabled="true" level="2">
+                    <Dimensions y="38" />
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" offsetX="16" offsetY="-82" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-16" offsetY="-82" />
+                    <Controls>
+                        <Texture name="$(parent)RedBar" color="A90102" alpha="0.95" level="3">
+                            <Dimensions x="4" y="38" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="0" />
+                        </Texture>
+                        <Label name="$(parent)Label" font="ZoFontGameSmall" color="E0B229" text="Rolis Hlaalu &amp; Faustina Curio Port:" horizontalAlignment="LEFT" verticalAlignment="CENTER" maxLineCount="1" wrapMode="ELLIPSIS" level="3">
+                            <Dimensions y="24" />
+                            <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="14" offsetY="0" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)EldenRootBtn" relativePoint="LEFT" offsetX="-10" offsetY="0" />
+                        </Label>
+                        <Button name="$(parent)WayrestBtn" inherits="ZO_DefaultButton" text="Wayrest (DC)" level="3">
+                            <Dimensions x="144" y="26" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-10" offsetY="0" />
+                        </Button>
+                        <Button name="$(parent)MournholdBtn" inherits="ZO_DefaultButton" text="Mournhold (EP)" level="3">
+                            <Dimensions x="144" y="26" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)WayrestBtn" relativePoint="LEFT" offsetX="-6" offsetY="0" />
+                        </Button>
+                        <Button name="$(parent)EldenRootBtn" inherits="ZO_DefaultButton" text="Elden Root (AD)" level="3">
+                            <Dimensions x="144" y="26" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)MournholdBtn" relativePoint="LEFT" offsetX="-6" offsetY="0" />
+                        </Button>
+                    </Controls>
+                </Backdrop>
+
+                <!-- Clean Centered Empty-State Card (shown in Writs tab when 0 writs active) -->
+                <Backdrop name="$(parent)WritEmptyCard" inherits="ZO_DefaultBackdrop" edgeColor="FF4A3E24" centerColor="F2121118" hidden="true" mouseEnabled="true" level="4">
+                    <Dimensions x="480" y="136" />
+                    <Anchor point="CENTER" relativeTo="$(parent)ListPanel" relativePoint="CENTER" offsetX="0" offsetY="0" />
+                    <Controls>
+                        <Texture name="$(parent)RedBar" color="A90102" alpha="0.90" level="5">
+                            <Dimensions x="4" y="136" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="0" />
+                        </Texture>
+                        <Label name="$(parent)Title" font="ZoFontWinH4" color="E0B229" text="No Active Alchemy Writs" horizontalAlignment="CENTER" verticalAlignment="CENTER" maxLineCount="1" wrapMode="ELLIPSIS" level="5">
+                            <Dimensions x="440" y="24" />
+                            <Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="16" />
+                        </Label>
+                        <Label name="$(parent)Subtitle" font="ZoFontGameSmall" color="9E957E" text="Daily &amp; Master Alchemy Writs appear here automatically when picked up." horizontalAlignment="CENTER" verticalAlignment="CENTER" maxLineCount="1" wrapMode="ELLIPSIS" level="5">
+                            <Dimensions x="440" y="18" />
+                            <Anchor point="TOP" relativeTo="$(parent)Title" relativePoint="BOTTOM" offsetX="0" offsetY="4" />
+                        </Label>
+                        <Label name="$(parent)RulesLabel" font="ZoFontGameSmall" color="E6DEC8" text="Bank Pull: OFF  •  Yield Writs: ON  •  Max g/v: Off  •  Unknown: 0" horizontalAlignment="CENTER" verticalAlignment="CENTER" maxLineCount="1" wrapMode="ELLIPSIS" level="5">
+                            <Dimensions x="440" y="18" />
+                            <Anchor point="TOP" relativeTo="$(parent)Subtitle" relativePoint="BOTTOM" offsetX="0" offsetY="8" />
+                        </Label>
+                        <Button name="$(parent)ShopBtn" inherits="ZO_DefaultButton" text="Shopping List" level="5">
+                            <Dimensions x="138" y="28" />
+                            <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOM" offsetX="-6" offsetY="-14" />
+                        </Button>
+                        <Button name="$(parent)RefreshBtn" inherits="ZO_DefaultButton" text="Refresh Writs" level="5">
+                            <Dimensions x="138" y="28" />
+                            <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOM" offsetX="6" offsetY="-14" />
+                        </Button>
+                    </Controls>
+                </Backdrop>
+
+                <!-- Bottom Workbench Dock (Pinned cleanly at bottom, elevated above ListPanel) -->
+                <Backdrop name="$(parent)DockBg" inherits="ZO_DefaultBackdrop" edgeColor="FF443922" centerColor="FF131219" level="10">
+                    <Dimensions y="64" />
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" offsetX="16" offsetY="-12" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-16" offsetY="-12" />
+                </Backdrop>
+                <Button name="$(parent)CraftBtn" inherits="ZO_DefaultButton" text="Craft" level="12">
+                    <Dimensions x="82" y="36" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)DockBg" relativePoint="RIGHT" offsetX="-10" offsetY="0" />
+                </Button>
+                <Backdrop name="$(parent)Batch25Bg" inherits="ZO_DefaultBackdrop" edgeColor="FF63522B" centerColor="CC14141A" level="11">
+                    <Dimensions x="38" y="34" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)CraftBtn" relativePoint="LEFT" offsetX="-6" offsetY="0" />
+                </Backdrop>
+                <Button name="$(parent)Batch25Btn" inherits="ZO_DefaultButton" text="25" level="12">
+                    <Dimensions x="34" y="30" />
+                    <Anchor point="CENTER" relativeTo="$(parent)Batch25Bg" relativePoint="CENTER" />
+                </Button>
+                <Backdrop name="$(parent)Batch10Bg" inherits="ZO_DefaultBackdrop" edgeColor="FF63522B" centerColor="CC14141A" level="11">
+                    <Dimensions x="38" y="34" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)Batch25Bg" relativePoint="LEFT" offsetX="-4" offsetY="0" />
+                </Backdrop>
+                <Button name="$(parent)Batch10Btn" inherits="ZO_DefaultButton" text="10" level="12">
+                    <Dimensions x="34" y="30" />
+                    <Anchor point="CENTER" relativeTo="$(parent)Batch10Bg" relativePoint="CENTER" />
+                </Button>
+                <Backdrop name="$(parent)Batch1Bg" inherits="ZO_DefaultBackdrop" edgeColor="FFE0B229" centerColor="CC241F14" level="11">
+                    <Dimensions x="34" y="34" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)Batch10Bg" relativePoint="LEFT" offsetX="-4" offsetY="0" />
+                </Backdrop>
+                <Button name="$(parent)Batch1Btn" inherits="ZO_DefaultButton" text="1" level="12">
+                    <Dimensions x="30" y="30" />
+                    <Anchor point="CENTER" relativeTo="$(parent)Batch1Bg" relativePoint="CENTER" />
+                </Button>
+                <Button name="$(parent)QueueAddBtn" inherits="ZO_DefaultButton" text="+Queue" level="12">
+                    <Dimensions x="96" y="32" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)Batch1Bg" relativePoint="LEFT" offsetX="-6" offsetY="0" />
+                </Button>
+                <Button name="$(parent)RestockBtn" inherits="ZO_DefaultButton" text="Restock" level="12">
+                    <Dimensions x="66" y="32" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)QueueAddBtn" relativePoint="LEFT" offsetX="-6" offsetY="0" />
+                </Button>
+                <Button name="$(parent)ClearBtn" inherits="ZO_DefaultButton" text="Clear" level="12">
+                    <Dimensions x="52" y="32" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)RestockBtn" relativePoint="LEFT" offsetX="-6" offsetY="0" />
+                </Button>
+                <Label name="$(parent)SelectedLabel" font="ZoFontGameSmall" color="E0B229" text="No recipe picked yet — click any recipe above, then click Craft." wrapMode="ELLIPSIS" level="12">
+                    <Dimensions y="50" />
+                    <Anchor point="LEFT" relativeTo="$(parent)DockBg" relativePoint="LEFT" offsetX="14" offsetY="0" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)ClearBtn" relativePoint="LEFT" offsetX="-10" offsetY="0" />
+                </Label>
+
+                <Label name="$(parent)ResizeGrip" font="ZoFontGameSmall" color="E0B229" text="///" horizontalAlignment="RIGHT" verticalAlignment="BOTTOM" mouseEnabled="false" level="15">
+                    <Dimensions x="18" y="14" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-3" offsetY="-1" />
+                </Label>
+
+                <!-- Settings Drawer (Compact 2-column 612x336 panel — never overlaps bottom Craft dock) -->
+                <Backdrop name="$(parent)SettingsDrawer" inherits="ZO_DefaultBackdrop" edgeColor="FFE0B229" centerColor="FF0D0E14" hidden="true" tier="HIGH" level="50" mouseEnabled="true">
+                    <Dimensions x="612" y="336" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-16" offsetY="72" />
+                    <Controls>
+                        <Texture name="$(parent)SolidBg" color="0B0C10" alpha="1" level="0">
+                            <AnchorFill />
+                        </Texture>
+                        <Texture name="$(parent)RedBar" color="A90102" alpha="0.95" level="1">
+                            <Dimensions x="4" y="336" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="0" />
+                        </Texture>
+                        <Label name="$(parent)Header" font="ZoFontWinH4" color="E0B229" text="Settings" level="2">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="10" />
+                        </Label>
+                        <Label name="$(parent)PriceSourceLabel" font="ZoFontGameSmall" color="9E957E" text="Prices: Tier Est." mouseEnabled="true" horizontalAlignment="RIGHT" maxLineCount="1" wrapMode="ELLIPSIS" level="2">
+                            <Dimensions x="220" y="18" />
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-48" offsetY="13" />
+                        </Label>
+                        <Button name="$(parent)CloseBtn" inherits="ZO_DefaultButton" text="X" level="2">
+                            <Dimensions x="28" y="24" />
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-12" offsetY="10" />
+                        </Button>
+                        <Texture name="$(parent)TopDivider" color="3A301A" alpha="0.9" level="1">
+                            <Dimensions x="580" y="1" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="38" />
+                        </Texture>
+                        <Texture name="$(parent)ColDivider" color="3A301A" alpha="0.9" level="1">
+                            <Dimensions x="1" y="256" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="306" offsetY="46" />
+                        </Texture>
+
+                        <!-- Column 1: Crafting & Display -->
+                        <Label name="$(parent)ColLeftHeader" font="ZoFontGameBold" color="E0B229" text="CRAFTING &amp; DISPLAY" level="2">
+                            <Dimensions x="276" y="18" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="46" />
+                        </Label>
+                        <Button name="$(parent)AutoOpenBtn" inherits="ZO_DefaultButton" level="2" text="Auto-Open at Station: ON">
+                            <Dimensions x="276" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="68" />
+                        </Button>
+                        <Button name="$(parent)SavePosBtn" inherits="ZO_DefaultButton" level="2" text="Remember Position: ON">
+                            <Dimensions x="276" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="102" />
+                        </Button>
+                        <Button name="$(parent)LockBarBtn" inherits="ZO_DefaultButton" level="2" text="Lock HUD: OFF">
+                            <Dimensions x="276" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="136" />
+                        </Button>
+                        <Button name="$(parent)DockModeBtn" inherits="ZO_DefaultButton" level="2" text="Info Card: Bottom">
+                            <Dimensions x="276" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="170" />
+                        </Button>
+                        <Button name="$(parent)SolventTierBtn" inherits="ZO_DefaultButton" level="2" text="Solvent Tier: Highest">
+                            <Dimensions x="276" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="204" />
+                        </Button>
+                        <Button name="$(parent)SoundBtn" inherits="ZO_DefaultButton" level="2" text="Alerts: ON">
+                            <Dimensions x="134" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="238" />
+                        </Button>
+                        <Button name="$(parent)ChatModeBtn" inherits="ZO_DefaultButton" level="2" text="Chat: Full">
+                            <Dimensions x="134" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="158" offsetY="238" />
+                        </Button>
+                        <Button name="$(parent)ScaleBtn" inherits="ZO_DefaultButton" level="2" text="UI: 100%">
+                            <Dimensions x="96" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="272" />
+                        </Button>
+                        <Button name="$(parent)BarScaleBtn" inherits="ZO_DefaultButton" level="2" text="HUD: 100%">
+                            <Dimensions x="96" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="118" offsetY="272" />
+                        </Button>
+                        <Button name="$(parent)ScaleResetBtn" inherits="ZO_DefaultButton" level="2" text="Reset">
+                            <Dimensions x="72" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="220" offsetY="272" />
+                        </Button>
+
+                        <!-- Column 2: Writs, Stock & Tools -->
+                        <Label name="$(parent)ColRightHeader" font="ZoFontGameBold" color="E0B229" text="WRITS, STOCK &amp; TOOLS" level="2">
+                            <Dimensions x="276" y="18" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="320" offsetY="46" />
+                        </Label>
+                        <Button name="$(parent)AutoDailyBtn" inherits="ZO_DefaultButton" level="2" text="Auto Daily: OFF">
+                            <Dimensions x="134" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="320" offsetY="68" />
+                        </Button>
+                        <Button name="$(parent)YieldWritBtn" inherits="ZO_DefaultButton" level="2" text="Yield Writs: ON">
+                            <Dimensions x="134" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="462" offsetY="68" />
+                        </Button>
+                        <Button name="$(parent)BankPullBtn" inherits="ZO_DefaultButton" level="2" text="Bank Pull: OFF">
+                            <Dimensions x="134" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="320" offsetY="102" />
+                        </Button>
+                        <Button name="$(parent)MaxGpvBtn" inherits="ZO_DefaultButton" level="2" text="Max g/v: Off">
+                            <Dimensions x="134" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="462" offsetY="102" />
+                        </Button>
+                        <Button name="$(parent)AutoCursorBtn" inherits="ZO_DefaultButton" level="2" text="Auto Cursor After Turn-In: OFF">
+                            <Dimensions x="276" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="320" offsetY="136" />
+                        </Button>
+                        <Button name="$(parent)RestockMinBtn" inherits="ZO_DefaultButton" level="2" text="Restock Min: 25">
+                            <Dimensions x="134" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="320" offsetY="170" />
+                        </Button>
+                        <Button name="$(parent)RestockMaxBtn" inherits="ZO_DefaultButton" level="2" text="Restock Max: 100">
+                            <Dimensions x="134" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="462" offsetY="170" />
+                        </Button>
+                        <Button name="$(parent)CustomCombosBtn" inherits="ZO_DefaultButton" level="2" text="Combos...">
+                            <Dimensions x="134" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="320" offsetY="204" />
+                        </Button>
+                        <Button name="$(parent)ShopBtn" inherits="ZO_DefaultButton" level="2" text="Shopping...">
+                            <Dimensions x="134" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="462" offsetY="204" />
+                        </Button>
+                        <Button name="$(parent)HerbRulesBtn" inherits="ZO_DefaultButton" level="2" text="Herb Rules (Pin / Ban)...">
+                            <Dimensions x="276" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="320" offsetY="238" />
+                        </Button>
+                        <Button name="$(parent)ClearFavsBtn" inherits="ZO_DefaultButton" level="2" text="Clear Saved">
+                            <Dimensions x="134" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="320" offsetY="272" />
+                        </Button>
+                        <Button name="$(parent)ClearQueueBtn" inherits="ZO_DefaultButton" level="2" text="Clear Queue">
+                            <Dimensions x="134" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="462" offsetY="272" />
+                        </Button>
+
+                        <Label name="$(parent)Hint" font="ZoFontGameSmall" color="9E957E" maxLineCount="1" wrapMode="ELLIPSIS" horizontalAlignment="CENTER" text="Right-click rows for quick actions  •  Drag window corner to resize  •  /kosalch help" level="2">
+                            <Dimensions x="580" y="18" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="308" />
+                        </Label>
+                    </Controls>
+                </Backdrop>
+
+                <!-- In-Window Custom Combos Panel (Add / Export / Import) -->
+                <Backdrop name="$(parent)CustomComboDrawer" inherits="ZO_DefaultBackdrop" edgeColor="FFE0B229" centerColor="FF0D0E14" hidden="true" tier="HIGH" level="60" mouseEnabled="true">
+                    <Dimensions x="480" y="330" />
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER" offsetX="0" offsetY="10" />
+                    <Controls>
+                        <Texture name="$(parent)SolidBg" color="0B0C10" alpha="1" level="0">
+                            <AnchorFill />
+                        </Texture>
+                        <Texture name="$(parent)RedBar" color="A90102" alpha="0.95" level="1">
+                            <Dimensions x="4" y="330" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="0" />
+                        </Texture>
+                        <Label name="$(parent)Header" font="ZoFontWinH4" color="E0B229" text="Custom Combos" level="2">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="12" />
+                        </Label>
+                        <Button name="$(parent)CloseBtn" inherits="ZO_DefaultButton" text="X" level="2">
+                            <Dimensions x="30" y="24" />
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-12" offsetY="10" />
+                        </Button>
+
+                        <Label name="$(parent)RecipeLabel" font="ZoFontGameSmall" color="C5B692" text="Recipe Name" level="2">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="44" />
+                        </Label>
+                        <Button name="$(parent)UseSelectedBtn" inherits="ZO_DefaultButton" text="Use Selected" level="2">
+                            <Dimensions x="108" y="24" />
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-14" offsetY="40" />
+                        </Button>
+                        <Backdrop name="$(parent)RecipeBg" inherits="ZO_DefaultBackdrop" edgeColor="FF63522B" centerColor="F80A0A0E" level="1">
+                            <Dimensions x="450" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="66" />
+                        </Backdrop>
+                        <EditBox name="$(parent)RecipeBox" inherits="ZO_DefaultEditForBackdrop" level="3">
+                            <Dimensions x="434" y="22" />
+                            <Anchor point="CENTER" relativeTo="$(parent)RecipeBg" relativePoint="CENTER" />
+                        </EditBox>
+
+                        <Label name="$(parent)ComboLabel" font="ZoFontGameSmall" color="C5B692" text="Reagents (e.g. Bugloss + Columbine)" level="2">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="102" />
+                        </Label>
+                        <Backdrop name="$(parent)ComboBg" inherits="ZO_DefaultBackdrop" edgeColor="FF63522B" centerColor="F80A0A0E" level="1">
+                            <Dimensions x="342" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="122" />
+                        </Backdrop>
+                        <EditBox name="$(parent)ComboBox" inherits="ZO_DefaultEditForBackdrop" level="3">
+                            <Dimensions x="326" y="22" />
+                            <Anchor point="CENTER" relativeTo="$(parent)ComboBg" relativePoint="CENTER" />
+                        </EditBox>
+                        <Button name="$(parent)AddBtn" inherits="ZO_DefaultButton" text="Add Combo" level="2">
+                            <Dimensions x="100" y="28" />
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-14" offsetY="122" />
+                        </Button>
+
+                        <Label name="$(parent)BulkLabel" font="ZoFontGameSmall" color="C5B692" text="Export / Import (Recipe = Herb + Herb ; ...)" level="2">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="160" />
+                        </Label>
+                        <Backdrop name="$(parent)BulkBg" inherits="ZO_DefaultBackdrop" edgeColor="FF63522B" centerColor="F80A0A0E" level="1">
+                            <Dimensions x="450" y="76" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="180" />
+                        </Backdrop>
+                        <EditBox name="$(parent)BulkBox" inherits="ZO_DefaultEditForBackdrop" multiLine="true" newLineEnabled="true" maxInputCharacters="2000" level="3">
+                            <Dimensions x="434" y="64" />
+                            <Anchor point="CENTER" relativeTo="$(parent)BulkBg" relativePoint="CENTER" />
+                        </EditBox>
+
+                        <Button name="$(parent)ExportBtn" inherits="ZO_DefaultButton" text="Export" level="2">
+                            <Dimensions x="100" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="264" />
+                        </Button>
+                        <Button name="$(parent)ImportBtn" inherits="ZO_DefaultButton" text="Import" level="2">
+                            <Dimensions x="100" y="28" />
+                            <Anchor point="LEFT" relativeTo="$(parent)ExportBtn" relativePoint="RIGHT" offsetX="8" offsetY="0" />
+                        </Button>
+                        <Button name="$(parent)ClearCustomBtn" inherits="ZO_DefaultButton" text="Clear All" level="2">
+                            <Dimensions x="100" y="28" />
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-14" offsetY="264" />
+                        </Button>
+
+                        <Label name="$(parent)Status" font="ZoFontGameSmall" color="9E957E" maxLineCount="1" wrapMode="ELLIPSIS" text="Add a validated 2 or 3 herb combo, or export/import." level="2">
+                            <Dimensions x="448" y="20" />
+                            <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" offsetX="16" offsetY="-10" />
+                        </Label>
+                    </Controls>
+                </Backdrop>
+
+                <!-- In-Window Shopping List Overlay (Saved + Active Writs) -->
+                <Backdrop name="$(parent)ShopDrawer" inherits="ZO_DefaultBackdrop" edgeColor="FFE0B229" centerColor="FF0D0E14" hidden="true" tier="HIGH" level="60" mouseEnabled="true">
+                    <Dimensions x="480" y="340" />
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER" offsetX="0" offsetY="10" />
+                    <Controls>
+                        <Texture name="$(parent)SolidBg" color="0B0C10" alpha="1" level="0">
+                            <AnchorFill />
+                        </Texture>
+                        <Texture name="$(parent)RedBar" color="A90102" alpha="0.95" level="1">
+                            <Dimensions x="4" y="340" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="0" />
+                        </Texture>
+                        <Label name="$(parent)Header" font="ZoFontWinH4" color="E0B229" text="Shopping List" level="2">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="12" />
+                        </Label>
+                        <Button name="$(parent)CloseBtn" inherits="ZO_DefaultButton" text="X" level="2">
+                            <Dimensions x="30" y="24" />
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-12" offsetY="10" />
+                        </Button>
+                        <Label name="$(parent)SummaryLabel" font="ZoFontGameSmall" color="C5B692" maxLineCount="1" wrapMode="ELLIPSIS" text="Missing herbs &amp; solvents for Saved recipes and active Writs." level="2">
+                            <Dimensions x="448" y="20" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="40" />
+                        </Label>
+                        <Backdrop name="$(parent)ListBg" inherits="ZO_DefaultBackdrop" edgeColor="FF63522B" centerColor="F80A0A0E" level="1">
+                            <Dimensions x="450" y="204" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="64" />
+                        </Backdrop>
+                        <EditBox name="$(parent)ListBox" inherits="ZO_DefaultEditForBackdrop" multiLine="true" newLineEnabled="true" maxInputCharacters="2000" level="3">
+                            <Dimensions x="434" y="190" />
+                            <Anchor point="CENTER" relativeTo="$(parent)ListBg" relativePoint="CENTER" />
+                        </EditBox>
+                        <Button name="$(parent)RefreshBtn" inherits="ZO_DefaultButton" text="Refresh" level="2">
+                            <Dimensions x="104" y="28" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="276" />
+                        </Button>
+                        <Button name="$(parent)PostChatBtn" inherits="ZO_DefaultButton" text="Post to Chat" level="2">
+                            <Dimensions x="122" y="28" />
+                            <Anchor point="LEFT" relativeTo="$(parent)RefreshBtn" relativePoint="RIGHT" offsetX="8" offsetY="0" />
+                        </Button>
+                        <Button name="$(parent)CopyHerbBtn" inherits="ZO_DefaultButton" text="Copy Herb" level="2">
+                            <Dimensions x="208" y="28" />
+                            <Anchor point="LEFT" relativeTo="$(parent)PostChatBtn" relativePoint="RIGHT" offsetX="8" offsetY="0" />
+                        </Button>
+                        <Label name="$(parent)Status" font="ZoFontGameSmall" color="9E957E" maxLineCount="1" wrapMode="ELLIPSIS" text="Prices from TTC / MasterMerchant / Tier Est." level="2">
+                            <Dimensions x="448" y="20" />
+                            <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" offsetX="16" offsetY="-10" />
+                        </Label>
+                    </Controls>
+                </Backdrop>
+            </Controls>
+        </TopLevelControl>
+
+        <!-- Compact Horizontal Bottom HUD Strip (Non-overlapping 3-column grid) -->
+        <TopLevelControl name="KoSAlchemistIdCard" hidden="true" movable="false" mouseEnabled="false" clampedToScreen="true" tier="HIGH" level="500" alpha="1">
+            <Dimensions x="940" y="112" />
+            <Anchor point="TOPLEFT" relativeTo="KoSAlchemistWindow" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="8" />
+            <Controls>
+                <Texture name="$(parent)SolidBg" color="060608" alpha="1" level="0">
+                    <AnchorFill />
+                </Texture>
+                <Backdrop name="$(parent)Bg" inherits="ZO_DefaultBackdrop" edgeColor="FFE0B229" centerColor="FF0B0C10" alpha="1" level="1">
+                    <AnchorFill />
+                </Backdrop>
+                <Texture name="$(parent)RedAccent" color="A90102" alpha="0.95" level="2">
+                    <Dimensions x="4" y="112" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="0" />
+                </Texture>
+                <Texture name="$(parent)IconTexture" textureFile="/esoui/art/icons/crafting_alchemy_potion_001.dds" alpha="1" level="3">
+                    <Dimensions x="46" y="46" />
+                    <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="16" offsetY="0" />
+                </Texture>
+
+                <!-- Column 1: Identity & Level/Duration -->
+                <Label name="$(parent)TypeLabel" font="ZoFontGameBold" color="E03A46" text="KoS  •  POTION" wrapMode="ELLIPSIS" maxLineCount="1" level="3">
+                    <Dimensions x="235" y="18" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="74" offsetY="10" />
+                </Label>
+                <Label name="$(parent)TitleLabel" font="ZoFontGameBold" color="E0B229" text="ESSENCE OF POWER" wrapMode="ELLIPSIS" maxLineCount="1" level="3">
+                    <Dimensions x="235" y="22" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)TypeLabel" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="2" />
+                </Label>
+                <Label name="$(parent)LevelLabel" font="ZoFontGameSmall" color="C5B692" text="LEVEL 50  •  CP 150  •  47.6s" wrapMode="ELLIPSIS" maxLineCount="1" level="3">
+                    <Dimensions x="235" y="18" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)TitleLabel" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="2" />
+                </Label>
+
+                <!-- Column 2: Trait Effects (bounded between Col 1 and Col 3) -->
+                <Label name="$(parent)BodyLabel" font="ZoFontGameSmall" color="E8E2D0" text="" horizontalAlignment="LEFT" verticalAlignment="TOP" maxLineCount="4" wrapMode="ELLIPSIS" level="3">
+                    <Dimensions x="350" y="84" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="320" offsetY="10" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-290" offsetY="10" />
+                </Label>
+
+                <!-- Column 3: Bag/Craftable + Solvent/Reagents/Cost -->
+                <Label name="$(parent)MaxBatchLabel" font="ZoFontGameBold" color="E0B229" text="Bag: 0 • Craftable: 0" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS" maxLineCount="1" level="3">
+                    <Dimensions x="272" y="18" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-14" offsetY="10" />
+                </Label>
+                <Label name="$(parent)FooterLabel" font="ZoFontGameSmall" color="C5B692" text="" horizontalAlignment="RIGHT" verticalAlignment="BOTTOM" maxLineCount="4" wrapMode="ELLIPSIS" level="3">
+                    <Dimensions x="272" y="72" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-14" offsetY="-10" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+
+        <!-- Floating 1-Tap Master Writ Turn-In Overlay (Rolis Hlaalu / Faustina Curio) -->
+        <TopLevelControl name="KoSAlchemistWritTurnInBtn" hidden="true" movable="true" mouseEnabled="true" clampedToScreen="true" tier="HIGH" level="100">
+            <Dimensions x="276" y="62" />
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" offsetX="0" offsetY="210" />
+            <Controls>
+                <Backdrop name="$(parent)Bg" inherits="ZO_DefaultBackdrop" edgeColor="FFE8C635" centerColor="F50D0E14" level="0">
+                    <AnchorFill />
+                </Backdrop>
+                <Texture name="$(parent)RedBar" color="A80303" alpha="0.98" level="1">
+                    <Dimensions x="6" y="62" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="0" />
+                </Texture>
+                <Label name="$(parent)DragGrip" font="ZoFontGameSmall" color="E8C635" text="::" horizontalAlignment="CENTER" verticalAlignment="CENTER" mouseEnabled="false" level="2">
+                    <Dimensions x="18" y="62" />
+                    <Anchor point="LEFT" relativeTo="$(parent)RedBar" relativePoint="RIGHT" offsetX="2" offsetY="0" />
+                </Label>
+                <Button name="$(parent)ActionBtn" font="ZoFontGameBold" text="Turn In Next Writ (0 Left)" horizontalAlignment="CENTER" verticalAlignment="CENTER" mouseEnabled="true" level="3">
+                    <Dimensions x="240" y="28" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-8" offsetY="7" />
+                    <FontColors normalColor="F2ECE0" mouseOverColor="E8C635" pressedColor="FFFFFF" disabledColor="7A7A7A" />
+                </Button>
+                <Label name="$(parent)StepLabel" font="ZoFontGameSmall" color="E8C635" text="Step 1: Click button to start writ" horizontalAlignment="CENTER" verticalAlignment="CENTER" maxLineCount="1" wrapMode="ELLIPSIS" mouseEnabled="false" level="3">
+                    <Dimensions x="240" y="18" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-8" offsetY="38" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

@@ -88,6 +88,7 @@ CC:RegisterTile({
     count = function() return 0 end,
     line = function()
         local sv = AS.SV()
+        if AS.inner.SyncWaits(true) then return AS.inner.WaitText() end
         if not sv.snapshot then return GetString(SI_FURYSACCOUNTSYNC_NO_SNAPSHOT_YET) end
         if AS.IsMain() then
             return zo_strformat(GetString(SI_FURYSACCOUNTSYNC_LAST_SNAPSHOT_TIME), AS.When(sv.snapshot.time))

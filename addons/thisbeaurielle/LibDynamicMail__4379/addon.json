@@ -18,7 +18,7 @@
     "LibDynamicMail"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4379/",
-  "fingerprint": "33d688e0bb6997e40575eb743ae971f5f4267eec48217b3b61e3a64cb8f833e1",
+  "fingerprint": "7d760857233a6647426b2b4c51a982ded3c0a751f3d87b2db1718f55a4ec72d4",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +26,11 @@
   "source_id": "4379",
   "source_url": "https://www.esoui.com/downloads/info4379-LibDynamicMail.html",
   "stats": {
-    "downloads": 4391,
-    "favorites": 0,
-    "monthly_downloads": 274
+    "downloads": 5589,
+    "favorites": 1,
+    "monthly_downloads": 255
   },
   "title": "LibDynamicMail",
-  "updated_at": 1789856725000,
-  "version": "0.2.4"
+  "updated_at": 1798822679000,
+  "version": "0.2.5"
 }

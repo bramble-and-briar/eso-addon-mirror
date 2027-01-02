@@ -8,6 +8,9 @@ local I = BankWatch.inner
 local SEVERITY_NONE, SEVERITY_WARN, SEVERITY_DEMOTE = I.SEVERITY_NONE, I.SEVERITY_WARN, I.SEVERITY_DEMOTE
 local SEVERITY_KICK, FormatAmount, ItemName = I.SEVERITY_KICK, I.FormatAmount, I.ItemName
 
+local SETTLE_MS = 10000       -- no bank entry for this long = the batch has been read
+local SETTLE_MAX_MS = 60000   -- a busy bank doesn't hold the note and the mail back longer
+
 local SEVERITY_LABEL = {
     [SEVERITY_NONE] = GetString(SI_FURYSGUILDTOOLSET_OK),
     [SEVERITY_WARN] = GetString(SI_FURYSGUILDTOOLSET_WARN),
@@ -107,19 +110,127 @@ function BankWatch:MaybeAutoDemote(case)
         return
     end
     self.autoDemotedThisSession = (self.autoDemotedThisSession or 0) + 1
-    case.rankSetTo, case.autoDemoted, case.mailPending = result, true, true
+    case.rankSetTo, case.autoDemoted, case.mailPending, case.rankState = result, true, true, "pending"
     self:CloseCase(case, "demoted")
-    local entry = log:RecordDemotion({
-        guildId = case.guildId, name = case.name, fromRank = oldRankName, toRank = result, toRankIndex = newRankIndex,
-        amount = FormatAmount(case.kind, case.total, case.unit), rule = self:DemoteRule(case),
-        firstTs = case.firstTs, lastTs = case.lastTs, withdrawals = self:GetCaseWithdrawals(case),
-        mail = g.autoDemoteMail and "queued" or "off",
-    })
-    if g.autoDemoteNote then self:AutoNote(case, entry) end
-    if g.autoDemoteMail then self:AutoSendDemotionMail(case, entry) end
+    local info = self:CaseNumbers(case)
+    info.guildId, info.name, info.rule = case.guildId, case.name, self:DemoteRule(case)
+    info.fromRank, info.toRank, info.toRankIndex = oldRankName, result, newRankIndex
+    info.mail = g.autoDemoteMail and "queued" or "off"
+    self:StartWaiting(log:RecordDemotion(info))
     -- Ask the game to write the saved file soon. After a crash the old file knew nothing of this
     -- demotion, and the next login demoted one more rank.
     GetAddOnManager():RequestAddOnSavedVariablesPrioritySave(GT.name)
+end
+
+function BankWatch:CaseNumbers(case)
+    local back = self:GetCaseReturns(case)
+    local counted = string.format("%d/%d/%d/%d", case.total, back.items or 0, back.whole or 0, back.partial or 0)
+    return { counted = counted, amount = FormatAmount(case.kind, case.total, case.unit),
+        firstTs = case.firstTs, lastTs = case.lastTs, withdrawals = self:GetCaseWithdrawals(case) }
+end
+
+-- After a login the game can hand over the rest of the bank history many minutes later. The numbers
+-- in the Auto log, and the addon's own line in the guild note, then follow. A line you changed stays.
+function BankWatch:RefreshDemotionsSoon()
+    if self.refreshWaits then return end
+    self.refreshWaits = true
+    zo_callLater(function() self:RefreshDemotions() end, SETTLE_MS)
+end
+
+function BankWatch:RefreshDemotions()
+    self.refreshWaits = false
+    if GetGameTimeMilliseconds() - (self.lastEntryMs or 0) < SETTLE_MS / 2 then
+        self:RefreshDemotionsSoon()
+        return
+    end
+    local since = GetTimeStamp() - 86400
+    for _, entry in ipairs(GT.AutoLog.sv.entries) do
+        local done = entry.kind == "demote" and entry.rankState == "confirmed" and not entry.unfinished
+        local case = done and entry.lastTs >= since and self:CaseOf(entry)
+        if case then self:RefreshDemotion(case, entry) end
+    end
+end
+
+function BankWatch:RefreshDemotion(case, entry)
+    local numbers = self:CaseNumbers(case)
+    if numbers.counted == entry.counted then return end
+    GT.AutoLog:SetNumbers(entry, numbers)
+    if entry.note ~= "added" or case.status ~= "demoted" then return end
+    local line = self:GetNoteLine(case)
+    if A.ReplaceNoteLine(case.guildId, case.name, entry.noteLine, line) then
+        entry.noteLine = line
+        U.Tell("auto", "minor", GetString(SI_FURYSGUILDTOOLSET_GUILD_NOTE_ADDED_2), line)
+    end
+end
+
+-- The alert an auto-demote entry belongs to. Looked up each time: a rescan makes new alerts.
+function BankWatch:CaseOf(entry)
+    for _, case in ipairs(self.sv.cases) do
+        if case.autoDemoted and case.guildId == entry.g and case.name == entry.who
+            and (case.firstTs or case.lastTs) <= entry.lastTs and case.lastTs >= entry.lastTs then
+            return case
+        end
+    end
+end
+
+-- rankState: "pending", "confirmed", "failed" or "byhand" (it failed, then someone did it by hand).
+function BankWatch:SetRankState(entry, rankState)
+    local case = self:CaseOf(entry)
+    if not case then return end
+    case.rankState = rankState
+    if rankState == "byhand" and case.status == "open" then self:CloseCase(case, "demoted") end
+end
+
+-- Missed bank history comes in as one batch, read entry by entry, and the demotion happens in the
+-- middle of it. The note, the mail and the announcement wait until the batch has been read.
+function BankWatch:StartWaiting(entry)
+    local case = self:CaseOf(entry)
+    if case then case.mailSending = entry.mail == "queued" or nil end
+    entry.settling = true
+    self.lastEntryMs = GetGameTimeMilliseconds()
+    self:WaitForEntries(entry, self.lastEntryMs + SETTLE_MAX_MS)
+end
+
+function BankWatch:WaitForEntries(entry, latestMs)
+    local wait = math.min(self.lastEntryMs + SETTLE_MS, latestMs) - GetGameTimeMilliseconds()
+    if wait > 0 then
+        zo_callLater(function() self:WaitForEntries(entry, latestMs) end, wait)
+        return
+    end
+    entry.settling = nil
+    self:FinishDemotion(entry)
+end
+
+-- Runs once, when the rank is confirmed and the bank entries have stopped coming in.
+function BankWatch:FinishDemotion(entry)
+    if not entry.unfinished or entry.settling or entry.rankState ~= "confirmed" then return end
+    entry.unfinished = nil
+    local case, g = self:CaseOf(entry), self:G(entry.g)
+    if case then GT.AutoLog:SetNumbers(entry, self:CaseNumbers(case)) end
+    GT.AutoLog:AnnounceDemotion(entry)
+    if case and g.autoDemoteNote then self:AutoNote(case, entry) end
+    if case and entry.mail == "queued" then
+        self:AutoSendDemotionMail(case, entry)
+    elseif entry.mail == "queued" then
+        GT.AutoLog:MailResult(entry, false, "the bank alert was removed")
+    end
+    GetAddOnManager():RequestAddOnSavedVariablesPrioritySave(GT.name)
+end
+
+-- The game didn't change the rank, also not the second time: no note and no mail, and the alert is
+-- open again.
+function BankWatch:DemotionFailed(entry)
+    entry.unfinished = nil
+    if entry.mail == "queued" then
+        entry.mail, entry.mailReason, entry.mailTs = "failed", "they were not demoted", GetTimeStamp()
+    end
+    local case = self:CaseOf(entry)
+    if not case then return end
+    GT.AutoLog:SetNumbers(entry, self:CaseNumbers(case))
+    case.rankState, case.mailSending = "failed", nil
+    if case.status == "demoted" then
+        case.status, case.closedAt, case.seen = "open", nil, nil
+    end
 end
 
 -- After an auto-demote: why, as one line at the end of their guild note (same line as the
@@ -143,6 +254,7 @@ function BankWatch:AutoSendDemotionMail(case, entry)
     case.mailSending = true
     A.SendMailNow(case.name, GetString(SI_FURYSGUILDTOOLSET_OUT_BANK_DEMOTED), self:BuildMessage(case, self:G(case.guildId).demoteText),
         function(ok, reason)
+        case = self:CaseOf(entry) or case
         case.mailSending = nil
         if ok then
             case.mailPending = nil
@@ -345,7 +457,7 @@ function BankWatch:GetNoteLine(case)
         text = string.format("Bank %s: took %s, put back %d whole/%d partly", day, taken, r.whole, r.partial)
     end
     local status = NOTE_STATUS[case.status]
-    if case.status == "demoted" and case.autoDemoted then
+    if case.status == "demoted" and case.autoDemoted and case.rankState ~= "byhand" then
         local _, demoteAt = self:GetThresholds(case.kind, case.guildId)
         -- check-ok number-marks: the guild note is one English sentence
         status = string.format("Auto-demoted (limit %s %s)", case.kind == "gold" and ZO_CommaDelimitNumber(demoteAt) .. " gold"
@@ -370,8 +482,13 @@ function BankWatch:GetCaseRow(case)
     local state
     if case.status == "rankset" and case.rankSetTo then
         state = string.format(GetString(SI_FURYSGUILDTOOLSET_SET_TO_RANK), case.rankSetTo)
+    elseif case.status == "open" and case.rankState == "failed" then
+        state = GetString(SI_FURYSGUILDTOOLSET_NOT_DEMOTED_BY_HAND)
+    elseif case.status == "demoted" and case.rankState == "pending" then
+        state = GetString(SI_FURYSGUILDTOOLSET_WAITING_SERVER)
     elseif case.status == "demoted" and case.autoDemoted then
-        state = string.format(GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTED_TO_RANK), case.rankSetTo or "?")
+        state = case.rankState == "byhand" and STATUS_LABEL.demoted
+            or string.format(GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTED_TO_RANK), case.rankSetTo or "?")
         if case.mailSending then state = state .. GetString(SI_FURYSGUILDTOOLSET_SENDING_MAIL)
         elseif case.mailPending then state = state .. GetString(SI_FURYSGUILDTOOLSET_MAIL_NOT_SENT)
         elseif case.mailSentAt then state = state .. GetString(SI_FURYSGUILDTOOLSET_MAIL_SENT_2) end
@@ -437,7 +554,7 @@ function BankWatch:CaseItems(case)
     local items = GT.Report.ContactItems(case.name, { noRemove = true, guildId = case.guildId })
     local function Add(item) items[#items + 1] = item end
     if stillMember and not handled then
-        if case.mailPending then
+        if case.mailPending and not case.mailSending then
             Add({ label = GetString(SI_FURYSGUILDTOOLSET_SEND_THE_DEMOTION_MAIL), fn = function()
                 case.mailPending = nil
                 self:MailDemotion(case)

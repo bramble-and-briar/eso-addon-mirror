@@ -105,11 +105,12 @@ function ESOMaxxLighting.Initialize(settings, refreshSettingsTime)
 		reported.activation = nil
 	end
 
+	-- Missing game features are essential errors and always reported once; every other message is a warning and needs Warning Messages.
+	local ESSENTIAL = { api = true, clock = true, time = true }
 	local function Report(key, message)
-		if not reported[key] then
-			d("ESO Maxx lighting: " .. message)
-			reported[key] = true
-		end
+		if reported[key] or not (ESSENTIAL[key] or settings.waypointWarnings) then return end
+		d("ESO Maxx lighting: " .. message)
+		reported[key] = true
 	end
 
 	local function ClockEnabled()

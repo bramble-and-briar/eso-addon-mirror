@@ -14,6 +14,15 @@ local EFFECT_KEYS = { "sparkle", "flames", "lightning", "rays", "rings", "comet"
 -- A rule gives nothing back when the value makes no sense, and then the setting stays as it was.
 local rules = {}
 
+-- Settings that only change colours, words or movement. These never move or resize anything.
+local PAINT_ONLY = {}
+for _, key in ipairs({ "gradient", "gradientCount", "gradientFlow", "opacity", "barBackOpacity", "hideAt", "namePos", "healthPos", "healthText", "distanceFrom", "farFrom",
+    "glide", "lowHealth", "rangeFade", "readyText", "readyFrom", "showGlow", "glowStyle", "flicker", "ultEffect", "ultEffect2", "effectOwn",
+    "effectSpeed", "effectSize", "burstStyle", "ultedText", "ultedSeconds", "diedText", "offlineText", "calloutStyle", "calloutFlash", "calloutRainbow",
+    "showUlted", "showDied", "showShield", "showSelf", "showSolo", "hideInMenus", "leaderFirst", "hideGameFrames", "showCP", "showClass", "showDistance" }) do
+    PAINT_ONLY[key] = true
+end
+
 local function Number(value)
     value = tonumber(value)
     if value and value == value and zo_abs(value) < 1e6 then return value end
@@ -44,8 +53,9 @@ function PS.BuildSettings()
 
     local function Save(key, value)
         local good = rules[key](value)
-        if good ~= nil then sv[key] = good end
-        PS.Changed()
+        if good == nil or good == sv[key] then return end
+        sv[key] = good
+        PS.Changed(PAINT_ONLY[key] and "paint" or (key == "x" or key == "y") and "place" or "layout")
     end
     local function Default(value, choices, values)
         if console then
@@ -67,7 +77,7 @@ function PS.BuildSettings()
         author = "xxjuggyxx",
         version = PS.version,
         slashCommand = "/pixelsquad",
-        registerForRefresh = true,
+        registerForRefresh = not console,       -- on console that makes every change run through the whole menu again
         registerForDefaults = true,
     }
 
@@ -135,11 +145,15 @@ function PS.BuildSettings()
                             for key, setting in pairs(look[3]) do sv[key] = setting end
                         else
                             for key, c in pairs(look[3]) do sv.colors[key] = { c[1], c[2], c[3], c[4] } end
-                            sv.gradient = look[4] or sv.gradient
+                            -- A theme is a gradient unless it says otherwise, also when the bar was one plain colour before.
+                            if look[1] ~= "custom" then
+                                sv.gradient = look[4] or sv.gradient > 1 and sv.gradient or sv.gradientCount
+                                if sv.gradient > 1 then sv.gradientCount = sv.gradient end
+                            end
                         end
                     end
                 end
-                PS.Changed()
+                PS.Changed(list == PS.styles and "layout" or "paint")
             end }
     end
     local function Status(found) return found and "|c4FDC54found|r" or "|cE62933missing|r" end
@@ -149,12 +163,32 @@ function PS.BuildSettings()
             setFunc = function(r, g, b, a)
                 if not Number(r) or not Number(g) or not Number(b) then return end
                 sv.colors[key] = CheckColor({ r, g, b, a or 1 }, d.colors[key])
-                PS.Changed()
+                PS.Changed("paint")
             end }
     end
     -- One colour or a gradient, with every colour picked by hand.
+    local function Whole(min, max)
+        return function(value)
+            value = Number(value)
+            return value and zo_clamp(zo_round(value), min, max)
+        end
+    end
+    rules.gradient, rules.gradientCount = Whole(1, 4), Whole(2, 4)
     local barControls = {
-        Choice("Bar style", "gradient", { "One colour", "2 colour gradient", "3 colour gradient", "4 colour gradient" }, { 1, 2, 3, 4 }),
+        { type = "checkbox", name = "Gradient", default = true, tooltip = "On blends the colours below. Off makes the whole bar Colour 1.",
+            getFunc = function() return sv.gradient > 1 end,
+            setFunc = function(value)
+                if type(value) == "boolean" then Save("gradient", value and sv.gradientCount or 1) end
+            end },
+        { type = "slider", name = "Colours in the gradient", min = 2, max = 4, step = 1, decimals = 0, default = 3,
+            tooltip = "How many of the colours below are blended. Changing this also switches the gradient on.",
+            getFunc = function() return sv.gradientCount end,
+            setFunc = function(value)
+                value = rules.gradientCount(value)
+                if not value then return end
+                sv.gradientCount = value
+                Save("gradient", value)
+            end },
     }
     for _, entry in ipairs(PS.barColors) do
         local picker = Picker(entry[1], entry[2])
@@ -244,7 +278,7 @@ function PS.BuildSettings()
             Check("Magicka and stamina lines", "showLines"),
             Check("Shields", "showShield", "Light blue over the missing health. Any extra shield shows as a strip on top of the health."),
             Check("Ultimates", "showUlts"),
-            Check("Hide the game's own group frames", "hideGameFrames"),
+            Check("Hide the game's own group frames", "hideGameFrames", "So ESO's group list does not show behind these. It stays visible while you are alone, for your companion."),
             Choice("Health number", "healthText", { "36.1k", "36.1/38.0k", "95%", "36.1k 95%", "Off" }, { "value", "max", "percent", "both", "none" }),
             Slider("Bar glide time (milliseconds)", "glide", 0, 400, 10, "Higher is softer, lower is snappier. 0 turns gliding off."),
             Slider("Low health colour below (%)", "lowHealth", 0, 90, 5, "0 turns it off."),
@@ -298,6 +332,15 @@ function PS.BuildSettings()
     rules.x, rules.y = Number, Number
     Repair(sv, d)
     rules.x, rules.y = snapX, snapY
+
+    local function Protect(list)
+        for _, control in ipairs(list) do
+            if control.controls then Protect(control.controls) end
+            if control.setFunc then control.setFunc = PS.Safe(control.setFunc) end
+            if control.func then control.func = PS.Safe(control.func) end
+        end
+    end
+    Protect(options)
 
     local LAM = LibAddonMenu2
     if not LAM then return end

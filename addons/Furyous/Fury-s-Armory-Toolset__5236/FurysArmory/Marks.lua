@@ -81,8 +81,9 @@ function A.LockSaved(quiet)
 end
 
 -- The mark in the game's own item lists (bag, bank, storage chests). .55 added the icon to the row's
--- status icon.
+-- status icon. The mark covers the item icon's lower left quarter, so it shrinks with a smaller icon.
 local hooked = false
+local MARK_X, MARK_Y = -4, 3
 local function AddMark(row, slotData)
     local mark = row.furysArmoryMark
     local show = false
@@ -100,8 +101,8 @@ local function AddMark(row, slotData)
         mark = WINDOW_MANAGER:CreateControl(row:GetName() .. "FurysArmoryMark", row, CT_TEXTURE)
         mark:SetTexture(ZO_IN_ARMORY_BUILD_ICON)
         mark:SetColor(A.Theme.VIOLET:UnpackRGBA())
-        mark:SetDimensions(22, 22)
-        mark:SetAnchor(BOTTOMLEFT, button, BOTTOMLEFT, -8, 6)
+        mark:SetAnchor(TOPLEFT, button, LEFT, MARK_X, MARK_Y)
+        mark:SetAnchor(BOTTOMRIGHT, button, BOTTOM, MARK_X, MARK_Y)
         mark:SetDrawLayer(DL_OVERLAY)
         row.furysArmoryMark = mark
     end

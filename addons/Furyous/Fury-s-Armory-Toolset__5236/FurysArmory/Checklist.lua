@@ -351,6 +351,49 @@ local function Layout()
     win:SetHeight(y + (bankTick:IsHidden() and 60 or 88))
 end
 
+-- Which buttons the steps show, and how far the gear is.
+local function ShowStepButtons(load)
+    travelBtn:SetHidden(not st.travel)
+    storeBtn:SetHidden(not st.cure)
+    helperBtn:SetHidden(not st.helper or started or finished)
+    newBaseBtn:SetHidden(not st.newBase or A.IsLoading())   -- "started" stays true once a load finished, so it hid the button
+    for what, b in pairs(skipBtns) do
+        b:SetHidden(started or finished)
+        b:SetText(skip[what] and (what == "base" and (GetString(SI_FURYSARMORY_UNDO_SKIP)) or GetString(SI_FURYSARMORY_UNDO))
+            or (what == "base" and (GetString(SI_FURYSARMORY_SKIP_BASE)) or GetString(SI_FURYSARMORY_SKIP)))
+        T().FitButton(b, what == "base" and 110 or 90)
+    end
+    local progress = load and load.step == "gear" and load.progress
+    bankerBtn:SetHidden(not st.banker or load ~= nil)
+    listBtn:SetHidden(not st.gearList or load ~= nil)
+    backSkipBtn:SetHidden(not st.putBack or load ~= nil)
+    gearCount:SetHidden(not progress)
+    gearBar:SetHidden(not progress)
+    gearFill:SetHidden(not progress)
+    if progress then
+        gearCount:SetText(progress)
+        gearFill:SetWidth(BAR_W * zo_clamp(load.progressAt, 0, 1))
+    end
+end
+
+local function AskEnchantFix(var, load)
+    -- Once the load is done, worn pieces with another enchant than the build wants get one question
+    -- per variation
+    if finished and not load and not fixAsked[targetId] and st.gear and st.gear.state == "done" then
+        fixAsked[targetId] = true   -- looked at once per variation per session
+        local fixes = A.EnchantFixes(var.snap)
+        if #fixes > 0 then
+            local ask = #fixes == 1 and GetString(SI_FURYSARMORY_ENCHANT_FIX_ASK_1)
+                or zo_strformat(GetString(SI_FURYSARMORY_ENCHANT_FIX_ASK_N), #fixes)
+            local askId = targetId   -- the variation the question names, whatever is open at the click
+            T().Confirm(GetString(SI_FURYSARMORY_ENCHANT_FIX_TITLE), ask .. "\n\n" .. A.EnchantFixText(fixes),
+                GetString(SI_FURYSARMORY_ENCHANT_FIX_YES), function()
+                local v = A.Var(askId) if v then A.FixEnchants(A.EnchantFixes(v.snap)) end
+            end)
+        end
+    end
+end
+
 -- Draws the rows from the last look plus the running load (countdown, notes).
 local function Draw()
     local var = targetId and A.Var(targetId)
@@ -394,42 +437,8 @@ local function Draw()
         r.how:SetColor((isLit and T().WARN or T().MUTED):UnpackRGBA())
     end
     if gaps then A.SetGaps(targetId, var.name, gaps) end
-    travelBtn:SetHidden(not st.travel)
-    storeBtn:SetHidden(not st.cure)
-    helperBtn:SetHidden(not st.helper or started or finished)
-    newBaseBtn:SetHidden(not st.newBase or A.IsLoading())   -- "started" stays true once a load finished, so it hid the button
-    for what, b in pairs(skipBtns) do
-        b:SetHidden(started or finished)
-        b:SetText(skip[what] and (what == "base" and (GetString(SI_FURYSARMORY_UNDO_SKIP)) or GetString(SI_FURYSARMORY_UNDO))
-            or (what == "base" and (GetString(SI_FURYSARMORY_SKIP_BASE)) or GetString(SI_FURYSARMORY_SKIP)))
-        T().FitButton(b, what == "base" and 110 or 90)
-    end
-    local progress = load and load.step == "gear" and load.progress
-    bankerBtn:SetHidden(not st.banker or load ~= nil)
-    listBtn:SetHidden(not st.gearList or load ~= nil)
-    backSkipBtn:SetHidden(not st.putBack or load ~= nil)
-    gearCount:SetHidden(not progress)
-    gearBar:SetHidden(not progress)
-    gearFill:SetHidden(not progress)
-    if progress then
-        gearCount:SetText(progress)
-        gearFill:SetWidth(BAR_W * zo_clamp(load.progressAt, 0, 1))
-    end
-    -- Once the load is done, worn pieces with another enchant than the build wants get one question
-    -- per variation
-    if finished and not load and not fixAsked[targetId] and st.gear and st.gear.state == "done" then
-        fixAsked[targetId] = true   -- looked at once per variation per session
-        local fixes = A.EnchantFixes(var.snap)
-        if #fixes > 0 then
-            local ask = #fixes == 1 and GetString(SI_FURYSARMORY_ENCHANT_FIX_ASK_1)
-                or zo_strformat(GetString(SI_FURYSARMORY_ENCHANT_FIX_ASK_N), #fixes)
-            local askId = targetId   -- the variation the question names, whatever is open at the click
-            T().Confirm(GetString(SI_FURYSARMORY_ENCHANT_FIX_TITLE), ask .. "\n\n" .. A.EnchantFixText(fixes),
-                GetString(SI_FURYSARMORY_ENCHANT_FIX_YES), function()
-                local v = A.Var(askId) if v then A.FixEnchants(A.EnchantFixes(v.snap)) end
-            end)
-        end
-    end
+    ShowStepButtons(load)
+    AskEnchantFix(var, load)
     nowBtn:SetHidden((st.baseOk and not st.cpWait) or started)
     craftBtn:SetHidden(not st.gearList or load ~= nil or (st.craftN or 0) == 0 or craftedFor == targetId or not nowBtn:IsHidden())
     cancelCraftBtn:SetHidden(craftedFor ~= targetId or A.CraftPending() == 0 or not nowBtn:IsHidden())
@@ -592,7 +601,7 @@ function A.ShowChecklist(id)
     A.HideWalkthrough()
     A.walkBack = nil   -- a load is starting; Start here stays away
     A.HideSetup()
-    A.CloseWindowKeepMouse()
+    A.CloseWindowFree()
     A.HideBankSide()
     A.HideSetWindows()
     A.HideCopy()

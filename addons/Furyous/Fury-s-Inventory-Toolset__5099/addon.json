@@ -22,7 +22,7 @@
     "FurysInventoryLedger"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5099/",
-  "fingerprint": "44f9b2a8feec5086d1c5580f65516bb0ab9b764fa4a1c842b8ba7538dd2f47cd",
+  "fingerprint": "a33b51f49a511deee0b008483e88031f1c4c573d688fdd9eca30f41c638093f7",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19647.png",
     "https://cdn-eso.mmoui.com/preview/pvw19648.png",
@@ -37,11 +37,11 @@
   "source_id": "5099",
   "source_url": "https://www.esoui.com/downloads/info5099-FurysInventoryToolset.html",
   "stats": {
-    "downloads": 879,
-    "favorites": 4,
+    "downloads": 930,
+    "favorites": 5,
     "monthly_downloads": 747
   },
   "title": "Fury's Inventory Toolset",
-  "updated_at": 1798589852000,
-  "version": "2026.12.29.04"
+  "updated_at": 1798848453000,
+  "version": "2027.01.01.02"
 }

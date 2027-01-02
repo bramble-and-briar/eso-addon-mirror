@@ -4,8 +4,7 @@
 local DT = FurysDPSToolset
 local Report = DT.Report
 
-local YES = "|t18:18:/esoui/art/cadwell/check.dds|t "
-local NO = "|t18:18:/esoui/art/buttons/decline_up.dds|t "
+local Mark = LibFury.RoleTest.Mark
 
 -- The graph: bars = damage per second in each stretch of the fight, line = your DPS so far. One per window.
 local GRAPH_H, PAD_L, PAD_B, MAX_BARS = 190, 56, 22, 130
@@ -78,21 +77,39 @@ local function Graph(lines, rec)
     lines.Control(chart.control, 8)
 end
 
--- The six lines, and the short version of a fight.
+-- The short version of a fight: the lines as sentences.
 local function Brief(lines, rec)
-    for _, line in ipairs(Report.Lines(rec)) do lines.Add((line.ok and YES or NO) .. line.text) end
+    for _, line in ipairs(Report.Lines(rec)) do lines.Add(Mark(line.ok) .. line.text) end
 end
 
-local function PlayLines(lines, rec)
-    lines.Add(GetString(SI_FURYSDPSTOOLSET_THE_LINES), "title")
+-- Your numbers: the damage, then the lines with your number and the aim.
+local function Numbers(lines, rec)
+    local T = DT.Theme
+    lines.Add(GetString(SI_LIBFURY_YOUR_NUMBERS), "title")
     if rec.bossDmg then lines.Add(GetString(SI_FURYSDPSTOOLSET_BOSS_DMG_NOTE), "sub") end
-    Brief(lines, rec)
+    lines.Heads("", GetString(SI_LIBFURY_H_TOTAL), GetString(SI_LIBFURY_H_PER_SECOND))
+    lines.Row(GetString(SI_LIBFURY_DAMAGE), { false, T.Short(rec.dmg), T.Num(zo_round(rec.dps)) },
+        string.format(GetString(SI_FURYSDPSTOOLSET_N_DPS), T.Num(zo_round(rec.dps))))
+    Report.Rows(lines, rec)
+end
+
+-- What you kept up: a row for each effect on your bars that lasts.
+local function KeptUp(lines, rec)
+    local AIM = Report.AIM
+    lines.Add(GetString(SI_LIBFURY_KEPT_UP), "title")
+    if #rec.keep == 0 then return lines.Add(GetString(SI_FURYSDPSTOOLSET_NOTHING_TO_KEEP), "sub") end
+    lines.Heads(GetString(SI_LIBFURY_H_CASTS), GetString(SI_FURYSDPSTOOLSET_COL_LASTS), GetString(SI_LIBFURY_TRK_H_UP))
+    for _, k in ipairs(rec.keep) do
+        local lasts = string.format(GetString(SI_LIBFURY_SECONDS_SHORT), zo_round(k.dur / 1000))
+        lines.Row(k.name, { tostring(k.n), { lasts, "sub" }, { DT.Pct(k.pct), LibFury.Roles.UpKind(k.pct) } }, k.n > 0 and k.drops
+            and string.format(GetString(SI_FURYSDPSTOOLSET_FIX_DOWN_DETAIL), k.drops, DT.Theme.Fmt("%.1f", (k.longDrop or 0) / 1000),
+                zo_round(k.dur / 1000)) or nil)
+    end
 end
 
 local function Fix(lines, rec)
     lines.Add(GetString(SI_LIBFURY_WHAT_TO_FIX), "title")
     DT.Sheets.FixLines(lines, rec)
-    DT.Did.Draw(lines, rec)
 end
 
 -- Two buttons that open the sheets of the fight.
@@ -126,9 +143,12 @@ LibFury.Roles.Fights(DT, {
     brief = Brief,
     post = function(rec) return string.format(GetString(SI_FURYSDPSTOOLSET_N_DPS), DT.Theme.Num(zo_round(rec.dps))) end,
     parts = {
-        { key = "graph", name = SI_LIBFURY_FIGHT_GRAPH, draw = Graph },
-        { key = "lines", name = SI_FURYSDPSTOOLSET_THE_LINES, draw = PlayLines },
         { key = "fix", name = SI_LIBFURY_WHAT_TO_FIX, draw = Fix },
+        { key = "lines", name = SI_LIBFURY_YOUR_NUMBERS, draw = Numbers },
+        { key = "replay", name = SI_FURYSDPSTOOLSET_REPLAY, draw = DT.Replay.Draw },
+        { key = "kept", name = SI_LIBFURY_KEPT_UP, draw = KeptUp },
+        { key = "graph", name = SI_LIBFURY_FIGHT_GRAPH, draw = Graph },
+        { key = "skills", name = SI_LIBFURY_YOUR_SKILLS, draw = DT.Did.Draw },
         { key = "sheets", name = SI_FURYSDPSTOOLSET_SHEETS, draw = Sheets },
     },
 })

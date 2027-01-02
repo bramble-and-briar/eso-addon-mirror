@@ -1,0 +1,7 @@
+<GuiXml>
+    <Controls>
+        <Control name="FarmForecastCollectionLogRow" virtual="true">
+            <Dimensions x="940" y="33" />
+        </Control>
+    </Controls>
+</GuiXml>

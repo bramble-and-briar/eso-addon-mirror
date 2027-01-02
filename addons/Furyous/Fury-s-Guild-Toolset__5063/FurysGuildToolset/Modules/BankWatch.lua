@@ -43,6 +43,8 @@ BankWatch.defaults = {
     autoDemoteMaxPerSession = 5,
     autoDemoteMail = false,          -- opt-in: send the demotion mail by itself after an auto-demote
     autoDemoteNote = false,          -- after an auto-demote, add the reason to their guild note
+    promoteMail = false,             -- opt-in: mail the bank rules to someone you promote
+    promoteText = GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_BODY),
     demoteToRank = 0,                -- 0 = one step down, otherwise the rank number to set
     blacklistOnKick = false,
     ledger = {},                     -- [guildId][displayName] = { {id, ts, n, kind, link, qty, ret, retTs, retIds} }
@@ -53,7 +55,7 @@ BankWatch.defaults = {
 BankWatch.guildKeys = { "countMode", "windowMode", "windowHours", "warnAt", "demoteAt", "kickAt", "goldEnabled",
     "goldWarnAt", "goldDemoteAt", "goldKickAt", "excludeNames", "excludeRanks", "excludeTopRanks", "warnMethod",
     "warnText", "demoteText", "rulesText", "autoDemote", "autoDemoteSince", "autoDemoteMail", "autoDemoteNote", "demoteToRank",
-        "blacklistOnKick" }
+    "promoteMail", "promoteText", "blacklistOnKick" }
 
 -- This guild's bank alert settings.
 function BankWatch:G(guildId)
@@ -266,6 +268,10 @@ function BankWatch:OnHistoryEvent(guildId, category, info, isLive)
     local sv = self.sv
     if not sv.enabled or not GT:IsAlertGuild(guildId) then return end
     local g = self:G(guildId)
+    if not self.rebuilding then
+        self.lastEntryMs = GetGameTimeMilliseconds()
+        if g.autoDemote then self:RefreshDemotionsSoon() end
+    end
 
     local name, kind, amount, link, qty
     if category == GUILD_HISTORY_EVENT_CATEGORY_BANKED_ITEM then
@@ -522,6 +528,11 @@ local function FindOld(oldCases, case)
     return nil
 end
 
+local function KeepDemotion(case, old)
+    case.rankSetTo, case.autoDemoted, case.rankState = old.rankSetTo, old.autoDemoted, old.rankState
+    case.mailPending, case.mailSending, case.mailSentAt = old.mailPending, old.mailSending, old.mailSentAt
+end
+
 -- After a rescan, put back what you already did (warned, demoted, set rank, dismissed...)
 -- on the alert covering the same member, guild and withdrawals.
 function BankWatch:RestoreActions(oldCases)
@@ -541,14 +552,15 @@ function BankWatch:RestoreActions(oldCases)
         if was then
             case.createdAt = math.min(case.createdAt, was.createdAt or case.createdAt)
             if was.escalated and case.status == "open" then case.escalated = true end
+            if was.rankState == "failed" then KeepDemotion(case, was) end
         end
         for _, old in ipairs(oldCases or {}) do
             -- "put back" is worked out again from the deposits, so it isn't carried over.
             if old.status ~= "open" and old.status ~= "returned" and old.guildId == case.guildId and old.name == case.name
                     and old.kind == case.kind
                 and (old.firstTs or old.lastTs) <= case.lastTs and old.lastTs >= (case.firstTs or case.lastTs) then
-                case.status, case.closedAt, case.rankSetTo = old.status, old.closedAt, old.rankSetTo
-                case.autoDemoted, case.mailPending, case.mailSentAt = old.autoDemoted, old.mailPending, old.mailSentAt
+                case.status, case.closedAt = old.status, old.closedAt
+                KeepDemotion(case, old)
                 break
             end
         end
@@ -563,12 +575,16 @@ function BankWatch:AlertUncovered(oldCases)
     for _, case in ipairs(self.sv.cases) do
         if case.status == "open" and self:InPeriod(case.lastTs, now, case.guildId) then
             local before = FindOld(oldCases, case)
-            if not before or case.severity > before.severity then self:AlertCase(case, before ~= nil) end
+            if not before or case.severity > before.severity then
+                self:AlertCase(case, before ~= nil)
+                self:MaybeAutoDemote(case)
+            end
         elseif case.status == "open" and not case.seen and now - case.lastTs > 7 * 86400 then
             -- An alert from weeks-old history the gap check uncovered comes in seen.
             if not FindOld(oldCases, case) then case.seen = true end
         end
     end
+    self:RefreshDemotionsSoon()
 end
 
 function BankWatch:AlertCase(case, escalated)

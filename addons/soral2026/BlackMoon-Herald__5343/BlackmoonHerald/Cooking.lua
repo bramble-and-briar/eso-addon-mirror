@@ -1,6 +1,6 @@
 -- Blackmoon Herald. Copyright 2026 Soral. All rights reserved. Free for personal use, see LICENSE.txt.
--- The cooking station: food and drinks by what they do, with what your ingredients allow. Fish and
--- furniture stay with the game's window, one click away.
+-- The cooking station: food and drinks by what they do, with what your ingredients allow, and
+-- the fish to fillet.
 local HUD = BlackmoonHerald
 local Craft = HUD.Craft
 local FOOD, DRINK, FAVOURITES, UNKNOWN, FISH, FURNITURE = 1, 2, 3, 4, 5, 6
@@ -8,9 +8,9 @@ local FOOD, DRINK, FAVOURITES, UNKNOWN, FISH, FURNITURE = 1, 2, 3, 4, 5, 6
 local S = { key = "cooking", scene = "provisioner", name = "cooking", title = "Cooking", craft = CRAFTING_TYPE_PROVISIONING,
     about = "Food and drinks by what they do, with what your ingredients allow.",
     taken = "Waits: CraftStore replaces this station. Switch off its cooking window, or CraftStore, to see ours.",
-    hint = "Click a dish to see what it takes.",
+    hint = "Click a dish to see what it takes.", manyHint = "Tick the fish to fillet. Tick one kind to choose how many.",
     choices = { "Food", "Drinks", "Favorites", "Not learned yet", "Fillet fish", "Furnishings" },
-    game = { [FISH] = PROVISIONER_SPECIAL_INGREDIENT_TYPE_FILLET, [FURNITURE] = PROVISIONER_SPECIAL_INGREDIENT_TYPE_FURNISHING } }
+    game = {}, gamePage = { [FISH] = PROVISIONER_SPECIAL_INGREDIENT_TYPE_FILLET } }
 Craft.Station(S)
 local state = S.state
 local recipes, wanted = {}, {}
@@ -69,7 +69,54 @@ function S.Read()
     end
 end
 
+-- Fish: every stack that is not locked. Ticked ones go together, as many as the game takes at once.
+local function Fishes()
+    local items = {}
+    Craft.EachItem({ BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK, BAG_VIRTUAL }, function(bag, slot)
+        if GetItemType(bag, slot) ~= ITEMTYPE_FISH then return end
+        local name, count = Craft.Clean(GetItemName(bag, slot)), GetSlotStackSize(bag, slot)
+        if count < 1 or not S.Matches(name) then return end
+        items[#items + 1] = { key = bag .. ":" .. slot .. ":" .. GetItemId(bag, slot), bag = bag, slot = slot, count = count, name = name, link = GetItemLink(bag, slot), about = Craft.Where(bag),
+            colour = Craft.Quality(GetItemDisplayQuality(bag, slot)), right = count .. " fish", plain = true, first = count }
+    end)
+    table.sort(items, function(a, b)
+        if a.name ~= b.name then return a.name < b.name end
+        if a.count ~= b.count then return a.count > b.count end
+        return a.key < b.key
+    end)
+    return items
+end
+
+function S.Many(choice) return choice == FISH and { all = "Tick all fish" } or nil end
+
+function S.PlanTicked(items)
+    local all, fits, take = 0, 0, {}
+    table.sort(items, function(a, b) return a.count < b.count end) -- small stacks first, like the game
+    for _, item in ipairs(items) do
+        all = all + item.count
+        if #take < MAX_ITEM_SLOTS_PER_DECONSTRUCTION and fits < MAX_ITERATIONS_PER_DECONSTRUCTION then
+            local n = zo_min(item.count, MAX_ITERATIONS_PER_DECONSTRUCTION - fits)
+            take[#take + 1], fits = { item, n }, fits + n
+        end
+    end
+    local one = #items == 1
+    return { title = one and items[1].name or string.format("%d fish, %d stacks", all, #items), uses = {}, single = not one, most = one and fits or 1,
+        why = fits < all and string.format("The game takes %d at once. Click again for the rest.", fits) or nil, whyColour = Craft.NOTE,
+        verb = one and "Fillet %d" or "Fillet " .. fits, ask = not one and "Really fillet " .. fits .. "?" or nil, done = "Filleted. What came out is in your bag.",
+        run = function(n)
+            PrepareDeconstructMessage()
+            local sent = 0
+            for _, t in ipairs(take) do
+                if AddItemToDeconstructMessage(t[1].bag, t[1].slot, one and n or t[2]) then sent = sent + 1 else break end
+            end
+            if sent == 0 then return S.Failed() end
+            Craft.Sound(nil, SOUNDS.PROVISIONING_FILLET)
+            SendDeconstructMessage()
+        end }
+end
+
 function S.Options(choice)
+    if choice == FISH then return {} end
     if choice == FAVOURITES then return {} end
     return { {
         name = "Kind",
@@ -93,6 +140,7 @@ function S.Options(choice)
 end
 
 function S.List(choice)
+    if choice == FISH then return Fishes() end
     local items = {}
     local there = state.kind == nil or choice == FAVOURITES -- a kind of food is no kind of drink
     if not there then
@@ -129,7 +177,7 @@ function S.List(choice)
 end
 
 function S.Empty(choice)
-    return choice == FAVOURITES and "No favorites yet. Click the star behind a dish to keep it here." or choice == UNKNOWN and "You have learned every recipe." or "No recipes yet. Read a recipe in your bag to learn it."
+    return choice == FISH and "No fish to fillet. Locked fish never appear here." or choice == FAVOURITES and "No favorites yet. Click the star behind a dish to keep it here." or choice == UNKNOWN and "You have learned every recipe." or "No recipes yet. Read a recipe in your bag to learn it."
 end
 
 function S.Plan(r)
@@ -143,7 +191,7 @@ function S.Plan(r)
         why = r.lacks or r.most < 1 and Craft.Reason(r.why) or nil,
         verb = "Cook %d",
         cost = function(n) return GetCostToCraftProvisionerItem(r.list, r.index, n) end,
-        run = function(n) CraftProvisionerItem(r.list, r.index, n) end }
+        run = function(n) Craft.Sound(r.list) CraftProvisionerItem(r.list, r.index, n) end }
 end
 
 function S.Start()
@@ -155,3 +203,4 @@ function S.Start()
         end
     end
 end
+Craft.Furnish(S, FURNITURE, PROVISIONER_SPECIAL_INGREDIENT_TYPE_FURNISHING)

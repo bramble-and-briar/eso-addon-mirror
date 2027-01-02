@@ -6,9 +6,9 @@
 
 ## Title: TraitCraft
 ## Author: @thisbeaurielle
-## Version: 2.4.3
-## APIVersion: 101050 101051
-## AddOnVersion: 243
+## Version: 2.4.4
+## APIVersion: 101051 101052
+## AddOnVersion: 244
 ## SavedVariables: TraitCraft_Vars
 ## DependsOn: LibHarvensAddonSettings>=20101
 ## OptionalDependsOn: LibLazyCrafting LibDynamicMail LibTextFormat

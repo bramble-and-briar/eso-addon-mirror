@@ -1,7 +1,7 @@
 local PS = PixelSquad
 
 PS.name = "PixelSquad"
-PS.version = "2.2.0"
+PS.version = "2.4.1"
 PS.MAX_MEMBERS = 12
 
 -- Sizes are in "pixels" of the add-on's own art; "size" says how big one of them is on screen.
@@ -30,6 +30,7 @@ PS.defaults = {
     roundness = 100,
     gloss = "bubble",
     gradient = 3,
+    gradientCount = 3,      -- how many colours the gradient comes back with when it is switched on again
     gradientFlow = 0,
 
     nameFont = "classic",
@@ -57,7 +58,7 @@ PS.defaults = {
     showSolo = true,
     hideInMenus = true,
     leaderFirst = false,
-    hideGameFrames = false,
+    hideGameFrames = true,
     showCrown = true,
     crownScale = 1,
     showCP = false,

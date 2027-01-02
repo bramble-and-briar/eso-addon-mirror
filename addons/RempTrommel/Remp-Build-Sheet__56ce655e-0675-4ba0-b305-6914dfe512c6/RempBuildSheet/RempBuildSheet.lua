@@ -1,6 +1,6 @@
 -- Remp Build Sheet - standalone, gamepad-first.
 -- No saved variables, no polling or callbacks for game data while closed.
-local R = { name = "RempBuildSheet", sceneName = "rempBuildSheetScene", version = "0.1.39" }
+local R = { name = "RempBuildSheet", sceneName = "rempBuildSheetScene", version = "0.1.53" }
 RempBuildSheet = R
 local W, H = 1920, 1080
 local C = {
@@ -117,7 +117,7 @@ local function collectGear(s)
                 local key=perfected and baseId or (type(setId)=="number" and setId>0 and setId) or setName
                 local info=seenSets[key]
                 if not info then
-                    info={name=format(setName),max=0,shared=0,front=0,back=0,pshared=0,pfront=0,pback=0,bonuses={}}
+                    info={name=format(setName),id=key,max=0,shared=0,front=0,back=0,pshared=0,pfront=0,pback=0,bonuses={}}
                     seenSets[key]=info
                     orderedSets[#orderedSets+1]=info
                 end
@@ -173,6 +173,20 @@ local function binding(slot,bar,index)
     end
     return ({"□","△","○","L1","R1","L1+R1"})[index] or ""
 end
+-- Read the active scripts without modifying the game's selection override.
+local function craftedDescription(id)
+    local parts={}
+    local base=safe(GetCraftedAbilityDescription,id)
+    if nz(base) then parts[#parts+1]=base end
+    local p,q,r=safe(GetCraftedAbilityActiveScriptIds,id)
+    for _,script in ipairs({p or 0,q or 0,r or 0}) do
+        if type(script)=="number" and script>0 then
+            local text=safe(GetCraftedAbilityScriptDescription,id,script)
+            if nz(text) then parts[#parts+1]=text end
+        end
+    end
+    return table.concat(parts,"\n\n")
+end
 local function collectSkills(s)
     for i,bar in ipairs({HOTBAR_CATEGORY_PRIMARY,HOTBAR_CATEGORY_BACKUP}) do
         local list={}
@@ -190,7 +204,7 @@ local function collectSkills(s)
                     local p,q,r=safe(GetCraftedAbilityActiveScriptIds,id)
                     a.scripts={p or 0,q or 0,r or 0}
                     if not nz(a.name) then a.name=format(safe(GetCraftedAbilityDisplayName,id)) end
-                    a.desc=safe(GetCraftedAbilityDescription,id)
+                    a.desc=craftedDescription(id)
                 else
                     local rank=safe(GetAbilityProgressionRankFromAbilityId,id)
                     if not nz(a.name) then a.name=format(safe(GetAbilityName,id,"player")) end
@@ -333,6 +347,206 @@ local function collectClass(s)
     table.sort(s.classLines,function(a,b) return a.order<b.order end)
     if not s.subclass then s.mastery=mastery end
 end
+-- Collect passive skills only on first opening their page in this scene.
+-- Read the same ordered line data as the native skill menu when available.
+local function collectPassives()
+    local groups={}
+    local manager=SKILLS_DATA_MANAGER
+    local function collectLine(t,i,lineData)
+        local _,_,active=safe(GetSkillLineDynamicInfo,t,i)
+        if not active then return end
+        local id=safe(GetSkillLineId,t,i)
+        local title=format(lineData and safe(lineData.GetFormattedName,lineData) or safe(GetSkillLineNameById,id))
+        if not nz(title) then return end
+        local items={}
+        for j=1,(safe(GetNumSkillAbilities,t,i) or 0) do
+            local name,icon,_,passive,_,purchased,_,rank=safe(GetSkillAbilityInfo,t,i,j)
+            if passive and nz(name) and (purchased or (type(rank)=="number" and rank>0 and safe(IsSkillAbilityAutoGrant,t,i,j))) then
+                local skillData=manager and safe(manager.GetSkillDataByIndices,manager,t,i,j)
+                local hidden=skillData and safe(skillData.IsHidden,skillData)
+                if not hidden then
+                    local current,max=safe(GetSkillAbilityUpgradeInfo,t,i,j)
+                    if type(rank)~="number" or rank<=0 then rank=current end
+                    if type(max)~="number" or max<=0 then max=safe(GetNumPassiveSkillRanks,t,i,j) end
+                    if (type(rank)~="number" or rank<=0) and max==1 then rank=1 end
+                    if type(rank)=="number" and rank>0 then
+                        local ability=safe(GetSkillAbilityId,t,i,j,false)
+                        local desc=type(ability)=="number" and ability>0 and safe(GetAbilityDescription,ability,nil,"player")
+                        items[#items+1]={kind="passive",id=ability,name=format(name),icon=icon,
+                            desc=desc,points=rank,maxPoints=max,lineName=title}
+                    end
+                end
+            end
+        end
+        if #items>0 then groups[#groups+1]={name=title,items=items} end
+    end
+    local allowed={}
+    local types={}
+    for _,key in ipairs({"SKILL_TYPE_CLASS","SKILL_TYPE_WEAPON","SKILL_TYPE_ARMOR","SKILL_TYPE_WORLD",
+        "SKILL_TYPE_GUILD","SKILL_TYPE_AVA","SKILL_TYPE_RACIAL","SKILL_TYPE_TRADESKILL"}) do
+        local t=_G[key]
+        if type(t)=="number" and not allowed[t] then allowed[t]=true; types[#types+1]=t end
+    end
+    if manager and type(manager.SkillTypeIterator)=="function" then
+        local ok=pcall(function()
+            for _,typeData in manager:SkillTypeIterator() do
+                local t=typeData:GetSkillType()
+                if allowed[t] then
+                    local indices={}
+                    for i=1,(safe(GetNumSkillLines,t) or 0) do
+                        local id=safe(GetSkillLineId,t,i)
+                        if id then indices[id]=i end
+                    end
+                    for _,lineData in typeData:SkillLineIterator() do
+                        local i=indices[lineData:GetId()]
+                        if i then collectLine(t,i,lineData) end
+                    end
+                end
+            end
+        end)
+        if ok then return groups end
+        groups={}
+    end
+    -- Documented read-only APIs as a fallback if the native manager is unavailable.
+    table.sort(types)
+    for _,t in ipairs(types) do
+        local lines={}
+        for i=1,(safe(GetNumSkillLines,t) or 0) do
+            lines[#lines+1]={index=i,order=safe(GetSkillLineOrderingIndex,t,i) or i}
+        end
+        table.sort(lines,function(a,b)
+            if a.order==b.order then return a.index<b.index end
+            return a.order<b.order
+        end)
+        for _,line in ipairs(lines) do collectLine(t,line.index) end
+    end
+    return groups
+end
+-- A timer may have its own ability ID but no effect description. Only use
+-- learned, active skill lines, and reject ambiguous name/icon matches.
+local function hasEffectDescription(desc)
+    return nz(desc) and desc:gsub("|[cC]%x%x%x%x%x%x",""):gsub("|[rR]",""):find("%S")~=nil
+end
+local function effectSkillKey(name,icon)
+    if not nz(name) or not nz(icon) then return nil end
+    local keyName=format(name)
+    local keyIcon=icon:lower():gsub("\\","/"):gsub("^/+","")
+    if not nz(keyName) or not nz(keyIcon) then return nil end
+    return keyName.."\0"..keyIcon
+end
+local function validSkillIndex(v)
+    return type(v)=="number" and v>0
+end
+local function learnedSkill(t,line,index)
+    local name,icon,_,passive,_,purchased,_,rank=safe(GetSkillAbilityInfo,t,line,index)
+    if not purchased then return nil end
+    local id=safe(GetSkillAbilityId,t,line,index,false)
+    if not validSkillIndex(id) then return nil end
+    local currentKey=effectSkillKey(safe(GetAbilityName,id,"player"),safe(GetAbilityIcon,id))
+    return {id=id,rank=not passive and validSkillIndex(rank) and rank or nil,
+        key=currentKey or effectSkillKey(name,icon), passive=passive,
+        name=format(name), currentName=format(safe(GetAbilityName,id,"player"))}
+end
+local function skillDescription(skill)
+    if not skill then return nil end
+    local desc=safe(GetAbilityDescription,skill.id,skill.rank,"player")
+    if hasEffectDescription(desc) then return desc end
+end
+local function resolveEffectSkillDescriptions(missing)
+    local wanted, wantedNames={},{}
+    for _,effect in ipairs(missing) do
+        local key=effectSkillKey(effect.name,effect.icon)
+        -- Prefer a direct ID -> learned skill mapping. If the current ability
+        -- differs (rank/morph), verify against the actual current name/icon.
+        if validSkillIndex(effect.id) then
+            local t,line,index=safe(GetSpecificSkillAbilityKeysByAbilityId,effect.id)
+            if type(t)=="number" and t~=SKILL_TYPE_NONE and t~=SKILL_TYPE_CHAMPION
+                and validSkillIndex(line) and validSkillIndex(index) then
+                local _,_,active=safe(GetSkillLineDynamicInfo,t,line)
+                if active then
+                    local skill=learnedSkill(t,line,index)
+                    if skill and (skill.id==effect.id or (key and key==skill.key)) then
+                        effect.desc=skillDescription(skill)
+                    end
+                end
+            end
+        end
+        if not hasEffectDescription(effect.desc) and key then
+            if not wanted[key] then wanted[key]={} end
+            wanted[key][#wanted[key]+1]=effect
+        end
+        if not hasEffectDescription(effect.desc) and nz(effect.name) then
+            wantedNames[effect.name]=true
+        end
+    end
+    if next(wanted)==nil and next(wantedNames)==nil then return end
+    local matches, nameMatches={},{}
+    local function recordName(name,skill)
+        if not wantedNames[name] then return end
+        local prev=nameMatches[name]
+        if prev==nil then nameMatches[name]=skill
+        elseif prev and prev.id~=skill.id then nameMatches[name]=false end
+    end
+    local function record(key,skill)
+        if key and wanted[key] then
+            local prev=matches[key]
+            if prev==nil then matches[key]=skill
+            elseif prev and prev.id~=skill.id then matches[key]=false end
+        end
+    end
+    -- Build a temporary lookup only when there are unresolved descriptions.
+    for _,typeName in ipairs({"SKILL_TYPE_CLASS","SKILL_TYPE_WEAPON","SKILL_TYPE_ARMOR",
+        "SKILL_TYPE_WORLD","SKILL_TYPE_GUILD","SKILL_TYPE_AVA","SKILL_TYPE_RACIAL","SKILL_TYPE_TRADESKILL"}) do
+        local t=_G[typeName]
+        if t~=nil then
+            for line=1,(safe(GetNumSkillLines,t) or 0) do
+                local _,_,active=safe(GetSkillLineDynamicInfo,t,line)
+                if active then
+                    for index=1,(safe(GetNumSkillAbilities,t,line) or 0) do
+                        local skill=learnedSkill(t,line,index)
+                        if skill then
+                            record(skill.key,skill)
+                            recordName(skill.name,skill)
+                            recordName(skill.currentName,skill)
+                        end
+                    end
+                end
+            end
+        end
+    end
+    for key,effects in pairs(wanted) do
+        local desc=skillDescription(matches[key])
+        if desc then
+            for _,effect in ipairs(effects) do effect.desc=desc end
+        end
+    end
+    -- Name-only fallback is restricted to unique purchased passive skills.
+    -- Active skills also count toward ambiguity, but cannot supply this fallback.
+    for _,effect in ipairs(missing) do
+        if not hasEffectDescription(effect.desc) then
+            local skill=nameMatches[effect.name]
+            if skill and skill.passive then effect.desc=skillDescription(skill) end
+        end
+    end
+end
+-- Mastery timers can use a different icon/ID from the purchased passive.
+-- Only accept an exact, unique localized name among captured active mastery.
+local function resolveMasteryEffectDescriptions(missing, mastery)
+    for _,effect in ipairs(missing) do
+        if not hasEffectDescription(effect.desc) then
+            local match,ambiguous
+            for _,skill in ipairs(mastery or {}) do
+                if nz(skill.name) and skill.name==effect.name then
+                    if match then ambiguous=true; break end
+                    match=skill
+                end
+            end
+            if match and not ambiguous and hasEffectDescription(match.desc) then
+                effect.desc=match.desc
+            end
+        end
+    end
+end
 local function collectEffects(s)
     local artificial={}
     if type(ZO_GetNextActiveArtificialEffectIdIter)=="function" then
@@ -341,13 +555,18 @@ local function collectEffects(s)
             if nz(name) then
                 artificial[#artificial+1]={kind="effect",name=format(name),icon=icon,order=order or 0,
                     timed=type(start)=="number" and type(finish)=="number" and finish>start,
-                    desc=safe(GetArtificialEffectTooltipText,id)}
+                    startedAt=type(start)=="number" and start or 0,
+                    originalOrder=#artificial+1,desc=safe(GetArtificialEffectTooltipText,id)}
             end
         end
-        table.sort(artificial,function(a,b) return a.order<b.order end)
+        table.sort(artificial,function(a,b)
+            if a.order~=b.order then return a.order<b.order end
+            return a.originalOrder<b.originalOrder
+        end)
     end
     for _,a in ipairs(artificial) do s.effects[#s.effects+1]=a end
     local mundus={}
+    local missing={}
     if type(GetUnitActiveMundusStoneBuffIndices)=="function" then
         local ok,indices=pcall(function() return {GetUnitActiveMundusStoneBuffIndices("player")} end)
         if ok then for _,i in ipairs(indices) do mundus[i]=true end end
@@ -357,8 +576,14 @@ local function collectEffects(s)
         if nz(name) and slot and slot>0 then
             local a={kind="effect",name=format(name),icon=icon,id=ability,
                 timed=type(start)=="number" and type(finish)=="number" and finish>start,
-                desc=safe(GetAbilityEffectDescription,slot)}
-            if not nz(a.desc) and ability and ability>0 then a.desc=safe(GetAbilityDescription,ability,nil,"player") end
+                startedAt=type(start)=="number" and start or 0,desc=safe(GetAbilityEffectDescription,slot)}
+            if not hasEffectDescription(a.desc) and validSkillIndex(ability) then
+                a.desc=safe(GetAbilityDescription,ability,nil,"player")
+            end
+            if not hasEffectDescription(a.desc) then
+                a.desc=nil
+                missing[#missing+1]=a
+            end
             s.effects[#s.effects+1]=a
             if mundus[i] then
                 s.mundus[#s.mundus+1]=a.name
@@ -378,10 +603,68 @@ local function collectEffects(s)
             if string.find(string.lower(a.name),"vampire stage",1,true) then s.curse=a.name end
         end
     end
+    resolveEffectSkillDescriptions(missing)
+    resolveMasteryEffectDescriptions(missing,s.mastery)
+    -- Timed effects first, newest activation first. Preserve the original
+    -- artificial-effect / normal-buff order for permanent effects and ties.
+    for i,a in ipairs(s.effects) do a.originalOrder=i end
+    table.sort(s.effects,function(a,b)
+        if a.timed~=b.timed then return a.timed end
+        if a.timed and a.startedAt~=b.startedAt then return a.startedAt>b.startedAt end
+        return a.originalOrder<b.originalOrder
+    end)
     if not nz(s.curse) then
         local curse=safe(GetPlayerCurseType)
         if curse and curse~=CURSE_TYPE_NONE then
             s.curse=loc("SI_CURSETYPE", "", curse)
+        end
+    end
+end
+-- Use the captured equipment and champion data, without extra game queries.
+local function resolveEquipmentChampionEffects(s)
+    local candidates={}
+    local function add(name,desc)
+        if not nz(name) or not hasEffectDescription(desc) then return end
+        local old=candidates[name]
+        if old==nil then candidates[name]=desc
+        elseif old~=desc then candidates[name]=false end
+    end
+    local seen={}
+    for _,item in ipairs(s.gear) do
+        local info=item.setInfo
+        if info and not seen[info] then
+            seen[info]=true
+            local part=s.activeBar==1 and "front" or s.activeBar==2 and "back" or nil
+            local best,descs=0,{}
+            for _,b in ipairs(info.bonuses) do
+                local base=b.perfected and info.pshared or info.shared
+                local count=base+(part and (info[(b.perfected and "p" or "")..part] or 0) or 0)
+                if count>=b.need and not b.perfected and hasEffectDescription(b.desc) then
+                    if b.need>best then best=b.need; descs={} end
+                    if b.need==best then descs[b.desc]=true end
+                end
+            end
+            for desc in pairs(descs) do add(info.name,desc) end
+        end
+    end
+    for _,group in ipairs(s.cp) do
+        for _,list in ipairs({group.items,group.passives}) do
+            for _,a in ipairs(list) do
+                if not a.empty then add(a.name,a.desc) end
+            end
+        end
+    end
+    for _,effect in ipairs(s.effects) do
+        if not hasEffectDescription(effect.desc) then
+            local desc=candidates[effect.name]
+            if desc then effect.desc=desc end
+            if not hasEffectDescription(effect.desc) and validSkillIndex(effect.id) then
+                local crafted=safe(GetAbilityCraftedAbilityId,effect.id)
+                if validSkillIndex(crafted) then
+                    local text=craftedDescription(crafted)
+                    if hasEffectDescription(text) then effect.desc=text end
+                end
+            end
         end
     end
 end
@@ -429,9 +712,11 @@ function R:Capture()
     local bar=safe(GetActiveHotbarCategory)
     s.activeBar=bar==HOTBAR_CATEGORY_PRIMARY and 1 or bar==HOTBAR_CATEGORY_BACKUP and 2 or 0
     -- Capture all data once, before making any layout or tooltip.
-    for _,task in ipairs({{L("能力","Stats"),collectStats},{"効果",collectEffects},{L("装備","Equipment"),collectGear},{L("スキル","Skills"),collectSkills},{"CP",collectCP},{L("クラス","Class"),collectClass}}) do
+    for _,task in ipairs({{L("能力","Stats"),collectStats},{L("クラス","Class"),collectClass},{"効果",collectEffects},{L("装備","Equipment"),collectGear},{L("スキル","Skills"),collectSkills},{"CP",collectCP}}) do
         local ok,err=pcall(task[2],s); if not ok then report(task[1],err) end
     end
+    local ok,err=pcall(resolveEquipmentChampionEffects,s)
+    if not ok then report("Effect descriptions",err) end
     self.snapshot=s
 end
 
@@ -577,6 +862,14 @@ function R:Texture(x,y,w,h,path)
     return t
 end
 function R:Icon(x,y,size,a,frame)
+    if a.kind=="passive" then
+        local inner=math.floor(size*32/44+0.5)
+        local inset=(size-inner)/2
+        self:Texture(x+inset,y+inset,inner,inner,a.icon)
+        local ring=self:Texture(x,y,size,size,"EsoUI/Art/Miscellaneous/Gamepad/gp_passiveFrame_44.dds")
+        if ring then rgba(ring,C.gray); ring:SetDrawLayer(DL_OVERLAY) end
+        return
+    end
     self:Rect(x,y,size,size,frame or C.gray)
     self:Rect(x+2,y+2,size-4,size-4,a.kind=="item" and C.gearIcon or C.icon)
     if not a.empty and nz(a.icon) then
@@ -597,8 +890,11 @@ local HEADER_Y=66; local BODY_SHIFT=12; local TOP=104; local BOTTOM=1007
 -- Match the 11 UI-unit gap between the top line and vertical dividers.
 local DIVIDER_BOTTOM=983
 local SKILL_BOTTOM=988
--- Keep the full effect row and focus border above the native keybind strip.
-local EFFECT_BOTTOM=SKILL_BOTTOM
+-- Keep the full effect row and focus border above the scroll cue and
+-- the native keybind strip (upper boundary near y=994).
+local EFFECT_BOTTOM=984
+local ARROW_BOTTOM=986
+local ARROW_WIDTH,ARROW_HEIGHT=18,6
 function R:DrawGear(s)
     local x,w=LEFT.x,LEFT.w
     self:Heading(x,HEADER_Y,w,L("装備","Equipment"))
@@ -704,7 +1000,7 @@ function R:DrawSkills(s)
         if a then
             self:Texture(x,y+math.floor((classRow-27)/2),27,27,a.icon)
             self:Text(x+36,y,w-36,classRow,a.name,25,C.white)
-            self:AddFocus(2,a,x,y,w,classRow)
+            -- Mastery is overview-only; its detail is in the passive list.
         end
         y=y+classRow
     end
@@ -943,10 +1239,22 @@ function R:DrawAdvanced(s)
     end
 end
 function R:IsMiddleList()
-    return self.effectsOn or self.championOn
+    return self.effectsOn or self.championOn or self.passivesOn
 end
 function R:MiddleListTop()
-    return self.championOn and TOP+40 or TOP
+    -- Effects align with the first weapon row. Champion has a small gap
+    -- beneath its discipline selector for the optional upward cue.
+    return self.championOn and TOP+52 or TOP+20
+end
+function R:DrawListArrow(up,y)
+    -- A flattened isosceles triangle in UI units; no custom texture or font.
+    -- Six pooled horizontal strips preserve both the size and symmetry.
+    local cx=MID.x+MID.w/2
+    for i=1,ARROW_HEIGHT do
+        local step=up and i or ARROW_HEIGHT+1-i
+        local w=ARROW_WIDTH*step/ARROW_HEIGHT
+        self:Rect(cx-w/2,y+i-1,w,1,C.muted)
+    end
 end
 function R:MakeMiddleList(s)
     local list={}
@@ -968,6 +1276,11 @@ function R:MakeMiddleList(s)
             section(group.items,L("セット中","Slotted"))
             section(group.passives,L("常時有効","Active Passives"))
         end
+    elseif self.passivesOn then
+        for _,group in ipairs(s.passives or {}) do
+            list[#list+1]={heading=group.name,color=C.gold,h=27}
+            for _,a in ipairs(group.items) do list[#list+1]={data=a,h=43} end
+        end
     elseif self.effectsOn then
         for _,a in ipairs(s.effects) do list[#list+1]={data=a,h=43} end
     end
@@ -977,7 +1290,7 @@ function R:MakeMiddleList(s)
 end
 function R:DrawMiddleList(s)
     local x,w=MID.x,MID.w
-    self:Heading(x,HEADER_Y,w,self.championOn and L("チャンピオン","Champion") or L("有効な効果","Active Effects"))
+    self:Heading(x,HEADER_Y,w,self.championOn and L("チャンピオン","Champion") or self.passivesOn and L("パッシブスキル","Passive Skills") or L("有効な効果","Active Effects"))
     if self.championOn then
         local tabW=(w-42)/3
         self:Text(x,TOP,18,30,"‹",25,C.muted,TEXT_ALIGN_CENTER)
@@ -991,18 +1304,20 @@ function R:DrawMiddleList(s)
     end
     local y=self:MiddleListTop()
     if #self.listItems==0 then
-        self:Text(x,y,w,43,self.championOn and L("有効なチャンピオンなし","No active Champion skills") or L("有効な効果なし","No active effects"),22,C.muted)
+        self:Text(x,y,w,43,self.championOn and L("有効なチャンピオンなし","No active Champion skills") or self.passivesOn and L("習得済みパッシブなし","No learned passive skills") or L("有効な効果なし","No active effects"),22,C.muted)
         return
     end
     local first=self.listOffset or 1
+    local last=first-1
     for i=first,#self.listRows do
         local r=self.listRows[i]; if y+r.h>EFFECT_BOTTOM then break end
         if r.heading then
             self:Text(x,y,w,r.h,r.heading,22,r.color)
         else
             local a=r.data
-            self:Icon(x,y+4,32,a,a.kind=="cp" and a.color or C.gray)
-            local points=a.kind=="cp" and cpPointText(a)
+            if a.kind=="passive" then self:Icon(x,y+3,36,a)
+            else self:Icon(x,y+4,32,a,a.kind=="cp" and a.color or C.gray) end
+            local points=(a.kind=="cp" or a.kind=="passive") and cpPointText(a)
             local pointW=points and 90 or 0
             local nameW=w-43-(points and pointW+8 or 0)
             self:Text(x+42,y,nameW,r.h,a.name,25,a.timed and C.green or C.white,TEXT_ALIGN_LEFT,2)
@@ -1018,7 +1333,14 @@ function R:DrawMiddleList(s)
             self:AddFocus(2,a,x,y,w,r.h); self.targets[2][#self.targets[2]].sourceIndex=i
         end
         y=y+r.h
+        last=i
     end
+    if first>1 then
+        local gapTop=self.championOn and TOP+33 or HEADER_Y+31
+        local arrowY=math.floor((gapTop+self:MiddleListTop()-ARROW_HEIGHT)/2)
+        self:DrawListArrow(true,arrowY)
+    end
+    if last<#self.listRows then self:DrawListArrow(false,ARROW_BOTTOM) end
 end
 -- Independent detail band. Data is read via link/ability APIs, not tooltips.
 function R:DetailBlocks(a)
@@ -1069,9 +1391,9 @@ function R:DetailBlocks(a)
             if type(range)=="number" and range>0 then lines[#lines+1]=L("射程  ","Range  ")..str(range/100).."m" end
             if type(duration)=="number" and duration>0 then lines[#lines+1]=L("持続時間  ","Duration  ")..str(duration/1000)..L("秒"," sec") end
             add("",table.concat(lines,"\n"),C.muted)
-        elseif a.kind=="cp" then
+        elseif a.kind=="cp" or a.kind=="passive" then
             local points=cpPointText(a)
-            if points then add(L("使用ポイント","Points Spent"),points) end
+            if points then add(a.kind=="passive" and L("ランク","Rank") or L("使用ポイント","Points Spent"),points) end
         end
         add("",a.desc or "")
     end
@@ -1185,7 +1507,7 @@ function R:ReleaseNativeDetail()
     if bg then safe(self.scene.RemoveTemporaryFragment,self.scene,bg) end
 end
 function R:TryNativeDetail(a)
-    if a.empty or self.nativeDisabled or not self.open then return false end
+    if a.empty or (a.kind=="effect" and not hasEffectDescription(a.desc)) or self.nativeDisabled or not self.open then return false end
     if self.nativeData==a and self.nativeOwner then return true end
     local slot=GAMEPAD_MOVABLE_TOOLTIP
     local manager=GAMEPAD_TOOLTIPS
@@ -1234,7 +1556,7 @@ function R:TryNativeDetail(a)
             local number=a.slot==(ACTION_BAR_ULTIMATE_SLOT_INDEX or 7)+1 and loc(SI_BINDING_NAME_GAMEPAD_ACTION_BUTTON_8,L("アルティメット","Ultimate")) or a.slot-(ACTION_BAR_FIRST_NORMAL_SLOT_INDEX or 2)
             status=loc(SI_GAMEPAD_SKILLS_TOOLTIP_STATUS,L("アビリティ","Ability"))
             value=safe(zo_strformat,SI_GAMEPAD_SKILLS_TOOLTIP_STATUS_NUMBER,number) or str(number)
-        elseif a.kind=="mastery" then
+        elseif a.kind=="mastery" or a.kind=="passive" then
             local progression=SKILLS_DATA_MANAGER and safe(SKILLS_DATA_MANAGER.GetProgressionDataByAbilityId,SKILLS_DATA_MANAGER,a.id)
             if progression then
                 manager:LayoutSkillProgression(slot,progression,false)
@@ -1243,7 +1565,8 @@ function R:TryNativeDetail(a)
             else
                 manager:LayoutTitleAndDescriptionTooltip(slot,a.name,a.desc or "")
             end
-            status=L("クラスマスタリー","Class Mastery")
+            status=a.kind=="passive" and L("パッシブスキル","Passive Skills") or L("クラスマスタリー","Class Mastery")
+            if a.kind=="passive" then value=cpPointText(a) end
         elseif a.kind=="cp" then
             -- The read-only armory layout, not the interactive champion editor.
             local data=CHAMPION_DATA_MANAGER and safe(CHAMPION_DATA_MANAGER.GetChampionSkillData,CHAMPION_DATA_MANAGER,a.id)
@@ -1264,7 +1587,7 @@ function R:TryNativeDetail(a)
         end
         if not self.scene:HasFragment(self.nativeFragment) then return false end
         if status then manager:SetStatusLabelText(slot,status,value) end
-        if a.kind=="cp" and value then
+        if (a.kind=="cp" or a.kind=="passive") and value then
             self:ShowNativePointLabels(manager,slot,status,value,not japanese)
         elseif a.kind=="skill" and value and not japanese then
             self:ShowNativePointLabels(manager,slot,status,value,true)
@@ -1278,8 +1601,13 @@ function R:TryNativeDetail(a)
     return false
 end
 function R:DrawDetail(a)
-    if a.empty then self:ReleaseNativeDetail() end
-    if a.empty then self.detailData=nil; self.detailMax=0; return end
+    -- Blank effect descriptions are not a detail view. Keep focus and the
+    -- normal right column, but release any previous tooltip and scroll state.
+    if a.empty or (a.kind=="effect" and not hasEffectDescription(a.desc)) then
+        self:ReleaseNativeDetail()
+        self.detailData=nil; self.detailBlocks=nil; self.detailOffset=1; self.detailMax=0
+        return
+    end
     if self:TryNativeDetail(a) then
         self.detailData=a; self.detailBlocks=nil; self.detailMax=0
         -- Leave the sheet visible behind the game's original tooltip.
@@ -1298,7 +1626,8 @@ function R:DrawDetail(a)
         status=loc(SI_GAMEPAD_SKILLS_TOOLTIP_STATUS,L("アビリティ","Ability")).." "..str(safe(zo_strformat,SI_GAMEPAD_SKILLS_TOOLTIP_STATUS_NUMBER,number) or number)
     elseif a.kind=="cp" then status=L("チャンピオン","Champion")
     elseif a.kind=="effect" then status=L("有効な効果","Active Effects")
-    elseif a.kind=="mastery" then status=L("クラスマスタリー","Class Mastery") end
+    elseif a.kind=="mastery" then status=L("クラスマスタリー","Class Mastery")
+    elseif a.kind=="passive" then status=L("パッシブスキル","Passive Skills") end
     local xx,ww=x+22,w-44
     self:Text(xx,62,ww,30,status,22,C.muted)
     self:Rect(xx,97,ww,1,C.line)
@@ -1340,7 +1669,7 @@ function R:DrawDetail(a)
         if nz(b.body) then
             local bh=math.min(math.ceil(self:Measure(b.body,ww,24,48))+4,SKILL_BOTTOM-32-y)
             if bh>0 then
-                if a.kind=="cp" and b.title==L("使用ポイント","Points Spent") and ratioParts(b.body) then
+                if ((a.kind=="cp" and b.title==L("使用ポイント","Points Spent")) or (a.kind=="passive" and b.title==L("ランク","Rank"))) and ratioParts(b.body) then
                     self:DrawRatio(xx,y,ww,bh,b.body,TEXT_ALIGN_LEFT,nil,b.color)
                 else
                     self:Text(xx,y,ww,bh,b.body,24,b.color,TEXT_ALIGN_LEFT,48):SetVerticalAlignment(TEXT_ALIGN_TOP)
@@ -1361,9 +1690,10 @@ function R:UpdateFooter()
     local style=safe(KEYBIND_STRIP.GetStyle,KEYBIND_STRIP)
     local nameFont=style and style.nameFont or "ZoFontGamepad34"
     local on,off=L("オン","On"),L("オフ","Off")
-    local texts={L("効果:","Effects:"),self.effectsOn and on or off,
-                 L("スタッツ:","Stats:"),self.advancedOn and on or off,
-                 L("CP:","CP:"),self.championOn and on or off}
+    local texts={L("CP:","CP:"),self.championOn and on or off,
+                 L("パッシブ:","Passives:"),self.passivesOn and on or off,
+                 L("効果:","Effects:"),self.effectsOn and on or off,
+                 L("スタッツ:","Stats:"),self.advancedOn and on or off}
     local widths={}
     for i,text in ipairs(texts) do
         local c=labels[i]
@@ -1382,6 +1712,7 @@ function R:UpdateFooter()
         if i%2==0 then w=math.max(width(on),width(off)) else w=width(text) end
         widths[i]=math.ceil(w)+2
         c:SetText(text)
+        rgba(c,i%2==0 and text==on and C.gold or C.muted)
     end
     local x=style and style.rightAnchorOffset or -96
     local colonGap=japanese and 0 or 4
@@ -1451,21 +1782,39 @@ function R:RefreshMiddleList()
 end
 function R:ToggleEffects()
     if not self.open then return end
+    -- L2 switches directly from Champion to active effects, never off.
     self.effectsOn=not self.effectsOn
-    self.championOn=false
+    self.championOn=false; self.passivesOn=false
     self:RefreshMiddleList()
 end
 function R:ToggleChampion()
     if not self.open then return end
     self.championOn=not self.championOn
-    self.effectsOn=false
+    self.effectsOn=false; self.passivesOn=false
+    self:RefreshMiddleList()
+end
+function R:TogglePassives()
+    if not self.open then return end
+    self.passivesOn=not self.passivesOn
+    self.championOn=false; self.effectsOn=false
+    if self.passivesOn and not self.snapshot.passives then
+        self.snapshot.passives=collectPassives()
+    end
     self:RefreshMiddleList()
 end
 function R:ToggleAdvanced()
     if not self.open then return end
-    self.advancedOn=not self.advancedOn
+    -- R2 leaves Champion and enables advanced stats even if already on.
+    -- Outside Champion, preserve the independent right-column toggle.
+    local wasChampion=self.championOn or self.passivesOn
+    self.advancedOn=wasChampion or not self.advancedOn
     self.advOffset=0; self.scrollNext=0
-    self:ResetSelection(); self:Render()
+    if wasChampion then
+        self.championOn=false; self.passivesOn=false
+        self:RefreshMiddleList()
+    else
+        self:ResetSelection(); self:Render()
+    end
 end
 local function wrap(index,delta,count)
     if count<=0 then return nil end
@@ -1573,6 +1922,32 @@ function R:LayerUp(up)
     if not ok then report("専用上入力",err) end
     return true
 end
+-- Consume both edges of Triangle. No latched state survives a lost release;
+-- the scene-local inherited binding bypasses native shortcut-strip dispatch.
+function R:ChampionShortcut(up)
+    if not self.open then return false end
+    if not up then
+        local ok,err=pcall(self.ToggleChampion,self)
+        if not ok then report("チャンピオン入力",err) end
+    end
+    return true
+end
+function R:LayerChampion(up)
+    if not self.open or not self.inputLayerOwned then return false end
+    return self:ChampionShortcut(up)
+end
+function R:PassivesShortcut(up)
+    if not self.open then return false end
+    if not up then
+        local ok,err=pcall(self.TogglePassives,self)
+        if not ok then report("パッシブ入力",err) end
+    end
+    return true
+end
+function R:LayerPassives(up)
+    if not self.open or not self.inputLayerOwned then return false end
+    return self:PassivesShortcut(up)
+end
 -- Uses the game's existing directional input dispatcher; active only while our scene is shown.
 function R:ApplyDirection(key,now)
     if key==0 then self.dirKey=0; return end
@@ -1650,7 +2025,7 @@ function R:Show()
     self:CreateControls()
     local gw,gh=GuiRoot:GetDimensions()
     self.canvas:SetScale(math.min(gw/W,gh/H))
-    self.effectsOn=false; self.championOn=false; self.championPage=1; self.advancedOn=false
+    self.effectsOn=false; self.championOn=false; self.passivesOn=false; self.championPage=1; self.advancedOn=false
     self.listOffset=1; self.previousOffset=1; self.advOffset=0; self.dirKey=0; self.actionKey=0; self.stickKey=0; self.scrollNext=0; self.inputFailed=false
     self:ResetSelection(); self:Capture(); self:MakeMiddleList(self.snapshot)
     self.open=true; self.canvas:SetHidden(false); self:Render()
@@ -1689,10 +2064,11 @@ function R:Install()
     if not ZO_MENU_ENTRIES or not MAIN_MENU_GAMEPAD or not SCENE_MANAGER then return end
     self.keys={
         alignment=KEYBIND_STRIP_ALIGN_LEFT,
-        {name=L("有効な効果","Active Effects"),keybind="UI_SHORTCUT_LEFT_TRIGGER",callback=function() self:ToggleEffects() end},
-        {name=L("高度なスタッツ","Advanced Stats"),keybind="UI_SHORTCUT_RIGHT_TRIGGER",callback=function() self:ToggleAdvanced() end},
-        {name=L("チャンピオン","Champion"),keybind="UI_SHORTCUT_TERTIARY",callback=function() self:ToggleChampion() end},
-        {name=loc(SI_GAMEPAD_BACK_OPTION,L("戻る","Back")),keybind="UI_SHORTCUT_NEGATIVE",callback=function() self:Back() end},
+        {name=loc(SI_GAMEPAD_BACK_OPTION,L("戻る","Back")),keybind="UI_SHORTCUT_NEGATIVE",gamepadOrder=2,callback=function() self:Back() end},
+        {name=L("チャンピオン","Champion"),keybind="UI_SHORTCUT_TERTIARY",gamepadOrder=3,handlesKeyUp=true,callback=function(up) return self:ChampionShortcut(up) end},
+        {name=L("パッシブスキル","Passive Skills"),keybind="UI_SHORTCUT_SECONDARY",gamepadOrder=4,handlesKeyUp=true,callback=function(up) return self:PassivesShortcut(up) end},
+        {name=L("有効な効果","Active Effects"),keybind="UI_SHORTCUT_LEFT_TRIGGER",gamepadOrder=9,callback=function() self:ToggleEffects() end},
+        {name=L("高度なスタッツ","Advanced Stats"),keybind="UI_SHORTCUT_RIGHT_TRIGGER",gamepadOrder=10,callback=function() self:ToggleAdvanced() end},
     }
     self.directionKeys={alignment=KEYBIND_STRIP_ALIGN_LEFT}
     local function direction(action,dx,dy)

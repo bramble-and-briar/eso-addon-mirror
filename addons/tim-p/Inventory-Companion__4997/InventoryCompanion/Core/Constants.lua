@@ -6,11 +6,6 @@ local this = InventoryCompanion
 -- Constants & Magic Number Definitions
 ------------------------------------------------------------------
 this.constants = {
-    -- Item Tracking Modes
-    TRACKING_MODE_SHOW   = 1,
-    TRACKING_MODE_NOTIFY = 2,
-    TRACKING_MODE_MUTE   = 3,
-    
     -- Context Menu & UI
 
     -- Stored as a suffix on rule pattern strings to distinguish exclusions.

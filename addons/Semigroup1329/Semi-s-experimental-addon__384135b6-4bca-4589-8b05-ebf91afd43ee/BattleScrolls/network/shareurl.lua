@@ -91,8 +91,18 @@ end
 
 ---@alias SharePhase "idle"|"building"|"choosing"|"sending"|"done"|"failed"
 
+---What one part's URL carries
+---@class SharePart
+---@field index number Its number as the upload page counts
+---@field count number Parts as the upload page counts them
+---@field shareIndex number|nil Piece of the share in it
+---@field debugIndex number|nil Piece of the debug block in it
+
 ---@class ShareChain
----@field parts string[] What each part's URL carries after the session and language
+---@field result ExportResult
+---@field chunkDataChars number
+---@field parts SharePart[]
+---@field debugCount number Pieces of the debug block in all
 ---@field session string Upload session id
 ---@field lang string Game client language (drives the upload page's texts)
 ---@field nextSeq number Next unfired part (1-based; total+1 once every part has been fired)
@@ -279,10 +289,28 @@ local function newSessionId()
         GetTimeStamp() % UINT32_MODULUS, sessionCounter, table.concat(out))
 end
 
+---Base64 of one piece of a byte string. Coded only when its part is fired: a whole archive at once takes over 10 MB
+---@param bytes string
+---@param index number 1-based
+---@return string
+local function pieceBase64(bytes, index)
+    local pieceBytes = chain.chunkDataChars / 4 * 3
+    return BattleScrolls.export.bytesToBase64(bytes:sub((index - 1) * pieceBytes + 1, index * pieceBytes))
+end
+
 ---@param seq number
 ---@return string
 local function partUrl(seq)
-    return string.format("%s#s=%s&l=%s&%s", BASE_URL, chain.session, chain.lang, chain.parts[seq])
+    local part = chain.parts[seq]
+    local fields = { string.format("%s#s=%s&l=%s&i=%d&n=%d", BASE_URL, chain.session, chain.lang, part.index, part.count) }
+    if part.debugIndex then
+        fields[#fields + 1] = string.format("xi=%d&xn=%d&x=%s", part.debugIndex, chain.debugCount,
+            pieceBase64(chain.result.debugBytes, part.debugIndex))
+    end
+    if part.shareIndex then
+        fields[#fields + 1] = "d=" .. pieceBase64(chain.result.bytes, part.shareIndex)
+    end
+    return table.concat(fields, "&")
 end
 
 ---Counts the in-flight part as sent (or leaves it pending if declined) and
@@ -347,6 +375,8 @@ end
 ---@param isResend boolean
 local function firePart(seq, isResend)
     RequestOpenUnsafeURL(partUrl(seq))
+    -- Coding a part leaves about half a MB of garbage
+    BattleScrolls.gc:RequestGC()
     inFlightSeq = seq
     inFlightIsResend = isResend
     confirmDialogSeen = false
@@ -411,46 +441,38 @@ local function countParts(exportResult, chunkDataChars)
     return shareParts + math.ceil(debugChars / chunkDataChars), shareParts
 end
 
----Splits an export into what the URL of each part carries. The last part always completes the share, so that its
----tab is the one that shows the link. A debug block goes into that part if it fits, else into parts before it:
----those before keep the numbers under which the upload page reports missing ones.
+---Decides what the URL of each part carries. The last part always completes the share, so that its tab is the one
+---that shows the link. A debug block goes into that part if it fits, else into parts before it: those before keep
+---the numbers under which the upload page reports missing ones.
 ---@param exportResult ExportResult
 ---@param chunkDataChars number
----@return string[]
-local function buildParts(exportResult, chunkDataChars)
-    local bytesToBase64 = BattleScrolls.export.bytesToBase64
-    local share, debugBlock = bytesToBase64(exportResult.bytes), bytesToBase64(exportResult.debugBytes or "")
+---@return SharePart[] parts
+---@return number debugCount Pieces of the debug block in all
+local function planParts(exportResult, chunkDataChars)
     local total, shareParts = countParts(exportResult, chunkDataChars)
-    local debugParts = math.max(total - shareParts, #debugBlock > 0 and 1 or 0)
-
-    ---@param index number
-    ---@return string
-    local function debugFields(index)
-        return string.format("xi=%d&xn=%d&x=%s", index, debugParts,
-            debugBlock:sub((index - 1) * chunkDataChars + 1, index * chunkDataChars))
-    end
-
+    local debugParts = total - shareParts
+    local fitsInLast = debugParts == 0 and exportResult.debugBytes ~= nil
+    ---@type SharePart[]
     local parts = {}
-    for i = 1, shareParts do
-        local fields = string.format("i=%d&n=%d&d=%s", i, shareParts,
-            share:sub((i - 1) * chunkDataChars + 1, i * chunkDataChars))
-        if i == shareParts then
-            for j = 1, total - shareParts do
-                parts[#parts + 1] = string.format("i=%d&n=%d&%s", #parts + 1, total, debugFields(j))
-            end
-            if total == shareParts and debugParts > 0 then fields = debugFields(1) .. "&" .. fields end
-        end
-        parts[#parts + 1] = fields
+    for i = 1, shareParts - 1 do
+        parts[i] = { index = i, count = shareParts, shareIndex = i }
     end
-    return parts
+    for i = 1, debugParts do
+        parts[#parts + 1] = { index = #parts + 1, count = total, debugIndex = i }
+    end
+    parts[#parts + 1] = { index = shareParts, count = shareParts, shareIndex = shareParts, debugIndex = fitsInLast and 1 or nil }
+    return parts, fitsInLast and 1 or debugParts
 end
 
 ---@param exportResult ExportResult
 ---@param chunkDataChars number
 local function startChain(exportResult, chunkDataChars)
-    local parts = buildParts(exportResult, chunkDataChars)
+    local parts, debugCount = planParts(exportResult, chunkDataChars)
     chain = {
+        result = exportResult,
+        chunkDataChars = chunkDataChars,
         parts = parts,
+        debugCount = debugCount,
         session = newSessionId(),
         lang = GetCVar("Language.2") or "en",
         nextSeq = 1,

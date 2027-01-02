@@ -1,6 +1,7 @@
 -- runtime DB build
 
 local LFC = LibFurnitureCatalogue
+local FC = FurC
 
 local this = {}
 LFC.Internal.Build = this
@@ -205,19 +206,6 @@ local STORED_FIELDS = {
   blueprint = true,
 }
 
-local function crownOfferSource(offer, bucket)
-  if offer.source ~= nil then
-    assert(offer.source == src.CROWN or offer.source == src.EDITOR, "invalid Crown offer source")
-    assert(
-      not (offer.pack or offer.bundle or offer.crate or offer.houses or offer.note or offer.category),
-      "purchase channel belongs on a direct Crown offer"
-    )
-    return offer.source
-  end
-  return offer.itemPrice ~= nil and bucket or src.CROWN
-end
-this.CrownOfferSource = crownOfferSource
-
 -- partial update or full overwrite
 local function addDatabaseEntry(recipeKey, partial)
   if not (recipeKey and partial and next(partial) ~= nil) then
@@ -269,19 +257,12 @@ local function clear()
 end
 this.Clear = clear
 
-local function log(method, ...)
-  local ok, logger = pcall(LFC.Internal.GetLogger)
-  if ok and logger and type(logger[method]) == "function" then
-    pcall(logger[method], logger, ...)
-  end
-end
-
 local function logDebug(...)
-  log("Debug", ...)
+  LFC.Internal.Log("Debug", ...)
 end
 
 local function logError(...)
-  log("Error", ...)
+  LFC.Internal.Log("Error", ...)
 end
 
 local function setState(value, err)
@@ -307,11 +288,8 @@ end
 local function notify(callback)
   local wasNotifying = lifecycle.notifying
   lifecycle.notifying = true
-  local ok, err = pcall(callback)
+  callback()
   lifecycle.notifying = wasNotifying
-  if not ok then
-    error(err, 0)
-  end
 end
 
 local function parseFurnitureItem(itemLink, override) -- saves to DB, returns recipeArray
@@ -358,295 +336,11 @@ local function parseBlueprint(blueprintLink) -- saves to DB, returns recipeArray
 end
 this.ParseBlueprint = parseBlueprint
 
-local ver = LFC.Internal.Constants.Versioning
-
--- Compatibility: released LibPrice prices items through FurC.MiscItemSources[version][source]
---TODO: Drop this when the switch to api.GetSourceDetails is done
-local legacyMirror = {}
-local splitFiles = {}
-local function addSplitFile(dataFile)
-  if nil ~= dataFile then
-    splitFiles[#splitFiles + 1] = dataFile
-  end
-end
-addSplitFile(FurC.CrownStore)
-addSplitFile(FurC.Justice)
-addSplitFile(FurC.Fishing)
-
-for _, splitData in ipairs(splitFiles) do
-  for versionNumber, versionData in pairs(splitData) do
-    local buckets = FurC.MiscItemSources[versionNumber]
-    if nil == buckets then
-      buckets = {}
-      FurC.MiscItemSources[versionNumber] = buckets
-    end
-    for source, items in pairs(versionData) do
-      local existing = buckets[source]
-      local mirrored, covered = {}, true
-      if nil ~= existing then
-        logDebug("legacy mirror: merging split file into MiscItemSources[%s][%s]", versionNumber, source)
-        for itemId, entry in pairs(existing) do
-          mirrored[itemId] = entry
-        end
-        covered = {}
-      end
-      for itemId, entry in pairs(items) do
-        mirrored[itemId] = entry
-        if covered ~= true then
-          covered[itemId] = true
-        end
-      end
-      buckets[source] = mirrored
-      legacyMirror[mirrored] = covered
-    end
-  end
-end
-
 ---@param blocking? boolean scan inline instead of yielding through LibAsync
 local function scanFromFiles(blocking)
-  lifecycle.task = lifecycle.task or (LibAsync and LibAsync:Create("LibFurnitureCatalogue_ScanDataFiles"))
+  local async = rawget(_G, "LibAsync")
+  lifecycle.task = lifecycle.task or (async and async:Create("LibFurnitureCatalogue_ScanDataFiles"))
   local task = lifecycle.task
-
-  -- Expects [zone][vendor][itemId]
-  local function parseZoneData(zoneName, zoneData, versionNumber, origin)
-    for vendorName, vendorData in pairs(zoneData) do
-      for itemId, row in pairs(vendorData) do
-        if type(itemId) ~= "number" then
-          logDebug("parseZoneData: %s / %s holds non-numeric key %s", zoneName, vendorName, itemId)
-        else
-          local source = origin == src.VENDOR and type(row) == "table" and row.achievement and src.ACHIEVEMENT or origin
-          addDatabaseEntry(itemId, { origin = source, version = versionNumber })
-        end
-      end
-    end
-  end
-
-  local function scanRecipeFile()
-    local recipeArray
-
-    local function makeKeySet(versionData)
-      local keySet = {}
-      for k, v in pairs(versionData) do
-        table.insert(keySet, k)
-      end
-      return keySet
-    end
-
-    local function scanArray(ary, versionNumber, origin)
-      if nil == ary then
-        return
-      end
-
-      for _, recipeId in ipairs(ary) do
-        -- No blueprint means id is not a recipe this client can resolve (PTS vs Live, or invalid/datamine)
-        local itemId, blueprintId = resolveRecipe(recipeId)
-        if nil == blueprintId then
-          logDebug("scanRecipeFile: %s is not a resolvable furniture recipe", recipeId)
-        else
-          local itemLink = getItemLink(itemId)
-          recipeArray = parseFurnitureItem(itemLink) or db[itemId] or parseBlueprint(getItemLink(blueprintId))
-          if nil == recipeArray then
-            logDebug("scanRecipeFile: error for ID %s - %s", recipeId, itemLink)
-          else
-            addDatabaseEntry(itemId, { origin = origin, version = versionNumber, blueprint = blueprintId })
-          end
-        end
-      end
-    end
-
-    for versionNumber, versionData in pairs(FurC.Recipes) do
-      scanArray(versionData, versionNumber, src.CRAFTING)
-    end
-
-    for versionNumber, versionData in pairs(FurC.RolisRecipes) do
-      scanArray(makeKeySet(versionData), versionNumber, src.CRAFTING)
-    end
-
-    for versionNumber, versionData in pairs(FurC.FaustinaRecipes) do
-      scanArray(makeKeySet(versionData), versionNumber, src.CRAFTING)
-    end
-  end
-
-  -- Rows that name their own source
-  -- (writ vendor rows do not, because FurC.Rolis/FurC.Faustina already carry them)
-  local function scanRecipeSources()
-    for recipeId, row in pairs(FurC.RecipeSources) do
-      if type(row) == "table" and nil ~= row.source then
-        local itemId, blueprintId = resolveRecipe(recipeId)
-        if nil == itemId then
-          logDebug("scanRecipeSources: %s is not a resolvable furniture recipe", recipeId)
-        else
-          addDatabaseEntry(itemId, { origin = row.source, version = row.version, blueprint = blueprintId })
-        end
-      end
-    end
-  end
-
-  local function scanRolis()
-    -- Both tables mix furnishings with Master Writ recipes
-    -- We resolve first, otherwise we get item+blueprint (duplicate)
-    local function scanVendorTable(versionData, versionNumber)
-      for id in pairs(versionData) do
-        local itemId, blueprintId = resolveRecipe(id)
-        if nil ~= itemId then
-          addDatabaseEntry(itemId, { origin = src.ROLIS, version = versionNumber, blueprint = blueprintId })
-        end
-      end
-    end
-
-    for versionNumber, versionData in pairs(FurC.Rolis) do
-      scanVendorTable(versionData, versionNumber)
-    end
-    for versionNumber, versionData in pairs(FurC.Faustina) do
-      scanVendorTable(versionData, versionNumber)
-    end
-  end
-
-  local function scanFestivalFiles()
-    for versionNumber, versionData in pairs(FurC.EventItems) do
-      for eventName, eventData in pairs(versionData) do
-        for _, eventItemData in pairs(eventData) do
-          for itemId in pairs(eventItemData) do
-            addDatabaseEntry(itemId, { origin = src.FESTIVAL_DROP, version = versionNumber })
-          end
-        end
-      end
-    end
-  end
-
-  local function scanMiscItemFile()
-    for versionNumber, versionData in pairs(FurC.MiscItemSources) do
-      for origin, originData in pairs(versionData) do
-        local covered = legacyMirror[originData]
-        if covered ~= true then
-          for itemId in pairs(originData) do
-            if not (covered and covered[itemId]) then
-              local itemLink = getItemLink(itemId)
-              if IsItemLinkPlaceableFurniture(itemLink) or GetItemLinkItemType(itemLink) == ITEMTYPE_FURNISHING then
-                addDatabaseEntry(itemId, { origin = origin, version = versionNumber })
-              elseif origin == src.RUMOUR then
-                logDebug("invalid rumour item: %s (%s)", itemId, itemLink)
-              else
-                logDebug("scanMiscItemFile: Error when scanning item ID %s (origin %s)", itemId, origin)
-              end
-            end
-          end
-        end
-      end
-    end
-  end
-
-  local function scanCrownStore()
-    for versionNumber, versionData in pairs(FurC.CrownStore) do
-      for origin, originData in pairs(versionData) do
-        for itemId, row in pairs(originData) do
-          local itemLink = getItemLink(itemId)
-          if IsItemLinkPlaceableFurniture(itemLink) or GetItemLinkItemType(itemLink) == ITEMTYPE_FURNISHING then
-            addDatabaseEntry(itemId, { origin = origin, version = versionNumber })
-            local offers = row[1] ~= nil and row or { row }
-            for _, offer in ipairs(offers) do
-              addDatabaseEntry(itemId, { origin = crownOfferSource(offer, origin) })
-            end
-          else
-            logDebug("scanCrownStore: Error when scanning item ID %s (origin %s)", itemId, origin)
-          end
-        end
-      end
-    end
-  end
-
-  local function scanAntiquities()
-    for versionNumber, versionData in pairs(FurC.Antiquities) do
-      for origin, originData in pairs(versionData) do
-        for itemId in pairs(originData) do
-          local itemLink = getItemLink(itemId)
-          if IsItemLinkPlaceableFurniture(itemLink) or GetItemLinkItemType(itemLink) == ITEMTYPE_FURNISHING then
-            addDatabaseEntry(itemId, { origin = origin, version = versionNumber })
-          else
-            logDebug("scanAntiquities: Error when scanning item ID %s (origin %s)", itemId, origin)
-          end
-        end
-      end
-    end
-  end
-
-  local function scanJustice()
-    for versionNumber, versionData in pairs(FurC.Justice) do
-      for origin, originData in pairs(versionData) do
-        for itemId in pairs(originData) do
-          local itemLink = getItemLink(itemId)
-          if IsItemLinkPlaceableFurniture(itemLink) or GetItemLinkItemType(itemLink) == ITEMTYPE_FURNISHING then
-            addDatabaseEntry(itemId, { origin = origin, version = versionNumber })
-          else
-            logDebug("scanJustice: Error when scanning item ID %s (origin %s)", itemId, origin)
-          end
-        end
-      end
-    end
-  end
-
-  local function scanFishing()
-    for versionNumber, versionData in pairs(FurC.Fishing) do
-      for origin, originData in pairs(versionData) do
-        for itemId in pairs(originData) do
-          local itemLink = getItemLink(itemId)
-          if IsItemLinkPlaceableFurniture(itemLink) or GetItemLinkItemType(itemLink) == ITEMTYPE_FURNISHING then
-            addDatabaseEntry(itemId, { origin = origin, version = versionNumber })
-          else
-            logDebug("scanFishing: Error when scanning item ID %s (origin %s)", itemId, origin)
-          end
-        end
-      end
-    end
-  end
-
-  local function scanVendorFiles()
-    for versionNumber, versionData in pairs(FurC.HomeGoodsFurnisher or {}) do
-      for zoneName, zoneData in pairs(versionData) do
-        parseZoneData(zoneName, zoneData, versionNumber, src.HOME_GOODS)
-      end
-    end
-    for versionNumber, versionData in pairs(FurC.AchievementVendors) do
-      for zoneName, zoneData in pairs(versionData) do
-        parseZoneData(zoneName, zoneData, versionNumber, src.VENDOR)
-      end
-    end
-
-    for versionNumber, vendorData in pairs(FurC.LuxuryFurnisher) do
-      for itemId in pairs(vendorData) do
-        addDatabaseEntry(itemId, { origin = src.LUXURY, version = versionNumber })
-      end
-    end
-
-    for versionNumber, versionData in pairs(FurC.PVP) do
-      for zoneName, zoneData in pairs(versionData) do
-        parseZoneData(zoneName, zoneData, versionNumber, src.PVP)
-      end
-    end
-  end
-
-  local function scanRumours()
-    for versionNumber, items in pairs(FurC.Rumours) do
-      for itemId in pairs(items) do
-        addDatabaseEntry(itemId, { origin = src.RUMOUR, version = versionNumber })
-      end
-    end
-    for _, blueprintId in pairs(FurC.RumourRecipes) do
-      local blueprintLink = getItemLink(blueprintId)
-      local itemLink = GetItemLinkRecipeResultItemLink(blueprintLink, LINK_STYLE_BRACKETS)
-      if #itemLink == 0 then
-        itemLink = blueprintLink
-      end
-      local itemId = getItemId(itemLink)
-      -- derive craftingSkill from blueprint
-      local existing = parseBlueprint(blueprintLink) or parseFurnitureItem(itemLink) or db[itemId]
-      addDatabaseEntry(itemId, {
-        origin = src.RUMOUR,
-        version = (existing and existing.version) or ver.HOMESTEAD,
-        blueprint = (blueprintId ~= itemId) and blueprintId or nil,
-      })
-    end
-  end
 
   local buildStarted = GetGameTimeMilliseconds()
   local function finish()
@@ -664,56 +358,30 @@ local function scanFromFiles(blocking)
     -- a failed build still leaves partial writes behind
     flushDatabaseChange()
     setState(state.FAILED, err)
-    logError("DB build failed: %s", tostring(err))
+    logError("DB build failed: %s", lifecycle.error)
     notify(function()
       publish(apiEvents.SCAN_FAILED, lifecycle.error)
     end)
   end
 
-  local steps = {
-    scanRecipeFile,
-    scanRecipeSources,
-    scanMiscItemFile,
-    scanCrownStore,
-    scanAntiquities,
-    scanJustice,
-    scanFishing,
-    scanVendorFiles,
-    scanRolis,
-    scanFestivalFiles,
-    scanRumours,
-    function()
-      for itemId in pairs(LFC.Internal.IgnoredItems) do
-        addDatabaseEntry(itemId, { origin = src.IGNORED, version = LFC.Internal.Constants.Versioning.NONE })
-      end
-    end,
-    finish,
-  }
-
-  if LFC.Internal.Generated then
-    steps = { LFC.Internal.Generated.Install, finish }
-  end
-
+  local install = LFC.Internal.Generated.Install
   setState(state.BUILDING)
   publish(apiEvents.SCAN_STARTED)
 
   if nil ~= task and not blocking then
-    local chain = task:Call(steps[1])
-    for i = 2, #steps do
-      chain = chain:Then(steps[i])
-    end
-    chain:OnError(function(asyncTask)
+    task:Call(install):Then(finish):OnError(function(asyncTask)
       if lifecycle.current ~= state.READY then
         fail(asyncTask.Error)
       else
+        -- this should never be reached, unless we broke the lifecycle code
         logError("Post-build callback failed: %s", tostring(asyncTask.Error))
       end
     end)
   else
+    -- Protect sync build lifecycle so we don't get stuck during it (like OnError does in LibAsync)
     local ok, err = pcall(function()
-      for _, step in ipairs(steps) do
-        step()
-      end
+      install()
+      finish()
     end)
     if not ok then
       if lifecycle.current ~= state.READY then
@@ -760,10 +428,9 @@ end
 this.RebuildDB = rebuildDB
 
 -- Legacy aliases
-FurC = FurC or {}
-FurC.DBQuery = FurC.DBQuery or {}
-FurC.DBQuery.ResolveRecipe = resolveRecipe
-FurC.Upsert = addDatabaseEntry
-FurC.EnsureDB = ensureDB
-FurC.RescanFiles = rescanFiles
-FurC.RebuildDB = rebuildDB
+FC.DBQuery = FC.DBQuery or {}
+FC.DBQuery.ResolveRecipe = resolveRecipe
+FC.Upsert = addDatabaseEntry
+FC.EnsureDB = ensureDB
+FC.RescanFiles = rescanFiles
+FC.RebuildDB = rebuildDB

@@ -347,6 +347,7 @@ function CMX2.InitNavButtons(rowControl)
 end
 
 local function selectCategory(button)
+	if CMX2.Controller.IsReportOpen() then CMX2.Controller.TooltipExit() end
 	local selectControl = button:GetParent()
 
 	for i = 1, selectControl:GetNumChildren() do
@@ -368,6 +369,7 @@ local function selectCategory(button)
 end
 
 local function selectMainPanel(button)
+	if CMX2.Controller.IsReportOpen() then CMX2.Controller.TooltipExit() end
 	local selectControl = button:GetParent()
 	local category = button.category
 
@@ -927,6 +929,7 @@ function CMX2.UpdateAttackStatsSelector(control)
 end
 
 function CMX2.SelectRightPanel(control)
+	if CMX2.Controller.IsReportOpen() then CMX2.Controller.TooltipExit() end
 	local rightpanel = control.menukey
 	db.FightReport.rightpanel = rightpanel
 

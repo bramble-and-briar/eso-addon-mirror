@@ -4,7 +4,7 @@
 local QOL = FurysQualityOfLife
 local HE = QOL.HE
 local U = HE.UI
-local G = GetString
+local Text = GetString
 local S = QOL.SV
 local Btn, Label = U.Btn, U.Label
 
@@ -43,13 +43,13 @@ function U.makers.how(tab)
     local p = tab.control
     for i, how in ipairs(HOW) do
         local y = (i - 1) * HOW_H
-        local button = Btn(NAME .. "How" .. i, p, G(how[2]), G(SI_FURYSQUALITYOFLIFE_HE_HOW_TIP), function()
+        local button = Btn(NAME .. "How" .. i, p, Text(how[2]), Text(SI_FURYSQUALITYOFLIFE_HE_HOW_TIP), function()
             if how[1] == "strip" then U.SetStrip(true) else U.ShowTab(how[1]) end
         end)
         button:SetAnchor(TOPLEFT, p, TOPLEFT, 0, y)
-        U.WideLabel(NAME .. "HowText" .. i, p, y + 32, T.FONT_SMALL, T.SUB, G(how[3]))
+        U.WideLabel(NAME .. "HowText" .. i, p, y + 32, T.FONT_SMALL, T.SUB, Text(how[3]))
     end
-    local keys = Label(NAME .. "HowKeys", p, T.FONT_SMALL, T.MUTED, G(SI_FURYSQUALITYOFLIFE_HE_HOW_KEYS))
+    local keys = Label(NAME .. "HowKeys", p, T.FONT_SMALL, T.MUTED, Text(SI_FURYSQUALITYOFLIFE_HE_HOW_KEYS))
     keys:SetAnchor(BOTTOMLEFT, p, BOTTOMLEFT, 0, 0)
     keys:SetAnchor(BOTTOMRIGHT, p, BOTTOMRIGHT, 0, 0)
 end
@@ -72,7 +72,7 @@ function U.ShowTab(key)
     if key == "layout" or key == "copies" then U.bagsStale = true end
     U.win.current = key
     S().heTab = key
-    U.win.about:SetText(G(U.win.tabs[key].about))
+    U.win.about:SetText(Text(U.win.tabs[key].about))
     for _, t in ipairs(TABS) do
         U.win.tabs[t.key].control:SetHidden(t.key ~= key)
         QOL.Theme.TabActive(U.win.tabs[t.key].button, t.key == key)
@@ -92,7 +92,7 @@ local function MakeFrame()
     close:SetHandler("OnClicked", U.Close)
     T.CloseTip(close)
     T.Window(top)
-    T.SetTitle(top, G(SI_FURYSQUALITYOFLIFE_HE_TITLE), QOL.version)
+    T.SetTitle(top, Text(SI_FURYSQUALITYOFLIFE_HE_TITLE), QOL.version)
     T.NotMain(top)
     T.TitleIcons(top, close)
     return top
@@ -109,7 +109,7 @@ end
 -- A tab's button, right of the last one, and its empty page
 local function MakeTab(t, bar, top, last)
     local button = QOL.Theme.Tab(NAME .. "Tab" .. t.key, bar, { OnClicked = function() U.ShowTab(t.key) end })
-    button:SetText(G(t.name))
+    button:SetText(Text(t.name))
     if last then
         button:SetAnchor(LEFT, last, RIGHT, TAB_GAP, 0)
     else
@@ -149,19 +149,19 @@ local function MakeBottom(top)
     U.win.status = Label(NAME .. "Status", top, T.FONT_BODY, T.WARN)
     U.win.status:SetAnchor(BOTTOMLEFT, top, BOTTOMLEFT, 20, -56)
     U.win.status:SetAnchor(BOTTOMRIGHT, top, BOTTOMRIGHT, -20, -56)
-    U.win.undo = Btn(NAME .. "Undo", top, G(SI_FURYSQUALITYOFLIFE_HE_UNDO), G(SI_FURYSQUALITYOFLIFE_HE_UNDO_TIP), U.Undo)
-    U.win.redo = Btn(NAME .. "Redo", top, G(SI_FURYSQUALITYOFLIFE_HE_REDO), G(SI_FURYSQUALITYOFLIFE_HE_REDO_TIP), function()
-        if not HE.Redo(U.Done) then U.Status(G(SI_FURYSQUALITYOFLIFE_HE_NOTHING)) end
+    U.win.undo = Btn(NAME .. "Undo", top, Text(SI_FURYSQUALITYOFLIFE_HE_UNDO), Text(SI_FURYSQUALITYOFLIFE_HE_UNDO_TIP), U.Undo)
+    U.win.redo = Btn(NAME .. "Redo", top, Text(SI_FURYSQUALITYOFLIFE_HE_REDO), Text(SI_FURYSQUALITYOFLIFE_HE_REDO_TIP), function()
+        if not HE.Redo(U.Done) then U.Status(Text(SI_FURYSQUALITYOFLIFE_HE_NOTHING)) end
     end)
-    U.win.stop = Btn(NAME .. "Stop", top, G(SI_FURYSQUALITYOFLIFE_HE_STOP), G(SI_FURYSQUALITYOFLIFE_HE_STOP_TIP), function()
+    U.win.stop = Btn(NAME .. "Stop", top, Text(SI_FURYSQUALITYOFLIFE_HE_STOP), Text(SI_FURYSQUALITYOFLIFE_HE_STOP_TIP), function()
         HE.Stop()
-        U.Status(G(SI_FURYSQUALITYOFLIFE_HE_STOPPED))
+        U.Status(Text(SI_FURYSQUALITYOFLIFE_HE_STOPPED))
     end)
     U.win.undo:SetAnchor(BOTTOMLEFT, top, BOTTOMLEFT, 20, -16)
     U.win.redo:SetAnchor(LEFT, U.win.undo, RIGHT, 8, 0)
     U.win.stop:SetAnchor(LEFT, U.win.redo, RIGHT, 8, 0)
     U.win.stop:SetHidden(true)
-    U.win.small = Btn(NAME .. "Small", top, G(SI_FURYSQUALITYOFLIFE_HE_SMALL), G(SI_FURYSQUALITYOFLIFE_HE_SMALL_TIP),
+    U.win.small = Btn(NAME .. "Small", top, Text(SI_FURYSQUALITYOFLIFE_HE_SMALL), Text(SI_FURYSQUALITYOFLIFE_HE_SMALL_TIP),
         function() U.SetStrip(true) end)
     U.win.small:SetAnchor(BOTTOMRIGHT, top, BOTTOMRIGHT, -20, -16)
 end

@@ -4,8 +4,8 @@
 -- Composing a sentence is the consumer's - the add-on writes what a player reads, and the
 -- library's own rudimentary line is assembled from records in Query.lua.
 
-FurC = FurC or {}
 local LFC = LibFurnitureCatalogue
+local FC = FurC
 
 local this = {}
 LFC.Internal.Format = this
@@ -168,7 +168,7 @@ function this.GetItemName(itemId, fmt)
 end
 
 -- Legacy aliasses for Internal.lua
-FurC.Utils = FurC.Utils or {}
+FC.Utils = FC.Utils or {}
 for k, v in pairs(this) do
-  FurC.Utils[k] = v
+  FC.Utils[k] = v
 end

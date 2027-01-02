@@ -1,5 +1,56 @@
 # Fury's Healer Toolset changelog
 
+## 2027.01.01.02
+- "What each part does" and the Learn tab now send you to Battle HUD (/fheal hud) for the boxes, their lines and the Group buffs columns, and say that a step offers to turn its boxes on. They still described the old settings page.
+- The settings page's first line says that Battle HUD has every box.
+- Removed texts of two guide steps that are no longer shown. A reload of the UI is enough.
+
+## 2027.01.01.01
+- **Restart the game once after this update** (a reload of the UI is not enough): the addon has new files, and the game only finds new files at a start.
+- Tidied up the code: long files and functions are split by job. Nothing you see or do changes.
+
+## 2026.12.30.07
+- **Start here: opening a fight by itself is no longer suggested**, and the Starting out kit no longer turns it on. The switch "Open the fight when it ends" is still there, and if you have it on it stays on.
+- **Start here: new step "Share with your group"**, with the reasons why sharing your fight numbers is good. The switch is suggested and stays off until you click it.
+- Needs LibFury 2026.12.30.10.
+
+## 2026.12.30.06
+- **A drawn Qualification Card**, the same one the Tank Toolset has: the crest with your level, three big numbers (casts per minute, your heal over time, lowest resource), what you kept up with a bar for each, the ladder of levels and the verify code. It is made for a screenshot. Cards you already have show this way too.
+- **Page 2** holds what the old card listed (every line with its check mark, healing, early recasts, what to work on) and then the test fight in full. "Page 1" brings the card back.
+- No number and no pass mark changed.
+- Needs LibFury 2026.12.30.08.
+
+## 2026.12.30.05
+- **One color rule for how long something was up**, the same on every page of the Tank, Healer and DPS Toolset: green from 90% of the time, yellow from 70%, red under that.
+- Fights tab: green used to start at 80% and nothing was red. "What to fix" lists the same things as before. The Healer test keeps its own pass marks.
+- **More facts** on the Fights tab are rows now: a name and a number, and the full sentence when you point at the row. No number changed.
+- Needs LibFury 2026.12.30.06.
+
+## 2026.12.30.04
+- **Healer test: results so far.** Stop the test, or fail it, and the Test tab shows your casts per minute, lowest resource, heal over time and each effect with its percent, and the level those numbers would give. A test that ends early still gives no card.
+- Needs LibFury 2026.12.30.05.
+
+## 2026.12.30.03
+- **Same look as the Tank and DPS Toolset.** The Fights tab and the Setup check tab show rows with columns instead of sentences. Point at a row for the full sentence. No number changed.
+- A fight now comes in the same order in all three toolsets: What to fix, Your numbers, What you kept up, the graph, Deaths, Resources, Your skills, then the healer's own parts. "Your casting" is "Your numbers" and "Healing by skill" is "Your skills". The parts you ticked stay ticked.
+- Setup check uses the same check mark as the rest of the window.
+- Learn: where each goal is shown is a small line under it. "What each part does": headings without numbers, and a Video tutorial button at the top.
+- Settings: the heading over the player names is "Show players as", as in Tank Toolset.
+- Size: 27 new short texts in each language file for the rows and headings. Nothing new is read from the game.
+- Needs LibFury 2026.12.30.04.
+
+## 2026.12.30.02
+- **Healer test**: Lucent Echoes (Perfected too) now counts, for the time you are above 50% health. It helps your group but never you, so there is no buff on you and the test had it at 0%. At 50% health or less it only protects you, so that time does not count.
+- When you wear it on one bar only, it counts while you hold that bar. "What you keep up" and your kept fights show it the same way.
+- The Test tab says so when you wear it. English game text only.
+- Needs LibFury 2026.12.30.02.
+
+## 2026.12.30.01
+- **Healer test**: a buff that only you get no longer counts. A skill could get credit for one when it also helps the group in another way, such as Minor Mending from Healthy Offering, or when another skill on your bars or a set you wear gives the same buff to the group, such as Major Protection from Revealing Flare.
+- When you use both, one for the group and one for you alone, the buff counts from each cast of the group skill, for as long as that skill lasts.
+- What you keep up and your kept fights show the same as before. Cards you already earned stay as they are.
+- Needs LibFury 2026.12.30.01.
+
 ## 2026.12.28.01
 - Fixed: "What you kept up" in a kept fight read a little low, because the few seconds after combat ended were counted as part of the fight.
 - Fixed: with fights kept and no box shown, a kept fight had no charges part. It has it now.

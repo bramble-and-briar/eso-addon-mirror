@@ -174,6 +174,13 @@ local function AddWhatToCopy(controls, sv)
         setFunc = function(v) sv.what.addons = v; AS.RefreshWindow() end,
     }
     controls[#controls + 1] = {
+        type = "checkbox", name = GetString(SI_FURYSACCOUNTSYNC_GUILD_LIST),
+        tooltip = GetString(SI_FURYSACCOUNTSYNC_GUILD_LIST_TIP),
+        disabled = function() return not sv.what.addons or not AS.IsPicked("FuryGMT_SV") end,
+        getFunc = function() return sv.what.guildList end,
+        setFunc = function(v) sv.what.guildList = v; AS.RefreshWindow() end,
+    }
+    controls[#controls + 1] = {
         type = "checkbox", name = GetString(SI_FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND),
         tooltip = GetString(SI_FURYSACCOUNTSYNC_WHERE_THE_BASE_GAME_S_CHAT),
         getFunc = function() return sv.what.layout end,
@@ -357,6 +364,16 @@ local function AddHelp(controls)
     }
 end
 
+local function AddProfiles(controls)
+    AddAll(controls, {
+        { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_P_TITLE), tip = GetString(SI_FURYSACCOUNTSYNC_P_WHAT_IT_DOES),
+            state = function() return AS.ProfileHere() ~= nil end },
+        { type = "description", text = GetString(SI_FURYSACCOUNTSYNC_P_SYNC_WAITS) },
+        { type = "button", name = GetString(SI_FURYSACCOUNTSYNC_P_OPEN), tooltip = GetString(SI_FURYSACCOUNTSYNC_P_WHAT_IT_DOES),
+          func = function() AS.ShowTab("profiles") end },
+    })
+end
+
 function AS.InitSettings()
     local LAM = LibAddonMenu2
     local sv = AS.SV()
@@ -383,6 +400,7 @@ function AS.InitSettings()
     AddUndo(controls)
     AddOtherAddons(controls, sv)
     AddBuilds(controls, sv)
+    AddProfiles(controls)
     AddHelp(controls)
 
     for _, o in ipairs(AS.Theme.ChatOptions()) do controls[#controls + 1] = o end   -- Chat messages

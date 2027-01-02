@@ -9,13 +9,8 @@ DT.WALK = DT.Walk.Guide({
     will = { SI_FURYSDPSTOOLSET_SH1_2_1, SI_LIBFURY_ROLE_PICK_BOXES, SI_LIBFURY_ROLE_SAVE_FIGHTS, SI_FURYSDPSTOOLSET_SH1_2_4 },
     where = SI_FURYSDPSTOOLSET_SH2_TITLE,
     whereMore = { { "heavyBuild", SI_FURYSDPSTOOLSET_SH2_3 } },
-    act = { title = SI_FURYSDPSTOOLSET_SH3_TITLE, boxes = { "rhythm", "keep", "alerts" } },
-    glance = {
-        idea = SI_LIBFURY_ROLE_SH4_IDEA,
-        boxes = { "live", "deb", "sets", "trk" },
-        others = SI_FURYSDPSTOOLSET_SH4_MORE,
-    },
     fightsHint = SI_FURYSDPSTOOLSET_SH5_4,
+    fightsKnow = SI_FURYSDPSTOOLSET_SH5_KNOW,
     test = {
         title = SI_FURYSDPSTOOLSET_SH6_TITLE,
         idea = SI_FURYSDPSTOOLSET_SH6_IDEA,

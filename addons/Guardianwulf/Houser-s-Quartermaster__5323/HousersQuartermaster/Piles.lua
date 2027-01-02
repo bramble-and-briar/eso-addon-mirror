@@ -599,4 +599,5 @@ function P.Start()
             HQ.Circle.Refresh()
         end)
     end)
+    EVENT_MANAGER:AddFilterForEvent(EV, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
 end

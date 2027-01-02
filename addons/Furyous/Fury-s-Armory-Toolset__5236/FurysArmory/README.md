@@ -2,8 +2,6 @@
 
 # Fury's Armory Toolset
 
-**AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game on my own characters before it goes up, and I maintain it.
-
 <!-- md-only -->
 **More builds than the armory has slots.**
 
@@ -43,7 +41,7 @@ The addon is made for keyboard and mouse. It is not built or tested for gamepad 
 Start here is a short guide with the addon's real switches in it. What you set in the guide is really set. It has 7 steps and takes about 2 minutes.
 
 - It opens when you type `/farmory` while Fury's Armory Toolset is off.
-- **Back**, **Next** and **Skip** are at the bottom. **Skip** goes to the last step. Click a dot to jump to any step.
+- **Back**, **Next** and **Skip** are at the bottom. **Skip** closes the guide for good, the X closes it for now. Click a dot to jump to any step.
 - Nothing turns on by itself. A switch marked **(suggested)** is one most players want. It still waits for your click.
 - The first and the last step have a button for the intro video.
 - The last step shows what is on and what is off.

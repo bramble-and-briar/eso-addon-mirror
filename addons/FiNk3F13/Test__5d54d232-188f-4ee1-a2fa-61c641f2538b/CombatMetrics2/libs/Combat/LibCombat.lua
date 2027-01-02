@@ -1251,29 +1251,38 @@ end
 local function GetCurrentSkillBars()
 	local skillBars = data.skillBars
 	local scribedSkills = data.scribedSkills
-	local bar = data.bar
+	local active = GetActiveHotbarCategory()
+	local function readBar(hotbarCategory)
+		local bar = hotbarCategory + 1
+		local currentbar = {}
+		skillBars[bar] = currentbar
+		for i = 1, 8 do
+			local id, scribedAbilityId = GetSlottedAbilityId(i, hotbarCategory)
+			currentbar[i] = id or 0
+			if id and id > 0 then
+				local reducedslot = (bar - 1) * 10 + i
+				local conversion = abilityConversions[id]
+				local convertedId = conversion and conversion[1] or id
 
-	skillBars[bar] = {}
-	local currentbar = skillBars[bar]
-	local hotbarCategory = GetActiveHotbarCategory()
+				IdToReducedSlot[convertedId] = reducedslot
 
-	for i = 1, 8 do
-		local id, scribedAbilityId = GetSlottedAbilityId(i, hotbarCategory)
-		currentbar[i] = id
-		local reducedslot = (bar - 1) * 10 + i
-		local conversion = abilityConversions[id]
-		local convertedId = conversion and conversion[1] or id
-
-		IdToReducedSlot[convertedId] = reducedslot
-
-		if conversion and conversion[3] then
-			IdToReducedSlot[conversion[3]] = reducedslot
-		end
-		if scribedAbilityId and scribedSkills[id] == nil then
-			scribedSkills[id] = { GetCraftedAbilityActiveScriptIds(scribedAbilityId) }
-			Log("debug", LOG_LEVEL_DEBUG, "ScribedSkill: ", scribedAbilityId, unpack(scribedSkills[id]))
+				if conversion and conversion[3] then
+					IdToReducedSlot[conversion[3]] = reducedslot
+				end
+				if scribedAbilityId and scribedSkills[id] == nil then
+					scribedSkills[id] = { GetCraftedAbilityActiveScriptIds(scribedAbilityId) }
+					Log("debug", LOG_LEVEL_DEBUG, "ScribedSkill: ", scribedAbilityId, unpack(scribedSkills[id]))
+				end
+			end
 		end
 	end
+
+	-- Capture both loadouts even if no swap event arrives. Shared skills
+	-- must resolve to the active slot, so populate that mapping last.
+	IdToReducedSlot = {}
+	if active ~= HOTBAR_CATEGORY_PRIMARY then readBar(HOTBAR_CATEGORY_PRIMARY) end
+	if active ~= HOTBAR_CATEGORY_BACKUP then readBar(HOTBAR_CATEGORY_BACKUP) end
+	readBar(active)
 	UpdateSlotSkillEvents()
 end
 
@@ -1529,6 +1538,7 @@ function FightHandler:PrepareFight()
 
 		self.prepared = true
 
+		data.bar = GetActiveHotbarCategory() + 1
 		self.startBar = data.bar
 
 		data.stats = {}
@@ -4229,6 +4239,8 @@ local function onSlotUsed(_, slot)
 		return
 	end
 
+	-- A slot can fire before the full action bar update on a swap.
+	onWeaponSwap()
 	local timems = GetGameTimeMilliseconds()
 	local abilityId = GetSlottedAbilityId(slot)
 

@@ -509,10 +509,11 @@ function ZP.RefreshOverlay()
     for i, s in ipairs(shapes) do
         EnsurePiece(i, parent)
         local r, g, b = unpack(s.color)
+        local complete = s.percent >= 100
 
         pieces[i]:SetTexture(s.texture)
         pieces[i]:SetColor(r, g, b, ZP.tintAlpha)
-        pieces[i]:SetHidden(ZP.tintAlpha <= 0)
+        pieces[i]:SetHidden(ZP.tintAlpha <= 0 or (complete and ZP.sv.hideCompleteTint == true))
 
         labels[i].zpKey = s.posKey
         labels[i]:SetFont(ZP.labelFont)
@@ -523,7 +524,7 @@ function ZP.RefreshOverlay()
         labels[i]:SetDimensions(tw + 2, th)
         labels[i]:SetMouseEnabled(ZP.editMode)
 
-        local showLabel = ZP.showLabels or ZP.editMode
+        local showLabel = (ZP.showLabels and not (complete and ZP.sv.hideCompleteLabels == true)) or ZP.editMode
         labels[i]:SetHidden(not showLabel)
         backs[i]:SetHidden(not showLabel)
     end

@@ -1,0 +1,9 @@
+<Bindings>
+  <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+    <Category name="Aries Housing Assistant">
+      <Action name="_AHA__MAIN_MENU__TOGGLE_MENU">
+        <Down>AriesHousingAssistant.GUI.ToggleMainWindow()</Down>
+      </Action>
+    </Category>
+  </Layer>
+</Bindings>

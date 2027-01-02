@@ -1,0 +1,49 @@
+Core and forecast: 113 assertions passed
+Mock ESO integration: 1527 assertions passed
+Material retrieval: 1104 assertions passed
+Group, fishing, and TTC sale value: 175 assertions passed
+Rolling windows and activity classification: 129 assertions passed
+Optional Addons info panel: 52 assertions passed
+Calendar history: 51 assertions passed
+Syntax OK: Activity.lua
+Syntax OK: Catalog.lua
+Syntax OK: Core.lua
+Syntax OK: Dashboard.lua
+Syntax OK: Forecast.lua
+Syntax OK: History.lua
+Syntax OK: Main.lua
+Syntax OK: Menu.lua
+Syntax OK: Retrieval.lua
+Syntax OK: Value.lua
+
+FarmForecast 0.9.21-alpha: native-only group tracking
+Total: 3,151 offline assertions across seven suites. All 10 runtime Lua
+files passed syntax checks with Lua 5.4. These are mock/offline tests, not
+live ESO client verification.
+
+Changes since 0.9.20-alpha:
+- Removed the optional communications library manifest entry, dedicated
+  messaging module, protocol declaration, registration, packet sending and
+  receiving, polling and lifecycle callbacks. No new peer broadcasts occur.
+- Native group receipt capture uses ordinary ESO loot events and validates
+  participants against the current roster. Repeated receipts accumulate;
+  stranger, self-as-remote, invalid-quantity and paused-session events are
+  rejected. Mock group join/leave/update, reload, finish and history checks pass.
+- Test with a communication-library tripwire: any attempted field access
+  raises an error. All native integration assertions pass across live-event
+  simulation, periodic updates, pause/reload and session transitions.
+- Legacy source-tagged saved journals remain readable; historical reconciliation
+  tests continue to pass. Old settings are retired without deleting saved history.
+- Unknown remote fishing rewards may appear in Group Farming; native loot
+  availability depends on the game. Unknown exact item variants remain unpriced.
+- Removed peer-report status indicators and updated setup instructions.
+- Remaining optional integrations are TTC and LibAddonMenu-2.0. No library
+  is bundled. Existing bulk material retrieval code is unchanged; its full
+  offline regression suite passes.
+
+Live acceptance remains outstanding: test current ESO API compatibility,
+actual group loot receipts and attribution, dashboard and input controls,
+TTC values, party chat drafts, and Craft Bag/personal Bank retrieval
+(including 500+500, partial stacks, interruption and reconciliation).
+Offline tests cannot establish official ESOUI/ZOS approval or prove live
+retrieval behavior.

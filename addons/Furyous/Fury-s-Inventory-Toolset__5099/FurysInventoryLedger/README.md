@@ -2,8 +2,6 @@
 
 Formerly Fury's Inventory Ledger. Its folder in AddOns is still `FurysInventoryLedger`.
 
-**AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game on my own characters before it goes up, and I maintain it.
-
 <!-- md-only -->
 **Every item you own, in one list.**
 <!-- /md-only -->
@@ -39,7 +37,7 @@ That's all. From now on the list keeps itself up to date while you play.
 Start here is a short guide with the addon's real switches in it. What you set in the guide is really set. It has 6 steps and takes about 2 minutes.
 
 - It opens by itself the first time you open the summary.
-- **Back**, **Next** and **Skip** are at the bottom. **Skip** goes to the last step. Click a dot to jump to any step.
+- **Back**, **Next** and **Skip** are at the bottom. **Skip** closes the guide for good, the X closes it for now. Click a dot to jump to any step.
 - Nothing turns on by itself. The item tooltip line is tagged **(suggested)** as a good first try, but it stays off until you click it.
 - The last step shows what is on and what is off.
 - The first and the last step have a button for the intro video.

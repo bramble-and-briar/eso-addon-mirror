@@ -9,7 +9,7 @@
 -- Besides, a row of tiles shows the cooldowns of the skill slots the player picked (Skills.lua), and while the
 -- player is crowd controlled or slowed a blue face with a bar of the time left is on the screen (CcFace.lua), both
 -- in both designs; so are rows of crystals that light up with Molten Whip's Seething Fury and Bound Armaments'
--- stacks (Crystals.lua).
+-- stacks (Crystals.lua), and a tile that counts down to the explosion of the player's curse (Curse.lua).
 --
 -- ---------------------------------------------------------------------------------------
 -- WHERE THE INFORMATION COMES FROM
@@ -55,7 +55,7 @@ PBS_COMBAT_ASSISTANT = {
 	baseTitle = "PB’s Combat Assistant",
 	chatName = "PB’s Combat Assistant",
 	author = "PinkBanther",
-	version = "0.10.1",
+	version = "0.11.0",
 	slash = "/pbca",
 	aliasSlash = "/pbember", -- the command from when the add-on was called PB's Ember
 	savedVar = "PBsCombatAssistant_Data",
@@ -91,6 +91,9 @@ PBS_COMBAT_ASSISTANT = {
 		boundSize = { 50, 200 },
 		boundX = { -900, 900 },
 		boundY = { -500, 500 },
+		curseSize = { 50, 200 },
+		curseX = { -900, 900 },
+		curseY = { -500, 500 },
 	},
 	defaults = {
 		enabled = true,
@@ -152,6 +155,11 @@ PBS_COMBAT_ASSISTANT = {
 		boundSize = 100,
 		boundX = 0,
 		boundY = 215, -- below Seething Fury's row, so both fit (a subclassed character can have both)
+		-- the seconds to the explosion of the player's curse, both designs (Curse.lua)
+		curse = true,
+		curseSize = 100, -- percent
+		curseX = 200, -- right of the reticle, clear of the crystals and the crowd-control face
+		curseY = 50,
 	},
 }
 local A = PBS_COMBAT_ASSISTANT
@@ -341,7 +349,7 @@ end
 -- Whatever is in the saved file (an older version, a hand edit) is brought back into range.
 function A:Sanitize()
 	local sv, defaults = self.sv, self.defaults
-	for _, key in ipairs({ "enabled", "major", "minor", "brutal", "hp", "combatOnly", "bubble", "sound", "preview", "rotFlip", "tileSound", "cc", "ccFace", "ccSlow", "danger", "fury", "furyEmpty", "bound", "boundEmpty" }) do
+	for _, key in ipairs({ "enabled", "major", "minor", "brutal", "hp", "combatOnly", "bubble", "sound", "preview", "rotFlip", "tileSound", "cc", "ccFace", "ccSlow", "danger", "fury", "furyEmpty", "bound", "boundEmpty", "curse" }) do
 		if type(sv[key]) ~= "boolean" then
 			sv[key] = defaults[key]
 		end

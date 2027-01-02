@@ -1,8 +1,8 @@
 ## Title: Houser's Quartermaster
 ## Description: An in-character quartermaster who sorts and stacks your furnishings across chests, bank, vault and guild bank, and remembers what you own when you shop.
 ## Author: Guardianwulf & Claude
-## Version: 1.1.1
-## AddOnVersion: 123
+## Version: 1.1.2
+## AddOnVersion: 125
 ## APIVersion: 101051
 ## SavedVariables: HousersQuartermaster_SV
 

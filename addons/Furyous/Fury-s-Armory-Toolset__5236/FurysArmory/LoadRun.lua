@@ -4,8 +4,8 @@ local A = FurysArmory
 local I = A.loadInner
 local Note, WaitOver, Touch, Unlisten, DoChampion = I.Note, I.WaitOver, I.Touch, I.Unlisten, I.DoChampion
 
--- Champion bar first (free, instant), then skills, then gear while the game's respec cooldown runs,
--- then attributes once it is over
+-- Champion bar first (free, the load does not wait for it), then skills, then gear while the game's
+-- respec cooldown runs, then attributes once it is over
 local STEPS = { "champion", "skills", "gear", "attributes", "role" }
 
 -- Running the steps
@@ -117,6 +117,21 @@ local function Finish()
     A.RefreshBankSide()
 end
 
+-- After the last step: once the game answered everything, slots it did not take are set once more
+-- (the ultimate slot is locked until Cryptcanon Vestments are off).
+local function Last()
+    if not I.Settled(Last) then return end
+    local j = I.job
+    if j.barsAt and not j.barsAgain and not A.BarsMatch(j.target, A.Capture()) then
+        j.barsAgain = true
+        I.AssignBars(j.target)
+        j.barsAt = GetGameTimeMilliseconds()
+        I.Settled(Last)
+        return
+    end
+    Finish()
+end
+
 function I.Next()
     if not I.job then return end
     Touch()
@@ -129,8 +144,7 @@ function I.Next()
         I.job.steps[#I.job.steps + 1] = "skills"
         name = "skills"
     end
-    if not name then Finish() return end
-    DO[name]()
+    if name then DO[name]() else Last() end
 end
 
 function A.IsLoading() return I.job ~= nil end
@@ -190,12 +204,12 @@ function A.Load(id, skip, startGear)
     -- A variation's gear sets go on over its saved gear
     if id ~= "undo" then target = A.VarSnap(A.Var(id)) end
     c.undo = { snap = A.Capture(), at = os.time(), from = c.current }
-    -- At an open bank or chest the gear goes first. The skill respec opens the Skills window, which
-    -- closes the bank, and the pieces in it would have been left waiting.
+    -- At an open bank or chest the gear goes before the skills. The skill respec opens the Skills
+    -- window, which closes the bank, and the pieces in it would have been left waiting.
     local steps = {}   -- a copy: a load reorders its own list, never the shared one
     for i, step in ipairs(STEPS) do steps[i] = step end
     if A.StorageOn() and #A.OpenBags() > 0 then
-        steps = { "gear", "champion", "skills", "attributes", "role" }
+        steps = { "champion", "gear", "skills", "attributes", "role" }
     end
     -- A build from Account Sync saved no attributes: yours stay as they are
     if target.noAttr then

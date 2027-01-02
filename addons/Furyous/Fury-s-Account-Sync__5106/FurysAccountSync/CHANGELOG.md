@@ -1,5 +1,41 @@
 # Changelog
 
+## 2027.01.01.02
+- Start here, last step: "One more thing to explore" now tells you about settings profiles and where to find them. It named the three switches that step 2 already shows.
+- A reload of the UI is enough.
+
+## 2027.01.01.01
+- **New switch: copy Guild Toolset's "Guilds to get alerts from", or keep it per account.** It is under 3. What to copy and starts turned off: each account keeps its own ticks, the same for all its characters, as it has been since 2026.12.27.03. Turned on, your other accounts get your main's list. Undo puts an account's own list back.
+- If an older version replaced the list on one of your accounts, tick the guilds there once more; they stay now.
+- A reload of the UI is enough.
+
+## 2026.12.30.01
+- **Window spots in a profile now include the chat windows and Loot History of Fury's Quality of Life.** They move at once, without a reload. That addon keeps one spot for the whole PC, so they move for every account until you go back to normal. Needs Fury's Quality of Life 2026.12.30.02.
+- A reload of the UI is enough.
+
+## 2026.12.29.07
+- While a character is on a profile, your other characters say so in chat at login, if they would have saved or copied something. So a forgotten profile no longer pauses syncing without a word.
+- How it works and the README now say to play in one game window while a profile is on. A second window that was open before the switch can overwrite your saved normal setup.
+- A reload of the UI is enough.
+
+## 2026.12.29.06
+- **Saving a profile now switches you to it.** Type a name and press "Save and switch to it". How things were at that moment stays your normal setup. Then change what you like and press Update.
+- Update names the profile in its question, so it is clear what you save over. Saving under a name that exists already asks the same.
+- The compare list says "Normal spot" and "Moved" for a window that sits elsewhere.
+- A reload of the UI is enough.
+
+## 2026.12.29.05
+- Fixed: with a chat addon that remembers the chat window's place, the chat window went back to its old spot after a profile switch or a copy of the window spots. A reload of the UI is enough.
+
+## 2026.12.29.04
+- **New: settings profiles.** The /fas window has a second tab, Profiles. Save the game's own settings under a name, such as Recording, and switch the character you are on between them. You tick what a profile holds: game settings, keybinds, chat look, window spots and sound. "Back to normal" puts back exactly what the character had before the first switch.
+- While a profile is on, no snapshot is taken and nothing is copied on any account on this PC, so a profile never ends up on your other characters.
+- The tab lists what is different between two profiles, and marks the settings the game keeps once for the whole PC.
+- New commands: /fas profile NAME and /fas normal.
+- Not in it yet: the Video page.
+- New files, so the game has to be restarted once. A reload of the UI is not enough.
+- Size: the Profiles tab and its texts are new.
+
 ## 2026.12.29.03
 - **Start here now covers one account with several characters.** Step 2 has the three switches that give every character on the main account the same game settings, keybinds, and chat and meter spots. They were only in settings, so new players missed them and had to log in again. Step 1 says the addon works for one account as well as several. Thanks to the guild member who reported it. A reload of the UI is enough.
 

@@ -1,13 +1,10 @@
 -- DB constants: item-source/version enums + source ranking, NPC/location/event name tables
 
-FurC = FurC or {}
-
 local LFC = LibFurnitureCatalogue
 
 --- Collection of some variables for easier access. Not intended as an API. Some values are constants, while others are generated from string localisation and may change between play sessions or game patches.
 local this = {}
 LFC.Internal.Constants = this
-FurC.Constants = this -- TODO: move alias to LFC.Internal
 
 local getZoneStr = GetZoneNameById
 local getCrateStr = GetCrownCrateName
@@ -18,8 +15,11 @@ local function getStr(id)
   return GetString(id)
 end
 
---- Monster Social Classes are the game's strings, not ours (missing one renders empty)
+--- Monster Social Classes are the game's strings, not ours (a missing one shows its raw name, so it gets reported)
 local function getNpcClassStr(id)
+  if type(id) == "string" then
+    return id
+  end
   return (id and sFormat("<<1>>", GetString(id))) or ""
 end
 
@@ -119,7 +119,7 @@ for name, value in pairs(this.ItemSources) do
   this.SourceNames[value] = name
 end
 
----@alias FurCItemSource integer # FurC.Constants.ItemSources values
+---@alias FurCItemSource integer # Source type ID returned by LibFurnitureCatalogue.API.GetSourceTypes()
 
 -- Ranking for multi-source
 do
@@ -214,7 +214,7 @@ do
 end
 
 -- Symbol -> one metadata field of a vocabulary the webinterface can extend. A hand-kept copy here missed every value added there.
-local generated = assert(LFCGeneratedConstants)
+local generated = assert(LFC.Internal.GeneratedConstants)
 local function fromVocabulary(key, field)
   local out = {}
   for name, ordinal in pairs(generated.ids[key]) do
@@ -338,7 +338,7 @@ local SOCIAL_CLASS_STRINGS = {
 
 this.NpcClassIds = {}
 for key, stringId in pairs(SOCIAL_CLASS_STRINGS) do
-  this.NpcClassIds[key] = _G[stringId]
+  this.NpcClassIds[key] = rawget(_G, stringId) or stringId -- in case those get patched out
 end
 
 -- Groups of enemies, rendered plural
@@ -347,9 +347,7 @@ this.NpcGroupIds = stringsOf("npc_groups")
 this.NPC = {}
 this.NpcByName = {}
 deriveNames(this.NpcIds, getStr, this.NPC, this.NpcByName)
-deriveNames(SOCIAL_CLASS_STRINGS, function(stringId)
-  return getNpcClassStr(_G[stringId])
-end, this.NPC, this.NpcByName)
+deriveNames(this.NpcClassIds, getNpcClassStr, this.NPC, this.NpcByName)
 deriveNames(this.NpcGroupIds, getNpcGroupStr, this.NPC, this.NpcByName)
 
 this.AchievementIds = { UNKNOWN = 0 }

@@ -312,7 +312,7 @@ local POTIONS, POISONS, RECIPES, LEARN, FAVOURITES, MIX, FURNITURE = 1, 2, 3, 4,
 S.craft, S.away = CRAFTING_TYPE_ALCHEMY, away
 S.hint, S.manyHint = "Click one to see what it takes.", "Tick the herbs to mix."
 S.choices = { "Potions", "Poisons", "Every recipe", "Learn effects", "Favorites", "Mix yourself", not away and "Furnishings" or nil }
-S.game = not away and { [FURNITURE] = ZO_ALCHEMY_MODE_RECIPES } or {}
+S.game = {}
 Craft.Station(S)
 local state = S.state
 state.solvent, state.with, state.without, state.herbs = {}, {}, {}, {}
@@ -692,6 +692,7 @@ function S.Start()
     state.solvent[first.base.poison] = first.base.id
     return first.base.poison and POISONS or POTIONS, true
 end
+if not away then Craft.Furnish(S, FURNITURE, ZO_ALCHEMY_MODE_RECIPES) end
 end
 
 -- At the station ------------------------------------------------------------------------------------

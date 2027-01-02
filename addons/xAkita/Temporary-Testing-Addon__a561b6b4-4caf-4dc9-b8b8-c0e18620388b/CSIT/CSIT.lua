@@ -3,7 +3,7 @@
 
 CSIT = CSIT or {}
 CSIT.name = "CSIT"
-CSIT.version = "0.10.12"
+CSIT.version = "0.10.15"
 
 local function OnAddonLoaded(eventCode, addonName)
     if addonName ~= CSIT.name then return end

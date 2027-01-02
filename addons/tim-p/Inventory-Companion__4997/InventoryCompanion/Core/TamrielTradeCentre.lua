@@ -229,12 +229,9 @@ end
 
 local function InvalidateTTCChanges()
     this.InvalidateRuleCache()
-    this.ResetPriorityWatch()
-    this.InvalidateEditorHistory()
+    this.Changes.Announce("Integrations")
     this.AutoCategoryIntegration.OnProfileChanged()
-    this.RefreshTrackedItemsEditor()
-    this.RefreshGroupsEditor()
-    this.RefreshAutoCategoryEditor()
+    this.Changes.Announce("Groups")
     this.TrackingSnapshot.UpdateConsumers()
     this.UpdateEventRegistry()
 end

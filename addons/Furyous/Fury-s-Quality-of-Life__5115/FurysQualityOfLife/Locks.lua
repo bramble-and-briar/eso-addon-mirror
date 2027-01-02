@@ -50,15 +50,16 @@ function QOL.UnlockWorn()
         SI_FURYSQUALITYOFLIFE_UNLOCKED_1_ITEM_YOU_ARE_WEARING, SI_FURYSQUALITYOFLIFE_UNLOCKED_N_ITEMS_YOU_ARE_WEARING))
 end
 
--- The two buttons on the inventory screen, under the weapons of the "Equipped" panel on the left
+-- The two buttons on the inventory screen, side by side under the "Equipped" panel on the left
 -- (keyboard interface). Shown only while their switch is on. The buttons sit on a small window of
 -- their own, shown with the inventory screen.
 local holder, fragment, lockButton, unlockButton
 local INVENTORY_SCENE_NAME = "inventory"
+local BUTTON_WIDTH, BUTTON_HEIGHT, BUTTON_GAP, BELOW_WEAPONS = 172, 28, 8, 14
 
 local function MakeButton(name, text, onClick, tip)
     local button = WINDOW_MANAGER:CreateControlFromVirtual(name, holder, "ZO_DefaultButton")
-    button:SetDimensions(172, 28)
+    button:SetDimensions(BUTTON_WIDTH, BUTTON_HEIGHT)
     button:SetText(text)
     button:SetHandler("OnClicked", onClick)
     QOL.Theme.SkinButton(button)   -- the Fury Night button look
@@ -66,23 +67,33 @@ local function MakeButton(name, text, onClick, tip)
     return button
 end
 
+-- Centered under the whole panel: the worn gear on its left and the stats on its right.
+local function Center()
+    local width = ZO_CharacterWindowStats:GetRight() - ZO_Character:GetLeft()
+    local below = ZO_CharacterEquipmentSlotsBackupMain:GetBottom() - ZO_Character:GetTop() + BELOW_WEAPONS
+    holder:ClearAnchors()
+    holder:SetAnchor(TOP, ZO_Character, TOPLEFT, width / 2, below)
+end
+
 local function Build()
     holder = WINDOW_MANAGER:CreateTopLevelWindow("FurysQualityOfLife_LockButtons")
-    holder:SetDimensions(172, 62)
-    holder:SetAnchor(TOPLEFT, ZO_CharacterEquipmentSlotsBackupMain, BOTTOMLEFT, 0, 14)
+    holder:SetDimensions(BUTTON_WIDTH * 2 + BUTTON_GAP, BUTTON_HEIGHT)
     holder:SetHidden(true)
     lockButton = MakeButton("FurysQualityOfLife_LockWorn", GetString(SI_FURYSQUALITYOFLIFE_LOCK_WORN_GEAR), QOL.LockWorn,
         GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_PUTS))
     lockButton:SetAnchor(TOPLEFT, holder, TOPLEFT, 0, 0)
     unlockButton = MakeButton("FurysQualityOfLife_UnlockWorn", GetString(SI_FURYSQUALITYOFLIFE_UNLOCK_WORN_GEAR), QOL.UnlockWorn,
         GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_TAKES))
-    unlockButton:SetAnchor(TOPLEFT, lockButton, BOTTOMLEFT, 0, 6)
+    unlockButton:SetAnchor(TOPRIGHT, holder, TOPRIGHT, 0, 0)
     fragment = ZO_SimpleSceneFragment:New(holder)
+    fragment:RegisterCallback("StateChange", function(_, newState)
+        if newState == SCENE_FRAGMENT_SHOWING then Center() end
+    end)
 end
 
 -- The two buttons are made the first time the switch is turned on, not at every login. Switched off,
 -- they leave the inventory screen entirely (fragment taken off the scene).
-local function Place()
+function QOL.RefreshLockButtons()
     local on = QOL.SV().lockButtons
     if not holder then
         if not on then return end
@@ -90,6 +101,7 @@ local function Place()
     end
     local scene = SCENE_MANAGER:GetScene(INVENTORY_SCENE_NAME)
     if on then
+        Center()
         if not fragment.furyAdded then
             scene:AddFragment(fragment)
             fragment.furyAdded = true
@@ -99,12 +111,6 @@ local function Place()
         fragment.furyAdded = false
         holder:SetHidden(true)
     end
-end
-
--- The Open all, Fillet all and Destroy event writs buttons sit under these, or in their place.
-function QOL.RefreshLockButtons()
-    Place()
-    QOL.RefreshOpenAllButtons()
 end
 
 function QOL.InitLocks()

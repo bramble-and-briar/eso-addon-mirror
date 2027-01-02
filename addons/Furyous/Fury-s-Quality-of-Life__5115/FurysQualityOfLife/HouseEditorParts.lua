@@ -4,7 +4,7 @@
 
 local QOL = FurysQualityOfLife
 local HE = QOL.HE
-local G = GetString
+local Text = GetString
 local S = QOL.SV
 
 HE.UI = {
@@ -53,22 +53,22 @@ function U.RefusedWhy()
 end
 
 function U.Done(moved, failed, missing)
-    local text = zo_strformat(G(SI_FURYSQUALITYOFLIFE_HE_DONE), moved)
+    local text = zo_strformat(Text(SI_FURYSQUALITYOFLIFE_HE_DONE), moved)
     if failed > 0 then
-        text = text .. "  " .. zo_strformat(G(SI_FURYSQUALITYOFLIFE_HE_FAILED), failed) .. U.RefusedWhy()
+        text = text .. "  " .. zo_strformat(Text(SI_FURYSQUALITYOFLIFE_HE_FAILED), failed) .. U.RefusedWhy()
     end
-    if missing > 0 then text = text .. "  " .. zo_strformat(G(SI_FURYSQUALITYOFLIFE_HE_GONE), missing) end
+    if missing > 0 then text = text .. "  " .. zo_strformat(Text(SI_FURYSQUALITYOFLIFE_HE_GONE), missing) end
     Say(text)
     U.Changed()
 end
 
 function U.Start(moves, backup, finished)
     if HE.Busy() then
-        Say(G(SI_FURYSQUALITYOFLIFE_HE_BUSY))
+        Say(Text(SI_FURYSQUALITYOFLIFE_HE_BUSY))
         return false
     end
     if #moves == 0 then
-        Say(G(SI_FURYSQUALITYOFLIFE_HE_NOTHING))
+        Say(Text(SI_FURYSQUALITYOFLIFE_HE_NOTHING))
         return false
     end
     if backup or HE.IsLinkedParent(moves[1].id) then HE.SaveBackup() end
@@ -78,14 +78,14 @@ end
 
 -- The Undo button of the window and of the small window.
 function U.Undo()
-    if not HE.Undo(U.Done) then Status(G(SI_FURYSQUALITYOFLIFE_HE_NOTHING)) end
+    if not HE.Undo(U.Done) then Status(Text(SI_FURYSQUALITYOFLIFE_HE_NOTHING)) end
 end
 
 -- Calls fn with the item you look at, or says to look at one first.
 function U.WithTarget(fn)
     local id = HE.Target()
     if not id then
-        Status(G(SI_FURYSQUALITYOFLIFE_HE_LOOK_FIRST))
+        Status(Text(SI_FURYSQUALITYOFLIFE_HE_LOOK_FIRST))
         return
     end
     fn(id)
@@ -93,7 +93,7 @@ end
 
 function HE.OnProgress(at, total)
     if not U.win then return end
-    if at then Status(zo_strformat(G(SI_FURYSQUALITYOFLIFE_HE_MOVING), at, total)) end
+    if at then Status(zo_strformat(Text(SI_FURYSQUALITYOFLIFE_HE_MOVING), at, total)) end
     U.win.stop:SetHidden(not HE.Busy())
 end
 
@@ -207,5 +207,5 @@ function U.Choice(list, value)
 end
 
 function U.YesNo()
-    return { { id = true, label = G(SI_YES) }, { id = false, label = G(SI_NO) } }
+    return { { id = true, label = Text(SI_YES) }, { id = false, label = Text(SI_NO) } }
 end

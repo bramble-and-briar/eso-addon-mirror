@@ -225,6 +225,59 @@ local function AddTaken(s, e, b)
     if b.returned >= b.taken then s.wholeBack = s.wholeBack + 1 else s.partBack = s.partBack + 1 end
 end
 
+local function SetPeriod(self, oldest, r)
+    -- The period the report covers.
+    local now = GetTimeStamp()
+    local covers = self.covers
+    local from, to = 0, now + 1
+    if covers == "joined" then
+        if r.join then from = r.join.ts else covers = "all" end
+    elseif covers == "custom" then
+        from, to = self.from or (now - 7 * 86400), self.to or now
+    else
+        for _, c in ipairs(COVERS) do
+            if c.id == covers and c.days then from = now - c.days * 86400 end
+        end
+    end
+    r.covers, r.from, r.to = covers, from, to
+    if covers == "joined" then
+        r.coversText = string.format(GetString(SI_FURYSGUILDTOOLSET_SINCE_THEY_JOINED_TO), T().Date(from),
+            T().Date(math.min(r.left and r.left.ts or now, now)))
+    elseif covers == "all" then
+        r.coversText = oldest and string.format(GetString(SI_FURYSGUILDTOOLSET_EVERYTHING_THERE_IS_FROM), T().Date(oldest))
+            or GetString(SI_FURYSGUILDTOOLSET_EVERYTHING_THERE_IS_2)
+    elseif covers == "custom" then
+        r.coversText = string.format(GetString(SI_FURYSGUILDTOOLSET_TO_3), T().DateTime(from), T().DateTime(to))
+    else
+        for _, c in ipairs(COVERS) do if c.id == covers then r.coversText = zo_strlower(c.label) end end
+    end
+    return from, to
+end
+
+local function SumByItem(r, back, rows)
+    -- By item: what they took, added up by item, most first. Gold on top.
+    local byItem, order = {}, {}
+    for _, e in ipairs(rows) do
+        if e.t == "item_out" then
+            local k = U.ItemKey(e.link or "")
+            local it = byItem[k]
+            if not it then
+                it = { link = e.link, name = ItemName(e.link), stacks = 0, taken = 0, back = 0 }
+                byItem[k] = it
+                order[#order + 1] = it
+            end
+            local b = back[e]
+            it.stacks, it.taken = it.stacks + 1, it.taken + (e.qty or 1)
+            it.back = it.back + (b and b.returned or 0)
+        end
+    end
+    table.sort(order, function(a, b)
+        if a.taken ~= b.taken then return a.taken > b.taken end
+        return a.name < b.name
+    end)
+    r.items = order
+end
+
 function BR:Build()
     local name, guildId = self.name, self.guildId
     local key = Lower(name)
@@ -254,31 +307,7 @@ function BR:Build()
         r.rank = r.rankSeen
     end
 
-    -- The period the report covers.
-    local now = GetTimeStamp()
-    local covers = self.covers
-    local from, to = 0, now + 1
-    if covers == "joined" then
-        if r.join then from = r.join.ts else covers = "all" end
-    elseif covers == "custom" then
-        from, to = self.from or (now - 7 * 86400), self.to or now
-    else
-        for _, c in ipairs(COVERS) do
-            if c.id == covers and c.days then from = now - c.days * 86400 end
-        end
-    end
-    r.covers, r.from, r.to = covers, from, to
-    if covers == "joined" then
-        r.coversText = string.format(GetString(SI_FURYSGUILDTOOLSET_SINCE_THEY_JOINED_TO), T().Date(from),
-            T().Date(math.min(r.left and r.left.ts or now, now)))
-    elseif covers == "all" then
-        r.coversText = oldest and string.format(GetString(SI_FURYSGUILDTOOLSET_EVERYTHING_THERE_IS_FROM), T().Date(oldest))
-            or GetString(SI_FURYSGUILDTOOLSET_EVERYTHING_THERE_IS_2)
-    elseif covers == "custom" then
-        r.coversText = string.format(GetString(SI_FURYSGUILDTOOLSET_TO_3), T().DateTime(from), T().DateTime(to))
-    else
-        for _, c in ipairs(COVERS) do if c.id == covers then r.coversText = zo_strlower(c.label) end end
-    end
+    local from, to = SetPeriod(self, oldest, r)
 
     -- Rows in the period, with put back worked out over all their item events.
     local back = Returns(mine, guildId)
@@ -305,27 +334,7 @@ function BR:Build()
     end
     r.rows, r.sums, r.back = rows, s, back
 
-    -- By item: what they took, added up by item, most first. Gold on top.
-    local byItem, order = {}, {}
-    for _, e in ipairs(rows) do
-        if e.t == "item_out" then
-            local k = U.ItemKey(e.link or "")
-            local it = byItem[k]
-            if not it then
-                it = { link = e.link, name = ItemName(e.link), stacks = 0, taken = 0, back = 0 }
-                byItem[k] = it
-                order[#order + 1] = it
-            end
-            local b = back[e]
-            it.stacks, it.taken = it.stacks + 1, it.taken + (e.qty or 1)
-            it.back = it.back + (b and b.returned or 0)
-        end
-    end
-    table.sort(order, function(a, b)
-        if a.taken ~= b.taken then return a.taken > b.taken end
-        return a.name < b.name
-    end)
-    r.items = order
+    SumByItem(r, back, rows)
     return r
 end
 

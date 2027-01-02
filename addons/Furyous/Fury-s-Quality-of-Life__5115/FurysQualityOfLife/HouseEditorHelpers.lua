@@ -4,7 +4,7 @@
 local QOL = FurysQualityOfLife
 local HE = QOL.HE
 local U = HE.UI
-local G = GetString
+local Text = GetString
 local S = QOL.SV
 local Btn, Label, Row, Start, Status = U.Btn, U.Label, U.Row, U.Start, U.Status
 
@@ -112,7 +112,7 @@ local function HelperRow(tab, i)
         ToggleTick(self.line.kind, self.line.sort)
         PickChanged()
     end)
-    T.Tip(row, G(SI_FURYSQUALITYOFLIFE_HE_TICK_TIP))
+    T.Tip(row, Text(SI_FURYSQUALITYOFLIFE_HE_TICK_TIP))
     tab.rows[i] = row
     return row
 end
@@ -121,7 +121,7 @@ local function FillRows(tab, lines)
     local T = QOL.Theme
     for i, line in ipairs(lines) do
         local row = HelperRow(tab, i)
-        local name = line.count > 1 and zo_strformat(G(SI_FURYSQUALITYOFLIFE_HE_TIMES), line.name, line.count) or line.name
+        local name = line.count > 1 and zo_strformat(Text(SI_FURYSQUALITYOFLIFE_HE_TIMES), line.name, line.count) or line.name
         row.line = line
         row:SetText((line.on and TICKED or UNTICKED) .. name)
         row:SetColor((line.on and T.TEXT or T.MUTED):UnpackRGBA())
@@ -135,7 +135,7 @@ local function FillKinds(tab, top)
     local kinds = {}
     for _, name in pairs(S().heHelperKinds or {}) do kinds[#kinds + 1] = name end
     table.sort(kinds)
-    tab.kinds:SetText(#kinds > 0 and zo_strformat(G(SI_FURYSQUALITYOFLIFE_HE_KINDS), table.concat(kinds, ", ")) or "")
+    tab.kinds:SetText(#kinds > 0 and zo_strformat(Text(SI_FURYSQUALITYOFLIFE_HE_KINDS), table.concat(kinds, ", ")) or "")
     tab.kinds:ClearAnchors()
     tab.kinds:SetAnchor(TOPLEFT, tab.child, TOPLEFT, 4, top)
     tab.child:SetHeight(top + tab.kinds:GetTextHeight())
@@ -143,13 +143,13 @@ end
 
 local function Choices(list)
     local choices = {}
-    for i, choice in ipairs(list) do choices[i] = { id = choice[1], label = G(choice[2]) } end
+    for i, choice in ipairs(list) do choices[i] = { id = choice[1], label = Text(choice[2]) } end
     return choices
 end
 
 local function FillShape(tab)
-    QOL.Theme.SetDrop(tab.shape, { prefix = G(SI_FURYSQUALITYOFLIFE_HE_ARRANGE) .. " ", choices = Choices(SHAPES),
-        value = S().heHelperShape, tip = G(SI_FURYSQUALITYOFLIFE_HE_ARRANGE_TIP),
+    QOL.Theme.SetDrop(tab.shape, { prefix = Text(SI_FURYSQUALITYOFLIFE_HE_ARRANGE) .. " ", choices = Choices(SHAPES),
+        value = S().heHelperShape, tip = Text(SI_FURYSQUALITYOFLIFE_HE_ARRANGE_TIP),
         onPick = function(shape)
             S().heHelperShape = shape
             PickChanged()
@@ -162,10 +162,10 @@ local function FillChoice(tab, lines)
         if line.on ~= InSet(line.sort) then value = "own" end
     end
     if value == "own" then
-        choices[#choices + 1] = { id = "own", label = G(SI_FURYSQUALITYOFLIFE_HE_PICK_OWN) }
+        choices[#choices + 1] = { id = "own", label = Text(SI_FURYSQUALITYOFLIFE_HE_PICK_OWN) }
     end
-    QOL.Theme.SetDrop(tab.drop, { prefix = G(SI_FURYSQUALITYOFLIFE_HE_PICK) .. " ", choices = choices, value = value,
-        tip = G(SI_FURYSQUALITYOFLIFE_HE_PICK_TIP),
+    QOL.Theme.SetDrop(tab.drop, { prefix = Text(SI_FURYSQUALITYOFLIFE_HE_PICK) .. " ", choices = choices, value = value,
+        tip = Text(SI_FURYSQUALITYOFLIFE_HE_PICK_TIP),
         onPick = function(set)
             if set == "own" then return end
             PickSet(set)
@@ -177,7 +177,7 @@ FillHelpers = function()
     local tab = U.win.tabs.helpers
     local assistants, storage = HE.FindHelpers()
     local lines = Lines(assistants, storage)
-    tab.count:SetText(zo_strformat(G(SI_FURYSQUALITYOFLIFE_HE_FOUND), #assistants, #storage))
+    tab.count:SetText(zo_strformat(Text(SI_FURYSQUALITYOFLIFE_HE_FOUND), #assistants, #storage))
     FillChoice(tab, lines)
     FillShape(tab)
     FillRows(tab, lines)
@@ -188,7 +188,7 @@ end
 local function Spots()
     local assistants, storage, found = TickedHelpers()
     if #assistants + #storage == 0 then
-        Status(G(found == 0 and SI_FURYSQUALITYOFLIFE_HE_NO_HELPERS or SI_FURYSQUALITYOFLIFE_HE_NONE_TICKED))
+        Status(Text(found == 0 and SI_FURYSQUALITYOFLIFE_HE_NO_HELPERS or SI_FURYSQUALITYOFLIFE_HE_NONE_TICKED))
         return nil
     end
     return HE.HelperMoves(assistants, storage, S().heHelperShape)
@@ -198,7 +198,7 @@ local function ShowPreview()
     local tab = U.win.tabs.helpers
     tab.spots = Spots()
     HE.Marks.Preview(tab.spots)
-    if tab.spots then Status(G(SI_FURYSQUALITYOFLIFE_HE_PREVIEW_ON)) end
+    if tab.spots then Status(Text(SI_FURYSQUALITYOFLIFE_HE_PREVIEW_ON)) end
 end
 
 local function TogglePreview()
@@ -223,25 +223,25 @@ end
 
 local function AddHelper(id)
     local name = HE.AddHelperKind(id)
-    if name then Status(zo_strformat(G(SI_FURYSQUALITYOFLIFE_HE_HELPER_ADDED), name)) end
+    if name then Status(zo_strformat(Text(SI_FURYSQUALITYOFLIFE_HE_HELPER_ADDED), name)) end
     PickChanged()
 end
 
 function U.makers.helpers(tab)
     local T = QOL.Theme
     local p = tab.control
-    U.WideLabel(NAME .. "HelpIntro", p, 0, T.FONT_BODY, T.SUB, G(SI_FURYSQUALITYOFLIFE_HE_HELPERS_INTRO))
-    local setUp = Btn(NAME .. "HelpGo", p, G(SI_FURYSQUALITYOFLIFE_HE_SET_UP), G(SI_FURYSQUALITYOFLIFE_HE_SET_UP_TIP), SetUp)
-    local add = Btn(NAME .. "HelpAdd", p, G(SI_FURYSQUALITYOFLIFE_HE_ADD_HELPER), G(SI_FURYSQUALITYOFLIFE_HE_ADD_HELPER_TIP),
+    U.WideLabel(NAME .. "HelpIntro", p, 0, T.FONT_BODY, T.SUB, Text(SI_FURYSQUALITYOFLIFE_HE_HELPERS_INTRO))
+    local setUp = Btn(NAME .. "HelpGo", p, Text(SI_FURYSQUALITYOFLIFE_HE_SET_UP), Text(SI_FURYSQUALITYOFLIFE_HE_SET_UP_TIP), SetUp)
+    local add = Btn(NAME .. "HelpAdd", p, Text(SI_FURYSQUALITYOFLIFE_HE_ADD_HELPER), Text(SI_FURYSQUALITYOFLIFE_HE_ADD_HELPER_TIP),
         function() U.WithTarget(AddHelper) end)
-    local forget = Btn(NAME .. "HelpForget", p, G(SI_FURYSQUALITYOFLIFE_HE_FORGET), G(SI_FURYSQUALITYOFLIFE_HE_FORGET_TIP), function()
+    local forget = Btn(NAME .. "HelpForget", p, Text(SI_FURYSQUALITYOFLIFE_HE_FORGET), Text(SI_FURYSQUALITYOFLIFE_HE_FORGET_TIP), function()
         HE.ForgetHelperKinds()
         PickChanged()
     end)
     Row(p, 0, 148, setUp, add, forget)
     tab.drop = T.DropDown(NAME .. "HelpPick", p)
     tab.shape = T.DropDown(NAME .. "HelpShape", p)
-    local preview = Btn(NAME .. "HelpPreview", p, G(SI_FURYSQUALITYOFLIFE_HE_PREVIEW), G(SI_FURYSQUALITYOFLIFE_HE_PREVIEW_TIP),
+    local preview = Btn(NAME .. "HelpPreview", p, Text(SI_FURYSQUALITYOFLIFE_HE_PREVIEW), Text(SI_FURYSQUALITYOFLIFE_HE_PREVIEW_TIP),
         TogglePreview)
     Row(p, 0, 110, tab.drop, tab.shape, preview)
     tab.count = Label(NAME .. "HelpCount", p, T.FONT_BOLD, T.TEXT)

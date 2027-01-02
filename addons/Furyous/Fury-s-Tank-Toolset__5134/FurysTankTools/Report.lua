@@ -4,7 +4,7 @@
 local TT = FurysTankTools
 local Roles, Clock = LibFury.Roles, LibFury.Clock
 
-local GOOD_UP, FAIR_UP = 0.9, 0.7                 -- uptimes: green from, yellow from
+local GOOD_UP, FAIR_UP = Roles.UP_GOOD, Roles.UP_FAIR   -- uptimes: green from, yellow from (the same in every role toolset)
 local GOOD_BLOCK, FAIR_BLOCK = 0.7, 0.4           -- hits blocked: green from, yellow from
 local DRY = 0.02                                  -- of the pool: nothing left
 local LONG_DROP = 2                               -- seconds without your taunt that show red
@@ -112,7 +112,7 @@ local function Taunts(L, f)
     Title(L, SI_FURYSTANKTOOLS_TAUNTS_2)
     if #f.taunts == 0 then return L.Add(GetString(SI_FURYSTANKTOOLS_NO_TAUNTS_IN_THIS_FIGHT), "sub") end
     if f.tauntNote then L.Add(f.tauntNote, "sub") end
-    Heads(L, SI_LIBFURY_LINE_TAUNT, SI_FURYSTANKTOOLS_DROPPED, SI_FURYSTANKTOOLS_IMMUNE)
+    Heads(L, SI_LIBFURY_LINE_TAUNT, SI_FURYSTANKTOOLS_DROPPED, SI_LIBFURY_ROT_IMMUNE)
     local tip = GetString(SI_FURYSTANKTOOLS_TAUNT_UP_HOW_MUCH_OF_THE)
     for _, mob in ipairs(f.taunts) do
         L.Row(mob.dead and string.format(GetString(SI_FURYSTANKTOOLS_NAME_DIED), mob.name) or mob.name,
@@ -206,7 +206,7 @@ local function ByAttack(L, d)
         local hits, blocked = attack.hits or 0, attack.blocked or 0
         local value = { GetString(SI_FURYSTANKTOOLS_OVER_TIME), "muted" }
         if hits > 0 then
-            value = { string.format(GetString(SI_FURYSTANKTOOLS_OF), blocked, hits), Tier(blocked / hits, GOOD_BLOCK, FAIR_BLOCK) }
+            value = { string.format(GetString(SI_LIBFURY_N_OF_N), blocked, hits), Tier(blocked / hits, GOOD_BLOCK, FAIR_BLOCK) }
         end
         L.Row(attack.name, { value, T.Short(attack.total), T.Short(attack.max) })
     end
@@ -250,7 +250,7 @@ end
 local function Deaths(L, f)
     local d = Details(f)
     if not d then return end
-    Title(L, SI_FURYSTANKTOOLS_YOUR_DEATHS, SI_FURYSTANKTOOLS_WHEN_YOU_DIED_AND_THE_LAST)
+    Title(L, SI_LIBFURY_DEATHS, SI_FURYSTANKTOOLS_WHEN_YOU_DIED_AND_THE_LAST)
     if #d.deaths == 0 then return L.Add(GetString(SI_FURYSTANKTOOLS_YOU_DIDN_T_DIE), "good") end
     Heads(L, SI_LIBFURY_TIME, SI_FURYSTANKTOOLS_LAST_HIT, SI_LIBFURY_TRK_H_FROM)
     for _, death in ipairs(d.deaths) do
@@ -262,7 +262,7 @@ local function Healers(L, f)
     local d, T = Details(f), TT.Theme
     if not d or #d.healers == 0 then return end
     Title(L, SI_FURYSTANKTOOLS_WHO_HEALED_YOU, SI_FURYSTANKTOOLS_HEALING_YOU_GOT_BY_WHO_CAST)
-    Heads(L, SI_LIBFURY_HEALING, SI_FURYSTANKTOOLS_PER_SECOND)
+    Heads(L, SI_LIBFURY_HEALING, SI_LIBFURY_H_PER_SECOND)
     for _, healer in ipairs(d.healers) do
         L.Row(Who(healer.name, healer.account), { { T.Short(healer.total), "good" }, T.Short(healer.total / d.seconds) .. "/s" })
     end
@@ -272,7 +272,7 @@ local function Resources(L, f)
     local d, T = Details(f), TT.Theme
     if not d then return end
     Title(L, SI_LIBFURY_W_RESOURCES, SI_FURYSTANKTOOLS_STAMINA_AND_MAGICKA_YOU_SPENT_BLOCKS)
-    Heads(L, SI_LIBFURY_SPENT, SI_FURYSTANKTOOLS_GOT_BACK, SI_FURYSTANKTOOLS_PER_SECOND)
+    Heads(L, SI_LIBFURY_SPENT, SI_FURYSTANKTOOLS_GOT_BACK, SI_LIBFURY_H_PER_SECOND)
     for _, pool in ipairs({ { SI_ATTRIBUTES3, d.stamina }, { SI_ATTRIBUTES2, d.magicka } }) do
         local spent, gained = pool[2].spent, pool[2].gained
         local net = (gained - spent) / d.seconds
@@ -294,12 +294,12 @@ end
 local function Skills(L, f)
     local d, T = Details(f), TT.Theme
     if not d then return end
-    Title(L, SI_FURYSTANKTOOLS_TAUNTS_AND_SKILLS, SI_FURYSTANKTOOLS_HOW_OFTEN_YOU_TAUNTED_THE_SKILLS)
+    Title(L, SI_LIBFURY_YOUR_SKILLS, SI_FURYSTANKTOOLS_HOW_OFTEN_YOU_TAUNTED_THE_SKILLS)
     L.Row(GetString(SI_FURYSTANKTOOLS_TAUNTS_2), { tostring(d.taunts),
         T.Fmt(GetString(SI_FURYSTANKTOOLS_A_MINUTE), d.taunts / (d.seconds / 60)),
         { d.taunts > 1 and T.Fmt(GetString(SI_FURYSTANKTOOLS_EVERY_S), d.seconds / d.taunts) or "-", "sub" } },
         GetString(SI_FURYSTANKTOOLS_ALL_YOUR_TAUNTS_THIS_FIGHT_HOW))
-    if #d.casts > 0 then Heads(L, SI_FURYSTANKTOOLS_CASTS, SI_FURYSTANKTOOLS_A_MINUTE_2) end
+    if #d.casts > 0 then Heads(L, SI_LIBFURY_H_CASTS, SI_FURYSTANKTOOLS_A_MINUTE_2) end
     for _, skill in ipairs(d.casts) do L.Row(skill.name, { tostring(skill.n), PerMinute(skill.n, d) }) end
 end
 
@@ -341,7 +341,7 @@ local function Group(L, f)
     if not d or #d.group == 0 then return end
     L.Add(string.format(GetString(SI_FURYSTANKTOOLS_MAJOR_AND_MINOR_ON_YOUR_GROUP), d.groupSize or 0), "title", nil, nil,
         GetString(SI_FURYSTANKTOOLS_EACH_MAJOR_AND_MINOR_BUFF_YOUR))
-    Heads(L, SI_FURYSTANKTOOLS_AVERAGE, SI_FURYSTANKTOOLS_LOWEST, SI_FURYSTANKTOOLS_WHO)
+    Heads(L, SI_FURYSTANKTOOLS_AVERAGE, SI_LIBFURY_H_LOWEST, SI_FURYSTANKTOOLS_WHO)
     for _, buff in ipairs(d.group) do
         local color = buff.avg >= FAIR_UP and Up(buff.avg) or nil
         L.Row(buff.name, { { Pct(buff.avg), color }, { Pct(buff.low), "sub" }, { Who(buff.lowName, buff.lowAccount), "sub" } })
@@ -437,13 +437,13 @@ Roles.Fights(TT, {
         { key = "fix", name = SI_LIBFURY_WHAT_TO_FIX, draw = Fix },
         { key = "numbers", name = SI_LIBFURY_YOUR_NUMBERS, draw = Numbers },
         { key = "debuffs", name = SI_LIBFURY_BOX_DEBUFFS, draw = Debuffs },
-        { key = "taunts", name = SI_FURYSTANKTOOLS_TAUNTS_2, draw = Taunts },
         { key = "graph", name = SI_LIBFURY_FIGHT_GRAPH, draw = Graph },
-        { key = "damage", name = SI_FURYSTANKTOOLS_HITS_ON_YOU, draw = Damage },
-        { key = "deaths", name = SI_FURYSTANKTOOLS_YOUR_DEATHS, draw = Deaths },
-        { key = "healers", name = SI_FURYSTANKTOOLS_WHO_HEALED_YOU, draw = Healers },
+        { key = "deaths", name = SI_LIBFURY_DEATHS, draw = Deaths },
         { key = "resources", name = SI_LIBFURY_W_RESOURCES, draw = Resources },
-        { key = "skills", name = SI_FURYSTANKTOOLS_TAUNTS_AND_SKILLS, draw = Skills },
+        { key = "skills", name = SI_LIBFURY_YOUR_SKILLS, draw = Skills },
+        { key = "taunts", name = SI_FURYSTANKTOOLS_TAUNTS_2, draw = Taunts },
+        { key = "damage", name = SI_FURYSTANKTOOLS_HITS_ON_YOU, draw = Damage },
+        { key = "healers", name = SI_FURYSTANKTOOLS_WHO_HEALED_YOU, draw = Healers },
         { key = "stuns", name = SI_FURYSTANKTOOLS_STUNS_AND_SYNERGIES, draw = Stuns },
         { key = "sets", name = SI_FURYSTANKTOOLS_YOUR_SETS, draw = Sets },
         { key = "group", name = SI_LIBFURY_GRID_TITLE, draw = Group },

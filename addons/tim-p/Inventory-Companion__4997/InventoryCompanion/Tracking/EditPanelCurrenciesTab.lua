@@ -21,7 +21,7 @@ local function CurrentRows()
 end
 
 local function FinishVisit()
-    if this.SettingsVersion < 17 or not visitProfile then return end
+    if not visitProfile then return end
     local order = visitProfile.PanelSettings.Currency.summaryOrder
     for index = #order, 1, -1 do
         local groupKey = order[index]:match("^group:(.+)$")
@@ -271,8 +271,7 @@ end
 
 local function ConfigureAddGroup()
     local bar = Window("AddGroup")
-    bar:SetHidden(this.SettingsVersion < 17)
-    if this.SettingsVersion < 17 then return end
+    bar:SetHidden(false)
     local choices, rules = {}, this.GetRuntimeRules()
     for key, rule in pairs(rules) do
         if not rule.summary and not rule.display.isHidden and not rule.isInactive then

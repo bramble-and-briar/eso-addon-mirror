@@ -2,7 +2,7 @@
 
 local L = LibFury
 local Inner = L.inner
-local Paint, Corners = Inner.Paint, Inner.Corners
+local Paint, SOFT = Inner.Paint, Inner.SOFT
 
 -- soft = no frame: the fill fades out at its left and right side, and the frame shows only while moving.
 local HUD_SOFT = 9
@@ -58,8 +58,13 @@ Inner.AddPart(function(T)
             west:SetAnchor(BOTTOMRIGHT, box, BOTTOMLEFT, HUD_SOFT, 0)
             east:SetAnchor(TOPLEFT, box, TOPRIGHT, -HUD_SOFT, 0)
             east:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, 0, 0)
-            Corners(west, T.PANEL, 0, T.HUD_ALPHA, 0, T.HUD_ALPHA)
-            Corners(east, T.PANEL, T.HUD_ALPHA, 0, T.HUD_ALPHA, 0)
+            -- the fade is in the picture: its left half row for the west side, its right half row for the east
+            west:SetTexture(SOFT)
+            west:SetTextureCoords(0, 0.5, 0.5, 0.5)
+            east:SetTexture(SOFT)
+            east:SetTextureCoords(0.5, 1, 0.5, 0.5)
+            west:SetAlpha(T.HUD_ALPHA)
+            east:SetAlpha(T.HUD_ALPHA)
         end
 
         function hud.Set(back, moving)

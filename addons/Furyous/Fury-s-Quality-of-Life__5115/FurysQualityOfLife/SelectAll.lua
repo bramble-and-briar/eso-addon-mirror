@@ -250,6 +250,38 @@ local function ListLinks(links)
     end
 end
 
+-- The chat line after Select all: what went in, what was left out and why, and what is still waiting.
+local function SayResult(place, added, waiting, leftTotal, left, links)
+    local text = GetString(SI_FURYSQUALITYOFLIFE_NOTHING_NEW_SELECTED)
+    if added > 0 then
+        if place.refine then
+            text = added == 1 and GetString(SI_FURYSQUALITYOFLIFE_SELECTED_1_KIND_OF_RAW_MATERIAL)
+                or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_SELECTED_N_KINDS_OF_RAW_MATERIAL), tostring(added))
+        else
+            text = added == 1 and GetString(SI_FURYSQUALITYOFLIFE_SELECTED_1_ITEM)
+                or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_SELECTED_N_ITEMS), tostring(added))
+        end
+    end
+    if leftTotal > 0 then
+        text = text .. " " .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_LEFT_OUT_N_LIST), tostring(leftTotal), QOL.LeftOutText(left))
+    end
+    if waiting > 0 then
+        -- one whole sentence per case: refine, keep the slot filled, or select again
+        local ids = place.refine and { SI_FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_REFINE, SI_FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_REFINE }
+            or QOL.SV().keepFilled
+                and { SI_FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_NEXT_BATCH_FOLLOWS,
+                    SI_FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_NEXT_BATCH_FOLLOWS }
+            or { SI_FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_SELECT_ALL_AGAIN, SI_FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_SELECT_ALL_AGAIN }
+        if waiting == 1 then
+            text = text .. " " .. zo_strformat(GetString(ids[1]), tostring(MAX_ITEM_SLOTS_PER_DECONSTRUCTION))
+        else
+            text = text .. " " .. zo_strformat(GetString(ids[2]), tostring(waiting), tostring(MAX_ITEM_SLOTS_PER_DECONSTRUCTION))
+        end
+    end
+    QOL.Msg(text)
+    if not place.refine then ListLinks(links) end
+end
+
 -- `refill` is true when the slot is filled again by itself after a deconstruct. Returns how
 -- many items were added.
 local function SelectAll(place, refill)
@@ -330,34 +362,7 @@ local function SelectAll(place, refill)
         return 0
     end
 
-    local text = GetString(SI_FURYSQUALITYOFLIFE_NOTHING_NEW_SELECTED)
-    if added > 0 then
-        if place.refine then
-            text = added == 1 and GetString(SI_FURYSQUALITYOFLIFE_SELECTED_1_KIND_OF_RAW_MATERIAL)
-                or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_SELECTED_N_KINDS_OF_RAW_MATERIAL), tostring(added))
-        else
-            text = added == 1 and GetString(SI_FURYSQUALITYOFLIFE_SELECTED_1_ITEM)
-                or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_SELECTED_N_ITEMS), tostring(added))
-        end
-    end
-    if leftTotal > 0 then
-        text = text .. " " .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_LEFT_OUT_N_LIST), tostring(leftTotal), QOL.LeftOutText(left))
-    end
-    if waiting > 0 then
-        -- one whole sentence per case: refine, keep the slot filled, or select again
-        local ids = place.refine and { SI_FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_REFINE, SI_FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_REFINE }
-            or QOL.SV().keepFilled
-                and { SI_FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_NEXT_BATCH_FOLLOWS,
-                    SI_FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_NEXT_BATCH_FOLLOWS }
-            or { SI_FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_SELECT_ALL_AGAIN, SI_FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_SELECT_ALL_AGAIN }
-        if waiting == 1 then
-            text = text .. " " .. zo_strformat(GetString(ids[1]), tostring(MAX_ITEM_SLOTS_PER_DECONSTRUCTION))
-        else
-            text = text .. " " .. zo_strformat(GetString(ids[2]), tostring(waiting), tostring(MAX_ITEM_SLOTS_PER_DECONSTRUCTION))
-        end
-    end
-    QOL.Msg(text)
-    if not place.refine then ListLinks(links) end
+    SayResult(place, added, waiting, leftTotal, left, links)
     return added
 end
 

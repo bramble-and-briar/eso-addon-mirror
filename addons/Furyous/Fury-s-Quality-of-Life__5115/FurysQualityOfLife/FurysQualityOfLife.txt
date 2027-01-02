@@ -1,12 +1,12 @@
-## Title: |cA08CFFFury's Quality of Life|r |c8A86B0v2026.12.29.04|r
+## Title: |cA08CFFFury's Quality of Life|r |c8A86B0v2027.01.02.02|r
 ## Description: Comforts: select all, fishing, queue alert, gear lock, dungeons, combat log, @names, callouts, who pulled, both bars, stacks, armory, binding, auto eat, repair, charge, pop-ups, leads, chats, frames, bars, side panel, auto invite, house lights + editor, scorecard, gear sets. All off.
 ## Author: Furyous
-## Version: 2026.12.29.04
-## AddOnVersion: 2026122904
+## Version: 2027.01.02.02
+## AddOnVersion: 2027010202
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysQualityOfLife_SV
-## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026122908 LibFoodDrinkBuff>=19
-## OptionalDependsOn: FurysCommandCenter LibGroupCombatStats LibCustomMenu
+## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2027010111 LibFoodDrinkBuff>=19
+## OptionalDependsOn: FurysCommandCenter LibGroupCombatStats LibCustomMenu LibLazyCrafting
 
 lang/strings.lua
 lang/$(language).lua
@@ -26,7 +26,10 @@ Callouts.lua
 WhoPulled.lua
 RunSummary.lua
 RunSummaryPage.lua
+GroupShare.lua
 ActionBars.lua
+ActionBarsPaint.lua
+ActionBarsRefresh.lua
 Crux.lua
 Stacks.lua
 Armory.lua
@@ -35,11 +38,14 @@ ArmoryNames.lua
 ArmoryScreen.lua
 Bind.lua
 GameSettings.lua
+FoodKey.lua
 Food.lua
 Repair.lua
 Charge.lua
 Pets.lua
+EventWrits.lua
 Automation.lua
+AutomationRuns.lua
 HouseLights.lua
 HouseEditor.lua
 HouseEditorSaves.lua
@@ -62,13 +68,32 @@ HouseEditorKeys.lua
 Reminders.lua
 Stickerbook.lua
 CloudrestSwap.lua
+Werewolf.lua
 Surveys.lua
 CraftOrderCOD.lua
 CraftOrderGlyphs.lua
 CraftOrder.lua
+CraftOrderMail.lua
+CraftOrderQueue.lua
+CraftOrderNeeds.lua
+CraftOrderAsk.lua
+CraftOrderStops.lua
+CraftOrderPanel.lua
+CraftOrderNew.lua
+CraftOrderGuide.lua
+CraftOrderWindow.lua
 GearSets.lua
 ChatWindows.xml
+ChatArt.lua
 ChatWindows.lua
+ChatTabs.lua
+ChatNotes.lua
+ChatNotesEvents.lua
+ChatStyle.lua
+ChatLook.lua
+ChatWords.lua
+ChatCopy.lua
+OwnChat.lua
 LootHistory.lua
 GroupFinderListings.lua
 GroupFinderRows.lua
@@ -79,6 +104,8 @@ HudPiece.lua
 GroupFrames.lua
 ResourceBars.lua
 SidePanel.lua
+SidePanelButtons.lua
+SidePanelLayout.lua
 GameWindows.lua
 MoveMode.lua
 LeadSources.lua
@@ -91,6 +118,10 @@ Rapport.lua
 Tome.lua
 GearCheck.lua
 QuickPicker.lua
+UiTweaksLists.lua
+UiTweaksMenus.lua
+UiTweaksTrees.lua
+UiTweaksHud.lua
 SettingsParts.lua
 SettingsCombat.lua
 SettingsGear.lua
@@ -98,6 +129,8 @@ SettingsGroups.lua
 SettingsPopups.lua
 SettingsUpkeep.lua
 SettingsWorld.lua
+SettingsChat.lua
+SettingsUiTweaks.lua
 SettingsKinds.lua
 Settings.lua
 Walkthrough.lua

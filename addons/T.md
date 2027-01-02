@@ -182,7 +182,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [TitleFlex - Updated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wicked_prophet/TitleFlex---Updated__4027) | wicked_prophet | PC / Mac | 1.9.1 |
 | [TME UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m1lkst3ak/TME-UI__f481dfac-4530-40b0-a73d-8f25cf55ac78) | m1lkst3ak | Console | — |
 | [TodoList](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/blazeofmoon/TodoList__5051) | blazeofmoon | PC / Mac | 1.3.0 |
-| [Toffee Addon Profiles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toffee/Toffee-Addon-Profiles__5297) | Toffee | PC / Mac | 1.4.2 |
+| [Toffee Addon Profiles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toffee/Toffee-Addon-Profiles__5297) | Toffee | PC / Mac | 1.4.3 |
 | [Toggle FPS and Ping](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tnrsn/Toggle-FPS-and-Ping__3812) | Tnrsn | PC / Mac | 1.001 |
 | [ToggleGroupFrame (and Companion Unit Frame)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saint-Ange/ToggleGroupFrame-and-Companion-Unit-Frame__3698) | Saint-Ange | PC / Mac | 1.5.1 |
 | [ToggleQuestTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saint-Ange/ToggleQuestTracker__3809) | Saint-Ange | PC / Mac | 1.2.2 |
@@ -222,7 +222,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [TraitBuddy \[3.1 - Menu Button\] \[Added To Original Addon\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mitsarugi/TraitBuddy-3.1---Menu-Button-Added-To-Original-Addon__1506) | Mitsarugi | PC / Mac | 3.1 |
 | [TraitBuster](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Jacoboon/TraitBuster__2075) | Jacoboon | PC / Mac | 1.1 |
 | [TraitCraft](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/saranicole1980/TraitCraft__6214b947-f6ff-4d1b-b443-987daf528ecb) | saranicole1980 | Console | — |
-| [TraitCraft](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thisbeaurielle/TraitCraft__4207) | thisbeaurielle | PC / Mac | 2.4.3 |
+| [TraitCraft](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thisbeaurielle/TraitCraft__4207) | thisbeaurielle | PC / Mac | 2.4.4 |
 | [TraitScout](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dicen9/TraitScout__4b83f722-f447-4d05-a262-1f0427f9fca2) | dicen9 | Console | — |
 | [TraitTimer and Missing Traits](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Goozer/TraitTimer-and-Missing-Traits__4473) | Goozer | PC / Mac | 1.4.2 |
 | [tralce's Collectible Keybinds - Companions, Armory, Assistants, Decon, and more!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tralce/tralce-s-Collectible-Keybinds---Companions-Armory-Assistants-Decon-and-more__2907) | tralce | PC / Mac | 2025-06-03 |

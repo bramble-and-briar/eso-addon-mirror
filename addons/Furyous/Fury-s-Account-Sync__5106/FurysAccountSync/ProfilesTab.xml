@@ -1,0 +1,45 @@
+<GuiXml>
+    <Controls>
+        <!-- One difference between two profiles (ProfilesTab.lua): the setting with its page under it, both values, and
+             whether it changes for this character or for the whole PC. -->
+        <Control name="FurysAccountSync_ProfileRow" virtual="true" mouseEnabled="true">
+            <Dimensions x="700" y="42" />
+            <OnMouseEnter>FurysAccountSync.ProfileRowEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysAccountSync.ProfileRowExit(self)</OnMouseExit>
+            <Controls>
+                <Texture name="$(parent)Back" hidden="true" layer="BACKGROUND" level="1">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Highlight" hidden="true" layer="BACKGROUND" level="2">
+                    <AnchorFill />
+                </Texture>
+                <Label name="$(parent)Section" font="$(ANTIQUE_FONT)|14|soft-shadow-thin" wrapMode="ELLIPSIS" maxLineCount="1" />
+                <Label name="$(parent)C1" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS" maxLineCount="1" />
+                <Label name="$(parent)C2" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="2" />
+                <Label name="$(parent)C3" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="2" />
+                <Label name="$(parent)C4" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="2" />
+            </Controls>
+        </Control>
+
+        <!-- A column heading: a click sorts by that column. -->
+        <Label name="FurysAccountSync_ProfileHead" virtual="true" mouseEnabled="true" verticalAlignment="CENTER"
+               wrapMode="ELLIPSIS" maxLineCount="1">
+            <OnMouseEnter>FurysAccountSync.ProfileHeadEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysAccountSync.Theme.HideTip()</OnMouseExit>
+            <OnMouseUp>if upInside and button == MOUSE_BUTTON_INDEX_LEFT then FurysAccountSync.ProfileHeadClick(self) end</OnMouseUp>
+        </Label>
+
+        <!-- The box for a new profile's name. -->
+        <Backdrop name="FurysAccountSync_ProfileName" inherits="ZO_EditBackdrop" virtual="true">
+            <Dimensions x="300" y="28" />
+            <Controls>
+                <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Edit" inherits="ZO_DefaultEditForBackdrop" maxInputCharacters="24" defaultText="SI_FURYSACCOUNTSYNC_P_NEW_NAME">
+                    <OnEnter>FurysAccountSync.SaveProfileFromWindow()</OnEnter>
+                </EditBox>
+            </Controls>
+        </Backdrop>
+    </Controls>
+</GuiXml>

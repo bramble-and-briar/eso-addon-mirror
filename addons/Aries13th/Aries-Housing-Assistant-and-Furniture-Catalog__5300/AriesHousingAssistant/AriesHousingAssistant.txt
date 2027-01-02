@@ -1,0 +1,37 @@
+## Title: Aries Housing Assistant
+## Description: This addon shows you all in-game furniture and its source
+## Version: 0.9.0
+## AddOnVersion: 900
+## Author: Aries13th
+## APIVersion: 101051
+## SavedVariables: AriesHousingAssistant_SavedVariables
+## DependsOn: LibAddonMenu-2.0>=43 LibCharacterKnowledge>=301050 LibCustomMenu>=730
+## OptionalDependsOn: LibMultiAccountAchievements LeadList IIfA DecoTrack LibScrollableMenu TamrielTradeCentre
+
+locale\en.lua
+locale\$(language).lua
+
+AriesHousingAssistant.lua
+data\SavedVariables.lua
+
+gui\xml\Bindings.xml
+gui\xml\AriesHousingAssistant.xml
+
+AriesHousingAssistantMenu.lua
+data\Consts.lua
+data\Data.lua
+data\Inventory.lua
+data\LeadList.lua
+data\Src.lua
+gui\AdvancedFilters.lua
+gui\CatalogAppearance.lua
+gui\TreePicker.lua
+gui\BasicFilters.lua
+gui\SourceFilters.lua
+gui\Chat.lua
+gui\ContextMenu.lua
+gui\ItemCard.lua
+gui\GUI.lua
+gui\List.lua
+gui\Tooltip.lua
+gui\HousingInfo.lua

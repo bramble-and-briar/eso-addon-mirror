@@ -574,6 +574,144 @@ local function writeArchiveRecord(body, record)
     end
 end
 
+---Writes one fight (layout in the header).
+---@param entry ExportEncounterEntry
+---@return string bytes
+local function encodeEntry(entry)
+    local binaryStorage = BattleScrolls.binaryStorage
+    local body = ByteWriter.new()
+    body:writeByte((entry.isBoss and 1 or 0)
+        + (entry.isPlayerFight and 2 or 0)
+        + (entry.isDummyFight and 4 or 0)
+        + (entry.infiniteArchive and 8 or 0))
+    body:writeString(entry.displayName)
+    body:writeString(entry.gameVersion)
+    body:writeVarUInt(entry.timestampS)
+    body:writeVarUInt(entry.durationMs)
+    body:writeVarUInt(entry.playerUnitId)
+    if entry.infiniteArchive then
+        writeArchiveRecord(body, entry.infiniteArchive)
+    end
+    body:writeVarUInt(#entry.bossesUnits)
+    for _, unitId in ipairs(entry.bossesUnits) do
+        body:writeVarUInt(unitId)
+    end
+    local tagSeqCount = 0
+    for _ in pairs(entry.bossTagSeqByUnitId) do
+        tagSeqCount = tagSeqCount + 1
+    end
+    body:writeVarUInt(tagSeqCount)
+    for unitId, key in pairs(entry.bossTagSeqByUnitId) do
+        body:writeVarUInt(unitId)
+        body:writeString(key)
+    end
+    local seqNameCount = 0
+    for _ in pairs(entry.bossSeqNames) do
+        seqNameCount = seqNameCount + 1
+    end
+    body:writeVarUInt(seqNameCount)
+    for key, name in pairs(entry.bossSeqNames) do
+        body:writeString(key)
+        body:writeString(name)
+    end
+    body:writeVarUInt(#entry.dataBytes)
+    body:writeBytes(entry.dataBytes)
+    body:writeVarUInt(#entry.shared)
+    for _, shared in ipairs(entry.shared) do
+        -- payloadVersion ships only when it differs from the build's
+        -- storage version (it never does today - every stored entry
+        -- is re-encoded at CURRENT_VERSION - but the escape hatch
+        -- keeps old web decoders honest against future bumps)
+        local explicitVersion =
+            shared.payloadVersion ~= binaryStorage.CURRENT_VERSION
+        body:writeByte((shared.isSelf and 1 or 0)
+            + (explicitVersion and 2 or 0))
+        body:writeVarUInt(shared.nameRef - 1)
+        body:writeVarUInt(shared.role)
+        if explicitVersion then
+            body:writeVarUInt(shared.payloadVersion)
+        end
+        body:writeZigZag(shared.timestampS - entry.timestampS)
+        body:writeZigZag(shared.durationMs - entry.durationMs)
+        body:writeVarUInt(shared.setupRef)
+        body:writeVarUInt(#shared.payloadBytes)
+        body:writeBytes(shared.payloadBytes)
+    end
+    writeExportSetup(body, entry.exportSetup)
+    return body:finish()
+end
+
+---Frames the encoded fights into one wire body.
+---@param instance InstanceStorage
+---@param abilityInfo table<number, AbilityInfo>
+---@param registry EncounterRegistry
+---@param memberSetups CompactSetup[]
+---@param fights string[]
+---@return string bytes
+local function encodeBody(instance, abilityInfo, registry, memberSetups, fights)
+    local body = ByteWriter.new()
+    body:writeVarUInt(GetTimeStamp())
+    -- Device platform is independent of the account service and world:
+    -- Xbox Play Anywhere runs on PC while using Xbox accounts/servers.
+    -- GetUIPlatform is the client platform, not the preferred input mode.
+    local uiPlatform = GetUIPlatform()
+    local platform = uiPlatform == UI_PLATFORM_XBOX and 2
+        or (uiPlatform == UI_PLATFORM_PS4 or uiPlatform == UI_PLATFORM_PS5) and 3 or 1
+    body:writeByte(platform)
+    body:writeString(instance.worldName or GetWorldName())
+    -- The journal titles instances by zone; instanceName on the wire is
+    -- the same string ("Earthen Root Enclave", "Sunspire", ...). A local
+    -- rename travels as "custom (real)".
+    body:writeString(instance.customName
+        and string.format("%s (%s)", instance.customName, instance.zone or "")
+        or (instance.zone or ""))
+    body:writeVarUInt(instance.timestampS or 0)
+    body:writeByte((instance.isOverland and 1 or 0)
+        + (instance.isHouse and 2 or 0)
+        + (instance.isPvP and 4 or 0)
+        + (instance.isAdventureZone and 8 or 0))
+    body:writeVarUInt(#registry.abilityIds)
+    for i = 1, #registry.abilityIds do
+        body:writeVarUInt(registry.abilityIds[i])
+    end
+    -- Per-ability classification, scoped to this export: the recorder
+    -- saw every registry id's combat events in this very instance, so
+    -- coverage is exact - and a bad actor can only mislabel their own
+    -- share. Sparse: most registry ids carry no classification, so only
+    -- nonzero rows ship, delta-indexed
+    ---@type {index: number, delivery: number, maskLo: number, maskHi: number}[]
+    local factRows = {}
+    for i = 1, #registry.abilityIds do
+        local delivery, maskLo, maskHi = factsBytes(abilityInfo[registry.abilityIds[i]])
+        if delivery ~= 0 or maskLo ~= 0 or maskHi ~= 0 then
+            factRows[#factRows + 1] =
+                { index = i - 1, delivery = delivery, maskLo = maskLo, maskHi = maskHi }
+        end
+    end
+    body:writeVarUInt(#factRows)
+    local prevFactIndex = 0
+    for _, row in ipairs(factRows) do
+        body:writeVarUInt(row.index - prevFactIndex)
+        prevFactIndex = row.index
+        body:writeByte(row.delivery)
+        body:writeByte(row.maskLo)
+        body:writeByte(row.maskHi)
+    end
+    body:writeVarUInt(#registry.names)
+    for i = 1, #registry.names do
+        body:writeString(registry.names[i])
+    end
+    body:writeVarUInt(#memberSetups)
+    for _, memberSetup in ipairs(memberSetups) do
+        BattleScrolls.binaryStorage.writeSharedSetup(body, memberSetup)
+    end
+    body:writeVarUInt(#fights)
+    for _, fight in ipairs(fights) do
+        body:writeBytes(fight)
+    end
+    return body:finish()
+end
+
 ---Decodes and re-encodes the given stored encounters against a fresh export
 ---registry, then frames everything into one wire body.
 ---@param instance InstanceStorage
@@ -597,9 +735,12 @@ local function buildStreamAsync(instance, encounters, profile)
         else
             abilityInfo = {}
         end
-        ---@type ExportEncounterEntry[]
-        local entries = {}
-        ---@type DebugFight[]
+        -- Fights are kept as bytes: as tables, builds and shared entries of a
+        -- large archive add up to several MB
+        ---@type string[]
+        local fights = {}
+        local debugBlock = BattleScrolls.debugBlock
+        ---@type string[]
         local debugFights = {}
         local skipped = 0
         -- Member builds pool: unique CompactSetups referenced by shared
@@ -641,7 +782,7 @@ local function buildStreamAsync(instance, encounters, profile)
                         entry.setupRef = ref
                     end
                 end
-                entries[#entries + 1] = {
+                fights[#fights + 1] = encodeEntry({
                     -- A local rename travels as "custom (real)" so the share
                     -- keeps both the user's label and the recognizable name
                     displayName = encounter.customName
@@ -661,145 +802,29 @@ local function buildStreamAsync(instance, encounters, profile)
                     dataBytes = export.chunksToBytes(compact._data),
                     shared = shared,
                     exportSetup = exportSetup,
-                }
-                debugFights[#debugFights + 1] = {
+                })
+                debugFights[#fights] = debugBlock and debugBlock.encodeFight({
                     timestampS = encounter.timestampS,
                     durationMs = encounter.durationMs,
                     displayName = encounter.displayName,
                     members = decoded.groupMembers,
-                }
+                })
             else
                 skipped = skipped + 1
             end
-            -- Keep only the encoded export entry while reclaiming the
+            -- Keep only the encoded fight while reclaiming the
             -- decoded encounter before the next allocation burst.
             decoded = nil
             BattleScrolls.gc:CollectFullAsync():Await()
         end
 
-        if #entries == 0 then
+        local encounterCount = #fights
+        if encounterCount == 0 then
             error("export: no encounter could be decoded")
         end
 
-        local body = ByteWriter.new()
-        body:writeVarUInt(GetTimeStamp())
-        -- Device platform is independent of the account service and world:
-        -- Xbox Play Anywhere runs on PC while using Xbox accounts/servers.
-        -- GetUIPlatform is the client platform, not the preferred input mode.
-        local uiPlatform = GetUIPlatform()
-        local platform = uiPlatform == UI_PLATFORM_XBOX and 2
-            or (uiPlatform == UI_PLATFORM_PS4 or uiPlatform == UI_PLATFORM_PS5) and 3 or 1
-        body:writeByte(platform)
-        body:writeString(instance.worldName or GetWorldName())
-        -- The journal titles instances by zone; instanceName on the wire is
-        -- the same string ("Earthen Root Enclave", "Sunspire", ...). A local
-        -- rename travels as "custom (real)".
-        body:writeString(instance.customName
-            and string.format("%s (%s)", instance.customName, instance.zone or "")
-            or (instance.zone or ""))
-        body:writeVarUInt(instance.timestampS or 0)
-        body:writeByte((instance.isOverland and 1 or 0)
-            + (instance.isHouse and 2 or 0)
-            + (instance.isPvP and 4 or 0)
-            + (instance.isAdventureZone and 8 or 0))
-        body:writeVarUInt(#registry.abilityIds)
-        for i = 1, #registry.abilityIds do
-            body:writeVarUInt(registry.abilityIds[i])
-        end
-        -- Per-ability classification, scoped to this export: the recorder
-        -- saw every registry id's combat events in this very instance, so
-        -- coverage is exact - and a bad actor can only mislabel their own
-        -- share. Sparse: most registry ids carry no classification, so only
-        -- nonzero rows ship, delta-indexed
-        ---@type {index: number, delivery: number, maskLo: number, maskHi: number}[]
-        local factRows = {}
-        for i = 1, #registry.abilityIds do
-            local delivery, maskLo, maskHi = factsBytes(abilityInfo[registry.abilityIds[i]])
-            if delivery ~= 0 or maskLo ~= 0 or maskHi ~= 0 then
-                factRows[#factRows + 1] =
-                    { index = i - 1, delivery = delivery, maskLo = maskLo, maskHi = maskHi }
-            end
-        end
-        body:writeVarUInt(#factRows)
-        local prevFactIndex = 0
-        for _, row in ipairs(factRows) do
-            body:writeVarUInt(row.index - prevFactIndex)
-            prevFactIndex = row.index
-            body:writeByte(row.delivery)
-            body:writeByte(row.maskLo)
-            body:writeByte(row.maskHi)
-        end
-        body:writeVarUInt(#registry.names)
-        for i = 1, #registry.names do
-            body:writeString(registry.names[i])
-        end
-        body:writeVarUInt(#memberSetups)
-        for _, memberSetup in ipairs(memberSetups) do
-            BattleScrolls.binaryStorage.writeSharedSetup(body, memberSetup)
-        end
-        body:writeVarUInt(#entries)
-        for _, entry in ipairs(entries) do
-            body:writeByte((entry.isBoss and 1 or 0)
-                + (entry.isPlayerFight and 2 or 0)
-                + (entry.isDummyFight and 4 or 0)
-                + (entry.infiniteArchive and 8 or 0))
-            body:writeString(entry.displayName)
-            body:writeString(entry.gameVersion)
-            body:writeVarUInt(entry.timestampS)
-            body:writeVarUInt(entry.durationMs)
-            body:writeVarUInt(entry.playerUnitId)
-            if entry.infiniteArchive then
-                writeArchiveRecord(body, entry.infiniteArchive)
-            end
-            body:writeVarUInt(#entry.bossesUnits)
-            for _, unitId in ipairs(entry.bossesUnits) do
-                body:writeVarUInt(unitId)
-            end
-            local tagSeqCount = 0
-            for _ in pairs(entry.bossTagSeqByUnitId) do
-                tagSeqCount = tagSeqCount + 1
-            end
-            body:writeVarUInt(tagSeqCount)
-            for unitId, key in pairs(entry.bossTagSeqByUnitId) do
-                body:writeVarUInt(unitId)
-                body:writeString(key)
-            end
-            local seqNameCount = 0
-            for _ in pairs(entry.bossSeqNames) do
-                seqNameCount = seqNameCount + 1
-            end
-            body:writeVarUInt(seqNameCount)
-            for key, name in pairs(entry.bossSeqNames) do
-                body:writeString(key)
-                body:writeString(name)
-            end
-            body:writeVarUInt(#entry.dataBytes)
-            body:writeBytes(entry.dataBytes)
-            body:writeVarUInt(#entry.shared)
-            for _, shared in ipairs(entry.shared) do
-                -- payloadVersion ships only when it differs from the build's
-                -- storage version (it never does today - every stored entry
-                -- is re-encoded at CURRENT_VERSION - but the escape hatch
-                -- keeps old web decoders honest against future bumps)
-                local explicitVersion =
-                    shared.payloadVersion ~= binaryStorage.CURRENT_VERSION
-                body:writeByte((shared.isSelf and 1 or 0)
-                    + (explicitVersion and 2 or 0))
-                body:writeVarUInt(shared.nameRef - 1)
-                body:writeVarUInt(shared.role)
-                if explicitVersion then
-                    body:writeVarUInt(shared.payloadVersion)
-                end
-                body:writeZigZag(shared.timestampS - entry.timestampS)
-                body:writeZigZag(shared.durationMs - entry.durationMs)
-                body:writeVarUInt(shared.setupRef)
-                body:writeVarUInt(#shared.payloadBytes)
-                body:writeBytes(shared.payloadBytes)
-            end
-            writeExportSetup(body, entry.exportSetup)
-        end
-
-        local bodyBytes = body:finish()
+        local bodyBytes = encodeBody(instance, abilityInfo, registry, memberSetups, fights)
+        fights = {} -- The body holds them now
         local flags = profile == export.PROFILE_ARCHIVE and FLAG_ARCHIVE or 0
 
         -- Optional compression: only when the module is present and it wins.
@@ -808,6 +833,8 @@ local function buildStreamAsync(instance, encounters, profile)
         -- across frames, so the extra CPU spreads out instead of hitching.
         local deflate = BattleScrolls.deflate
         if deflate and #bodyBytes >= COMPRESS_MIN_BYTES then
+            -- Give the fights and the writer's pieces back before the compressor allocates
+            BattleScrolls.gc:CollectFullAsync():Await()
             local compressed = deflate.compressAsync(bodyBytes, 6):Await()
             if compressed and #compressed < #bodyBytes then
                 bodyBytes = compressed
@@ -818,9 +845,9 @@ local function buildStreamAsync(instance, encounters, profile)
         return {
             bytes = string.char(export.WIRE_VERSION, flags) .. bodyBytes,
             profile = profile,
-            encounterCount = #entries,
+            encounterCount = encounterCount,
             skipped = skipped,
-            debugBytes = BattleScrolls.debugBlock and BattleScrolls.debugBlock.buildAsync(debugFights):Await(),
+            debugBytes = debugBlock and debugBlock.buildAsync(debugFights):Await(),
         }
     end)
 end

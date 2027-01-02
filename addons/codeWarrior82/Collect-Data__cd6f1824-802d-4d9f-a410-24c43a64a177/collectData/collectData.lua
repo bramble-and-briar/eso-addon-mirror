@@ -15,7 +15,7 @@ collectData.currentSession = nil
 collectData.nextSessionNumber = 1
 collectData.savedVariables = nil
 
-local MAX_EVENTS_PER_SECTION = 500
+local MAX_EVENTS_PER_SECTION = 200
 local BOSS_UNIT_TAGS = { "boss1", "boss2", "boss3", "boss4", "boss5", "boss6" }
 
 -- ============================================================================
@@ -153,7 +153,7 @@ local WATCHLIST = {
 
     },
     nameFilters = {
-        -- START SANITY'S EDGE
+        -- SANITY'S EDGE
         -- ====================================================================================
         "agony",                -- 2-minute portal lockout debuff
         "vanton",               -- Active buff (separate from synergy 184041)
@@ -171,9 +171,11 @@ local WATCHLIST = {
         "overload",             -- Overload puzzle/fail triggers
         "attun",                -- Catches Attuned, Attun, and Attunement color crystal debuffs
         "split",                -- Split phase mechanics & color debuffs
+        "portal",
 
         -- ====================================================================================
-        
+        "Sword Swirl",
+        "Swirl",
     },
 }
 
@@ -230,6 +232,11 @@ local function ResolveAbilityName(abilityId, rawName)
     return "Unknown"
 end
 
+local function GetTimestampSeconds()
+    local ms = GetGameTimeMilliseconds and GetGameTimeMilliseconds() or 0
+    return math.floor((ms / 1000) + 0.5)
+end
+
 local function MatchesNameFilter(text)
     if not text or text == "" or text == "Unknown" then return false end
 
@@ -264,7 +271,7 @@ local function ShouldRecordEvent(abilityId, ...)
 end
 
 -- =====================================================
--- SESSION & SECTION MANAGEMENT (500 events per section)
+-- SESSION & SECTION MANAGEMENT (200 events per section)
 -- =====================================================
 local function SavePersistentData()
     local sv = collectData.savedVariables
@@ -290,9 +297,10 @@ local function GetActiveSection(session)
         section = CreateSection()
         table.insert(session.sections, section)
         printMessage(string.format(
-            "Created Section %d.%d.",
+            "Stage: Created Section %d.%d (max %d events per section).",
             session.number,
-            #session.sections
+            #session.sections,
+            MAX_EVENTS_PER_SECTION
         ))
     end
     return section
@@ -326,9 +334,10 @@ local function GetBossHealthInfo(unitTag)
     return math.floor((currentHP or 0) + 0.5), math.floor(finalMax + 0.5)
 end
 
-local function FormatBossLine(bossName, unitTag, maxHP)
+local function FormatBossLine(timestampSec, bossName, unitTag, maxHP)
     return string.format(
-        "BOSS | %s (%s) | Max HP: %s",
+        "[%ds] BOSS | %s (%s) | Max HP: %s",
+        timestampSec,
         bossName,
         unitTag,
         maxHP and tostring(maxHP) or "Pending"
@@ -354,21 +363,33 @@ local function DetectBosses(session)
                     end
                     local section = session.sections[sectionIndex]
                     local entryIndex = #section.entries + 1
-                    local line = FormatBossLine(bossName, bossTag, maxHP)
+                    local ts = GetTimestampSeconds()
+                    local line = FormatBossLine(ts, bossName, bossTag, maxHP)
 
                     AppendEntry(session, line, "boss")
                     session.detectedBosses[bossName] = {
                         unitTag = bossTag,
                         maxHP = maxHP,
+                        timestamp = ts,
                         sectionIndex = sectionIndex,
                         entryIndex = entryIndex,
                     }
 
+                    printMessage(string.format(
+                        "Stage: Boss detected -> %s | Max HP: %s",
+                        bossName,
+                        maxHP and tostring(maxHP) or "Pending"
+                    ))
                 elseif (not existing.maxHP or existing.maxHP <= 0) and maxHP and maxHP > 0 then
                     existing.maxHP = maxHP
                     local targetSection = session.sections[existing.sectionIndex]
                     if targetSection and targetSection.entries[existing.entryIndex] then
-                        targetSection.entries[existing.entryIndex] = FormatBossLine(bossName, bossTag, maxHP)
+                        targetSection.entries[existing.entryIndex] = FormatBossLine(existing.timestamp or GetTimestampSeconds(), bossName, bossTag, maxHP)
+                        printMessage(string.format(
+                            "Stage: Boss Max HP updated -> %s | Max HP: %d",
+                            bossName,
+                            maxHP
+                        ))
                     end
                 end
             end
@@ -400,18 +421,20 @@ local function OnCombatEvent(
     local hitVal = hitValue or 0
     local srcUnitVal = sourceUnitId or 0
     local tgtUnitVal = targetUnitId or 0
+    local ts = GetTimestampSeconds()
 
-    -- Deduplicate identical combat entries per source/target unit ID within the same session
-    local dedupKey = string.format("C|%d|%d|%d|%d|%d", idVal, srcUnitVal, tgtUnitVal, resVal, hitVal)
+    -- Deduplicate identical combat entries occurring in the same second
+    local dedupKey = string.format("C|%d|%d|%d|%d|%d|%d", ts, idVal, srcUnitVal, tgtUnitVal, resVal, hitVal)
     if seenEventKeys[dedupKey] then return end
     seenEventKeys[dedupKey] = true
 
     -- Check for newly spawned bosses when combat occurs
     DetectBosses(session)
 
-    -- Format: CR | abilityId | abilityName | sourceName (sourceUnitId) | targetName (targetUnitId) | result | hitValue
+    -- Format: [12345s] CR | abilityId | abilityName | sourceName (sourceUnitId) | targetName (targetUnitId) | result | hitValue
     local line = string.format(
-        "CR | %d | %s | %s (%d) | %s (%d) | %s | %s",
+        "[%ds] CR | %d | %s | %s (%d) | %s (%d) | %s | %s",
+        ts,
         idVal,
         resolvedAbility,
         cleanSource,
@@ -445,15 +468,17 @@ local function OnEffectChanged(
     local stkVal = stackCount or 0
     local bTime = beginTime and string.format("%.2f", beginTime) or "0"
     local eTime = endTime and string.format("%.2f", endTime) or "0"
+    local ts = GetTimestampSeconds()
 
-    -- Deduplicate identical effect entries per unitId within the same session
-    local dedupKey = string.format("E|%d|%d|%d|%d|%s|%s", idVal, unitIdVal, chgVal, stkVal, bTime, eTime)
+    -- Deduplicate identical effect entries occurring in the same second
+    local dedupKey = string.format("E|%d|%d|%d|%d|%d|%s|%s", ts, idVal, unitIdVal, chgVal, stkVal, bTime, eTime)
     if seenEventKeys[dedupKey] then return end
     seenEventKeys[dedupKey] = true
 
-    -- Format: ER | abilityId | effectName | unitName (unitId) | changeType | stackCount | beginTime | endTime
+    -- Format: [12345s] ER | abilityId | effectName | unitName (unitId) | changeType | stackCount | beginTime | endTime
     local line = string.format(
-        "ER | %d | %s | %s (%d) | %s | %s | %s | %s",
+        "[%ds] ER | %d | %s | %s (%d) | %s | %s | %s | %s",
+        ts,
         idVal,
         resolvedEffect,
         cleanUnit,
@@ -502,10 +527,11 @@ end
 
 local function StartRecording()
     if collectData.active then
-        printMessage("Already recording, /cdstop to finish.")
+        printMessage("Stage: Recording is already running. Type /cdstop to finish and save.")
         return
     end
 
+    printMessage("Stage 1/3: Building filter cache and initializing session...")
     RebuildFilterCache()
 
     local sessionNum = collectData.nextSessionNumber
@@ -520,9 +546,10 @@ local function StartRecording()
 
     collectData.active = true
     RegisterTrackingEvents()
-    
+    printMessage(string.format("Stage 2/3: Event listeners active for Session %d (Section %d.1).", sessionNum, sessionNum))
+
     DetectBosses(collectData.currentSession)
-    printMessage("Recording Started, /cdstop when done.")
+    printMessage("Stage 3/3: Recording live! Watching for bosses and matching events. Type /cdstop when done.")
 
     collectData.nextSessionNumber = sessionNum + 1
     SavePersistentData()
@@ -530,21 +557,23 @@ end
 
 local function StopRecording()
     if not collectData.active then
-        printMessage("No active recording to stop.")
+        printMessage("Stage: No active recording to stop.")
         return
     end
 
+    printMessage("Stage 1/3: Stopping event listeners...")
     collectData.active = false
     UnregisterTrackingEvents()
 
     local session = collectData.currentSession
     if session then
+        printMessage("Stage 2/3: Finalizing sections and writing to SavedVariables...")
         collectData.sessions[session.number] = session
         collectData.currentSession = nil
         SavePersistentData()
 
         printMessage(string.format(
-            "Session %d saved, (%d section(s) | %d CR | %d ER | %d Boss entries).",
+            "Stage 3/3: Session %d saved! (%d section(s) | %d CR | %d ER | %d Boss entries). View in Journal -> COLLECTED DATA.",
             session.number,
             #session.sections,
             session.totalCombat,
@@ -552,7 +581,7 @@ local function StopRecording()
             session.totalBosses
         ))
     else
-        printMessage("Recording stopped, no session data found.")
+        printMessage("Stage: Recording stopped (no session data found).")
     end
 
     seenEventKeys = {}
@@ -577,6 +606,12 @@ local function ShowSavedSummary()
         end
     end
 
+    printMessage(string.format(
+        "Status: %d session(s) and %d total section(s) saved.",
+        sessionCount,
+        totalSections
+    ))
+
     for _, sessionNum in ipairs(orderedKeys) do
         local session = collectData.sessions[sessionNum]
         if session and session.sections then
@@ -598,10 +633,11 @@ end
 
 local function DeleteAllData()
     if collectData.active then
-        printMessage("Stop recording, /cdstop before deleting saved data.")
+        printMessage("Stage: Stop recording (/cdstop) before deleting saved data.")
         return
     end
 
+    printMessage("Stage 1/2: Clearing all saved sessions and sections...")
     collectData.sessions = {}
     collectData.currentSession = nil
     collectData.nextSessionNumber = 1
@@ -609,17 +645,17 @@ local function DeleteAllData()
     nameMatchCache = {}
     SavePersistentData()
 
-    if COLLECT_DATA_JOURNAL_VIEWER then
+    if COLLECT_DATA_JOURNAL_VIEWER and COLLECT_DATA_JOURNAL_VIEWER.scene and COLLECT_DATA_JOURNAL_VIEWER.scene:IsShowing() then
         COLLECT_DATA_JOURNAL_VIEWER:ReturnToSessions()
     end
 
-    printMessage("All collected data deleted.")
+    printMessage("Stage 2/2: All collected data deleted. Ready to start fresh at Session 1.")
 end
 
 -- ==================================================================================
 -- GAMEPAD JOURNAL MENU VIEWER ("COLLECTED DATA")
 -- Flow: Journal -> COLLECTED DATA -> Session 1/2/3... -> Section 1.1/1.2... -> Events
--- ===================================================================================
+-- ==================================================================================
 local CollectDataJournalViewer = ZO_Gamepad_ParametricList_Screen:Subclass()
 CollectDataJournalViewer.mode = "sessions"
 CollectDataJournalViewer.selectedSession = nil
@@ -648,8 +684,27 @@ function CollectDataJournalViewer:Initialize(control)
     self.reportPane = control:GetNamedChild("ReportPane")
     AddDarkPaneBackground(self.reportPane)
     self.title = self.reportPane:GetNamedChild("ReportTitle")
-    self.scroll = self.reportPane:GetNamedChild("ReportScroll")
-    self.report = self.scroll:GetNamedChild("ScrollChild"):GetNamedChild("ReportText")
+    self.report = self.reportPane:GetNamedChild("ReportScroll"):GetNamedChild("ScrollChild"):GetNamedChild("ReportText")
+
+    self.fragment = ZO_FadeSceneFragment:New(control)
+    self.fragment:RegisterCallback("StateChange", function(_, newState)
+        if newState == SCENE_FRAGMENT_SHOWING then
+            self.mode = "sessions"
+            self.selectedSession = nil
+            self.sectionPane:SetHidden(false)
+            self.reportPane:SetHidden(true)
+            if self.list then
+                self:RefreshSessions()
+                self:SetCurrentList(self.list)
+                self:SetActiveKeybinds(self.sessionKeybinds)
+            end
+            self.headerData = { titleText = "COLLECTED DATA" }
+            ZO_GamepadGenericHeader_Refresh(self.header, self.headerData)
+        elseif newState == SCENE_FRAGMENT_HIDDEN then
+            self:DeactivateCurrentList()
+            self:SetActiveKeybinds(nil)
+        end
+    end)
 
     self.scene = ZO_Scene:New("collectDataJournalViewer", SCENE_MANAGER)
     self.scene:AddFragmentGroup(FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW)
@@ -658,56 +713,9 @@ function CollectDataJournalViewer:Initialize(control)
     self.scene:AddFragment(GAMEPAD_NAV_QUADRANT_1_BACKGROUND_FRAGMENT)
     self.scene:AddFragment(GAMEPAD_GENERIC_FOOTER_FRAGMENT)
     self.scene:AddFragment(GAMEPAD_MENU_SOUND_FRAGMENT)
+    self.scene:AddFragment(self.fragment)
 
-    -- Let ZO_Gamepad_ParametricList_Screen create & manage its own screen fragment
-    -- so directional input (Up/Down) is properly deactivated when leaving the scene.
     ZO_Gamepad_ParametricList_Screen.Initialize(self, control, ZO_GAMEPAD_HEADER_TABBAR_DONT_CREATE, true, self.scene)
-end
-
-function CollectDataJournalViewer:OnShowing()
-    ZO_Gamepad_ParametricList_Screen.OnShowing(self)
-    self.mode = "sessions"
-    self.selectedSession = nil
-    self:SetScrollInputActive(false)
-    self.sectionPane:SetHidden(false)
-    self.reportPane:SetHidden(true)
-    if self.list then
-        self:SetCurrentList(self.list)
-        self:RefreshSessions()
-    end
-    self:SetActiveKeybinds(self.sessionKeybinds)
-    self.headerData = { titleText = "COLLECTED DATA" }
-    ZO_GamepadGenericHeader_Refresh(self.header, self.headerData)
-end
-
-function CollectDataJournalViewer:OnHiding()
-    self:SetScrollInputActive(false)
-    self:SetActiveKeybinds(nil)
-    self:DeactivateCurrentList()
-    ZO_Gamepad_ParametricList_Screen.OnHiding(self)
-end
-
-function CollectDataJournalViewer:OnHide()
-    self:SetScrollInputActive(false)
-    self:SetActiveKeybinds(nil)
-    ZO_Gamepad_ParametricList_Screen.OnHide(self)
-end
-
-function CollectDataJournalViewer:SetScrollInputActive(active)
-    if not self.scroll then return end
-    if active then
-        if self.scroll.Activate then
-            self.scroll:Activate()
-        elseif ZO_Scroll_Gamepad_SetScrollIndicatorEnabled then
-            pcall(ZO_Scroll_Gamepad_SetScrollIndicatorEnabled, self.scroll, true)
-        end
-    else
-        if self.scroll.Deactivate then
-            self.scroll:Deactivate()
-        elseif ZO_Scroll_Gamepad_SetScrollIndicatorEnabled then
-            pcall(ZO_Scroll_Gamepad_SetScrollIndicatorEnabled, self.scroll, false)
-        end
-    end
 end
 
 function CollectDataJournalViewer:PerformUpdate()
@@ -825,7 +833,6 @@ function CollectDataJournalViewer:OpenSelectedSession()
 
     self.selectedSession = sessionNumber
     self.mode = "sections"
-    self:SetScrollInputActive(false)
     self.sectionPane:SetHidden(false)
     self.reportPane:SetHidden(true)
     self:RefreshSections()
@@ -859,9 +866,9 @@ function CollectDataJournalViewer:OpenSelectedSection()
     self.title:SetText(string.format("Session %d - Section %d.%d", sessionNumber, sessionNumber, sectionIndex))
     self.report:SetText(table.concat(headerLines, "\n") .. "\n" .. bodyText .. "\n\n\n")
 
-    local scroll = self.scroll
+    local scroll = self.reportPane:GetNamedChild("ReportScroll")
     zo_callLater(function()
-        if not scroll or self.mode ~= "detail" then return end
+        if not scroll then return end
         if ZO_Scroll_UpdateScrollBar then
             pcall(ZO_Scroll_UpdateScrollBar, scroll, true)
         end
@@ -870,11 +877,8 @@ function CollectDataJournalViewer:OpenSelectedSection()
         end
     end, 100)
 
-    -- Deactivate list directional input while viewing the scrollable report pane
-    self:DeactivateCurrentList()
     self.sectionPane:SetHidden(true)
     self.reportPane:SetHidden(false)
-    self:SetScrollInputActive(true)
     self:SetActiveKeybinds(self.detailKeybinds)
     self.headerData = { titleText = string.format("Section %d.%d", sessionNumber, sectionIndex) }
     ZO_GamepadGenericHeader_Refresh(self.header, self.headerData)
@@ -883,28 +887,26 @@ end
 function CollectDataJournalViewer:ReturnToSessions()
     self.mode = "sessions"
     self.selectedSession = nil
-    self:SetScrollInputActive(false)
     self.sectionPane:SetHidden(false)
     self.reportPane:SetHidden(true)
     self:RefreshSessions()
-    if self.list then
+    if self.list and self.scene and self.scene:IsShowing() then
         self:SetCurrentList(self.list)
+        self:SetActiveKeybinds(self.sessionKeybinds)
     end
-    self:SetActiveKeybinds(self.sessionKeybinds)
     self.headerData = { titleText = "COLLECTED DATA" }
     ZO_GamepadGenericHeader_Refresh(self.header, self.headerData)
 end
 
 function CollectDataJournalViewer:ReturnToSections()
     self.mode = "sections"
-    self:SetScrollInputActive(false)
     self.sectionPane:SetHidden(false)
     self.reportPane:SetHidden(true)
     self:RefreshSections()
-    if self.list then
+    if self.list and self.scene and self.scene:IsShowing() then
         self:SetCurrentList(self.list)
+        self:SetActiveKeybinds(self.sectionKeybinds)
     end
-    self:SetActiveKeybinds(self.sectionKeybinds)
     self.headerData = { titleText = string.format("SESSION %d", self.selectedSession or 0) }
     ZO_GamepadGenericHeader_Refresh(self.header, self.headerData)
 end
@@ -984,13 +986,13 @@ local function OnAddonLoaded(eventCode, addonName)
         collectData.currentSession = nil
         sv.currentSession = nil
         SavePersistentData()
-        printMessage("Recovered unsaved session from previous reload.")
+        printMessage("Stage: Recovered unsaved session from previous reload.")
     end
 
     collectData.active = false
     AddCollectedDataToJournal()
     printMessage(string.format(
-        "Loaded! Commands: /cdstart | /cdstop | /cdshow | /cddelete",
+        "Loaded! Next recording: Session %d. Commands: /cdstart | /cdstop | /cdshow | /cddelete",
         collectData.nextSessionNumber
     ))
 end

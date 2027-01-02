@@ -1,9 +1,9 @@
 ## Title: |cE6C45CTamriel Progress Map|r
 ## Author: |c66CCFFRaccoonplayz|r
 ## Description: Developed with AI assistance. Requires LibAddonMenu-2.0 r43+. Tamriel completion journal with Progress, Alliances, Economy and PvE/PvP/Character history. DE/EN/RU/FR/ES; follows the ESO client language.
-## Version: 2.9.0
-## AddOnVersion: 20900
-## APIVersion: 101050 101051
+## Version: 3.0.0
+## AddOnVersion: 30000
+## APIVersion: 101051 101052
 ## SavedVariables: TamrielProgressMap_SavedVariables
 ## DependsOn: LibAddonMenu-2.0>=43
 

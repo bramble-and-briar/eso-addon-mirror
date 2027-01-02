@@ -238,15 +238,8 @@ function CC.SyncCounting(stripShowing)
     if stripShowing or CC.ViewOpen() then StartCounting() else StopCounting() end
 end
 
--- Layout
-Layout = function()
-    if not I.strip then return end
-    local size = CC.saved.big and BIG or SMALL
-    local across = CC.saved.across
-    for _, button in pairs(buttons) do button:SetHidden(true) end
-    StopGlows()   -- the icons still on the strip start theirs again when counted below
-    shownList = {}
-
+-- Which buttons the strip shows now, in order: home, the stealth button, then one per addon or per tile.
+local function ListButtons()
     shownList[1] = I.HomeButton()
     local firstTile = 2
     if CC.saved.stealthButton then   -- 1.0.30
@@ -277,6 +270,19 @@ Layout = function()
             shownList[#shownList + 1] = I.AddonButton(entry)
         end
     end
+    return firstTile, grouped
+end
+
+-- Layout
+Layout = function()
+    if not I.strip then return end
+    local size = CC.saved.big and BIG or SMALL
+    local across = CC.saved.across
+    for _, button in pairs(buttons) do button:SetHidden(true) end
+    StopGlows()   -- the icons still on the strip start theirs again when counted below
+    shownList = {}
+
+    local firstTile, grouped = ListButtons()
     local hasTiles = #shownList >= firstTile
 
     -- place them along the strip

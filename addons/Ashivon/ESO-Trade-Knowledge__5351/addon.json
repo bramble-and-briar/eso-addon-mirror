@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Ashivon/ESO-Trade-Knowledge__5351",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Ashivon",
+  "canonical_id": "esoui:5351",
+  "category_id": "155",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5351",
+  "deleted": false,
+  "directories": [
+    "ESOTradeKnowledge"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5351/",
+  "fingerprint": "68a960e76caa5fb882c489d02f1bf6b2e62f13492e9d99428148a7944a8b27bf",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw20018.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5351",
+  "source_url": "https://www.esoui.com/downloads/info5351-ESOTradeKnowledge.html",
+  "stats": {
+    "downloads": 8,
+    "favorites": 0,
+    "monthly_downloads": 7
+  },
+  "title": "ESO Trade Knowledge",
+  "updated_at": 1798806504000,
+  "version": "0.3.0 (beta)"
+}

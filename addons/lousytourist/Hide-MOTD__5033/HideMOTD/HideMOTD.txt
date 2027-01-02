@@ -1,7 +1,7 @@
 ## Title: HideMOTD
 ## APIVersion: 101045 101051
-## Version: 26.12.29
-## Author: LousyTourist
+## Version: 27.01.01
+## Author: Lousy Tourist
 ## Description: Simple addon that completely suppresses Guild MOTD change notifications.
 
 HideMOTD.lua

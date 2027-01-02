@@ -60,13 +60,17 @@ local marks, near, all, reach, allFor = {}, {}, {}, 0.04, nil
 local checked, broken = 0, false
 
 -- How far marks are seen, as a share of the map: farther in metres on a large map than in a cave.
-local function Reach()
+function Pins.Share(metres) -- this many metres as a share of the open map's width
     local ok, share = pcall(function()
         local zone, x, y, z = GetUnitRawWorldPosition("player")
-        return (GetRawNormalizedWorldPosition(zone, x + 10000, y, z)) - (GetRawNormalizedWorldPosition(zone, x, y, z)) -- of 100 metres
+        return (GetRawNormalizedWorldPosition(zone, x + metres * 100, y, z)) - (GetRawNormalizedWorldPosition(zone, x, y, z))
     end)
-    if not ok or not share or share <= 0 then return 0.04 end
-    return zo_clamp(REACH / math.sqrt(100 / share), LEAST_REACH, MOST_REACH)
+    return ok and share and share > 0 and share or nil
+end
+
+local function Reach()
+    local share = Pins.Share(100)
+    return share and zo_clamp(REACH / math.sqrt(100 / share), LEAST_REACH, MOST_REACH) or 0.04
 end
 
 local function Load()

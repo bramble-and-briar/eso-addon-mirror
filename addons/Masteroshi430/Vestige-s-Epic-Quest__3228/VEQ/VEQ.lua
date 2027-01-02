@@ -51,8 +51,6 @@ SLASH_COMMANDS["/veq_debug1"] = VEQ.CMD_DEBUG1
 SLASH_COMMANDS["/veq_debug2"] = VEQ.CMD_DEBUG2
 SLASH_COMMANDS["/veq_debug3"] = VEQ.CMD_DEBUG3
 SLASH_COMMANDS["/veq_debug4"] = VEQ.CMD_DEBUG4
-SLASH_COMMANDS["/veq_resetpos"] = VEQ.CMD_Position
-SLASH_COMMANDS["/veq_lock"] = VEQ.CMD_ToggleLock
  
  
 VEQ.CyrodiilNumZoneIndex = 37
@@ -404,7 +402,7 @@ function VEQ.AddNewContent(qindex, qstep, qtext, mytype, qzone, qfocusedzoneval,
 		VEQ.textbox[VEQ.boxmarker]:SetColor(VEQ.SavedVars.TextColor.r, VEQ.SavedVars.TextColor.g, VEQ.SavedVars.TextColor.b, VEQ.SavedVars.TextColor.a)
 	elseif mytype == 6 then
 		VEQ.textbox[VEQ.boxmarker]:SetText(string.format("%s%s%s", qjournaltext, zo_iconFormatInheritColor("/esoui/art/miscellaneous/gamepad/gp_bullet.dds",10,10), qtext))
-		VEQ.textbox[VEQ.boxmarker]:SetColor(VEQ.SavedVars.CompleteTextColor.r, VEQ.SavedVars.CompleteTextColor.g, VEQ.SavedVars.TextCompleteColor.b, VEQ.SavedVars.TextCompleteColor.a)
+		VEQ.textbox[VEQ.boxmarker]:SetColor(VEQ.SavedVars.TextCompleteColor.r, VEQ.SavedVars.TextCompleteColor.g, VEQ.SavedVars.TextCompleteColor.b, VEQ.SavedVars.TextCompleteColor.a)
 	elseif mytype == 7 then
 		VEQ.textbox[VEQ.boxmarker]:SetText(string.format("%s%s: %s",qjournaltext, VEQ.mylanguage.quest_hint, qtext))
 		VEQ.textbox[VEQ.boxmarker]:SetColor(VEQ.SavedVars.HintColor.r, VEQ.SavedVars.HintColor.g, VEQ.SavedVars.HintColor.b, VEQ.SavedVars.HintColor.a)
@@ -483,7 +481,10 @@ end
 function VEQ.ShowQuestTimer(_timerEnd, isPaused, i)
 	--DebugMessage--
 	if VEQ.DEBUG == 3 then d("ShowQuestTimer") end
-  EM:RegisterForUpdate("VEQ_Update_Timer", 1000, function() VEQ.UpdateQuestTime(_timerEnd, isPaused) end)
+  EM:UnregisterForUpdate("VEQ_Update_Timer")
+  if not isPaused then -- a paused timer is drawn once and stays frozen
+    EM:RegisterForUpdate("VEQ_Update_Timer", 1000, function() VEQ.UpdateQuestTime(_timerEnd, isPaused) end)
+  end
 	VEQ.isTimedQuest = true
 	VEQ.boxqtimer:SetHidden(false)
 	VEQ.boxqtimer:SetAlpha(1)
@@ -492,28 +493,35 @@ function VEQ.ShowQuestTimer(_timerEnd, isPaused, i)
 end
  
  
+-- time left of the paused timers, by journal index: the game doesn't freeze timerEnd for us
+local pausedTimers = {}
+
 function VEQ.GetQuestTimer(i)
 	local TimerStart, _timerEnd, isVisible, isPaused = GetJournalQuestTimerInfo(i) 
-  
+
+	-- remember the time left when the pause starts, even for a quest which isn't focused
+	local paused = pausedTimers[i]
+	if not isPaused then
+		pausedTimers[i] = nil
+	elseif not paused or paused.timerEnd ~= _timerEnd then
+		paused = { timerEnd = _timerEnd, left = _timerEnd - GetFrameTimeSeconds() }
+		pausedTimers[i] = paused
+	end
+
+	-- the tracker only shows the timer of the focused quest, other quests must not touch it
+	if not GetTrackedIsAssisted(TRACK_TYPE_QUEST,i,0) then return end
+
+	if isPaused then _timerEnd = GetFrameTimeSeconds() + paused.left end
+
 	--DebugMessage QT
 	if VEQ.DEBUG == 3 then 
 		d(string.format("**Timer ** QuestTimer: idx %s  Start: %s  End: %s", i, TimerStart, _timerEnd)) 
 	end
-  
+
 	if isVisible or _timerEnd > GetFrameTimeSeconds() then
-		local CurrentFocusedQuest = GetTrackedIsAssisted(TRACK_TYPE_QUEST,i,0)
-		if CurrentFocusedQuest then
-			VEQ.isTimedQuest = true
-			--VEQ.idxTimedQuest = i
-			VEQ.ShowQuestTimer(_timerEnd, isPaused, i)
-			VEQ.clockInfos:SetHidden(true)	
-		end
+		VEQ.ShowQuestTimer(_timerEnd, isPaused, i)
 	else
-		VEQ.isTimedQuest = false
-		if VEQ.SavedVars.ShowClockOption == true then
-       VEQ.clockInfos:SetHidden(false)
-    end
-		  --VEQ.boxqtimer:SetHidden(true)
+		VEQ.HideQuestTimer()
 	end
 end	
  
@@ -542,7 +550,6 @@ function VEQ.LoadQuestsInfo(i)
 		if (qname ~= nil and #qname > 0) then
 		-- If valid quest grab the location information and do debug output if needed
 			local qzone, qobjective, qzoneidx, qPoiIndex = GetJournalQuestLocationInfo(i)
-      VEQ.HideQuestTimer()
 			VEQ.GetQuestTimer(i)
 			-- Collect infos for table sort
 			qzone = #qzone > 0 and zo_strformat(SI_QUEST_JOURNAL_ZONE_FORMAT, qzone) or zo_strformat(SI_QUEST_JOURNAL_GENERAL_CATEGORY)
@@ -826,6 +833,8 @@ end
  
  
 function VEQ.DisplayFocusedMiniQuest()
+
+		 if VEQ.MiniQuestList then VEQ.updateTableLength(VEQ.MiniQuestList) end
  
 		 if VEQ.MiniQuestList == nil or VEQ.totalMiniQuests == 0  then
 		   if VEQ.totalMiniQuestmarker then VEQ.totalMiniQuestmarker:SetHidden(true) end
@@ -1206,11 +1215,7 @@ function VEQ.QuestsLoop()
 	VEQ.boxqtimer:SetFont(("%s|%s|%s"):format(LMP:Fetch('font', VEQ.SavedVars.TimerTitleFont), VEQ.SavedVars.TimerTitleSize, VEQ.SavedVars.TimerTitleStyle))
 	VEQ.boxqtimer:SetText("Quest Time")
 	VEQ.boxqtimer:SetColor(VEQ.SavedVars.TimerTitleColor.r, VEQ.SavedVars.TimerTitleColor.g, VEQ.SavedVars.TimerTitleColor.b, VEQ.SavedVars.TimerTitleColor.a)
-	if VEQ.isTimedQuest == true and qindex == VEQ.FocusedQIndex then
-		VEQ.boxqtimer:SetAlpha(1)
-	else
-		VEQ.boxqtimer:SetAlpha(0)
-	end
+	VEQ.boxqtimer:SetAlpha(VEQ.isTimedQuest and 1 or 0)
 	end
  
  
@@ -1227,6 +1232,7 @@ function VEQ.QuestsLoop()
 	-- time, so this turns a constant 50 API calls + function calls per refresh into a small
 	-- number proportional to the player's actual active quest count, on one of the hottest
 	-- code paths in the addon.
+	VEQ.HideQuestTimer() -- once, GetQuestTimer() shows it again for the focused quest
 	local foundQuests = 0
 	for i=1, MAX_JOURNAL_QUESTS do
 		if IsValidQuestIndex(i) then
@@ -1589,7 +1595,7 @@ function VEQ.Init(eventCode, addOnName)
 		VEQ.CreateSettings()
 		-- Prior to verson 1.5 savedvars would have had the HideObjOtion to True/False this should fix that and set toggle right.
 		if VEQ.SavedVars.HideObjOption == true or VEQ.SavedVars.HideObjOption == false then 
-			VEQ.SetHideObjOption("Disabled") 
+			VEQ.SavedVars.HideObjOption = "Disabled" 
 		end
  
 		-- Post setting ShowQuestTimer settings
@@ -1623,7 +1629,7 @@ function VEQ.Init(eventCode, addOnName)
 		--EVENT_PLAYER_ACTIVATED
 		--EVENT_QUEST_ADVANCED
 		--EVENT_LEVEL_UPDATE
-		EM:RegisterForEvent("VEQ", EVENT_PLAYER_ACTIVATED, function(code) VEQ.QuestsListUpdate(code) zo_callLater(function() VEQ.CheckMode()  end, 1000) end) --> EC:131072 Update after zoning
+		EM:RegisterForEvent("VEQ", EVENT_PLAYER_ACTIVATED, function(code) VEQ.QuestsListUpdate(code) VEQ.ClearNirncrux() zo_callLater(function() VEQ.CheckMode()  end, 1000) end) --> EC:131072 Update after zoning
 		--EVENT_QUEST_REMOVED = 131092
 		EM:RegisterForEvent("VEQ", EVENT_QUEST_REMOVED,
 		   function(eventCode, isCompleted, _, questName, _, _, questId)
@@ -1638,7 +1644,7 @@ function VEQ.Init(eventCode, addOnName)
            end
            
            VEQ.AvailableFavors = VEQ.AvailableFavors or {}
-           VEQ.AvailableFavors[questName] = false
+           VEQ.AvailableFavors[VEQ.KillTheRubbish(questName)] = false
            VEQ.CheckRepeatableLimit("favors")
 		     elseif isCompleted == true then
               VEQ.CheckRepeatableLimit("complete")
@@ -1656,8 +1662,6 @@ function VEQ.Init(eventCode, addOnName)
 		--EVENT_QUEST_COMPLETE = 131093		
 		--EM:RegisterForEvent("VEQ", EVENT_QUEST_COMPLETE, function() VEQ.CheckRepeatableLimit("complete") end) -- EC:131093 
  
-		EM:RegisterForEvent("VEQ", EVENT_QUEST_ADDED, function(eventCode, qindex, qname, qstep)
-		VEQ.CheckRepeatableLimit("added")
 		-- 04/07/2026 performance improvement:
 		-- EVENT_QUEST_TIMER_UPDATED fires roughly once per second for the whole
 		-- duration any quest timer is active (escort quests, zone events, dolmens, etc.).
@@ -1673,6 +1677,9 @@ function VEQ.Init(eventCode, addOnName)
 		-- timer is running, which noticeably reduces CPU/GC load during timed quests.
 		EM:RegisterForEvent("VEQ", EVENT_QUEST_TIMER_UPDATED, function(eventCode, journalIndex) VEQ.GetQuestTimer(journalIndex) end)
 		EM:RegisterForEvent("VEQ", EVENT_QUEST_TIMER_PAUSED, function(eventCode, journalIndex) VEQ.GetQuestTimer(journalIndex) end)
+
+		EM:RegisterForEvent("VEQ", EVENT_QUEST_ADDED, function(eventCode, qindex, qname, qstep)
+		VEQ.CheckRepeatableLimit("added")
 		--EM:RegisterForEvent("VEQ", EVENT_QUEST_LIST_UPDATED, VEQ.QuestsListUpdate)
 		--EM:RegisterForEvent("VEQ", EVENT_TRACKING_UPDATE, VEQ.QuestsListUpdate)
 		--EM:RegisterForEvent("VEQ", EVENT_QUEST_CONDITION_COUNTER_CHANGED, VEQ.QuestsListUpdate)
@@ -1726,7 +1733,7 @@ function VEQ.Init(eventCode, addOnName)
 		--EM:RegisterForEvent("VEQ", EVENT_QUEST_SHARE_UPDATE, VEQ.QuestsListUpdate)
 		--EM:RegisterForEvent("VEQ", EVENT_QUEST_SHOW_JOURNAL_ENTRY, VEQ.QuestsListUpdate)
 		EM:RegisterForEvent("VEQ", EVENT_QUEST_COMPLETE_DIALOG, VEQ.QuestsListUpdate) 
-		EM:RegisterForEvent("VEQ", EVENT_QUEST_COMPLETE_EXPERIENCE, VEQ.QuestsListUpdate)		
+		EM:RegisterForEvent("VEQ", EVENT_QUEST_COMPLETE, VEQ.QuestsListUpdate)		
 		--EM:RegisterForEvent("VEQ", EVENT_QUEST_OFFERED, VEQ.QuestsListUpdate)
 		--EM:RegisterForEvent("VEQ", EVENT_QUEST_SHARED, VEQ.QuestsListUpdate)
 		--EM:RegisterForEvent("VEQ", EVENT_QUEST_SHARE_REMOVED, VEQ.QuestsListUpdate)
@@ -1765,6 +1772,9 @@ function VEQ.Init(eventCode, addOnName)
 		SHARED_INVENTORY:RegisterCallback("SingleSlotInventoryUpdate", VEQ.SlotUpdated) 
 		
  
+		-- Nirncrux and perfect roe counters (need isNewItem / stackCountChange, not given by SHARED_INVENTORY)
+		EM:RegisterForEvent("VEQ_ItemGained", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, VEQ.OnItemGained)
+
 		-- called on activity finder status update
 		EM:RegisterForEvent("VEQ", EVENT_ACTIVITY_FINDER_STATUS_UPDATE, VEQ.activityTracker)
 		
@@ -1824,29 +1834,13 @@ function VEQ.Init(eventCode, addOnName)
 		--EM:RegisterForEvent("VEQ", EVENT_ZONE_STORY_ACTIVITY_TRACKING_INIT, VEQ.zoneStoryTracker)
  
 		EM:RegisterForEvent("VEQ", EVENT_ZONE_CHANGED, function()
+		   VEQ.ClearNirncrux() -- remove the Nirncrux counters out of Craglorn
 		   local zoneName = GetZoneNameById(ZO_ExplorationUtils_GetZoneStoryZoneIdForCurrentMap())
 			 if zoneName and zoneName ~= VEQ.lastZoneName and ZO_WorldMap:IsHidden() then
 				  VEQ.zoneStoryTracker()
 				  VEQ.mapCompletion(ZO_ExplorationUtils_GetZoneStoryZoneIdForCurrentMap(), true)
 				  VEQ.lastZoneName = zoneName
          
-          -- remove the Nirncrux counters out of Craglorn 
-          if ZO_ExplorationUtils_GetZoneStoryZoneIdForCurrentMap() ~= 888 then
-             local updated = false
-             -- create table if it doesn't exist
-             VEQ.PerUniqueIdList = VEQ.PerUniqueIdList or {}
-             if VEQ.PerUniqueIdList["fortifiedNirncrux"] then 
-                VEQ.PerUniqueIdList["fortifiedNirncrux"] = nil
-                updated = true
-             end
-             if VEQ.PerUniqueIdList["potentNirncrux"] then 
-                VEQ.PerUniqueIdList["potentNirncrux"] = nil
-                updated = true
-             end
-             if updated == true then
-                VEQ.updatePerZoneDisplay()
-             end
-          end
 			 end
 		end)
 		
@@ -1889,12 +1883,10 @@ function VEQ.Init(eventCode, addOnName)
 		EM:RegisterForEvent("VEQ", EVENT_ACHIEVEMENT_AWARDED, function(_,_, _, id) VEQ.GetNearlyDoneAchievement(id) if VEQ.SavedVars.CommunityEvents then VEQ.CommunityEvents() end end )
     EM:RegisterForEvent("VEQ", EVENT_ACHIEVEMENT_TRACKING_UPDATE, function(_,id) VEQ.GetNearlyDoneAchievement(id) end )
     
-    -- activity finder status
-    EM:RegisterForEvent("VEQ", EVENT_ACTIVITY_FINDER_STATUS_UPDATE, function(_,AFStatus) VEQ.AFStatus = AFStatus end )
 		
 		
 		EM:RegisterForEvent("VEQ", EVENT_LOOT_RECEIVED, function(_,receivedBy,_,_,_,_,_,_,_,itemId) 
-		    if VEQ.SavedVars.FishingAchievements and GetRawUnitName("player") == receivedBy then  
+		    if VEQ.SavedVars.FishingAchievements and itemId ~= 64222 and GetRawUnitName("player") == receivedBy then  
             VEQ.Fishing(itemId)
         end
     end)

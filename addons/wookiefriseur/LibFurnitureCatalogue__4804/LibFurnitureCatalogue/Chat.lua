@@ -314,7 +314,7 @@ this.HandleSlash = handleSlash
 ---@return boolean claimed
 local function claim(key)
   if SLASH_COMMANDS[key] ~= nil then
-    LFC.Internal.GetLogger():Warn("%s is already taken, no chat command registered for it", key)
+    LFC.Internal.Log("Warn", "%s is already taken, no chat command registered for it", key)
     return false
   end
   SLASH_COMMANDS[key] = handleSlash

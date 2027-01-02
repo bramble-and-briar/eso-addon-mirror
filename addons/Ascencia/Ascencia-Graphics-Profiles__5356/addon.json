@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Ascencia/Ascencia-Graphics-Profiles__5356",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Ascencia",
+  "canonical_id": "esoui:5356",
+  "category_id": "159",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5356",
+  "deleted": false,
+  "directories": [
+    "AscenciaGraphicsProfiles"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5356/",
+  "fingerprint": "35de8ec256663de8d77f287a55bcaff9b6c34f3336d6c7434f1015a64b73d71b",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5356",
+  "source_url": "https://www.esoui.com/downloads/info5356-AscenciaGraphicsProfiles.html",
+  "stats": {
+    "downloads": 2,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Ascencia Graphics Profiles",
+  "updated_at": 1798864413000,
+  "version": "0.3.0"
+}

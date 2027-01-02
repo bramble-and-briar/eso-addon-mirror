@@ -8,7 +8,7 @@ local HT = FurysHealerToolset
 local SU = {}
 HT.Setup = SU
 
-local CHECK = "|t18:18:EsoUI/Art/Miscellaneous/check_icon_32.dds|t "
+local CHECK = LibFury.RoleTest.Mark(true)      -- the same check mark as everywhere in the role toolsets
 local BARS = { HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }
 local KIND_ORDER = { "burst", "hot", "ground", "shield", "area", "single" }
 local KIND_NAME = {
@@ -49,20 +49,20 @@ local function DrawKinds(L, order)
             if k[kind] then table.insert(byKind[kind], Name(id)) end
         end
     end
-    local none = {}
+    local none = false
+    L.Heads(GetString(SI_LIBFURY_W_COUNT))
     for _, kind in ipairs(KIND_ORDER) do
         local names = byKind[kind]
+        local name = GetString(KIND_NAME[kind])
         if #names > 0 then
-            L.Add(CHECK .. string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_COUNT), GetString(KIND_NAME[kind]), #names), "good")
-            L.Add(Join(names), "sub", 2)
+            L.Row(name, { { tostring(#names), "good" } }, string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_COUNT), name, #names))
+            L.Add("    " .. Join(names), "sub", 2)
         else
-            none[#none + 1] = GetString(KIND_NAME[kind])
+            none = true
+            L.Row(name, { { "0", "muted" } }, string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_NONE_ON_BARS), name))
         end
     end
-    if #none > 0 then
-        L.Add(string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_NONE_ON_BARS), Join(none)))
-        L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_YOUR_CALL), "sub", 2)
-    end
+    if none then L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_YOUR_CALL), "sub", 2) end
     return kindsOf
 end
 
@@ -83,9 +83,11 @@ local function DrawGives(L, sk)
     for _, head in ipairs(heads) do
         local list = lists[head[1]]
         if #list > 0 then
+            if not any then L.Heads(GetString(SI_LIBFURY_W_COUNT)) end
             any = true
-            L.Add(CHECK .. string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_COUNT), GetString(head[2]), #list), "good")
-            L.Add(Join(list), "sub", 2)
+            L.Row(GetString(head[2]), { { tostring(#list), "good" } },
+                string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_COUNT), GetString(head[2]), #list))
+            L.Add("    " .. Join(list), "sub", 2)
         end
     end
     if not any then L.Add(GetString(SI_FURYSHEALERTOOLSET_NOTHING_FOUND_ON_BARS), "sub") end
@@ -153,14 +155,15 @@ end
 local function DrawNumbers(L, line)
     local T = HT.Theme
     L.Add(GetString(SI_LIBFURY_YOUR_NUMBERS), "title")
+    L.Heads(GetString(SI_LIBFURY_H_NOW))
     for _, stat in ipairs(NUMBERS) do
         local name = zo_strformat("<<1>>", GetString("SI_DERIVEDSTATS", stat))
+        local value = T.Num(GetPlayerStat(stat))
         if stat == STAT_HEALING_DONE then
             local _, _, percent = GetAdvancedStatValue(ADVANCED_STAT_DISPLAY_TYPE_HEALING_DONE)
-            L.Add(string.format(line, name, zo_strformat(SI_STAT_VALUE_PERCENT, percent)))
-        else
-            L.Add(string.format(line, name, T.Num(GetPlayerStat(stat))))
+            value = zo_strformat(SI_STAT_VALUE_PERCENT, percent)
         end
+        L.Row(name, { value }, string.format(line, name, value))
     end
     if HT.SV().xMundus then DrawMundus(L) end
     L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_NOT_JUDGED), "sub")
@@ -194,6 +197,7 @@ local function DrawChampion(L, kindsOf)
     L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_CHAMPION), "title")
     local stars, trees = LibFury.Loadout.Stars()
     local any = false
+    L.Heads(GetString(SI_LIBFURY_H_POINTS))
     for _, star in ipairs(stars) do
         local id, name = star.id, star.name
         if id > 0 then
@@ -202,16 +206,13 @@ local function DrawChampion(L, kindsOf)
             local bonus = LibFury.Text.Plain(GetChampionSkillCurrentBonusText(id, points))
             local about = LibFury.Text.Plain(GetChampionSkillDescription(id, 0))
             local n = LibFury.Text.HasWord(zo_strlower(about), SI_LIBFURY_MATCH_HEAL) and HealsFor(about, kindsOf)
+            L.Row((n and n > 0 and CHECK or "") .. name, { { tostring(points), n and n > 0 and "good" or nil } }, about)
             if n and n > 0 then
-                L.Add(CHECK .. name, "good")
-                L.Add(string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_STAR_BOOSTS), n), "sub", 2)
+                L.Add("    " .. string.format(GetString(SI_FURYSHEALERTOOLSET_SETUP_STAR_BOOSTS), n), "sub", 2)
             elseif n then
-                L.Add(name)
-                L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_STAR_BOOSTS_NONE), "sub", 2)
-            else
-                L.Add(name)
+                L.Add("    " .. GetString(SI_FURYSHEALERTOOLSET_SETUP_STAR_BOOSTS_NONE), "sub", 2)
             end
-            if bonus ~= "" then L.Add(bonus, "sub", 2) end
+            if bonus ~= "" then L.Add("    " .. bonus, "sub", 2) end
         end
     end
     if not any then L.Add(GetString(SI_FURYSHEALERTOOLSET_SETUP_NO_STARS), "sub") end

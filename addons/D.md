@@ -136,7 +136,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Discord Status](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Medallyonify/Discord-Status__2054) | Medallyonify | PC / Mac | 1.0.2 |
 | [Discord Trial Tagger](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/greeneca/Discord-Trial-Tagger__097d0094-d2c0-4e8c-be4e-016e8046d655) | greeneca | Console | — |
 | [Disenchanted Snowglobe](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/Disenchanted-Snowglobe__3269) | kawamonkey | PC / Mac | 1.0 |
-| [DismissThis](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PhoenixWeb/DismissThis__2716) | PhoenixWeb | PC / Mac | v1.4 |
+| [DismissThis](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PhoenixWeb/DismissThis__2716) | PhoenixWeb | PC / Mac | v1.8 |
 | [Display Leads - with Location Info](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/remosito/Display-Leads---with-Location-Info__2651) | remosito | PC / Mac | 42.1 |
 | [Display Leads - with Location Info - ZH PATCH](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FusRoDah/Display-Leads---with-Location-Info---ZH-PATCH__3898) | FusRoDah | PC / Mac | 10.0.2 |
 | [Divergent Tales](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ericstoesser/Divergent-Tales__4415) | ericstoesser | PC / Mac | 2.0.0 |

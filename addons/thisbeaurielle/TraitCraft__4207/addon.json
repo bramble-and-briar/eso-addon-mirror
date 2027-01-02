@@ -30,7 +30,7 @@
     "TraitCraft"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4207/",
-  "fingerprint": "7f4f71ff4ca7f756c1e8b5b91c684335e42d0578e9ed0422d0a232690f03e0d4",
+  "fingerprint": "24451f1013977102d530490b7d23bc301b5e3ff91f923ddff2859b4dba710855",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw14487.png",
     "https://cdn-eso.mmoui.com/preview/pvw14486.png",
@@ -44,11 +44,11 @@
   "source_id": "4207",
   "source_url": "https://www.esoui.com/downloads/info4207-TraitCraft.html",
   "stats": {
-    "downloads": 2088,
+    "downloads": 2510,
     "favorites": 5,
-    "monthly_downloads": 45
+    "monthly_downloads": 178
   },
   "title": "TraitCraft",
-  "updated_at": 1789857243000,
-  "version": "2.4.3"
+  "updated_at": 1798822826000,
+  "version": "2.4.4"
 }

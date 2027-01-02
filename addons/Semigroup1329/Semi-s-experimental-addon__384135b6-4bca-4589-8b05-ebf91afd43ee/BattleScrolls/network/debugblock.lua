@@ -64,21 +64,43 @@ local function getBuild()
     return nil
 end
 
+---The part of the block for one fight. Kept as text, a large archive's fights take a fraction of their size as tables
+---@param fight DebugFight
+---@return string
+function debugBlock.encodeFight(fight)
+    local out = {}
+    appendJson(fight, out)
+    return table.concat(out)
+end
+
+---@param fights string[] From encodeFight
+---@return string
+local function encodeBlock(fights)
+    local saved = BattleScrolls.storage.savedVariables
+    local out = { '{"fights":[' }
+    for index, fight in ipairs(fights) do
+        out[#out + 1] = index > 1 and "," or ""
+        out[#out + 1] = fight
+    end
+    out[#out + 1] = "]"
+    for key, value in pairs({
+        build = getBuild(),
+        createdAtS = GetTimeStamp(),
+        effectChecks = saved.effectChecks,
+        crutchMarks = saved.crutchMarks,
+        resourceTraces = saved.resourceTraces,
+        gaugeSplit = BattleScrolls.gaugeSplit and BattleScrolls.gaugeSplit.getReport(),
+    }) do
+        out[#out + 1] = ',"' .. key .. '":'
+        appendJson(value, out)
+    end
+    out[#out + 1] = "}"
+    return table.concat(out)
+end
+
 ---Builds the block for a share of these fights
----@param fights DebugFight[]
+---@param fights string[] From encodeFight
 ---@return Effect Effect resolving to the bytes
 function debugBlock.buildAsync(fights)
-    return LibEffect.Async(function()
-        local saved = BattleScrolls.storage.savedVariables
-        local out = {}
-        appendJson({
-            build = getBuild(),
-            createdAtS = GetTimeStamp(),
-            fights = fights,
-            effectChecks = saved.effectChecks,
-            crutchMarks = saved.crutchMarks,
-            gaugeSplit = BattleScrolls.gaugeSplit and BattleScrolls.gaugeSplit.getReport(),
-        }, out)
-        return BattleScrolls.deflate.compressAsync(table.concat(out), 6):Await()
-    end)
+    return BattleScrolls.deflate.compressAsync(encodeBlock(fights), 6)
 end

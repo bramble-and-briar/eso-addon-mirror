@@ -56,6 +56,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Where's My Guildhall - MycroftJr Patch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MycroftJr/Where-s-My-Guildhall---MycroftJr-Patch__2454) | MycroftJr | PC / Mac | 2.1.3 |
 | [Where's My Sul'Xans Buff?](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ParanoidGaming/Where-s-My-Sul-Xans-Buff__61069d72-f6b1-401b-b5a7-e7c3f1b32c5e) | ParanoidGaming | Console | — |
 | [Wheres My Stuff?](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/Wheres-My-Stuff__c61dc71a-d181-4bdb-9c34-d8bed975d08e) | j3ss. | Console | — |
+| [Which Station Makes This?](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ellen-dar/Which-Station-Makes-This__9949a7b3-1847-4029-8daf-1f51c18f95b2) | Ellen-dar | Console | — |
 | [WhichBar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/WhichBar__01931420-b794-49a6-b4ae-4947d58a439d) | Hopthings | Console | — |
 | [WhichBar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/WhichBar__5a4c4018-30a5-4e74-a5ea-f55ab5321c55) | Hopthings | Console | — |
 | [WhichUltimate](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/WhichUltimate__1ef7564e-f7ac-4068-8b85-dd2c671d3515) | Hopthings | Console | — |

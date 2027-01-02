@@ -18,19 +18,9 @@
     "TamrielProgressMap"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4799/",
-  "fingerprint": "fe8236cca5decbab312140812ee4395f9c870f355bfd34e726a9080aa0d3b953",
+  "fingerprint": "e3b6e8b036ce0591b2f8f1347bb8e1517da2724c3e36a5787cfa9861d3ed785e",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw18125.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18124.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18123.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18122.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18121.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18120.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18128.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18126.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18127.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18260.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18261.png"
+    "https://cdn-eso.mmoui.com/preview/pvw20017.png"
   ],
   "platform": "pc",
   "published": true,
@@ -38,11 +28,11 @@
   "source_id": "4799",
   "source_url": "https://www.esoui.com/downloads/info4799-TamrielProgressMap.html",
   "stats": {
-    "downloads": 1295,
+    "downloads": 1770,
     "favorites": 7,
-    "monthly_downloads": 430
+    "monthly_downloads": 212
   },
   "title": "Tamriel Progress Map",
-  "updated_at": 1793517170000,
-  "version": "2.9.0"
+  "updated_at": 1798802351000,
+  "version": "3.0.0"
 }

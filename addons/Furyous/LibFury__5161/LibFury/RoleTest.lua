@@ -235,13 +235,53 @@ local function AddList(Q, A, o)
     end
 end
 
+-- The Test tab: what a test that ended early had counted.
+local function AddSoFar(lines, soFar)
+    lines.Add(string.format(GetString(SI_LIBFURY_TEST_SO_FAR), L.Clock(soFar.ms)), "title")
+    if soFar.tier == 0 then
+        lines.Add(GetString(SI_LIBFURY_TEST_SO_FAR_NONE), "warn")
+    elseif soFar.tier then
+        lines.Add(string.format(GetString(SI_LIBFURY_TEST_SO_FAR_LEVEL), TIERS[soFar.tier]), "good")
+    end
+    lines.Add(GetString(SI_LIBFURY_TEST_SO_FAR_NO_CARD), "sub")
+    if soFar.Draw then soFar.Draw(lines) end
+    if soFar.effects and #soFar.effects > 0 then
+        lines.Add(GetString(SI_LIBFURY_KEPT_UP), "title")
+        for _, e in ipairs(soFar.effects) do
+            local kind = e.pct >= 0.8 and "good" or e.pct < 0.5 and "sub" or nil
+            lines.Row(e.name, { false, false, { zo_round(e.pct * 100) .. "%", kind } })
+        end
+    end
+end
+
 -- How a test ended, and the parts of the Test tab that every toolset has.
 local function AddResults(Q, A, o, P)
-    function Q.Fail(why)
+    -- What the test counted before it ended early. o.soFar(run) gives { ms, tier, effects, Draw(lines), rec }, or nil
+    -- when the clock never started. Read before Q.Stop(), which lets go of the fight.
+    local function SoFar()
+        local run = Q.Run()
+        return run and o.soFar and o.soFar(run) or nil
+    end
+
+    -- The Test tab when a test ended early: why, and the results up to then.
+    local function EndEarly(text, kind)
+        local soFar = SoFar()
         Q.Stop()
+        P.last = { { text = text, kind = kind }, soFar = soFar, rec = soFar and soFar.rec }
+    end
+
+    function Q.Cancel()
+        if not Q.Run() then return end
+        local text = GetString(o.texts.stopped)
+        EndEarly(text, "sub")
+        A.Msg(text)
+        Q.ShowTest()
+    end
+
+    function Q.Fail(why)
+        EndEarly(why, "bad")
         A.Msg(string.format(GetString(o.texts.failed), why))
         A.Theme.Alert(GetString(o.texts.failedShort), "bad", 5000, why, true)
-        P.last = { { text = why, kind = "bad" } }
         Q.ShowTest()
     end
 
@@ -272,12 +312,20 @@ local function AddResults(Q, A, o, P)
         end
     end
 
+    -- A worn set that helps your group but never you: when it counts.
+    function Q.AddSetsForOthers(lines)
+        for _, set in ipairs(LibFury.Roles.Skills.SetsForOthers()) do
+            lines.Add(string.format(GetString(SI_LIBFURY_TEST_SET_FOR_OTHERS), set.name, set.above), "sub")
+        end
+    end
+
     -- The last result, then, with another role toolset installed, the newest card of every role.
     -- more(lines, rec) adds what the toolset has to say about the fight.
     function Q.AddResult(lines, more)
         if P.last then
             lines.Add(GetString(SI_LIBFURY_TEST_LAST_RESULT), "title")
             for _, line in ipairs(P.last) do lines.Add(line.text, line.kind) end
+            if P.last.soFar then AddSoFar(lines, P.last.soFar) end
             if more and P.last.rec then more(lines, P.last.rec) end
         end
         local all = Roles.CardLines(A.Theme, o.command .. " verify")
@@ -357,14 +405,6 @@ local function AddRun(Q, A, o)
         A.Fight.Refresh()
     end
 
-    function Q.Cancel()
-        if not run then return end
-        Q.Stop()
-        local text = GetString(o.texts.stopped)
-        A.Msg(text)
-        P.last = { { text = text, kind = "sub" } }
-        A.ShowPage("test")
-    end
     AddResults(Q, A, o, P)
 end
 
@@ -389,8 +429,7 @@ local function AddCardWindow(Q, A, o)
         lines.Done()
     end
 
-    local function CopyCard()
-        local card = Card()
+    function Q.CopyCard(card)
         local out = {
             string.format("**%s** · %s", GetString(o.texts.title), TIERS[card.tier]),
             string.format("%s · %s · %s", card.account, card.character, A.Theme.DateTime(card.time)),
@@ -435,12 +474,15 @@ local function AddCardWindow(Q, A, o)
         T.Paint(win:GetNamedChild("Title"), T.GOLD)
         T.KeepSize(win, { sides = "height" })
         win.needCard = {}
+        if o.drawn then   -- this window is page 2 of the drawn card (RoleCard.lua)
+            Button("PageOne", SI_LIBFURY_CARD_PAGE_1, 90, SI_LIBFURY_CARD_PAGE_1_TIP, function() Q.ShowCard(at) end)
+        end
         for _, own in ipairs(o.buttons) do
             local button = Button(own.key, own.text, own.width, own.tip, function() own.click(Card()) end)
             win.needCard[#win.needCard + 1] = button
             win[own.key] = button
         end
-        local copy = Button("Copy", SI_LIBFURY_W_COPY_FOR_DISCORD, 170, SI_LIBFURY_CARD_COPY_TIP, CopyCard)
+        local copy = Button("Copy", SI_LIBFURY_W_COPY_FOR_DISCORD, 170, SI_LIBFURY_CARD_COPY_TIP, function() Q.CopyCard(Card()) end)
         win.older = Button("Prev", SI_LIBFURY_CARD_OLDER, 90, SI_LIBFURY_CARD_OLDER_TIP, Turn(1))
         win.newer = Button("Next", SI_LIBFURY_CARD_NEWER, 90, SI_LIBFURY_CARD_NEWER_TIP, Turn(-1))
         win.keep = Button("Keep", SI_LIBFURY_CARD_KEEP, 130, SI_LIBFURY_CARD_KEEP_TIP, KeepCard)
@@ -482,5 +524,6 @@ function RoleTest.New(A, o)
         AddRun(Q, A, o)
     end
     if o.fill then AddCardWindow(Q, A, o) end
+    if o.drawn then RoleTest.AddDrawn(Q, A, o) end
     return Q
 end

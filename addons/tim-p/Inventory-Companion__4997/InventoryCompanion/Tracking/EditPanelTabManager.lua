@@ -77,6 +77,7 @@ end
 function this.InvalidateEditorHistory()
     for window in pairs(visits) do visits[window] = nil end
 end
+this.Changes.SignUp("Integrations", function() this.InvalidateEditorHistory() end)
 
 function this.EndEditorVisit(window)
     visits[window] = nil

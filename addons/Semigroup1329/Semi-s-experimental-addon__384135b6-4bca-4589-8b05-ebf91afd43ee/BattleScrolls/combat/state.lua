@@ -183,6 +183,7 @@ BattleScrolls = BattleScrolls or {}
 ---@field cruxRecentMax number Max Crux stacks seen within current event burst window
 ---@field cruxWindowStartMs number Start of current Crux event burst window
 ---@field ultimate UltimateState Ultimate gen/usage tracking state (managed by combat/ultimate.lua)
+---@field resources ResourcesState Magicka, Stamina and Fury tracking state (managed by combat/resources.lua)
 ---@field cruxActivity CruxActivityState|nil Crux economy tracking (managed by combat/crux.lua; nil when not an Arcanist)
 ---@field resurrectionLog ResurrectionEvent[] Successful resurrection casts by the player this fight (managed by combat/resurrections.lua)
 ---@field zen ZenState Z'en/DoT-count tracking state (managed by combat/zen.lua)
@@ -383,6 +384,7 @@ function state:Reset()
     self.deathRecaps = {}
     self.weaving = BattleScrolls.weaving.newState()
     self.ultimate = BattleScrolls.ultimate.newState()
+    self.resources = BattleScrolls.resources.newState()
     self.cruxActivity = nil
     self.resurrectionLog = {}
     self.zen = BattleScrolls.zen.newState()
@@ -440,6 +442,7 @@ function state:Snapshot()
 
     snapshot.weaving = self.weaving
     snapshot.ultimate = self.ultimate
+    snapshot.resources = self.resources
     snapshot.cruxActivity = self.cruxActivity
     snapshot.resurrectionLog = self.resurrectionLog
     snapshot.zen = self.zen

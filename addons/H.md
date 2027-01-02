@@ -99,7 +99,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Hide Friend Status](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Hide-Friend-Status__5105) | lousytourist | PC / Mac | 26.11.24 |
 | [Hide Friend Status messages](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Hide-Friend-Status-messages__5034) | lousytourist | PC / Mac | 2026.11.08 |
 | [Hide Group Frames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/init3/Hide-Group-Frames__2159) | init3 | PC / Mac | 1.0 |
-| [Hide MOTD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Hide-MOTD__5033) | lousytourist | PC / Mac | 26.12.29 |
+| [Hide MOTD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Hide-MOTD__5033) | lousytourist | PC / Mac | 27.01.01 |
 | [Hide Performance Meter Background](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Zinival/Hide-Performance-Meter-Background__1567) | Zinival | PC / Mac | 1.1 |
 | [Hide Scrying Tooltips](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beacze/Hide-Scrying-Tooltips__4782) | Beacze | PC / Mac | 1.0.1 |
 | [Hide Smugger Fee](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/Hide-Smugger-Fee__3000) | kawamonkey | PC / Mac | 1.0 |
@@ -118,6 +118,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [HideLoginAnnouncement](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/anathemort/HideLoginAnnouncement__2009) | anathemort | PC / Mac | 1.2.1 |
 | [HideLoginNotice](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VollständigerName/HideLoginNotice__4248) | VollständigerName | PC / Mac | 1.0.3 |
 | [HidePlayerMapMarker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VollständigerName/HidePlayerMapMarker__4249) | VollständigerName | PC / Mac | 1.0.2 |
+| [HidePVPBPRank](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/HidePVPBPRank__4b1eafdb-0e35-43ae-b9b1-d32f3847594c) | j3ss. | Console | — |
 | [HideResearchIcon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/smj2k/HideResearchIcon__5016) | smj2k | PC / Mac | 1.1.3 |
 | [HideReticleMounted](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VollständigerName/HideReticleMounted__4332) | VollständigerName | PC / Mac | 1.0.1 |
 | [High Achiever](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Khazaril/High-Achiever__acff27a7-c726-484e-a8a2-5f2d1c9dfbf0) | Khazaril | Console | — |
@@ -155,7 +156,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [House Preview Hotkey](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TwinLamps/House-Preview-Hotkey__4391) | TwinLamps | PC / Mac | 1.0 |
 | [Houser's Compendium](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Guardianwulf/Houser-s-Compendium__5136) | Guardianwulf | PC / Mac | 1.4.0 |
 | [Houser's Ephemera](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Guardianwulf/Houser-s-Ephemera__5170) | Guardianwulf | PC / Mac | 1.3.1 |
-| [Houser's Quartermaster](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Guardianwulf/Houser-s-Quartermaster__5323) | Guardianwulf | PC / Mac | 1.1.1 |
+| [Houser's Quartermaster](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Guardianwulf/Houser-s-Quartermaster__5323) | Guardianwulf | PC / Mac | 1.1.2 |
 | [HouseTravel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowMau/HouseTravel__2960) | ShadowMau | PC / Mac | 1.0.1 |
 | [HouseValue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DeDumChee/HouseValue__3162) | DeDumChee | PC / Mac | 1.0.1 |
 | [Housing Hub](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Architectura/Housing-Hub__2923) | Architectura | PC / Mac | 1776 |

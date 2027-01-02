@@ -4,7 +4,7 @@
 local QOL = FurysQualityOfLife
 local HE = QOL.HE
 local U = HE.UI
-local G = GetString
+local Text = GetString
 local S = QOL.SV
 local Say = U.Say
 
@@ -87,11 +87,11 @@ function QOL.ToggleHouseEditor()
     local sv = S()
     if not sv.houseEditor then
         sv.houseEditor = true
-        QOL.Msg(G(SI_FURYSQUALITYOFLIFE_HE_TURNED_ON_BY_KEY))
+        QOL.Msg(Text(SI_FURYSQUALITYOFLIFE_HE_TURNED_ON_BY_KEY))
         QOL.RefreshHouseEditor()
     end
     if not HE.CanEdit() then
-        QOL.Msg(G(SI_FURYSQUALITYOFLIFE_HE_NOT_HERE))
+        QOL.Msg(Text(SI_FURYSQUALITYOFLIFE_HE_NOT_HERE))
         return
     end
     HE.Watch(true)
@@ -106,11 +106,11 @@ end
 -- with or without a House editor window on screen.
 local function Ready()
     if not S().houseEditor then
-        QOL.Msg(G(SI_FURYSQUALITYOFLIFE_HE_KEY_OFF))
+        QOL.Msg(Text(SI_FURYSQUALITYOFLIFE_HE_KEY_OFF))
         return false
     end
     if not U.houseOn then
-        QOL.Msg(G(SI_FURYSQUALITYOFLIFE_HE_NOT_HERE))
+        QOL.Msg(Text(SI_FURYSQUALITYOFLIFE_HE_NOT_HERE))
         return false
     end
     HE.Watch(true)
@@ -122,7 +122,7 @@ function QOL.HouseEditorPick()
     if not Ready() then return end
     local id = HE.Target()
     if not id then
-        Say(G(SI_FURYSQUALITYOFLIFE_HE_LOOK_FIRST))
+        Say(Text(SI_FURYSQUALITYOFLIFE_HE_LOOK_FIRST))
         return
     end
     local name = HE.Name(id)
@@ -130,12 +130,12 @@ function QOL.HouseEditorPick()
         HE.Remove(id)
         if U.item and AreId64sEqual(U.item, id) then U.item = nil end
         HE.Marks.Focus(U.item)
-        Say(zo_strformat(G(SI_FURYSQUALITYOFLIFE_HE_KEY_UNPICKED), name, #HE.group))
+        Say(zo_strformat(Text(SI_FURYSQUALITYOFLIFE_HE_KEY_UNPICKED), name, #HE.group))
     else
         HE.Add(id)
         U.item = id
         HE.Marks.Focus(id)
-        Say(zo_strformat(G(SI_FURYSQUALITYOFLIFE_HE_KEY_PICKED), name, #HE.group))
+        Say(zo_strformat(Text(SI_FURYSQUALITYOFLIFE_HE_KEY_PICKED), name, #HE.group))
     end
     U.Fill()
 end
@@ -147,7 +147,7 @@ end
 
 function QOL.HouseEditorUndo()
     if not Ready() then return end
-    if not HE.Undo(U.Done) then Say(G(SI_FURYSQUALITYOFLIFE_HE_NOTHING)) end
+    if not HE.Undo(U.Done) then Say(Text(SI_FURYSQUALITYOFLIFE_HE_NOTHING)) end
 end
 
 function QOL.HouseEditorNudge(right, forward, up, turn)

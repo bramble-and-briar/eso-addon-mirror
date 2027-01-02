@@ -1,8 +1,8 @@
-## Title: LibFury |c8A86B0v2026.12.29.08|r
+## Title: LibFury |c8A86B0v2027.01.01.11|r
 ## Description: The shared library of Fury's addons: the Fury Night look, pop-ups, chat lines, settings pages, Command Center tiles, Stealth mode, Auto invite and gear sets at the bank.
 ## Author: Furyous
-## Version: 2026.12.29.08
-## AddOnVersion: 2026122908
+## Version: 2027.01.01.11
+## AddOnVersion: 2027010111
 ## APIVersion: 101051 101052
 ## IsLibrary: true
 ## DependsOn: LibAsync>=30106
@@ -65,6 +65,7 @@ Characters.lua
 RoleBox.lua
 Places.lua
 RoleTest.lua
+RoleCard.lua
 Toolset.lua
 Compare.lua
 Fight.lua
@@ -83,10 +84,12 @@ Alerts.lua
 Keep.lua
 DebuffBox.lua
 Boxes.lua
+Missing.lua
 RotationOrder.lua
 RotationJobs.lua
 RotationLight.lua
 RotationTrack.lua
+RotationWolf.lua
 RotationHold.lua
 RotationPreview.lua
 RotationBar.lua

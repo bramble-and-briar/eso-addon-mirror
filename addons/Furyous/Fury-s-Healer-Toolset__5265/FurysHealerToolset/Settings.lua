@@ -24,5 +24,5 @@ end
 function HT.SettingsPage()
     return HT.PageOptions(SI_FURYSHEALERTOOLSET_SETTINGS_INTRO, nil, HT.FightsBox(nil, nil,
         { heading = GetString(SI_FURYSHEALERTOOLSET_X_HEADING), unpack(FactSwitches()) },
-        { heading = GetString(SI_FURYSHEALERTOOLSET_PLAYERS), HT.NamesOption() }))
+        { heading = GetString(SI_LIBFURY_SHOW_PLAYERS_AS), HT.NamesOption() }))
 end

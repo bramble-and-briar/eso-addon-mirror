@@ -43,7 +43,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [GeodeOpener](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Deividgp/GeodeOpener__2922) | Deividgp | PC / Mac | 0.9.3 |
 | [Geurts Build Snapshot](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geurtsy/Geurts-Build-Snapshot__5173) | Geurtsy | PC / Mac | 1.3.13 |
 | [Geurts ESO Beast Minimap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geurtsy/Geurts-ESO-Beast-Minimap__5172) | Geurtsy | PC / Mac | 1.5.66 |
-| [Geurts ESO Beast UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geurtsy/Geurts-ESO-Beast-UI__5171) | Geurtsy | PC / Mac | 1.0.276 |
+| [Geurts ESO Beast UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geurtsy/Geurts-ESO-Beast-UI__5171) | Geurtsy | PC / Mac | 2.0.0 |
 | [Geurts ESOBeast Performance](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geurtsy/Geurts-ESOBeast-Performance__5178) | Geurtsy | PC / Mac | 1.0.4 |
 | [GF Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/juancar02/GF-Tracker__5128) | juancar02 | PC / Mac | 0.1.0 |
 | [ggChatEmojis](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Harven/ggChatEmojis__496) | Harven | PC / Mac | v1.18 |
@@ -200,6 +200,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Guild Market](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Guild-Market__f076557a-c4b7-4a9f-afb9-952e430dcdcc) | clubwratt | Console | — |
 | [Guild Member Manager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/uberswe/Guild-Member-Manager__3386) | uberswe | PC / Mac | 1.1 |
 | [Guild Name Ticker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Guild-Name-Ticker__cfca5ccd-3799-4e8b-9607-99f4f175a2df) | clubwratt | Console | — |
+| [Guild Note Finder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Guild-Note-Finder__ff6bbd1a-9623-4404-abad-a9c5ada25cc0) | Vixen_Hunny | Console | — |
 | [Guild Notificator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ayantir/Guild-Notificator__780) | Ayantir | PC / Mac | 13 |
 | [Guild Notificator - Updated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Llether/Guild-Notificator---Updated__3614) | Llether | PC / Mac | 1.0.1 |
 | [Guild Order](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/Guild-Order__3965) | andy.s | PC / Mac | 0.1 |

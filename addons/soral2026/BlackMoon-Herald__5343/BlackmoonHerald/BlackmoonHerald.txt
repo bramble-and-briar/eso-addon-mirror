@@ -1,8 +1,8 @@
 ## Title: Blackmoon Herald by Soral
 ## Description: A complete HUD: frames, combat text, skill bar, minimap, quests, chat, reminders and crafting writs.
 ## Author: Soral
-## Version: 0.0.6
-## AddOnVersion: 327
+## Version: 0.0.8
+## AddOnVersion: 359
 ## APIVersion: 101051
 ## OptionalDependsOn: LibAddonMenu-2.0 LuiExtended
 ## SavedVariables: BlackmoonHerald_SV
@@ -19,6 +19,7 @@ SkillBar.lua
 Windows.lua
 Chat.lua
 Info.lua
+Upkeep.lua
 PlacesData.lua
 SkillQuests.lua
 Lorebooks.lua
@@ -26,13 +27,19 @@ Places.lua
 Minimap.lua
 Quests.lua
 Frames.lua
+Companion.lua
 CombatText.lua
 Retire.lua
 Report.lua
+CraftLook.lua
 Crafting.lua
 Cooking.lua
 Alchemy.lua
 Smithing.lua
+MorphsData.lua
+Morphs.lua
+AdvisorData.lua
+Advisor.lua
 Controller.lua
 Settings.lua
 Bindings.xml

@@ -6,11 +6,11 @@
 
 ## Title: ThisIsTheWayshrine
 ## Author: @Saranicole1980
-## Version: 0.3.10
-## APIVersion: 101050 101051
+## Version: 0.3.11
+## APIVersion: 101051 101052
 ## AddOnVersion: 
 ## SavedVariables: ThisIsTheWayshrine_Vars
-## DependsOn: LibHarvensAddonSettings>=20101
+## DependsOn: LibHarvensAddonSettings>=20203
 
 ThisIsTheWayshrine.lua
 ThisIsTheWayshrineSettings.lua

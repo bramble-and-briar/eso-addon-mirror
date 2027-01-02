@@ -495,6 +495,7 @@ local function OnDead()
 	watch.dead = true
 	A:CcClear()
 	A:StacksClear()
+	A:CurseClear()
 	A:ClearReasons()
 	A:TilesUpdateState()
 end
@@ -513,6 +514,7 @@ function A:WatchSync()
 	watch.dead = IsUnitDead and IsUnitDead("player") and true or false
 	self:ScanBuffs()
 	self:StacksScan()
+	self:CurseClear()
 	watch.hp = ReadHealth()
 	Rearm()
 	self:WatchUpdateState()

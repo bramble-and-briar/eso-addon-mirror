@@ -2,7 +2,7 @@
 
 local QOL = FurysQualityOfLife
 local I = QOL.runInner
-local NAME, MyKey, KeyOf, InInstance, ListenFight, ListenRun = I.NAME, I.MyKey, I.KeyOf, I.InInstance, I.ListenFight, I.ListenRun
+local NAME, InInstance, ListenFight, ListenRun = I.NAME, I.InInstance, I.ListenFight, I.ListenRun
 local OnTrialComplete, OnActivityComplete, OnActivated = I.OnTrialComplete, I.OnActivityComplete, I.OnActivated
 
 local SCENE = "FurysQualityOfLifeRunSummary"
@@ -64,11 +64,11 @@ end
 
 -- Kills, then deaths.
 local function AddKills(r, left, Add, Blank, S_)
-    -- kills
-    local kills, killTotal = SortedKeys(r.kills), 0
-    for _, key in ipairs(kills) do killTotal = killTotal + r.kills[key] end
-    Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_KILLS), killTotal) })
-    for _, key in ipairs(kills) do Add(left, { Who(key), tostring(r.kills[key]) }, "sub") end
+    -- every monster (a run without that count shows only the next line), then your own killing blows
+    if r.died then Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_KILLS), r.died) }) end
+    local mine = 0
+    for _, n in pairs(r.kills) do mine = mine + n end
+    Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_MY_KILLS), mine) })
     Blank(left)
 
     -- deaths
@@ -520,20 +520,6 @@ function QOL.TrimRuns()
     end
 end
 
--- Who is in the group: kept on the run so "not sharing" can name them.
-local function NoteMembers()
-    if not I.run then return end
-    I.run.members = I.run.members or {}
-    if IsUnitGrouped("player") then
-        for i = 1, GetGroupSize() do
-            local tag = GetGroupUnitTagByIndex(i)
-            if tag and DoesUnitExist(tag) then I.run.members[KeyOf(tag)] = true end
-        end
-    else
-        I.run.members[MyKey()] = true
-    end
-end
-
 function QOL.RefreshRunSummary()
     I.S = QOL.SV()
     I.S.runs = I.S.runs or {}
@@ -554,13 +540,13 @@ function QOL.RefreshRunSummary()
     end
     EVENT_MANAGER:RegisterForEvent(NAME .. "Zone", EVENT_PLAYER_ACTIVATED, function()
         OnActivated()
-        NoteMembers()
+        I.NoteMembers()
     end)
     EVENT_MANAGER:RegisterForEvent(NAME .. "Zone", EVENT_RAID_TRIAL_COMPLETE, OnTrialComplete)
     EVENT_MANAGER:RegisterForEvent(NAME .. "Zone", EVENT_ACTIVITY_FINDER_ACTIVITY_COMPLETE, OnActivityComplete)
-    EVENT_MANAGER:RegisterForEvent(NAME .. "Zone", EVENT_GROUP_MEMBER_JOINED, NoteMembers)
+    EVENT_MANAGER:RegisterForEvent(NAME .. "Zone", EVENT_GROUP_MEMBER_JOINED, I.NoteMembers)
     OnActivated()
-    NoteMembers()
+    I.NoteMembers()
 end
 
 function QOL.InitRunSummary()

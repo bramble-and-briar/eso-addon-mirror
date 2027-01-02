@@ -18,19 +18,21 @@
     "CZMapStyles2"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5350/",
-  "fingerprint": "54a83b68ec57961a0102db25312632053df451a588791eb902a8fc0a64ed13d1",
-  "images": [],
+  "fingerprint": "ab939b0fcd0e7cc37d818bdc8d04def283d5a83f086de589e55aee77dcab0ac1",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw20028.jpg"
+  ],
   "platform": "pc",
   "published": true,
   "source": "esoui",
   "source_id": "5350",
   "source_url": "https://www.esoui.com/downloads/info5350-CZMapStyles2-5ArtisticTamrielAurbisMaps.html",
   "stats": {
-    "downloads": 0,
+    "downloads": 9,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 5
   },
   "title": "CZ Map Styles 2 - 5 Artistic Tamriel & Aurbis Maps",
-  "updated_at": 1798791045000,
-  "version": "1.2.3"
+  "updated_at": 1798859893000,
+  "version": "1.2.5"
 }

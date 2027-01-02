@@ -5,7 +5,7 @@
 local QOL = FurysQualityOfLife
 local HE = QOL.HE
 local U = HE.UI
-local G = GetString
+local Text = GetString
 local S = QOL.SV
 local Btn, Label, Row = U.Btn, U.Label, U.Row
 
@@ -18,23 +18,23 @@ local SMALL_W, SMALL_H = 470, 270
 -- Nudges (Item and Group tabs): steps relative to your view
 local function StepChoices()
     local list = {}
-    for _, cm in ipairs(STEPS) do list[#list + 1] = { id = cm, label = zo_strformat(G(SI_FURYSQUALITYOFLIFE_HE_CM), cm) } end
+    for _, cm in ipairs(STEPS) do list[#list + 1] = { id = cm, label = zo_strformat(Text(SI_FURYSQUALITYOFLIFE_HE_CM), cm) } end
     return list
 end
 
 local function TurnChoices()
     local list = {}
-    for _, deg in ipairs(TURNS) do list[#list + 1] = { id = deg, label = zo_strformat(G(SI_FURYSQUALITYOFLIFE_HE_DEG), deg) } end
+    for _, deg in ipairs(TURNS) do list[#list + 1] = { id = deg, label = zo_strformat(Text(SI_FURYSQUALITYOFLIFE_HE_DEG), deg) } end
     return list
 end
 
 local function PaintSteps(pad)
     local T = QOL.Theme
-    T.SetDrop(pad.step, { prefix = G(SI_FURYSQUALITYOFLIFE_HE_STEP) .. " ", choices = StepChoices(),
-        value = S().heStep or FIRST_STEP, tip = G(SI_FURYSQUALITYOFLIFE_HE_STEP_TIP),
+    T.SetDrop(pad.step, { prefix = Text(SI_FURYSQUALITYOFLIFE_HE_STEP) .. " ", choices = StepChoices(),
+        value = S().heStep or FIRST_STEP, tip = Text(SI_FURYSQUALITYOFLIFE_HE_STEP_TIP),
         onPick = function(v) S().heStep = v; U.PaintAllSteps() end })
-    T.SetDrop(pad.turn, { prefix = G(SI_FURYSQUALITYOFLIFE_HE_TURN) .. " ", choices = TurnChoices(),
-        value = S().heTurn or FIRST_TURN, tip = G(SI_FURYSQUALITYOFLIFE_HE_TURN_TIP),
+    T.SetDrop(pad.turn, { prefix = Text(SI_FURYSQUALITYOFLIFE_HE_TURN) .. " ", choices = TurnChoices(),
+        value = S().heTurn or FIRST_TURN, tip = Text(SI_FURYSQUALITYOFLIFE_HE_TURN_TIP),
         onPick = function(v) S().heTurn = v; U.PaintAllSteps() end })
 end
 
@@ -51,7 +51,7 @@ end
 local function Nudge(getList, group, right, forward, up, turn)
     local list = getList()
     if #list == 0 then
-        U.Say(G(group and SI_FURYSQUALITYOFLIFE_HE_NO_GROUP or SI_FURYSQUALITYOFLIFE_HE_NO_ITEM))
+        U.Say(Text(group and SI_FURYSQUALITYOFLIFE_HE_NO_GROUP or SI_FURYSQUALITYOFLIFE_HE_NO_ITEM))
         return
     end
     local step = S().heStep or FIRST_STEP
@@ -80,12 +80,12 @@ function U.NudgePad(prefix, parent, y, getList, isGroup)
     local function Buttons(list)
         local made = {}
         for i, b in ipairs(list) do
-            made[i] = Btn(prefix .. b[1], parent, G(b[2]), G(b[3]),
+            made[i] = Btn(prefix .. b[1], parent, Text(b[2]), Text(b[3]),
                 function() Nudge(getList, isGroup(), b[4], b[5], b[6], b[7]) end)
         end
         return unpack(made)
     end
-    local head = Label(prefix .. "Head", parent, T.FONT_BOLD, T.SUB, G(SI_FURYSQUALITYOFLIFE_HE_NUDGE))
+    local head = Label(prefix .. "Head", parent, T.FONT_BOLD, T.SUB, Text(SI_FURYSQUALITYOFLIFE_HE_NUDGE))
     pad.step = T.DropDown(prefix .. "Step", parent)
     pad.turn = T.DropDown(prefix .. "Turn", parent)
     PaintSteps(pad)
@@ -117,10 +117,10 @@ end
 
 -- The small window
 local function FillStrip()
-    QOL.Theme.SetDrop(U.strip.what, { prefix = G(SI_FURYSQUALITYOFLIFE_HE_MOVES) .. " ",
-        choices = { { id = false, label = G(SI_FURYSQUALITYOFLIFE_HE_MOVES_ITEM) },
-            { id = true, label = G(SI_FURYSQUALITYOFLIFE_HE_MOVES_GROUP) } },
-        value = NudgeGroup(), tip = G(SI_FURYSQUALITYOFLIFE_HE_MOVES_TIP),
+    QOL.Theme.SetDrop(U.strip.what, { prefix = Text(SI_FURYSQUALITYOFLIFE_HE_MOVES) .. " ",
+        choices = { { id = false, label = Text(SI_FURYSQUALITYOFLIFE_HE_MOVES_ITEM) },
+            { id = true, label = Text(SI_FURYSQUALITYOFLIFE_HE_MOVES_GROUP) } },
+        value = NudgeGroup(), tip = Text(SI_FURYSQUALITYOFLIFE_HE_MOVES_TIP),
         onPick = function(v) S().heStripGroup = v; FillStrip() end })
 end
 
@@ -128,7 +128,7 @@ local function MakeStripFrame()
     local T = QOL.Theme
     local top = U.TopWindow(NAME .. "Strip", SMALL_W, SMALL_H, "heStripX", "heStripY", BOTTOMLEFT, 60, -160)
     U.strip.top = top
-    local title = Label(NAME .. "StripTitle", top, T.FONT_SECTION, T.TEXT, G(SI_FURYSQUALITYOFLIFE_HE_TITLE))
+    local title = Label(NAME .. "StripTitle", top, T.FONT_SECTION, T.TEXT, Text(SI_FURYSQUALITYOFLIFE_HE_TITLE))
     title:SetAnchor(TOPLEFT, top, TOPLEFT, 16, 8)
     T.Window(top, { small = true })
     T.NotMain(top)
@@ -139,10 +139,10 @@ local function MakeStripFrame()
 end
 
 local function MakeStripButtons(p)
-    local undo = Btn(NAME .. "StripUndo", p, G(SI_FURYSQUALITYOFLIFE_HE_UNDO), G(SI_FURYSQUALITYOFLIFE_HE_UNDO_TIP), U.Undo)
-    local snap = Btn(NAME .. "StripSnap", p, G(SI_FURYSQUALITYOFLIFE_HE_SNAP), G(SI_FURYSQUALITYOFLIFE_HE_SNAP_TIP),
+    local undo = Btn(NAME .. "StripUndo", p, Text(SI_FURYSQUALITYOFLIFE_HE_UNDO), Text(SI_FURYSQUALITYOFLIFE_HE_UNDO_TIP), U.Undo)
+    local snap = Btn(NAME .. "StripSnap", p, Text(SI_FURYSQUALITYOFLIFE_HE_SNAP), Text(SI_FURYSQUALITYOFLIFE_HE_SNAP_TIP),
         function() U.Snap(U.item or HE.Target()) end)
-    local pick = Btn(NAME .. "StripPick", p, G(SI_FURYSQUALITYOFLIFE_HE_PICK_LOOK), G(SI_FURYSQUALITYOFLIFE_HE_PICK_LOOK_TIP),
+    local pick = Btn(NAME .. "StripPick", p, Text(SI_FURYSQUALITYOFLIFE_HE_PICK_LOOK), Text(SI_FURYSQUALITYOFLIFE_HE_PICK_LOOK_TIP),
         function() U.PickItem(HE.Target()) end)
     Row(p, 0, 150, undo, snap, pick)
 end
@@ -153,7 +153,7 @@ function U.MakeStrip()
     U.strip = { Fill = FillStrip }
     local top, p = MakeStripFrame()
     U.strip.what = T.DropDown(NAME .. "StripWhat", p)
-    local full = Btn(NAME .. "StripFull", p, G(SI_FURYSQUALITYOFLIFE_HE_FULL), G(SI_FURYSQUALITYOFLIFE_HE_FULL_TIP),
+    local full = Btn(NAME .. "StripFull", p, Text(SI_FURYSQUALITYOFLIFE_HE_FULL), Text(SI_FURYSQUALITYOFLIFE_HE_FULL_TIP),
         function() U.SetStrip(false) end)
     Row(p, 0, 0, U.strip.what, full)
     local close = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "StripClose", top, "ZO_CloseButton")

@@ -347,6 +347,22 @@ function A:InitSettings()
 		slider(key .. "Y", " px", 10, stacksLayout, off)
 	end
 
+	-- the curse timer, both designs (Curse.lua)
+	panel:AddSetting({ type = SECTION, label = S.curseSection })
+	local function curseLayout()
+		self:CurseLayout()
+	end
+	local function noCurse()
+		return not self.sv.curse
+	end
+	toggle("curse", function()
+		curseLayout()
+		refresh()
+	end)
+	slider("curseSize", " %", 10, curseLayout, noCurse)
+	slider("curseX", " px", 10, curseLayout, noCurse)
+	slider("curseY", " px", 10, curseLayout, noCurse)
+
 	panel:AddSetting({ type = SECTION, label = S.emberSection })
 	slider("size", " %", 10, layout, emberOnly)
 	local sideItems = {

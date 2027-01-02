@@ -21,7 +21,7 @@ local ART = {
     gr_panel_top = { 644, 104, 1024, 128 }, gr_panel_low = { 644, 52, 1024, 64 },
     fr_bar = { 518, 52, 1024, 64 }, fr_shield = { 48, 53, 64, 64 },
     role_tank = { 82, 90, 128, 128 }, role_heal = { 84, 86, 128, 128 }, role_dps = { 84, 86, 128, 128 },
-    gr_crown = { 40, 34, 64, 64 },
+    gr_crown = { 40, 34, 64, 64 }, st_slim = { 440, 28, 512, 32 }, st_shoe = { 64, 64, 64, 64 },
 }
 
 local counter = 0
@@ -82,7 +82,7 @@ Bar.__index = Bar
 
 -- fromRight: the bar empties towards its right end.
 local function NewBar(parent, x, y, w, h, fill, fontSize, fromRight)
-    local bar = setmetatable({ w = w, h = h, x = x, y = y, parent = parent, fromRight = fromRight }, Bar)
+    local bar = setmetatable({ w = w, h = h, x = x, y = y, parent = parent, fromRight = fromRight, first = fill }, Bar)
     bar.back = Texture(parent, "fr_flat", x, y, w, h, 0)
     bar.back:SetColor(0.05, 0.045, 0.04, 0.88)
     bar.fill = Texture(parent, fill, x, y, w, h, 1)
@@ -92,6 +92,20 @@ local function NewBar(parent, x, y, w, h, fill, fontSize, fromRight)
         bar.text = Label(parent, OUTLINED, fontSize, x, y + (h - fontSize - 8) / 2, w, TEXT_ALIGN_CENTER)
     end
     return bar
+end
+
+-- The frames end in points. The bar itself goes as far as its corners stay under the frame,
+-- a small piece of half the height on each side fills the rest of the point.
+function Bar:AddPoints(length)
+    self.point, self.points = length, {}
+    for i, x in ipairs({ self.x - length, self.x + self.w - 1 }) do
+        local back = Texture(self.parent, "fr_flat", x, self.y + self.h * 0.25, length + 1, self.h * 0.5, 0)
+        back:SetColor(0.05, 0.045, 0.04, 0.88)
+        local fill = Texture(self.parent, self.file or self.first, x, self.y + self.h * 0.25, length + 1, self.h * 0.5, 1)
+        fill:SetTextureCoords(i == 1 and 0 or 0.98, i == 1 and 0.02 or 1, 0.25, 0.75)
+        fill:SetHidden(true)
+        self.points[i] = { back = back, fill = fill }
+    end
 end
 
 function Bar:AddShield()
@@ -104,6 +118,7 @@ function Bar:SetFill(file)
     if self.file ~= file then
         self.file = file
         self.fill:SetTexture(MEDIA .. file .. ".dds")
+        for _, p in ipairs(self.points or {}) do p.fill:SetTexture(MEDIA .. file .. ".dds") end
     end
 end
 
@@ -117,6 +132,15 @@ function Bar:Set(current, maximum)
     if self.current == current and self.maximum == maximum then return end
     self.current, self.maximum = current, maximum
     local part = maximum > 0 and zo_clamp(current / maximum, 0, 1) or 0
+    if self.points then -- the first point, then the bar, then the last point
+        local length = (self.w + self.point * 2) * part
+        local first, last = zo_min(length, self.point), zo_max(length - self.w - self.point, 0)
+        self.points[1].fill:SetHidden(first <= 0)
+        self.points[1].fill:SetWidth(zo_max(first + (first >= self.point and 1 or 0), 0.1))
+        self.points[2].fill:SetHidden(last <= 0)
+        self.points[2].fill:SetWidth(last + 1)
+        part = zo_clamp((length - self.point) / self.w, 0, 1)
+    end
     local width = self.w * part
     self.fill:SetHidden(part <= 0)
     if part > 0 then
@@ -143,6 +167,10 @@ end
 function Bar:SetHidden(hidden)
     for _, key in ipairs({ "back", "fill", "edge", "text", "shield" }) do
         if self[key] then self[key]:SetHidden(hidden) end
+    end
+    for _, p in ipairs(self.points or {}) do
+        p.back:SetHidden(hidden)
+        p.fill:SetHidden(true) -- until the next value
     end
     self.current, self.shieldValue = nil, nil
 end
@@ -209,13 +237,29 @@ local function NewRow(parent, x, y, size, perLine, maximum, alignRight)
     return setmetatable({ parent = parent, x = x, y = y, size = size, perLine = perLine, maximum = maximum, right = alignRight, icons = {} }, Row)
 end
 
+-- Where an icon stands. row.cell: room for each one when it has a name under it, { width, height }.
+function Row:PlaceIcon(icon, index)
+    local size, wide, tall = self.size, self.size + 4, self.size + 4
+    if self.cell then wide, tall = self.cell[1], self.cell[2] end
+    local column, line = (index - 1) % self.perLine, zo_floor((index - 1) / self.perLine)
+    local x = self.right and self.x - (column + 1) * wide + wide - size or self.x + column * wide
+    if self.cell then x = self.x + (self.right and -(column + 1) * wide or column * wide) + (wide - size) / 2 end
+    icon:ClearAnchors()
+    icon:SetAnchor(TOPLEFT, self.parent, TOPLEFT, x, self.y + (self.up and -line or line) * tall)
+end
+
+function Row:Turn(right)
+    if self.right == right then return end
+    self.right = right
+    for index, icon in ipairs(self.icons) do self:PlaceIcon(icon, index) end
+end
+
 function Row:Icon(index)
     local icon = self.icons[index]
     if icon then return icon end
     local size = self.size
-    local column, line = (index - 1) % self.perLine, zo_floor((index - 1) / self.perLine)
-    local x = self.right and self.x - (column + 1) * (size + 4) + 4 or self.x + column * (size + 4)
-    icon = Group(self.parent, x, self.y + line * (size + 4), size, size)
+    icon = Group(self.parent, 0, 0, size, size)
+    self:PlaceIcon(icon, index)
     icon.dark = Texture(icon, "fr_flat", -1, -1, size + 2, size + 2, 1)
     icon.dark:SetColor(0, 0, 0, 1)
     icon.image = Texture(icon, "fr_flat", 0, 0, size, size, 2)
@@ -227,6 +271,9 @@ function Row:Icon(index)
     icon.strip:SetColor(0, 0, 0, 0.6)
     icon.time = Label(icon, OUTLINED, font, -6, size - font - (self.own and 5 or 3), size + 12, TEXT_ALIGN_CENTER)
     icon.stack = Label(icon, BOLD, zo_round(size * 0.4), -4, -6, size + 6, TEXT_ALIGN_RIGHT, GOLD)
+    if self.cell then
+        icon.name = Label(icon, NARROW, 13, (size - self.cell[1]) / 2, size + 1, self.cell[1], TEXT_ALIGN_CENTER)
+    end
     icon:SetMouseEnabled(true)
     icon:SetHandler("OnMouseEnter", OnEffectEnter)
     icon:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
@@ -258,6 +305,10 @@ function Row:Show(list, now)
         SetText(icon.time, effect.ends and TimeText(zo_max(effect.ends - now, 0)) or "")
         icon.strip:SetHidden(not effect.ends)
         SetText(icon.stack, effect.stacks > 1 and tostring(effect.stacks) or "")
+        if icon.name then
+            SetText(icon.name, effect.short or effect.name)
+            Colour(icon.name, effect.minor and GREY or CREAM)
+        end
     end
     for i = count + 1, self.count or 0 do self.icons[i]:SetHidden(true) end
     self.count = count
@@ -273,6 +324,31 @@ local function SortEffects(a, b)
     return a.slot < b.slot
 end
 
+-- The named effects of the game, "Major Brutality" and the like, by the game's own number for each.
+local STRONG = {}
+for _, name in ipairs({ "Aegis", "Berserk", "Breach", "Brittle", "Brutality", "Courage", "Cowardice", "Defile", "Endurance", "Enervation", "Evasion", "Expedition", "Force",
+    "Fortitude", "Heroism", "Intellect", "Lifesteal", "Magickasteal", "Maim", "Mangle", "Mending", "Protection", "Resolve", "Savagery", "Slayer", "Timidity", "Toughness",
+    "Uncertainty", "Vexation", "Vitality", "Vulnerability" }) do
+    for _, rank in ipairs({ "Major", "Minor" }) do
+        local id = _G[string.format("BUFF_TYPE_%s_%s", zo_strupper(rank), zo_strupper(name))]
+        if id then STRONG[id] = { rank = rank, name = name } end
+    end
+end
+if BUFF_TYPE_EMPOWER then STRONG[BUFF_TYPE_EMPOWER] = { rank = "Major", name = "Empower" } end
+local strongOf = {} -- by ability, false for all others
+local function StrongEffect(abilityId, name)
+    local known = strongOf[abilityId]
+    if known == nil then
+        known = GetAbilityBuffType and STRONG[GetAbilityBuffType(abilityId, "player")] or false
+        if not known then -- the name says it too, in English
+            local rank, rest = name:match("^(M%a+) (%a+)$")
+            if rank == "Major" or rank == "Minor" then known = { rank = rank, name = rest } end
+        end
+        strongOf[abilityId] = known
+    end
+    return known
+end
+
 local NONE = {}
 -- splitOwn: what you cast yourself, with a time, comes back as a fourth list.
 local function ReadEffects(unit, onlyTimed, splitOwn)
@@ -286,7 +362,7 @@ local function ReadEffects(unit, onlyTimed, splitOwn)
             known[abilityId] = true
             local debuff = effectType == BUFF_EFFECT_TYPE_DEBUFF
             local list = isOwn and own or debuff and debuffs or buffs
-            list[#list + 1] = { name = zo_strformat("<<C:1>>", name), icon = icon, ends = ends, slot = slot, stacks = stacks or 0, debuff = debuff, cancel = cancel }
+            list[#list + 1] = { name = zo_strformat("<<C:1>>", name), icon = icon, ends = ends, slot = slot, stacks = stacks or 0, debuff = debuff, cancel = cancel, ability = abilityId }
         end
     end
     table.sort(buffs, SortEffects)
@@ -345,12 +421,12 @@ local HEALTH_LINE = 44.35 -- the middle of your health bar, from the top of your
 local function BarMiddle(width)
     return (width > 300 and 19 or 15) + 6 + 26 * width / ART.fr_bar[1]
 end
--- The frame of a boss is as wide as the compass above it, whatever size that has.
-local BOSS_WIDTH, COMPASS_WIDTH = 700, 932
+-- The frame of a boss follows the compass above it, whatever size that has, and is a bit narrower.
+local BOSS_WIDTH, COMPASS_WIDTH, BOSS_SHARE = 700, 932, 0.72
 local function BossSize()
     local compass, size = ZO_CompassFrame, HUD.sv.compassSize or 1
     local width = HUD.sv.compass and COMPASS_WIDTH * size or compass and compass:GetWidth() or 0
-    return zo_clamp((width > 0 and width or 700) / BOSS_WIDTH, 0.5, 2.1)
+    return zo_clamp((width > 0 and width or 700) / BOSS_WIDTH, 0.5, 2.1) * BOSS_SHARE
 end
 
 local function SizeOf(name, spot)
@@ -366,13 +442,38 @@ local function UnderCompass()
     local compass, size = ZO_CompassFrame, HUD.sv.compassSize or 1
     if not compass or not compass:GetBottom() then return 140 end
     local _, middle = compass:GetCenter()
-    return zo_max(HUD.sv.compass and middle + 98 * size + 12 or compass:GetBottom() + 14, 60)
+    return zo_max(HUD.sv.compass and middle + 88 * size + 12 or compass:GetBottom() + 14, 60)
+end
+
+-- With a controller the target is under the compass on every screen, where bosses and guards are. On
+-- small screens it is there anyway. Moved by hand, these two frames have a place for each mode.
+local UPPER = { Target = true, TargetTarget = true }
+local function IsUpper(frame) return UPPER[frame.name] and not frame.spot.top and HUD.IsPad() end
+local function PlaceKey(frame) return IsUpper(frame) and frame.name .. "@pad" or frame.name end
+local function Moved(frame) return HUD.sv.framePos and HUD.sv.framePos[PlaceKey(frame)] end
+
+-- Where a target begins while the bosses of the fight have the place under the compass.
+local function UnderBoss()
+    local main, boss = frames.Target, frames.BossTarget
+    if main and main.above and boss and not Moved(boss) then return UnderCompass() + 131 * boss.scale + 8 end
 end
 
 local function DefaultPosition(frame)
     if frame.name == "Group" then return GroupPosition(frame) end
     local w, h = GuiRoot:GetDimensions()
+    if IsUpper(frame) then
+        local main = frames.Target
+        local half = main.wide * main.scale / 2
+        return w / 2 + (frame == main and -half or half + 24), UnderBoss() or UnderCompass() + 18
+    end
     if frame.name == "BossTarget" then return w / 2 - frame.wide * frame.scale / 2, UnderCompass() + 27 * frame.scale end
+    if frame.name == "Effects" then return HUD.TrackerPlace(), h - (HUD.IsPad() and 54 or 40) - frame.h * frame.scale end
+    if frame.name == "Loot" then -- right of the skill bar's dragons; the companion, pets and group are on the left
+        local size, wide, tall = HUD.sv.statsScale, frame.wide * frame.scale, frame.h * frame.scale
+        local x = w / 2 + zo_max(dragonReach + 8, 355 * size)
+        if x + wide <= w - 408 then return x, h - 44 - tall end
+        return w - 500 - wide, h * 0.22 -- narrow screens: left of the minimap, above the numbers of a fight
+    end
     local spot, fit = frame.spot, HUD.layout and HUD.layout.fit or 1
     if FOLLOWS[frame.name] and not spot.overChat and not spot.top then
         -- Left and right of your bars, all bars on the line of your health bar, with the same gap.
@@ -398,14 +499,14 @@ local function DefaultPosition(frame)
     elseif spot.x then
         local x = w / 2 + spot.x * fit
         if spot.centred then x = x - frame.wide * frame.scale / 2 end
-        if spot.top then return x, spot.top * fit end
+        if spot.top then return x, zo_max(spot.top * fit, UPPER[frame.name] and UnderBoss() or 0) end
         return x, h - spot.bottom * fit + (LOW_FRAMES[frame.name] and lowered or 0)
     end
     return w / 2 + frame.fromCentre * (frame.scaled and 1 or fit), h - frame.fromBottom * (frame.scaled and 1 or fit) + (LOW_FRAMES[frame.name] and lowered or 0)
 end
 
 local function PlaceFrame(frame)
-    local saved = HUD.sv.framePos and HUD.sv.framePos[frame.name]
+    local saved = Moved(frame)
     local x, y = DefaultPosition(frame)
     if saved then x, y = saved[1], saved[2] end
     frame.root:ClearAnchors()
@@ -448,13 +549,13 @@ local function NewFrame(name, title, fromCentre, fromBottom, w, h)
     -- The whole box can be dragged, the bar shows it and holds the button.
     frame.fragment, frame.label = fragment, title
     function frame.Reset()
-        if HUD.sv.framePos then HUD.sv.framePos[name] = nil end
+        if HUD.sv.framePos then HUD.sv.framePos[PlaceKey(frame)] = nil end
         PlaceFrame(frame)
         if name == "Player" then PlaceSides() end
     end
     function frame.Drop()
         HUD.sv.framePos = HUD.sv.framePos or {}
-        HUD.sv.framePos[name] = { zo_round(root:GetLeft()), zo_round(root:GetTop()) }
+        HUD.sv.framePos[PlaceKey(frame)] = { zo_round(root:GetLeft()), zo_round(root:GetTop()) }
         if name == "Player" then PlaceSides() end
     end
     frame.grip = WM:CreateControl(NAME .. name .. "Grip", root, CT_CONTROL)
@@ -481,15 +582,17 @@ local function FollowSize()
             frame.root:SetDimensions(frame.w * scale, frame.h * scale)
             frame.handle:SetDimensions(frame.w * scale, frame.h * scale)
             frame.title:SetWidth(frame.w * scale)
-            local saved = HUD.sv.framePos and HUD.sv.framePos[name]
-            if saved then
-                saved[1] = zo_round(saved[1] + frame.wide * (old - scale) / 2)
-                saved[2] = zo_round(saved[2] + frame.middle * (old - scale))
+            for _, key in ipairs({ name, name .. "@pad" }) do
+                local saved = HUD.sv.framePos and HUD.sv.framePos[key]
+                if saved then
+                    saved[1] = zo_round(saved[1] + frame.wide * (old - scale) / 2)
+                    saved[2] = zo_round(saved[2] + frame.middle * (old - scale))
+                end
             end
             if frame.LayFine then frame:LayFine() end
-            PlaceFrame(frame)
         end
     end
+    PlaceSides()
 end
 
 local function UnitTitle(unit)
@@ -582,23 +685,36 @@ local function CreatePlayer()
     -- 840 x 132 for the art, then room for two lines of effects.
     local f = NewFrame("Player", "Your bars", -420, 476, 840, 134)
     local b = f.body
-    f.health = NewBar(b, 255.7, 29.9, 328.6, 28.9, "fr_health", 26)
+    f.health = NewBar(b, 251.2, 29.9, 337.6, 28.9, "fr_health", 26)
+    f.health:AddPoints(3.3)
     f.health:AddShield()
-    f.magicka = NewBar(b, 59.7, 73.3, 318.1, 29.1, "fr_magicka", 25)
-    f.stamina = NewBar(b, 462.2, 73.3, 318.1, 29.1, "fr_stamina", 25)
+    f.magicka = NewBar(b, 55.2, 73.3, 327.1, 29.1, "fr_magicka", 25)
+    f.stamina = NewBar(b, 457.7, 73.3, 327.1, 29.1, "fr_stamina", 25)
+    f.magicka:AddPoints(3.3)
+    f.stamina:AddPoints(3.3)
     Art(b, HUD.sv.frameDragons and "pl_dragons" or "pl_plain", 0, 0, PLAYER_SCALE, 5)
     f.glow = Art(b, HUD.sv.frameDragons and "pl_dragons" or "pl_plain", 0, 0, PLAYER_SCALE, 6)
     HUD.NoTone(f.glow)
     f.glow:SetColor(1, 0.12, 0.05, 1)
     f.glow:SetBlendMode(TEX_BLEND_MODE_ADD)
     f.glow:SetHidden(true)
-    f.wash = Texture(b, "fr_flat", 255.7, 29.9, 328.6, 28.9, 4)
+    f.wash = Texture(b, "fr_flat", 251.2, 29.9, 337.6, 28.9, 4)
     f.wash:SetColor(1, 0.35, 0.2, 1)
     f.wash:SetHidden(true)
     -- Mount stamina, werewolf time or siege health, only while there is any.
     -- It is right under the stamina bar, in the gap above the effects.
     f.extra = Group(b, 501, 112, 240, 24)
-    f.extraBar = NewBar(f.extra, 0, 5, 240, 14, "fr_cast", 18)
+    f.extraBar = NewBar(f.extra, 26.75, 7.5, 210.5, 9, "fr_mount", 15)
+    Art(f.extra, "st_slim", 22, 5, 0.5, 5)
+    f.extraShoe = Art(f.extra, "st_shoe", 0, 0.5, 0.36, 5)
+    f.extraGlow = {}
+    for i, glow in ipairs({ Art(f.extra, "st_slim", 22, 5, 0.5, 6), Art(f.extra, "st_shoe", 0, 0.5, 0.36, 6) }) do
+        HUD.NoTone(glow)
+        glow:SetColor(1, 0.55, 0.2, 1)
+        glow:SetBlendMode(TEX_BLEND_MODE_ADD)
+        glow:SetHidden(true)
+        f.extraGlow[i] = glow
+    end
     f.extra:SetHidden(true)
     f.effects = Group(b, 0, 0, 408, 66)
     f.effects:ClearAnchors()
@@ -643,6 +759,34 @@ local function UpdatePlayerPower(powerType)
     end
 end
 
+-- It comes and goes softly. While stamina comes back the frame and the horseshoe glow, breathing slowly.
+local extraLight, extraWanted, extraFilling, extraAt, extraRuns = 0, false, 0, 0, false
+local function FadeExtra()
+    local now = GetFrameTimeSeconds()
+    local step = zo_clamp(now - extraAt, 0, 0.1)
+    extraAt = now
+    extraLight = zo_clamp(extraLight + (extraWanted and step / 0.25 or -step / 0.8), 0, 1)
+    player.extra:SetAlpha(extraLight)
+    local filling = extraWanted and now < extraFilling
+    for _, glow in ipairs(player.extraGlow) do
+        glow:SetHidden(not filling)
+        if filling then glow:SetAlpha(0.32 - 0.22 * math.cos(now * 3.4)) end
+    end
+    if extraLight <= 0 and not extraWanted then
+        extraRuns = false
+        player.extra:SetHidden(true)
+        EM:UnregisterForUpdate(NAME .. "Extra")
+    end
+end
+local function ShowExtra(show)
+    extraWanted = show
+    if not show or extraRuns then return end
+    extraRuns, extraAt = true, GetFrameTimeSeconds()
+    player.extra:SetAlpha(extraLight)
+    player.extra:SetHidden(false)
+    EM:RegisterForUpdate(NAME .. "Extra", 30, Guard("extra", FadeExtra))
+end
+
 local function UpdateExtra()
     local title, current, maximum
     if DoesUnitExist("controlledsiege") then
@@ -653,10 +797,15 @@ local function UpdateExtra()
         title, current, maximum = "Mount", GetUnitPower("player", COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA)
     end
     local show = title ~= nil and (maximum or 0) > 0 and (title ~= "Mount" or current < maximum)
-    player.extra:SetHidden(not show)
-    if show then
+    ShowExtra(show)
+    if title and (maximum or 0) > 0 then -- while it fades it is full, not what it was before
+        local before = player.extraBar.current
+        if title == "Mount" and show and before and current > before and player.extraTitle == title then extraFilling = GetFrameTimeSeconds() + 1.2 end
+        if before and current < before then extraFilling = 0 end
+        player.extraTitle = title
         player.extraBar:Set(current, maximum)
-        SetText(player.extraBar.text, title)
+        player.extraShoe:SetHidden(title ~= "Mount")
+        SetText(player.extraBar.text, title == "Mount" and "" or title)
     end
 end
 
@@ -702,7 +851,8 @@ local function NewSmall(parent, x, y, width, fill)
     s.body = Group(parent, x, y, width, title + 8 + 52 * scale)
     s.name = Label(s.body, OUTLINED_TITLE, title, 21 * scale, 0, width * 0.62, TEXT_ALIGN_LEFT)
     s.info = Label(s.body, OUTLINED, title - 4, width * 0.6, 3, width * 0.4 - 21 * scale, TEXT_ALIGN_RIGHT, GREY)
-    s.bar = NewBar(s.body, 21 * scale, title + 6 + 10.5 * scale, 476 * scale, 31.5 * scale, fill, zo_round(24 * scale + 2.5))
+    s.bar = NewBar(s.body, 15 * scale, title + 6 + 10.5 * scale, 488 * scale, 31.5 * scale, fill, zo_round(24 * scale + 2.5))
+    s.bar:AddPoints(4.5 * scale)
     s.bar:AddShield()
     s.frame = Art(s.body, "fr_bar", 0, title + 6, scale, 5)
     s.bottom = title + 6 + 52 * scale
@@ -737,6 +887,11 @@ local function CreateTarget()
     f.small = NewSmall(f.body, 0, 0, SIDE_WIDTH, "fr_target")
     f.skull = Art(f.body, "tg_skull", SIDE_WIDTH + 4, 16, 0.55, 5)
     -- Bosses, and others of their kind such as guards: a large frame right under the compass.
+    if HUD.sv.bossShare ~= BOSS_SHARE then -- it had another size once: moved by hand, it keeps its middle
+        local moved, size, was = HUD.sv.framePos and HUD.sv.framePos.BossTarget, BossSize(), HUD.sv.bossShare or 1
+        if moved then moved[1] = zo_round(moved[1] + BOSS_WIDTH * (size / BOSS_SHARE * was - size) / 2) end
+        HUD.sv.bossShare = BOSS_SHARE
+    end
     local high = NewFrame("BossTarget", "Boss or guard you target", -350, 0, 700, 132)
     local boss = high.body
     f.high, f.boss = high, boss
@@ -757,12 +912,12 @@ local function CreateTarget()
         self.title:SetWidth(self.w * scale)
         for _, l in ipairs(self.letters) do l.label:SetFont(string.format(l.font, zo_max(l.size, zo_round(l.least / scale)))) end
     end
-    f.bossBar = NewBar(boss, 124.3, 48.4, 533.2, 32.9, "fr_target", 25)
+    f.bossBar = NewBar(boss, 124.3, 48.4, 543.2, 32.9, "fr_target", 25)
     f.bossBar:AddShield()
-    for i = 1, 9 do Texture(boss, "fr_flat", 124.3 + 533.2 * i / 10 - 1, 48.4, 2, 32.9, 4):SetColor(0.12, 0.02, 0.01, 0.55) end
+    for i = 1, 9 do Texture(boss, "fr_flat", 124.3 + 543.2 * i / 10 - 1, 48.4, 2, 32.9, 4):SetColor(0.12, 0.02, 0.01, 0.55) end
     Art(boss, "tg_boss", 0, 0, BOSS_SCALE, 5)
     f.bossShield = Art(boss, "fr_shield", 618, 48, 0.62, 6)
-    f.bossName = Letters(OUTLINED_TITLE, 23, 225, -26, 400, TEXT_ALIGN_CENTER, GOLD, 17)
+    f.bossName = Letters(OUTLINED_TITLE, 23, 225, -29, 400, TEXT_ALIGN_CENTER, GOLD, 17)
     f.bossCaption = Letters(NARROW, 15, 225, 3, 230, TEXT_ALIGN_LEFT, GREY, 13)
     f.bossHealth = Letters(OUTLINED, 18, 425, 0, 232, TEXT_ALIGN_RIGHT, nil, 14)
     f.bossLevel = Letters(NARROW, 14, 0, -22, 140, TEXT_ALIGN_CENTER, GREY, 13)
@@ -771,7 +926,8 @@ local function CreateTarget()
     -- Cast bar
     local cast = Group(f.body, 0, 0, 352, 36)
     f.cast = cast
-    f.castBar = NewBar(cast, 15, 8.8, 319.5, 18, "fr_cast", nil)
+    f.castBar = NewBar(cast, 9.4, 8.2, 333.7, 19.9, "fr_cast", nil)
+    f.castBar:AddPoints(2.3)
     Art(cast, "tg_cast", 0, 0, 0.75, 5)
     f.castName = Label(cast, BOLD, 13, 26, 7, 220, TEXT_ALIGN_LEFT)
     f.castTime = Label(cast, BOLD, 13, 240, 7, 84, TEXT_ALIGN_RIGHT)
@@ -802,8 +958,37 @@ local function CleanName(name)
     return zo_strformat("<<C:1>>", name or "")
 end
 
+local BOSS_TAGS = {}
+for i = BOSS_RANK_ITERATION_BEGIN or 1, BOSS_RANK_ITERATION_END or 12 do BOSS_TAGS[#BOSS_TAGS + 1] = "boss" .. i end
+
 local function IsBoss(unit)
-    return GetUnitDifficulty(unit) >= MONSTER_DIFFICULTY_DEADLY
+    if GetUnitDifficulty(unit) >= MONSTER_DIFFICULTY_DEADLY then return true end
+    for _, tag in ipairs(BOSS_TAGS) do
+        if DoesUnitExist(tag) and AreUnitsEqual(unit, tag) then return true end
+    end
+    return false
+end
+
+-- The fight the game's own boss bar would show: all its bosses together, also those that are dead
+-- and gone, as the game counts them. first is one that still stands.
+local function BossFight()
+    local values = BOSS_BAR and BOSS_BAR.bossHealthValues
+    if not values or not next(values) then return end
+    local fight = { health = 0, maximum = 0, count = 0, alive = 0 }
+    for _, tag in ipairs(BOSS_TAGS) do
+        local entry = values[tag]
+        if entry then
+            fight.count = fight.count + 1
+            fight.health, fight.maximum = fight.health + (entry.health or 0), fight.maximum + (entry.maxHealth or 0)
+            if DoesUnitExist(tag) then
+                if not IsUnitDead(tag) then
+                    fight.first, fight.alive = fight.first or tag, fight.alive + 1
+                end
+                if DoesUnitExist("reticleover") and AreUnitsEqual("reticleover", tag) then fight.targeted = true end
+            end
+        end
+    end
+    if fight.first and fight.health > 0 and fight.maximum > 0 then return fight end
 end
 
 local function TargetFill(unit)
@@ -868,34 +1053,84 @@ local function UpdateCast()
     SetText(target.castTime, string.format("%.1f / %.1f", casting.length - left, casting.length))
 end
 
+local function Percent(health, maximum) return maximum > 0 and zo_ceil(health / maximum * 100) or 0 end
+
+-- The large bar under the compass: the boss or guard you target, otherwise the bosses of the fight.
+local function FillBoss(unit, fight)
+    local together = fight and not unit and fight.count > 1
+    local who = unit or fight.first
+    local current, maximum = GetUnitPower(who, HEALTH)
+    local shield = together and 0 or Shield(who)
+    if together then current, maximum = fight.health, fight.maximum end
+    target.bossBar:SetFill(TargetFill(who))
+    target.bossBar:Set(current, maximum)
+    target.bossBar:SetShield(shield)
+    target.bossShield:SetHidden(shield <= 0)
+    SetText(target.bossBar.text, IsUnitDead(who) and "Dead" or string.format("%d%%", Percent(current, maximum)))
+    SetText(target.bossHealth, string.format("%s / %s", Short(current), Short(maximum)))
+    SetText(target.bossName, together and fight.alive > 1 and string.format("%s and %d more", UnitTitle(who), fight.alive - 1) or UnitTitle(who))
+    local caption = GetUnitCaption(who)
+    caption = caption and caption ~= "" and zo_strformat("<<C:1>>", caption) or ""
+    -- One of several, or somebody else: how the whole fight stands.
+    if together then caption = "All bosses together"
+    elseif unit and fight and fight.count > 1 then caption = string.format("All %d bosses: %d%%", fight.count, Percent(fight.health, fight.maximum))
+    elseif unit and fight and not fight.targeted then caption = string.format("%s: %d%%", UnitTitle(fight.first), Percent(fight.health, fight.maximum)) end
+    SetText(target.bossCaption, caption)
+    SetText(target.bossLevel, together and "" or LevelText(who))
+end
+
+-- The target's small frame makes room when it stands under the compass, too.
+local function MakeRoom(above)
+    if target.above == above then return end
+    target.above = above
+    PlaceFrame(target)
+    PlaceFrame(target.second)
+    if HUD.PlaceWarning then HUD.PlaceWarning() end
+end
+
 local function UpdateTarget()
     local unit = "reticleover"
     local exists = DoesUnitExist(unit) and not AreUnitsEqual(unit, "player")
+    local fight = BossFight()
     if not exists then
         target.body:SetHidden(true)
-        target.boss:SetHidden(true)
         target.isBoss = nil
+        target.cast:SetHidden(true)
+        target.rows:SetHidden(true)
+    end
+    if not (exists and IsBoss(unit)) then
+        if fight and target.boss:IsHidden() then
+            target.high:Fit()
+            PlaceFrame(target.high)
+        end
+        if fight then FillBoss(nil, fight) end
+        target.boss:SetHidden(not fight)
+        MakeRoom(fight ~= nil)
+    else
+        MakeRoom(false)
     end
     target.unitName = exists and UnitTitle(unit) or nil
     UpdateSecond(target.unitName)
     if not exists then return end
+    target.rows:SetHidden(false)
 
     local boss, fill = IsBoss(unit), TargetFill(unit)
     if target.isBoss ~= boss then
         target.isBoss = boss
         local host, high = boss and target.high or target, target.high
-        target.boss:SetHidden(not boss)
         target.body:SetHidden(boss)
         if boss then -- the compass may have another size now
             high:Fit()
             PlaceFrame(high)
+            target.boss:SetHidden(false)
         end
         for _, part in ipairs({ target.cast, target.rows }) do
             part:SetParent(host.body)
             part:ClearAnchors()
         end
         target.rows:SetScale(host.fine)
-        local second, moved = target.second, HUD.sv.framePos and HUD.sv.framePos.TargetTarget
+        local second = target.second
+        local moved = Moved(second)
         second.body:ClearAnchors()
         if moved then
             second.body:SetAnchor(TOPLEFT, second.root, TOPLEFT, 0, 0)
@@ -915,17 +1150,7 @@ local function UpdateTarget()
     end
     local level, caption = LevelText(unit), GetUnitCaption(unit)
     if boss then
-        local current, maximum = GetUnitPower(unit, HEALTH)
-        local shield = Shield(unit)
-        target.bossBar:SetFill(fill)
-        target.bossBar:Set(current, maximum)
-        target.bossBar:SetShield(shield)
-        target.bossShield:SetHidden(shield <= 0)
-        SetText(target.bossBar.text, IsUnitDead(unit) and "Dead" or string.format("%d%%", maximum > 0 and zo_ceil(current / maximum * 100) or 0))
-        SetText(target.bossHealth, string.format("%s / %s", Short(current), Short(maximum)))
-        SetText(target.bossName, target.unitName)
-        SetText(target.bossCaption, caption and caption ~= "" and zo_strformat("<<C:1>>", caption) or "")
-        SetText(target.bossLevel, level)
+        FillBoss(unit, fight)
         target.skull:SetHidden(true)
     else
         if IsUnitPlayer(unit) then
@@ -957,6 +1182,107 @@ local function UpdateTargetEffects()
     end
 end
 
+-- Major effects on you --------------------------------------------------------------------
+-- Large icons with their names beside the skill bar: what makes you stronger at the bottom, what
+-- weakens you above it in red. What is here is left out of the small icons above the skill bar.
+
+local tracker
+local TRACK_SIZE, TRACK_CELL, TRACK_LINE, TRACK_GAP = 44, { 70, 64 }, 5, 8
+
+local function TrackerWanted() return tracker and HUD.sv.buffTracker end
+local function IsTracked(effect)
+    local strong = StrongEffect(effect.ability, effect.name)
+    return strong and (strong.rank == "Major" or HUD.sv.buffMinor) and strong
+end
+
+local function CreateTracker()
+    if HUD.layout and HUD.layout.spec.shape < 2 then TRACK_LINE = 4 end -- less room beside the skill bar
+    local wide, tall = TRACK_CELL[1] * TRACK_LINE, TRACK_CELL[2] * 3
+    tracker = NewFrame("Effects", "Major effects", 0, 0, wide, tall)
+    local function Line(y)
+        local row = NewRow(Group(tracker.body, 0, y, wide, TRACK_CELL[2]), 0, 0, TRACK_SIZE, TRACK_LINE, TRACK_LINE)
+        row.own, row.cell, row.up = true, TRACK_CELL, true
+        return row
+    end
+    tracker.buffs, tracker.debuffs = Line(tall - TRACK_CELL[2]), Line(0)
+    tracker.buffs.maximum = TRACK_LINE * 2
+end
+
+-- At the left of the skill bar. Where the chat leaves no room there, at the right. Which way: x, and whether it
+-- begins at the right edge, next to the skill bar.
+local function TrackerPlace()
+    local w, wide, inset = GuiRoot:GetWidth(), tracker.wide * tracker.scale, HUD.layout and HUD.layout.inset or 0
+    local reach = zo_max(dragonReach, 300 * (HUD.sv.barScale or 1)) + TRACK_GAP
+    local chat, least = ZO_ChatWindow, inset + 10
+    if chat and HUD.KeyboardChat() and not chat:IsHidden() then least = chat:GetRight() + 16 end
+    local x = w / 2 - reach - wide
+    if x >= least then return x, true end
+    return w / 2 + reach, false
+end
+
+function HUD.TrackerPlace()
+    if not tracker then return 0 end -- while it is being made
+    return (TrackerPlace())
+end
+
+local function TurnTracker()
+    local saved = Moved(tracker)
+    local right
+    if saved then right = saved[1] + tracker.wide * tracker.scale / 2 < GuiRoot:GetWidth() / 2 else right = select(2, TrackerPlace()) end
+    for _, row in ipairs({ tracker.buffs, tracker.debuffs }) do
+        row.x = right and tracker.wide or 0
+        row:Turn(right)
+    end
+end
+
+local function UpdateTracker(buffs, debuffs, now)
+    if not tracker then return end
+    local wanted = HUD.sv.buffTracker
+    tracker.body:SetHidden(not wanted)
+    if not wanted then return end
+    if not unlocked and not Moved(tracker) then
+        local x, y = DefaultPosition(tracker)
+        if zo_abs(tracker.root:GetLeft() - x) > 1 or zo_abs(tracker.root:GetTop() - y) > 1 then PlaceFrame(tracker) end
+    end
+    TurnTracker()
+    tracker.buffs:Show(buffs, now)
+    tracker.debuffs:Show(debuffs, now)
+    local lines = zo_min(zo_ceil(#buffs / TRACK_LINE), 2)
+    if tracker.lines ~= lines then -- the red ones stand right above the others
+        tracker.lines = lines
+        local parent = tracker.debuffs.parent
+        parent:ClearAnchors()
+        parent:SetAnchor(TOPLEFT, tracker.body, TOPLEFT, 0, (2 - lines) * TRACK_CELL[2])
+    end
+end
+
+-- Takes the major effects out of a list. Of several with the same name the one that lasts longest stays.
+local function PickTracked(list)
+    if not TrackerWanted() then return list, NONE end
+    local rest, picked, at = {}, {}, {}
+    for _, effect in ipairs(list) do
+        local strong = IsTracked(effect)
+        if strong then
+            local key = strong.rank .. strong.name
+            effect.short, effect.minor = strong.name, strong.rank == "Minor"
+            local before = at[key]
+            if not before then
+                picked[#picked + 1] = effect
+                at[key] = #picked
+            elseif picked[before].ends and (not effect.ends or effect.ends > picked[before].ends) then
+                picked[before] = effect
+            end
+        else
+            rest[#rest + 1] = effect
+        end
+    end
+    table.sort(picked, function(a, b) -- a steady order, so that the icons don't jump about in a fight
+        if a.minor ~= b.minor then return not a.minor end
+        return a.short < b.short
+    end)
+    return rest, picked
+end
+
 -- Companion and pets --------------------------------------------------------------------
 
 local allies
@@ -964,12 +1290,27 @@ local allies
 local function CreateAllies()
     local f = NewFrame("Companion", "Companion and pets", -825, 456, SIDE_WIDTH, 62)
     f.companion = NewSmall(f.body, 0, 0, SIDE_WIDTH, "fr_ally")
+    -- Its experience as a thin bar, and a line with its rapport and the way to the next level.
+    local edge = 21 * SIDE_WIDTH / ART.fr_bar[1]
+    f.xpBar = NewBar(f.companion.body, edge, f.companion.bottom + 2, SIDE_WIDTH - edge * 2, 5, "fr_ally")
+    f.lineTop = f.companion.bottom + 2
+    f.more = Group(f.companion.body, 0, 0, SIDE_WIDTH, 22)
+    f.rapport = Label(f.more, OUTLINED, 14, 0, 0, 100, TEXT_ALIGN_LEFT)
+    f.nextLevel = Label(f.more, OUTLINED, 14, 0, 0, 100, TEXT_ALIGN_RIGHT, GREY)
     f.effects = Group(f.companion.body, 0, 0, SIDE_WIDTH, 22)
     f.buffs = NewRow(f.effects, 16, 0, 22, 12, 12)
     function f:LayFine()
         self.effects:SetScale(self.fine)
         self.effects:ClearAnchors()
-        self.effects:SetAnchor(TOPLEFT, self.companion.body, TOPLEFT, 0, (self.companion.bottom + 4) / self.fine)
+        self.effects:SetAnchor(TOPLEFT, self.companion.body, TOPLEFT, 0, ((self.under or self.companion.bottom) + 4) / self.fine)
+        self.more:SetScale(self.fine)
+        self.more:ClearAnchors()
+        self.more:SetAnchor(TOPLEFT, self.companion.body, TOPLEFT, edge / self.fine, self.lineTop / self.fine)
+        local wide = (SIDE_WIDTH - edge * 2) / self.fine
+        self.rapport:SetWidth(wide * 0.66)
+        self.nextLevel:SetWidth(wide * 0.34)
+        self.nextLevel:ClearAnchors()
+        self.nextLevel:SetAnchor(TOPLEFT, self.more, TOPLEFT, wide * 0.66, 0)
     end
     f:LayFine()
     f.pets = {}
@@ -978,6 +1319,49 @@ local function CreateAllies()
         f.pets[i].body:SetHidden(true)
     end
     allies = f
+end
+
+-- Rapport and experience of the companion, each only when wanted. Returns where they end.
+local CHANGE_SHOWN = 8 -- seconds that a change of the rapport stands beside it
+local rapport = {}
+local function UpdateCompanionMore()
+    local id, now = GetActiveCompanionDefId(), GetFrameTimeSeconds()
+    local y = allies.companion.bottom
+    local level, have = GetActiveCompanionLevelInfo()
+    local need = HUD.sv.companionXp and GetNumExperiencePointsInCompanionLevel(level + 1) or 0 -- 0 at the last level
+    allies.xpBar:SetHidden(need == 0)
+    if need > 0 then
+        allies.xpBar:Set(have, need)
+        y = y + 8
+    end
+    SetText(allies.nextLevel, need > 0 and string.format("%d%% to level %d", zo_min(zo_floor(have / need * 100), 99), level + 1) or "")
+    local text = ""
+    if HUD.sv.companionRapport then
+        local value = GetActiveCompanionRapport()
+        if rapport.id == id and rapport.value ~= value then
+            -- Changes that follow each other quickly are added up.
+            local before = rapport.till and now < rapport.till and rapport.change or 0
+            rapport.change, rapport.till = before + value - rapport.value, now + CHANGE_SHOWN
+        elseif rapport.id ~= id then
+            rapport.till = nil
+        end
+        rapport.id, rapport.value = id, value
+        text = string.format("%s, %s", GetString("SI_COMPANIONRAPPORTLEVEL", GetActiveCompanionRapportLevel()), Short(value))
+        if rapport.till and now < rapport.till and rapport.change ~= 0 then
+            text = string.format("%s  |c%s%+d|r", text, rapport.change > 0 and "7FD67F" or "F0664A", rapport.change)
+        end
+    end
+    SetText(allies.rapport, text)
+    if y ~= allies.lineTop - 2 then
+        allies.lineTop = y + 2
+        allies.under = nil
+    end
+    if need > 0 or text ~= "" then y = y + 2 + 18 * allies.fine end
+    if allies.under ~= y then
+        allies.under = y
+        allies:LayFine()
+    end
+    return y
 end
 
 local function UpdateAllies()
@@ -990,7 +1374,7 @@ local function UpdateAllies()
         local buffs, debuffs, now = ReadEffects("companion", true)
         for _, effect in ipairs(buffs) do debuffs[#debuffs + 1] = effect end
         allies.buffs:Show(debuffs, now)
-        y = allies.companion.bottom + (#debuffs > 0 and 12 + 22 * allies.fine or 6)
+        y = UpdateCompanionMore() + (#debuffs > 0 and 12 + 22 * allies.fine or 6)
     end
     for i, pet in ipairs(allies.pets) do
         local tag = "playerpet" .. i
@@ -1115,7 +1499,10 @@ local function NewPanel(parent)
     p.role = RoleIcon(p, 25 * s, 68 * s, 84 * s)
     p.name = Label(p, TITLE, 20, 124 * s, 30 * s, 330 * s, TEXT_ALIGN_LEFT)
     p.levelText = Label(p, NARROW, 14, 124 * s, 67 * s, 330 * s, TEXT_ALIGN_LEFT, GREY)
-    p.health = NewBar(p, 133 * s, 108.5 * s, 476 * s, 31.5 * s, "fr_health", 18)
+    p.alarm = { Art(p, "gr_panel_top", 0, 0, s, 7), Art(p, "gr_panel_low", 0, 156 * s, s, 7) }
+    for _, glow in ipairs(p.alarm) do HUD.NoTone(glow) end
+    p.health = NewBar(p, 127 * s, 108.5 * s, 488 * s, 31.5 * s, "fr_health", 18)
+    p.health:AddPoints(4.5 * s)
     p.health:AddShield()
     Art(p, "fr_bar", 112 * s, 98 * s, s, 5)
     local function Thin(x, w, fill)
@@ -1138,6 +1525,7 @@ local function NewCompact(parent)
     local p = Group(parent, 40 * s, 0, width, ROW_HEIGHT)
     local rim = Texture(p, "fr_flat", 30, 2, width - 30, ROW_HEIGHT - 5, 0)
     rim:SetColor(0.5, 0.4, 0.26, 1)
+    p.alarm = { Texture(p, "fr_flat", 30, 2, width - 30, ROW_HEIGHT - 5, 0) }
     p.health = NewBar(p, 32, 4, width - 34, ROW_HEIGHT - 9, "fr_health", nil)
     p.health:AddShield()
     p.role = RoleIcon(p, 0, 1, 27)
@@ -1162,7 +1550,32 @@ local function CreateGroup()
     f.bottom = Art(f.body, "gr_bottom", 0, 0, s, 3)
     f.panels, f.compact, f.shown = {}, {}, {}
     f.body:SetHidden(true)
+    -- The same bar as on the minimap and the quest page. The names under it stay free for clicks.
+    f.grip:SetMouseEnabled(true)
+    f.grip:SetDrawLayer(DL_OVERLAY)
+    f.grip:SetHandler("OnMouseDown", function(_, button)
+        if button ~= MOUSE_BUTTON_INDEX_LEFT then return end
+        f.moving = true
+        f.root:SetMovable(true)
+        f.root:StartMoving()
+    end)
+    function f.LetGo()
+        if not f.moving then return end
+        f.moving = false
+        f.root:StopMovingOrResizing()
+        f.root:SetMovable(unlocked)
+        f.Drop()
+    end
+    f.grip:SetHandler("OnMouseUp", f.LetGo)
     group = f
+end
+
+-- It shows while the mouse pointer is free and over the group, and with /herald frames.
+local function UpdateGroupGrip()
+    local shown = not group.root:IsHidden() and not group.body:IsHidden()
+    if not shown then group.LetGo() end
+    local over = shown and (group.moving or SCENE_MANAGER:IsInUIMode() and (MouseIsOver(group.root) or not group.grip:IsHidden() and MouseIsOver(group.grip)))
+    group.grip:SetHidden(not (over or unlocked))
 end
 
 local function ThinBar(bar, tag, powerType)
@@ -1180,6 +1593,30 @@ local function ThinBar(bar, tag, powerType)
     return show
 end
 
+-- The frame of a member who is low on health pulses red, for as long as it lasts.
+local LOW_HEALTH = 0.35
+local function PulseGroup()
+    local any, now = false, GetFrameTimeSeconds()
+    for _, row in ipairs(group.shown) do
+        if row.low then
+            any = true
+            for _, glow in ipairs(row.alarm) do glow:SetColor(1, 0.14, 0.05, 0.35 + 0.65 * (0.5 + 0.5 * math.sin(now * 7))) end
+        end
+    end
+    if not any then EM:UnregisterForUpdate(NAME .. "GroupPulse") end
+end
+local pulseGroup = Guard("groupPulse", PulseGroup)
+
+local function SetLow(row, low)
+    if row.low == low then return end
+    row.low = low
+    for _, glow in ipairs(row.alarm) do
+        glow:SetBlendMode(TEX_BLEND_MODE_ADD)
+        glow:SetHidden(not low)
+    end
+    if low then EM:RegisterForUpdate(NAME .. "GroupPulse", 40, pulseGroup) end
+end
+
 local function UpdateMember(row)
     local tag = row.tag
     if not tag or not DoesUnitExist(tag) then return end
@@ -1195,6 +1632,7 @@ local function UpdateMember(row)
     row.health:SetFill(dead and "fr_grey" or "fr_health")
     row.health:Set(online and current or 0, maximum)
     row.health:SetShield(shield)
+    SetLow(row, HUD.sv.groupLow and online and not dead and maximum > 0 and current / maximum < LOW_HEALTH or false)
     local text
     if not online then
         text = "Offline"
@@ -1233,6 +1671,7 @@ local function LayoutGroup()
         local tag = GetGroupUnitTagByIndex(i)
         if tag and DoesUnitExist(tag) then tags[#tags + 1] = tag end
     end
+    if not HUD.sv.groupFrame then tags = {} end -- switched off: the game's own is there
     group.body:SetHidden(#tags < 2)
     group.shown = {}
     local full = #tags <= FULL_MAX
@@ -1267,14 +1706,23 @@ local function LayoutGroup()
     group.bottom:SetAnchor(TOPLEFT, group.body, TOPLEFT, 0, bottom - 66 * s)
     group.back:SetHeight(bottom - 90 * s + 6)
     group.shade:SetHeight(bottom - 90 * s)
-    group.height = bottom
+    group.height, group.h = bottom, bottom
+    -- As tall as what is seen: it can be moved down to the edge of the screen, and is not in the way below.
+    group.root:SetHeight(bottom * group.scale)
+    group.handle:SetHeight(bottom * group.scale)
     group.left:SetHeight(zo_max(bottom - 166 * s + 8, 1))
     group.right:SetHeight(zo_max(bottom - 166 * s + 8, 1))
 end
 
+-- Where the group is on the screen, while it is there: left, top, right, bottom.
+function HUD.GroupBox()
+    if not group or group.body:IsHidden() then return end
+    return group.root:GetLeft(), group.root:GetTop(), group.root:GetRight(), group.root:GetBottom()
+end
+
 -- Follows the chat's size; a place chosen by hand stays.
 local function PlaceGroup()
-    if group.body:IsHidden() or HUD.sv.framePos and HUD.sv.framePos.Group then return end
+    if group.body:IsHidden() or group.moving or unlocked or HUD.sv.framePos and HUD.sv.framePos.Group then return end
     local x, y = GroupPosition(group)
     if zo_abs(group.root:GetLeft() - x) > 1 or zo_abs(group.root:GetTop() - y) > 1 then PlaceFrame(group) end
 end
@@ -1308,19 +1756,29 @@ local function CreateWarning()
     local b = Group(f.body, 0, 0, 540, 66)
     f.sign = b
     Texture(b, "fr_flat", 12, 3, 516, 60, 0):SetColor(0.03, 0.025, 0.019, 0.93)
-    for i, y in ipairs({ 0, 60 }) do
-        local rail = Texture(b, "chat_rule", 0, y, 540, 6, 2)
-        rail:SetTextureCoords(0, 1, 0, 9 / 16)
+    local border = HUD.Look.Border(NextName(), b, { layer = DL_BACKGROUND, level = 0 }, 0.45)
+    if border then
+        border:SetDimensions(528, 66)
+        border:SetAnchor(TOPLEFT, b, TOPLEFT, 6, 0)
+        border.crest:SetHidden(true)
     end
     f.glow = Texture(b, "fr_flat", 12, 5, 516, 56, 1)
     f.icon = Texture(b, "fr_flat", 26, 12, 42, 42, 3)
     f.head = Label(b, TITLE, 24, 82, 6, 440, TEXT_ALIGN_LEFT, { 1, 0.74, 0.36 })
     f.detail = Label(b, NARROW, 17, 82, 34, 440, TEXT_ALIGN_LEFT)
+    b:ClearAnchors()
+    b:SetAnchor(TOP, f.body, TOP, 0, 0) -- grows and shrinks around its middle
     b:SetHidden(true)
     warning = f
 end
 
 local SHOWN = 7
+-- Things you found, by how much they matter: small and silent, plain to see, large with a sound.
+local FINDS = {
+    { scale = 0.88, shown = 4 },
+    { scale = 1, shown = 7, sound = "NEW_NOTIFICATION", glow = { 0.2, 0.5, 1 } },
+    { scale = 1.25, shown = 10, sound = "COLLECTIBLE_UNLOCKED", glow = { 0.62, 0.25, 1 }, pulses = 3.3 },
+}
 local function UpdateWarning()
     local now = GetFrameTimeSeconds()
     if not warning.started then
@@ -1330,30 +1788,42 @@ local function UpdateWarning()
             EM:UnregisterForUpdate(NAME .. "Warning")
             return
         end
-        warning.started = now
+        warning.started, warning.find = now, item.find
+        warning.sign:SetScale(item.find and item.find.scale or 1)
         warning.icon:SetTexture(item.icon)
-        warning.icon:SetColor(1, 0.7, 0.34, 1)
+        if item.find then warning.icon:SetColor(1, 1, 1, 1) else warning.icon:SetColor(1, 0.7, 0.34, 1) end
         SetText(warning.head, item.head)
         SetText(warning.detail, item.detail)
         warning.sign:SetHidden(false)
-        PlaySound(SOUNDS.NEW_TIMED_NOTIFICATION)
+        local sound = item.find and item.find.sound or not item.find and "NEW_TIMED_NOTIFICATION"
+        if sound then PlaySound(SOUNDS[sound]) end
     end
-    local t = now - warning.started
-    warning.sign:SetAlpha(zo_clamp(zo_min(t * 5, (SHOWN - t) * 1.5), 0, 1))
-    warning.glow:SetColor(1, 0.45, 0.1, t < 2.4 and 0.32 * (0.5 - 0.5 * math.cos(t * math.pi * 2 / 0.8)) or 0)
-    if t >= SHOWN then
+    local t, find = now - warning.started, warning.find
+    local shown = find and find.shown or SHOWN
+    warning.sign:SetAlpha(zo_clamp(zo_min(t * 5, (shown - t) * 1.5), 0, 1))
+    warning.glow:SetColor(1, 0.45, 0.1, not find and t < 2.4 and 0.32 * (0.5 - 0.5 * math.cos(t * math.pi * 2 / 0.8)) or 0)
+    if find and find.glow then
+        local g, light = find.glow, find.pulses and t < find.pulses and 0.3 + 0.25 * math.cos(t * math.pi * 2 / 1.1) or 0.16
+        warning.glow:SetColor(g[1], g[2], g[3], light)
+    end
+    if t >= shown then
         warning.sign:SetHidden(true)
         warning.started = nil
     end
 end
 
--- Under the frame of a boss you target, when there is one.
+-- Under the frame of your target, when that is under the compass.
 function HUD.PlaceWarning()
     if not warning or HUD.sv.framePos and HUD.sv.framePos.Warning then return end
     PlaceFrame(warning)
-    local high = target and target.isBoss and target.high
-    if not high then return end
-    local least = high.root:GetTop() + (138 + 130 * high.fine) * high.scale
+    if not target or target.isBoss == nil then return end
+    local host, rows = target, target.small.bottom + 36 -- where the effects begin
+    if target.isBoss then
+        host, rows = target.high, 138
+    elseif not (target.spot.top or IsUpper(target)) or Moved(target) then
+        return
+    end
+    local least = host.root:GetTop() + (rows + 130 * host.fine) * host.scale
     if warning.root:GetTop() < least then
         local x = warning.root:GetLeft()
         warning.root:ClearAnchors()
@@ -1361,13 +1831,169 @@ function HUD.PlaceWarning()
     end
 end
 
-function HUD.Warn(head, detail, icon)
+-- find: for something you found instead of a warning, its strength in FINDS.
+function HUD.Warn(head, detail, icon, find)
     if not warning then
         BlackmoonHerald.Print(string.format("Blackmoon Herald: %s. %s", head, detail))
         return
     end
-    waiting[#waiting + 1] = { head = head, detail = detail, icon = icon }
+    waiting[#waiting + 1] = { head = head, detail = detail, icon = icon, find = FINDS[find] }
     EM:RegisterForUpdate(NAME .. "Warning", 30, Guard("warning", UpdateWarning))
+end
+
+-- What you get, with a controller ---------------------------------------------------------
+
+-- The game's own list of new things stands far from where you look, and on small screens under our frames. With
+-- a controller its lines come here instead: beside the skill bar, the newest at the bottom, each for a moment.
+-- What counts as news, its name, colour and count stay the game's choice.
+local loot
+local LOOT_ROWS, LOOT_STEP, LOOT_WIDTH, LOOT_SHOWN = 5, 46, 340, 5
+local lootWaiting, lootLines = {}, {} -- lines that found no room yet, and those on the screen, the oldest first
+
+local function LootWanted() return loot and HUD.sv.padLoot ~= false and HUD.IsPad() end
+local function OnHud() return SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui") or SCENE_MANAGER:IsShowing("lootGamepad") end
+
+local function CreateLoot()
+    loot = NewFrame("Loot", "What you get", 0, 0, LOOT_WIDTH, LOOT_ROWS * LOOT_STEP)
+    loot.padOnly = true
+    local scene = SCENE_MANAGER:GetScene("lootGamepad") -- the window of a chest or a body
+    if scene then scene:AddFragment(loot.fragment) end
+    loot.rows = {}
+    for i = 1, LOOT_ROWS do
+        local row = Group(loot.body, 0, (LOOT_ROWS - i) * LOOT_STEP, LOOT_WIDTH, LOOT_STEP - 4)
+        Texture(row, "fr_flat", 0, 0, LOOT_WIDTH, LOOT_STEP - 4, 0):SetColor(0.03, 0.025, 0.019, 0.95) -- the sky shines through less
+        row.light = Texture(row, "st_row", 0, 0, LOOT_WIDTH, LOOT_STEP - 4, 1)
+        HUD.Tone(row.light, "st_row", { 1, 0.6, 0.22, 1 })
+        row.edge = Texture(row, "fr_flat", 0, 0, 3, LOOT_STEP - 4, 2)
+        row.icon = Texture(row, "fr_flat", 9, 3, 36, 36, 3)
+        row.mark = Texture(row, "fr_flat", 29, 21, 22, 22, 4)
+        row.mark:SetHidden(true)
+        row.name = Label(row, NARROW, 20, 54, 7, 206, TEXT_ALIGN_LEFT)
+        row.count = Label(row, BOLD, 20, 262, 7, 70, TEXT_ALIGN_RIGHT, GOLD)
+        row:SetHidden(true)
+        loot.rows[i] = row
+    end
+end
+
+local function Told(value, data) if type(value) == "function" then return value(data) end return value end
+
+local function ShowLoot(now)
+    for i, row in ipairs(loot.rows) do
+        local line = lootLines[#lootLines + 1 - i] -- the first row is the lowest
+        row:SetHidden(not line)
+        if line then
+            local data = line.data
+            if row.line ~= line or line.changed then
+                row.line, line.changed = line, nil
+                local r, g, b = 1, 1, 1
+                if data.color then r, g, b = data.color:UnpackRGB() end
+                row.icon:SetTexture(data.icon)
+                row.icon:SetColor(1, 1, 1, 1)
+                row.mark:SetHidden(not (data.statusIcon and HUD.sv.setMark))
+                if data.statusIcon then row.mark:SetTexture(data.statusIcon) row.mark:SetColor(1, 1, 1, 1) end
+                SetText(row.name, Told(data.text, data) or "")
+                row.name:SetColor(r, g, b, 1)
+                row.edge:SetColor(r, g, b, 1)
+                local count = Told(data.showIconOverlayText, data) and Told(data.iconOverlayText, data) or ""
+                SetText(row.count, count)
+                row.name:SetWidth(count == "" and 278 or 206) -- a long name takes the room of the missing number
+            end
+            row:SetAlpha(zo_clamp((line.ends - now) * 2.5, 0, 1))
+            row.light:SetAlpha(zo_clamp(1 - (now - line.at) * 1.2, 0, 1)) -- lights up when it is new or grows
+        end
+    end
+end
+
+local function UpdateLoot()
+    if loot.root:IsHidden() then return end -- a menu is open: the lines wait
+    local now = GetFrameTimeSeconds()
+    if loot.seen and now - loot.seen > 0.5 then -- it was hidden meanwhile: what stood there gets its time back
+        for _, line in ipairs(lootLines) do line.ends = line.ends + now - loot.seen end
+    end
+    loot.seen = now
+    for i = #lootLines, 1, -1 do
+        if lootLines[i].ends <= now then table.remove(lootLines, i) end
+    end
+    if #lootLines == 0 and not Moved(loot) then PlaceFrame(loot) end -- the skill bar may have another size now
+    if #lootWaiting > 0 and #lootLines == LOOT_ROWS then -- more to come: the oldest makes room, after a moment to read it
+        local oldest = lootLines[1]
+        oldest.ends = zo_min(oldest.ends, zo_max(oldest.at + 1.5, now + 0.05))
+    end
+    while #lootWaiting > 0 and #lootLines < LOOT_ROWS do
+        local line = table.remove(lootWaiting, 1)
+        line.at, line.ends = now, now + LOOT_SHOWN
+        lootLines[#lootLines + 1] = line
+    end
+    ShowLoot(now)
+    if #lootLines == 0 then
+        loot.seen = nil
+        EM:UnregisterForUpdate(NAME .. "Loot")
+    end
+end
+
+-- More of the same goes on the line that is there.
+local function SameLoot(a, b)
+    if a.entryType ~= b.entryType or not (a.stackCount and b.stackCount) or a.statusIcon ~= b.statusIcon then return false end
+    if a.entryType == LOOT_ENTRY_TYPE_ITEM then return a.itemId == b.itemId and a.displayQuality == b.displayQuality and a.text == b.text end
+    if a.entryType == LOOT_ENTRY_TYPE_CURRENCY then return a.currencyType == b.currencyType end
+    return a.entryType == LOOT_ENTRY_TYPE_EXPERIENCE
+end
+
+local updateLoot = Guard("loot", UpdateLoot)
+local function AddLoot(data)
+    local found
+    for _, list in ipairs({ lootLines, lootWaiting }) do
+        for _, line in ipairs(list) do
+            if not found and SameLoot(line.data, data) then found = line end
+        end
+    end
+    if found then
+        local now = GetFrameTimeSeconds()
+        found.data.stackCount = found.data.stackCount + data.stackCount
+        found.changed = true
+        if found.at then found.at, found.ends = now, now + LOOT_SHOWN end
+    else
+        lootWaiting[#lootWaiting + 1] = { data = data }
+        if #lootWaiting > 40 then table.remove(lootWaiting, 1) end
+    end
+    EM:RegisterForUpdate(NAME .. "Loot", 40, updateLoot)
+end
+
+-- The game's switch "Loot history" also silences its list for the keyboard. While it is off, the news come from here.
+local function GameTells() return GetSetting(SETTING_TYPE_LOOT, LOOT_SETTING_LOOT_HISTORY) == "1" end
+
+local function InitLoot()
+    CreateLoot()
+    local history = LOOT_HISTORY_GAMEPAD
+    if not (history and history.InsertOrQueue and history.CanShowItemsInHistory) then return end
+    ZO_PreHook(history, "InsertOrQueue", function(_, entry)
+        if not LootWanted() then return false end
+        local data = entry and entry.lines and entry.lines[1]
+        if not data or not data.icon then return false end
+        -- For a report, should the lines still be missing: how the game's own list stood.
+        HUD.sv.lootLook = string.format("setting %s, game's list paused %s, at %.0f, %.0f", tostring(GetSetting(SETTING_TYPE_LOOT, LOOT_SETTING_LOOT_HISTORY)), tostring(history.hidden), ZO_LootHistoryControl_Gamepad:GetLeft() or -1, ZO_LootHistoryControl_Gamepad:GetBottom() or -1)
+        AddLoot(data)
+        return true
+    end)
+    local CanShow = history.CanShowItemsInHistory
+    function history.CanShowItemsInHistory(...) return LootWanted() and OnHud() or CanShow(...) end
+    ZO_PreHook(history, "OnExperienceGainUpdate", function() return LootWanted() and not HUD.sv.xpText or false end) -- as with the keyboard
+
+    local function Heard(func)
+        func = Guard("lootEvent", func)
+        return function(_, ...) if LootWanted() and not GameTells() then func(...) end end
+    end
+    local function Hear(event, func) EM:RegisterForEvent(NAME .. "Loot", event, Heard(func)) end
+    HUD.HearBags(NAME .. "Loot", Heard(function(bag, slot, isNew, sound, _, count, _, _, _, bonus)
+        if not isNew or (count or 0) <= 0 then return end
+        local link = GetItemLink(bag, slot)
+        if link == "" then return end
+        history:OnNewItemReceived(link, count, sound, LOOT_TYPE_ITEM, nil, GetItemInstanceId(bag, slot), bag == BAG_VIRTUAL, IsItemStolen(bag, slot), bonus, IsItemLockedSetPiece(bag, slot), CanItemBeUsedToLearn(bag, slot))
+    end), BAG_BACKPACK, BAG_VIRTUAL)
+    Hear(EVENT_CURRENCY_UPDATE, function(...) history:OnCurrencyUpdate(...) end)
+    Hear(EVENT_LOOT_RECEIVED, function(_, name, count, _, kind, isMe, _, icon, id)
+        if isMe and kind == LOOT_TYPE_QUEST_ITEM then history:OnNewItemReceived(name, count, nil, kind, icon, id, false, false, BONUS_DROP_SOURCE_NONE, false, false) end
+    end)
 end
 
 -- Moving --------------------------------------------------------------------------------
@@ -1377,6 +2003,7 @@ function HUD.AreFramesUnlocked() return unlocked end
 local function SetUnlocked(on)
     unlocked = on
     for _, frame in pairs(frames) do
+        local on = on and not (frame.padOnly and not LootWanted()) -- not there with the keyboard
         frame.root:SetMovable(on)
         frame.root:SetMouseEnabled(on)
         frame.handle:SetHidden(not on)
@@ -1389,11 +2016,11 @@ end
 HUD.SetFramesUnlocked = SetUnlocked
 
 -- Everything that can be moved, for the controller.
-local PANEL_NAMES = { Map = "the minimap", Quests = "the quest page" }
+local PANEL_NAMES = { Map = "the minimap", Quests = "the quest page", Today = "today's list" }
 function HUD.Movables()
     local list = {}
     for _, frame in pairs(frames) do
-        list[#list + 1] = { control = frame.root, name = frame.label, fragment = frame.fragment, drop = frame.Drop, reset = frame.Reset, place = function() PlaceFrame(frame) end }
+        if not frame.padOnly or LootWanted() then list[#list + 1] = { control = frame.root, name = frame.label, fragment = frame.fragment, drop = frame.Drop, reset = frame.Reset, place = function() PlaceFrame(frame) end } end
     end
     HUD.EachPanel(function(panel)
         list[#list + 1] = { control = panel.root, name = PANEL_NAMES[panel.name] or panel.name, fragment = panel.fragment, drop = panel.Drop, reset = panel.Reset, place = function() HUD.PlacePanel(panel) end }
@@ -1430,14 +2057,37 @@ end
 -- The game's own frames --------------------------------------------------------------------
 
 local function HideGameFrames()
+    -- In a boss fight the game's bar takes the place of the compass. Ours under the compass shows the same.
+    if COMPASS_FRAME and COMPASS_FRAME.SetBossBarHiddenForReason and BOSS_BAR then COMPASS_FRAME:SetBossBarHiddenForReason(REASON, true) end
     if PLAYER_ATTRIBUTE_BARS_FRAGMENT then PLAYER_ATTRIBUTE_BARS_FRAGMENT:SetHiddenForReason(REASON, true) end
     if UNIT_FRAMES then
         for _, tag in ipairs({ "reticleover", "companion" }) do
             local frame = UNIT_FRAMES:GetFrame(tag)
             if frame then frame:SetHiddenForReason(REASON, true) end
         end
-        UNIT_FRAMES:SetGroupAndRaidFramesHiddenForReason(REASON, true)
+        UNIT_FRAMES:SetGroupAndRaidFramesHiddenForReason(REASON, HUD.sv.groupFrame and true or false)
+        -- The game makes the frame of somebody who joins in the OnUpdate of its frames, which rests while
+        -- they are hidden. Changing between keyboard and gamepad needs all of them, else it stops with an
+        -- error. So what is missing is made right before that change.
+        if not UNIT_FRAMES.blackmoonHerald and ZO_UnitFrames_OnUpdate then
+            UNIT_FRAMES.blackmoonHerald = true
+            ZO_PreHook(UNIT_FRAMES, "ApplyVisualStyle", function()
+                UNIT_FRAMES:SetGroupIndexDirty(1)
+                local ok, message = pcall(ZO_UnitFrames_OnUpdate)
+                if not ok then HUD.sv.groupFrameError = tostring(message):sub(1, 1000) end
+            end)
+        end
     end
+end
+
+-- Our group frame or the game's, at once.
+function HUD.OnGroupCommand()
+    HUD.sv.groupFrame = not HUD.sv.groupFrame
+    if group then
+        Guard("hide", HideGameFrames)()
+        HUD.frameUpdates.group()
+    end
+    BlackmoonHerald.Print("Blackmoon Herald: our group frame is " .. (HUD.sv.groupFrame and "on." or "off, the game's own is back."))
 end
 
 -- Settings of the game that would show the same thing twice. The old values are kept.
@@ -1511,13 +2161,19 @@ function HUD.InitFrames()
     CreatePlayer()
     CreateTarget()
     CreateAllies()
+    Guard("tracker", CreateTracker)()
     CreateGroup()
     CreateWarning()
+    Guard("loot", InitLoot)()
 
     local function UpdatePlayer()
         for _, powerType in ipairs({ HEALTH, MAGICKA, STAMINA }) do UpdatePlayerPower(powerType) end
         UpdateExtra()
         local buffs, debuffs, now = ReadEffects("player")
+        local strong, weak
+        buffs, strong = PickTracked(buffs)
+        debuffs, weak = PickTracked(debuffs)
+        UpdateTracker(strong, weak, now)
         player.buffs:Show(buffs, now)
         player.debuffs:Show(debuffs, now)
     end
@@ -1532,6 +2188,7 @@ function HUD.InitFrames()
     EM:RegisterForUpdate(NAME .. "Fast", 200, function()
         stand() prompts() all.player() all.target() all.effects() all.allies()
     end)
+    EM:RegisterForUpdate(NAME .. "GroupGrip", 100, Guard("groupGrip", UpdateGroupGrip))
     EM:RegisterForUpdate(NAME .. "Slow", 500, function() all.members() all.groupEffects() end)
 
     local power = Guard("power", function(_, unit, _, powerType)
@@ -1579,6 +2236,7 @@ function HUD.InitFrames()
     HUD.OnSwitch("frames", function()
         hide()
         for _, frame in pairs(frames) do if not frame.moving then PlaceFrame(frame) end end
+        if target then target:LayFine() end
         GroupSoon()
     end)
 end

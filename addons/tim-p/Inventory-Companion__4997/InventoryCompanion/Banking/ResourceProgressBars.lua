@@ -134,6 +134,7 @@ function this.RefreshResourceProgressBars()
     end
     this.PanelLayout.UpdateVisibility()
 end
+this.Changes.SignUp("ProfileSettings", function() this.RefreshResourceProgressBars() end)
 
 function this.InitResourceProgressBars()
     for _, resource in ipairs(this.GetProgressBarResources()) do

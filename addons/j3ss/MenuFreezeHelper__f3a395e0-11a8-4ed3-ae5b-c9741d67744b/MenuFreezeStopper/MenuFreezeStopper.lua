@@ -1,5 +1,5 @@
 -- On console the game saves the whole profile each time the map, inventory, guild store and other menus close.
--- That save can freeze the screen for a moment. This skips it there and lets it happen when it cannot be felt.
+-- That save can freeze the screen for a moment. This skips it there and lets it happen only now and then.
 -- /menufix turns it off and on. /menucheck finds out what is behind a freeze that is left.
 local NAME = "MenuFreezeStopper"
 local EM = EVENT_MANAGER
@@ -17,12 +17,12 @@ local sample                    -- a file name nothing could be made of
 
 -- The save is swapped for a harmless function of the game's own. The real one goes back in place:
 --   while the settings menus are open, so changed settings are always saved,
---   and now and then for one menu outside a fight, if the game does not let add-ons save during loading screens.
+--   and now and then for one menu outside a fight.
+-- Nothing is ever saved during a loading screen: respawning after a death is no time to add work to.
 local LET_THROUGH_MS = 20 * 60000
 local SETTINGS = { gamepad_options_root = true, gamepad_options_panel = true }
 local fixOn, fixReady = true, false
 local realSave, lastSave, unsaved, letting, inSettings
-local canSave = false           -- whether add-ons may start the save themselves
 
 local function Swap()
     ZO_SavePlayerConsoleProfile = (fixOn and fixReady and not letting and not inSettings) and ZO_IsConsoleOrGameCoreUI or realSave
@@ -30,7 +30,7 @@ end
 
 function FixState()
     if not fixReady then return "not available" end
-    return (fixOn and "on" or "off") .. (canSave and ", saves while loading" or ", saves every 20 min")
+    return (fixOn and "on" or "off") .. ", saves every 20 min"
 end
 
 -- Runs after the menu's own closing work is done.
@@ -48,7 +48,7 @@ local function MenuChanged(scene, _, new)
     elseif new == SCENE_SHOWING then
         letting = nil
     elseif new == SCENE_HIDING then
-        if not canSave and now - lastSave > LET_THROUGH_MS and not IsUnitInCombat("player") then letting = name end
+        if unsaved and now - lastSave > LET_THROUGH_MS and not IsUnitInCombat("player") then letting = name end
     elseif new == SCENE_HIDDEN then
         if letting == name then
             letting, lastSave, unsaved = nil, now, false
@@ -59,17 +59,10 @@ local function MenuChanged(scene, _, new)
     Swap()
 end
 
--- A loading screen, or logging out: nobody feels a save here.
+-- A loading screen can cut a menu off halfway.
 local function Leaving()
     letting, inSettings = nil, nil
     Swap()
-    if canSave and unsaved then
-        if pcall(realSave) then
-            unsaved, lastSave = false, GetGameTimeMilliseconds()
-        else
-            canSave = false
-        end
-    end
 end
 
 local function Show(text)
@@ -304,7 +297,6 @@ EM:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, function(_, addon)
     realSave = ZO_SavePlayerConsoleProfile
     if not realSave or not ZO_IsConsoleOrGameCoreUI or not ZO_IsConsoleOrGameCoreUI() then return end
     fixReady, lastSave, unsaved = true, GetGameTimeMilliseconds(), false
-    canSave = not (IsPrivateFunction("SavePlayerConsoleProfile") or IsProtectedFunction("SavePlayerConsoleProfile"))
     SCENE_MANAGER:RegisterCallback("SceneStateChanged", MenuChanged)
     EM:RegisterForEvent(NAME, EVENT_PLAYER_DEACTIVATED, Leaving)
     Swap()

@@ -1,0 +1,9 @@
+## Title: CZ Auto Food
+## Author: @CZminus
+## Version: 1.0.2
+## AddOnVersion: 10002
+## APIVersion: 101051
+## DependsOn: LibCustomMenu LibFoodDrinkBuff>=19 LibAddonMenu-2.0>=43
+## SavedVariables: CZAutoFoodSavedVariables
+## Description: Select one backpack food or drink to renew outside combat. AI-assisted independent fan add-on.
+Main.lua

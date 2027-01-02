@@ -1,7 +1,7 @@
 -- 键鼠设置入口。仅注册自己的片段，不替换系统设置或其他插件的回调。
 local A = AddonProfilesCN
 local T = A.T
-local author, version = "Toffee", "1.4.2"
+local author, version = "Toffee", "1.4.3"
 local registered, opening, fragment
 
 local function instructions()

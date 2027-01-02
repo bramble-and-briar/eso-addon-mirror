@@ -7,10 +7,10 @@
 ## Title: |cf49b42Vestige's Epic Quest|r 
 ## APIVersion: 101052
 ## Author: |c3CB371@Masteroshi430|r
-## Version: 2026.11.15
+## Version: 2027.01.02
 ## Description: Vestige's Epic Quest turns many things in-game into a mini quest.
-## DependsOn: LibAddonMenu-2.0>=43 LibMediaProvider>=37 LibTreasure>=24 LibGPS>=73  LibDialog>=127
-## OptionalDependsOn: WritWorthy 
+## DependsOn: LibAddonMenu-2.0>=43 LibMediaProvider>=37 LibTreasure>=24 LibGPS>=73  LibDialog>=127 LibCustomMenu
+## OptionalDependsOn: WritWorthy LibSets
 ## SavedVariables: VEQSavedVars
 
 Bindings/bindings.xml

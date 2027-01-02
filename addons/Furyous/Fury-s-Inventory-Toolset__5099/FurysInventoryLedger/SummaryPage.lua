@@ -191,6 +191,18 @@ local function DrawTiles(r, yesterday, yDay, valueBase, vDay, marketBase, mDay, 
     I.y = I.y + I.TILE_H
 end
 
+-- A line of the market note. One too long for the page gets a second line, so it is not cut short.
+local measure
+local function NoteLine(text, font, color)
+    measure = measure or WINDOW_MANAGER:CreateControl("FurysInventoryLedgerSummaryMeasure", I.child, CT_LABEL)
+    measure:SetHidden(true)
+    measure:SetFont(T.Font(font))
+    -- GetStringWidth answers in pixels, the page is in UI units
+    local lines = measure:GetStringWidth(text) / GetUIGlobalScale() > I.CONTENT_WIDTH and 2 or 1
+    NewLabel(0, I.y, I.CONTENT_WIDTH, 20 * lines, text, font, color)
+    I.y = I.y + 20 * lines + 2
+end
+
 local function DrawMarketNote(r, P)
     -- Where the market value comes from, and what to know about it
     if P.On() then
@@ -205,14 +217,9 @@ local function DrawMarketNote(r, P)
                 NewLabel(0, I.y, I.CONTENT_WIDTH, 20, old, small, T.WARN)
                 I.y = I.y + 22
             end
-            NewLabel(0, I.y, I.CONTENT_WIDTH, 20, zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_MARKET_VALUE_SOURCE_ONLY_UNBOUND),
-                P.HowText()),
-                small, T.MUTED)
-            I.y = I.y + 22
+            NoteLine(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_MARKET_VALUE_SOURCE_ONLY_UNBOUND), P.HowText()), small, T.MUTED)
             if r.noPrice > 0 and not r.reading then
-                NewLabel(0, I.y, I.CONTENT_WIDTH, 20,
-                    zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_KINDS_OF_ITEM_HAVE_NO_PRICE), Num(r.noPrice)), small, T.WARN)
-                I.y = I.y + 22
+                NoteLine(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_KINDS_OF_ITEM_HAVE_NO_PRICE), Num(r.noPrice)), small, T.WARN)
             end
         end
     end

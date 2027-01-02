@@ -28,7 +28,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Unchained Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BLKx777/Unchained-Helper__acfe07fa-8e20-4f70-b0be-6425a61c4fda) | BLKx777 | Console | — |
 | [Unchained Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/branddi/Unchained-Helper__3731) | branddi | PC / Mac | 1.0.5 |
 | [Uncoffered: Is it worth it?](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Complicative/Uncoffered-Is-it-worth-it__3446) | Complicative | PC / Mac | 2.1.2 |
-| [Undaunted Auto Queue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/phil7/Undaunted-Auto-Queue__4664) | phil7 | PC / Mac | 1.1.2 |
+| [Undaunted Auto Queue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/phil7/Undaunted-Auto-Queue__4664) | phil7 | PC / Mac | 1.2.0 |
 | [Undaunted Daily](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/Undaunted-Daily__db3e5212-7543-479f-a881-7cda2bd1a1c9) | sirinsidiator | Console | — |
 | [Undaunted Daily](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/Undaunted-Daily__1286) | sirinsidiator | PC / Mac | 1.7.9 |
 | [Undaunted Pledge Queuer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/remosito/Undaunted-Pledge-Queuer__2706) | remosito | PC / Mac | 41.0 |

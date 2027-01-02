@@ -1,0 +1,13 @@
+; Unofficial add-on. Not affiliated with or endorsed by ZeniMax Media Inc. or its affiliates.
+; The Elder Scrolls and related marks are the property of their respective owners.
+; https://account.elderscrollsonline.com/add-on-terms
+## Title: ESO Trade Knowledge 
+## Description: Local knowledge snapshot only, no trade site requests
+## APIVersion: 101051 101052
+## Version: 0.3.0
+## AddOnVersion: 300
+## DependsOn: LibCharacterKnowledge>=301000 TamrielTradeCentre
+## SavedVariables: ESOTradeKnowledgeData
+
+StyleSeeds.lua
+ESOTradeKnowledge.lua

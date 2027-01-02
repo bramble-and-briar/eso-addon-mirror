@@ -704,10 +704,11 @@ function scribe:ImportEncounterFromStateAsync()
             encounter.deaths = { deathCount = deathCount, recaps = recaps }
         end
 
-        -- Activity trackers: ultimate economy, Crux usage, resurrections, Z'en.
+        -- Activity trackers: ultimate economy, resources, Crux usage, resurrections, Z'en.
         -- Must precede the encounter-share send: resurrections ride in the
         -- shared summary built from this encounter.
         encounter.ultimate = BattleScrolls.ultimate.finalize(capturedState.ultimate)
+        encounter.resources = BattleScrolls.resources.finalize(capturedState.resources)
         encounter.crux = BattleScrolls.crux.finalize(capturedState.cruxActivity, capturedState.lastDamageDoneMs,
             capturedState.lastPlayerDeathMs or 0)
         local resurrectionLog = capturedState.resurrectionLog or {}

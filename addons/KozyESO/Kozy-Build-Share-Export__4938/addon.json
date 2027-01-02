@@ -1,9 +1,8 @@
 {
-  "archive_error": "ESOUI returned an empty response",
+  "archive_format": "zip",
   "archive_path": "addons/KozyESO/Kozy-Build-Share-Export__4938",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archive_status": "unavailable",
-  "archived": false,
+  "archived": true,
   "author": "KozyESO",
   "canonical_id": "esoui:4938",
   "category_id": "159",
@@ -19,9 +18,9 @@
     "KozyEsoBuildPort"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4938/",
-  "fingerprint": "72277289ecebdac6e9ab0d0d9e621e2a5567d1affb53635266675686c33a75d2",
+  "fingerprint": "26ce9c3380ba353567350f23ca0dbdac82f10bd253e04c9f622483eb27004080",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw20015.png"
+    "https://cdn-eso.mmoui.com/preview/pvw20020.png"
   ],
   "platform": "pc",
   "published": true,
@@ -29,11 +28,11 @@
   "source_id": "4938",
   "source_url": "https://www.esoui.com/downloads/info4938-KozyBuildShareExport.html",
   "stats": {
-    "downloads": 118,
+    "downloads": 147,
     "favorites": 0,
-    "monthly_downloads": 51
+    "monthly_downloads": 77
   },
   "title": "Kozy Build Share & Export",
-  "updated_at": 1798802889000,
-  "version": "0.13.2"
+  "updated_at": 1798828746000,
+  "version": "0.14.0"
 }

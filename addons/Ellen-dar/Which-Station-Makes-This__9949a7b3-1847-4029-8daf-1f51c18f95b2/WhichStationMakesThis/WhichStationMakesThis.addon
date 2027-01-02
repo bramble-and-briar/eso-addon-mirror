@@ -1,0 +1,11 @@
+## Title: Which Station Makes This?
+## Description: Look up crafting stations for known furnishings by category and name. / 習得済みの家具をカテゴリと家具名から逆引きできます。
+## Author: Ellen-dar
+## Version: 1.1.0
+## AddOnVersion: 2
+## APIVersion: 101048
+## IsLibrary: false
+## Console: true
+## DependsOn: LibHarvensAddonSettings
+
+WhichStationMakesThis.lua

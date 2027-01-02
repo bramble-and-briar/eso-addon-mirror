@@ -7,7 +7,7 @@ local QOL = FurysQualityOfLife
 
 QOL.name    = "FurysQualityOfLife"
 QOL.title   = "Fury's Quality of Life"
-QOL.version = "2026.12.29.04"
+QOL.version = "2027.01.02.02"
 
 -- A word put inside a sentence in lower case. German writes nouns with a capital letter, so it stays
 -- as it is there.
@@ -19,8 +19,9 @@ end
 -- Everything a new install starts with. Every switch is off; the "take" switches are extra
 -- kinds of items Select all may pick up, so off is the careful choice.
 local defaults = {
-    -- Crafting order (CraftOrder.lua): the Accepted orders list's view and sorting; the orders are craftOrders
-    craftView = "open", craftSort = "time", craftDown = true,
+    -- Crafting order (CraftOrder.lua): the list's sorting; the orders are craftOrders
+    craftSort = "time", craftDown = true,
+    craftAsk = true,           -- a pop-up asks before a station makes the pieces of an order
 
     welcomed = false,          -- the one-time welcome line was shown
 
@@ -142,6 +143,7 @@ local defaults = {
     runSummary = false,
     runShow = "end",          -- "end": pop up when a run ends, "open": only when opened
     runKeep = 10,              -- runs kept
+    shareNumbers = false,      -- your damage and healing go to your group (GroupShare.lua)
 
     -- Both bars (our own two-row action bar)
     barWidget = false,
@@ -238,7 +240,16 @@ local defaults = {
 
     -- Food
     foodEat = false,           -- eat again before the food buff runs out
-    foodWhere = "instance",    -- "instance" (dungeons, trials, arenas, Endless Archive, battlegrounds) or "always"
+    foodDungeons = true,       -- where to eat: one check box per kind of place
+    foodTrials = true,
+    foodArenas = true,
+    foodEndless = true,
+    foodBGs = true,
+    foodElsewhere = false,     -- any other place
+    foodFight = false,         -- a fight started without food: the key in the fight, or eat after it
+    foodTank = 0,              -- default food per role: item id, 0 = none
+    foodHealer = 0,
+    foodDps = 0,
     foodMinutes = 5,           -- eat again with this many minutes left
     foodWarn = false,          -- pop-up and chat line when you arrive in an instance without food
     foodWarnSound = "NEW_NOTIFICATION",
@@ -296,6 +307,7 @@ local defaults = {
     ridingPopup = true,
     stickerQueue = false,      -- Stickerbook queue drop-down in the Dungeon Finder
     cloudrestSwap = false,     -- lock the bar swap after one swap during Voltaic Overload
+    wolfPounce = false, wolfBack = false, wolfHunger = false, wolfHungerWait = 2, wolfFrenzy = false,   -- Werewolf.lua
     -- Survey maps (Surveys.lua), moved here from Inventory Ledger
     surveys = false, surveysShown = true, surveysMove = false, surveysWorldMap = false,
     surveysShowSurveys = true, surveysShowMaps = true, surveysHereFirst = true,
@@ -309,7 +321,8 @@ local defaults = {
     autoInvite = false,
     leads = false, leadsShow = "find", leadsZone = "", leadsObvious = false, leadsLore = false, leadsOnce = false,
     leadsSort = "name", leadsSortUp = true,
-    -- Chat windows (ChatWindows.lua). Positions (chatWinSpots) and history (chatHistory, per account
+    -- Chat windows (ChatWindows.lua, ChatTabs.lua). Positions (chatWinSpots), the tabs
+    -- dragged off the main chat (chatWinTorn) and history (chatHistory, per account
     -- and per tab) are made as they are needed.
     chatWindows = false,       -- the main switch
     chatWinTabs = { "", "", "" },   -- the chat tab each window copies ("" = none)
@@ -318,6 +331,27 @@ local defaults = {
     chatWinMatch = false,      -- the background looks like the main chat's
     chatWinDark = 0,           -- percent of the way from the game's look (0) to solid black
     chatWinHours = 3,          -- hours of history to keep (0 = none); 1,000 lines at most per tab
+    -- Chat log (ChatNotes.lua, ChatNotesEvents.lua). Its lines (noteLines, all accounts), the last goodbye
+    -- (noteEnd) and the accounts left out (noteSkip) are made as they are needed.
+    notes = false,             -- the main switch
+    noteGameLog = true,        -- turn on the game's own chat log at login
+    noteSystem = true, noteLoot = true, noteRuns = true, noteFinds = true, noteGroup = true,
+    noteDeaths = false, noteLevels = false, notePlaces = false, noteMail = false, noteGuild = false, noteQuests = false,
+    -- Chat times and copy (OwnChat.lua). Its lines (chatLines, per account) and
+    -- what came over from pChat (chatLook) are made as they are needed.
+    ownChat = false,
+    chatTextFade = true,       -- old lines go after a while, as in the game's chat
+    chatTextStay = 25, chatTextFadeTime = 2,   -- seconds a line stays, seconds it takes to go (the game's)
+    chatBackFade = true,       -- the background fades after the mouse left
+    chatBackStay = 3,          -- seconds the background stays dark after the mouse left (the game's)
+    -- How a line looks (ChatStyle.lua) and the main chat's background (ChatLook.lua)
+    chatNames = "game",        -- "game", "account", "character" or "both", in say, zone, group and tells
+    chatBrackets = true, chatGuildNumbers = false, chatShort = false,
+    chatDark = 0,              -- percent of the way from the game's look (0) to solid black
+    -- What the words do (ChatWords.lua). The tabs' channels (chatTabTalk) are made as they are needed.
+    chatLinks = true, chatNoRepeats = true, chatTabChannel = false, chatInMenus = false, chatSame = false,
+    chatTravel = false, chatNewLines = false,
+    chatWords = "", chatWordMark = true, chatWordColor = "ffd24a", chatWordSound = "NONE", chatTellSound = "NONE",
     -- Loot history window (LootHistory.lua). Its place (lootHistSpot) and saved lines (lootHistLog,
     -- per account) are made as they are needed.
     lootHist = false,          -- the main switch
@@ -361,6 +395,26 @@ local defaults = {
     trackerDungeons = false,   -- ...and in group dungeons and arenas
     rapportLines = false,      -- a chat line when companion rapport changes
     rapportTotal = true,       -- ...with the new total and level
+
+    -- UI tweaks
+    uiTallLists = false,       -- bag, bank, store and crafting windows as tall as the screen allows
+    uiSlimRows = false,        -- lower item rows in those lists
+    uiRowHeight = 42,          -- ...this high (the game's own: 52)
+    uiIconStill = false,       -- an item's icon does not grow under the mouse
+    uiShortTop = false,        -- the bag's title row sits above the window, the list starts higher
+    uiQuickMenus = false,      -- menus open and close without the fade
+    uiNoTurn = false,          -- the camera stays put when the bag, skills or journal open
+    uiKeepActions = false,     -- opening a menu does not stop fishing, gathering or a siege weapon
+    uiTallAddons = false,      -- the Add-Ons list in the Esc menu starts near the screen's top
+    uiLootFit = false,         -- the loot window is as high as its loot, each row shows its sell value
+    uiSmallBar = false,        -- the key bar at the bottom lower, with smaller text
+    uiMenuFade = 20,           -- ...in this many milliseconds (the game's own: 200)
+    uiDarkBacks = false,       -- near-black back behind tooltips, pop-up boxes and the frame rate meter
+    uiDarkLevel = 90,          -- how dark those backs are, 0 to 100 (100 = solid black)
+    uiShortFooter = false,     -- bag and bank space as icon + numbers, fence haggling bonus as +N%
+    uiCompassRed = false,      -- the compass frame is red while in combat
+    uiOpenQuests = false,      -- every heading of the quest and rumor lists open
+    uiOpenSkills = false,      -- every heading of the skill lists open, companions too
     tomeClaim = false,         -- claim Tome challenge points at once
     skipArmory = false,        -- Skip the first dialog, one switch per service
     skipBank = false, skipDecon = false, skipMerchant = false, skipStable = false,   -- .05: Deconstruct in, guild bank/store out
@@ -395,416 +449,56 @@ function QOL.Msg(text, feature, kind)
 end
 local Say = QOL.Msg
 
--- The main window: Start here and the settings in one. Pick a feature on the left; on the right, what
--- it does comes first and its settings right under it.
-local START_INTRO = GetString(SI_FURYSQUALITYOFLIFE_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_EVERYTHING)
-
-local START_SECTIONS = {
-    { box = "Overview", title = GetString(SI_FURYSQUALITYOFLIFE_HOW_IT_WORKS),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_PICK_A_FEATURE_ON_THE_LEFT),
-          GetString(SI_FURYSQUALITYOFLIFE_EACH_SETTING_HAS_A_HOVER_TIP),
-          GetString(SI_FURYSQUALITYOFLIFE_JUMP_TO_UNDER_THE_SEARCH_BOX),
-          GetString(SI_FURYSQUALITYOFLIFE_THE_GEAR_AT_THE_TOP_RIGHT),
-      } },
-    { box = GetString(SI_LIBFURY_W_DECONSTRUCT),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_ADDS_A_SELECT_ALL_BUTTON_NEXT),
-          GetString(SI_FURYSQUALITYOFLIFE_ONE_CLICK_PUTS_EVERY_ITEM_IN),
-          GetString(SI_FURYSQUALITYOFLIFE_THE_GAME_TAKES_UP_TO_100),
-          GetString(SI_FURYSQUALITYOFLIFE_SELECT_NONE_RIGHT_UNDER_IT_EMPTIES),
-          GetString(SI_FURYSQUALITYOFLIFE_PICK_THE_SCREENS_IT_SHOWS_ON),
-          GetString(SI_FURYSQUALITYOFLIFE_KEEP_THE_SLOT_FILLED_ITS_OWN),
-      } },
-    { box = GetString(SI_LIBFURY_W_DECONSTRUCT), title = GetString(SI_FURYSQUALITYOFLIFE_WHAT_SELECT_ALL_LEAVES_ALONE),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_ALWAYS_ITEMS_YOU_LOCKED_IN_THE),
-          GetString(SI_FURYSQUALITYOFLIFE_UNLESS_YOU_ALLOW_IT_IN_THE),
-          GetString(SI_FURYSQUALITYOFLIFE_IF_YOU_TURN_THEM_ON_GEAR),
-          GetString(SI_FURYSQUALITYOFLIFE_AFTER_EACH_CLICK_A_CHAT_LINE),
-      } },
-    { box = GetString(SI_LIBFURY_W_DECONSTRUCT), title = GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_WHEN_YOU_OPEN),
-          GetString(SI_FURYSQUALITYOFLIFE_A_POP_UP_ASKS_FIRST_LISTING),
-          GetString(SI_FURYSQUALITYOFLIFE_IT_WAITS_UNLESS_METICULOUS_DISASSEMBLY_IS),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_REFINE_ALL),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_A_REFINE_ALL_BUTTON_ON_THE),
-          GetString(SI_FURYSQUALITYOFLIFE_IT_ONLY_SELECTS_NOTHING_IS_REFINED),
-          GetString(SI_FURYSQUALITYOFLIFE_AUTO_REFINE_ITS_OWN_SWITCH_WHEN),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_AUTO_INVITE),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_INVITE_BY_CODE_ANYONE_WHO_TYPES),
-          GetString(SI_FURYSQUALITYOFLIFE_FILL_TO_SAYS_HOW_FAR_IT),
-          GetString(SI_FURYSQUALITYOFLIFE_IT_STARTS_TURNED_OFF_AT_EVERY),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_LEADS),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_A_WINDOW_WITH_EVERY_ANTIQUITY_LEAD),
-          GetString(SI_FURYSQUALITYOFLIFE_FQOL_LEADS_OR_A_KEY_OPENS),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_SURVEY_MAPS),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_A_SMALL_LIST_ON_SCREEN_OF),
-          GetString(SI_FURYSQUALITYOFLIFE_AT_A_SURVEY_SPOT_A_NODE),
-          GetString(SI_FURYSQUALITYOFLIFE_NEEDS_THE_GAME_IN_ENGLISH),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_FISHING), title = GetString(SI_FURYSQUALITYOFLIFE_BITE_ALERT),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_PLAYS_A_SOUND_AND_FLASHES_FISH),
-          GetString(SI_FURYSQUALITYOFLIFE_THE_SETTINGS_LET_YOU_PICK_THE),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_FISHING), title = GetString(SI_FURYSQUALITYOFLIFE_THE_RIGHT_BAIT),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_WHEN_YOU_LOOK_AT_A_FISHING),
-          GetString(SI_FURYSQUALITYOFLIFE_WITH_NEITHER_IN_THE_BAG_SIMPLE),
-          GetString(SI_FURYSQUALITYOFLIFE_THE_BAIT_IS_CHOSEN_ONCE_EACH),
-          GetString(SI_FURYSQUALITYOFLIFE_THE_WATER_IS_READ_FROM_THE),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_FISHING), title = GetString(SI_FURYSQUALITYOFLIFE_BAG_WARNING_AND_RARE_FISH),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_BAG_WARNING_WHEN_A_FISH_BITES),
-          GetString(SI_FURYSQUALITYOFLIFE_RARE_FISH_WHEN_A_RARE_FISH),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_FISHING), title = GetString(SI_FURYSQUALITYOFLIFE_FILLET_ALL_AND_AUTO_FILLET),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_FILLET_ALL_A_BUTTON_ON_THE),
-          GetString(SI_FURYSQUALITYOFLIFE_AUTO_FILLET_ITS_OWN_SWITCH_EACH),
-          GetString(SI_FURYSQUALITYOFLIFE_BOTH_STOP_WHEN_YOUR_BAG_GETS),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_QUEUE_ALERT),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_WHEN_THE_DUNGEON_FINDER_A_BATTLEGROUND),
-          GetString(SI_FURYSQUALITYOFLIFE_IT_HAS_ITS_OWN_SOUND_CHOICE),
-          GetString(SI_FURYSQUALITYOFLIFE_ACCEPT_THE_READY_CHECK_ITS_OWN),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_ARMOR_LOCK),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_ONE_CLICK_PUTS_THE_GAME_S),
-          GetString(SI_FURYSQUALITYOFLIFE_UNLOCK_WHAT_I_M_WEARING_TAKES),
-          GetString(SI_FURYSQUALITYOFLIFE_TURN_ON_BUTTONS_ON_THE_INVENTORY),
-          GetString(SI_FURYSQUALITYOFLIFE_IT_LOCKS_WHAT_IS_WORN_AT),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_DUNGEON_A_TO_Z),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_PUTS_THE_NORMAL_AND_VETERAN_DUNGEON),
-          GetString(SI_FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_SHOWS_DUNGEONS_THAT),
-          GetString(SI_FURYSQUALITYOFLIFE_ANOTHER_SWITCH_ADDS_DAILY_AFTER_TODAY),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_ADDS_A_STICKERBOOK_QUEUE_DROP_DOWN),
-          GetString(SI_FURYSQUALITYOFLIFE_THE_LISTS_MISSING_SET_PIECES_NORMAL),
-          GetString(SI_FURYSQUALITYOFLIFE_IT_READS_THE_GAME_S_OWN),
-          GetString(SI_FURYSQUALITYOFLIFE_ONLY_THE_GROUP_LEADER_OR_YOU),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_CLOUDREST_BAR_SWAP),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_IN_CLOUDREST_VOLTAIC_OVERLOAD_HURTS_YOU),
-          GetString(SI_FURYSQUALITYOFLIFE_IT_ONLY_LISTENS_INSIDE_CLOUDREST_EVERYWHERE),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_COMBAT_LOG),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_THE_GAME_S_OWN_COMBAT_LOG),
-          GetString(SI_FURYSQUALITYOFLIFE_PICK_THE_PLACES_IN_THE_SETTINGS),
-          GetString(SI_FURYSQUALITYOFLIFE_GROUP_DUNGEONS_TRIALS_AND_ARENAS_EACH),
-          GetString(SI_FURYSQUALITYOFLIFE_A_LOG_MARKER_ON_SCREEN_ITS),
-          GetString(SI_FURYSQUALITYOFLIFE_THE_FILE_GROWS_FAST_HUNDREDS_OF),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_GROUP_NAMES),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_SHOWS_NAMES_INSTEAD_OF_CHARACTER_NAMES),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_CHEST_AND_HEAVY_SACK),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_ADDONS_CAN_T_SEND_CHAT_BY),
-          GetString(SI_FURYSQUALITYOFLIFE_CHESTS_WHEN_YOU_FINISH_PICKING_A),
-          GetString(SI_FURYSQUALITYOFLIFE_HEAVY_SACKS_WHEN_YOU_LOOT_A),
-          GetString(SI_FURYSQUALITYOFLIFE_YOU_CAN_CHANGE_BOTH_TEXTS_IN),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_WHO_PULLED),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_IN_GROUP_DUNGEONS_TRIALS_AND_ARENAS),
-          GetString(SI_FURYSQUALITYOFLIFE_IT_GOES_BY_THE_FIRST_DAMAGE),
-          GetString(SI_FURYSQUALITYOFLIFE_YOU_CAN_SKIP_IT_WHEN_A),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_RUN_SUMMARY),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_RUN_DESC),
-          GetString(SI_FURYSQUALITYOFLIFE_RUN_GUIDE_2),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_SKILL_BARS),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_OUR_OWN_ACTION_BAR_IN_TWO),
-          GetString(SI_FURYSQUALITYOFLIFE_EVERY_SLOT_SHOWS_HOW_LONG_ITS),
-          GetString(SI_FURYSQUALITYOFLIFE_IT_ONLY_SHOWS_YOUR_KEYS_STILL),
-          GetString(SI_FURYSQUALITYOFLIFE_THE_TIMERS_COME_FROM_THE_GAME),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_GROUP_FRAMES),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_OUR_OWN_GROUP_FRAMES_ONE_ROW),
-          GetString(SI_FURYSQUALITYOFLIFE_UP_TO_4_MEMBERS_THEY_STAND),
-          GetString(SI_FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_GROUP_FRAMES),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_GF_BOX),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_GF_DESC),
-          GetString(SI_FURYSQUALITYOFLIFE_GF_GUIDE_2),
-          GetString(SI_FURYSQUALITYOFLIFE_GF_GUIDE_3),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_GROUP_FRAMES), title = GetString(SI_FURYSQUALITYOFLIFE_GROUP_COMPANIONS),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_EVERY_COMPANION_IN_YOUR_GROUP_YOURS),
-          GetString(SI_FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_COMPANION_FRAME),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_RESOURCE_BARS),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_YOUR_OWN_FRAME_CLASS_ICON_NAME),
-          GetString(SI_FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_RESOURCE_BARS),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_SIDE_PANEL),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_A_SMALL_UPRIGHT_BAR_OF_SIX),
-          GetString(SI_FURYSQUALITYOFLIFE_COMPANION_CLICK_IT_FOR_A_MENU),
-          GetString(SI_FURYSQUALITYOFLIFE_DIFFICULTY_SHOWS_NORMAL_OR_VETERAN_CLICK),
-          GetString(SI_FURYSQUALITYOFLIFE_EMOTES_CLICK_IT_FOR_YOUR_FAVORITE),
-          GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_PANEL_GUIDE),
-          GetString(SI_FURYSQUALITYOFLIFE_FLY_PANEL_GUIDE),
-          GetString(SI_FURYSQUALITYOFLIFE_ROLE_SHOWS_YOUR_GROUP_FINDER_ROLE),
-          GetString(SI_FURYSQUALITYOFLIFE_TOOLS_CLICK_IT_FOR_A_MENU),
-          GetString(SI_FURYSQUALITYOFLIFE_THE_BUTTONS_NEED_THE_MOUSE_CURSOR),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_STACK_TRACKER),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_A_SMALL_ROW_FOR_EACH_CLASS),
-          GetString(SI_FURYSQUALITYOFLIFE_A_ROW_SHOWS_WHILE_ITS_SKILL),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_STACK_TRACKER), title = GetString(SI_FURYSQUALITYOFLIFE_CRUX_COUNTER),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_FOR_ARCANISTS_PUTS_THE_NUMBER_OF),
-      } },
-    { box = GetString(SI_LIBFURY_W_ARMORY_STYLE),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_THE_GAME_S_ARMORY_SAVES_YOUR),
-          GetString(SI_FURYSQUALITYOFLIFE_LOADING_THE_BUILD_PUTS_THEM_BACK),
-          GetString(SI_FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_SHOWS_CURRENT_BUILD),
-          GetString(SI_FURYSQUALITYOFLIFE_SHOW_THE_SAVED_LOOK_ON_THE),
-          GetString(SI_FURYSQUALITYOFLIFE_SORT_THE_ARMORY_BUILDS_ADDS_SORT),
-          GetString(SI_FURYSQUALITYOFLIFE_SUGGEST_BUILD_NAMES_ADDS_SUGGEST_A),
-          GetString(SI_FURYSQUALITYOFLIFE_BUILDS_YOU_SAVED_BEFORE_TURNING_IT),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_STICKERBOOK_BIND),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_GEAR_THAT_BINDS_WHEN_EQUIPPED_ONLY),
-          GetString(SI_FURYSQUALITYOFLIFE_LOCKED_AND_STOLEN_ITEMS_ARE_LEFT),
-          GetString(SI_FURYSQUALITYOFLIFE_BOUND_ITEMS_CAN_T_BE_TRADED),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_HIDDEN_GAME_SETTINGS),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_THE_SETTINGS_PAGE_SHOWS_A_FEW),
-          GetString(SI_FURYSQUALITYOFLIFE_THEY_ARE_SAVED_BY_THE_GAME),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_FOOD),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_AUTO_EAT_EAT_A_FOOD_YOURSELF),
-          GetString(SI_FURYSQUALITYOFLIFE_WITH_INSTANCES_ONLY_IT_FORGETS_YOUR),
-          GetString(SI_FURYSQUALITYOFLIFE_ADDONS_CAN_ONLY_USE_ITEMS_OUTSIDE),
-          GetString(SI_FURYSQUALITYOFLIFE_WHERE_PICKS_GROUP_DUNGEONS_TRIALS_ARENAS),
-          GetString(SI_FURYSQUALITYOFLIFE_NO_FOOD_WARNING_WHEN_YOU_ARRIVE),
-          GetString(SI_FURYSQUALITYOFLIFE_IT_KNOWS_NEARLY_EVERY_FOOD_AND),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_REMINDERS), title = GetString(SI_FURYSQUALITYOFLIFE_RESEARCH_REMINDER),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_A_FEW_SECONDS_AFTER_YOU_LOG),
-          GetString(SI_FURYSQUALITYOFLIFE_WHEN_A_RESEARCH_FINISHES_WHILE_YOU),
-          GetString(SI_FURYSQUALITYOFLIFE_IT_SHOWS_AS_A_SMALL_POP),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_REMINDERS), title = GetString(SI_FURYSQUALITYOFLIFE_RIDING_REMINDER),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_A_FEW_SECONDS_AFTER_YOU_LOG_2),
-          GetString(SI_FURYSQUALITYOFLIFE_POP_UP_OR_CHAT_LINE_THE),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_AUTO_REPAIR),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_WHEN_A_PIECE_OF_GEAR_YOU),
-          GetString(SI_FURYSQUALITYOFLIFE_A_CROWN_REPAIR_KIT_FROM_THE),
-          GetString(SI_FURYSQUALITYOFLIFE_OF_THE_ORDINARY_KITS_THE_CHEAPEST),
-          GetString(SI_FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_TOO_ALSO),
-          GetString(SI_FURYSQUALITYOFLIFE_REPAIR_AT_MERCHANTS_WORKS_WITHOUT_AUTO),
-          GetString(SI_FURYSQUALITYOFLIFE_IT_WAITS_WHILE_YOU_ARE_IN),
-          GetString(SI_FURYSQUALITYOFLIFE_WHERE_PICKS_GROUP_DUNGEONS_TRIALS_ARENAS),
-          GetString(SI_FURYSQUALITYOFLIFE_OUT_OF_KITS_WARNING_WHEN_GEAR),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_AUTO_CHARGE_WEAPONS),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_WHEN_AN_ENCHANTED_WEAPON_YOU_HAVE),
-          GetString(SI_FURYSQUALITYOFLIFE_ORDINARY_FILLED_SOUL_GEMS_GO_FIRST),
-          GetString(SI_FURYSQUALITYOFLIFE_IT_WAITS_WHILE_YOU_ARE_IN_2),
-          GetString(SI_FURYSQUALITYOFLIFE_WHERE_PICKS_GROUP_DUNGEONS_TRIALS_ARENAS_2),
-          GetString(SI_FURYSQUALITYOFLIFE_FQOL_CHARGEDEBUG_LISTS_YOUR_WEAPONS_CHARGE),
-          GetString(SI_FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS_WARNING_WHEN),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_DISMISS_PETS_AND_COMPANIONS),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_IN_TRIALS_AND_IF_YOU_PICK),
-          GetString(SI_FURYSQUALITYOFLIFE_IN_A_FULL_GROUP_THE_GAME),
-          GetString(SI_FURYSQUALITYOFLIFE_WHEN_YOU_LEAVE_FOR_ANYWHERE_ELSE),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_MAIL_NOTIFICATIONS),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_DELETING_A_MAIL_WITH_NOTHING_ATTACHED),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_GROUP_NOTIFICATIONS), title = GetString(SI_FURYSQUALITYOFLIFE_LEAVE_GROUP),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_LEAVE_GROUP_FROM_THE_GROUP_WINDOW),
-          GetString(SI_FURYSQUALITYOFLIFE_LEAVING_INSIDE_A_DUNGEON_TRIAL_OR),
-          GetString(SI_FURYSQUALITYOFLIFE_THERE_IS_ALSO_A_LEAVE_GROUP),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_GROUP_NOTIFICATIONS), title = GetString(SI_FURYSQUALITYOFLIFE_LARGE_GROUP),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_INVITING_A_FIFTH_PLAYER_SENDS_THE),
-          GetString(SI_FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_HIDES_THE_CHAT),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_TRAVEL_TO_GROUP_LEADER),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_WHEN_YOU_JOIN_A_GROUP_WHOSE),
-          GetString(SI_FURYSQUALITYOFLIFE_GROUP_FINDER_GROUPS_USE_THE_GAME),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_FRIENDS_NOTIFICATION),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_HIDES_THE_CHAT_LINES_THAT_SAY),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_WAYSHRINE_CONFIRMATION),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_AT_A_WAYSHRINE_PICKING_A_PLACE),
-          GetString(SI_FURYSQUALITYOFLIFE_TRAVEL_FROM_THE_MAP_AWAY_FROM),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_AUTO_CONFIRM),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_WHEN_YOU_IMPROVE_RETRAIT_OR_ENCHANT),
-          GetString(SI_FURYSQUALITYOFLIFE_FILLS_IN_DESTROY),
-          GetString(SI_FURYSQUALITYOFLIFE_KEYBOARD_INTERFACE_ONLY),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_SNEAK_AUTO_LOOT),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_WHILE_YOU_ARE_HIDDEN_CROUCHED_WITH),
-          GetString(SI_FURYSQUALITYOFLIFE_TAKING_STOLEN_ITEMS_CAN_EARN_A),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_LOOT_HISTORY),   -- it had no page
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_FURYS_LOOT_HISTORY_A_SMALL_WINDOW_THAT),
-          GetString(SI_FURYSQUALITYOFLIFE_LOOT_GUIDE_2),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_CLOSE_BOOKS),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_BOOKS_NOTES_AND_LETTERS_YOU_OPEN),
-          GetString(SI_FURYSQUALITYOFLIFE_WANT_TO_READ_ONE_OPEN_THE),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_CLOSE_BOOKS), title = GetString(SI_FURYSQUALITYOFLIFE_CLOSE_MOTIF_BOOKS),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_WHEN_YOU_LEARN_A_CRAFTING_MOTIF),
-          GetString(SI_FURYSQUALITYOFLIFE_EVERY_OTHER_BOOK_YOU_READ_FROM),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_CONTAINERS_2),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN),
-          GetString(SI_FURYSQUALITYOFLIFE_PRESS_IT_AGAIN_TO_STOP_IT),
-          GetString(SI_FURYSQUALITYOFLIFE_ALSO_FQOL_OPENALL_AND_A_KEY),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_CONTAINERS_2), title = GetString(SI_FURYSQUALITYOFLIFE_BONUS_CONTAINERS_2),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_OPEN_BONUS_CONTAINERS_AS_THEY_LAND),
-          GetString(SI_FURYSQUALITYOFLIFE_ONLY_OUT_OF_COMBAT_WHEN_YOU),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_CRAFT_ORDER),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_CRAFT_DESC),
-          GetString(SI_FURYSQUALITYOFLIFE_CRAFT_GUIDE_2),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_2),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_2),
-          GetString(SI_FURYSQUALITYOFLIFE_NO_POP_UP_ASKS_FIRST_AND),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_FLY),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_FLY_DESC),
-          GetString(SI_FURYSQUALITYOFLIFE_FLY_HOW),
-          GetString(SI_FURYSQUALITYOFLIFE_SAFE_FALL_TIP),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_DESC),
-          GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_GUIDE_2),
-          GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_PANEL_NOTE),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_COMPANION_RAPPORT),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_ONE_CHAT_LINE_EACH_TIME_YOUR),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_SKIP_THE_FIRST_DIALOG),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_TALKING_TO_A_BANKER_MERCHANT_STABLE),
-          GetString(SI_FURYSQUALITYOFLIFE_HOLD_SHIFT_AS_YOU_START_TALKING),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_TOME_CHALLENGES),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_WHEN_A_TAMRIEL_TOMES_CHALLENGE_WEEKLY),
-          GetString(SI_FURYSQUALITYOFLIFE_ONE_CHAT_LINE_SAYS_WHAT_WAS),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_GEAR_CHECK),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE_IN_A_GROUP),
-          GetString(SI_FURYSQUALITYOFLIFE_ARMOR_WEIGHT_FOR_MY_ROLE_ITS),
-          GetString(SI_FURYSQUALITYOFLIFE_ALSO_WHEN_THE_QUEUE_POPS_ITS),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_QUEST_TRACKER_IN_TRIALS),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_HIDES_THE_QUEST_TRACKER_TOP_RIGHT),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_QUICKSLOT_PICKER),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_SMALL_BOXES_ON_THE_GAME_SCREEN),
-          GetString(SI_FURYSQUALITYOFLIFE_UP_AND_DOWN_OR_SIDE_BY),
-      } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_CHAT_WINDOWS),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_UP_TO_THREE_EXTRA_WINDOWS_EACH),
-          GetString(SI_FURYSQUALITYOFLIFE_FIRST_MAKE_THE_TABS_A_WINDOW),
-          GetString(SI_FURYSQUALITYOFLIFE_EACH_WINDOW_IS_A_COPY_THE),
-          GetString(SI_FURYSQUALITYOFLIFE_THE_WINDOWS_LOOK_TORN_OFF_YOUR),
-          GetString(SI_FURYSQUALITYOFLIFE_DRAG_THE_TAB_ON_TOP_TO),
-          GetString(SI_FURYSQUALITYOFLIFE_HISTORY_THE_LINES_OF_THE_LAST),
-      } },
-    { box = "Overview", title = GetString(SI_FURYSQUALITYOFLIFE_IF_OTHER_ADDONS_DO_THE_SAME),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_IF_ANY_OTHER_ADDONS_HAVE_THE),
-      } },
-    { box = "Overview", title = GetString(SI_FURYSQUALITYOFLIFE_COMMANDS_AND_KEYS),
-      lines = {
-          GetString(SI_FURYSQUALITYOFLIFE_FQOL_OPENS_OR_CLOSES_THIS_WINDOW),
-          GetString(SI_FURYSQUALITYOFLIFE_FQOL_LOG_TURNS_THE_COMBAT_LOG),
-          GetString(SI_FURYSQUALITYOFLIFE_UNDER_CONTROLS_FURY_S_ADDONS_FURY),
-          GetString(SI_FURYSQUALITYOFLIFE_THE_SELECT_ALL_BUTTONS_ARE_PART),
-      } },
+-- Every command /fqol help prints. The Overview page of the main window lists them too, and each is on the card
+-- of its feature (SettingsKinds.lua), where the troubleshooting ones are as well.
+QOL.MOVE_COMMAND = string.format(GetString(SI_LIBFURY_SLASH_MOVE), "/fqol")
+local COMMANDS = {
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_OPEN_OR_CLOSE_THE_MAIN),
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_START_THE_START_HERE_GUIDE),
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_SETTINGS_OPEN_THE_SETTINGS_IN),
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_HELP_THIS_LIST),
+    GetString(SI_FURYSQUALITYOFLIFE_FAUTOINVITE_OPEN_OR_CLOSE_THE_AUTO),
+    GetString(SI_FURYSQUALITYOFLIFE_CRAFT_SLASH),
+    GetString(SI_FURYSQUALITYOFLIFE_GF_SLASH),
+    GetString(SI_FURYSQUALITYOFLIFE_HE_SLASH),
+    GetString(SI_FURYSQUALITYOFLIFE_LINK_GEAR_SLASH),
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_BIND_BIND_YOUR_UNCOLLECTED_SET),
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_DESTROYWRITS_DESTROY_EVERY_EVENT_WRIT),
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_FILLET_FILLET_EVERY_FISH_IN),
+    GetString(SI_FURYSQUALITYOFLIFE_FLY_CMD),
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_GEARCHECK_CHECK_YOUR_GEAR_NOW),
+    GetString(SI_FURYSQUALITYOFLIFE_RUN_HELP),
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_LEADS_OPEN_OR_CLOSE_THE),
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_LIGHTS_TURN_ON_EVERY_LIGHT),
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_LOCK_LOCK_EVERYTHING_YOU_ARE),
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_LOG_TURN_THE_COMBAT_LOG),
+    QOL.MOVE_COMMAND,
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_OPENALL_OPEN_EVERY_CONTAINER_IN),
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_PLEDGES_TODAY_S_AND_TOMORROW),
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_SELECT_SELECT_ALL_ON_THE),
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_STYLES_THE_LOOK_SAVED_WITH),
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_SURVEYS_SHOW_OR_HIDE_THE),
+    GetString(SI_FURYSQUALITYOFLIFE_FQOL_UNLOCK_UNLOCK_EVERYTHING_YOU_ARE),
 }
 
--- The guide for the main window: { ["Fishing"] = { { title = "Bite alert", lines = {...} }, ... } },
--- plus the intro and the "Overview" parts.
-function QOL.StartGuide()
-    local about, overview = {}, { intro = START_INTRO, sections = {} }
-    for _, section in ipairs(START_SECTIONS) do
-        if section.box == "Overview" then
-            overview.sections[#overview.sections + 1] = section
-        else
-            about[section.box] = about[section.box] or {}
-            table.insert(about[section.box], section)
-        end
-    end
-    return about, overview
+-- The main window's first page.
+function QOL.Overview()
+    local commands = {}
+    for i, line in ipairs(COMMANDS) do commands[i] = line end
+    commands[#commands + 1] = GetString(SI_FURYSQUALITYOFLIFE_FURYQOL_SAME)
+    commands[#commands + 1] = QOL.AllKeys()
+    return { intro = GetString(SI_FURYSQUALITYOFLIFE_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_EVERYTHING), sections = {
+        { title = GetString(SI_FURYSQUALITYOFLIFE_HOW_IT_WORKS), lines = {
+            GetString(SI_FURYSQUALITYOFLIFE_PICK_A_FEATURE_ON_THE_LEFT),
+            GetString(SI_FURYSQUALITYOFLIFE_EACH_SETTING_HAS_A_HOVER_TIP),
+            GetString(SI_FURYSQUALITYOFLIFE_JUMP_TO_UNDER_THE_SEARCH_BOX),
+            GetString(SI_FURYSQUALITYOFLIFE_THE_GEAR_AT_THE_TOP_RIGHT),
+        } },
+        { title = GetString(SI_FURYSQUALITYOFLIFE_COMMANDS_AND_KEYS), lines = commands },
+        { title = GetString(SI_FURYSQUALITYOFLIFE_IF_OTHER_ADDONS_DO_THE_SAME), lines = {
+            GetString(SI_FURYSQUALITYOFLIFE_IF_ANY_OTHER_ADDONS_HAVE_THE),
+        } },
+    } }
 end
 
 -- /qol, the Start here key, Command Center and the sidebar all open the main window. The first time on
@@ -829,35 +523,36 @@ function QOL.ToggleStart()
     QOL.settingsWindow:Toggle()
 end
 
--- Slash commands. The troubleshooting commands still work but are not listed here; the README has
--- them.
+-- Slash commands
 local function Help()
     Say(zo_strformat(GetString(SI_LIBFURY_W_N_VN_COMMANDS), QOL.title, QOL.version))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_OPEN_OR_CLOSE_THE_MAIN))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_START_THE_START_HERE_GUIDE))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_SETTINGS_OPEN_THE_SETTINGS_IN))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_SELECT_SELECT_ALL_ON_THE))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_LOCK_LOCK_EVERYTHING_YOU_ARE))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_UNLOCK_UNLOCK_EVERYTHING_YOU_ARE))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_LOG_TURN_THE_COMBAT_LOG))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_BIND_BIND_YOUR_UNCOLLECTED_SET))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_OPENALL_OPEN_EVERY_CONTAINER_IN))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_FILLET_FILLET_EVERY_FISH_IN))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_DESTROYWRITS_DESTROY_EVERY_EVENT_WRIT))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_HE_SLASH))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FLY_CMD))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_LIGHTS_TURN_ON_EVERY_LIGHT))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_STYLES_THE_LOOK_SAVED_WITH))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_GEARCHECK_CHECK_YOUR_GEAR_NOW))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_SURVEYS_SHOW_OR_HIDE_THE))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_LEADS_OPEN_OR_CLOSE_THE))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_RUN_HELP))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FAUTOINVITE_OPEN_OR_CLOSE_THE_AUTO))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_GF_SLASH))   -- was missing from this list
-    Say(GetString(SI_FURYSQUALITYOFLIFE_CRAFT_SLASH))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_PLEDGES_TODAY_S_AND_TOMORROW))
-    QOL.Theme.SlashHelp("/fqol", "move")   -- the shared "move" line
-    Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_HELP_THIS_LIST))
+    for _, line in ipairs(COMMANDS) do Say(line) end
+end
+
+-- The words for looking into a problem. True when the word was one of them.
+local function DebugSlash(cmd)
+    if cmd == "lightsdebug" then
+        QOL.HouseLightsDebug()
+    elseif string.sub(cmd, 1, 12) == "lightsdebug " then
+        QOL.HouseLightsDebug(string.sub(cmd, 13))   -- only furnishings whose name has these words
+    elseif cmd == "binddebug" then
+        QOL.BindDebug()
+    elseif cmd == "chargedebug" then
+        QOL.ChargeDebug()
+    elseif cmd == "fooddebug" then
+        QOL.FoodDebug()
+    elseif cmd == "sackdebug" then
+        QOL.SackDebug()
+    elseif cmd == "rundebug" then
+        QOL.RunSummaryDebug()
+    elseif cmd == "stickerdebug" then
+        QOL.StickerbookDebug()
+    elseif cmd == "fishdebug" then
+        QOL.FishDebug()
+    else
+        return false
+    end
+    return true
 end
 
 local function Slash(args)
@@ -894,14 +589,8 @@ local function Slash(args)
         QOL.HouseLightsOn()
     elseif cmd == "lightsoff" then
         QOL.HouseLightsOff()
-    elseif cmd == "lightsdebug" then
-        QOL.HouseLightsDebug()
-    elseif string.sub(cmd, 1, 12) == "lightsdebug " then
-        QOL.HouseLightsDebug(string.sub(cmd, 13))   -- only furnishings whose name has these words
     elseif cmd == "bind" then
         QOL.BindForCollection()
-    elseif cmd == "binddebug" then
-        QOL.BindDebug()
     elseif (cmd == "styles" or cmd == "armorycheck") and QOL.ArmoryMoved() then
         -- an older Fury's Armory Toolset still runs its own copy of Armory style
         QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_ARMORY_STYLE_HAS_MOVED_TYPE_FARMORY), cmd))
@@ -909,20 +598,12 @@ local function Slash(args)
         QOL.ShowArmoryLooks()
     elseif cmd == "armorycheck" then
         QOL.ArmoryCheck()
-    elseif cmd == "chargedebug" then
-        QOL.ChargeDebug()
     elseif cmd == "writcheck" then
         QOL.WritCheck()
-    elseif cmd == "fooddebug" then
-        QOL.FoodDebug()
-    elseif cmd == "sackdebug" then
-        QOL.SackDebug()
     elseif cmd == "craftorder" then
         QOL.ToggleCraftOrder()
     elseif cmd == "lastrun" then
         QOL.ToggleRunSummary()
-    elseif cmd == "rundebug" then
-        QOL.RunSummaryDebug()
     elseif cmd == "leads" then
         QOL.ToggleLeads()
     elseif cmd == "autoinvite" then
@@ -931,12 +612,10 @@ local function Slash(args)
         QOL.ToggleSurveys()
     elseif cmd == "pledges" then
         QOL.PledgesChat()
-    elseif cmd == "stickerdebug" then
-        QOL.StickerbookDebug()
     elseif cmd == "gearcheck" then
         QOL.GearCheckNow()
-    elseif cmd == "fishdebug" then
-        QOL.FishDebug()
+    elseif DebugSlash(cmd) then
+        -- a word for looking into a problem
     elseif QOL.Theme.SlashWord(cmd) then
         -- The same words after every Fury command (LibFury): config
     else
@@ -953,6 +632,7 @@ local function OnPlayerActivated()
     QOL.Theme.KeepGuide(isNew)
     -- Once, Armory style's settings and looks come back from Fury's Armory Toolset
     QOL.ArmoryBringBack()
+    QOL.WarnUiDouble()
 end
 
 QOL.defaults = defaults   -- Reset places reads the first places
@@ -1001,6 +681,7 @@ local function OnAddOnLoaded(_, name)
     QOL.InitCallouts()
     QOL.InitWhoPulled()
     QOL.InitRunSummary()
+    QOL.RefreshGroupShare()
     QOL.InitActionBars()
     QOL.InitCrux()
     QOL.InitStacks()
@@ -1014,8 +695,11 @@ local function OnAddOnLoaded(_, name)
     QOL.InitReminders()
     QOL.InitStickerbook()
     QOL.InitCloudrestSwap()
+    QOL.InitWerewolf()
     QOL.InitSurveys()
     QOL.InitChatWindows()
+    QOL.InitChatNotes()
+    QOL.InitOwnChat()
     QOL.InitLootHistory()
     QOL.InitGroupFinder()
     QOL.InitGroupFrames()
@@ -1035,6 +719,10 @@ local function OnAddOnLoaded(_, name)
     QOL.InitGearCheck()
     QOL.InitQuickPicker()
     QOL.InitTome()
+    QOL.InitUiLists()
+    QOL.InitUiMenus()
+    QOL.InitUiTrees()
+    QOL.InitUiHud()
     QOL.InitSettings()
 
     QOL.Theme.Slash(Slash, "/furyqol", "/fqol", "/qol")   -- /qol only when it is free

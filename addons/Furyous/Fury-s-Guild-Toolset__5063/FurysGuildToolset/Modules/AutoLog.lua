@@ -12,6 +12,8 @@ local MAX_ENTRIES = 500
 local MAX_WITHDRAWALS_KEPT = 100     -- per demotion, in the saved log
 local CHAT_WITHDRAWALS = 10          -- per demotion, in the chat breakdown
 local RANK_CONFIRM_TIMEOUT_MS = 20000
+local RETRY_WITHIN_S = 600           -- after a longer break nobody is demoted a second time
+local WATCH_FAILED_S = 2 * 86400     -- a failed demotion is still matched with one you make by hand
 local ALERT_MAX_LINES = 8            -- demotions listed in the alert window, newest first
 
 AutoLog.defaults = {
@@ -22,12 +24,16 @@ AutoLog.defaults = {
     entries = {},         -- newest last
 }
 
+local function RankKey(guildId, name)
+    return tostring(guildId) .. ":" .. tostring(name)
+end
+
 function AutoLog:Initialize(sv)
     self.sv = sv
     self.pendingRank = {}   -- ["guildId:@name"] = entry waiting for the server
     -- A reload or logout stops anything that was still waiting.
     for _, e in ipairs(sv.entries) do
-        if e.mail == "queued" then
+        if e.mail == "queued" and not e.unfinished then
             e.mail, e.mailReason = "failed", "interrupted by a reload or logout"
         end
     end
@@ -45,15 +51,23 @@ function AutoLog:Initialize(sv)
         self.alertEntries = {}
     end)
     EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_AutoRank", EVENT_GUILD_MEMBER_RANK_CHANGED, function(_, guildId, displayName)
-        local entry = self.pendingRank[tostring(guildId) .. ":" .. tostring(displayName)]
+        local entry = self.pendingRank[RankKey(guildId, displayName)]
         if entry then self:CheckRank(entry) end
     end)
 end
 
 function AutoLog:OnPlayerActivated()
     -- A demotion still waiting when you reloaded: read the roster now that it's loaded.
+    local bank, failedSince = GT:GetModule("bank"), GetTimeStamp() - WATCH_FAILED_S
     for _, e in ipairs(self.sv.entries) do
-        if e.rankState == "pending" then self:CheckRank(e, true) end
+        if e.unfinished then bank:StartWaiting(e) end
+        if e.rankState == "pending" then
+            self.pendingRank[RankKey(e.g, e.who)] = e
+            self:CheckRank(e, true)
+        elseif e.rankState == "unconfirmed" and e.ts >= failedSince then
+            self.pendingRank[RankKey(e.g, e.who)] = e
+            self:CheckRank(e)
+        end
     end
     local n = self:CountNew()
     if n > 0 then
@@ -159,10 +173,24 @@ end
 
 -- Auto-demote
 
--- info: guildId, name, fromRank, toRank, toRankIndex, kind, amount ("52 stacks"),
--- rule ("demote at 50 stacks in 24h"), windowHours, firstTs, lastTs,
--- withdrawals = { { ts =, text = "3x Dreugh Wax" }, ... } oldest first, mail = "queued" | "off"
+-- info: guildId, name, fromRank, toRank, toRankIndex, rule, mail ("queued" or "off") and the numbers
+-- of SetNumbers. The entry is unfinished until the rank is confirmed and the bank entries have
+-- stopped coming in (BankWatch:FinishDemotion). Nothing is announced before that.
 function AutoLog:RecordDemotion(info)
+    local entry = self:Add({
+        kind = "demote", g = info.guildId, guild = U.GuildName(info.guildId), who = info.name,
+        fromRank = info.fromRank, toRank = info.toRank, toRankIndex = info.toRankIndex,
+        rule = info.rule, rankState = "pending", mail = info.mail, unfinished = true,
+    })
+    self:SetNumbers(entry, info)
+    self.pendingRank[RankKey(entry.g, entry.who)] = entry
+    zo_callLater(function() self:CheckRank(entry, true) end, RANK_CONFIRM_TIMEOUT_MS)
+    return entry
+end
+
+-- What they took, as counted now: amount ("52 stacks"), firstTs, lastTs,
+-- withdrawals = { { ts =, text = "3x Dreugh Wax" }, ... } oldest first.
+function AutoLog:SetNumbers(entry, info)
     local list, more = {}, 0
     for i, w in ipairs(info.withdrawals) do
         if i <= MAX_WITHDRAWALS_KEPT then
@@ -171,15 +199,12 @@ function AutoLog:RecordDemotion(info)
             more = more + 1
         end
     end
-    local entry = self:Add({
-        kind = "demote", g = info.guildId, guild = U.GuildName(info.guildId), who = info.name,
-        fromRank = info.fromRank, toRank = info.toRank, toRankIndex = info.toRankIndex,
-        amount = info.amount, rule = info.rule, firstTs = info.firstTs, lastTs = info.lastTs,
-        withdrawals = list, moreWithdrawals = more, rankState = "pending", mail = info.mail,
-    })
-    self.pendingRank[tostring(entry.g) .. ":" .. entry.who] = entry
-    zo_callLater(function() self:CheckRank(entry, true) end, RANK_CONFIRM_TIMEOUT_MS)
+    entry.amount, entry.firstTs, entry.lastTs = info.amount, info.firstTs, info.lastTs
+    entry.withdrawals, entry.moreWithdrawals, entry.counted = list, more, info.counted
+end
 
+function AutoLog:AnnounceDemotion(entry)
+    local list, more = entry.withdrawals, entry.moreWithdrawals or 0
     if self.sv.alertWindow then
         self:ShowAlert(entry)
     else
@@ -206,29 +231,53 @@ function AutoLog:RecordDemotion(info)
     else
         U.Tell("auto", "imp", GetString(SI_FURYSGUILDTOOLSET_MAIL_AUTOMATIC_MAIL_IS_OFF_RIGHT))
     end
-    return entry
 end
 
--- Confirms the rank change from the roster. final = the timeout ran out.
+-- Confirms the rank change from the roster. final = the timeout ran out: the demotion is sent once
+-- more, and the second time it counts as failed.
 function AutoLog:CheckRank(entry, final)
-    if entry.rankState ~= "pending" then return end
+    if entry.rankState == "confirmed" then return end
     local rankIndex = U.GetMemberRank(entry.g, entry.who)
-    local key = tostring(entry.g) .. ":" .. entry.who
-    if rankIndex and entry.toRankIndex and rankIndex == entry.toRankIndex then
-        entry.rankState = "confirmed"
-        self.pendingRank[key] = nil
-        U.Tell("auto", "minor", GetString(SI_FURYSGUILDTOOLSET_RANK_CHANGE_CONFIRMED_IS_NOW_IN), entry.who, entry.toRank, entry.guild)
-    elseif final then
-        entry.rankState = "unconfirmed"
-        self.pendingRank[key] = nil
-        local now = rankIndex and GetFinalGuildRankName(entry.g, rankIndex) or GetString(SI_FURYSGUILDTOOLSET_NOT_IN_THE_GUILD)
-        self:Notice(zo_strformat(GetString(SI_FURYSGUILDTOOLSET_DEMOTION_OF_NOT_CONFIRMED), entry.who),
-            zo_strformat(GetString(SI_FURYSGUILDTOOLSET_THE_ROSTER_SHOWS_EXPECTED_CHECK_THE), now, entry.toRank),
-            SOUNDS.GENERAL_ALERT_ERROR)
-        U.Tell("auto", "imp", GetString(SI_FURYSGUILDTOOLSET_DEMOTION_NOT_CONFIRMED_IN_SHOWS_AS), entry.who, entry.guild, now, entry.toRank)
-        U.Inbox(string.format(GetString(SI_FURYSGUILDTOOLSET_DEMOTION_OF_IN_NOT_CONFIRMED_THE), entry.who, entry.guild, now), "bad", "auto")
+    if rankIndex and entry.toRankIndex and rankIndex >= entry.toRankIndex then
+        self:RankConfirmed(entry)
+    elseif final and entry.rankState == "pending" and not self:RetryDemotion(entry) then
+        self:RankFailed(entry, rankIndex)
     end
     GT.Report:RefreshIfShown()
+end
+
+function AutoLog:RankConfirmed(entry)
+    local bank = GT:GetModule("bank")
+    self.pendingRank[RankKey(entry.g, entry.who)] = nil
+    -- It had failed, so this is a demotion made by hand.
+    local byHand = entry.rankState == "unconfirmed"
+    entry.rankState = "confirmed"
+    bank:SetRankState(entry, byHand and "byhand" or "confirmed")
+    U.Tell("auto", "minor", GetString(SI_FURYSGUILDTOOLSET_RANK_CHANGE_CONFIRMED_IS_NOW_IN), entry.who, entry.toRank, entry.guild)
+    bank:FinishDemotion(entry)
+end
+
+-- Sets the same rank again, so it can never go one rank too far. False when it isn't tried.
+function AutoLog:RetryDemotion(entry)
+    local late = GetTimeStamp() - entry.ts > RETRY_WITHIN_S
+    if late or entry.retried or not entry.toRankIndex then return false end
+    if not GT.Actions.DemoteNow(entry.g, entry.who, entry.toRankIndex) then return false end
+    entry.retried = true
+    U.Tell("auto", "minor", GetString(SI_FURYSGUILDTOOLSET_DEMOTION_TRYING_AGAIN), entry.who, entry.guild)
+    zo_callLater(function() self:CheckRank(entry, true) end, RANK_CONFIRM_TIMEOUT_MS)
+    return true
+end
+
+-- The entry stays in pendingRank: a demotion made by hand later is matched with it.
+function AutoLog:RankFailed(entry, rankIndex)
+    entry.rankState = "unconfirmed"
+    GT:GetModule("bank"):DemotionFailed(entry)
+    local now = rankIndex and GetFinalGuildRankName(entry.g, rankIndex) or GetString(SI_FURYSGUILDTOOLSET_NOT_IN_THE_GUILD)
+    self:Notice(zo_strformat(GetString(SI_FURYSGUILDTOOLSET_DEMOTION_OF_NOT_CONFIRMED), entry.who),
+        zo_strformat(GetString(SI_FURYSGUILDTOOLSET_THE_ROSTER_SHOWS_EXPECTED_CHECK_THE), now, entry.toRank),
+        SOUNDS.GENERAL_ALERT_ERROR)
+    U.Tell("auto", "imp", GetString(SI_FURYSGUILDTOOLSET_DEMOTION_NOT_CONFIRMED_IN_SHOWS_AS), entry.who, entry.guild, now, entry.toRank)
+    U.Inbox(string.format(GetString(SI_FURYSGUILDTOOLSET_DEMOTION_OF_IN_NOT_CONFIRMED_THE), entry.who, entry.guild, now), "bad", "auto")
 end
 
 -- ok: server confirmed the mail. reason: why it failed.
@@ -288,7 +337,8 @@ function AutoLog:NewestNewText()
     for i = #entries, 1, -1 do
         local e = entries[i]
         if e.new then
-            local text = KIND_WORD[e.kind] or e.kind or GetString(SI_FURYSGUILDTOOLSET_ACTION_2)
+            local failed = e.kind == "demote" and e.rankState == "unconfirmed"
+            local text = KIND_WORD[failed and "skipped" or e.kind] or e.kind or GetString(SI_FURYSGUILDTOOLSET_ACTION_2)
             if e.who then text = text .. " " .. e.who end
             if e.guild then
                 text = string.format(GetString(SI_FURYSGUILDTOOLSET_TEXT_IN_GUILD), text, e.guild)
@@ -376,16 +426,6 @@ function AutoLog:GetTooltip(e)
     return table.concat(lines, "\n")
 end
 
-local function FindBankCase(e)
-    local bank = GT:GetModule("bank")
-    for _, case in ipairs(bank.sv.cases) do
-        if case.autoDemoted and case.guildId == e.g and case.name == e.who
-            and (case.firstTs or case.lastTs) <= e.lastTs and case.lastTs >= e.lastTs then
-            return bank, case
-        end
-    end
-end
-
 function AutoLog:GetRow(e)
     -- One row of columns.
     local details
@@ -398,7 +438,8 @@ function AutoLog:GetRow(e)
         e.guild or "-", details, e.kind == "demote" and RankStateText(e) or "-", e.kind == "demote" and MailText(e) or "-" }
     local actions = {}
     if e.kind == "demote" and e.mail ~= "sent" and e.mail ~= "queued" and U.IsMember(e.g, e.who) then
-        local bank, case = FindBankCase(e)
+        local bank = GT:GetModule("bank")
+        local case = bank:CaseOf(e)
         if case then
             actions[#actions + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_SEND_THE_DEMOTION_MAIL),
                 tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_DEMOTION_MAIL_FOR_YOU), fn = function()

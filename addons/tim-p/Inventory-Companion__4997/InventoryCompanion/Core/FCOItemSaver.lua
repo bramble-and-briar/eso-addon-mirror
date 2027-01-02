@@ -59,12 +59,6 @@ function adapter.GetGroups()
     return groups
 end
 
-function adapter.GetRuleKeyForMarker(markerId)
-    for _, group in ipairs(groups) do
-        if ResolveMarker(group) == markerId then return group.key end
-    end
-end
-
 function adapter.GetMarkerId(ruleKey)
     for _, group in ipairs(groups) do
         if group.key == ruleKey then return ResolveMarker(group) end
@@ -200,10 +194,6 @@ function adapter.GetConditionsInactiveReason(conditions)
             if not available then return reason end
         end
     end
-end
-
-function adapter.IsGroupActive(ruleKey)
-    return adapter.GetInactiveReason(ruleKey) == nil
 end
 
 function adapter.GetActiveMarkerIds(activeRules)
@@ -378,14 +368,11 @@ end
 
 local function InvalidateFCOChanges()
     this.InvalidateRuleCache()
-    this.ResetPriorityWatch()
-    this.InvalidateEditorHistory()
+    this.Changes.Announce("Integrations")
     this.AutoCategoryIntegration.OnProfileChanged()
     this.AutoCategoryIntegration.OnFCOAvailabilityChanged()
-    this.RefreshTrackedItemsEditor()
-    this.RefreshGroupsEditor()
-    this.RefreshAutoCategoryEditor()
-    this.RefreshItemTrackerPanel()
+    this.Changes.Announce("Groups")
+    this.Changes.Announce("TrackedList")
     this.UpdateEventRegistry()
     this.StartTrackerMarkerPolling()
 end
@@ -419,7 +406,7 @@ end
 function adapter.AddTestGroups()
     assert(this.accountWide.fcoIntegrationState == "enabled", "Enable FCO integration before adding test groups")
     assert(adapter.IsReady(), adapter.GetReadinessReason() or "FCO ItemSaver is not ready")
-    local profile = this.GetAutoCategoryProfile()
+    local profile = this.GetSettingsProfile()
     local rules = profile.trackedRules
     local order = profile.autoCategoryOrder
     assert(type(rules) == "table" and type(order) == "table" and type(order.contexts) == "table",
@@ -446,7 +433,7 @@ function adapter.AddTestGroups()
 end
 
 function adapter.CreateTestGroups(definitions)
-    local profile = this.GetAutoCategoryProfile()
+    local profile = this.GetSettingsProfile()
     local rules, order = profile.trackedRules, profile.autoCategoryOrder
     local existingNames = {}
     for _, rule in pairs(this.GetRuntimeRules()) do existingNames[rule.displayName] = true end
@@ -541,27 +528,6 @@ function adapter.AddOverlappingTestGroups()
         LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "FCO test markers unavailable: " .. table.concat(unavailable, "; "), "FCO")
     end
     return count > 0
-end
-
-function adapter.RemoveTestGroups()
-    local profile = this.GetAutoCategoryProfile()
-    local keys = {}
-    for _, group in ipairs(groups) do
-        keys[group.key] = true
-        profile.trackedRules[group.key] = nil
-    end
-    for _, context in pairs(profile.autoCategoryOrder.contexts) do
-        for key in pairs(keys) do
-            local reference = "ic:" .. key
-            RemoveReference(context.display, reference)
-            RemoveReference(context.matching, reference)
-            context.hidden[reference] = nil
-            context.displayPositions[reference] = nil
-        end
-    end
-    profile.fcoTestGroupsCreated = false
-    InvalidateFCOChanges()
-    return true
 end
 
 local function CollectProfileCleanup(profile, path, cleanup, visited, matches, removeFCOGroups)

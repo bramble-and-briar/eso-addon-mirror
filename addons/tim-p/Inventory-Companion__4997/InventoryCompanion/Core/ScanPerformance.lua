@@ -426,7 +426,7 @@ local function RunFilterPerformanceComparison(onComplete)
                     "Invalid or duplicate inventory slot in performance context")
                 local slot = {
                     itemId = item.itemId, link = item.link, count = item.count,
-                    creator = GetItemCreatorName(bagId, item.slotIndex) or "",
+                    creator = GetItemCreatorName(bagId, item.slotIndex),
                     junk = IsItemJunk(bagId, item.slotIndex),
                     stolen = IsItemStolen(bagId, item.slotIndex),
                     locked = IsItemPlayerLocked(bagId, item.slotIndex),
@@ -468,8 +468,7 @@ local function RunFilterPerformanceComparison(onComplete)
         if #mode.conditions == 0 then return StartNextMode() end
         local variants, keys = NewVariants(mode)
         local markerIds = this.FCOItemSaver.GetActiveMarkerIds(variants.conditioned)
-        local contextOk, initial = pcall(CaptureContext, markerIds, variants.conditioned)
-        if not contextOk then return Finish("Context capture failed: " .. tostring(initial)) end
+        local initial = CaptureContext(markerIds, variants.conditioned)
         if not LibTimsUtilities.ValuesEqual(setup.bagIds, initial.bagIds)
             or this.accountWide.fcoIntegrationState ~= setup.fcoState then
             return Finish("Aborted: storage or FCO context changed during the comparison.")
@@ -490,12 +489,9 @@ local function RunFilterPerformanceComparison(onComplete)
                 and LibTimsUtilities.ValuesEqual(this.GetActiveTrackedItems(), setup.savedItems)
             if not unchanged then return Finish("Aborted: tracked groups or profile changed during the comparison.") end
             local variant = ((iteration + run + step) % 3) + 1
-            local ok, snapshot, elapsed = pcall(function()
-                local startedAt = GetGameTimeMilliseconds()
-                local result = this.GetMasterItemList(setup.trackedItems, variants[names[variant]], setup.bagIds)
-                return result, GetGameTimeMilliseconds() - startedAt
-            end)
-            if not ok then return Finish("Scan failed: " .. tostring(snapshot)) end
+            local startedAt = GetGameTimeMilliseconds()
+            local snapshot = this.GetMasterItemList(setup.trackedItems, variants[names[variant]], setup.bagIds)
+            local elapsed = GetGameTimeMilliseconds() - startedAt
             if type(snapshot) ~= "table" or type(snapshot.groups) ~= "table" then
                 return Finish("Scan failed: invalid group snapshot.")
             end
@@ -508,8 +504,7 @@ local function RunFilterPerformanceComparison(onComplete)
             end
             step = step + 1
             if step == 3 then
-                local captureOk, current = pcall(CaptureContext, markerIds, variants.conditioned)
-                if not captureOk then return Finish("Context capture failed: " .. tostring(current)) end
+                local current = CaptureContext(markerIds, variants.conditioned)
                 if changed or not LibTimsUtilities.ValuesEqual(initial, current) then
                     return Finish("Aborted: inventory, markers or storage context changed during the comparison.")
                 end

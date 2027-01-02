@@ -151,6 +151,24 @@ local function CharacterOptions()
     return list
 end
 
+-- One tick box per account (not per megaserver) for the alert lines. Nothing to pick with one account.
+local function AlertAccountOptions()
+    local names, seen = {}, {}
+    for _, entry in ipairs(CT.Accounts()) do
+        if not seen[entry.account] then names[#names + 1] = entry.account end
+        seen[entry.account] = true
+    end
+    if #names < 2 then return {} end
+    local list = { { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_ACCOUNTS_IN_THE_ALERTS), sub = true } }
+    for _, account in ipairs(names) do
+        list[#list + 1] = { type = "checkbox", name = account,
+            tooltip = GetString(SI_FURYSCHARACTERTRACKER_ACCOUNTS_IN_THE_ALERTS_TIP),
+            getFunc = function() return CT.InAlerts(account) end,
+            setFunc = function(on) CT.SetInAlerts(account, on) end }
+    end
+    return list
+end
+
 -- When the settings page closes after a change: reload now or at the next login. Never without asking.
 local function OnPanelClosed(panel)
     if panel ~= Settings.panel or not changed then return end
@@ -206,6 +224,7 @@ function Settings:Build()
         end
     end
     options[#options + 1] = CT.Theme.ChatLines("alerts", GetString(SI_FURYSCHARACTERTRACKER_THE_RESEARCH_AND_RIDING_LINES_WHILE))
+    for _, option in ipairs(AlertAccountOptions()) do options[#options + 1] = option end
     local rest = {
         { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_BOARD),
             tip = GetString(SI_FURYSCHARACTERTRACKER_OPENING_THE_BOARD_AT_LOGIN_AND) },

@@ -24,12 +24,12 @@ local live            -- what you have on, read when the list is drawn
 -- I.TidyClassSkills: below, with Update
 
 local COLUMNS = {
-    { key = "name",  text = GetString(SI_FURYSARMORY_VARIATION_2), x = 6,   w = 214,
+    { key = "name",  text = GetString(SI_FURYSARMORY_VARIATION_2), x = 6,   w = 206,
         tip = GetString(SI_FURYSARMORY_THE_VARIATION_S_NAME_THE_STAR) },
-    { key = "class", text = GetString(SI_LIBFURY_W_CLASS),     x = 224, w = 100, tip = GetString(SI_FURYSARMORY_THE_CLASS_IT_WAS_MADE_ON) },
-    { key = "base",  text = GetString(SI_FURYSARMORY_BASE_3),      x = 328, w = 168,
+    { key = "class", text = GetString(SI_LIBFURY_W_CLASS),     x = 216, w = 92,  tip = GetString(SI_FURYSARMORY_THE_CLASS_IT_WAS_MADE_ON) },
+    { key = "base",  text = GetString(SI_FURYSARMORY_BASE_3),      x = 312, w = 160,
         tip = GetString(SI_FURYSARMORY_THE_CURSE_AND_MUNDUS_IT_WAS) },
-    { key = "saved", text = GetString(SI_FURYSARMORY_SAVED),     x = 500, w = 84,  tip = GetString(SI_FURYSARMORY_WHEN_IT_WAS_SAVED),
+    { key = "saved", text = GetString(SI_FURYSARMORY_SAVED),     x = 476, w = 108, tip = GetString(SI_FURYSARMORY_WHEN_IT_WAS_SAVED),
         right = true },
 }
 

@@ -1,8 +1,8 @@
 ## Title: Combat Metrics 2
 ## APIVersion: 101051 101052
 ## Author: test
-## Version: 1.7.18
-## AddOnVersion: 1071800
+## Version: 1.7.19
+## AddOnVersion: 1071900
 ## OptionalDependsOn: LibRadialMenu
 ## SavedVariables: CombatMetrics2_Save CombatMetrics2FightDataSV
 ## Description: Controller reports using the original Combat Metrics calculation engine. Includes isolated combat collection and fight storage.

@@ -119,6 +119,7 @@ function A:StatusLines()
 	for _, line in ipairs(self:StacksLines()) do
 		add("%s", line)
 	end
+	add("%s", self:CurseLine())
 	add("she: size %d%%, side %d, %d from the edge, %d from the bottom, stays %d s, bubble %s, sound %s, rotation %s",
 		sv.size, sv.side, sv.posX, sv.posY, sv.hold, YesNo(sv.bubble), YesNo(sv.sound), sv.rotFlip and "REVERSED" or "normal")
 
@@ -186,6 +187,17 @@ function A:PrintHits()
 	end
 end
 
+-- What the game told about curses lately, to measure on a console.
+function A:PrintCurse()
+	local lines = self:CurseLines()
+	if #lines == 0 then
+		self:Say(PREFIX .. S.curseNone)
+	end
+	for _, line in ipairs(lines) do
+		self:Say(PREFIX .. line)
+	end
+end
+
 -- ---------------------------------------------------------------------------------------
 -- Commands
 -- ---------------------------------------------------------------------------------------
@@ -208,6 +220,8 @@ function A:Command(input)
 		self:PrintCc()
 	elseif verb == "hits" then
 		self:PrintHits()
+	elseif verb == "curse" then
+		self:PrintCurse()
 	elseif verb == "on" or verb == "off" then
 		self:Set("enabled", verb == "on")
 		self:ApplyEnabled()
@@ -295,6 +309,7 @@ function A:Init(how)
 	Step("crowd-control face", self.InitCcFace, self)
 	Step("incoming hits", self.InitIncoming, self)
 	Step("stack crystals", self.InitStacks, self)
+	Step("curse timer", self.InitCurse, self)
 	Step("watching the game", self.InitWatch, self)
 	Step("settings panel", self.InitSettings, self)
 	Step("commands", function()

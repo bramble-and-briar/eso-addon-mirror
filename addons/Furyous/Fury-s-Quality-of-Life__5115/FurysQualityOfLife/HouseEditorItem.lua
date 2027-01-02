@@ -4,7 +4,7 @@
 local QOL = FurysQualityOfLife
 local HE = QOL.HE
 local U = HE.UI
-local G = GetString
+local Text = GetString
 local Btn, Label, Num, Row = U.Btn, U.Label, U.Num, U.Row
 local Say, Start, Status = U.Say, U.Start, U.Status
 
@@ -28,7 +28,7 @@ local function FillItem()
     if not U.item then
         tab.name:SetFont(T.Font(T.FONT_BODY))
         tab.name:SetColor(T.SUB:UnpackRGBA())
-        tab.name:SetText(G(SI_FURYSQUALITYOFLIFE_HE_NO_ITEM))
+        tab.name:SetText(Text(SI_FURYSQUALITYOFLIFE_HE_NO_ITEM))
         for _, f in ipairs(FIELDS) do tab.boxes[f]:SetText("") end
         return
     end
@@ -46,7 +46,7 @@ end
 -- True when an item is picked; says so when none is.
 local function HasItem()
     if U.item then return true end
-    Status(G(SI_FURYSQUALITYOFLIFE_HE_NO_ITEM))
+    Status(Text(SI_FURYSQUALITYOFLIFE_HE_NO_ITEM))
     return false
 end
 
@@ -72,13 +72,13 @@ end
 local function CopySpot()
     if not HasItem() then return end
     copied = HE.Spot(U.item)
-    Status(zo_strformat(G(SI_FURYSQUALITYOFLIFE_HE_COPIED), HE.Name(U.item)))
+    Status(zo_strformat(Text(SI_FURYSQUALITYOFLIFE_HE_COPIED), HE.Name(U.item)))
 end
 
 local function PasteSpot()
     if not HasItem() then return end
     if not copied then
-        Status(G(SI_FURYSQUALITYOFLIFE_HE_NOTHING_COPIED))
+        Status(Text(SI_FURYSQUALITYOFLIFE_HE_NOTHING_COPIED))
         return
     end
     Start({ { id = U.item, x = copied.x, y = copied.y, z = copied.z, p = copied.p, yw = copied.yw, r = copied.r } })
@@ -86,7 +86,7 @@ end
 
 function U.PickItem(id)
     if not id then
-        Say(G(SI_FURYSQUALITYOFLIFE_HE_LOOK_FIRST))
+        Say(Text(SI_FURYSQUALITYOFLIFE_HE_LOOK_FIRST))
         return
     end
     U.item = id
@@ -111,18 +111,18 @@ local function Snapped(id)
             return
         end
         U.Changed()
-        Say(G(HE.SnapMove(id) and SI_FURYSQUALITYOFLIFE_HE_SNAP_NEXT or SI_FURYSQUALITYOFLIFE_HE_SNAP_LAST))
+        Say(Text(HE.SnapMove(id) and SI_FURYSQUALITYOFLIFE_HE_SNAP_NEXT or SI_FURYSQUALITYOFLIFE_HE_SNAP_LAST))
     end
 end
 
 function U.Snap(id)
     if not id then
-        Say(G(SI_FURYSQUALITYOFLIFE_HE_NO_ITEM))
+        Say(Text(SI_FURYSQUALITYOFLIFE_HE_NO_ITEM))
         return
     end
     local move = HE.SnapMove(id)
     if not move then
-        Say(G(SI_FURYSQUALITYOFLIFE_HE_SNAP_NONE))
+        Say(Text(SI_FURYSQUALITYOFLIFE_HE_SNAP_NONE))
         return
     end
     Start({ move }, false, Snapped(id))
@@ -131,11 +131,11 @@ end
 -- What the page looks like
 local function MakePicking(tab, p)
     local T = QOL.Theme
-    local look = Btn(NAME .. "ItemLook", p, G(SI_FURYSQUALITYOFLIFE_HE_PICK_LOOK), G(SI_FURYSQUALITYOFLIFE_HE_PICK_LOOK_TIP),
+    local look = Btn(NAME .. "ItemLook", p, Text(SI_FURYSQUALITYOFLIFE_HE_PICK_LOOK), Text(SI_FURYSQUALITYOFLIFE_HE_PICK_LOOK_TIP),
         function() PickItem(HE.Target()) end)
-    local last = Btn(NAME .. "ItemLast", p, G(SI_FURYSQUALITYOFLIFE_HE_PICK_LAST), G(SI_FURYSQUALITYOFLIFE_HE_PICK_LAST_TIP),
+    local last = Btn(NAME .. "ItemLast", p, Text(SI_FURYSQUALITYOFLIFE_HE_PICK_LAST), Text(SI_FURYSQUALITYOFLIFE_HE_PICK_LAST_TIP),
         function() PickItem(HE.Placed(U.lastPlaced) and U.lastPlaced or nil) end)
-    local clear = Btn(NAME .. "ItemClear", p, G(SI_FURYSQUALITYOFLIFE_HE_CLEAR_ITEM), G(SI_FURYSQUALITYOFLIFE_HE_CLEAR_ITEM_TIP),
+    local clear = Btn(NAME .. "ItemClear", p, Text(SI_FURYSQUALITYOFLIFE_HE_CLEAR_ITEM), Text(SI_FURYSQUALITYOFLIFE_HE_CLEAR_ITEM_TIP),
         ClearItem)
     Row(p, 0, 0, look, last, clear)
     tab.name = U.WideLabel(NAME .. "ItemName", p, 42, T.FONT_TITLE, T.TEXT)
@@ -149,7 +149,7 @@ local function MakeNumberLine(tab, p, fields, y, tip)
     local T = QOL.Theme
     local controls = {}
     for _, f in ipairs(fields) do
-        controls[#controls + 1] = Label(NAME .. "ItemL" .. f, p, T.FONT_BODY, T.SUB, G(FIELD_NAMES[f]))
+        controls[#controls + 1] = Label(NAME .. "ItemL" .. f, p, T.FONT_BODY, T.SUB, Text(FIELD_NAMES[f]))
         tab.boxes[f] = Num(NAME .. "ItemN" .. f, p, 96, tip)
         controls[#controls + 1] = tab.boxes[f]
     end
@@ -158,19 +158,19 @@ end
 
 local function MakeNumbers(tab, p)
     tab.boxes = {}
-    MakeNumberLine(tab, p, PLACES, 86, G(SI_FURYSQUALITYOFLIFE_HE_XYZ_TIP))
-    MakeNumberLine(tab, p, ANGLES, 124, G(SI_FURYSQUALITYOFLIFE_HE_TURNS_TIP))
-    local apply = Btn(NAME .. "ItemApply", p, G(SI_FURYSQUALITYOFLIFE_HE_APPLY), G(SI_FURYSQUALITYOFLIFE_HE_APPLY_TIP), ApplyItem)
-    local read = Btn(NAME .. "ItemRead", p, G(SI_FURYSQUALITYOFLIFE_HE_READ), G(SI_FURYSQUALITYOFLIFE_HE_READ_TIP), FillItem)
-    local level = Btn(NAME .. "ItemLevel", p, G(SI_FURYSQUALITYOFLIFE_HE_STRAIGHT), G(SI_FURYSQUALITYOFLIFE_HE_STRAIGHT_TIP),
+    MakeNumberLine(tab, p, PLACES, 86, Text(SI_FURYSQUALITYOFLIFE_HE_XYZ_TIP))
+    MakeNumberLine(tab, p, ANGLES, 124, Text(SI_FURYSQUALITYOFLIFE_HE_TURNS_TIP))
+    local apply = Btn(NAME .. "ItemApply", p, Text(SI_FURYSQUALITYOFLIFE_HE_APPLY), Text(SI_FURYSQUALITYOFLIFE_HE_APPLY_TIP), ApplyItem)
+    local read = Btn(NAME .. "ItemRead", p, Text(SI_FURYSQUALITYOFLIFE_HE_READ), Text(SI_FURYSQUALITYOFLIFE_HE_READ_TIP), FillItem)
+    local level = Btn(NAME .. "ItemLevel", p, Text(SI_FURYSQUALITYOFLIFE_HE_STRAIGHT), Text(SI_FURYSQUALITYOFLIFE_HE_STRAIGHT_TIP),
         Straighten)
     Row(p, 0, 166, apply, read, level)
 end
 
 local function MakeSpotButtons(p)
-    local copy = Btn(NAME .. "ItemCopy", p, G(SI_FURYSQUALITYOFLIFE_HE_COPY), G(SI_FURYSQUALITYOFLIFE_HE_COPY_TIP), CopySpot)
-    local paste = Btn(NAME .. "ItemPaste", p, G(SI_FURYSQUALITYOFLIFE_HE_PASTE), G(SI_FURYSQUALITYOFLIFE_HE_PASTE_TIP), PasteSpot)
-    local snap = Btn(NAME .. "ItemSnap", p, G(SI_FURYSQUALITYOFLIFE_HE_SNAP), G(SI_FURYSQUALITYOFLIFE_HE_SNAP_TIP),
+    local copy = Btn(NAME .. "ItemCopy", p, Text(SI_FURYSQUALITYOFLIFE_HE_COPY), Text(SI_FURYSQUALITYOFLIFE_HE_COPY_TIP), CopySpot)
+    local paste = Btn(NAME .. "ItemPaste", p, Text(SI_FURYSQUALITYOFLIFE_HE_PASTE), Text(SI_FURYSQUALITYOFLIFE_HE_PASTE_TIP), PasteSpot)
+    local snap = Btn(NAME .. "ItemSnap", p, Text(SI_FURYSQUALITYOFLIFE_HE_SNAP), Text(SI_FURYSQUALITYOFLIFE_HE_SNAP_TIP),
         function() U.Snap(U.item) end)
     Row(p, 0, 352, copy, paste, snap)
 end
@@ -182,6 +182,6 @@ function U.makers.item(tab)
     MakeNumbers(tab, p)
     tab.pad = U.NudgePad(NAME .. "ItemPad", p, 222, function() return U.item and { U.item } or {} end, function() return false end)
     MakeSpotButtons(p)
-    U.WideLabel(NAME .. "ItemHint", p, 400, T.FONT_SMALL, T.MUTED, G(SI_FURYSQUALITYOFLIFE_HE_ITEM_HINT))
+    U.WideLabel(NAME .. "ItemHint", p, 400, T.FONT_SMALL, T.MUTED, Text(SI_FURYSQUALITYOFLIFE_HE_ITEM_HINT))
     tab.Fill = FillItem
 end

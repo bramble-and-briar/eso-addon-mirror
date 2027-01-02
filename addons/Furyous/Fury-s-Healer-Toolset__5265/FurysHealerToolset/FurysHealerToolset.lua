@@ -6,7 +6,7 @@ local HT = FurysHealerToolset
 
 HT.name    = "FurysHealerToolset"
 HT.title   = "Fury's Healer Toolset"
-HT.version = "2026.12.28.01"
+HT.version = "2027.01.01.02"
 
 HT.defaults = {
     welcomed = false,
@@ -39,7 +39,7 @@ end
 local STEPS = {
     { key = "start",   name = GetString(SI_LIBFURY_STEP_STARTING_OUT),
       text = GetString(SI_FURYSHEALERTOOLSET_SH2_1_1),
-      on = { "alertsOn", "keepOn", "resOn", "fightsOn", "fightsOpen" } },
+      on = { "alertsOn", "keepOn", "resOn", "fightsOn" } },
     { key = "dungeon", name = GetString(SI_LIBFURY_STEP_DUNGEONS),
       text = GetString(SI_FURYSHEALERTOOLSET_SH2_1_2),
       on = { "gridOn", "debOn", "rhythmOn", "liveOn" } },
@@ -53,22 +53,22 @@ HT.START_SECTIONS = {
     { title = GetString(SI_FURYSHEALERTOOLSET_GUIDE_1_TITLE), lines = {
         GetString(SI_FURYSHEALERTOOLSET_GUIDE_1_A), GetString(SI_FURYSHEALERTOOLSET_GUIDE_1_B),
             GetString(SI_FURYSHEALERTOOLSET_GUIDE_1_C) } },
-    { title = GetString(SI_FURYSHEALERTOOLSET_GUIDE_2_TITLE), lines = {
+    { title = GetString(SI_LIBFURY_ALERTS), lines = {
         GetString(SI_FURYSHEALERTOOLSET_GUIDE_2_A), GetString(SI_FURYSHEALERTOOLSET_GUIDE_2_B),
             GetString(SI_FURYSHEALERTOOLSET_GUIDE_2_C) } },
-    { title = GetString(SI_FURYSHEALERTOOLSET_GUIDE_3_TITLE), lines = {
+    { title = GetString(SI_LIBFURY_KEEP_TITLE), lines = {
         GetString(SI_FURYSHEALERTOOLSET_GUIDE_3_A), GetString(SI_FURYSHEALERTOOLSET_GUIDE_3_B),
             GetString(SI_FURYSHEALERTOOLSET_GUIDE_3_C) } },
-    { title = GetString(SI_FURYSHEALERTOOLSET_GUIDE_4_TITLE), lines = {
+    { title = GetString(SI_LIBFURY_GRID_TITLE), lines = {
         GetString(SI_FURYSHEALERTOOLSET_GUIDE_4_A), GetString(SI_FURYSHEALERTOOLSET_GUIDE_4_B) } },
-    { title = GetString(SI_FURYSHEALERTOOLSET_GUIDE_5_TITLE), lines = {
+    { title = GetString(SI_LIBFURY_HORN), lines = {
         GetString(SI_FURYSHEALERTOOLSET_GUIDE_5_A) } },
-    { title = GetString(SI_FURYSHEALERTOOLSET_GUIDE_6_TITLE), lines = {
+    { title = GetString(SI_LIBFURY_FIGHTS), lines = {
         GetString(SI_FURYSHEALERTOOLSET_GUIDE_6_A), GetString(SI_FURYSHEALERTOOLSET_GUIDE_6_B),
             GetString(SI_FURYSHEALERTOOLSET_GUIDE_6_C) } },
     { title = GetString(SI_FURYSHEALERTOOLSET_GUIDE_7_TITLE), lines = {
         GetString(SI_FURYSHEALERTOOLSET_GUIDE_7_A), GetString(SI_FURYSHEALERTOOLSET_GUIDE_7_B) } },
-    { title = GetString(SI_FURYSHEALERTOOLSET_GUIDE_8_TITLE), lines = {
+    { title = GetString(SI_LIBFURY_COMMANDS_AND_KEYS), lines = {
         GetString(SI_FURYSHEALERTOOLSET_GUIDE_8_A) } },
 }
 

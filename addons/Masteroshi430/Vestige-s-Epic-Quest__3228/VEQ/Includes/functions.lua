@@ -282,7 +282,7 @@ function VEQ.FindMyZone(dzone, dtype, dInstanceDisplayType, dRepeatType, qname, 
          end
     elseif dtype == QUEST_TYPE_MAIN_STORY then
            local questId = GetJournalQuestId(journalQuestIndex)
-           zone = string.format("%s%s %s/%s", VEQ.mylanguage.lang_tracker_type_mainstory, pzone, mainStoryQuestOrder[questId], 15)
+           zone = string.format("%s%s %s/%s", VEQ.mylanguage.lang_tracker_type_mainstory, pzone, mainStoryQuestOrder[questId] or "?", 15)
     elseif dInstanceDisplayType == ZONE_DISPLAY_TYPE_ZONE_STORY then 
           local completed = GetNumCompletedZoneActivitiesForZoneCompletionType(GetZoneId(qZoneIndex), ZONE_COMPLETION_TYPE_PRIORITY_QUESTS) 
           local total = GetNumZoneActivitiesForZoneCompletionType(GetZoneId(qZoneIndex), ZONE_COMPLETION_TYPE_PRIORITY_QUESTS)
@@ -722,7 +722,7 @@ function VEQ.ToggleZones()
     local b = 150/255
     local a = 255/255
     
-    mesg = ApplyStringColorRGBA(mesg,r,g,b)
+    mesg = VEQ.ApplyStringColorRGB(mesg,r,g,b)
     
     d(mesg)
   else
@@ -2221,11 +2221,9 @@ function VEQ.MouseTitleController(button, qzone)
     VEQ.QuestsListUpdate(1)
   end
   if button == 2 then
-    local strAutoHide = ""
     local strCatView = ""
     local strNotFocusedTrans = ""
     local strHintsHidden = ""
-    --if VEQ.QuestsHideZoneOption then strAutoHide = VEQ.mylanguage.lang_Toggle_AutoHide_off else strAutoHide = VEQ.mylanguage.lang_Toggle_AutoHide_on end
     if VEQ.QuestsHybridOption == true then strCatView = VEQ.mylanguage.lang_Toggle_Category_off else strCatView = VEQ.mylanguage.lang_Toggle_Category_on end
     if VEQ.FocusedQuestAreaNoTrans then strNotFocusedTrans = VEQ.mylanguage.lang_Toggle_NotFocusTrans_off else strNotFocusedTrans = VEQ.mylanguage.lang_Toggle_NotFocusTrans_on end
     if VEQ.HideInfoHintsOption then strHintsHidden = VEQ.mylanguage.lang_Toggle_HintsHidden_on else strHintsHidden = VEQ.mylanguage.lang_Toggle_HintsHidden_off end
@@ -2233,10 +2231,9 @@ function VEQ.MouseTitleController(button, qzone)
     AddCustomMenuItem(VEQ.mylanguage.lang_Collaspe_All_Zones, function() VEQ.AutoFilterZone() end)
     AddCustomMenuItem(VEQ.mylanguage.lang_Expand_All_Zones, function() VEQ.RemoveFilterZone() end)
     AddCustomMenuItem("-", function () return end)
-    AddCustomMenuItem(strAutoHide, function() VEQ.ToggleAutoHideZones() end)
     AddCustomMenuItem(strCatView,function() VEQ.ToggleHybrid() end)
     AddCustomMenuItem(strHintsHidden, function() VEQ.ToggleHideInfoHintsOption() end)
-    AddCustomMenuItem(strNotFocusedTrans, function() VEQ.ToggleQuestsNoFocusOption() end)
+    AddCustomMenuItem(strNotFocusedTrans, function() VEQ.ToggleFocusedQuestAreaNoTrans() end)
     AddCustomMenuItem(VEQ.mylanguage.lang_Toggle_HideObjOption_Disabled, function () VEQ.SetToggleHideObjExceptFocused("Disabled") end)
     AddCustomMenuItem(VEQ.mylanguage.lang_Toggle_HideObjOption_FocusedQuest, function () VEQ.SetToggleHideObjExceptFocused("Focused Quest") end)
     AddCustomMenuItem(VEQ.mylanguage.lang_Toggle_HideObjOption_FocusedZone, function () VEQ.SetToggleHideObjExceptFocused("Focused Zone") end)
@@ -2493,9 +2490,6 @@ function VEQ.updatePerZoneDisplay()
         if VEQ.MiniQuestList[k].index == 2 then VEQ.MiniQuestList[k] = nil end
         end
     
-    if NonContiguousCount(perZoneList) == 0 then
-       return
-    end
 
     for k, v in pairs(perZoneList) do
         local zoneName = v.zoneName or VEQ.KillTheRubbish(GetZoneNameById(v.zoneId)) 
@@ -2940,39 +2934,69 @@ function VEQ.SlotUpdated(bagId, slotIndex, isNew)
   end
   
   
-  -- perfect roe counter when fishing
-  if VEQ.SavedVars.FishingAchievements then
-      if itemId == 64222 and VEQ.main and not VEQ.main:IsHidden() and isNew then
-        VEQ.Fishing(64222)
-    end
-  end
   
-  local isInCraglorn = GetCurrentMapId() == 1126
-  -- Fortified Nirncrux counter
-  if itemId == 56862 and isInCraglorn and isNew then
-     local fortifiedNirncruxCount = GetItemLinkInventoryCount(link, INVENTORY_COUNT_BAG_OPTION_BACKPACK_AND_BANK_AND_CRAFT_BAG)
-     local icon = zo_iconFormatInheritColor("/esoui/art/icons/crafting_potent_nirncrux_stone.dds", 24, 24)
-     VEQ.PerUniqueIdList["fortifiedNirncrux"] =  VEQ.PerUniqueIdList["fortifiedNirncrux"] or {}
-     VEQ.PerUniqueIdList["fortifiedNirncrux"].zoneId = 888
-     VEQ.PerUniqueIdList["fortifiedNirncrux"].text = string.format("%s%s x%s", icon, itemName, fortifiedNirncruxCount)
-     updateIdList = true
-  end 
-
-  -- Potent Nirncrux counter
-  if itemId == 56863 and isInCraglorn and isNew then
-     local potentNirncruxCount = GetItemLinkInventoryCount(link, INVENTORY_COUNT_BAG_OPTION_BACKPACK_AND_BANK_AND_CRAFT_BAG)
-     local icon = zo_iconFormatInheritColor("/esoui/art/icons/crafting_potent_nirncrux_dust.dds", 24, 24)
-     VEQ.PerUniqueIdList["potentNirncrux"] =  VEQ.PerUniqueIdList["potentNirncrux"] or {}
-     VEQ.PerUniqueIdList["potentNirncrux"].zoneId = 888
-     VEQ.PerUniqueIdList["potentNirncrux"].text = string.format("%s%s x%s", icon, itemName, potentNirncruxCount)
-     updateIdList = true
-  end
-
     VEQ.UpdateInventory()
     if updateIdList then
      VEQ.updatePerZoneDisplay() 
     end 
 end
+
+-- true if the player is physically in Craglorn (delves, trials... included), whatever map is displayed
+function VEQ.IsPlayerInCraglorn()
+  local zoneId = GetZoneId(GetUnitZoneIndex("player"))
+  return zoneId == 888 or GetParentZoneId(zoneId) == 888
+end
+
+local NIRNCRUX = {
+  [56862] = { key = "fortifiedNirncrux", icon = "/esoui/art/icons/crafting_potent_nirncrux_stone.dds" },
+  [56863] = { key = "potentNirncrux", icon = "/esoui/art/icons/crafting_potent_nirncrux_dust.dds" },
+}
+
+local PERFECT_ROE = 64222
+
+-- items actually acquired (not moved from bank, not a simple stack change)
+function VEQ.OnItemGained(_, bagId, slotIndex, isNewItem, _, _, stackCountChange)
+  if bagId ~= BAG_BACKPACK and bagId ~= BAG_VIRTUAL then return end
+  if not isNewItem or stackCountChange <= 0 then return end
+
+  local itemId = GetItemId(bagId, slotIndex)
+
+  -- perfect roe counter (filleting doesn't go through the loot event)
+  if itemId == PERFECT_ROE and VEQ.SavedVars.FishingAchievements then
+    for _ = 1, stackCountChange do VEQ.Fishing(PERFECT_ROE) end
+    return
+  end
+
+  -- Nirncrux counters, only in Craglorn
+  local data = NIRNCRUX[itemId]
+  if not data or not VEQ.IsPlayerInCraglorn() then return end
+
+  local link = GetItemLink(bagId, slotIndex)
+  local itemName = VEQ.KillTheRubbish(GetItemName(bagId, slotIndex))
+  local count = GetItemLinkInventoryCount(link, INVENTORY_COUNT_BAG_OPTION_BACKPACK_AND_BANK_AND_CRAFT_BAG)
+
+  VEQ.PerUniqueIdList = VEQ.PerUniqueIdList or {}
+  VEQ.PerUniqueIdList[data.key] = {
+    zoneId = 888,
+    text = string.format("%s%s x%s", zo_iconFormatInheritColor(data.icon, 24, 24), itemName, count),
+  }
+  VEQ.updatePerZoneDisplay()
+end
+
+-- remove the Nirncrux counters out of Craglorn
+function VEQ.ClearNirncrux()
+  if not VEQ.PerUniqueIdList or VEQ.IsPlayerInCraglorn() then return end
+
+  local updated = false
+  for _, data in pairs(NIRNCRUX) do
+    if VEQ.PerUniqueIdList[data.key] then
+      VEQ.PerUniqueIdList[data.key] = nil
+      updated = true
+    end
+  end
+  if updated then VEQ.updatePerZoneDisplay() end
+end
+
 
 function VEQ.SlotRemoved(bagId, slotIndex, oldSlotData)
   if bagId ~= BAG_BACKPACK then return end 
@@ -3009,10 +3033,11 @@ end
 
 
 function VEQ.getSetLocation(setName, craftSkill)
-  for k,v in pairs(LibSets.setInfo) do
+  -- LibSets is optional
+  for k,v in pairs(LibSets and LibSets.setInfo or {}) do
       if setName == GetItemSetName(k) then
         local setId = k
-        local zoneIds = v.zoneIds
+        local zoneIds = ZO_ShallowTableCopy(v.zoneIds)
       local zoneNames = ""
       for kk,vv in pairs(zoneIds) do
           
@@ -3133,40 +3158,46 @@ function VEQ.CheckLeads()
           local rewardQuality = GetAntiquitySetQuality(setId)
           local rewardId = GetAntiquityRewardId(antiquityId)
           
+          if rewardName == "" then
+            rewardName = REWARDS_MANAGER:GetRewardContextualTypeString(rewardId)
+            rewardQuality = GetAntiquityQuality(antiquityId)
+          end
+          
+          local antiquityDifficulty = GetAntiquityDifficulty(antiquityId)
+          if rewardQuality < ANTIQUITY_DIFFICULTY_ADVANCED then
+            antiquityDifficulty = rewardQuality
+          end
+          
+          local antiquitycolor = GetAntiquityQualityColor(rewardQuality)
+          
+          local antiquityName = VEQ.KillTheRubbish(GetAntiquityName(antiquityId))
+          local zoneId = GetAntiquityZoneId(antiquityId)
+          local zoneName = VEQ.KillTheRubbish(GetZoneNameById(zoneId))
+          
+          
+          local icon = zo_iconFormatInheritColor("esoui/art/icons/mapkey/mapkey_antiquities.dds", 18, 18) 
+          VEQ.LeadsList[antiquityId] = VEQ.LeadsList[antiquityId] or {}
+          VEQ.LeadsList[antiquityId].zoneId = zoneId
+          local text = antiquitycolor:Colorize(string.format("%s %s", icon, antiquityName))
+          VEQ.LeadsList[antiquityId].text = text
+          -- for sets this is the set quality, for single antiquities their own
+          VEQ.LeadsList[antiquityId].quality = rewardQuality
           if rewardQuality > 2 then
               numHighQualityLeads = numHighQualityLeads + 1
           end
-          
-          if not (numHighQualityLeads > 0 and  rewardQuality < 3) then
-            if rewardName == "" then
-              rewardName = REWARDS_MANAGER:GetRewardContextualTypeString(rewardId)
-              rewardQuality = GetAntiquityQuality(antiquityId)
-            end
-            
-            local antiquityDifficulty = GetAntiquityDifficulty(antiquityId)
-            if rewardQuality < ANTIQUITY_DIFFICULTY_ADVANCED then
-              antiquityDifficulty = rewardQuality
-            end
-            
-            local antiquitycolor = GetAntiquityQualityColor(rewardQuality)
-            
-            local antiquityName = VEQ.KillTheRubbish(GetAntiquityName(antiquityId))
-            local zoneId = GetAntiquityZoneId(antiquityId)
-            local zoneName = VEQ.KillTheRubbish(GetZoneNameById(zoneId))
-            
-            
-            local icon = zo_iconFormatInheritColor("esoui/art/icons/mapkey/mapkey_antiquities.dds", 18, 18) 
-            VEQ.LeadsList[antiquityId] = VEQ.LeadsList[antiquityId] or {}
-            VEQ.LeadsList[antiquityId].zoneId = zoneId
-            local text = antiquitycolor:Colorize(string.format("%s %s", icon, antiquityName))
-            VEQ.LeadsList[antiquityId].text = text
-            numLeads = numLeads + 1
-          end
+          numLeads = numLeads + 1
         end
         antiquityId = GetNextAntiquityId(antiquityId)
     end
 
     
+  -- high quality leads hide all the others, whatever their order in the antiquity list
+  if numHighQualityLeads > 0 then
+      for id, lead in pairs(VEQ.LeadsList) do
+          if lead.quality < 3 then VEQ.LeadsList[id] = nil end
+      end
+  end
+
   VEQ.updatePerZoneDisplay()
   if numLeads == 0 and VEQ.SavedVars.GenerateFakeLeads then
      VEQ.GenerateFakeLead()
@@ -3216,6 +3247,7 @@ function VEQ.GenerateFakeLead()
       antiquityId = GetNextAntiquityId(antiquityId)
     end
     
+    if #fakeLeads == 0 then return end -- math.random(0) raises an error
     local randomFakeLead = fakeLeads[math.random(#fakeLeads)]
     
     -- create table if it doesn't exist
@@ -3330,6 +3362,8 @@ end
 
 function VEQ.CheckRidingSkillTimer()
 
+  local nextCheck -- used by RegisterForUpdate at the end, must be visible there
+
   if not IsPlayerActivated() then return end
  
   -- create table if it doesn't exist
@@ -3348,7 +3382,7 @@ function VEQ.CheckRidingSkillTimer()
      return
   else
   
-     local nextCheck,_ = GetTimeUntilCanBeTrained()
+     nextCheck = GetTimeUntilCanBeTrained()
   
      nextCheck = math.floor(nextCheck/2)
      if nextCheck ~= 0 and nextCheck < 1000 then nextCheck = 1000 end
@@ -3375,11 +3409,16 @@ function VEQ.CheckRidingSkillTimer()
    end
    end
   
+   -- training ready but not enough gold: look again in a minute, never every frame
+   if not nextCheck or nextCheck == 0 then nextCheck = 60000 end
+
    if VEQ.SavedVars.Stable then EVENT_MANAGER:RegisterForUpdate("CheckRidingSkillTimer", nextCheck, function() VEQ.CheckRidingSkillTimer() end) end
 end
 
 
 function VEQ.CheckDungeonRewardTimer()
+
+  local nextCheck -- used by RegisterForUpdate at the end, must be visible there
 
   if not IsPlayerActivated() then return end
  
@@ -3401,7 +3440,7 @@ function VEQ.CheckDungeonRewardTimer()
   else
   
      local remaining = GetLFGCooldownTimeRemainingSeconds(LFG_COOLDOWN_DUNGEON_REWARD_GRANTED)*1000 
-     local nextCheck = remaining
+     nextCheck = remaining
   
      nextCheck = math.floor(nextCheck/2)
      if nextCheck ~= 0 and nextCheck < 1000 then nextCheck = 1000 end
@@ -3426,6 +3465,8 @@ end
 
 function VEQ.CheckBattlegroundRewardTimer()
 
+  local nextCheck -- used by RegisterForUpdate at the end, must be visible there
+
      if not IsPlayerActivated() then return end
      
      -- create table if it doesn't exist
@@ -3442,7 +3483,7 @@ function VEQ.CheckBattlegroundRewardTimer()
   else
   
      local remaining = GetLFGCooldownTimeRemainingSeconds(LFG_COOLDOWN_BATTLEGROUND_REWARD_GRANTED)*1000 
-     local nextCheck = remaining
+     nextCheck = remaining
   
      nextCheck = math.floor(nextCheck/2)
      if nextCheck ~= 0 and nextCheck < 1000 then nextCheck = 1000 end
@@ -3466,6 +3507,8 @@ end
 
 function VEQ.CheckTributeRewardTimer()
 
+  local nextCheck -- used by RegisterForUpdate at the end, must be visible there
+
      if not IsPlayerActivated() then return end
      
      -- create table if it doesn't exist
@@ -3483,7 +3526,7 @@ function VEQ.CheckTributeRewardTimer()
   else
   
      local remaining = GetLFGCooldownTimeRemainingSeconds(LFG_COOLDOWN_TRIBUTE_REWARD_GRANTED)*1000 
-     local nextCheck = remaining
+     nextCheck = remaining
   
      nextCheck = math.floor(nextCheck/2)
      if nextCheck ~= 0 and nextCheck < 1000 then nextCheck = 1000 end
@@ -3571,6 +3614,7 @@ end
 function VEQ.formatThousand(v)
     local s = tostring(v)
     while true do  
+        local k
         s, k = string.gsub(s, "^(-?%d+)(%d%d%d)", '%1,%2')
         if (k == 0) then break end
     end
@@ -4426,6 +4470,7 @@ function VEQ.mapCompletion(zoneId, reset)
      
      local totalPOIs = 0
      for i = 1, numPOIsInZone do
+       local skip = false
        local x, y, poiPinType, icon, isShownInCurrentMap, linkedCollectibleIsLocked, isDiscovered, isNearby = GetPOIMapInfo(zoneIndex, i)
        local name = GetPOIInfo(zoneIndex, i)
        
@@ -4748,7 +4793,9 @@ function VEQ.AllianceWarQueue()
   end
   
   
-  local campaignID, isGroup = GetCampaignQueueEntry(campaignIndex) or -1, false
+  local campaignID, isGroup = GetCampaignQueueEntry(campaignIndex)
+  campaignID = campaignID or -1
+  isGroup = isGroup or false
   local campaignName = GetCampaignName(campaignID) or ""
   local secondsElapsed = GetSecondsInCampaignQueue(campaignID, isGroup) or -1
   local queuePosition = GetCampaignQueuePosition(campaignID, isGroup) or -1
@@ -6143,7 +6190,7 @@ function VEQ.CheckShadowySuppliers()
   else
        VEQ.ShadowySuppliersAvailable = false
          VEQ.CheckRepeatableLimit("sha")
-      local nextCheck = math.floor(GetTimeToShadowyConnectionsResetInSeconds()/2)
+      local nextCheck = math.floor(GetTimeToShadowyConnectionsResetInSeconds()*1000/2)
         if nextCheck ~= 0 and nextCheck < 1000 then nextCheck = 1000 end
         EVENT_MANAGER:RegisterForUpdate("CheckShadowySuppliers", nextCheck, function() VEQ.CheckShadowySuppliers() end)
   end

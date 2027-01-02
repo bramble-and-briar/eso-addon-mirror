@@ -1,10 +1,10 @@
-Tamriel Progress Map 2.9.0
+Tamriel Progress Map 3.0.0
 Developed with AI assistance. The author is responsible for design, maintenance and final in-game validation.
 Required dependency: LibAddonMenu-2.0 r43 or newer (install separately).
 https://www.esoui.com/downloads/info7-LibAddonMenu.html
 
 Author: Raccoonplayz
-PC addon for The Elder Scrolls Online; manifest API versions: 101050 and 101051.
+PC addon for The Elder Scrolls Online; manifest API versions: 101051 (Update 51) and 101052 (Update 52).
 Supported translations: English, German, French, Spanish and Russian.
 The language follows the ESO client automatically. English is the fallback.
 

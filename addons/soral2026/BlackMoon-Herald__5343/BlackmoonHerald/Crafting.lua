@@ -73,12 +73,14 @@ local function ShowOurs(station)
     if not station.window then station.Create() end
     station.window:SetHidden(false)
     station.Opened()
+    HUD.Look.Flare(station.window, 0.6)
     HUD.PlaceWritPanel()
 end
 
 local function ShowGames(station, recipes)
-    if HUD.IsPad() then return PadGame(station) end
+    if HUD.IsPad() then return PadGame(station.parent or station) end
     if station.window then station.window:SetHidden(true) end
+    station = station.parent or station
     open = nil
     ShowPanels()
     station.ToGame(recipes)
@@ -88,6 +90,7 @@ local function ShowGames(station, recipes)
         back:SetAnchor(BOTTOM, GuiRoot, BOTTOM, 0, -110)
         back:SetDrawTier(DT_HIGH)
         Kit.Button(back, back, "Button", "Our crafting window", 240, Guard(function() ShowOurs(back.station) end)):SetAnchor(CENTER, back, CENTER, 0, 0)
+        HUD.Look.Button(_G[NAME .. "BackButton"])
     end
     back.station = station
     back:SetHidden(false)
@@ -95,6 +98,10 @@ local function ShowGames(station, recipes)
 end
 
 local function Leave(station)
+    if open and open.parent == station then -- the second window of the same station
+        open.window:SetHidden(true)
+        HUD.PadFree(open.window)
+    end
     open = nil
     if station.window then station.window:SetHidden(true) end
     if back then back:SetHidden(true) end
@@ -117,15 +124,30 @@ local padScenes, padStation, gameWanted, padKeys = {}, nil, nil, nil
 local function PadScene(station) return "BlackmoonHeraldStation_" .. station.scene end
 local function LeaveStation(station) SCENE_MANAGER:Hide(HUD.IsPad() and PadScene(station) or station.scene) end
 
-function PadShow(station)
+function PadShow(station, choice)
     if not station.window then station.Create() end
     station.window:SetHidden(false)
-    station.Opened()
+    station.Opened(choice)
     local panel = HUD.WritPanel()
     -- On a wide screen the writ panel fits at the left of it, else ours moves aside.
     HUD.PadFit(station.window, zo_clamp(HUD.Page.WIDTH / 2 + 520 - GuiRoot:GetWidth() / 2, 0, zo_max((GuiRoot:GetWidth() - HUD.Page.WIDTH) / 2, 0)))
     HUD.PlaceWritPanel()
+    HUD.Look.Flare(station.window, 0.6)
     HUD.PadAttach({ station.window, panel }, function() LeaveStation(station) end)
+end
+-- A station with two windows of the same look (enchanting): the other one takes the place of this one.
+local function Swap(from, to, choice)
+    from.window:SetHidden(true)
+    ClearTooltip(ItemTooltip)
+    open = to
+    if HUD.IsPad() then
+        HUD.PadFree(from.window)
+        return PadShow(to, choice)
+    end
+    if not to.window then to.Create() end
+    to.window:SetHidden(false)
+    to.Opened(choice)
+    HUD.PlaceWritPanel()
 end
 function PadGame(station)
     gameWanted = station
@@ -253,6 +275,7 @@ local function AddList(window, fill, click, link, count, top)
         local item = row.item
         local alpha = item and item.chosen and 0.24 or row.over and 0.14 or 0.05
         row.back:SetColor(0.85, 0.65, 0.35, alpha)
+        HUD.Look.Shade(row)
     end
     function window.Draw()
         window.first = zo_clamp(window.first, 0, zo_max(#window.items - count, 0))
@@ -265,7 +288,21 @@ local function AddList(window, fill, click, link, count, top)
                 window.Shade(row)
             end
         end
-        window.count:SetText(#window.items > count and string.format("%d to %d of %d. %s", window.first + 1, zo_min(window.first + count, #window.items), #window.items, HUD.MoreHint()) or "")
+        window.Count()
+    end
+    -- With a controller the way from a long list down to the amount is long, so on the picked row left
+    -- and right change it. Both windows call this once they know whether an amount is asked for.
+    function window.Count()
+        local steps = false
+        for _, row in ipairs(window.rows) do
+            local on = HUD.IsPad() and #window.items > count and row.item ~= nil and row.item.chosen and not window.more:IsHidden()
+            row.padStep = on and function(way)
+                local button = way > 0 and window.more or window.less
+                button:GetHandler("OnMouseUp")(button, MOUSE_BUTTON_INDEX_LEFT, true)
+            end or nil
+            steps = steps or on
+        end
+        window.count:SetText(#window.items > count and string.format("%s%d to %d of %d. %s", steps and "Left and right change the amount. " or "", window.first + 1, zo_min(window.first + count, #window.items), #window.items, HUD.MoreHint()) or "")
     end
     -- A controller at the first or last row moves the list, as long as there is more.
     function window.padScroll(control, way)
@@ -322,11 +359,19 @@ local SETS = { BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK }
 Craft.BAGS = SETS
 function Craft.Where(bag) return bag == BAG_BACKPACK and "In your bag" or bag == BAG_WORN and "You wear it" or bag == BAG_VIRTUAL and "In the craft bag" or "In the bank" end
 
+-- The sound that comes with what is made. list: a list of recipes, else the sound itself.
+function Craft.Sound(list, sound)
+    local results = HUD.IsPad() and GAMEPAD_CRAFTING_RESULTS or CRAFTING_RESULTS
+    if list then sound = select(7, GetRecipeListInfo(list)) end
+    if results then results:SetTooltipAnimationSounds(sound and sound ~= "" and sound or SOUNDS.DEFAULT_RECIPE_CRAFTED) end
+end
+
 local ASK_FOR = 6 -- seconds in which the second click counts
 local TOP_COMMON, ROWS_COMMON = 226, 9
+local BELOW = TOP_COMMON + ROWS_COMMON * ROW + 24
 
 function Craft.Station(S)
-    STATIONS[S.key] = S
+    if not S.parent then STATIONS[S.key] = S end
     local window, picked, amount, message, picking, plan
     local ticked, askedAt, askedAbout = {}, -100, nil
     S.state = {}
@@ -367,6 +412,10 @@ function Craft.Station(S)
         end
         for i, line in ipairs(window.uses) do
             local use = uses[i]
+            if (#uses > 5) ~= (window.dense or false) then
+                line:ClearAnchors()
+                line:SetAnchor(TOPLEFT, window, TOPLEFT, X + 6, BELOW + 32 + (i - 1) * (#uses > 5 and 19 or 22))
+            end
             line:SetHidden(use == nil)
             if use then
                 local need = use[2] * amount
@@ -374,17 +423,20 @@ function Craft.Station(S)
                 Paint(line, use[3] >= need and NOTE or BAD)
             end
         end
+        window.dense = #uses > 5 -- six materials stand closer
         local counted = plan and most > 0 and not plan.single
         for _, part in ipairs({ window.less, window.amount, window.more, window.most }) do part:SetHidden(not counted) end
+        window.Count()
         window.amount:SetText(tostring(amount))
-        window.result:SetText(plan and plan.title or HUD.Words(picking and (picking.many and "Tick all that you want. Click the choice above to go back." or "Click what you want.") or #window.items > 0 and not message and (many and S.manyHint or S.hint) or ""))
+        window.result:SetText(plan and plan.title or HUD.Words(picking and (picking.many and "Tick all that you want. Click the choice above to go back." or "Click what you want.") or #window.items > 0 and not message and (many and S.manyHint or S.Hint and S.Hint(window.chosen) or S.hint) or ""))
         Paint(window.result, plan and plan.colour or plan and WHITE or NOTE)
         window.go:SetHidden(not (plan and most > 0))
         if plan and most > 0 then
             local cost = plan.cost and plan.cost(amount) or 0
             window.go.label:SetText(busy and "Working" or plan.ask and Asked() and plan.ask or string.format(plan.verb or "Make %d", amount) .. (cost > 0 and string.format(" for %d gold", cost) or ""))
         end
-        local note = message or plan and plan.why and { plan.why, plan.whyColour or most > 0 and GOOD or BAD }
+        local caution = many and many.caution and many.caution(window.items) -- what of worth is ticked
+        local note = caution and (Asked() or not message) and { caution, GOLD } or message or plan and plan.why and { plan.why, plan.whyColour or most > 0 and GOOD or BAD }
         window.message:SetHidden(not note)
         if note then
             window.message:SetText(note[1])
@@ -394,9 +446,11 @@ function Craft.Station(S)
         if many then for _, item in ipairs(window.items) do if item.chosen then kinds, pieces = kinds + 1, pieces + (item.count or 1) end end end
         local destroys = many and many.run
         window.apart:SetHidden(not destroys or pieces == 0)
-        window.all:SetHidden(not destroys or #window.items == 0)
+        window.all:SetHidden(not (many and many.all) or #window.items == 0)
+        window.every:SetHidden(not (many and many.every) or #window.items == 0)
+        if many and many.every then window.every.label:SetText(many.every) end
+        if many and many.all then window.all.label:SetText(kinds > 0 and "Untick all" or many.all) end
         if destroys then
-            window.all.label:SetText(kinds > 0 and "Untick all" or many.all)
             window.apart.label:SetText(busy and "Working" or string.format(Asked() and many.ask or many.take, pieces))
         end
     end
@@ -479,7 +533,7 @@ function Craft.Station(S)
             for _, other in ipairs(window.items) do if other.chosen then on = on + 1 end end
             if not item.chosen and most and on >= most then return end
             ticked[item.key] = not item.chosen or nil
-            amount = 1
+            amount = item.first or 1
         else
             picked, amount = item, item.first or type(item.writ) == "number" and item.writ or 1
         end
@@ -496,6 +550,7 @@ function Craft.Station(S)
         askedAbout = about
         if plan.ask and not AskAgain() then return S.DrawBelow() end
         message, S.making = nil, plan.done or string.format("Made: %d x %s", amount * (plan.each or 1), plan.name or plan.title)
+        HUD.craftGives = not plan.keeps
         plan.run(amount)
         zo_callLater(Guard(function() Refresh() end), 200)
     end
@@ -519,7 +574,8 @@ function Craft.Station(S)
             end
         end
         if sent > 0 then
-            S.making = string.format("Taken apart: %d.%s", sent, left > 0 and string.format(HUD.Words(" %d more did not fit, click again for them."), left) or "")
+            S.making = string.format("Deconstructed: %d.%s", sent, left > 0 and string.format(HUD.Words(" %d more did not fit, click again for them."), left) or "")
+            HUD.craftGives = true
             SendDeconstructMessage()
         end
         zo_callLater(Guard(function() Refresh() end), 200)
@@ -529,7 +585,7 @@ function Craft.Station(S)
         Kit = HUD.Kit
         X, W = Kit.RIGHT_X + 6, Kit.RIGHT_W - 6
         amount = 1
-        window = Kit.Window(NAME .. S.title, S.title, "Point at a row for the whole description. Drag the window by an empty place.", HEIGHT, not S.away)
+        window = Kit.Window(NAME .. (S.control or S.title), S.title, "Point at a row for the whole description. Drag the window by an empty place.", HEIGHT, not S.away)
         S.window = window
         window.padBack = function() return S.PadBack() end
         window.padLeave = S.game -- these lead to the game's window, so only a choice of its own opens them
@@ -596,13 +652,13 @@ function Craft.Station(S)
                 Refresh()
             end))
         end
-        window.empty = Text(window, "Empty", BODY, X, TOP_COMMON + 60, W, 60, TEXT_ALIGN_CENTER, NOTE)
+        window.empty = Text(window, "Empty", BODY, X + 40, TOP_COMMON + 60, W - 80, 100, TEXT_ALIGN_CENTER, NOTE)
 
-        local y = TOP_COMMON + ROWS_COMMON * ROW + 24
+        local y = BELOW
         Kit.Flat(window, window, "UseLine", W, 1, { 0.55, 0.4, 0.2, 0.9 }, 3):SetAnchor(TOPLEFT, window, TOPLEFT, X, y)
         window.result = Text(window, "Result", BODY, X + 6, y + 6, W - 12, 24, nil, WHITE)
         window.uses = {}
-        for i = 1, 5 do window.uses[i] = Text(window, "Use" .. i, BODY, X + 6, y + 32 + (i - 1) * 22, W - 350, 22, nil, NOTE) end
+        for i = 1, 6 do window.uses[i] = Text(window, "Use" .. i, BODY, X + 6, y + 32 + (i - 1) * 22, W - 350, 22, nil, NOTE) end
         local function Amount(change)
             return function()
                 amount = change == 0 and zo_max(plan and plan.most or 1, 1) or zo_max(amount + change, 1)
@@ -617,7 +673,7 @@ function Craft.Station(S)
         window.message = Text(window, "Message", BODY, X + 6, HEIGHT - 104, W - 12, 24, nil, GOOD)
         window.go = Kit.Button(window, window, "Make", "Make 1", 290, Guard(Run))
         window.go:SetAnchor(TOPLEFT, window, TOPLEFT, X + W - 330, y + 76)
-        window.apart = Kit.Button(window, window, "Apart", "Take apart", 290, Guard(RunMany))
+        window.apart = Kit.Button(window, window, "Apart", "Deconstruct", 290, Guard(RunMany))
         window.apart:SetAnchor(TOPLEFT, window, TOPLEFT, X + W - 330, y + 76)
         window.all = Kit.Button(window, window, "All", "Tick all", 220, Guard(function()
             local on = next(ticked) == nil
@@ -626,11 +682,19 @@ function Craft.Station(S)
             Refresh()
         end))
         window.all:SetAnchor(TOPLEFT, window, TOPLEFT, X + 6, y + 76)
+        window.every = Kit.Button(window, window, "Every", "Tick everything", 220, Guard(function()
+            ticked, askedAt, message = {}, -100, nil
+            for _, item in ipairs(window.items) do ticked[item.key] = true end -- what the list shows now
+            Refresh()
+        end))
+        window.every:SetAnchor(TOPLEFT, window, TOPLEFT, X + 236, y + 76)
 
         -- away: a window to plan with, that opens anywhere
-        if not S.away then Kit.Button(window, window, "Game", "The game's window", 220, Guard(function() ShowGames(S) end)):SetAnchor(BOTTOMLEFT, window, BOTTOMLEFT, 30, -20) end
+        if not S.away then Kit.Button(window, window, "Game", "The game's window", 220, Guard(function() ShowGames(S, S.gamePage and S.gamePage[window.chosen]) end)):SetAnchor(BOTTOMLEFT, window, BOTTOMLEFT, 30, -20) end
         Kit.Button(window, window, "Close", S.away and "Close" or "Leave", 150, function() if S.away then HUD.HideWindow(window) else LeaveStation(S) end end):SetAnchor(BOTTOMRIGHT, window, BOTTOMRIGHT, -48, -20)
+        if not S.away then HUD.AddCross(window, function() LeaveStation(S) end) end -- the other kind has one already
         Kit.AddChoices(window, S.choices, Guard(function(number)
+            if S.Elsewhere and S.Elsewhere(number) then return end
             local before = S.last or 1
             message, picked, picking, window.first, ticked, askedAt, amount = nil, nil, nil, 0, {}, -100, 1
             if S.game[number] then
@@ -640,6 +704,7 @@ function Craft.Station(S)
             S.last = number
             Refresh()
         end))
+        HUD.Look.Station(window, TOP_COMMON, BELOW)
     end
 
     function S.PadBack()
@@ -720,14 +785,15 @@ local GLYPHS = {
         { 45874, 45846, ADD }, { 45875, 45846, TAKE }, { 45872, 45849, ADD }, { 45873, 45849, TAKE }, { 45885, 45847, TAKE }, { 45886, 45848, TAKE },
         { 26849, 45838, TAKE }, { 5364, 45839, TAKE }, { 43570, 45840, TAKE }, { 26586, 45837, TAKE }, { 26847, 45841, TAKE } },
 }
-local CHOICES = { "For armor", "For weapons", "For jewelry", "Favorites", "Take apart", "Furnishings" }
+local CHOICES = { "For armor", "For weapons", "For jewelry", "Favorites", "Deconstruct", "Furnishings" }
 local FAVOURITES, APART, FURNISHINGS = 4, 5, 6
 
 local S = { key = "enchanting", scene = "enchanting", name = "enchanting", craft = CRAFTING_TYPE_ENCHANTING,
-    about = "Glyphs by what they do, with what your runes allow. Taking glyphs apart too.",
+    about = "Glyphs by what they do, with what your runes allow. Deconstructing glyphs too.",
     taken = "Waits: CraftStore replaces this station. Switch off its enchanting window, or CraftStore, to see ours." }
 STATIONS.enchanting = S
 local window, runes, wanted, picked, amount, message
+local F -- the furnishings, at the end
 local ticked, askedAt = {}, -100 -- glyphs to take apart
 
 function S.Taken()
@@ -737,11 +803,26 @@ function S.Taken()
     return not options or options.userune ~= false
 end
 
-function S.ToOurs()
-    if ENCHANTING.enchantingMode ~= ENCHANTING_MODE_CREATION then ZO_MenuBar_SelectDescriptor(ENCHANTING.modeBar, ENCHANTING_MODE_CREATION) end
+-- The game's page behind ours stands on what we do: on "Creation" the game lets the runes speak,
+-- and a glyph that is deconstructed there has none, which ends in an error of the game.
+local function Page(mode)
+    if ENCHANTING.enchantingMode ~= mode then ZO_MenuBar_SelectDescriptor(ENCHANTING.modeBar, mode) end
     ENCHANTING:ClearSelections()
     KEYBIND_STRIP:RemoveKeybindButtonGroup(ENCHANTING.keybindStripDescriptor)
     for _, part in ipairs({ "ModeMenu", "Inventory", "RuneSlotContainer", "ExtractionSlotContainer", "Tooltip" }) do ENCHANTING.control:GetNamedChild(part):SetHidden(true) end
+end
+function S.ToOurs() Page(ENCHANTING_MODE_CREATION) end
+
+-- The voices of the runes: the game's page notes them before it makes a glyph, so whoever makes one
+-- without that page has to do the same.
+function HUD.MakeGlyph(...)
+    local page, at = ZO_Enchanting_GetVisibleEnchanting(), { ... }
+    if page then
+        page.potencySound, page.potencyLength = GetRunestoneSoundInfo(at[1], at[2])
+        page.essenceSound, page.essenceLength = GetRunestoneSoundInfo(at[3], at[4])
+        page.aspectSound, page.aspectLength = GetRunestoneSoundInfo(at[5], at[6])
+    end
+    CraftEnchantingItem(...)
 end
 
 function S.ToGame(recipes)
@@ -808,6 +889,7 @@ local function DrawCraft()
     local show = picked and window.chosen ~= APART
     for i, line in ipairs(window.uses) do line:SetHidden(not show) end
     for _, part in ipairs({ window.less, window.amount, window.more, window.most }) do part:SetHidden(not show) end
+    window.Count()
     window.go:SetHidden(true)
     window.message:SetHidden(message == nil)
     if message then
@@ -846,7 +928,7 @@ local function DrawApart()
     for _, item in ipairs(window.items) do rest = rest or not item.chosen and not item.writ end
     window.all.label:SetText(rest and "Tick all" or "Untick all")
     window.apart.label:SetText(ZO_CraftingUtils_IsPerformingCraftProcess() and "Working"
-        or GetGameTimeSeconds() - askedAt < 6 and string.format("Really destroy %d?", pieces) or string.format("Take %d apart", pieces))
+        or GetGameTimeSeconds() - askedAt < 6 and string.format("Really deconstruct %d?", pieces) or string.format("Deconstruct %d", pieces))
 end
 
 local function List()
@@ -961,7 +1043,8 @@ local function Make()
     if most < amount then return Refresh() end
     message = nil
     S.making = { Clean(GetItemLinkName(GlyphLink(picked[1], window.step, window.quality))), amount }
-    CraftEnchantingItem(at[1], at[2], at[3], at[4], at[5], at[6], amount)
+    if not HUD.IsPad() then Page(ENCHANTING_MODE_CREATION) end
+    HUD.MakeGlyph(at[1], at[2], at[3], at[4], at[5], at[6], amount)
     zo_callLater(Guard(function() Refresh() end), 200)
 end
 
@@ -989,6 +1072,7 @@ local function TakeApart()
     end
     if sent > 0 then
         S.making = { left > 0 and string.format(HUD.Words("%d glyphs. %d more did not fit, click again for them"), sent, left) or sent == 1 and "1 glyph" or sent .. " glyphs", nil }
+        if not HUD.IsPad() then Page(ENCHANTING_MODE_EXTRACTION) end
         SendDeconstructMessage()
     end
     zo_callLater(Guard(function() Refresh() end), 200)
@@ -1001,7 +1085,6 @@ function S.Create()
     S.window = window
     window:SetHandler("OnMoveStop", function() HUD.sv.craftPos = { window:GetLeft(), window:GetTop() } end)
     window.step, window.quality, amount = 1, 1, 1
-    window.padLeave = { [FURNISHINGS] = true }
     window.heading = Text(window, "Heading", BIG, X, 100, 260, 32, nil, WHITE)
 
     -- Search
@@ -1081,7 +1164,7 @@ function S.Create()
     window.message = Text(window, "Message", BODY, X + 6, HEIGHT - 84, W - 300, 24, nil, GOOD)
     window.go = Kit.Button(window, window, "Make", "Make 1", 260, Guard(Make))
     window.go:SetAnchor(TOPLEFT, window, TOPLEFT, X + W - 300, y + 78)
-    window.apart = Kit.Button(window, window, "Apart", "Take apart", 260, Guard(TakeApart))
+    window.apart = Kit.Button(window, window, "Apart", "Deconstruct", 260, Guard(TakeApart))
     window.apart:SetAnchor(TOPLEFT, window, TOPLEFT, X + W - 300, y + 78)
     window.all = Kit.Button(window, window, "All", "Tick all", 180, Guard(function()
         local on = false
@@ -1094,22 +1177,25 @@ function S.Create()
 
     Kit.Button(window, window, "Game", "The game's window", 220, Guard(function() ShowGames(S) end)):SetAnchor(BOTTOMLEFT, window, BOTTOMLEFT, 30, -20)
     Kit.Button(window, window, "Close", "Leave", 150, function() LeaveStation(S) end):SetAnchor(BOTTOMRIGHT, window, BOTTOMRIGHT, -48, -20)
+    HUD.AddCross(window, function() LeaveStation(S) end)
     Kit.AddChoices(window, CHOICES, Guard(function(number)
         if number == FURNISHINGS then
             window.chosen = 1
-            return ShowGames(S, true)
+            return Swap(S, F, FURNISHINGS)
         end
         message, picked, window.first = nil, nil, 0
         window.heading:SetText(CHOICES[number])
         Refresh()
     end))
+    HUD.Look.Station(window, LIST_Y, LIST_Y + ROWS * ROW + 26)
 end
 
 -- Opens with the best level you can make and use, or with what a writ asks for.
-function S.Opened()
+function S.Opened(given)
     message, picked, ticked, S.making = nil, nil, {}, nil
     if window.search:GetText() ~= "" then window.search:SetText("") end
     PlaceWindow(window)
+    if given then return window.Choose(given) end -- back from the furnishings: level and quality stay
     CountRunes()
     local level, champion, rank = GetUnitLevel("player"), GetUnitEffectiveChampionPoints("player"), GetNonCombatBonus(NON_COMBAT_BONUS_ENCHANTING_LEVEL)
     window.step = 1
@@ -1136,7 +1222,7 @@ end
 
 function S.Done()
     if S.making then
-        message = { S.making[2] and string.format("Made: %d x %s", S.making[2], S.making[1]) or "Taken apart: " .. S.making[1], GOOD }
+        message = { S.making[2] and string.format("Made: %d x %s", S.making[2], S.making[1]) or "Deconstructed: " .. S.making[1], GOOD }
         S.making = nil
     end
     amount = 1
@@ -1148,12 +1234,36 @@ function S.Failed(why)
     Refresh()
 end
 S.Refresh = Refresh
+
+-- The furnishings have the list of the other stations, so they are a window of their own that looks
+-- like this one and takes its place.
+F = { key = "enchantingFurnishings", parent = S, scene = S.scene, name = S.name, title = "Enchanting", control = "EnchantingFurnishings", craft = S.craft, choices = CHOICES, game = {} }
+Craft.Station(F)
+Craft.EnchantingFurnishings = F -- its page comes from Furnish.lua
+function F.Start() return FURNISHINGS end
+function F.Elsewhere(number)
+    if number == FURNISHINGS then return false end
+    Swap(F, S, number)
+    return true
+end
+-- On "Creation" the game's page would let the runes speak, and a furnishing has none.
+function F.BeforeFurnish() if not HUD.IsPad() then Page(ENCHANTING_MODE_EXTRACTION) end end
 end
 
 -- Start ----------------------------------------------------------------------------------------------
 
 function HUD.InitCrafting()
     HUD.sv.craftError = nil
+    -- Improving and research give no goods. The game knows that only from the page that is open in its
+    -- own window, and would say that nothing could be extracted.
+    CALLBACK_MANAGER:RegisterCallback("CraftingAnimationsStarted", Guard(function()
+        if HUD.craftGives == nil then return end
+        local results = HUD.IsPad() and GAMEPAD_CRAFTING_RESULTS or CRAFTING_RESULTS
+        if results then results.craftingProcessProducesItems = HUD.craftGives end
+        HUD.craftGives = nil
+    end))
+    -- The runes speak for some seconds: until then the station is busy.
+    CALLBACK_MANAGER:RegisterCallback("CraftingAnimationsStopped", Guard(function() if open then open.Refresh() end end))
     InitPadStations()
     for _, S in pairs(STATIONS) do
         local scene = S.scene == "enchanting" and ENCHANTING_SCENE or S.scene == "provisioner" and PROVISIONER_SCENE or S.scene == "alchemy" and ALCHEMY_SCENE or S.scene == "smithing" and SMITHING_SCENE
@@ -1166,7 +1276,7 @@ function HUD.InitCrafting()
                         S.ToOurs()
                         HidePanels()
                     end
-                elseif state == SCENE_HIDDEN and (open == S or back and back.station == S) then
+                elseif state == SCENE_HIDDEN and (open == S or open and open.parent == S or back and back.station == S) then
                     Leave(S)
                 end
             end))
@@ -1182,8 +1292,134 @@ function HUD.InitCrafting()
             end))
         end
     end
-    EM:RegisterForEvent(NAME, EVENT_CRAFT_COMPLETED, function() if open then zo_callLater(Guard(function() if open then open.Done() end end), 400) end end)
+    EM:RegisterForEvent(NAME, EVENT_CRAFT_COMPLETED, function() if open then zo_callLater(Guard(function() if open then open.Done() HUD.Look.Flare(open.window, 1) end end), 400) end end)
     EM:RegisterForEvent(NAME, EVENT_CRAFT_FAILED, Guard(function(_, why) if open then open.Failed(why) end end))
-    EM:RegisterForEvent(NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, Later("Slots", 300))
-    EM:RegisterForEvent(NAME, EVENT_SMITHING_TRAIT_RESEARCH_STARTED, function() if open then zo_callLater(Guard(function() if open then open.Done() end end), 300) end end)
+    HUD.HearBags(NAME, Later("Slots", 300), BAG_BACKPACK, BAG_VIRTUAL, BAG_BANK, BAG_SUBSCRIBER_BANK, BAG_WORN) -- all that a station uses
+    EM:RegisterForEvent(NAME, EVENT_SMITHING_TRAIT_RESEARCH_STARTED, function() if open then zo_callLater(Guard(function() if open then open.Done() HUD.Look.Flare(open.window, 1) end end), 300) end end)
+end
+
+-- The page "Furnishings" of every station -------------------------------------------------------------
+-- The plans that this character knows, what each one takes and how many can be made. It stands in this
+-- file and not in one of its own, so that /reloadui is enough to get it.
+do
+-- What the game calls the plans of a craft.
+local PLANS = { [CRAFTING_TYPE_BLACKSMITHING] = "Diagrams", [CRAFTING_TYPE_CLOTHIER] = "Patterns", [CRAFTING_TYPE_ENCHANTING] = "Praxis", [CRAFTING_TYPE_ALCHEMY] = "Formulae",
+    [CRAFTING_TYPE_PROVISIONING] = "Designs", [CRAFTING_TYPE_WOODWORKING] = "Blueprints", [CRAFTING_TYPE_JEWELRYCRAFTING] = "Sketches" }
+local known = {} -- a plan by its place in the game's list: what never changes about it
+
+-- The skills that a plan still needs, or nil.
+local function Lacks(p)
+    local list = {}
+    for i = 1, GetNumRecipeTradeskillRequirements(p.list, p.index) do
+        local craft, level = GetRecipeTradeskillRequirement(p.list, p.index, i)
+        if GetNonCombatBonus(GetNonCombatBonusLevelTypeForTradeskillType(craft)) < level then
+            list[#list + 1] = Craft.Clean(GetAbilityName(GetTradeskillLevelPassiveAbilityId(craft))) .. " " .. level
+        end
+    end
+    return #list > 0 and "Needs " .. table.concat(list, ", ") or nil
+end
+
+-- Puts the page into the window of a station, as the choice with that number. game: what opens the
+-- same page in the game's window.
+function Craft.Furnish(S, PAGE, game)
+    local plans, state, old = {}, S.state, {}
+    for _, name in ipairs({ "Read", "Options", "List", "Empty", "Plan", "Hint" }) do old[name] = S[name] or function() end end
+    S.gamePage = S.gamePage or {}
+    S.gamePage[PAGE] = game
+
+    function S.Read(choice)
+        if choice ~= PAGE then return old.Read(choice) end
+        plans = {}
+        for list = 1, GetNumRecipeLists() do
+            local index = GetNextKnownRecipeForCraftingStation(list, S.craft, nil)
+            while index do
+                local key = list * 10000 + index
+                local p = known[key]
+                if not p then
+                    local _, name, parts, _, _, kind = GetRecipeInfo(list, index)
+                    local link = GetRecipeResultItemLink(list, index, LINK_STYLE_DEFAULT)
+                    p = { key = "plan" .. key, list = list, index = index, parts = parts, furniture = kind == PROVISIONER_SPECIAL_INGREDIENT_TYPE_FURNISHING, name = Craft.Clean(name), link = link,
+                        icon = GetItemLinkIcon(link), colour = Craft.Quality(GetItemLinkDisplayQuality(link)), about = Craft.Clean((GetRecipeListInfo(list))) }
+                    known[key] = p
+                end
+                if p.furniture then plans[#plans + 1] = p end
+                index = GetNextKnownRecipeForCraftingStation(list, S.craft, index)
+            end
+        end
+    end
+
+    function S.Options(choice)
+        if choice ~= PAGE then return old.Options(choice) or {} end
+        local values, seen = { { key = "", name = "All kinds", right = #plans .. " known" } }, {}
+        for _, p in ipairs(plans) do
+            local v = seen[p.about]
+            if not v then
+                v = { key = p.about, name = p.about, value = p.about, many = 0 }
+                seen[p.about], values[#values + 1] = v, v
+            end
+            v.many = v.many + 1
+            v.right = v.many .. " known"
+        end
+        if #values < 3 then return {} end -- one kind is no choice
+        return { { name = "Kind", text = function() return state.furnish or "All kinds" end, values = function() return values end,
+            get = function() return state.furnish end, set = function(value) state.furnish = value end } }
+    end
+
+    function S.List(choice)
+        if choice ~= PAGE then return old.List(choice) end
+        local there
+        for _, p in ipairs(plans) do there = there or p.about == state.furnish end
+        if not there then state.furnish = nil end
+        local items = {}
+        for _, p in ipairs(plans) do
+            if (not state.furnish or p.about == state.furnish) and S.Matches(p.name, p.about) then
+                p.lacks, p.most, p.why = Lacks(p), 0, nil
+                if not p.lacks then p.most, p.why = GetMaxIterationsPossibleForRecipe(p.list, p.index) end
+                p.grey = p.most < 1
+                p.right = p.most > 0 and p.most .. " possible" or "Not possible"
+                p.below = p.lacks or ""
+                if p.most < 1 and not p.lacks then
+                    local short = false
+                    for i = 1, p.parts do short = short or GetCurrentRecipeIngredientCount(p.list, p.index, i) < GetRecipeIngredientRequiredQuantity(p.list, p.index, i) end
+                    p.below = short and "Materials missing" or Craft.Reason(p.why)
+                end
+                p.sort = p.most > 0 and 1 or p.lacks and 3 or 2
+                items[#items + 1] = p
+            end
+        end
+        table.sort(items, function(a, b)
+            if a.sort ~= b.sort then return a.sort < b.sort end
+            if a.name ~= b.name then return a.name < b.name end
+            return a.key < b.key
+        end)
+        return items
+    end
+
+    function S.Hint(choice)
+        if choice ~= PAGE then return old.Hint(choice) end
+        return "Click a furnishing to see what it takes."
+    end
+
+    function S.Empty(choice)
+        if choice ~= PAGE then return old.Empty(choice) end
+        return string.format("This character knows no furnishing plans for this station yet. Here they are called %s. They turn up in drawers, desks and other furniture you search, and guild traders sell them. Use one in your bag to learn it.", PLANS[S.craft])
+    end
+
+    function S.Plan(p, amount)
+        if S.window.chosen ~= PAGE then return old.Plan(p, amount) end
+        local uses = {}
+        for i = 1, p.parts do
+            local name = GetRecipeIngredientItemInfo(p.list, p.index, i)
+            uses[#uses + 1] = { Craft.Clean(name), GetRecipeIngredientRequiredQuantity(p.list, p.index, i), GetCurrentRecipeIngredientCount(p.list, p.index, i) }
+        end
+        return { title = p.name, name = p.name, uses = uses, most = p.most, why = p.lacks or p.most < 1 and Craft.Reason(p.why) or nil,
+            cost = function(n) return GetCostToCraftProvisionerItem(p.list, p.index, n) end,
+            run = function(n)
+                if S.BeforeFurnish then S.BeforeFurnish() end
+                Craft.Sound(p.list)
+                CraftProvisionerItem(p.list, p.index, n)
+            end }
+    end
+end
+Craft.Furnish(Craft.EnchantingFurnishings, 6, true)
 end

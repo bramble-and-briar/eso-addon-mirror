@@ -226,13 +226,16 @@ local function DoChampion()
         result = Send(false)
     end
     if result == CHAMPION_PURCHASE_SUCCESS then
-        -- On to the next step as soon as the game answers (2 s at most)
+        -- The load goes on at once; I.Settled waits for the game's answer (2 s at most)
         local j, moved = I.job, false
+        j.cpOpen = true
         local function Go()
             if moved or I.job ~= j then return end
             moved = true
             Unlisten(EVENT_CHAMPION_PURCHASE_RESULT)
-            I.Next()
+            local go = j.cpThen
+            j.cpOpen, j.cpThen = nil, nil
+            if go then go() end
         end
         Listen(EVENT_CHAMPION_PURCHASE_RESULT, function() Go() end)
         SendChampionPurchaseRequest()
@@ -240,8 +243,8 @@ local function DoChampion()
         Later(Go, 2000)
     else
         Note(zo_strformat(GetString(SI_FURYSARMORY_CHAMPION_BAR_NOT_CHANGED_2), tostring(ResultText("SI_CHAMPIONPURCHASERESULT", result))))
-        I.Next()
     end
+    I.Next()
 end
 
 I.DoChampion = DoChampion

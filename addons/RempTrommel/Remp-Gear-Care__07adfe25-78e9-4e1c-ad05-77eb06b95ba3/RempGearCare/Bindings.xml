@@ -1,0 +1,45 @@
+<Bindings>
+    <Layer name="RempGearCareInputLayer" allowFallthrough="false">
+        <Category>
+            <Action name="REMP_GEAR_CARE_INPUT_UP" hideAction="true" rebindable="false" inheritsBindFrom="UI_SHORTCUT_INPUT_UP">
+                <Down>return RempGearCare:LayerUp(false)</Down>
+                <Up>return RempGearCare:LayerUp(true)</Up>
+            </Action>
+            <AllowAction name="UI_SHORTCUT_PRIMARY"/>
+            <AllowAction name="UI_SHORTCUT_TERTIARY"/>
+            <AllowAction name="UI_SHORTCUT_SECONDARY"/>
+            <Action name="REMP_GEAR_CARE_INPUT_DOWN" hideAction="true" rebindable="false" inheritsBindFrom="UI_SHORTCUT_INPUT_DOWN">
+                <Down>return RempGearCare:LayerDown(false)</Down>
+                <Up>return RempGearCare:LayerDown(true)</Up>
+            </Action>
+            <AllowAction name="UI_SHORTCUT_QUATERNARY"/>
+            <AllowAction name="UI_SHORTCUT_QUINARY"/>
+            <AllowAction name="UI_SHORTCUT_NEGATIVE"/>
+            <AllowAction name="UI_SHORTCUT_HELP"/>
+            <AllowAction name="UI_SHORTCUT_EXIT"/>
+            <AllowAction name="UI_SHORTCUT_INPUT_LEFT"/>
+            <AllowAction name="UI_SHORTCUT_INPUT_RIGHT"/>
+            <AllowAction name="UI_SHORTCUT_LEFT_STICK"/>
+            <AllowAction name="UI_SHORTCUT_RIGHT_STICK"/>
+            <AllowAction name="UI_SHORTCUT_LEFT_STICK_UP"/>
+            <AllowAction name="UI_SHORTCUT_LEFT_STICK_DOWN"/>
+            <AllowAction name="UI_SHORTCUT_LEFT_STICK_LEFT"/>
+            <AllowAction name="UI_SHORTCUT_LEFT_STICK_RIGHT"/>
+            <AllowAction name="UI_SHORTCUT_RIGHT_STICK_UP"/>
+            <AllowAction name="UI_SHORTCUT_RIGHT_STICK_DOWN"/>
+            <AllowAction name="UI_SHORTCUT_RIGHT_STICK_LEFT"/>
+            <AllowAction name="UI_SHORTCUT_RIGHT_STICK_RIGHT"/>
+            <AllowAction name="UI_SHORTCUT_LEFT_SHOULDER"/>
+            <AllowAction name="UI_SHORTCUT_RIGHT_SHOULDER"/>
+            <AllowAction name="UI_SHORTCUT_LEFT_TRIGGER"/>
+            <AllowAction name="UI_SHORTCUT_RIGHT_TRIGGER"/>
+            <AllowAction name="GAMEPAD_UI_EXIT"/>
+            <AllowAction name="TOGGLE_GAME_CAMERA_UI_MODE"/>
+            <AllowAction name="TOGGLE_SYSTEM"/>
+            <AllowAction name="TOGGLE_HUD_UI"/>
+            <AllowAction name="TAKE_SCREENSHOT"/>
+            <AllowAction name="CLEAR_ACTIVE_NARRATION"/>
+            <AllowAction name="TOGGLE_GAMEPAD_MODE"/>
+        </Category>
+    </Layer>
+</Bindings>

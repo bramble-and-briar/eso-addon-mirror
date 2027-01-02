@@ -95,6 +95,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [eso Report](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/eso-Report__52e26019-7e65-4ad8-9af6-bfdf51ef2bce) | codeWarrior82 | Console | — |
 | [ESO Thief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Zakaylis/ESO-Thief__3270) | Zakaylis | PC / Mac | 01 |
 | [ESO Toolbox](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Smaxx/ESO-Toolbox__176) | Smaxx | PC / Mac | 3.1 |
+| [ESO Trade Knowledge](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ashivon/ESO-Trade-Knowledge__5351) | Ashivon | PC / Mac | 0.3.0 (beta) |
 | [ESO Treasure Box](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Phinix/ESO-Treasure-Box__3178) | Phinix | PC / Mac | 1.08 |
 | [ESO-Database.com Export AddOn](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Keldor/ESO-Database.com-Export-AddOn__916) | Keldor | PC / Mac | 4.6.18 |
 | [ESO-Database.com Game Data Export AddOn](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Keldor/ESO-Database.com-Game-Data-Export-AddOn__2687) | Keldor | PC / Mac | 1.0.24 |

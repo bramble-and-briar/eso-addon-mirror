@@ -30,38 +30,55 @@ function R.Snapshot()
     return snap
 end
 
--- The 6 lines. Each: { key, ok = true, false or nil (does not apply), text }
+-- The lines. Each: { key, ok = true, false or nil (does not apply), text = the whole sentence, name, you, aim = the
+-- same as a row of the Fights tab }
 function R.Lines(rec)
     local lines = {}
-    local function Add(key, ok, text) lines[#lines + 1] = { key = key, ok = ok, text = text } end
+    local function Say(id, ...) return string.format(GetString(id), ...) end
+    local function Secs(text) return Say(SI_LIBFURY_SECONDS_SHORT, text) end
+    local function Add(key, ok, text, name, you, aim)
+        lines[#lines + 1] = { key = key, ok = ok, text = text, name = GetString(name), you = you, aim = aim }
+    end
     if not rec.heavyBuild then
         Add("light", rec.casts > 0 and rec.misses <= rec.casts * (1 - AIM.light),
-            string.format(GetString(SI_FURYSDPSTOOLSET_LINE_LIGHT), rec.misses, rec.casts, Sec(rec.weave)))
+            Say(SI_FURYSDPSTOOLSET_LINE_LIGHT, rec.misses, rec.casts, Sec(rec.weave)),
+            SI_LIBFURY_LIGHT_ATTACKS, Pct(rec.casts > 0 and 1 - rec.misses / rec.casts or 0), Pct(AIM.light))
     end
-    Add("casting", Meets(rec.casting, AIM.casting),
-        string.format(GetString(SI_FURYSDPSTOOLSET_LINE_CASTING), Pct(rec.casting), Sec(rec.longGap)))
+    Add("casting", Meets(rec.casting, AIM.casting), Say(SI_FURYSDPSTOOLSET_LINE_CASTING, Pct(rec.casting), Sec(rec.longGap)),
+        SI_LIBFURY_TIME_CASTING, Pct(rec.casting), Pct(AIM.casting))
     if #rec.keep > 0 then
         local good = 0
         for _, k in ipairs(rec.keep) do
             if k.pct >= AIM.keep then good = good + 1 end
         end
-        Add("keep", good == #rec.keep,
-            string.format(GetString(SI_FURYSDPSTOOLSET_LINE_KEEP), good, #rec.keep, Pct(AIM.keep)))
+        Add("keep", good == #rec.keep, Say(SI_FURYSDPSTOOLSET_LINE_KEEP, good, #rec.keep, Pct(AIM.keep)),
+            SI_FURYSDPSTOOLSET_R_KEPT, Say(SI_LIBFURY_N_OF_N, good, #rec.keep), Pct(AIM.keep))
     end
     local fin = rec.fin
-    if fin and fin.reached then
-        if fin.delay then
-            Add("finisher", fin.delay <= AIM.finMs, string.format(GetString(SI_FURYSDPSTOOLSET_LINE_FINISHER), S1(fin.delay), fin.line))
-        else
-            Add("finisher", false, string.format(GetString(SI_FURYSDPSTOOLSET_LINE_FINISHER_NEVER), fin.line))
-        end
+    local finAim = Say(SI_FURYSDPSTOOLSET_AT_MOST, Secs(S1(AIM.finMs)))
+    if fin and fin.reached and fin.delay then
+        Add("finisher", fin.delay <= AIM.finMs, Say(SI_FURYSDPSTOOLSET_LINE_FINISHER, S1(fin.delay), fin.line),
+            SI_LIBFURY_ALERT_FINISHER, Secs(S1(fin.delay)), finAim)
+    elseif fin and fin.reached then
+        Add("finisher", false, Say(SI_FURYSDPSTOOLSET_LINE_FINISHER_NEVER, fin.line),
+            SI_LIBFURY_ALERT_FINISHER, GetString(SI_FURYSDPSTOOLSET_R_NEVER), finAim)
     end
     if rec.ult then
-        Add("ultimate", rec.ult.long <= AIM.ultMs,
-            string.format(GetString(SI_FURYSDPSTOOLSET_LINE_ULTIMATE), S1(rec.ult.long), rec.ult.casts))
+        Add("ultimate", rec.ult.long <= AIM.ultMs, Say(SI_FURYSDPSTOOLSET_LINE_ULTIMATE, S1(rec.ult.long), rec.ult.casts),
+            SI_FURYSDPSTOOLSET_R_ULT_WAIT, Secs(S1(rec.ult.long)), Say(SI_FURYSDPSTOOLSET_AT_MOST, Secs(S1(AIM.ultMs))))
     end
-    Add("resources", rec.low > AIM.dry, string.format(GetString(SI_FURYSDPSTOOLSET_LINE_RESOURCES), Pct(rec.low)))
+    Add("resources", rec.low > AIM.dry, Say(SI_FURYSDPSTOOLSET_LINE_RESOURCES, Pct(rec.low)),
+        SI_FURYSDPSTOOLSET_R_LOWEST, Pct(rec.low), Say(SI_FURYSDPSTOOLSET_OVER, Pct(AIM.dry)))
     return lines
+end
+
+-- The lines as rows: a mark, your number and the aim. The sentence is the row's hover text.
+function R.Rows(L, rec)
+    local Mark = LibFury.RoleTest.Mark
+    L.Heads("", GetString(SI_LIBFURY_PAGE_YOU), GetString(SI_LIBFURY_H_AIM))
+    for _, line in ipairs(R.Lines(rec)) do
+        L.Row(Mark(line.ok) .. line.name, { false, { line.you, line.ok and "good" or "warn" }, { line.aim, "sub" } }, line.text)
+    end
 end
 
 -- The level of a test run: 0 (none), 1 Basic, 2 Advanced, 3 Expert; with how many lines were at
@@ -136,7 +153,7 @@ local function FixEffects(Add, rec)
             Add("warn", string.format(GetString(SI_FURYSDPSTOOLSET_FIX_NEVER_CAST), k.name),
                 string.format(GetString(SI_FURYSDPSTOOLSET_FIX_NEVER_CAST_DETAIL), zo_round(k.dur / 1000)))
         elseif k.pct < AIM.keep then
-            Add(k.pct < 0.75 and "bad" or "warn", string.format(GetString(SI_LIBFURY_FIX_DOWN), k.name, Pct(1 - k.pct)),
+            Add(k.pct < LibFury.Roles.UP_FAIR and "bad" or "warn", string.format(GetString(SI_LIBFURY_FIX_DOWN), k.name, Pct(1 - k.pct)),
                 string.format(GetString(SI_FURYSDPSTOOLSET_FIX_DOWN_DETAIL), k.drops, S1(k.longDrop), zo_round(k.dur / 1000)))
         else
             kept = kept + 1
@@ -277,7 +294,7 @@ function R.Text(rec)
     end
     for _, e in ipairs(rec.procs or {}) do Put(e.name, e.could and e.n .. " / " .. e.could or e.n) end
     out[#out + 1] = ""
-    Put(GetString(SI_FURYSDPSTOOLSET_ACTIVE_TIME), DT.Clock(rec.ms))
+    Put(GetString(SI_LIBFURY_ACTIVE_TIME), DT.Clock(rec.ms))
     Put(GetString(SI_LIBFURY_DAMAGE), T.Num(rec.dmg))
     Put("DPS", T.Num(zo_round(rec.dps)))
     out[#out + 1] = ""

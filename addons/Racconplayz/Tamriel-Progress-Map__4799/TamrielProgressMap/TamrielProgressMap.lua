@@ -1,6 +1,6 @@
 local ADDON_NAME = "TamrielProgressMap"
 local DISPLAY_NAME = "Tamriel Progress Map"
-local VERSION = "2.9.0"
+local VERSION = "3.0.0"
 local AUTHOR = "Raccoonplayz"
 local PIN_TYPE_STRING = "TamrielProgressMap_ZoneProgressPin"
 local SUPPORTED_LANGUAGES = { de = true, en = true, ru = true, fr = true, es = true }
@@ -74,7 +74,7 @@ local DEFAULTS =
     alliancePlannerMapCenterY = 0.5,
     alliancePlannerTerritoryColors = true,
     -- 2.7.0: Statistics journal customization. Defaults reproduce the 2.6.84 look.
-    statisticsThemeDesign = "modern", -- 2.8.0: modern=Graphit | tpm=Klassisch | vanilla=Mitternacht | dark=Monochrom | custom=Eigenes
+    statisticsThemeDesign = "folio", -- 3.0.0 default; aurora=Nordlicht | folio=Foliant | modern=Graphit | tpm=Klassisch | vanilla=Mitternacht | dark=Monochrom | custom=Eigenes
     statisticsModern280Migrated = false, -- 2.8.0: one-time switch from the old TPM Standard default
     statisticsCustomPalette = false, -- 2.8.0: "Eigenes" design tokens {token={r,g,b,a}}, created from Graphit
     statisticsThemeBackground = { r = 0.035, g = 0.031, b = 0.024, a = 1.00 },
@@ -254,6 +254,11 @@ local COMPLETION_TYPES =
     ZONE_COMPLETION_TYPE_SKYSHARDS,
     ZONE_COMPLETION_TYPE_MAGES_GUILD_BOOKS,
 }
+-- Update 52 (API 101052) adds "Mechanics" to the Zone Guide. The constant does
+-- not exist on older clients, so it is only added when the game provides it.
+if type(_G.ZONE_COMPLETION_TYPE_MECHANICS) == "number" then
+    COMPLETION_TYPES[#COMPLETION_TYPES + 1] = _G.ZONE_COMPLETION_TYPE_MECHANICS
+end
 
 -- Progress sub-pages: zone completion, Collections and Achievements.
 -- Keep the API constants as names and resolve them at runtime so a missing or
@@ -293,6 +298,10 @@ local COMPLETION_LOCALIZATION_KEYS =
     [ZONE_COMPLETION_TYPE_SKYSHARDS] = "CAT_SKYSHARDS",
     [ZONE_COMPLETION_TYPE_MAGES_GUILD_BOOKS] = "CAT_LOREBOOKS",
 }
+
+if type(_G.ZONE_COMPLETION_TYPE_MECHANICS) == "number" then
+    COMPLETION_LOCALIZATION_KEYS[_G.ZONE_COMPLETION_TYPE_MECHANICS] = "CAT_MECHANICS"
+end
 
 local BASE_SIDE_QUEST_CATEGORY_KEY = "base_side_quests"
 local DLC_SIDE_QUEST_CATEGORY_KEY = "dlc_side_quests"
@@ -362,6 +371,10 @@ local STATISTICS_CATEGORY_ICON_TEXTURES =
     [CROWN_QUEST_CATEGORY_KEY] = { texture = "TamrielProgressMap/art/cat_crown.dds", fallback = "TamrielProgressMap/art/cat_crown.dds", preserveNativeColor = false },
     [ZONE_STABLE_MOUNT_CATEGORY_KEY] = { texture = "TamrielProgressMap/art/cat_crown.dds", fallback = "TamrielProgressMap/art/cat_crown.dds", preserveNativeColor = false },
 }
+
+if type(_G.ZONE_COMPLETION_TYPE_MECHANICS) == "number" then
+    STATISTICS_CATEGORY_ICON_TEXTURES[_G.ZONE_COMPLETION_TYPE_MECHANICS] = { texture = "TamrielProgressMap/art/settings_gear.dds", fallback = "TamrielProgressMap/art/settings_gear.dds", preserveNativeColor = false }
+end
 
 local function IsUsableStatisticsIcon(texture)
     if type(texture) ~= "string" or texture == "" then return false end
@@ -819,6 +832,8 @@ function TPM:GetEconomyCurrencyDefinitions()
     Add("undauntedKeys", _G.CURT_UNDAUNTED_KEYS, "account", "ECON_UNDAUNTED_KEYS")
     Add("archivalFortunes", _G.CURT_ARCHIVAL_FORTUNES, "account", "ECON_ARCHIVAL_FORTUNES")
     Add("tomePoints", _G.CURT_TOME_POINTS, "account", "ECON_TOME_POINTS")
+    -- Update 52 (API 101052): nil and therefore skipped on older clients.
+    Add("jerallMarks", _G.CURT_JERALL_MARKS, "account", "ECON_JERALL_MARKS")
 
     self.economyCurrencyDefinitions = definitions
     self.economyCurrencyByType = {}
@@ -1153,9 +1168,11 @@ function TPM:GetEconomyZoneChoices()
     end
 
     table.sort(choices, function(a,b)
-        if a.zoneId == 0 then return true end
-        if b.zoneId == 0 then return false end
-        return string.lower(a.name or "") < string.lower(b.name or "")
+        -- 3.0.0: strict order (an entry is never smaller than itself).
+        if a.zoneId == 0 or b.zoneId == 0 then return a.zoneId == 0 and b.zoneId ~= 0 end
+        local nameA, nameB = string.lower(a.name or ""), string.lower(b.name or "")
+        if nameA ~= nameB then return nameA < nameB end
+        return a.zoneId < b.zoneId
     end)
     return choices
 end
@@ -2245,10 +2262,13 @@ function TPM:CaptureReticlePveTarget()
     end
 end
 
+-- 3.0.0: ESO supports more than six boss frames. Use the game's own range.
+local TPM_MAX_BOSS_TAGS = math.max(6, math.min(12, tonumber(_G.BOSS_RANK_ITERATION_END) or 12))
+
 function TPM:IsKnownBossName(name)
     local _, normalizedName = self:NormalizeCombatUnitName(name)
     if normalizedName == "" then return false end
-    for i = 1, 6 do
+    for i = 1, TPM_MAX_BOSS_TAGS do
         local bossName = tostring(GetUnitName("boss" .. tostring(i)) or "")
         local _, normalizedBoss = self:NormalizeCombatUnitName(bossName)
         if normalizedBoss ~= "" and normalizedBoss == normalizedName then return true end
@@ -5045,7 +5065,7 @@ function TPM:SetTextureWithFallback(textureControl, fallbackControl, primaryText
     end
 end
 
--- Zone Guide completion wrapper shared by API 101050 and 101051+.
+-- Zone Guide completion wrapper shared by all supported API versions.
 -- ZOS changed the underlying global functions in Update 51, while
 -- ZONE_STORIES_MANAGER:GetActivityCompletionProgressValues remains the stable
 -- UI abstraction and dispatches to the correct API for the active client.
@@ -5056,6 +5076,25 @@ function TPM:GetZoneCompletionActivityProgress(zoneId, completionType)
     local manager = _G.ZONE_STORIES_MANAGER
     local getter = manager and manager.GetActivityCompletionProgressValues
     if type(getter) ~= "function" then return 0, 0 end
+
+    -- Update 52: an indexed activity type (Mechanics) has one counter per entry
+    -- and no combined value. Add the entries up like ESO's own Zone Guide lists them.
+    if type(DoesZoneStoryActivityCompletionTypeUseIndex) == "function"
+        and DoesZoneStoryActivityCompletionTypeUseIndex(completionType) == true
+        and type(GetNumZoneActivitiesForZoneCompletionTypeAndIndex) == "function" then
+        local okCount, count = pcall(GetNumZoneActivitiesForZoneCompletionTypeAndIndex, zoneId, completionType)
+        count = okCount and Clamp(Round(tonumber(count) or 0), 0, 100) or 0
+        local completedSum, totalSum = 0, 0
+        for index = 1, count do
+            local okEntry, entryCompleted, entryTotal = pcall(getter, zoneId, completionType, index)
+            if okEntry then
+                entryTotal = math.max(0, tonumber(entryTotal) or 0)
+                completedSum = completedSum + Clamp(tonumber(entryCompleted) or 0, 0, entryTotal)
+                totalSum = totalSum + entryTotal
+            end
+        end
+        return completedSum, totalSum
+    end
 
     local ok, completed, total = pcall(getter, zoneId, completionType)
     if not ok then return 0, 0 end
@@ -6395,15 +6434,13 @@ local TPM_NEUTRAL_BASEGAME_NAMES =
     ["craglorn"] = true,
     ["cyrodiil"] = true,
 
-    -- German
+    -- German (Cyrodiil is identical)
     ["kalthafen"] = true,
     ["kargstein"] = true,
-    ["cyrodiil"] = true,
 
     -- French
     ["havreglace"] = true,
     ["raidelorn"] = true,
-    ["cyrodiil"] = true,
 
     -- Russian
     ["хладная гавань"] = true,
@@ -9402,15 +9439,15 @@ function TPM:RefreshStatisticsCollectionPager()
                 if data.informational then
                     row.count:SetText(data.countText or "—")
                     row.percent:SetText("—")
-                    self:SetStatisticsBarPercent(row.fill, 96, 0)
+                    self:SetStatisticsBarPercent(row.fill, row.barInner or 96, 0)
                 elseif data.available then
                     row.count:SetText(string.format("%d / %d", data.owned, data.total))
                     row.percent:SetText(string.format("|c%s%d%%|r", self:GetStatisticsPercentTextColor(data.percent), data.percent))
-                    self:SetStatisticsBarPercent(row.fill, 96, data.percent)
+                    self:SetStatisticsBarPercent(row.fill, row.barInner or 96, data.percent)
                 else
                     row.count:SetText("—")
                     row.percent:SetText("—")
-                    self:SetStatisticsBarPercent(row.fill, 96, 0)
+                    self:SetStatisticsBarPercent(row.fill, row.barInner or 96, 0)
                 end
                 if row.icon then
                     self:SetTextureWithFallback(row.icon, row.iconFallback, data.icon, "TamrielProgressMap/art/cat_quests.dds")
@@ -9463,7 +9500,7 @@ function TPM:RefreshStatisticsCollectionPager()
             row.label:SetText(data.name)
             row.count:SetText(string.format("%d / %d", data.earned or 0, data.total or 0))
             row.percent:SetText(string.format("|c%s%d%%|r", self:GetStatisticsPercentTextColor(data.percent or 0), data.percent or 0))
-            self:SetStatisticsBarPercent(row.fill, 96, data.percent or 0)
+            self:SetStatisticsBarPercent(row.fill, row.barInner or 96, data.percent or 0)
             if row.icon then
                 self:SetTextureWithFallback(row.icon, row.iconFallback, data.icon, "TamrielProgressMap/art/stat_objectives.dds")
                 row.preserveNativeIconColor = data.preserveNativeIconColor == true and IsUsableStatisticsIcon(data.icon)
@@ -9786,6 +9823,7 @@ function TPM:GetEconomyCardVisual(definition)
         undauntedKeys    = { texture = "TamrielProgressMap/art/cat_delve.dds",      accent = { 0.96, 0.76, 0.24 }, mono = "UK" },
         archivalFortunes = { texture = "TamrielProgressMap/art/cat_book.dds",       accent = { 0.76, 0.68, 0.28 }, mono = "AF" },
         tomePoints       = { texture = "TamrielProgressMap/art/cat_book.dds",       accent = { 0.48, 0.92, 0.86 }, mono = "TP" },
+        jerallMarks      = { texture = "TamrielProgressMap/art/cat_skyshard.dds",   accent = { 0.62, 0.84, 1.00 }, mono = "JM" },
     }
 
     local preset = presets[definition.key] or { texture = nil, accent = { 0.86, 0.66, 0.18 }, mono = "?" }
@@ -10279,12 +10317,12 @@ function TPM:CreateEconomyCurrencyTile(parent, x, y, w, h)
     tile.icon = WINDOW_MANAGER:CreateControl(nil, card, CT_TEXTURE)
     tile.icon:SetDimensions(48, 48)
     tile.icon:SetAnchor(TOPLEFT, card, TOPLEFT, 14, math.floor((h - 48) / 2))
-    tile.name = TPM_EconLabel(card, 74, 9, w - 86, 20, "$(BOLD_FONT)|15")
-    tile.value = TPM_EconLabel(card, 74, 30, w - 190, 30, "$(BOLD_FONT)|23")
+    tile.name = TPM_EconLabel(card, 74, h < 80 and 5 or 9, w - 86, 20, "$(BOLD_FONT)|15")
+    tile.value = TPM_EconLabel(card, 74, h < 80 and 23 or 30, w - 190, 30, "$(BOLD_FONT)|23")
     self:RegisterSkinValueFont(tile.value, 26)
-    tile.sub = TPM_EconLabel(card, 74, 66, w - 86, 16, "$(MEDIUM_FONT)|12")
-    tile.highLabel = TPM_EconLabel(card, w - 114, 29, 102, 14, "$(MEDIUM_FONT)|10", TEXT_ALIGN_RIGHT)
-    tile.highValue = TPM_EconLabel(card, w - 114, 43, 102, 22, "$(BOLD_FONT)|15", TEXT_ALIGN_RIGHT)
+    tile.sub = TPM_EconLabel(card, 74, h < 80 and 53 or 66, w - 86, 16, "$(MEDIUM_FONT)|12")
+    tile.highLabel = TPM_EconLabel(card, w - 114, h < 80 and 23 or 29, 102, 14, "$(MEDIUM_FONT)|10", TEXT_ALIGN_RIGHT)
+    tile.highValue = TPM_EconLabel(card, w - 114, h < 80 and 37 or 43, 102, 22, "$(BOLD_FONT)|15", TEXT_ALIGN_RIGHT)
 
     card:SetHandler("OnMouseEnter", function(control)
         tile.hover = true
@@ -10312,9 +10350,9 @@ function TPM:CreateEconomyFragmentTile(parent, x, y, w, h)
     tile.icon:SetDimensions(48, 48)
     tile.icon:SetAnchor(TOPLEFT, card, TOPLEFT, 14, math.floor((h - 48) / 2))
     tile.icon:SetHidden(true)
-    tile.name = TPM_EconLabel(card, 74, 9, w - 86, 20, "$(BOLD_FONT)|15")
-    tile.value = TPM_EconLabel(card, 74, 30, w - 86, 30, "$(BOLD_FONT)|23")
-    tile.sub = TPM_EconLabel(card, 74, 61, w - 86, 16, "$(MEDIUM_FONT)|12")
+    tile.name = TPM_EconLabel(card, 74, h < 80 and 5 or 9, w - 86, 20, "$(BOLD_FONT)|15")
+    tile.value = TPM_EconLabel(card, 74, h < 80 and 23 or 30, w - 86, 30, "$(BOLD_FONT)|23")
+    tile.sub = TPM_EconLabel(card, 74, h < 80 and 51 or 61, w - 86, 16, "$(MEDIUM_FONT)|12")
     local clickButton = WINDOW_MANAGER:CreateControl(nil, card, CT_BUTTON)
     clickButton:SetAnchorFill(card)
     clickButton:SetMouseEnabled(true)
@@ -10391,19 +10429,23 @@ function TPM:CreateEconomyDashboard(page)
     end
     self.statisticsEconomyHero = hero
 
-    -- Currency grid: 3 columns x 4 rows; tile 12 opens live fragment details. --------
+    -- Currency grid: 3 columns x 4 rows; the last tile opens live fragment details.
+    -- Update 52 adds Jerall Marks as 12th currency: the fragment tile then moves
+    -- into its own full-width fifth row and all rows get slightly lower.
     self.statisticsEconomyTiles = {}
-    local tileW, tileH, gapX, gapY = 296, 84, 13, 10
-    for index = 1, 12 do
+    local hasJerallMarks = type(_G.CURT_JERALL_MARKS) == "number"
+    local tileCount = hasJerallMarks and 13 or 12
+    local tileW, tileH, gapX, gapY = 296, hasJerallMarks and 72 or 84, 13, hasJerallMarks and 7 or 10
+    for index = 1, tileCount do
         local column = (index - 1) % 3
         local row = math.floor((index - 1) / 3)
         local x, y = 20 + column * (tileW + gapX), 238 + row * (tileH + gapY)
         local tile
-        if index == 12 then
-            tile = self:CreateEconomyFragmentTile(root, x, y, tileW, tileH)
+        if index == tileCount then
+            tile = self:CreateEconomyFragmentTile(root, x, y, hasJerallMarks and (tileW * 3 + gapX * 2) or tileW, tileH)
         else
             tile = self:CreateEconomyCurrencyTile(root, x, y, tileW, tileH)
-            tile.key = TPM_ECON_GRID_ORDER[index]
+            tile.key = TPM_ECON_GRID_ORDER[index] or "jerallMarks"
         end
         self.statisticsEconomyTiles[index] = tile
     end
@@ -10516,7 +10558,7 @@ function TPM:RefreshEconomyDashboard(stats, definitions, focusZoneId, zoneAggreg
 end
 
 function TPM:RefreshEconomyFragmentTile(tile)
-    tile = tile or (self.statisticsEconomyTiles and self.statisticsEconomyTiles[12])
+    tile = tile or (self.statisticsEconomyTiles and self.statisticsEconomyTiles[#self.statisticsEconomyTiles])
     if not tile then return end
     local summary = _G.RaccoonFragmentData and RaccoonFragmentData:GetSummary(false) or nil
     local unlocked = summary and tonumber(summary.unlocked) or 0
@@ -10665,6 +10707,10 @@ function TPM:RefreshFragmentDetailWindow(summary)
     end
     self:ApplySkinFragmentDetailWindow(self.statisticsActiveSkin or self:GetActiveSkin())
 end
+
+-- 3.0.0: declared here because this painter runs before the skin engine below
+-- defines it. As a later local it was nil here, so the window never opened.
+local TPM_SkinFontColors
 
 function TPM:ApplySkinFragmentDetailWindow(skin)
     if not self.fragmentDetailWindow then return end
@@ -11235,7 +11281,9 @@ function TPM:GetAlliancePlannerRecommendations(group)
     local zones = self:GetAllianceZoneProgressData(group)
     local nextTarget, biggestGap = nil, nil
     for _, zone in ipairs(zones) do
-        if not zone.complete then
+        -- 3.0.0: zones without any Zone Guide objective are neither complete nor
+        -- open; they used to be suggested as "0% - 0 open".
+        if not zone.complete and (tonumber(zone.total) or 0) > 0 and (tonumber(zone.remaining) or 0) > 0 then
             if not nextTarget then nextTarget = zone end
             if not biggestGap or zone.percent < biggestGap.percent
                 or (zone.percent == biggestGap.percent and zone.remaining > biggestGap.remaining) then
@@ -14319,23 +14367,23 @@ end
 -- 2.7.0 ---------------------------------------------------------------------
 -- Statistics journal customization
 local TPM_THEME_TEXT = {
-    de={title="Design",chooseDesign="Design wählen",design="Design",designModern="Graphit",designTpm="Klassisch",designVanilla="Mitternacht",dark="Monochrom",designCustom="Eigenes",resizeWindow="Größe ändern",resizeHint="Rand oder Ecke ziehen",
+    de={designAurora="Nordlicht",designFolio="Foliant",hintAurora="neu · Kacheln, Reiter oben",hintFolio="neu · Gold, Seitenleiste",title="Design",chooseDesign="Design wählen",design="Design",designModern="Graphit",designTpm="Klassisch",designVanilla="Mitternacht",dark="Monochrom",designCustom="Eigenes",resizeWindow="Größe ändern",resizeHint="Rand oder Ecke ziehen",
         hintModern="dunkel · flach",hintTpm="Gold · Journal",hintVanilla="blau · transparent",hintDark="schwarz-weiß",hintCustom="frei anpassbar",
         customColors="Farben anpassen",red="Rot",green="Grün",blue="Blau",alpha="Deckkraft",resetCustom="Auf Graphit zurücksetzen",reset="Standard wiederherstellen",close="Schließen",
         tok_window="Fenster",tok_panel="Flächen",tok_line="Linien",tok_heading="Überschriften",tok_text="Text",tok_muted="Nebentext",tok_accent="Akzent",tok_value="Werte",tok_progress="Fortschritt",tok_success="Abgeschlossen",tok_track="Balkenspur",tok_selection="Auswahl"},
-    en={title="Design",chooseDesign="Choose design",design="Design",designModern="Graphite",designTpm="Classic",designVanilla="Midnight",dark="Monochrome",designCustom="Custom",resizeWindow="Resize window",resizeHint="Drag an edge or corner",
+    en={designAurora="Aurora",designFolio="Tome",hintAurora="new · tiles, tabs on top",hintFolio="new · gold, sidebar",title="Design",chooseDesign="Choose design",design="Design",designModern="Graphite",designTpm="Classic",designVanilla="Midnight",dark="Monochrome",designCustom="Custom",resizeWindow="Resize window",resizeHint="Drag an edge or corner",
         hintModern="dark · flat",hintTpm="gold · journal",hintVanilla="blue · translucent",hintDark="black & white",hintCustom="fully adjustable",
         customColors="Adjust colors",red="Red",green="Green",blue="Blue",alpha="Opacity",resetCustom="Reset to Graphite",reset="Restore Defaults",close="Close",
         tok_window="Window",tok_panel="Panels",tok_line="Lines",tok_heading="Headings",tok_text="Text",tok_muted="Secondary text",tok_accent="Accent",tok_value="Values",tok_progress="Progress",tok_success="Completed",tok_track="Bar track",tok_selection="Selection"},
-    fr={title="Design",chooseDesign="Choisir le design",design="Design",designModern="Graphite",designTpm="Classique",designVanilla="Minuit",dark="Monochrome",designCustom="Personnalisé",resizeWindow="Redimensionner",resizeHint="Faire glisser un bord ou un coin",
+    fr={designAurora="Aurore",designFolio="Grimoire",hintAurora="nouveau · tuiles",hintFolio="nouveau · or, volet",title="Design",chooseDesign="Choisir le design",design="Design",designModern="Graphite",designTpm="Classique",designVanilla="Minuit",dark="Monochrome",designCustom="Personnalisé",resizeWindow="Redimensionner",resizeHint="Faire glisser un bord ou un coin",
         hintModern="sombre · épuré",hintTpm="or · journal",hintVanilla="bleu · translucide",hintDark="noir et blanc",hintCustom="entièrement réglable",
         customColors="Ajuster les couleurs",red="Rouge",green="Vert",blue="Bleu",alpha="Opacité",resetCustom="Revenir à Graphite",reset="Valeurs par défaut",close="Fermer",
         tok_window="Fenêtre",tok_panel="Panneaux",tok_line="Lignes",tok_heading="Titres",tok_text="Texte",tok_muted="Texte secondaire",tok_accent="Accent",tok_value="Valeurs",tok_progress="Progression",tok_success="Terminé",tok_track="Fond de barre",tok_selection="Sélection"},
-    es={title="Diseño",chooseDesign="Elegir diseño",design="Diseño",designModern="Grafito",designTpm="Clásico",designVanilla="Medianoche",dark="Monocromo",designCustom="Personalizado",resizeWindow="Cambiar tamaño",resizeHint="Arrastra un borde o una esquina",
+    es={designAurora="Aurora",designFolio="Tomo",hintAurora="nuevo · mosaico",hintFolio="nuevo · oro, panel",title="Diseño",chooseDesign="Elegir diseño",design="Diseño",designModern="Grafito",designTpm="Clásico",designVanilla="Medianoche",dark="Monocromo",designCustom="Personalizado",resizeWindow="Cambiar tamaño",resizeHint="Arrastra un borde o una esquina",
         hintModern="oscuro · plano",hintTpm="oro · diario",hintVanilla="azul · translúcido",hintDark="blanco y negro",hintCustom="totalmente ajustable",
         customColors="Ajustar colores",red="Rojo",green="Verde",blue="Azul",alpha="Opacidad",resetCustom="Volver a Grafito",reset="Restaurar valores",close="Cerrar",
         tok_window="Ventana",tok_panel="Paneles",tok_line="Líneas",tok_heading="Títulos",tok_text="Texto",tok_muted="Texto secundario",tok_accent="Acento",tok_value="Valores",tok_progress="Progreso",tok_success="Completado",tok_track="Fondo de barra",tok_selection="Selección"},
-    ru={title="Дизайн",chooseDesign="Выбор дизайна",design="Дизайн",designModern="Графит",designTpm="Классика",designVanilla="Полночь",dark="Монохром",designCustom="Свой",resizeWindow="Размер окна",resizeHint="Тяните за край или угол",
+    ru={designAurora="Сияние",designFolio="Фолиант",hintAurora="новое · плитки",hintFolio="новое · золото, панель",title="Дизайн",chooseDesign="Выбор дизайна",design="Дизайн",designModern="Графит",designTpm="Классика",designVanilla="Полночь",dark="Монохром",designCustom="Свой",resizeWindow="Размер окна",resizeHint="Тяните за край или угол",
         hintModern="тёмный · плоский",hintTpm="золото · журнал",hintVanilla="синий · прозрачный",hintDark="чёрно-белый",hintCustom="полная настройка",
         customColors="Настроить цвета",red="Красный",green="Зелёный",blue="Синий",alpha="Непрозрачность",resetCustom="Сбросить на Графит",reset="По умолчанию",close="Закрыть",
         tok_window="Окно",tok_panel="Панели",tok_line="Линии",tok_heading="Заголовки",tok_text="Текст",tok_muted="Доп. текст",tok_accent="Акцент",tok_value="Значения",tok_progress="Прогресс",tok_success="Завершено",tok_track="Фон полосы",tok_selection="Выделение"},
@@ -14934,8 +14982,8 @@ end
 -- Statistics journal skin engine.
 -- Every design (Graphit, Klassisch, Mitternacht, Monochrom, Eigenes) is a set
 -- of twelve color tokens plus a few structural flags. The engine recolors the
--- existing controls from their original creation colors; it never changes
--- layout, anchors or input. Original colors are remembered per control, so a
+-- existing controls from their original creation colors; positions are only
+-- changed by the separate layout tables (ApplyStatisticsLayout). Original colors are remembered per control, so a
 -- design switch restores them first and then applies the new palette.
 -- Passes are idempotent: a control that already shows the value this engine
 -- applied is skipped, so the repeated passes after data refreshes never drift.
@@ -14945,10 +14993,42 @@ local TPM_SKIN_TOKENS =
     "accent", "value", "progress", "success", "track", "selection",
 }
 
-local TPM_SKIN_ORDER = { "modern", "tpm", "vanilla", "dark", "custom" }
+local TPM_SKIN_ORDER = { "folio", "aurora", "modern", "tpm", "vanilla", "dark", "custom" }
 
 local TPM_SKIN_PALETTES =
 {
+    -- 3.0.0 Nordlicht: deep night blue with an aurora accent. Own layout: tabs
+    -- on top, segmented completion ring and a three-column tile grid.
+    aurora =
+    {
+        nameKey = "designAurora", hintKey = "hintAurora", layout = "tiles",
+        ornaments = false, journalBorder = false, glows = false, monochrome = false,
+        colors =
+        {
+            window = { 0.027, 0.043, 0.071, 0.975 }, panel = { 0.062, 0.096, 0.148, 0.86 },
+            line = { 0.450, 0.660, 0.880, 0.17 }, heading = { 0.940, 0.975, 1.000, 1 },
+            text = { 0.870, 0.920, 0.970, 1 }, muted = { 0.560, 0.650, 0.760, 1 },
+            accent = { 0.380, 0.880, 0.840, 1 }, value = { 0.950, 0.985, 1.000, 1 },
+            progress = { 0.300, 0.640, 0.960, 1 }, success = { 0.420, 0.900, 0.580, 1 },
+            track = { 0.560, 0.740, 0.960, 0.13 }, selection = { 0.380, 0.880, 0.840, 0.15 },
+        },
+    },
+    -- 3.0.0 Foliant: dark leather, antique gold and serif headings. Own layout:
+    -- summary sidebar on the left, roomy lists on the right.
+    folio =
+    {
+        nameKey = "designFolio", hintKey = "hintFolio", layout = "sidebar", serif = true, doubleFrame = true,
+        ornaments = true, journalBorder = false, glows = false, monochrome = false,
+        colors =
+        {
+            window = { 0.066, 0.040, 0.030, 0.988 }, panel = { 0.118, 0.076, 0.054, 0.80 },
+            line = { 0.820, 0.630, 0.340, 0.24 }, heading = { 0.970, 0.850, 0.580, 1 },
+            text = { 0.930, 0.880, 0.780, 1 }, muted = { 0.720, 0.630, 0.510, 1 },
+            accent = { 0.920, 0.730, 0.370, 1 }, value = { 0.990, 0.930, 0.800, 1 },
+            progress = { 0.840, 0.490, 0.230, 1 }, success = { 0.640, 0.790, 0.400, 1 },
+            track = { 0, 0, 0, 0.42 }, selection = { 0.920, 0.730, 0.370, 0.17 },
+        },
+    },
     -- Graphit: flat graphite surfaces, hairlines, gold only as accent.
     modern =
     {
@@ -15012,8 +15092,8 @@ local TPM_SKIN_PALETTES =
 }
 
 function TPM:GetStatisticsDesign()
-    local design = self.saved and self.saved.statisticsThemeDesign or "modern"
-    if design ~= "custom" and not TPM_SKIN_PALETTES[design] then design = "modern" end
+    local design = self.saved and self.saved.statisticsThemeDesign or DEFAULTS.statisticsThemeDesign
+    if design ~= "custom" and not TPM_SKIN_PALETTES[design] then design = DEFAULTS.statisticsThemeDesign end
     return design
 end
 
@@ -15065,6 +15145,7 @@ function TPM:GetActiveSkin()
         return {
             key = "custom", nameKey = "designCustom", hintKey = "hintCustom",
             ornaments = false, journalBorder = false, glows = false, monochrome = false,
+            layout = "classic", serif = false, doubleFrame = false,
             colors = self:GetCustomSkinColors(), revision = self.skinCustomRevision or 0,
         }
     end
@@ -15073,6 +15154,7 @@ function TPM:GetActiveSkin()
         key = design, nameKey = palette.nameKey, hintKey = palette.hintKey,
         ornaments = palette.ornaments, journalBorder = palette.journalBorder,
         glows = palette.glows, monochrome = palette.monochrome,
+        layout = palette.layout or "classic", serif = palette.serif == true, doubleFrame = palette.doubleFrame == true,
         colors = palette.colors, revision = 0,
     }
 end
@@ -15353,7 +15435,7 @@ local function TPM_SkinSetFrame(backdrop, journal)
     end
 end
 
-local function TPM_SkinFontColors(button, normal, over)
+function TPM_SkinFontColors(button, normal, over)
     if not button then return end
     if button.SetNormalFontColor and normal then button:SetNormalFontColor(normal[1], normal[2], normal[3], 1) end
     if button.SetMouseOverFontColor and over then button:SetMouseOverFontColor(over[1], over[2], over[3], 1) end
@@ -15382,8 +15464,9 @@ function TPM:ApplySkinPageTabs()
     for _, button in ipairs(self.statisticsThemeTabs or {}) do
         local selected = button.TPMPageName == page
         if button.TPMBackdrop then
-            self:SkinPaint(button.TPMBackdrop, "center", selected and P.selection or TPM_SkinTint(skin, P.text, 0.018))
-            self:SkinPaint(button.TPMBackdrop, "edge", selected and P.accent or P.line, selected and 0.45 or nil)
+            local underlined = skin.layout == "tiles"
+            self:SkinPaint(button.TPMBackdrop, "center", selected and P.selection or TPM_SkinTint(skin, P.text, underlined and 0 or 0.018), (selected and underlined) and 0.09 or nil)
+            self:SkinPaint(button.TPMBackdrop, "edge", selected and P.accent or P.line, underlined and 0 or (selected and (skin.doubleFrame and 0.75 or 0.45) or nil))
         end
         if button.TPMAccent then self:SkinPaint(button.TPMAccent, "center", P.accent, 0.95) end
         TPM_SkinFontColors(button, P.muted, P.text)
@@ -15527,8 +15610,13 @@ local function TPM_SkinPolishCategoryRow(row, skin)
         TPM:SkinPaint(row.bg, "edge", P.line)
         if row.label then TPM:SkinPaint(row.label, "color", P.text) end
     else
-        TPM:SkinPaint(row.bg, "center", TPM_SkinTint(skin, P.text, 0.022))
-        TPM:SkinPaint(row.bg, "edge", P.line, 0)
+        if skin.layout == "tiles" then
+            TPM:SkinPaint(row.bg, "center", P.panel)
+            TPM:SkinPaint(row.bg, "edge", P.line, P.line[4] * 0.7)
+        else
+            TPM:SkinPaint(row.bg, "center", TPM_SkinTint(skin, P.text, 0.022))
+            TPM:SkinPaint(row.bg, "edge", P.line, 0)
+        end
         if row.label then TPM:SkinPaint(row.label, "color", P.text) end
     end
 end
@@ -15538,7 +15626,7 @@ end
 function TPM:SkinValueFont(size)
     size = tonumber(size) or 24
     local skin = self.statisticsActiveSkin or self:GetActiveSkin()
-    if skin.journalBorder then return "$(ANTIQUE_FONT)|" .. tostring(size) end
+    if skin.journalBorder or skin.serif then return "$(ANTIQUE_FONT)|" .. tostring(size) end
     return "$(BOLD_FONT)|" .. tostring(math.floor(size * 0.88 + 0.5))
 end
 
@@ -16067,6 +16155,377 @@ local function TPM_SkinPolishSelector(selector, skin)
 end
 TPM.SkinPolishSelector = TPM_SkinPolishSelector
 
+-- 3.0.0: journal layouts --------------------------------------------------------
+-- A design may bring its own arrangement of the progress page. "classic" is the
+-- arrangement every earlier design uses; "tiles" (Nordlicht) and "sidebar"
+-- (Foliant) move the SAME controls, so data, tooltips and clicks are shared.
+-- Entry: { anchor point, x, y, width, height } relative to the journal window.
+local TPM_MAX_ZONE_ROWS = 10
+local TPM_RING_SEGMENTS = 48
+local TPM_LAYOUTS =
+{
+    classic =
+    {
+        zoneRows = STATISTICS_VISIBLE_ZONE_ROWS, pageTop = 60, pageBottom = -55, listWidth = 918,
+        hidden = {},
+        controls =
+        {
+            statisticsDragHandle = { TOPLEFT, 8, 4, 720, 56 }, statisticsThemeGear = { TOP, 0, 18, 26, 26 },
+            statisticsTopDivider = { TOPLEFT, 22, 56, 956, 1 }, statisticsFooterDivider = { BOTTOMLEFT, 22, -41, 956, 1 },
+            statisticsTamrielLabel = { TOPLEFT, 7, 55, 170, 24 }, statisticsTamrielMedallion = { TOPLEFT, 26, 68, 132, 132 },
+            statisticsTamrielDivider = { TOPLEFT, 184, 72, 1, 116 }, statisticsOverallBar = { TOPLEFT, 208, 72, 760, 20 },
+            statisticsSubtitle = { TOPLEFT, 208, 94, 390, 18 }, statisticsFocusLabel = { TOPLEFT, 714, 92, 52, 24 },
+            statisticsFocusSelector = { TOPLEFT, 774, 91, 190, 26 }, statisticsCategoryTitle = { TOPLEFT, 22, 202, 450, 28 },
+            statisticsCategoryGearButton = { TOPLEFT, 472, 207, 18, 18 }, statisticsCategoryDivider = { TOPLEFT, 22, 227, 956, 1 },
+            statisticsCategoryPanelLeft = { TOPLEFT, 22, 232, 456, 164 }, statisticsCategoryPanelRight = { TOPLEFT, 510, 232, 456, 164 },
+            statisticsCategorySortBox = { TOPLEFT, 505, 201, 326, 26 }, statisticsCategoryPrev = { TOPRIGHT, -116, 202, 28, 24 },
+            statisticsCategoryPageIndicator = { TOPRIGHT, -58, 202, 54, 24 }, statisticsCategoryNext = { TOPRIGHT, -22, 202, 28, 24 },
+            statisticsZoneTitle = { TOPLEFT, 22, 402, 410, 30 }, statisticsSortName = { TOPRIGHT, -22, 402, 132, 30 },
+            statisticsSortProgress = { TOPRIGHT, -164, 402, 132, 30 }, statisticsZonePanel = { TOPLEFT, 22, 434, 944, 250 },
+            statisticsHeaderBackdrop = { TOPLEFT, 22, 436, 936, 28 },
+        },
+        tabs = { y = -4, height = 34, x = { 22, 338, 654 }, width = { 302, 302, 302 } },
+        columns = { name = { 10, 390 }, percent = { 398, 62 }, bar = { 476, 172 }, done = { 664, 116 }, headProgress = { 398, 238 }, headDone = { 655, 115 }, headOpen = { 815, 90 } },
+    },
+    tiles =
+    {
+        zoneRows = 8, pageTop = 90, pageBottom = -25, listWidth = 930,
+        hidden = { statisticsFooterDivider = true, statisticsTamrielMedallion = true, statisticsTamrielDivider = true, statisticsOverallBar = true,
+            statisticsOverallBarPercent = true, statisticsCategoryDivider = true, statisticsCategoryPanelLeft = true, statisticsCategoryPanelRight = true },
+        controls =
+        {
+            statisticsDragHandle = { TOPLEFT, 8, 4, 720, 42 }, statisticsThemeGear = { TOPRIGHT, -236, 18, 26, 26 },
+            statisticsTopDivider = { TOPLEFT, 22, 82, 956, 1 }, statisticsTamrielLabel = { TOPLEFT, 46, 168, 92, 18 },
+            statisticsSubtitle = { TOPLEFT, 176, 95, 520, 24 }, statisticsFocusLabel = { TOPLEFT, 716, 95, 62, 24 },
+            statisticsFocusSelector = { TOPLEFT, 788, 93, 190, 27 }, statisticsCategoryTitle = { TOPLEFT, 22, 217, 450, 28 },
+            statisticsCategoryGearButton = { TOPLEFT, 472, 222, 18, 18 },
+            statisticsCategorySortBox = { TOPLEFT, 528, 216, 326, 26 }, statisticsCategoryPrev = { TOPRIGHT, -96, 217, 24, 24 },
+            statisticsCategoryPageIndicator = { TOPRIGHT, -44, 217, 54, 24 }, statisticsCategoryNext = { TOPRIGHT, -20, 217, 24, 24 },
+            statisticsZoneTitle = { TOPLEFT, 22, 417, 410, 28 }, statisticsSortName = { TOPRIGHT, -22, 417, 132, 28 },
+            statisticsSortProgress = { TOPRIGHT, -164, 417, 132, 28 }, statisticsZonePanel = { TOPLEFT, 22, 447, 956, 288 },
+            statisticsHeaderBackdrop = { TOPLEFT, 23, 448, 954, 28 },
+        },
+        tabs = { top = 50, height = 32, x = { 22, 176, 330 }, width = { 148, 148, 148 } },
+        columns = { name = { 12, 380 }, percent = { 398, 62 }, bar = { 476, 188 }, done = { 680, 116 }, headProgress = { 398, 266 }, headDone = { 680, 116 }, headOpen = { 826, 90 } },
+    },
+    sidebar =
+    {
+        zoneRows = 10, pageTop = 60, pageBottom = -55, listWidth = 688,
+        hidden = { statisticsTamrielDivider = true, statisticsOverallBarPercent = true },
+        controls =
+        {
+            statisticsDragHandle = { TOPLEFT, 8, 4, 720, 52 }, statisticsThemeGear = { TOPRIGHT, -236, 18, 26, 26 },
+            statisticsTopDivider = { TOPLEFT, 22, 56, 956, 1 }, statisticsFooterDivider = { BOTTOMLEFT, 22, -43, 956, 1 },
+            statisticsTamrielLabel = { TOPLEFT, 30, 238, 212, 28 }, statisticsTamrielMedallion = { TOPLEFT, 51, 70, 170, 170 },
+            statisticsOverallBar = { TOPLEFT, 40, 304, 192, 10 }, statisticsSubtitle = { TOPLEFT, 34, 265, 204, 34 },
+            statisticsFocusLabel = { TOPLEFT, 34, 322, 120, 18 }, statisticsFocusSelector = { TOPLEFT, 34, 341, 204, 28 },
+            statisticsCategoryTitle = { TOPLEFT, 268, 64, 262, 30 }, statisticsCategoryGearButton = { TOPLEFT, 534, 70, 18, 18 },
+            statisticsCategoryDivider = { TOPLEFT, 268, 96, 710, 1 },
+            statisticsCategoryPanelLeft = { TOPLEFT, 268, 103, 350, 224 }, statisticsCategoryPanelRight = { TOPLEFT, 628, 103, 350, 224 },
+            statisticsCategorySortBox = { TOPLEFT, 560, 66, 326, 26 }, statisticsCategoryPrev = { TOPRIGHT, -70, 67, 20, 24 },
+            statisticsCategoryPageIndicator = { TOPRIGHT, -32, 67, 48, 24 }, statisticsCategoryNext = { TOPRIGHT, -16, 67, 20, 24 },
+            statisticsZoneTitle = { TOPLEFT, 268, 332, 400, 30 }, statisticsSortName = { TOPRIGHT, -22, 332, 132, 30 },
+            statisticsSortProgress = { TOPRIGHT, -164, 332, 132, 30 }, statisticsZonePanel = { TOPLEFT, 268, 362, 710, 342 },
+            statisticsHeaderBackdrop = { TOPLEFT, 269, 363, 708, 26 },
+        },
+        tabs = { y = -6, height = 34, x = { 22, 345, 668 }, width = { 310, 310, 310 } },
+        columns = { name = { 12, 240 }, percent = { 246, 62 }, bar = { 320, 166 }, done = { 500, 104 }, headProgress = { 246, 240 }, headDone = { 490, 114 }, headOpen = { 584, 90 } },
+    },
+}
+
+function TPM:GetStatisticsLayout()
+    local palette = TPM_SKIN_PALETTES[self:GetStatisticsDesign()]
+    local key = palette and palette.layout or "classic"
+    return TPM_LAYOUTS[key], key
+end
+
+function TPM:GetStatisticsVisibleZoneRows()
+    return self:GetStatisticsLayout().zoneRows
+end
+
+-- One line with "..." instead of a second line that runs into the next row.
+-- The full text stays available in the tooltip.
+local function TPM_SingleLine(label, single)
+    if not label then return end
+    if label.SetMaxLineCount then label:SetMaxLineCount(single and 1 or 2) end
+    if label.SetWrapMode and TEXT_WRAP_MODE_ELLIPSIS then label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS) end
+end
+
+-- Category rows: two columns with a side bar, or a three-column tile grid with
+-- the bar along the bottom edge. More than 16 rows switch the classic grid to a
+-- slightly tighter step, so the last categories are never cut off again.
+function TPM:LayoutStatisticsCategoryRow(row, index, layoutKey, rowCount)
+    local control = row.control
+    local x, y, w, h, labelW, countX, countW, barX, barW, barH, fontSize
+    local labelX = 29
+    if layoutKey == "tiles" then
+        local column, line = (index - 1) % 3, math.floor((index - 1) / 3)
+        x, y, w, h = 22 + column * 322, 247 + line * 28, 312, 25
+        labelX, labelW, countX, countW, barX, barW, barH, fontSize = 32, 146, 168, 94, 0, 312, 3, 15
+    elseif layoutKey == "sidebar" then
+        local column, line = index <= 9 and 0 or 1, (index - 1) % 9
+        x, y, w, h = 272 + column * 360, 107 + line * 24, 342, 23
+        labelX, labelW, countX, countW, barX, barW, barH, fontSize = 31, 136, 154, 96, 258, 42, 6, 15
+    else
+        local perColumn = rowCount > 16 and 9 or 8
+        local step = perColumn == 9 and 18 or 20
+        local column, line = index <= perColumn and 0 or 1, (index - 1) % perColumn
+        x, y, w, h = 30 + column * 488, 234 + line * step, 442, step
+        labelW, countX, countW, barX, barW, barH, fontSize = 166, 188, 92, 292, 98, 8, perColumn == 9 and 15 or 16
+    end
+    control:ClearAnchors(); control:SetAnchor(TOPLEFT, self.statisticsWindow, TOPLEFT, x, y); control:SetDimensions(w, h)
+    local textOffset = layoutKey == "tiles" and -1 or 0
+    local iconSize = math.min(20, h)
+    row.iconFrame:SetDimensions(iconSize, iconSize)
+    row.iconFrame:ClearAnchors(); row.iconFrame:SetAnchor(LEFT, control, LEFT, layoutKey == "tiles" and 6 or 3, textOffset)
+    row.icon:SetDimensions(iconSize - 4, iconSize - 4); row.iconFallback:SetDimensions(iconSize - 4, iconSize - 4)
+    row.label:SetDimensions(labelW, h); row.label:ClearAnchors(); row.label:SetAnchor(LEFT, control, LEFT, labelX, textOffset)
+    row.count:SetDimensions(countW, h); row.count:ClearAnchors(); row.count:SetAnchor(LEFT, control, LEFT, countX, textOffset)
+    row.percent:SetDimensions(42, h); row.percent:ClearAnchors(); row.percent:SetAnchor(RIGHT, control, RIGHT, layoutKey == "tiles" and -6 or -3, textOffset)
+    local thin = barH <= 4
+    row.bar:SetDimensions(barW, barH); row.bar:ClearAnchors()
+    if thin then row.bar:SetAnchor(BOTTOMLEFT, control, BOTTOMLEFT, 0, 0) else row.bar:SetAnchor(LEFT, control, LEFT, barX, 0) end
+    row.fill:SetHeight(thin and barH or barH - 2)
+    row.fill:ClearAnchors(); row.fill:SetAnchor(LEFT, row.bar, LEFT, thin and 0 or 1, 0)
+    row.barInner = thin and barW or barW - 2
+    row.labelFontSize = fontSize
+    TPM_SingleLine(row.label, true)
+    TPM_SingleLine(row.count, true)
+end
+
+-- Summary cards and the play time card.
+function TPM:LayoutStatisticsSummaryCards(layoutKey)
+    local function Place(control, parent, x, y, w, h, align)
+        control:ClearAnchors(); control:SetAnchor(TOPLEFT, parent, TOPLEFT, x, y); control:SetDimensions(w, h)
+        if align then control:SetHorizontalAlignment(align) end
+    end
+    local function Style(card, index, isPlaytime)
+        local control = card.control
+        if layoutKey == "tiles" then
+            Place(control, self.statisticsWindow, 176 + math.floor((index - 1) * 162.5), 128, 152, 80)
+            Place(card.icon, control, 10, 10, 24, 24)
+            Place(card.title, control, 41, 6, 107, isPlaytime and 30 or 32, TEXT_ALIGN_LEFT)
+            Place(card.value, control, 11, isPlaytime and 35 or 42, 136, 30, TEXT_ALIGN_LEFT)
+            if card.detail then Place(card.detail, control, 11, 60, 138, 16, TEXT_ALIGN_LEFT) end
+        elseif layoutKey == "sidebar" then
+            Place(control, self.statisticsWindow, 34, 378 + (index - 1) * 64, 204, 59)
+            Place(card.icon, control, 10, 14, 30, 30)
+            Place(card.title, control, 50, isPlaytime and 3 or 6, 150, 18, TEXT_ALIGN_LEFT)
+            Place(card.value, control, 50, isPlaytime and 19 or 26, 150, 26, TEXT_ALIGN_LEFT)
+            if card.detail then Place(card.detail, control, 50, 42, 150, 14, TEXT_ALIGN_LEFT) end
+        else
+            Place(control, self.statisticsWindow, 208 + (index - 1) * 153, 116, 146, 74)
+            card.icon:ClearAnchors(); card.icon:SetAnchor(LEFT, control, LEFT, 7, isPlaytime and -4 or 0); card.icon:SetDimensions(30, 30)
+            Place(card.title, control, isPlaytime and 40 or 39, 4, 102, isPlaytime and 20 or 34, TEXT_ALIGN_CENTER)
+            Place(card.value, control, isPlaytime and 40 or 39, isPlaytime and 24 or 39, 102, isPlaytime and 25 or 28, TEXT_ALIGN_CENTER)
+            if card.detail then Place(card.detail, control, 6, 51, 134, 18, TEXT_ALIGN_CENTER) end
+        end
+        TPM_SingleLine(card.title, layoutKey == "sidebar" or (isPlaytime and layoutKey == "classic"))
+        TPM_SingleLine(card.detail, true)
+        if card.topGlow then card.topGlow:SetWidth(select(1, control:GetDimensions()) - 2) end
+        if not isPlaytime then card.value:SetFont(layoutKey == "classic" and "$(BOLD_FONT)|18" or "$(BOLD_FONT)|20") end
+        card.title:SetFont((isPlaytime and layoutKey == "classic") and "$(BOLD_FONT)|12" or (layoutKey == "sidebar" and "$(MEDIUM_FONT)|13" or "$(MEDIUM_FONT)|12"))
+    end
+    for index, card in ipairs(self.statisticsCards or {}) do Style(card, index, false) end
+    if self.statisticsPlaytimeCard then Style(self.statisticsPlaytimeCard, 5, true) end
+end
+
+-- Moves every control of the journal into the active layout. Cheap to call: it
+-- only works when the layout or the number of category rows changed.
+function TPM:ApplyStatisticsLayout()
+    local window = self.statisticsWindow
+    if not window or not self.statisticsThemeTabs or not self.statisticsProgressTab then return end
+    local layout, key = self:GetStatisticsLayout()
+    local categories = self.statisticsData and #(self.statisticsData.categories or {}) or 0
+    local signature = key .. (key == "classic" and categories > 16 and ":compact" or "")
+    if self.statisticsLayoutApplied == signature then return end
+    self.statisticsLayoutApplied = signature
+
+    for name, base in pairs(TPM_LAYOUTS.classic.controls) do
+        local control, place = self[name], layout.controls[name] or base
+        if control then
+            control:ClearAnchors()
+            control:SetAnchor(place[1], window, place[1], place[2], place[3])
+            control:SetDimensions(place[4], place[5])
+            control:SetAlpha(layout.hidden[name] and 0 or 1)
+        end
+    end
+    if self.statisticsOverallBarPercent then self.statisticsOverallBarPercent:SetAlpha(layout.hidden.statisticsOverallBarPercent and 0 or 1) end
+
+    -- Header fonts, completion medallion and overall bar.
+    local sidebar, tiles = key == "sidebar", key == "tiles"
+    self.statisticsTitle:SetFont(sidebar and "$(ANTIQUE_FONT)|30" or "ZoFontWinH2")
+    self.statisticsCategoryTitle:SetFont(sidebar and "$(ANTIQUE_FONT)|22" or "ZoFontWinH4")
+    self.statisticsZoneTitle:SetFont(sidebar and "$(ANTIQUE_FONT)|22" or "ZoFontWinH4")
+    self.statisticsTamrielLabel:SetFont(sidebar and "$(ANTIQUE_FONT)|22" or (tiles and "$(MEDIUM_FONT)|13" or "$(BOLD_FONT)|19"))
+    for _, label in TPM_EachPresent(self.statisticsTamrielLabel, self.statisticsCategoryTitle, self.statisticsZoneTitle) do TPM_SingleLine(label, true) end
+    self.statisticsSubtitle:SetFont(sidebar and "$(MEDIUM_FONT)|13" or "$(MEDIUM_FONT)|15")
+    self.statisticsSubtitle:SetHorizontalAlignment(sidebar and TEXT_ALIGN_CENTER or TEXT_ALIGN_LEFT)
+    TPM_SingleLine(self.statisticsSubtitle, not sidebar)
+    self.statisticsFocusLabel:SetHorizontalAlignment(sidebar and TEXT_ALIGN_LEFT or TEXT_ALIGN_RIGHT)
+    self.statisticsOverall:ClearAnchors()
+    if tiles then self.statisticsOverall:SetAnchor(CENTER, window, TOPLEFT, 92, 148)
+    else self.statisticsOverall:SetAnchor(CENTER, self.statisticsTamrielMedallion, CENTER, 0, 0) end
+    self.statisticsOverall:SetFont(tiles and "$(BOLD_FONT)|30" or (sidebar and "$(ANTIQUE_FONT)|40" or "$(ANTIQUE_FONT)|32"))
+    local barWidth, barHeight = self.statisticsOverallBar:GetDimensions()
+    self.statisticsOverallBarInner = barWidth - 2
+    self.statisticsOverallFill:SetHeight(barHeight - 2)
+
+    self:LayoutStatisticsSummaryCards(key)
+    for _, rows in ipairs({ self.statisticsCategoryRows or {}, self.statisticsCollectionRows or {}, self.statisticsAchievementRows or {} }) do
+        local count = rows == self.statisticsCategoryRows and categories or 16
+        for index, row in ipairs(rows) do self:LayoutStatisticsCategoryRow(row, index, key, count) end
+    end
+
+    -- Zone table.
+    local columns, rowCount = layout.columns, layout.zoneRows
+    self.statisticsListArea:SetDimensions(layout.listWidth, rowCount * 31)
+    self.statisticsScrollBar:SetDimensions(14, rowCount * 31)
+    local function Column(control, parent, spec, height)
+        control:ClearAnchors(); control:SetAnchor(LEFT, parent, LEFT, spec[1], 0); control:SetDimensions(spec[2], height)
+    end
+    for _, row in ipairs(self.statisticsZoneRows or {}) do
+        row:SetDimensions(layout.listWidth, 30)
+        row.nameWidth = columns.name[2]
+        row.nameLabel:SetDimensions(columns.name[2], 30)
+        Column(row.percentLabel, row, columns.percent, 30)
+        Column(row.progressBg, row, columns.bar, tiles and 8 or 10)
+        row.progressFill:SetHeight(tiles and 6 or 8)
+        row.barInner = columns.bar[2] - 2
+        Column(row.doneLabel, row, columns.done, 30)
+    end
+    local headerHeight = select(2, self.statisticsHeaderBackdrop:GetDimensions())
+    local headerFont = sidebar and "$(BOLD_FONT)|14" or "$(BOLD_FONT)|16"
+    for _, label in TPM_EachPresent(self.statisticsHeaderZone, self.statisticsHeaderProgress, self.statisticsHeaderDone, self.statisticsHeaderOpen) do label:SetFont(headerFont) end
+    Column(self.statisticsHeaderZone, self.statisticsHeaderBackdrop, columns.name, headerHeight)
+    Column(self.statisticsHeaderProgress, self.statisticsHeaderBackdrop, columns.headProgress, headerHeight)
+    Column(self.statisticsHeaderDone, self.statisticsHeaderBackdrop, columns.headDone, headerHeight)
+    Column(self.statisticsHeaderOpen, self.statisticsHeaderBackdrop, columns.headOpen, headerHeight)
+
+    -- Independent pages keep their size and only follow the tab position.
+    for _, page in TPM_EachPresent(self.statisticsEconomyPage, self.statisticsHistoryPage, self.statisticsPlayerPage, self.statisticsAlliancePage) do
+        page:ClearAnchors()
+        page:SetAnchor(TOPLEFT, window, TOPLEFT, 14, layout.pageTop)
+        page:SetAnchor(BOTTOMRIGHT, window, BOTTOMRIGHT, -14, layout.pageBottom)
+    end
+
+    -- Page tabs: footer buttons or an underlined bar below the title.
+    for index, button in ipairs(self.statisticsThemeTabs) do
+        local back, accent, tabs = button.TPMBackdrop, button.TPMAccent, layout.tabs
+        back:ClearAnchors()
+        if tabs.top then back:SetAnchor(TOPLEFT, window, TOPLEFT, tabs.x[index], tabs.top)
+        else back:SetAnchor(BOTTOMLEFT, window, BOTTOMLEFT, tabs.x[index], tabs.y) end
+        back:SetDimensions(tabs.width[index], tabs.height)
+        accent:ClearAnchors()
+        if tabs.top then
+            accent:SetAnchor(BOTTOM, back, BOTTOM, 0, 1); accent:SetDimensions(tabs.width[index], 3)
+        else
+            accent:SetAnchor(TOP, back, TOP, 0, 1); accent:SetDimensions(math.max(20, tabs.width[index] - 10), 2)
+        end
+        button:SetFont(tiles and "$(BOLD_FONT)|17" or (sidebar and "$(ANTIQUE_FONT)|20" or "$(BOLD_FONT)|18"))
+    end
+end
+
+-- Decoration of the two new layouts. Everything is created once, directly after
+-- the window backdrop, so it always stays behind the journal content.
+function TPM:CreateStatisticsLayoutDecor(window)
+    local decor = {}
+    local function Texture(parent, file, x, y, w, h)
+        local texture = WINDOW_MANAGER:CreateControl(nil, parent, CT_TEXTURE)
+        texture:SetTexture("TamrielProgressMap/art/" .. file)
+        texture:SetAnchor(TOPLEFT, window, TOPLEFT, x, y)
+        texture:SetDimensions(w, h)
+        texture:SetMouseEnabled(false)
+        texture:SetHidden(true)
+        texture.TPMSkinRole = "keep"
+        return texture
+    end
+    decor.topFade = Texture(window, "ui_fade.dds", 6, 6, 988, 210)
+    decor.lineTop = Texture(window, "ui_line.dds", 22, 53, 956, 6)
+    decor.lineBottom = Texture(window, "ui_line.dds", 22, 704, 956, 6)
+    self.statisticsLayoutDecor = decor
+end
+
+function TPM:CreateStatisticsLayoutPageDecor(window, page)
+    local decor = self.statisticsLayoutDecor
+    if not decor then return end
+    local function Texture(file, x, y, w, h)
+        local texture = WINDOW_MANAGER:CreateControl(nil, page, CT_TEXTURE)
+        texture:SetTexture("TamrielProgressMap/art/" .. file)
+        texture:SetAnchor(TOPLEFT, window, TOPLEFT, x, y)
+        texture:SetDimensions(w, h)
+        texture:SetMouseEnabled(false)
+        texture:SetHidden(true)
+        texture.TPMSkinRole = "keep"
+        return texture
+    end
+    local panel = WINDOW_MANAGER:CreateControl(nil, page, CT_BACKDROP)
+    panel:SetAnchor(TOPLEFT, window, TOPLEFT, 22, 66)
+    panel:SetDimensions(228, 638)
+    panel:SetEdgeTexture(nil, 1, 1, 1)
+    panel:SetMouseEnabled(false)
+    panel:SetHidden(true)
+    panel.TPMSkinRole = "keep"
+    decor.sidebar = panel
+    decor.sidebarFade = Texture("ui_fade.dds", 23, 67, 226, 250)
+    decor.glow = Texture("ui_glow.dds", 12, 68, 160, 160)
+    decor.ring = {}
+    for index = 1, TPM_RING_SEGMENTS do
+        local angle = (index - 0.5) * 2 * math.pi / TPM_RING_SEGMENTS
+        local segment = Texture("ui_ring.dds", 92 + math.sin(angle) * 54 - 10, 156 - math.cos(angle) * 54 - 10, 20, 20)
+        local column, line = (index - 1) % 8, math.floor((index - 1) / 8)
+        segment:SetTextureCoords(column / 8, (column + 1) / 8, line / 8, (line + 1) / 8)
+        decor.ring[index] = segment
+    end
+end
+
+function TPM:PaintStatisticsLayoutDecor(skin)
+    local decor = self.statisticsLayoutDecor
+    if not decor then return end
+    local P, key = skin.colors, skin.layout or "classic"
+    local tiles, sidebar = key == "tiles", key == "sidebar"
+    decor.topFade:SetHidden(key == "classic")
+    if tiles then decor.topFade:SetColor(P.accent[1], P.accent[2], P.accent[3], 0.13)
+    elseif sidebar then decor.topFade:SetColor(0.62, 0.20, 0.12, 0.20) end
+    decor.lineTop:SetHidden(not sidebar); decor.lineBottom:SetHidden(not sidebar)
+    decor.sidebar:SetHidden(not sidebar); decor.sidebarFade:SetHidden(not sidebar)
+    decor.glow:SetHidden(key == "classic")
+    if sidebar then
+        decor.lineTop:SetColor(P.accent[1], P.accent[2], P.accent[3], 0.85)
+        decor.lineBottom:SetColor(P.accent[1], P.accent[2], P.accent[3], 0.60)
+        decor.sidebar:SetCenterColor(P.panel[1], P.panel[2], P.panel[3], 0.72)
+        decor.sidebar:SetEdgeColor(P.accent[1], P.accent[2], P.accent[3], 0.34)
+        decor.sidebarFade:SetColor(P.accent[1], P.accent[2], P.accent[3], 0.10)
+        decor.glow:SetColor(P.accent[1], P.accent[2], P.accent[3], 0.26)
+    elseif tiles then
+        decor.glow:SetColor(P.progress[1], P.progress[2], P.progress[3], 0.24)
+    end
+    if key ~= decor.glowLayout then
+        decor.glowLayout = key
+        decor.glow:ClearAnchors()
+        decor.glow:SetAnchor(TOPLEFT, self.statisticsWindow, TOPLEFT, sidebar and 31 or 12, sidebar and 52 or 76)
+        decor.glow:SetDimensions(sidebar and 210 or 160, sidebar and 210 or 160)
+    end
+
+    -- Segmented completion ring: a started segment lights up partially.
+    local percent = Clamp(tonumber(self.statisticsData and self.statisticsData.percent) or 0, 0, 100)
+    local lit = percent / 100 * TPM_RING_SEGMENTS
+    local done = percent >= 100
+    for index, segment in ipairs(decor.ring) do
+        segment:SetHidden(not tiles)
+        if tiles then
+            local share = Clamp(lit - index + 1, 0, 1)
+            if share <= 0 then
+                segment:SetColor(P.track[1], P.track[2], P.track[3], 0.20)
+            else
+                local t = done and 0 or (index - 1) / (TPM_RING_SEGMENTS - 1)
+                local from, to = done and P.success or P.progress, done and P.success or P.accent
+                segment:SetColor(from[1] + (to[1] - from[1]) * t, from[2] + (to[2] - from[2]) * t, from[3] + (to[3] - from[3]) * t, 0.30 + 0.70 * share)
+            end
+        end
+    end
+end
+
 -- Full pass ---------------------------------------------------------------------------
 function TPM:SkinPass(skin, wrapHandlers)
     local P = skin.colors
@@ -16093,12 +16552,13 @@ function TPM:SkinPass(skin, wrapHandlers)
         if skin.journalBorder then
             self:SkinPaint(self.statisticsOuterBackdrop, "edge", P.accent, 0.95)
         else
-            self:SkinPaint(self.statisticsOuterBackdrop, "edge", P.line, Clamp(P.line[4] * 1.4, 0, 1))
+            if skin.doubleFrame then self:SkinPaint(self.statisticsOuterBackdrop, "edge", P.accent, 0.80)
+            else self:SkinPaint(self.statisticsOuterBackdrop, "edge", P.line, Clamp(P.line[4] * 1.4, 0, 1)) end
         end
     end
     if self.statisticsInnerBackdrop then
         self:SkinPaint(self.statisticsInnerBackdrop, "center", P.window, 0)
-        self:SkinPaint(self.statisticsInnerBackdrop, "edge", P.line, skin.journalBorder and P.line[4] * 0.6 or 0)
+        self:SkinPaint(self.statisticsInnerBackdrop, "edge", P.line, skin.journalBorder and P.line[4] * 0.6 or (skin.doubleFrame and 0.42 or 0))
     end
     for _, ornament in ipairs(self.statisticsCornerOrnaments or {}) do
         ornament:SetHidden(not skin.ornaments)
@@ -16241,6 +16701,8 @@ function TPM:SkinPass(skin, wrapHandlers)
         self.statisticsSkinLastError = tostring(combatErr)
     end
 
+    self:PaintStatisticsLayoutDecor(skin)
+
     -- Tabs and the design panel.
     self:ApplySkinPageTabs()
     if self.statisticsThemeWindowShell then
@@ -16279,6 +16741,7 @@ function TPM:ApplyStatisticsSkin(forceRebuild, wrapHandlers)
         self.statisticsSkinSignature = signature
     end
     self.statisticsActiveSkin = skin
+    self:ApplyStatisticsLayout()
     local started = GetGameTimeMilliseconds and GetGameTimeMilliseconds() or 0
     self:SkinPass(skin, wrapHandlers ~= false)
     if GetGameTimeMilliseconds then self.statisticsSkinLastPassMs = GetGameTimeMilliseconds() - started end
@@ -16385,8 +16848,8 @@ end
 function TPM:ApplyStatisticsTheme()
     if not self.saved then return end
     local design = self.saved.statisticsThemeDesign
-    if design ~= "custom" and design ~= "modern" and design ~= "tpm" and design ~= "vanilla" and design ~= "dark" then
-        self.saved.statisticsThemeDesign = "modern"
+    if design ~= "custom" and not TPM_SKIN_PALETTES[design] then
+        self.saved.statisticsThemeDesign = DEFAULTS.statisticsThemeDesign
     end
     self.saved.statisticsThemeRGB = false
     -- Pre-2.8 Clear Mode cache (only present if an old session left one).
@@ -16624,7 +17087,7 @@ end
 
 function TPM:ResetStatisticsTheme()
     if not self.saved then return end
-    self.saved.statisticsThemeDesign="modern"
+    self.saved.statisticsThemeDesign=DEFAULTS.statisticsThemeDesign
     self.saved.statisticsThemeRGB=false
     self:StartStatisticsThemeRGBUpdate()
     self:RefreshStatisticsThemeWindow()
@@ -16636,7 +17099,7 @@ end
 -- editor below the list where every skin token can be changed (RGB + opacity),
 -- starting from Graphit. Changes apply live to the journal.
 local TPM_THEME_PANEL_WIDTH = 384
-local TPM_THEME_DESIGN_ROW_HEIGHT = 34
+local TPM_THEME_DESIGN_ROW_HEIGHT = 30
 local TPM_THEME_EDITOR_HEIGHT = 414
 local TPM_THEME_SIZE_SECTION_HEIGHT = 68
 
@@ -17078,6 +17541,7 @@ function TPM:CreateStatisticsWindow()
     inner:SetEdgeTexture(nil, 1, 1, 1)
     inner:SetMouseEnabled(false)
     self.statisticsInnerBackdrop = inner
+    self:CreateStatisticsLayoutDecor(control)
 
     -- Decorative Transparent TPM skin layers. They stay hidden in TPM Standard and
     -- sit behind every existing Statistics control, so the addon layout is untouched.
@@ -17258,6 +17722,7 @@ function TPM:CreateStatisticsWindow()
     progressPage:SetMouseEnabled(false)
     progressPage:SetHidden(false)
     self.statisticsProgressPage = progressPage
+    self:CreateStatisticsLayoutPageDecor(control, progressPage)
 
     -- Tamriel completion medallion: label above the ESO Ouroboros and the
     -- overall percentage centered cleanly inside the ring.
@@ -17431,7 +17896,9 @@ function TPM:CreateStatisticsWindow()
     self.statisticsCategoryPanelRight = categoryPanelRight
 
     self.statisticsCategoryRows = {}
-    for index = 1, (#COMPLETION_TYPES + 2) do
+    -- All Zone Guide categories plus base/DLC side quests, Crown Store quests and
+    -- the zone-only stable mount row. 2.9.0 created two rows too few.
+    for index = 1, math.max(18, #COMPLETION_TYPES + 4) do
         self.statisticsCategoryRows[index] = self:CreateStatisticsCategoryRow(progressPage, index)
     end
 
@@ -17618,7 +18085,7 @@ function TPM:CreateStatisticsWindow()
     self.statisticsListArea = listArea
 
     self.statisticsZoneRows = {}
-    for slot = 1, STATISTICS_VISIBLE_ZONE_ROWS do
+    for slot = 1, TPM_MAX_ZONE_ROWS do
         self.statisticsZoneRows[slot] = self:CreateStatisticsZoneRow(listArea, slot)
     end
 
@@ -17906,7 +18373,7 @@ end
 
 function TPM:GetStatisticsMaxScrollOffset()
     local total = self.statisticsData and #(self.statisticsData.zones or {}) or 0
-    return math.max(0, total - STATISTICS_VISIBLE_ZONE_ROWS)
+    return math.max(0, total - self:GetStatisticsVisibleZoneRows())
 end
 
 function TPM:RefreshStatisticsZoneRows()
@@ -17917,9 +18384,10 @@ function TPM:RefreshStatisticsZoneRows()
     local offset = Clamp(Round(self.statisticsScrollOffset or 0), 0, maxOffset)
     self.statisticsScrollOffset = offset
 
-    for slot = 1, STATISTICS_VISIBLE_ZONE_ROWS do
+    local visibleRows = self:GetStatisticsVisibleZoneRows()
+    for slot = 1, TPM_MAX_ZONE_ROWS do
         local row = self.statisticsZoneRows and self.statisticsZoneRows[slot]
-        local data = stats.zones[offset + slot]
+        local data = slot <= visibleRows and stats.zones[offset + slot] or nil
         if row then
             row:SetHidden(data == nil)
             if data then
@@ -17955,7 +18423,7 @@ function TPM:RefreshStatisticsZoneRows()
                 else
                     row.openLabel:SetColor(0.95, 0.70, 0.20, 1)
                 end
-                self:SetStatisticsBarPercent(row.progressFill, 170, data.percent)
+                self:SetStatisticsBarPercent(row.progressFill, row.barInner or 170, data.percent)
             else
                 row.zoneId = nil
                 row.mapId = nil
@@ -18046,6 +18514,7 @@ function TPM:RefreshStatisticsWindow()
     local focusZoneId = self:GetStatisticsFocusZoneId()
     local stats = self:GetStatisticsData(false, focusZoneId)
     self.statisticsData = stats
+    self:ApplyStatisticsLayout()
 
     -- 2.8.0: clean title with a quiet version tag in the muted token color.
     self.statisticsTitle:SetText(string.format("%s  |c%sv%s|r", self:L("STATISTICS_TITLE"), self:GetSkinColorHex("muted"), (VERSION:gsub("_", "-"))))
@@ -18063,7 +18532,7 @@ function TPM:RefreshStatisticsWindow()
 
     local color = self:GetStatisticsPercentTextColor(stats.percent)
     self.statisticsOverall:SetText(string.format("|c%s%d%%|r", color, stats.percent))
-    self:SetStatisticsBarPercent(self.statisticsOverallFill, 758, stats.percent)
+    self:SetStatisticsBarPercent(self.statisticsOverallFill, self.statisticsOverallBarInner or 758, stats.percent)
     if self.statisticsOverallBarPercent then
         self.statisticsOverallBarPercent:SetText(string.format("%d%%", stats.percent))
     end
@@ -18105,17 +18574,17 @@ function TPM:RefreshStatisticsWindow()
         categoryControl.control:SetHidden(data == nil)
         if data then
             local isSideQuestRow = data.completionType == BASE_SIDE_QUEST_CATEGORY_KEY or data.completionType == DLC_SIDE_QUEST_CATEGORY_KEY
-            categoryControl.label:SetFont(isSideQuestRow and "$(MEDIUM_FONT)|14" or "$(MEDIUM_FONT)|16")
+            categoryControl.label:SetFont("$(MEDIUM_FONT)|" .. tostring(isSideQuestRow and 14 or categoryControl.labelFontSize or 16))
             categoryControl.label:SetText(data.name)
             categoryControl.count:SetText(data.countText or string.format("%d/%d", data.completed, data.total))
             if data.informational then
                 categoryControl.percent:SetText("—")
-                self:SetStatisticsBarPercent(categoryControl.fill, 96, 0)
+                self:SetStatisticsBarPercent(categoryControl.fill, categoryControl.barInner or 96, 0)
                 categoryControl.fill:SetHidden(true)
             else
                 categoryControl.percent:SetText(string.format("|c%s%d%%|r", self:GetStatisticsPercentTextColor(data.percent), data.percent))
                 categoryControl.fill:SetHidden(false)
-                self:SetStatisticsBarPercent(categoryControl.fill, 96, data.percent)
+                self:SetStatisticsBarPercent(categoryControl.fill, categoryControl.barInner or 96, data.percent)
             end
             if categoryControl.icon then
                 local iconTexture, preserveNativeColor, fallbackTexture = self:GetStatisticsCategoryIcon(data.completionType)
@@ -20601,7 +21070,7 @@ function TPM:Initialize()
 
     self.saved.language = "auto"
     self:RunSavedVariableMigrations()
-    if self.saved.statisticsThemeDesign ~= "tpm" and self.saved.statisticsThemeDesign ~= "vanilla" and self.saved.statisticsThemeDesign ~= "dark" and self.saved.statisticsThemeDesign ~= "modern" and self.saved.statisticsThemeDesign ~= "custom" then
+    if self.saved.statisticsThemeDesign ~= "custom" and not self:GetSkinPalette(self.saved.statisticsThemeDesign or "") then
         self.saved.statisticsThemeDesign = DEFAULTS.statisticsThemeDesign
     end
     -- 2.8.0: move users who were still on the previous default (TPM Standard)
@@ -21349,7 +21818,7 @@ function TPM:Initialize()
     local function OnBossDeath(_, unitTag, isDead)
         if isDead then TPM:RecordBossDefeat(unitTag) end
     end
-    for bossIndex = 1, 6 do
+    for bossIndex = 1, TPM_MAX_BOSS_TAGS do
         local unitTag = "boss" .. tostring(bossIndex)
         local namespace = ADDON_NAME .. "CombatStatsBoss" .. tostring(bossIndex)
         EVENT_MANAGER:RegisterForEvent(namespace, EVENT_UNIT_DEATH_STATE_CHANGED, OnBossDeath)

@@ -1,4 +1,5 @@
-2026.12.28
-- Reverted the housing fallback list addition of unowned homes. The list is cleaner and now also sorting by zone and name.
+2027.01.01b
+- FIX cached ap from vengeance and updated to new system.
+- Tweaked the currency output spacing and localized with decimals.
 ** POSSIBLE FUTURE OPTIONS **
 - none

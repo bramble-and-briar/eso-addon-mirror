@@ -22,11 +22,11 @@ function A.initSettings()
         author="@CZminus",version=A.version,registerForRefresh=true,registerForDefaults=true})
     local mode
     if A.incompatible then
-        mode=tr("Another CZMapStyles version is loaded. Enable 1.3.15 or disable the other version to use custom styles. No map changes are made in this mode.",
-            "检测到其他 CZMapStyles 版本。请启用 1.3.15，或停用其他版本后使用地图插件。当前不修改地图。")
+        mode=tr("The installed CZMapStyles is missing a required integration interface. Update it or disable it to use standalone custom styles. No map changes are made in this mode.",
+            "检测到 CZMapStyles 缺少兼容所需接口。请更新写实地图或停用它以独立使用艺术地图。当前不修改地图。")
     elseif A.legacy then
-        mode=tr("Connected to CZMapStyles 1.3.15. One world-map menu switches Classic, Satellite, Ink Wash, Nautical Chart, Pixel Map, Palette Knife and Stained Glass. Both custom map layers switch together. Satellite settings and assets remain in the original addon.",
-            "已连接 CZMapStyles 1.3.15。大地图共用一个菜单，随时切换经典、卫星、水墨、航海、像素、刮刀油画与教堂彩玻璃。两层自定义地图联动，原插件的卫星贴图和设置保留。")
+        mode=tr("Connected to CZMapStyles. One world-map menu switches Classic, Satellite, Ink Wash, Nautical Chart, Pixel Map, Palette Knife and Stained Glass. Both custom map layers switch together. Satellite settings and assets remain in the original addon.",
+            "已连接 CZMapStyles。大地图共用一个菜单，随时切换经典、卫星、水墨、航海、像素、刮刀油画与教堂彩玻璃。两层自定义地图联动，原插件的卫星贴图和设置保留。")
     else
         mode=tr("Standalone mode. Classic, Ink Wash, Nautical Chart, Pixel Map, Palette Knife and Stained Glass are available on both map layers; no other CZ map addon is required.",
             "独立模式。两层地图均可切换经典、水墨、航海、像素、刮刀油画与教堂彩玻璃，无需安装原地图插件。")

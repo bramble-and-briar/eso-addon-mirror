@@ -196,10 +196,9 @@ end
 
 local function FramePage(height)
     local page, w, whole = owner, PAGE_WIDTH, { 0, 1, 0, 1 }
-    local ground = PageArt(page, "Ground", "fr_flat", w - 8, height - 8, whole, 0)
-    ground:SetColor(0.035, 0.032, 0.028, 0.97)
+    local ground = PageArt(page, "Ground", "st_ground", w - 8, height - 8, whole, 0)
+    HUD.Tone(ground, "st_ground", HUD.Look.BLACK) -- the same black as at the crafting stations
     ground:SetAnchor(TOPLEFT, page, TOPLEFT, 4, 4)
-    PageArt(page, "Stone", "chat_panel", w - 8, height - 8, whole, 1):SetAnchor(TOPLEFT, page, TOPLEFT, 4, 4)
     local cx, cy, rail = 63 / 64, 66 / 128, 13 / 16
     PageArt(page, "Top", "chat_edge_h", w - 80, RAIL, { 0, 1, 0, rail }, 2):SetAnchor(TOP, page, TOP, 0, 0)
     PageArt(page, "Bottom", "chat_edge_h", w - 80, RAIL, { 0, 1, rail, 0 }, 2):SetAnchor(BOTTOM, page, BOTTOM, 0, 0)
@@ -208,7 +207,7 @@ local function FramePage(height)
     for i, c in ipairs({ { TOPLEFT, -OVER, -OVER, 0, cx, 0, cy }, { TOPRIGHT, OVER, -OVER, cx, 0, 0, cy }, { BOTTOMLEFT, -OVER, OVER, 0, cx, cy, 0 }, { BOTTOMRIGHT, OVER, OVER, cx, 0, cy, 0 } }) do
         PageArt(page, "Corner" .. i, "chat_corner", CORNER_W, CORNER_H, { c[4], c[5], c[6], c[7] }, 4):SetAnchor(c[1], page, c[1], c[2], c[3])
     end
-    PageArt(page, "Crest", "chat_top", 184, 23, { 0, 192 / 256, 0, 24 / 32 }, 5):SetAnchor(BOTTOM, page, TOP, 0, RAIL)
+    PageArt(page, "Crest", "st_crest", 214, 50, whole, 6):SetAnchor(TOP, page, TOP, 0, -31)
     PageArt(page, "Foot", "chat_top", 184, 23, { 0, 192 / 256, 24 / 32, 0 }, 5):SetAnchor(TOP, page, BOTTOM, 0, -RAIL)
     PageArt(page, "Rule", "chat_rule", w - 16, 6.5, { 0, 1, 0, 9 / 16 }, 2):SetAnchor(TOP, page, TOP, 0, 84)
     PageArt(page, "RuleMiddle", "chat_mid", 66, 16, { 0, 69 / 128, 0, 17 / 32 }, 3):SetAnchor(TOP, page, TOP, 0, 84)
@@ -298,7 +297,7 @@ local function Dungeons(zone)
             local shard = GetPOISkyshardId(zone.index, poi)
             local item = { name = name, done = pin == MAP_PIN_TYPE_POI_COMPLETE, visited = visited or pin == MAP_PIN_TYPE_POI_COMPLETE }
             if shard and shard ~= 0 then item.shard = GetSkyshardDiscoveryStatus(shard) == SKYSHARD_DISCOVERY_STATUS_ACQUIRED and "yes" or "no" end
-            local bosses, shared = HUD.DungeonBosses(name)
+            local bosses, shared = HUD.DungeonBosses(name, kind == "delve" and item.done)
             item.bosses, item.shared = bosses, shared
             if name ~= "" then
                 local list = kind == "delve" and delves or public
@@ -413,7 +412,7 @@ local function FillBook()
             y = y + 21
         end
     end
-    book.note:SetText(shared and "Green is done. Cleared and skyshards count for this character, boss kills for all your characters together." or "Green is done. Cleared and skyshards count for this character.")
+    book.note:SetText(shared and "Green is done, by this character. Did it defeat a boss that is not green? Click the mark of the boss on the map." or "Green is done, by this character.")
     for i = book.used + 1, #book.pool do book.pool[i]:SetHidden(true) end
 end
 
@@ -497,8 +496,8 @@ local function CreateBook()
     line:SetHandler("OnMouseEnter", HUD.Guarded("progressError", nil, function() TellQuests(line) end))
     line:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
     book.note = PageText(book, "Note", SMALL, MARGIN, BOOK_HEIGHT - 96, PAGE_WIDTH - MARGIN * 2, 22, TEXT_ALIGN_CENTER, FAINT[1], FAINT[2], FAINT[3])
-    BookButton("Back", "Previous zone", 180, TOPLEFT, MARGIN, 32, function() ShowZone((zoneAt or 1) - 1) end)
-    BookButton("Next", "Next zone", 180, TOPRIGHT, -MARGIN, 32, function() ShowZone((zoneAt or 0) + 1) end)
+    BookButton("Back", "Previous zone", 180, TOPLEFT, MARGIN + 26, 32, function() ShowZone((zoneAt or 1) - 1) end)
+    BookButton("Next", "Next zone", 180, TOPRIGHT, -MARGIN - 26, 32, function() ShowZone((zoneAt or 0) + 1) end)
     BookButton("Here", "Where I am", 170, BOTTOM, -185, -22, function() ShowZone(CurrentZone()) end)
     BookButton("List", "Choose a zone", 170, BOTTOM, 0, -22, function(b)
         local list = {}
@@ -508,6 +507,7 @@ local function CreateBook()
     BookButton("Close", "Close", 170, BOTTOM, 185, -22, function() HUD.HideWindow(book) end)
     book.padTurn = function(by) ShowZone((zoneAt or 1) + by) end
     SCENE_MANAGER:RegisterTopLevel(book, false)
+    HUD.AddCross(book, function() HUD.HideWindow(book) end)
 end
 
 function HUD.OnProgressCommand()
@@ -557,14 +557,18 @@ HUD.Situation = Situation
 
 local function ItemName(slot) return zo_strformat("<<C:1>>", GetItemName(BAG_WORN, slot)) end
 
+-- Upkeep.lua recharges and repairs. What it takes care of needs no reminder.
+local function Handled(kind, slot) return HUD.UpkeepHandles ~= nil and HUD.UpkeepHandles(kind, slot) end
+
 local function CheckGear()
     if not HUD.sv.warnings then return end
     local broken, low, lowest, worst = {}, 0, 101, nil
     for _, slot in ipairs(WORN) do
         if DoesItemHaveDurability(BAG_WORN, slot) then
             local condition = GetItemCondition(BAG_WORN, slot)
-            if condition <= 0 then broken[#broken + 1] = ItemName(slot) end
-            if condition <= LOW_CONDITION then low = low + 1 end
+            local handled = condition <= LOW_CONDITION and Handled("gear", slot)
+            if condition <= 0 and not handled then broken[#broken + 1] = ItemName(slot) end
+            if condition <= LOW_CONDITION and not handled then low = low + 1 end
             if condition < lowest then lowest, worst = condition, slot end
         end
     end
@@ -586,7 +590,7 @@ local function CheckGear()
             local charge, full = GetChargeInfoForItem(BAG_WORN, slot)
             if full and full > 0 then
                 if charge / full <= LOW_CHARGE then
-                    Situation(key, true, charge < 1 and "Weapon enchantment is empty" or "Weapon charge is low", string.format("%s: recharge it with a soul gem", WEAPONS[slot]), ART .. "Inventory/inventory_tabIcon_weapons_up.dds")
+                    if not Handled("charge", slot) then Situation(key, true, charge < 1 and "Weapon enchantment is empty" or "Weapon charge is low", string.format("%s: recharge it with a soul gem", WEAPONS[slot]), ART .. "Inventory/inventory_tabIcon_weapons_up.dds") end
                 elseif charge / full > 0.3 then
                     Situation(key, false)
                 end
@@ -714,11 +718,38 @@ local function ReadWrits(now)
     for craft, till in pairs(mine.writs) do if till <= now then mine.writs[craft] = nil end end
 end
 
+-- When the game's day ends. It tells only while today's login reward is claimed, so the hour is kept.
+local DAY = 86400
+local function DayEnd(now)
+    local left = GetTimeUntilNextDailyLoginRewardClaimS()
+    local till = left and left > 0 and left <= DAY and now + left or HUD.sv.dayEnd or now + 72000
+    while till <= now do till = till + DAY end
+    HUD.sv.dayEnd = (left and left > 0 or HUD.sv.dayEnd) and till or nil
+    return till
+end
+
+-- Other daily quests: those in the journal, and when one was handed in, so that it is known tomorrow.
+local otherDailies, dailiesTaken = {}, {}
+local function ReadDailies(now)
+    mine.dailies = mine.dailies or {}
+    dailiesTaken = {}
+    for i = 1, MAX_JOURNAL_QUESTS do
+        if IsValidQuestIndex(i) and GetJournalQuestRepeatType(i) == QUEST_REPEAT_DAILY and GetJournalQuestType(i) ~= QUEST_TYPE_CRAFTING then
+            local name = GetJournalQuestInfo(i)
+            if name and name ~= "" then otherDailies[name], dailiesTaken[name] = true, true end
+        end
+    end
+    for name, till in pairs(mine.dailies) do if till + DAY <= now then mine.dailies[name] = nil end end -- not done for a whole day
+end
+
 local function OnQuestComplete(_, name, _, _, _, _, kind)
+    if mine and otherDailies[name] then
+        mine.dailies = mine.dailies or {}
+        mine.dailies[name] = DayEnd(GetTimeStamp())
+    end
     local craft = dailyNames[name] or kind == QUEST_TYPE_CRAFTING and zo_strlower(name):find("writ", 1, true) and CraftOf(name)
     if not craft or not mine then return end
-    local left = GetTimeUntilNextDailyLoginRewardClaimS()
-    mine.writs[craft] = GetTimeStamp() + (left and left > 0 and left or 72000)
+    mine.writs[craft] = DayEnd(GetTimeStamp())
     mine.certified[craft] = true
 end
 
@@ -865,7 +896,7 @@ local function LookAround()
         if DoesItemHaveDurability(BAG_WORN, slot) then
             local condition = GetItemCondition(BAG_WORN, slot)
             if condition <= 50 then gear[#gear + 1] = { string.format("%s: %d%%", ItemName(slot), condition), condition <= LOW_CONDITION and WARM or WHITE } end
-            if condition <= LOW_CONDITION then gear.bad = true end
+            if condition <= LOW_CONDITION and not Handled("gear", slot) then gear.bad = true end
         end
     end
     if #gear == 1 then gear[2] = { "Armour is in good shape", WHITE } end
@@ -874,7 +905,7 @@ local function LookAround()
             local charge, full = GetChargeInfoForItem(BAG_WORN, slot)
             if full and full > 0 then
                 gear[#gear + 1] = { string.format("%s: charge %d%%", WEAPONS[slot], zo_round(charge / full * 100)), charge / full <= LOW_CHARGE and WARM or WHITE }
-                if charge / full <= LOW_CHARGE then gear.bad = true end
+                if charge / full <= LOW_CHARGE and not Handled("charge", slot) then gear.bad = true end
             end
         end
     end
@@ -949,7 +980,7 @@ end
 
 -- Junk ------------------------------------------------------------------------------------
 -- Only what the game itself calls trash: it has no use but its price. Marked with the game's own
--- junk mark, so it lies in the junk tab and is sold with the merchant's "Sell all junk". What you
+-- junk mark, so it lies in the junk tab, from where it is sold (further down). What you
 -- take back out of the junk stays out for good.
 
 local bagChanged = true
@@ -977,7 +1008,7 @@ function HUD.OnJunkCommand()
     HUD.sv.junk = not HUD.sv.junk
     if HUD.sv.junk then
         HUD.sv.junkKeep, bagChanged = {}, true
-        BlackmoonHerald.Print("Blackmoon Herald: worthless trash goes to your junk tab. Nothing is sold until you press the merchant's button.")
+        BlackmoonHerald.Print("Blackmoon Herald: worthless trash goes to your junk tab. " .. (HUD.sv.junkSell and "Merchants buy it from there by themselves." or "Nothing is sold until you press the merchant's button."))
         return
     end
     local count = 0
@@ -997,7 +1028,271 @@ function HUD.OnIconsCommand()
     if HUD.sv.info then HUD.UpdateInfo() end
 end
 
-local CHECKS = { { CheckGear, "gearError" }, { LookAround, "iconError" }, { MarkJunk, "junkError" } }
+-- At a merchant ------------------------------------------------------------------------------
+-- Sells the trash that lies in the junk: only the game's own type "trash", never anything else that
+-- somebody marked as junk, nothing locked, nothing stolen. One after the other, until the shop closes.
+-- The merchant's page "Buy back" has it all for a moment.
+
+local SELL = "BlackmoonHeraldSell"
+local shop -- while a shop is open: { tried, count, gold }
+local function IsSoldTrash(slot)
+    return GetItemType(BAG_BACKPACK, slot) == ITEMTYPE_TRASH and IsItemJunk(BAG_BACKPACK, slot) and not IsItemPlayerLocked(BAG_BACKPACK, slot)
+        and not IsItemStolen(BAG_BACKPACK, slot) and GetItemSellValueWithBonuses(BAG_BACKPACK, slot) > 0
+end
+
+local function StopSelling()
+    EVENT_MANAGER:UnregisterForUpdate(SELL)
+    local sold = shop
+    shop = nil
+    if not sold or sold.count == 0 then return end
+    local sv = HUD.sv
+    if sv.messages and sv.messageKinds.loot ~= false then return end -- the line "Sold" has said it
+    BlackmoonHerald.Print(string.format("Blackmoon Herald: sold %d piece%s of trash for %s gold.", sold.count, sold.count == 1 and "" or "s", ZO_CommaDelimitNumber(sold.gold)))
+end
+
+local function SellNext()
+    if not shop then return end
+    if HUD.sv.junk and HUD.sv.junkSell then
+        for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
+            if IsSoldTrash(slot) then
+                local id = Id64ToString(GetItemUniqueId(BAG_BACKPACK, slot))
+                if not shop.tried[id] then
+                    shop.tried[id] = true
+                    SellInventoryItem(BAG_BACKPACK, slot, GetSlotStackSize(BAG_BACKPACK, slot))
+                    return
+                end
+            end
+        end
+    end
+    if shop.last then StopSelling() else shop.last = true end -- one more round, for the last receipt
+end
+
+local function OnShop()
+    if not (HUD.sv.junk and HUD.sv.junkSell) then return end
+    bagChanged = true
+    MarkJunk() -- what was picked up a moment ago
+    shop = { tried = {}, count = 0, gold = 0 }
+    EVENT_MANAGER:UnregisterForUpdate(SELL)
+    EVENT_MANAGER:RegisterForUpdate(SELL, 250, HUD.Guarded("sellError", SELL, SellNext))
+end
+
+-- What you buy back you want to keep: that kind of thing is no junk any more.
+local function OnBoughtBack(_, link)
+    local id = link and GetItemLinkItemId(link) or 0
+    if id == 0 then return end
+    HUD.sv.junkKeep = HUD.sv.junkKeep or {}
+    HUD.sv.junkKeep[id] = true
+end
+
+local function OnSold(_, _, count, gold)
+    if not shop then return end
+    shop.count, shop.gold = shop.count + (count or 0), shop.gold + (gold or 0)
+end
+
+-- Set pieces that are missing in the collection -------------------------------------------------
+-- The game puts a small sign on them in the bag. Here it is said at the moment you find one: one small,
+-- silent sign for all that came together, once for each piece. What is bound when it is picked up is in the
+-- collection already and needs nothing.
+
+local pieces, piecesAt, toldPieces = {}, 0, {}
+local function OnPiece(_, _, slot, isNew)
+    if not isNew or not HUD.sv.setSign or IsBankOpen() or GetInteractionType() == INTERACTION_GUILDBANK then return end
+    if IsItemLockedSetPiece(BAG_BACKPACK, slot) then pieces[slot], piecesAt = true, GetFrameTimeSeconds() end
+end
+
+local function TellPieces()
+    if not next(pieces) or GetFrameTimeSeconds() - piecesAt < 1.5 then return end
+    local list, found = pieces, {}
+    pieces = {}
+    if not HUD.sv.setSign or not HUD.sv.reminders then return end
+    for slot in pairs(list) do
+        local id = GetItemId(BAG_BACKPACK, slot)
+        if IsItemLockedSetPiece(BAG_BACKPACK, slot) and not toldPieces[id] then
+            toldPieces[id] = true
+            found[#found + 1] = slot
+        end
+    end
+    if #found == 0 then return end
+    local first = found[1]
+    local icon = GetItemInfo(BAG_BACKPACK, first)
+    if #found == 1 then
+        local name = GetItemQualityColor(GetItemDisplayQuality(BAG_BACKPACK, first)):Colorize(zo_strformat("<<C:1>>", GetItemName(BAG_BACKPACK, first)))
+        return HUD.Warn(name, "Not in your set collection yet. Wear it or bind it to add it", icon, 1)
+    end
+    HUD.Warn(string.format("%d pieces for your set collection", #found), "Not in it yet. Wear them or bind them to add them", icon, 1)
+end
+
+-- Today ------------------------------------------------------------------------------------
+-- A small list at the top left of what is still to do today. What is done leaves it, and the whole list
+-- goes when nothing is left. Not there in a fight, in dungeons and in PvP.
+
+local T_NAME, T_WIDTH, T_SIDE, T_TOP = "BlackmoonHeraldToday", 300, 20, 46
+local today -- { panel, body, lines }
+local todayList = {}
+local DUNGEONS_FROM = 10 -- the level at which the dungeon finder opens
+
+local function Part(key) return HUD.sv.today[key] ~= false end
+local function Names(list, most)
+    local more = #list - most
+    local text = table.concat(list, ", ", 1, zo_min(#list, most))
+    return more > 0 and string.format("%s and %d more", text, more) or text
+end
+
+local function ReadToday()
+    local now, list = GetTimeStamp(), {}
+    local function Add(head, state, detail, colour) list[#list + 1] = { head = head, state = state, detail = detail, colour = colour or WHITE } end
+    ReadDailies(now)
+    if Part("login") and GetDailyLoginClaimableRewardIndex() then Add("Login reward", "ready", nil, WARM) end
+    if Part("writs") then
+        local open, started = {}, {}
+        for i, craft in ipairs(CRAFTS) do
+            if mine.certified[i] and not mine.writs[i] then
+                local into = taken[i] and started or open
+                into[#into + 1] = CraftName(craft[1])
+            end
+        end
+        local detail = {}
+        if #started > 0 then detail[1] = "To hand in: " .. Names(started, 7) end
+        if #open > 0 then detail[#detail + 1] = "To fetch: " .. Names(open, 7) end
+        if #detail > 0 then Add("Crafting writs", string.format("%d left", #open + #started), table.concat(detail, "\n")) end
+    end
+    if Part("quests") then
+        local started, again = {}, {}
+        for name in pairs(dailiesTaken) do started[#started + 1] = zo_strformat("<<C:1>>", name) end
+        for name, till in pairs(mine.dailies) do if till <= now and not dailiesTaken[name] then again[#again + 1] = zo_strformat("<<C:1>>", name) end end
+        table.sort(started)
+        table.sort(again)
+        local detail = {}
+        if #started > 0 then detail[1] = "In your journal: " .. Names(started, 2) end
+        if #again > 0 then detail[#detail + 1] = "Yesterday's: " .. Names(again, 2) end
+        if #detail > 0 then Add("Daily quests", string.format("%d left", #started + #again), table.concat(detail, "\n")) end
+    end
+    if Part("challenges") and IsTimedActivitySystemAvailable() then
+        local left, ready = 0, 0
+        for i = 1, GetNumTimedActivities() do
+            local most = GetTimedActivityTotalNumTimesClaimable(i)
+            if GetTimedActivityType(i) == TIMED_ACTIVITY_TYPE_DAILY and most > 0 and most < 99 and GetTimedActivityNumTimesClaimed(i) < most then
+                left = left + 1
+                if GetTimedActivityProgress(i) >= GetTimedActivityMaxProgress(i) then ready = ready + 1 end
+            end
+        end
+        if left > 0 then Add("Daily challenges", ready > 0 and string.format("%d to claim", ready) or string.format("%d left", left), nil, ready > 0 and WARM or WHITE) end
+    end
+    if Part("dungeon") and GetUnitLevel("player") >= DUNGEONS_FROM and IsActivityEligibleForDailyReward(LFG_ACTIVITY_DUNGEON) then Add("Random dungeon", "bonus open") end
+    todayList = list
+end
+
+local function TodayLabel(name, font, colour)
+    local label = WINDOW_MANAGER:CreateControl(T_NAME .. name, today.body, CT_LABEL)
+    label:SetFont(font)
+    label:SetColor(colour[1], colour[2], colour[3], 1)
+    label:SetMouseEnabled(false)
+    label:SetDrawLayer(DL_TEXT)
+    return label
+end
+
+local function TodaySize() return (HUD.layout and (HUD.layout.spec.height < 1200 and 0.85 or 1) * HUD.layout.fit) or 1 end
+
+-- At the top left. A group frame that reaches up there pushes it to the right.
+local function PlaceToday(root)
+    local x, y = 10 + (HUD.layout and HUD.layout.inset or 0), 14
+    local left, top, right, bottom = nil, nil, nil, nil
+    if HUD.GroupBox then left, top, right, bottom = HUD.GroupBox() end
+    if left and top < y + today.height + 8 and bottom > y and left < x + T_WIDTH * TodaySize() and right > x then x = right + 14 end
+    root:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x, y)
+end
+
+local function CreateToday()
+    today = { lines = {}, height = 60 }
+    today.panel = HUD.NewPanel("Today", T_WIDTH, 60, PlaceToday)
+    local root = today.panel.root
+    local body = WINDOW_MANAGER:CreateControl(T_NAME .. "Body", root, CT_CONTROL)
+    today.body = body
+    body:SetMouseEnabled(false)
+    body:SetAnchor(TOPLEFT, root, TOPLEFT, 0, 0)
+    body:SetScale(TodaySize())
+    HUD.Look.Ground(body, T_NAME .. "Ground", { layer = DL_BACKGROUND, level = 0 }, 0, 4, 0.96)
+    local border = HUD.Look.Border(T_NAME .. "Border", body, { layer = DL_BACKGROUND, level = 1 }, 0.45)
+    if border then
+        border:SetAnchorFill(body)
+        border.crest:SetHidden(true)
+    end
+    today.title = TodayLabel("Title", "$(ANTIQUE_FONT)|22|soft-shadow-thick", { 0.95, 0.78, 0.42 })
+    today.title:SetText("Today")
+    today.title:SetAnchor(TOPLEFT, body, TOPLEFT, T_SIDE, 12)
+    today.time = TodayLabel("Time", "$(MEDIUM_FONT)|15|soft-shadow-thick", GREY)
+    today.time:SetAnchor(TOPRIGHT, body, TOPRIGHT, -T_SIDE, 17)
+    today.panel.grip:SetAnchor(TOP, root, TOP, 0, -4)
+    HUD.PlacePanel(today.panel)
+    HUD.StartGrips()
+end
+
+local function TodayLine(i)
+    local line = today.lines[i]
+    if line then return line end
+    line = { head = TodayLabel("Head" .. i, "$(BOLD_FONT)|17|soft-shadow-thick", WHITE), state = TodayLabel("State" .. i, "$(BOLD_FONT)|16|soft-shadow-thick", WHITE),
+        detail = TodayLabel("Detail" .. i, "$(MEDIUM_FONT)|15|soft-shadow-thick", GREY) }
+    line.detail:SetWidth(T_WIDTH - T_SIDE * 2 - 8)
+    today.lines[i] = line
+    return line
+end
+
+local NOTHING = { { head = "Nothing is left", state = "", colour = GREY } } -- only seen while the frames are moved
+local function DrawToday()
+    local y, list = T_TOP, #todayList > 0 and todayList or NOTHING
+    for i = 1, zo_max(#list, #today.lines) do
+        local item, line = list[i], TodayLine(i)
+        for _, label in pairs(line) do label:SetHidden(not item) end
+        if item then
+            line.head:ClearAnchors()
+            line.head:SetAnchor(TOPLEFT, today.body, TOPLEFT, T_SIDE, y)
+            line.head:SetText(item.head)
+            line.state:ClearAnchors()
+            line.state:SetAnchor(TOPRIGHT, today.body, TOPRIGHT, -T_SIDE, y)
+            line.state:SetText(item.state)
+            line.state:SetColor(item.colour[1], item.colour[2], item.colour[3], 1)
+            y = y + 23
+            line.detail:SetHidden(not item.detail)
+            if item.detail then
+                line.detail:ClearAnchors()
+                line.detail:SetAnchor(TOPLEFT, today.body, TOPLEFT, T_SIDE + 8, y)
+                line.detail:SetText(item.detail)
+                y = y + zo_max(line.detail:GetTextHeight() or 0, 18) + 5
+            end
+        end
+    end
+    today.time:SetText("new ones in " .. Span(DayEnd(GetTimeStamp()) - GetTimeStamp()))
+    today.height = y + 14
+    today.body:SetDimensions(T_WIDTH, today.height)
+end
+
+local function TodayFits()
+    return not (IsUnitInCombat("player") or IsUnitInDungeon("player") or IsPlayerInAvAWorld() or IsActiveWorldBattleground())
+end
+
+local function ShowToday()
+    local unlocked = HUD.AreFramesUnlocked and HUD.AreFramesUnlocked()
+    local on = HUD.sv.todayOn and (#todayList > 0 and TodayFits() or unlocked) or false
+    if not today then
+        if not on then return end
+        CreateToday()
+        DrawToday()
+    end
+    today.body:SetHidden(not on)
+    local size = TodaySize()
+    local width, height = on and T_WIDTH * size or 1, on and today.height * size or 1
+    local root = today.panel.root
+    if zo_abs(root:GetWidth() - width) > 0.5 or zo_abs(root:GetHeight() - height) > 0.5 then root:SetDimensions(width, height) end
+    if on and not today.panel.dragging and not unlocked and not (HUD.sv.panelPos and HUD.sv.panelPos.Today) then HUD.PlacePanel(today.panel) end
+end
+
+local function CheckToday()
+    if not HUD.sv.todayOn or not mine then return end
+    ReadToday()
+    if today then DrawToday() end
+end
+
+local CHECKS = { { CheckGear, "gearError" }, { LookAround, "iconError" }, { CheckToday, "todayError" }, { MarkJunk, "junkError" }, { TellPieces, "setError" } }
 local function RunCheck()
     if IsUnitInCombat("player") or IsUnitDead("player") then return end
     for _, check in ipairs(CHECKS) do
@@ -1011,7 +1306,21 @@ local function RunCheck()
     end
 end
 
+-- After a change in the settings.
+function HUD.RefreshToday()
+    HUD.Guarded("todayError", nil, function()
+        CheckToday()
+        ShowToday()
+    end)()
+end
+
 function HUD.InitWarnings()
+    HUD.sv.sellError, HUD.sv.todayShowError = nil, nil
+    local shopEvents = { [EVENT_OPEN_STORE] = OnShop, [EVENT_CLOSE_STORE] = StopSelling, [EVENT_STORE_FAILURE] = StopSelling, [EVENT_SELL_RECEIPT] = OnSold, [EVENT_BUYBACK_RECEIPT] = OnBoughtBack }
+    for event, func in pairs(shopEvents) do EVENT_MANAGER:RegisterForEvent(SELL, event, HUD.Guarded("sellError", nil, func)) end
+    EVENT_MANAGER:RegisterForEvent("BlackmoonHeraldPieces", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, HUD.Guarded("setError", nil, OnPiece))
+    EVENT_MANAGER:AddFilterForEvent("BlackmoonHeraldPieces", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
+    EVENT_MANAGER:RegisterForUpdate("BlackmoonHeraldToday", 500, HUD.Guarded("todayShowError", "BlackmoonHeraldToday", ShowToday))
     for _, check in ipairs(CHECKS) do HUD.sv[check[2]] = nil end
     EVENT_MANAGER:RegisterForEvent(GEAR_CHECK, EVENT_QUEST_COMPLETE, OnQuestComplete)
     EVENT_MANAGER:RegisterForEvent(GEAR_CHECK, EVENT_INVENTORY_ITEM_USED, function(_, sound)

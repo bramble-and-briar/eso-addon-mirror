@@ -156,7 +156,7 @@ function Roles.Options(A, o)
     function A.StepsBox(more)
         local steps = A.StepButtons()
         steps[#steps + 1] = more
-        return A.OptionBox(GetString(A.WALK.where), GetString(SI_LIBFURY_STEPS_TIP), { steps }, nil, true)
+        return A.OptionBox(GetString(A.WALK.where), GetString(SI_LIBFURY_BH_KIT_NOTE), { steps }, nil, true)
     end
 
     -- Fights. shows and opens = more options for its two groups; the rest = more groups.

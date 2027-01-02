@@ -1,0 +1,12 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="Kozy Build Share &amp; Export">
+            <Action name="KOZY_ESO_BUILDPORT_EXPORT">
+                <Down>KozyEsoBuildPort.Export()</Down>
+            </Action>
+            <Action name="KOZY_ESO_BUILDPORT_CARD">
+                <Down>KozyEsoBuildPort.ToggleCard()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

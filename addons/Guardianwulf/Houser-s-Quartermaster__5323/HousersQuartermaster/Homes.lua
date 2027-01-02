@@ -22,7 +22,7 @@ function H.Collect()
             homes[#homes + 1] = {
                 houseId = houseId,
                 name = zo_strformat("<<1>>", GetCollectibleName(id)),
-                nick = GetCollectibleNickname(id) or "",
+                nick = GetCollectibleNickname(id),
                 listed = IsHouseListed(houseId),           -- open to visitors on Home Tours
                 count = GetHouseFurnitureCount(houseId),   -- nil until the game has told us
             }
@@ -135,10 +135,12 @@ function H.Refresh()
     win.sort:SetText(SORTS[HQ.sv.homesSort or 1])
     win.guild:SetText(HQ.Warehouse.GuildName() and "Warehouse: " .. HQ.Warehouse.GuildName() or "Guild warehouse...")
 
+    local asked = not win.sure:IsHidden()
     for i, row in ipairs(rows) do
         local home = list[(page - 1) * ROWS + i]
         row.home = home
-        row:SetHidden(home == nil)
+        -- the homes behind his question step aside, or their names show through it
+        row:SetHidden(home == nil or asked and i >= 5 and i <= 10)
         if home then
             local label = home.name
             if home.nick ~= "" and home.nick ~= home.name then label = label .. "  |cC5A45A" .. home.nick .. "|r" end
@@ -186,6 +188,11 @@ local function Build()
     win:SetDrawTier(DT_HIGH)
     win:SetDrawLevel(20)             -- above whatever else lies about on the screen
     win:SetHidden(true)
+    -- a solid back, so whatever is behind the window doesn't show through the words
+    local back = WINDOW_MANAGER:CreateControl("HousersQuartermasterHomesBack", win, CT_BACKDROP)
+    back:SetAnchorFill(win)
+    back:SetCenterColor(0.02, 0.02, 0.03, 1)
+    back:SetEdgeColor(0, 0, 0, 0)
     local bg = CreateControlFromVirtual("HousersQuartermasterHomesBG", win, "ZO_DefaultBackdrop")
     bg:SetAnchorFill(win)
     local close = CreateControlFromVirtual("HousersQuartermasterHomesClose", win, "ZO_CloseButton")

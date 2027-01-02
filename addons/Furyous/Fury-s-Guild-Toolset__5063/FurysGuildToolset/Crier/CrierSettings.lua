@@ -102,20 +102,7 @@ local function ImportTips()
     GC.Say(string.format(GetString(SI_FURYSGUILDTOOLSET_N_NEW_TIP_S_IMPORTED), GC.ImportDefaults("Tips")))
 end
 
-local function BuildOptions()
-    local o = {}
-    o[#o + 1] = {
-        type = "description",
-        text = GetString(SI_FURYSGUILDTOOLSET_CR_SETTINGS_INTRO),
-    }
-    o[#o + 1] = {
-        type = "button",
-        name = GetString(SI_FURYSGUILDTOOLSET_CR_OPEN_MESSAGES),
-        tooltip = GetString(SI_FURYSGUILDTOOLSET_CR_OPEN_MESSAGES_TIP),
-        width = "half",
-        func = OpenMessages,
-    }
-
+local function AddGeneral(o)
     -- General
     local gNames, gValues = GuildChoices()
     o[#o + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_GENERAL),
@@ -149,7 +136,9 @@ local function BuildOptions()
             end
         end,
     }
+end
 
+local function AddRotation(o)
     -- Rotation
     o[#o + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_ROTATION_REMINDER),
         tip = GetString(SI_FURYSGUILDTOOLSET_A_REMINDER_NOW_AND_THEN_TO) }
@@ -177,7 +166,9 @@ local function BuildOptions()
         func = function() GC.ResetRotation(); GC.Say(GetString(SI_FURYSGUILDTOOLSET_ROTATION_RESET)) end,
     }
     o[#o + 1] = GT.Theme.ChatLines("crier", GetString(SI_FURYSGUILDTOOLSET_THE_REMINDER_S_CHAT_LINE))   -- Chat messages levels
+end
 
+local function AddDefaults(o)
     -- Defaults
     o[#o + 1] = {
         type = "submenu",
@@ -220,6 +211,24 @@ local function BuildOptions()
             },
         },
     }
+end
+
+local function BuildOptions()
+    local o = {}
+    o[#o + 1] = {
+        type = "description",
+        text = GetString(SI_FURYSGUILDTOOLSET_CR_SETTINGS_INTRO),
+    }
+    o[#o + 1] = {
+        type = "button",
+        name = GetString(SI_FURYSGUILDTOOLSET_CR_OPEN_MESSAGES),
+        tooltip = GetString(SI_FURYSGUILDTOOLSET_CR_OPEN_MESSAGES_TIP),
+        width = "half",
+        func = OpenMessages,
+    }
+    AddGeneral(o)
+    AddRotation(o)
+    AddDefaults(o)
     return o
 end
 

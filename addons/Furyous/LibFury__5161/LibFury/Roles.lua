@@ -18,6 +18,13 @@ end
 function Roles.Count() return count end
 
 -- The game's own word for a role: "tank", "healer" or "dps".
+-- How long something was up, as a color, the same on every page of every role toolset: green from 90% of the time,
+-- yellow from 70%, red under that. Returns a line kind ("good", "warn", "bad").
+Roles.UP_GOOD, Roles.UP_FAIR = 0.9, 0.7
+function Roles.UpKind(share)
+    return share >= Roles.UP_GOOD and "good" or share >= Roles.UP_FAIR and "warn" or "bad"
+end
+
 function Roles.Name(key) return GetString("SI_LFGROLE", ROLE_LFG[key]) end
 
 -- fn(A, o) for every installed toolset that is made by Roles.Toolset (an older one is not in it) and has its settings.

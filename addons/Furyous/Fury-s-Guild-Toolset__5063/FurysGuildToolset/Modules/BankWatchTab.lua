@@ -221,15 +221,19 @@ function BankWatch:BuildSettings(options)
         controls = controls }
 end
 
--- One guild's bank alert settings, inside that guild's Rules submenu.
-function BankWatch:BuildGuildSettings(controls, guildId)
-    local defaults = self.defaults
-    local g = self:G(guildId)
-    local rankChoices, rankValues = { GetString(SI_FURYSGUILDTOOLSET_ONE_RANK_DOWN) }, { 0 }
-    for rankIndex = 1, GetNumGuildRanks(guildId) do
-        rankChoices[#rankChoices + 1] = string.format("%d %s", rankIndex, GetFinalGuildRankName(guildId, rankIndex))
-        rankValues[#rankValues + 1] = rankIndex
-    end
+local function PromotionMailSettings(g, defaults)
+    return {
+        { type = "checkbox", furyRow = true, name = GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_ON),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_ON_TIP),
+          getFunc = function() return g.promoteMail end, setFunc = function(v) g.promoteMail = v end, default = defaults.promoteMail },
+        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL), isMultiline = true,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_TIP),
+          getFunc = function() return g.promoteText end, setFunc = function(v) g.promoteText = v end, default = defaults.promoteText },
+    }
+end
+
+-- One guild's bank limits.
+local function LimitSettings(defaults, g)
     local list = {
         { type = "header", name = "Bank limits" },
         { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_COUNT_BY),
@@ -269,18 +273,11 @@ function BankWatch:BuildGuildSettings(controls, guildId)
         { type = "header", name = "Bank: who to ignore" },
         { type = "description", title = GetString(SI_FURYSGUILDTOOLSET_IGNORE_THESE_RANKS), text = "" },
     }
-    -- One checkbox per rank of this guild, top rank first.
-    for rankIndex = 1, GetNumGuildRanks(guildId) do
-        local rankId = GetGuildRankId(guildId, rankIndex)
-        list[#list + 1] = { type = "checkbox", name = string.format("%d %s", rankIndex, GetFinalGuildRankName(guildId, rankIndex)),
-          tooltip = GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS_NEVER_FLAG_THIS_RANK),
-          getFunc = function() return g.ignoreRanks and g.ignoreRanks[rankId] or false end,
-          setFunc = function(v)
-              g.ignoreRanks = g.ignoreRanks or {}
-              g.ignoreRanks[rankId] = v or nil
-          end,
-          default = rankIndex <= defaults.excludeTopRanks }
-    end
+    return list
+end
+
+-- Who a guild's bank alerts leave out by name, and what is done and mailed.
+local function ActionSettings(defaults, g, rankChoices, rankValues)
     local rest = {
         { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_IGNORE_THESE_NAMES),
             tooltip = GetString(SI_FURYSGUILDTOOLSET_COMMA_OR_LINE_SEPARATED_FOR_EXAMPLE),
@@ -316,6 +313,33 @@ function BankWatch:BuildGuildSettings(controls, guildId)
           getFunc = function() return g.autoDemoteNote end, setFunc = function(v) g.autoDemoteNote = v end,
           default = defaults.autoDemoteNote, disabled = function() return not g.autoDemote end },
     }
-    for _, control in ipairs(list) do controls[#controls + 1] = control end
-    for _, control in ipairs(rest) do controls[#controls + 1] = control end
+    return rest
+end
+
+-- One guild's bank alert settings, inside that guild's Rules submenu.
+function BankWatch:BuildGuildSettings(controls, guildId)
+    local defaults = self.defaults
+    local g = self:G(guildId)
+    local rankChoices, rankValues = { GetString(SI_FURYSGUILDTOOLSET_ONE_RANK_DOWN) }, { 0 }
+    for rankIndex = 1, GetNumGuildRanks(guildId) do
+        rankChoices[#rankChoices + 1] = string.format("%d %s", rankIndex, GetFinalGuildRankName(guildId, rankIndex))
+        rankValues[#rankValues + 1] = rankIndex
+    end
+    local list = LimitSettings(defaults, g)
+    -- One checkbox per rank of this guild, top rank first.
+    for rankIndex = 1, GetNumGuildRanks(guildId) do
+        local rankId = GetGuildRankId(guildId, rankIndex)
+        list[#list + 1] = { type = "checkbox", name = string.format("%d %s", rankIndex, GetFinalGuildRankName(guildId, rankIndex)),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS_NEVER_FLAG_THIS_RANK),
+          getFunc = function() return g.ignoreRanks and g.ignoreRanks[rankId] or false end,
+          setFunc = function(v)
+              g.ignoreRanks = g.ignoreRanks or {}
+              g.ignoreRanks[rankId] = v or nil
+          end,
+          default = rankIndex <= defaults.excludeTopRanks }
+    end
+    local rest = ActionSettings(defaults, g, rankChoices, rankValues)
+    for _, part in ipairs({ list, rest, PromotionMailSettings(g, defaults) }) do
+        for _, control in ipairs(part) do controls[#controls + 1] = control end
+    end
 end

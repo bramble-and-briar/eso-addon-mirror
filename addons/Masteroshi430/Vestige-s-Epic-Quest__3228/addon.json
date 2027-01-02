@@ -18,7 +18,7 @@
     "VEQ"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3228/",
-  "fingerprint": "a42a6cbcaa32d6fa1466749d12f15940699198f1b8d69df2e20e59dc4e2c211c",
+  "fingerprint": "a4f67951f898436bdac0fdff4f967e189c5d3724e256d47142ac20487f7f9c1f",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw11147.png",
     "https://cdn-eso.mmoui.com/preview/pvw14291.png",
@@ -55,11 +55,11 @@
   "source_id": "3228",
   "source_url": "https://www.esoui.com/downloads/info3228-VestigesEpicQuest.html",
   "stats": {
-    "downloads": 163790,
-    "favorites": 144,
-    "monthly_downloads": 2762
+    "downloads": 165412,
+    "favorites": 146,
+    "monthly_downloads": 724
   },
   "title": "Vestige's Epic Quest",
-  "updated_at": 1794732707000,
-  "version": "2026.11.15"
+  "updated_at": 1798888753000,
+  "version": "2027.01.02"
 }

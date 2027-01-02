@@ -6,10 +6,24 @@ local A = GT.Actions
 local Recruit = GT.Recruit
 local GUILD_MAX_MEMBERS, Short, HOW_TIP = Recruit.GUILD_MAX_MEMBERS, Recruit.Short, Recruit.HOW_TIP
 
+-- What the number on the tab adds up: pending applications in every guild, whisper leads, welcome mails.
+function Recruit:Waiting()
+    local apps = 0
+    for i = 1, GetNumGuilds() do apps = apps + GetGuildFinderNumGuildApplications(GetGuildId(i)) end
+    return apps, U.Count(self.sv.leadList), U.Count(self.sv.mailWaiting)
+end
+
+function Recruit:TabTip()
+    local tip = GetString(SI_FURYSGUILDTOOLSET_RECRUITING_ZONE_AD_COOLDOWNS_THE_ZONE)
+    local apps, leads, mails = self:Waiting()
+    local n = apps + leads + mails
+    if n == 0 then return tip end
+    return tip .. "\n" .. string.format(GetString(SI_FURYSGUILDTOOLSET_RECRUIT_NUMBER_TIP), n, apps, leads, mails)
+end
+
 function Recruit:TabTitle()
-    local n = U.Count(self.sv.leadList) + U.Count(self.sv.mailWaiting)
-    -- Pending guild applications count too, in every guild.
-    for i = 1, GetNumGuilds() do n = n + GetGuildFinderNumGuildApplications(GetGuildId(i)) end
+    local apps, leads, mails = self:Waiting()
+    local n = apps + leads + mails
     return n > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_RECRUIT_2), n) or GetString(SI_FURYSGUILDTOOLSET_RECRUIT)
 end
 
@@ -331,7 +345,7 @@ end
 function Recruit:RegisterTab()
     self.tabDef = {
         id = "recruit",
-        tip = GetString(SI_FURYSGUILDTOOLSET_RECRUITING_ZONE_AD_COOLDOWNS_THE_ZONE),
+        tip = function() return self:TabTip() end,
         title = function() return self:TabTitle() end,
         GetOffText = function() return self:TabOffText() end,
         about = {

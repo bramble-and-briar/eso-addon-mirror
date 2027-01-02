@@ -1,5 +1,8 @@
 # Changelog
 
+## 2027.01.01.01
+- **Pick the accounts in the alerts.** With more than one account on this PC, Settings > Alerts while you play has a tick box per account. An account you untick is left out of the research and riding lines and the summary at login, whichever account you are on. The board still shows it. All accounts are ticked until you change one. A reload of the UI is enough.
+
 ## 2026.12.29.04
 - **Column headers and the bottom row are no longer cut off.** On the Class tab "Maxed" and its total ended in "...", and on a full account so did headers on the Progress tab and more tabs in other languages. Headers, numbers and totals now get their room first, also with the sort arrow; long names give way a little. The Russian headers of the class lines are shorter. New file: restart the game once.
 

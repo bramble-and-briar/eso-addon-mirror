@@ -1,5 +1,113 @@
 # LibFury changelog
 
+## 2027.01.01.11
+- **New for Necromancers: "Only with a corpse up" on the rotation bar, for skills that use a corpse, such as a Necromancer's Boneyard.** In My skills, More on that skill. The rotation bar then asks for it in its normal place while the game lights its button, and goes on to your next skill while the button is dark. Off until you turn it on, and nothing changes for any other skill.
+- It works best with both skills on the same bar: the game shows the corpse only for the bar you are on, so the rotation bar never asks you to swap for such a skill.
+- **Necromancers, please tell me how it works for you:** does the skill come up when a corpse is there, and is it gone once you used it? A reload of the UI is enough.
+
+## 2027.01.01.10
+- **Rotation bar: the potion is at the line when the game takes it.** For about a second after a skill the game refuses a potion, and the press is lost. The bar lit the potion during that second. Now the potion stays dim until the second is over and stands before your next skill. In a channel, such as a beam, you can still drink once its first second is over. A reload of the UI is enough.
+
+## 2027.01.01.09
+- Settings windows: a row with only one way to work now simply says On or Off. Until now its small button said "By itself", "Button", "Show" or "Alert", which told you nothing. A row with two or more ways names each one (Button and Automatic, or Alert, Sound and Chat), lit when it is on. Skip it and Hide the game's keep their names, because On would read as the opposite there. A reload of the UI is enough.
+
+## 2027.01.01.08
+- **Rotation bar: the werewolf bar is a third bar with a setup of its own.** As a werewolf the rotation bar now uses the skills on your werewolf bar, and your other skills again when you turn back. All 18 werewolf skills already have a job, and you can change every one, with their order, times and opener, in My skills (the choice at the top right; it opens on the bar you are on).
+- It never asks for a bar swap there, and never for the key that turns you back: your ultimate comes up only when it has become Rampage. Pounce from afar does not count as its damage over time, only the one up close does.
+- It still goes away on a bar that is neither yours nor the werewolf's, such as the one Volendrung gives you.
+- **Needs a full restart of the game: one new file.**
+- Size: about 110 lines, one new file. Nothing of it runs while you are in human form, except a look at six slots when My skills is open.
+
+## 2027.01.01.07
+- **Rotation bar: it goes away while you are a werewolf** and comes back when you turn back. Your skill bar is another one then, and the rotation bar kept asking for skills and swaps you could not use. The same on any other bar that replaces yours, such as the one Volendrung gives you. The time in between does not count as lost.
+- Size: a few lines.
+
+## 2027.01.01.06
+- A comment in the code changed. Nothing you see or do changes. A reload of the UI is enough.
+
+## 2027.01.01.05
+- Tank, Healer and DPS Toolset settings, "Where are you": a click on a step now shows the list of boxes for it and turns them on when you say yes, the same as in Start here and Battle HUD. Before, the click only noted your step, and the text still spoke of (suggested) marks that Start here no longer has.
+- Size: a few lines.
+
+## 2027.01.01.04
+- **Start here in Tank, Healer and DPS Toolset has a new step: Rotation bar.** It has the switch that shows the bar, four lines on how to read it (the skill at the line, the small mouse, SWAP and HEAVY ATTACK, yellow and the small X), and a button that opens My skills, where you check what each skill is for and press Preview. The first step lists it too.
+- "What each part does" in the three toolsets now says that the boxes are set up in Battle HUD. It still pointed at the settings page.
+- French, Spanish, Russian and Chinese: the line under Open Battle HUD uses the same word for a box as the rest of the addon.
+- New for addons: `fightsKnow` in a role guide adds a Good to know box to the step Look back at your fights. A reload of the UI is enough.
+
+## 2027.01.01.03
+- **New Battle HUD box: Missing your buffs**, for Tank, Healer and DPS. One row for each buff that your skills, ultimates, sets and passives give the group, with the names of the living members in heal range who don't have it. It reads your bars and gear, so there is nothing to set up. Ultimates and sets with a cooldown show only while the buff runs. You can tick which kinds of buffs it shows, or show only the ones someone is missing. Off until you turn it on. Restart the game once for this version: it has a new file.
+
+## 2027.01.01.02
+- Settings windows: a click on a row's small button also opens that row's settings on the right, so you see what else it has. The button still does its own job. A grayed-out button only opens the settings. A reload of the UI is enough.
+
+## 2027.01.01.01
+- Gear sets and builds: all pieces go on at once instead of one per frame.
+- A reload of the UI is enough.
+
+## 2026.12.31.07
+- Role boxes: the colored outline is a soft glow again. On some setups it showed as a thick solid band, and the boxes' faded left and right sides as dark stripes. Both fades now come from a picture of our own (Art/Soft.dds) instead of from the corners' transparency. New for addons: `Theme.Halo(name, control, width)` draws the same glow around any control. A reload of the UI is enough.
+
+## 2026.12.31.06
+- Settings windows: a row's small On button now says Off while the feature is off. Buttons that name what a row does (Show, Sound, Chat and so on) keep their word and are lit when on. A reload of the UI is enough.
+
+## 2026.12.31.05
+- **Gear moves faster at the bank and at storage chests.** Take out, Store and Wear send up to five pieces at a time, one every 0.04 seconds, instead of waiting for each piece to arrive before the next one. The fixed pauses between taking out, putting on and putting back are gone. A piece that gets no answer is still sent once more. Used by Fury's Armory Toolset and Fury's Quality of Life. A reload of the UI is enough.
+
+## 2026.12.31.04
+- When an addon fills the chat box again right after you sent a message, the cursor no longer goes away under it. A reload of the UI is enough.
+
+## 2026.12.31.03
+- **Skip in a Start here guide now ends it for good:** the guide closes and the bright button stops glowing. "I know my way around" is out of the guides again, it stays in the "New here?" row on top of the settings window. To stop only for now, close the guide with the X or Esc: Start here goes on at the same step. A reload of the UI is enough.
+
+## 2026.12.31.02
+- **"I know my way around" is now in every Start here guide too,** next to Skip. It closes the guide and takes the bright button away for good. Until now it was only on top of the settings window. New players see it until they finish the guide. A reload of the UI is enough.
+
+## 2026.12.31.01
+- **Rotation bar: SWAP no longer vanishes just before you get to it.** The game could say you can't pay for anything on the bar you're not on, although you had plenty, so the bar never asked for those skills until you swapped yourself. For that bar it now compares the cost with your Magicka and Stamina itself. A reload of the UI is enough.
+
+## 2026.12.30.11
+- **Rhythm: a bash no longer counts as a light or heavy attack.** The game reports a bash the same way as a heavy attack, so "Light attacks" showed too much for everyone who bashes or breaks free a lot. Your number can drop: it is the true one now. A reload of the UI is enough.
+
+## 2026.12.30.10
+- **Start here in the Tank, Healer and DPS Toolset has a new step: Share with your group.** It has the "Share my fight numbers" switch, marked (suggested), and says why sharing helps. It stays off until you click it, and no starter kit turns it on.
+- When LibGroupBroadcast is not installed, the step says so.
+- Size: nine new texts in each language file, for that step.
+- A reload of the UI is enough.
+
+## 2026.12.30.09
+- The cards of the rotation bar can be drawn by a role toolset too: DPS Toolset shows a kept fight with them. For that it can also ask when you drank your potion and gets the icon of a synergy you took. The bar itself is unchanged. A reload of the UI is enough.
+
+## 2026.12.30.08
+- The card reads a toolset's own page 2 when it is needed (Tank's is set after the card is made). A reload of the UI is enough.
+
+## 2026.12.30.07
+- **Role toolsets: one drawn Qualification Card.** The card with the crest, the three big numbers, the rows and the ladder of levels used to be Tank Toolset's alone. It lives here now, so the Tank, Healer and DPS Toolset show the same card with the same buttons: Page 1, Page 2, My cards, Keep this card, Copy for Discord. Each toolset still says what its card shows and what is on its page 2.
+- A reload of the UI is enough.
+
+## 2026.12.30.06
+- **One color rule for how long something was up**, the same on every page of the Tank, Healer and DPS Toolset: green from 90% of the time, yellow from 70%, red under that. The "What you keep up" box follows it after a fight (green used to start at 80%). The tests keep their own pass marks. A reload of the UI is enough.
+
+## 2026.12.30.05
+- **Role toolsets: a test that ends early shows your results so far.** Stop a test, or fail it, and the Test tab shows how long you ran, what you kept up and the level those numbers would give. A test that ends early still gives no card. It opens when you are out of combat.
+- Fixed a broken word in the Russian text for "Last result".
+- A reload of the UI is enough.
+
+## 2026.12.30.04
+- Three more shared texts for the role toolsets ("Active time", "Early recasts", "Commands and keys"), so all three say them the same way in every language. A reload of the UI is enough.
+
+## 2026.12.30.03
+- **Role toolsets: one look.** On the Setup check tab, "Your gear", "Ready to go" and "Compare gear" are rows with columns now, like the rest of the Tank Toolset window. Point at a row for the full sentence.
+- "What each part does" has the Video tutorial button in every role toolset that has a video.
+- New shared column headings and row names for the three role toolsets, in all 7 languages.
+- Size: 28 new texts in each language file, for the shared headings and rows. Nothing new is read from the game. A reload of the UI is enough.
+
+## 2026.12.30.02
+- **Role toolsets: Lucent Echoes shows as up while you are above 50% health.** It helps your group but never you, so there was no buff to see and "What you keep up" had it at 0%. The Healer and the Tank test count it by the same rule. English game text only. A reload of the UI is enough.
+
+## 2026.12.30.01
+- **Role toolsets: the tests can tell a buff that only you get from one that reaches the group.** Read from each sentence of the skill or set text. Used by the Healer and the Tank test. Your boxes and lists show the same as before. A reload of the UI is enough.
+
 ## 2026.12.29.08
 - **Start here gets noticed by new players.** On a new install the Start here button is bright, with a soft light around it, until the guide is finished. Close the guide on the way and the button says "Continue: step 2 of 7" and goes on there.
 - **"New here? Take the 2 minute tour"** is a row on top of the settings window until the guide is finished. "I know my way around" takes the row and the bright button away for good.

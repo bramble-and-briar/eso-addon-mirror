@@ -14,13 +14,13 @@ local function Smithing(key, title, craft, bonus, about, makes)
     local choices, kinds = {}, {}
     for i, make in ipairs(makes) do choices[i], kinds[i] = make[1], make[2] end
     local REFINE, IMPROVE, APART, RESEARCH, FURNITURE = #makes + 1, #makes + 2, #makes + 3, #makes + 4, #makes + 5
-    for _, name in ipairs({ "Refine", "Improve", "Take apart", "Research", "Furnishings" }) do choices[#choices + 1] = name end
+    for _, name in ipairs({ "Refine", "Improve", "Deconstruct", "Research", "Furnishings" }) do choices[#choices + 1] = name end
 
     local S = { key = key, scene = "smithing", name = zo_strlower(title), title = title, craft = craft, about = about, taken = "",
-        hint = "Click a row to see what it takes.", manyHint = "Tick what may go. The button ticks only what is of low quality, in no set and teaches you nothing.", choices = choices, game = { [FURNITURE] = SMITHING_MODE_RECIPES } }
+        hint = "Click a row to see what it takes.", manyHint = "Tick what may go. Plain ones are of low quality, in no set and teach you nothing.", choices = choices, game = {} }
     Craft.Station(S)
     local state = S.state
-    state.trait, state.styles = TRAITLESS, {}
+    state.trait, state.styles, state.group = TRAITLESS, {}, {}
     local styled = not DoesSmithingTypeIgnoreStyleItems(craft)
     local patterns, levels, byLevel, wanted, studied = {}, {}, {}, {}, {}
 
@@ -184,20 +184,58 @@ local function Smithing(key, title, craft, bonus, about, makes)
             end }
     end
 
+    -- Weapons or armor, light or medium: the same two kinds that this station makes. Jewelry has one.
+    local function GroupOfLine(i)
+        if craft == CRAFTING_TYPE_CLOTHIER then return i > GetNumSmithingResearchLines(craft) / 2 and 2 or 1 end -- first all light pieces, then the medium ones
+        return GetItemTraitTypeCategory((GetSmithingResearchLineTraitInfo(craft, i, 1))) == ITEM_TRAIT_TYPE_CATEGORY_ARMOR and 2 or 1
+    end
+    local function GroupOfItem(bag, slot)
+        if craft == CRAFTING_TYPE_CLOTHIER then return GetItemArmorType(bag, slot) == ARMORTYPE_MEDIUM and 2 or 1 end
+        local weapon = GetItemWeaponType(bag, slot)
+        return (weapon == WEAPONTYPE_NONE or weapon == WEAPONTYPE_SHIELD) and 2 or 1
+    end
+    local function GroupOption(choice)
+        return { name = "Kind",
+            text = function() return state.group[choice] and makes[state.group[choice]][1] or "All kinds" end,
+            values = function()
+                local list = { { key = 0, name = "All kinds" } }
+                for i, make in ipairs(makes) do list[i + 1] = { key = i, value = i, name = make[1] } end
+                if choice == RESEARCH then
+                    for i = 1, GetNumSmithingResearchLines(craft) do
+                        local count, v = select(3, GetSmithingResearchLineInfo(craft, i)), list[GroupOfLine(i) + 1]
+                        v.all, v.known = (v.all or 0) + count, v.known or 0
+                        for t = 1, count do if select(3, GetSmithingResearchLineTraitInfo(craft, i, t)) then v.known = v.known + 1 end end
+                        v.right = string.format("%d of %d known", v.known, v.all)
+                    end
+                end
+                return list
+            end,
+            get = function() return state.group[choice] end,
+            set = function(value)
+                state.group[choice] = value
+                if choice == RESEARCH then state.line = nil end
+            end }
+    end
+
     function S.Options(choice)
+        if #makes > 1 and (choice == IMPROVE or choice == APART) then return { GroupOption(choice) } end
         if choice == RESEARCH then
-            return { { name = "Piece", text = function() return state.line or "Every piece" end,
+            local options = { { name = "Piece", text = function() return state.line or "Every piece" end,
                 values = function()
                     local list = { { key = 0, name = "Every piece" } }
                     for i = 1, GetNumSmithingResearchLines(craft) do
                         local name, icon, count = GetSmithingResearchLineInfo(craft, i)
                         local known = 0
                         for t = 1, count do if select(3, GetSmithingResearchLineTraitInfo(craft, i, t)) then known = known + 1 end end
-                        list[#list + 1] = { key = i, value = Craft.Clean(name), name = Craft.Clean(name), icon = icon, right = string.format("%d of %d known", known, count), grey = known == count }
+                        if not state.group[RESEARCH] or GroupOfLine(i) == state.group[RESEARCH] then
+                            list[#list + 1] = { key = i, value = Craft.Clean(name), name = Craft.Clean(name), icon = icon, right = string.format("%d of %d known", known, count), grey = known == count }
+                        end
                     end
                     return list
                 end,
                 get = function() return state.line end, set = function(value) state.line = value end } }
+            if #makes > 1 then table.insert(options, 1, GroupOption(choice)) end
+            return options
         end
         if not Making(choice) then return {} end
         local options = { LevelOption() }
@@ -232,7 +270,7 @@ local function Smithing(key, title, craft, bonus, about, makes)
                 local trait, about, known = GetSmithingResearchLineTraitInfo(craft, i, t)
                 if not known then
                     local duration, left = GetSmithingResearchLineTraitTimes(craft, i, t)
-                    local r = { key = i .. " " .. t, line = line, icon = icon, name = line .. ": " .. TraitName(trait), does = Craft.Plain(about), seconds = seconds }
+                    local r = { key = i .. " " .. t, line = line, group = GroupOfLine(i), icon = icon, name = line .. ": " .. TraitName(trait), does = Craft.Plain(about), seconds = seconds }
                     if duration and left then
                         r.left, busy = left, true
                         studied.running = studied.running + 1
@@ -311,7 +349,7 @@ local function Smithing(key, title, craft, bonus, about, makes)
         local trait = GetItemTrait(bag, slot)
         local set, setName = GetItemLinkSetInfo(link)
         local quality = GetItemDisplayQuality(bag, slot)
-        return { key = bag .. " " .. slot .. " " .. GetItemId(bag, slot), bag = bag, slot = slot, link = link, name = Craft.Clean(GetItemName(bag, slot)), colour = Craft.Quality(quality), quality = quality,
+        return { key = bag .. " " .. slot .. " " .. GetItemId(bag, slot), bag = bag, slot = slot, group = GroupOfItem(bag, slot), link = link, name = Craft.Clean(GetItemName(bag, slot)), colour = Craft.Quality(quality), quality = quality,
             trait = trait, set = set, about = (set and Craft.Clean(setName) .. ", " or "") .. Craft.Level(GetItemRequiredLevel(bag, slot), GetItemRequiredChampionPoints(bag, slot)) .. (trait ~= TRAITLESS and ", " .. TraitName(trait) or ""),
             icon = (GetItemInfo(bag, slot)) }
     end
@@ -404,15 +442,36 @@ local function Smithing(key, title, craft, bonus, about, makes)
     function S.List(choice)
         local items = {}
         if Making(choice) then Pieces(items) elseif choice == REFINE then RawGoods(items) elseif choice == IMPROVE then Better(items) elseif choice == APART then Scrap(items) elseif choice == RESEARCH then Studies(items) end
+        local group = state.group[choice]
+        for i = #items, 1, -1 do if group and items[i].group ~= group then table.remove(items, i) end end
         return items
     end
 
+    -- What of worth is ticked, in words, or nil.
+    local function Caution(items)
+        local epic, sets, teach, writs, list = 0, 0, 0, 0, {}
+        for _, item in ipairs(items) do
+            if item.chosen then
+                if item.quality >= (ITEM_DISPLAY_QUALITY_ARTIFACT or 4) then epic = epic + 1 end
+                if item.set then sets = sets + 1 end
+                if item.teaches then teach = teach + 1 end
+                if item.writ then writs = writs + 1 end
+            end
+        end
+        if epic > 0 then list[#list + 1] = epic .. " purple or gold" end
+        if sets > 0 then list[#list + 1] = sets .. (sets == 1 and " set piece" or " set pieces") end
+        if teach > 0 then list[#list + 1] = teach .. " to research" end
+        if writs > 0 then list[#list + 1] = writs .. " for your writ" end
+        return #list > 0 and "Ticked too: " .. table.concat(list, ", ") .. "." or nil
+    end
+
     function S.Many(choice)
-        return choice == APART and { run = true, all = "Tick all plain ones", take = "Take apart %d", ask = "Really destroy %d?" } or nil
+        return choice == APART and { run = true, all = "Tick all plain ones", every = "Tick everything", take = "Deconstruct %d", ask = "Really deconstruct %d?", caution = Caution } or nil
     end
 
     function S.Empty(choice)
-        return Making(choice) and "Nothing of this kind can be made here." or choice == REFINE and "No raw goods for this craft." or choice == IMPROVE and "Nothing here can be improved." or choice == APART and "Nothing to take apart. Locked things never appear here." or "You have researched every trait."
+        if state.group[choice] then return "Nothing here for " .. zo_strlower(makes[state.group[choice]][1]) .. "." end
+        return Making(choice) and "Nothing of this kind can be made here." or choice == REFINE and "No raw goods for this craft." or choice == IMPROVE and "Nothing here can be improved." or choice == APART and "Nothing to deconstruct. Locked things never appear here." or "You have researched every trait."
     end
 
     -- What a click on the button does -----------------------------------------------------------------
@@ -448,7 +507,7 @@ local function Smithing(key, title, craft, bonus, about, makes)
             local binds = IsItemBoPAndTradeable(item.bag, item.slot)
             return { title = item.name, colour = item.colour, uses = { { item.stone, item.each, item.have } }, single = true, most = item.have >= item.each and 1 or 0,
                 why = item.have < item.each and "Not enough for a sure success. Refining raw goods gives more." or binds and "After this it can no longer be traded with your group." or "Sure to work with this many.", whyColour = item.have >= item.each and binds and Craft.GOLD or nil,
-                verb = "Improve", ask = "Really improve it?", done = "Improved: " .. item.name,
+                keeps = true, verb = "Improve", ask = "Really improve it?", done = "Improved: " .. item.name,
                 run = function()
                     local chance = GetSmithingImprovementChance(item.bag, item.slot, item.each, craft)
                     if chance >= 100 then ImproveSmithingItem(item.bag, item.slot, item.each) else S.Failed() end
@@ -458,7 +517,7 @@ local function Smithing(key, title, craft, bonus, about, makes)
             if item.left or item.grey then return { title = item.name, uses = {}, most = 0, why = item.right, whyColour = item.left and Craft.GOLD or Craft.NOTE } end
             local thing = item.thing
             return { title = item.name, uses = {}, single = true, most = 1, why = string.format("Uses up: %s, %s.%s", thing.name, zo_strlower(Craft.Where(thing.bag)), thing.set and " It belongs to a set!" or ""), whyColour = Craft.GOLD,
-                verb = "Research", ask = "Really use it up?", done = "Research started: " .. item.name,
+                keeps = true, verb = "Research", ask = "Really use it up?", done = "Research started: " .. item.name,
                 run = function() ResearchSmithingTrait(thing.bag, thing.slot) end }
         end
     end
@@ -485,13 +544,14 @@ local function Smithing(key, title, craft, bonus, about, makes)
             state.level = nil
         end
     end
+    Craft.Furnish(S, FURNITURE, SMITHING_MODE_RECIPES)
 end
 
 local function Weapon(filter) return filter == ITEMFILTERTYPE_WEAPONS end
 local function Armor(filter) return filter == ITEMFILTERTYPE_ARMOR end
-Smithing("blacksmithing", "Blacksmithing", CRAFTING_TYPE_BLACKSMITHING, NON_COMBAT_BONUS_BLACKSMITHING_LEVEL, "Metal weapons and heavy armor: making, refining, improving, taking apart, research.", { { "Weapons", Weapon }, { "Heavy armor", Armor } })
-Smithing("clothing", "Clothing", CRAFTING_TYPE_CLOTHIER, NON_COMBAT_BONUS_CLOTHIER_LEVEL, "Light and medium armor: making, refining, improving, taking apart, research.", {
+Smithing("blacksmithing", "Blacksmithing", CRAFTING_TYPE_BLACKSMITHING, NON_COMBAT_BONUS_BLACKSMITHING_LEVEL, "Metal weapons and heavy armor: making, refining, improving, deconstructing, research.", { { "Weapons", Weapon }, { "Heavy armor", Armor } })
+Smithing("clothing", "Clothing", CRAFTING_TYPE_CLOTHIER, NON_COMBAT_BONUS_CLOTHIER_LEVEL, "Light and medium armor: making, refining, improving, deconstructing, research.", {
     { "Light armor", function(filter, pattern) return Armor(filter) and GetSmithingPatternArmorType(pattern) ~= ARMORTYPE_MEDIUM end },
     { "Medium armor", function(filter, pattern) return Armor(filter) and GetSmithingPatternArmorType(pattern) == ARMORTYPE_MEDIUM end } })
-Smithing("woodworking", "Woodworking", CRAFTING_TYPE_WOODWORKING, NON_COMBAT_BONUS_WOODWORKING_LEVEL, "Bows, staves and shields: making, refining, improving, taking apart, research.", { { "Bows and staves", Weapon }, { "Shields", Armor } })
-Smithing("jewelry", "Jewelry", CRAFTING_TYPE_JEWELRYCRAFTING, NON_COMBAT_BONUS_JEWELRYCRAFTING_LEVEL, "Rings and necklaces: making, refining, improving, taking apart, research.", { { "Rings and necklaces", function(filter) return filter == ITEMFILTERTYPE_JEWELRY end } })
+Smithing("woodworking", "Woodworking", CRAFTING_TYPE_WOODWORKING, NON_COMBAT_BONUS_WOODWORKING_LEVEL, "Bows, staves and shields: making, refining, improving, deconstructing, research.", { { "Bows and staves", Weapon }, { "Shields", Armor } })
+Smithing("jewelry", "Jewelry", CRAFTING_TYPE_JEWELRYCRAFTING, NON_COMBAT_BONUS_JEWELRYCRAFTING_LEVEL, "Rings and necklaces: making, refining, improving, deconstructing, research.", { { "Rings and necklaces", function(filter) return filter == ITEMFILTERTYPE_JEWELRY end } })

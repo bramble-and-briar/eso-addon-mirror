@@ -86,8 +86,9 @@ local function SetFocus(control)
         local edge = WM:CreateControl("BlackmoonHeraldPadRingEdge", ring, CT_BACKDROP)
         edge:SetAnchorFill(ring)
         edge:SetCenterColor(1, 0.8, 0.4, 0.07)
-        edge:SetEdgeTexture("", 1, 1, 2)
-        edge:SetEdgeColor(1, 0.83, 0.45, 1)
+        edge:SetEdgeTexture("", 1, 1, 3)
+        edge:SetEdgeColor(1, 0.93, 0.7, 1) -- lighter than any bronze it can lie on
+        edge:SetDrawLayer(DL_OVERLAY)
     end
     ring:SetHidden(not control)
     if control then
@@ -352,7 +353,7 @@ local function CreatePopup()
     popup:SetClampedToScreen(true)
     local ground = WM:CreateControl("BlackmoonHeraldPadMenuGround", popup, CT_BACKDROP)
     ground:SetAnchorFill(popup)
-    ground:SetCenterColor(0.035, 0.032, 0.028, 0.98)
+    ground:SetCenterColor(0.035, 0.032, 0.028, 1)
     ground:SetEdgeTexture("", 1, 1, 2)
     ground:SetEdgeColor(0.62, 0.45, 0.22, 1)
     popup.title = WM:CreateControl("BlackmoonHeraldPadMenuTitle", popup, CT_LABEL)
@@ -444,9 +445,11 @@ local function Fit(window, aside)
         if valid then anchors[#anchors + 1] = { point, to, toPoint, x, y } end
     end
     window.padBefore = { scale = window:GetScale(), anchors = anchors, hint = window.hint and window.hint:GetText() }
-    window:SetScale(zo_min(1, (GuiRoot:GetHeight() - STRIP - 16) / height))
+    local above = window.look and HUD.Look.ABOVE or 0 -- a crest over the frame
+    local scale = zo_min(1, (GuiRoot:GetHeight() - STRIP - 16) / (height + above))
+    window:SetScale(scale)
     window:ClearAnchors()
-    window:SetAnchor(CENTER, GuiRoot, CENTER, aside or 0, -STRIP / 2)
+    window:SetAnchor(CENTER, GuiRoot, CENTER, aside or 0, (above * scale - STRIP) / 2)
     if window.hint then window.hint:SetText("Move with the left stick or the directional pad. The row of buttons below says what they do.") end
 end
 local function Free(window)
@@ -494,7 +497,7 @@ local function Open()
     if not scene then Create() end
     if SCENE_MANAGER:IsShowing(SCENE) then
         ShowCurrent()
-    elseif SCENE_MANAGER:IsShowing("mainMenuGamepad") then
+    elseif SCENE_MANAGER:IsShowing("mainMenuGamepad") or SCENE_MANAGER:IsShowing("gamepad_skills_root") then
         SCENE_MANAGER:Push(SCENE)
     else
         SCENE_MANAGER:Show(SCENE)
@@ -523,6 +526,7 @@ function HUD.OpenPadMenu()
         { "Zone progress", function() HUD.OnProgressCommand() end },
         { "Potion planner", function() HUD.TogglePotions(0) end },
         { "Champion points", function() HUD.OnChampionCommand() end },
+        { "Skill advisor", function() if HUD.ShowAdvisor then HUD.ShowAdvisor() end end },
         { "Move the frames", function() HUD.PadMove() end },
         { "Typed commands", function() HUD.ToggleHelp() end },
         { "Bugs and suggestions", function() HUD.ToggleReport(0) end },
@@ -645,9 +649,98 @@ function HUD.PadMove()
     SCENE_MANAGER:Show(MOVE_SCENE)
 end
 
+-- The guild trader's own gamepad screen ------------------------------------------------------------------------
+
+-- The game starts a search with one button only and calls it "Submit", far from the list. So the list gets an
+-- entry of ours that does the same, and the button gets a name that says what it does. An empty page says why.
+local function TraderWanted() return HUD.sv.traderSearch ~= false end
+
+local function KeyIcon(action)
+    local ok, icon = pcall(function() return ZO_Keybindings_GetHighestPriorityBindingStringFromAction(action, KEYBIND_TEXT_OPTIONS_FULL_NAME, KEYBIND_TEXTURE_OPTIONS_EMBED_MARKUP, true) end)
+    return ok and icon and icon .. " " or ""
+end
+
+-- One table for each place in the list, because the list tells its entries apart by their table.
+local function SearchEntry()
+    return { isSelectableEntry = true, labelText = function() return KeyIcon("UI_SHORTCUT_SECONDARY") .. "|cE8C15AStart search|r" end,
+        onSelectedCallback = function() TRADING_HOUSE_GAMEPAD:EnterBrowseResults() end,
+        narrationText = function() return SCREEN_NARRATION_MANAGER:CreateNarratableObject("Start search") end }
+end
+
+-- What the search asked for, in the game's words, under the reason.
+local function TraderSays(reason)
+    local lines = { reason }
+    local ok, asked = pcall(function() return TRADING_HOUSE_SEARCH:GenerateSearchTableDescription(TRADING_HOUSE_SEARCH:CreateSearchTable()) end)
+    if ok and asked and asked ~= "" then
+        lines[#lines + 1] = "\nYou searched for:\n" .. asked
+        lines[#lines + 1] = "\n" .. KeyIcon("UI_SHORTCUT_RIGHT_STICK") .. GetString(SI_TRADING_HOUSE_RESET_SEARCH)
+    end
+    GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS:SetEmptyText(table.concat(lines, "\n"))
+end
+
+local traderDressed
+local function TraderGuard(func) return function(...)
+    local ok, err = pcall(func, ...)
+    if not ok then HUD.sv.traderError = tostring(err):sub(1, 1000) end
+end end
+
+local function DressTrader()
+    local browse, results = GAMEPAD_TRADING_HOUSE_BROWSE, GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS
+    if traderDressed or not (browse and browse.features and results) then return end
+    traderDressed = true
+    for _, button in ipairs(browse.keybindStripDescriptor or {}) do
+        if button.keybind == "UI_SHORTCUT_SECONDARY" then
+            local old = button.name
+            button.name = function()
+                if TraderWanted() then return "Start search" end
+                if type(old) == "function" then return old() end
+                return old
+            end
+        end
+    end
+    local listed -- whether the list was last filled with our entries
+    local function AddTo(feature)
+        local entry = SearchEntry()
+        SecurePostHook(feature, "AddEntries", TraderGuard(function(_, list)
+            listed = TraderWanted()
+            if listed then list:AddEntry("ZO_GamepadGuildStoreBrowseSelectableEntryTemplate", entry) end
+        end))
+    end
+    AddTo(browse.features.nameSearchFeature) -- right under the name
+    AddTo(browse.features.qualityFeature) -- and at the end of the list
+    ZO_PreHook(browse, "OnShowing", function()
+        if browse.isInitialized and listed ~= TraderWanted() then browse.isInitialized = false end -- the game then fills it again
+    end)
+    SecurePostHook(results, "OnSearchStateChanged", TraderGuard(function(_, state, outcome)
+        if TraderWanted() and state == TRADING_HOUSE_SEARCH_STATE_COMPLETE and outcome ~= TRADING_HOUSE_SEARCH_OUTCOME_HAS_RESULTS
+            and outcome ~= TRADING_HOUSE_SEARCH_OUTCOME_ALL_RESULTS_PURCHASED then
+            TraderSays(GetString("SI_TRADINGHOUSESEARCHOUTCOME", outcome))
+        end
+    end))
+    -- After a refusal or no answer at all the game goes on saying that it waits for results.
+    SecurePostHook(results, "OnResponseReceived", TraderGuard(function(_, kind, result)
+        if TraderWanted() and kind == TRADING_HOUSE_RESULT_SEARCH_PENDING and result ~= TRADING_HOUSE_RESULT_SUCCESS then
+            TraderSays("The search was refused. " .. GetString("SI_TRADINGHOUSERESULT", result))
+        end
+    end))
+    TRADING_HOUSE_SEARCH:RegisterCallback("OnResponseTimeout", TraderGuard(function()
+        if TraderWanted() and HUD.IsPad() and TRADING_HOUSE_SEARCH:GetSearchState() == TRADING_HOUSE_SEARCH_STATE_WAITING then
+            TraderSays("The trader did not answer. Start the search again.")
+        end
+    end))
+end
+
+local function InitTrader()
+    if not (TRADING_HOUSE_GAMEPAD and TRADING_HOUSE_GAMEPAD.PerformDeferredInitialization and SecurePostHook) then return end
+    -- The game makes these lists when a trader is first opened.
+    SecurePostHook(TRADING_HOUSE_GAMEPAD, "PerformDeferredInitialization", TraderGuard(DressTrader))
+    DressTrader()
+end
+
 -- A place in the game's own menu ------------------------------------------------------------------------------
 
 function HUD.InitController()
+    TraderGuard(InitTrader)()
     Guard(function()
         if ZO_MENU_ENTRIES and ZO_GamepadEntryData and FRAGMENT_GROUP and FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW then
             local entry = ZO_GamepadEntryData:New("Blackmoon Herald", "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_settings.dds")

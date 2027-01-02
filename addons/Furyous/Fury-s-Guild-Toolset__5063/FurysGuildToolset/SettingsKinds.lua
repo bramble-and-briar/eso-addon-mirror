@@ -6,48 +6,48 @@
 local GT = FurysGuildToolset
 local U = GT.Util
 local Settings = GT.Settings
-local G = GetString
+local Text = GetString
 
-local CRIER = GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES)
+local CRIER = Text(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES)
 local SHORT_NAME = 14   -- a guild name up to this long is written whole on its small button
 
 -- Boxes whose first check box turns the feature on.
 local SWITCH = {
-    [G(SI_FURYSGUILDTOOLSET_BANK_ALERTS)] = true, [G(SI_FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST)] = true,
-    [G(SI_FURYSGUILDTOOLSET_BANK_SPACE)] = true, [G(SI_FURYSGUILDTOOLSET_GUILD_BANK_JUNK)] = true,
-    [G(SI_FURYSGUILDTOOLSET_GUILD_BANK_RESTACK)] = true, [G(SI_FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT)] = true,
-    [G(SI_FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES)] = true, [G(SI_FURYSGUILDTOOLSET_MEMBERS_AND_INACTIVITY)] = true,
-    [G(SI_FURYSGUILDTOOLSET_TRADER_AND_SALES)] = true, [G(SI_FURYSGUILDTOOLSET_EVENTS_2)] = true,
-    [G(SI_FURYSGUILDTOOLSET_RAFFLE_2)] = true, [G(SI_FURYSGUILDTOOLSET_DRAW_SHOW)] = true,
-    [G(SI_FURYSGUILDTOOLSET_TICKET_CONFIRMATIONS)] = true, [G(SI_FURYSGUILDTOOLSET_APPLICATIONS_LOG)] = true,
-    [G(SI_FURYSGUILDTOOLSET_AUTO_RECRUIT)] = true, [G(SI_FURYSGUILDTOOLSET_RECRUIT_SCOREBOARD)] = true,
+    [Text(SI_FURYSGUILDTOOLSET_BANK_ALERTS)] = true, [Text(SI_FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST)] = true,
+    [Text(SI_FURYSGUILDTOOLSET_BANK_SPACE)] = true, [Text(SI_FURYSGUILDTOOLSET_GUILD_BANK_JUNK)] = true,
+    [Text(SI_FURYSGUILDTOOLSET_GUILD_BANK_RESTACK)] = true, [Text(SI_FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT)] = true,
+    [Text(SI_FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES)] = true, [Text(SI_FURYSGUILDTOOLSET_MEMBERS_AND_INACTIVITY)] = true,
+    [Text(SI_FURYSGUILDTOOLSET_TRADER_AND_SALES)] = true, [Text(SI_FURYSGUILDTOOLSET_EVENTS_2)] = true,
+    [Text(SI_FURYSGUILDTOOLSET_RAFFLE_2)] = true, [Text(SI_FURYSGUILDTOOLSET_DRAW_SHOW)] = true,
+    [Text(SI_FURYSGUILDTOOLSET_TICKET_CONFIRMATIONS)] = true, [Text(SI_FURYSGUILDTOOLSET_APPLICATIONS_LOG)] = true,
+    [Text(SI_FURYSGUILDTOOLSET_AUTO_RECRUIT)] = true, [Text(SI_FURYSGUILDTOOLSET_RECRUIT_SCOREBOARD)] = true,
 }
 
 -- Boxes whose notices can also show on screen: the kind of note (Settings:AppendNotes) their On screen button sets.
 local SCREEN = {
-    [G(SI_FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS)] = "auto", [G(SI_FURYSGUILDTOOLSET_BANK_ALERTS)] = "bank",
-    [G(SI_FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST)] = "watch", [G(SI_FURYSGUILDTOOLSET_BANK_SPACE)] = "space",
-    [G(SI_FURYSGUILDTOOLSET_ROTATION_REMINDER)] = "crier", [G(SI_FURYSGUILDTOOLSET_MEMBERS_AND_INACTIVITY)] = "inactive",
-    [G(SI_FURYSGUILDTOOLSET_RAFFLE_2)] = "raffle", [G(SI_FURYSGUILDTOOLSET_TRADER_BIDDING)] = "bids",
+    [Text(SI_FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS)] = "auto", [Text(SI_FURYSGUILDTOOLSET_BANK_ALERTS)] = "bank",
+    [Text(SI_FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST)] = "watch", [Text(SI_FURYSGUILDTOOLSET_BANK_SPACE)] = "space",
+    [Text(SI_FURYSGUILDTOOLSET_ROTATION_REMINDER)] = "crier", [Text(SI_FURYSGUILDTOOLSET_MEMBERS_AND_INACTIVITY)] = "inactive",
+    [Text(SI_FURYSGUILDTOOLSET_RAFFLE_2)] = "raffle", [Text(SI_FURYSGUILDTOOLSET_TRADER_BIDDING)] = "bids",
 }
 
 -- The pages of their own, in the order of the menu. key: the word Settings:Open takes.
 local PAGES = {
-    { key = "recruit", id = "Recruit", title = G(SI_FURYSGUILDTOOLSET_RECRUITING) },
-    { key = "raffle", id = "Raffle", title = G(SI_FURYSGUILDTOOLSET_RAFFLE_2) },
-    { key = "events", id = "Events", title = G(SI_FURYSGUILDTOOLSET_EVENTS_2) },
+    { key = "recruit", id = "Recruit", title = Text(SI_FURYSGUILDTOOLSET_RECRUITING) },
+    { key = "raffle", id = "Raffle", title = Text(SI_FURYSGUILDTOOLSET_RAFFLE_2) },
+    { key = "events", id = "Events", title = Text(SI_FURYSGUILDTOOLSET_EVENTS_2) },
     { key = "crier", id = "Crier", title = CRIER },
 }
 
-local TITLES = { bank = G(SI_LIBFURY_W_BANK), members = G(SI_FURYSGUILDTOOLSET_MEMBERS_AND_TRADER),
-    rules = G(SI_FURYSGUILDTOOLSET_GUILD_RULES) }
+local TITLES = { bank = Text(SI_LIBFURY_W_BANK), members = Text(SI_FURYSGUILDTOOLSET_MEMBERS_AND_TRADER),
+    rules = Text(SI_FURYSGUILDTOOLSET_GUILD_RULES) }
 for _, page in ipairs(PAGES) do TITLES[page.key] = page.title end
 
 local function FeatureColumns()
     return {
-        { key = "on", title = G(SI_CHECK_BUTTON_ON) },
-        { key = "screen", title = G(SI_FURYSGUILDTOOLSET_MEMBERS_ALERT_ON_SCREEN) },
-        { key = "chat", title = G(SI_LIBFURY_KIND_CHAT) },
+        { key = "on", title = Text(SI_CHECK_BUTTON_ON) },
+        { key = "screen", title = Text(SI_FURYSGUILDTOOLSET_MEMBERS_ALERT_ON_SCREEN) },
+        { key = "chat", title = Text(SI_LIBFURY_KIND_CHAT) },
     }
 end
 
@@ -55,7 +55,7 @@ end
 -- goes on the card. The hover text is the box's first note, or its first setting's.
 local function FeatureRow(title, controls, state)
     local row = { title = title, chips = {}, controls = {}, state = state }
-    local ownScreen = G(SI_FURYSGUILDTOOLSET_MEMBERS_ALERT_ON_SCREEN)
+    local ownScreen = Text(SI_FURYSGUILDTOOLSET_MEMBERS_ALERT_ON_SCREEN)
     for _, option in ipairs(controls) do
         local kind = option.type
         if option.furyChatOn then
@@ -179,7 +179,7 @@ end
 local function RulesKind()
     local guilds = Settings.ruleLists
     local kind = { title = TITLES.rules, columns = {}, rows = {},
-        text = G(#guilds > 0 and SI_FURYSGUILDTOOLSET_KIND_RULES_TEXT or SI_FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_YET_TICK) }
+        text = Text(#guilds > 0 and SI_FURYSGUILDTOOLSET_KIND_RULES_TEXT or SI_FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_YET_TICK) }
     local byKey = {}
     for _, guild in ipairs(guilds) do
         local name = U.GuildName(guild.id)
@@ -194,8 +194,8 @@ function Settings:Window()
     if self.window then return self.window end
     local T, groups, used = GT.Theme, self.MAIN_GROUPS, {}
     local kinds = {
-        MainKind(groups[2], G(SI_FURYSGUILDTOOLSET_KIND_BANK_TEXT), used),
-        MainKind(groups[3], G(SI_FURYSGUILDTOOLSET_KIND_MEMBERS_TEXT), used),
+        MainKind(groups[2], Text(SI_FURYSGUILDTOOLSET_KIND_BANK_TEXT), used),
+        MainKind(groups[3], Text(SI_FURYSGUILDTOOLSET_KIND_MEMBERS_TEXT), used),
         RulesKind(),
     }
     for _, page in ipairs(PAGES) do kinds[#kinds + 1] = PageKind(page) end
@@ -210,9 +210,9 @@ function Settings:Window()
     self.window = T.SettingsWindow(rest, {
         panel = self.panel, title = "Fury's Guild Toolset", version = GT.version, kinds = kinds,
         start = function() GT:GetModule("setup"):ShowWalkthrough() end,
-        startTip = G(SI_FURYSGUILDTOOLSET_OPENS_A_SHORT_GUIDE_THAT_GETS),
+        startTip = Text(SI_FURYSGUILDTOOLSET_OPENS_A_SHORT_GUIDE_THAT_GETS),
         gear = function() self:OpenPage() end,
-        gearTip = G(SI_FURYSGUILDTOOLSET_KIND_GEAR_TIP),
+        gearTip = Text(SI_FURYSGUILDTOOLSET_KIND_GEAR_TIP),
     })
     return self.window
 end

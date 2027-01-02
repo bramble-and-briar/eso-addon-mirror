@@ -39,6 +39,10 @@ local function initialize()
     BattleScrolls.trauma:Initialize()
     BattleScrolls.deathRecap:Initialize()
     BattleScrolls.ultimate:Initialize()
+    BattleScrolls.resources:Initialize()
+    if BattleScrolls.resourceTrace then
+        BattleScrolls.resourceTrace:Initialize()
+    end
     BattleScrolls.crux:Initialize()
     BattleScrolls.resurrections:Initialize()
     BattleScrolls.effectSources:Initialize()

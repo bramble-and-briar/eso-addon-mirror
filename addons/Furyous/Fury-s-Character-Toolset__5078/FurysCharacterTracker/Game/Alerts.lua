@@ -17,10 +17,18 @@ local function Inbox(text, view)
     CC:Post({ addon = CT.Theme.MENU_NAME, text = text, level = "good", open = function() CT.Window:Show(view) end })
 end
 
--- Calls fn(entry, suffix) for every character of every account in the file. `suffix` names the
--- account when it is not the one you are on: " (@Other · EU)".
+local function AlertAccounts()
+    local list = {}
+    for _, entry in ipairs(CT.Accounts()) do
+        if CT.InAlerts(entry.account) then list[#list + 1] = entry end
+    end
+    return list
+end
+
+-- Calls fn(entry, suffix) for every character of every account ticked for the alerts. `suffix` names
+-- the account when it is not the one you are on: " (@Other · EU)".
 local function EachCharacter(fn)
-    for _, account in ipairs(CT.Accounts()) do
+    for _, account in ipairs(AlertAccounts()) do
         local previous = CT.view
         CT.view = account
         local data = CT.Data()

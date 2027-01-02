@@ -1,0 +1,14 @@
+## Title: Auto Daily Tome Rewards
+## Description: Automatically claims completed daily Tamriel Tome activities.
+## Author: SDPhantom, PhoenixWeb
+## APIVersion: 101051 101052 101053
+## AddOnVersion: 190
+## Version: 1.9.0
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+; Elder Scrolls, ESO, and related logos are trademarks or registered trademarks of ZeniMax Media Inc.
+
+lang/en.lua
+lang/$(language).lua
+
+AutoDailyRewards.lua

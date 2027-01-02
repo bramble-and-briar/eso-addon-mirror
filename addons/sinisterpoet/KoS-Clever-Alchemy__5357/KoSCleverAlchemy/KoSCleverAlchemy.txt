@@ -1,0 +1,11 @@
+## Title: |cE0B229KoS Clever Alchemy (Beta)|r
+## Author: Kill On Sight Gaming
+## APIVersion: 101051 101052
+## Version: 2.4.8-beta
+## AddOnVersion: 248
+## SavedVariables: KoSAlchemistSavedVars
+## Description: Zero-dependency Alchemy planner, crafter, writ tool & fast 1-50 leveler. 6-tab KoS UI, 94 curated + All Combos (888), sealed Master Writ bag tooltips, automatic TTC/MM/ATT/LibPrice pricing, Herb Pin/Ban rules, Burn Guard, 3 Rolis/Faustina wayshrine ports & floating Turn-In HUD. Type /kosalch help.
+
+KoSCleverAlchemy.xml
+KoSCleverAlchemy.lua
+Bindings.xml

@@ -209,6 +209,9 @@ function K.NormalizeEncounterLabelMode(label, modeTag)
     local lbl = tostring(label or "Encounter")
     if modeTag and modeTag ~= "" and modeTag ~= "Solo" then
         lbl = string.gsub(lbl, "%[Solo%]", "[" .. modeTag .. "]")
+        if modeTag == "12-Man" then
+            lbl = string.gsub(lbl, "%[4%-Man%]", "[12-Man]")
+        end
     end
     return lbl
 end
@@ -224,13 +227,14 @@ function K.GetEncounterMode(enc)
     else
         rawMode = labelMode or "Solo"
     end
+    local sv = K.savedVars
+    local curEnc = K.state and K.state.current
+    local isLiveCur = (curEnc ~= nil) and (enc == curEnc)
     if rawMode == "Solo" then
         if labelMode and labelMode ~= "Solo" then
-            return labelMode
+            rawMode = labelMode
         end
-        local sv = K.savedVars
-        local curEnc = K.state and K.state.current
-        local forcedSoloLive = (curEnc ~= nil) and (enc == curEnc) and (sv and sv.modeOverride == "solo")
+        local forcedSoloLive = isLiveCur and (sv and sv.modeOverride == "solo")
         if not forcedSoloLive then
             local obsCount = K.CountTableEntries and K.CountTableEntries(enc.groupObservedUnits) or 0
             local peerCount = K.CountTableEntries and K.CountTableEntries(enc.syncedPeers) or 0
@@ -240,6 +244,16 @@ function K.GetEncounterMode(enc)
                 return "12-Man"
             elseif effSize >= 2 then
                 return "4-Man"
+            end
+        end
+    elseif rawMode == "4-Man" then
+        local forcedDungeonLive = isLiveCur and (sv and sv.modeOverride == "dungeon")
+        if not forcedDungeonLive then
+            local obsCount = K.CountTableEntries and K.CountTableEntries(enc.groupObservedUnits) or 0
+            local peerCount = K.CountTableEntries and K.CountTableEntries(enc.syncedPeers) or 0
+            local effSize = math.max(obsCount, (peerCount > 0) and (peerCount + 1) or 0)
+            if effSize >= 5 then
+                return "12-Man"
             end
         end
     end
@@ -405,6 +419,7 @@ function K.CloneEncounterForPersistence(enc)
         phaseIndex = Num(enc.phaseIndex, 1),
         outcome = (enc.outcome == "kill" or enc.outcome == "wipe") and enc.outcome or nil,
         isPhaseSplit = enc.isPhaseSplit == true,
+        pinned = enc.pinned == true,
         activeTimeMs = Num(enc.activeTimeMs, 0),
         firstActionMs = Num(enc.firstActionMs, 0),
         lastActionMs = Num(enc.lastActionMs, 0),
@@ -643,6 +658,7 @@ function K.CloneEncounterForPersistence(enc)
                 ultGain = Num(bkt.ultGain, 0),
                 horn = bkt.horn == true,
                 death = bkt.death == true,
+                selfDeath = bkt.selfDeath == true,
             }
         end
     end
@@ -1574,29 +1590,115 @@ function K.HasAnyActiveDebuff(enc)
     return K.CountTableEntries(enc.activeDebuffInstances) > 0
 end
 
+local function FindEvictIndex(list, preferTrashOnly)
+    local oldestUnpinnedTrash = nil
+    local oldestUnpinnedAny = nil
+    for i = 1, #list do
+        local item = list[i]
+        if item and item.pinned ~= true then
+            local isBoss = K.IsBossEncounter and K.IsBossEncounter(item)
+            if not isBoss and not oldestUnpinnedTrash then
+                oldestUnpinnedTrash = i
+            end
+            if not oldestUnpinnedAny then
+                oldestUnpinnedAny = i
+            end
+        end
+    end
+    if preferTrashOnly then
+        return oldestUnpinnedTrash
+    end
+    return oldestUnpinnedTrash or oldestUnpinnedAny or 1
+end
+
 function K.SaveEncounterToHistory(enc)
     enc = K.SanitizeEncounterSnapshot(enc)
-    if Num(enc.activeTimeMs, 0) < 2000 then return nil end
+    local durMs = Num(enc.activeTimeMs, 0)
+    if durMs < 2000 then return nil end
+    local isBoss = K.IsBossEncounter and K.IsBossEncounter(enc)
+    local minTrashMs = K.MIN_TRASH_SAVE_MS or 5000
+    if not isBoss and enc.pinned ~= true and durMs < minTrashMs then
+        return nil
+    end
     state.encounterCounter = Num(state.encounterCounter, 0) + 1
     local persisted = K.CloneEncounterForPersistence(enc)
     K.UpdateBossBestRecord(persisted)
     table.insert(state.encounters, persisted)
-    local maxFights = K.MAX_SAVED_FIGHTS or 50
-    while #state.encounters > maxFights do
-        table.remove(state.encounters, 1)
-    end
-    if K.savedVars then
-        if type(K.savedVars.savedFights) ~= "table" then
-            K.savedVars.savedFights = {}
+    local maxFights = K.MAX_SAVED_FIGHTS or 60
+    local maxTrash = K.MAX_TRASH_FIGHTS or 15
+    local function pruneList(list)
+        -- Cap non-pinned trash pulls so trash never crowds out boss prog
+        local trashCount = 0
+        for i = 1, #list do
+            local item = list[i]
+            if item and item.pinned ~= true and not (K.IsBossEncounter and K.IsBossEncounter(item)) then
+                trashCount = trashCount + 1
+            end
         end
-        table.insert(K.savedVars.savedFights, persisted)
-        while #K.savedVars.savedFights > maxFights do
-            table.remove(K.savedVars.savedFights, 1)
+        while trashCount > maxTrash do
+            local idx = FindEvictIndex(list, true)
+            if not idx then break end
+            table.remove(list, idx)
+            trashCount = trashCount - 1
+        end
+        while #list > maxFights do
+            local idx = FindEvictIndex(list, false)
+            if not idx then break end
+            table.remove(list, idx)
+        end
+    end
+    pruneList(state.encounters)
+    if K.savedVars then
+        K.savedVars.savedFights = {}
+        for i = 1, #state.encounters do
+            K.savedVars.savedFights[i] = state.encounters[i]
         end
         K.savedVars.encounterCounter = state.encounterCounter
         K.savedVars.bestBossFights = state.bestBossFights
     end
     return persisted
+end
+
+function K.ClearTrashEncounters()
+    local kept = {}
+    local removed = 0
+    for i = 1, #state.encounters do
+        local item = state.encounters[i]
+        local isBoss = item and K.IsBossEncounter and K.IsBossEncounter(item)
+        if item and (isBoss or item.pinned == true) then
+            kept[#kept + 1] = item
+        else
+            removed = removed + 1
+        end
+    end
+    state.encounters = kept
+    state.selectedEncounterIndex = nil
+    state.compareBaseIndex = nil
+    state.fightBrowserPage = 1
+    if K.savedVars then
+        K.savedVars.savedFights = {}
+        for i = 1, #kept do
+            K.savedVars.savedFights[i] = kept[i]
+        end
+    end
+    if K.UpdateLiveHUD then K.UpdateLiveHUD() end
+    if K.UpdateDetailWindow then K.UpdateDetailWindow() end
+    if K.UpdateFightBrowser then K.UpdateFightBrowser() end
+    d(string.format("|cE0B229[KoS]|r Cleared %d trash pull(s). Kept %d boss/pinned fight(s).", removed, #kept))
+    return removed, #kept
+end
+
+function K.TogglePinEncounter(encIdx)
+    local item = encIdx and state.encounters[encIdx]
+    if not item then return false end
+    item.pinned = not (item.pinned == true)
+    if K.savedVars and type(K.savedVars.savedFights) == "table" and K.savedVars.savedFights[encIdx] then
+        K.savedVars.savedFights[encIdx].pinned = item.pinned
+    end
+    if K.UpdateFightBrowser then K.UpdateFightBrowser() end
+    local lbl = tostring(item.label or ("Fight #" .. tostring(encIdx)))
+    d(string.format("|cE0B229[KoS]|r %s Fight #%d: %s", item.pinned and "|c5BB988Pinned|r" or "Unpinned", encIdx, lbl))
+    return item.pinned
 end
 
 function K.CarryForwardLiveStateToNextPhase(prevEnc, nextEnc)
@@ -3643,6 +3745,9 @@ function K.SyncRoleFromESO(explicitRole, announce, forceSync)
     elseif esoRole == "BOTH" then
         -- Keep current support role if both Tank and Healer are selected simultaneously
         K.state._lastEsoSelectedRole = esoRole
+        local wasHidden = K._hudWasHidden
+        if K.ApplyVisibility then K.ApplyVisibility() end
+        if wasHidden and not K._hudWasHidden and K.UpdateLiveHUD then K.UpdateLiveHUD() end
         return false
     end
     if not mapped then
@@ -3652,11 +3757,14 @@ function K.SyncRoleFromESO(explicitRole, announce, forceSync)
     end
     if not forceSync and K.savedVars and K.savedVars.roleMode == "manual" then
         K.state._lastEsoSelectedRole = esoRole
+        local wasHidden = K._hudWasHidden
         if K.ApplyVisibility then K.ApplyVisibility() end
+        if wasHidden and not K._hudWasHidden and K.UpdateLiveHUD then K.UpdateLiveHUD() end
         return false
     end
     K.state._lastEsoSelectedRole = esoRole
     local changed = (K.state.role ~= mapped)
+    local wasHidden = K._hudWasHidden
     K.state.role = mapped
     if K.savedVars then
         K.savedVars.role = mapped
@@ -3665,16 +3773,17 @@ function K.SyncRoleFromESO(explicitRole, announce, forceSync)
     if K.state.current then
         K.state.current.role = mapped
     end
-    if changed then
-        if K.state.consoleTab == "tank" or K.state.consoleTab == "healer" then
-            K.state.consoleTab = mapped
-        end
-        if K.ApplyVisibility then K.ApplyVisibility() end
+    if changed and (K.state.consoleTab == "tank" or K.state.consoleTab == "healer") then
+        K.state.consoleTab = mapped
+    end
+    if K.ApplyVisibility then K.ApplyVisibility() end
+    local visChanged = (wasHidden ~= K._hudWasHidden)
+    if changed or visChanged then
         if K.UpdateLiveHUD then K.UpdateLiveHUD() end
         if K.UpdateDetailWindow then K.UpdateDetailWindow() end
-        if announce and type(d) == "function" then
-            d("|cE0B229[KoS]|r Synced role from ESO UI: " .. ((mapped == "tank") and "|cC90D0ETank|r" or "|cE0B229Healer|r") .. ".")
-        end
+    end
+    if changed and announce and type(d) == "function" then
+        d("|cE0B229[KoS]|r Synced role from ESO UI: " .. ((mapped == "tank") and "|cC90D0ETank|r" or "|cE0B229Healer|r") .. ".")
     end
     return changed
 end
@@ -3701,6 +3810,7 @@ local function CompactTimelineIfNeeded(enc)
                     ultGain = Num(a.ultGain, 0) + Num(b.ultGain, 0),
                     horn = (a.horn == true) or (b.horn == true),
                     death = (a.death == true) or (b.death == true),
+                    selfDeath = (a.selfDeath == true) or (b.selfDeath == true),
                 }
             else
                 merged[#merged + 1] = a
@@ -3721,7 +3831,7 @@ function K.GetOrCreateTimelineBucket(enc, elapsedMs)
         -- Fill to idx temporarily then compact cleanly
         while #enc.timeline < idx and #enc.timeline < ((K.MAX_TIMELINE_BUCKETS or 360) * 2) do
             local nextIdx = #enc.timeline + 1
-            enc.timeline[nextIdx] = { t = (nextIdx - 1) * bMs, effH = 0, ovhH = 0, incD = 0, blkD = 0, shdD = 0, buffMs = 0, debuffMs = 0, ultGain = 0, horn = false, death = false }
+            enc.timeline[nextIdx] = { t = (nextIdx - 1) * bMs, effH = 0, ovhH = 0, incD = 0, blkD = 0, shdD = 0, buffMs = 0, debuffMs = 0, ultGain = 0, horn = false, death = false, selfDeath = false }
         end
         CompactTimelineIfNeeded(enc)
         bMs = math.max(1000, Num(enc.timelineBucketMs, 1000))
@@ -3729,7 +3839,7 @@ function K.GetOrCreateTimelineBucket(enc, elapsedMs)
     end
     while #enc.timeline < idx do
         local nextIdx = #enc.timeline + 1
-        enc.timeline[nextIdx] = { t = (nextIdx - 1) * bMs, effH = 0, ovhH = 0, incD = 0, blkD = 0, shdD = 0, buffMs = 0, debuffMs = 0, ultGain = 0, horn = false, death = false }
+        enc.timeline[nextIdx] = { t = (nextIdx - 1) * bMs, effH = 0, ovhH = 0, incD = 0, blkD = 0, shdD = 0, buffMs = 0, debuffMs = 0, ultGain = 0, horn = false, death = false, selfDeath = false }
     end
     return enc.timeline[idx]
 end
@@ -3737,7 +3847,10 @@ end
 function K.RecordTimelinePulse(enc, field, amount)
     local bkt = K.GetOrCreateTimelineBucket(enc, Num(enc and enc.activeTimeMs, 0))
     if not bkt then return end
-    if field == "horn" or field == "death" then
+    if field == "selfDeath" then
+        bkt.selfDeath = true
+        bkt.death = true
+    elseif field == "horn" or field == "death" then
         bkt[field] = true
     else
         bkt[field] = Num(bkt[field], 0) + Num(amount, 0)
@@ -3866,7 +3979,7 @@ function K.RecordPlayerDeathRecap(enc)
     while #enc.playerDeathRecaps > maxD do
         table.remove(enc.playerDeathRecaps, 1)
     end
-    K.RecordTimelinePulse(enc, "death", 1)
+    K.RecordTimelinePulse(enc, "selfDeath", 1)
 end
 
 function K.GetTopIncomingAbilities(enc, maxRows)
@@ -4109,6 +4222,68 @@ function K.BuildDiscordSummaryBlock(enc)
     local deltaStr = K.FormatDeltaPlain(enc)
     if deltaStr and deltaStr ~= "" then
         lines[#lines + 1] = deltaStr
+    end
+    lines[#lines + 1] = "```"
+    return table.concat(lines, "\n")
+end
+
+function K.BuildNightBossSummaryBlock()
+    local bosses = {}
+    for i = 1, #state.encounters do
+        local e = state.encounters[i]
+        if e and ((K.IsBossEncounter and K.IsBossEncounter(e)) or e.pinned == true) then
+            bosses[#bosses + 1] = { idx = i, enc = K.SanitizeEncounterSnapshot(e) }
+        end
+    end
+    if #bosses == 0 then
+        return "```ini\nKoS Support Console v" .. tostring(K.VERSION) .. " — No saved Boss or Pinned pulls yet.\n```"
+    end
+    local accountName = K.GetAccountDisplayName and K.GetAccountDisplayName() or ""
+    local dateStr = (GetDateStringFromTimestamp and GetTimeStamp and GetDateStringFromTimestamp(GetTimeStamp())) or ""
+    local header = string.format("KoS Support Console v%s — Night Boss Summary (%d pulls)%s%s",
+        K.VERSION,
+        #bosses,
+        (accountName ~= "") and (" | " .. accountName) or "",
+        (dateStr ~= "") and (" | " .. dateStr) or "")
+    local rows = {}
+    for _, item in ipairs(bosses) do
+        local e = item.enc
+        local activeMs = math.max(1, Num(e.activeTimeMs, 0))
+        local dur = math.max(1, activeMs / 1000)
+        local modeTag = K.GetModeShortTag(K.GetEncounterMode(e))
+        local effRole = (K.InferEffectiveRole and K.InferEffectiveRole(e)) or e.role or state.role
+        local roleChar = (effRole == "tank") and "T" or "H"
+        local cleanLbl = string.gsub(tostring(e.label or "Boss"), "%s*%[%w+%-?%w*%]", "")
+        cleanLbl = (#cleanLbl > 24) and (string.sub(cleanLbl, 1, 22) .. "..") or cleanLbl
+        local outTag = (e.outcome == "kill") and "KILL" or ((e.outcome == "wipe") and "WIPE" or "PULL")
+        local pinTag = (e.pinned == true) and "*" or ""
+        local _, grade = K.GetTrackedCoverageSummary(e)
+        local dth = Num(e.deathCount, #(e.deathRecaps or {}))
+        local metric
+        if effRole == "tank" then
+            local dbfPct = math.min(100, (Num(e.debuffActiveTimeMs, 0) / activeMs) * 100)
+            metric = string.format("DBF %3.0f%%", dbfPct)
+        else
+            metric = string.format("HPS %5s", K.FormatCompactNumber(Num(e.effectiveHealing, 0) / dur))
+        end
+        rows[#rows + 1] = string.format("#%02d%s [%s|%s] %-24s | %4.0fs | %-4s | %s | %2dd | %s",
+            item.idx, pinTag, modeTag, roleChar, cleanLbl, dur, outTag, metric, dth, grade)
+    end
+    local lines = { "```ini", header }
+    local charTotal = #lines[1] + #lines[2] + 10
+    local startAt = 1
+    for i = #rows, 1, -1 do
+        charTotal = charTotal + #rows[i] + 1
+        if charTotal > 3450 then
+            startAt = i + 1
+            break
+        end
+    end
+    if startAt > 1 then
+        lines[#lines + 1] = string.format("... (%d earlier boss pull(s) omitted to fit Discord box)", startAt - 1)
+    end
+    for i = startAt, #rows do
+        lines[#lines + 1] = rows[i]
     end
     lines[#lines + 1] = "```"
     return table.concat(lines, "\n")

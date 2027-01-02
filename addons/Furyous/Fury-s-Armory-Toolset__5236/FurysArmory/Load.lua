@@ -62,6 +62,17 @@ local function Later(fn, ms)
     zo_callLater(function() mine() end, ms)   -- a timer hands over its id: never pass that on
 end
 
+-- Champion points and bars are sent without waiting for the server, so the gear goes on meanwhile.
+-- This waits for what is still open, calls go again and answers false; true = nothing is open.
+local BARS_MS = 200
+local function Settled(go)
+    local j = I.job
+    if j.cpOpen then j.cpThen = go return false end
+    local left = (j.barsAt or -BARS_MS) + BARS_MS - GetGameTimeMilliseconds()
+    if left > 0 then Later(go, left) return false end
+    return true
+end
+
 local function Unlisten(event) EVENT_MANAGER:UnregisterForEvent(EVENTS, event) end
 local function Listen(event, fn) EVENT_MANAGER:RegisterForEvent(EVENTS, event, fn) end
 
@@ -89,4 +100,4 @@ local function RespecFailText(result) return ResultText("SI_RESPECRESULT", resul
 
 I.RESPEC_GAP_MS, I.COOLDOWN_TRIES, I.Clean, I.Note, I.Waiting = RESPEC_GAP_MS, COOLDOWN_TRIES, Clean, Note, Waiting
 I.WaitOver, I.Touch, I.Mine, I.Later, I.Unlisten, I.Listen = WaitOver, Touch, Mine, Later, Unlisten, Listen
-I.SinceLast, I.ResultText, I.RespecFailText = SinceLast, ResultText, RespecFailText
+I.SinceLast, I.ResultText, I.RespecFailText, I.Settled = SinceLast, ResultText, RespecFailText, Settled

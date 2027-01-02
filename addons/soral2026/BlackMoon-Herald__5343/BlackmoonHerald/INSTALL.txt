@@ -4,13 +4,13 @@ How to install
 It needs no other addon and no library.
 
 
-WITH MINION, THE EASY WAY
-1. Close the game.
-2. Open Minion and search for "Blackmoon Herald". Press install.
-3. Start the game.
+THE EASY WAY
+Open https://operationblackmoon.com/install in Edge or Chrome on your PC. The page puts the addon into the right folder,
+and tells you later whether there is a newer build.
 
 
 BY HAND
+Get the zip from https://operationblackmoon.com
 1. Close the game.
 2. Unpack this zip into the AddOns folder of the game:
    Windows: Documents\Elder Scrolls Online\live\AddOns
@@ -30,13 +30,13 @@ IN THE GAME
 
 
 UPDATE
-Close the game. Press update in Minion, or delete the folder BlackmoonHerald in AddOns and unpack the new zip.
-Your settings are kept.
+The easy way: close the game, open https://operationblackmoon.com/install again and update there.
+By hand: close the game, delete the folder BlackmoonHerald in AddOns and unpack the new zip. Your settings are kept.
 LibMapPins and CustomCompassPins were needed up to version 0.0.5. You can remove them now, if no other addon uses them.
 
 
 REMOVE
-Close the game. Remove it in Minion, or delete the folder BlackmoonHerald in AddOns.
+Close the game and delete the folder BlackmoonHerald in AddOns.
 To delete your settings too, delete live\SavedVariables\BlackmoonHerald.lua.
 
 

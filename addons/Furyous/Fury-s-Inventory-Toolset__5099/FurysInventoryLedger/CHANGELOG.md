@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027.01.01.02
+- Summary: the note about the market value gets a second line when it is too long, and is no longer cut short. A reload of the UI is enough.
+
+## 2027.01.01.01
+- Tidied up the code: long files and functions are split by job. Nothing you see or do changes.
+- A reload of the UI is enough.
+
 ## 2026.12.29.04
 - **Start here shows three more switches** on its Inventory window step: Show beside the guild bank, Show beside house storage, and Read guild banks. They were only in settings, so new players missed them. No setting changed. A reload of the UI is enough.
 

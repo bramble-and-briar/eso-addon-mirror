@@ -1,5 +1,429 @@
 # Fury's Quality of Life changelog
 
+## 2027.01.02.02
+- UI tweaks, "Slimmer rows": in the Deconstruct and Improve lists a group heading from another addon could lie over the first item under it, so a click on that item hit the heading. The heading now gets the slim height too.
+
+## 2027.01.02.01
+- Settings: a feature with no switch of its own, such as Crafting order, Housefly, Link my gear or Pledges, no longer says "Off" beside its name. It says nothing there.
+
+## 2027.01.01.25
+- Crafting order: one page instead of two tabs. Pending orders are on top, and completed orders are under a divider. The View drop-down is gone, because you always see both.
+- Crafting order: the New order button opens a pop-up to paste the order into. After Add it closes, and the new order is selected in the list.
+- Crafting order: drag the window's edges or corners to resize it. It keeps its size.
+- Crafting order: a new Start here button explains it all in eight short steps, from the order form on Discord to the mail with C.O.D.
+- There are new files: restart the game once, /reloadui is not enough.
+
+## 2027.01.01.24
+- Crafting order: when you already picked how to mail a finished order, "Order ready" no longer comes up over the mail and asks again.
+- Crafting order: its pop-ups sit in the left third of the screen, clear of the game's own questions in the middle.
+- Size: no change.
+
+## 2027.01.01.23
+- Crafting order: the pieces are now made without Lazy Set Crafter and its window. You need LibLazyCrafting (in Minion, search for LibLazyCrafting).
+- Crafting order: a small panel says which station to go to next, how many pieces are left and which materials are missing. Glyphs are made last and go on the pieces by themselves. Your orders are still there after a reload.
+- Crafting order: before a station makes anything, a pop-up lists the pieces and asks. You can turn that off in the settings, under Crafting order.
+- Crafting order: click an accepted order and it shows buttons for what you can do with it right now: craft, stop, mail, mark done, remove. Right-click still works.
+- Crafting order: when everything is in your backpack, "Order ready" offers to mail it. Mailing without C.O.D. asks first when the order has a tip.
+- Crafting order: the New order tab lists the materials and how many you have.
+- Orders you accepted before this version stay in Lazy Set Crafter's queue. You can still mail them from here.
+- There are new files: restart the game once, /reloadui is not enough.
+- Size: five new files and about 75 texts in each language. At login it reads your saved orders; stations are only watched while an order is open.
+
+## 2027.01.01.22
+- UI tweaks, "Shorter top": on the Send mail page the bag's search box sat on the line under the mail window's top bar. It now sits one row lower, left of the filter icons.
+
+## 2027.01.01.21
+- UI tweaks, "Taller lists": on the Send mail page the bag list sat too high, with its filter icons across the mail window's top bar. It now starts under that bar.
+
+## 2027.01.01.20
+- Tidied up the code: one needless check is gone. Nothing you see or do changes.
+- Size: no change.
+
+## 2027.01.01.19
+- UI tweaks, "Taller Add-Ons list": the text boxes in the Add-Ons window (search, pack name) get a thin light edge. On the dark back they were hard to see.
+
+## 2027.01.01.18
+- Werewolf: all four names start with Werewolf, so they stand together in the list.
+- Size: no change.
+
+## 2027.01.01.17
+- Werewolf: holding the key for Pounce and holding it to turn back into a human are two switches now, so the box has four. If the old one was on, both are on.
+- Werewolf: you set how many seconds after your last hit the feeding prompt comes back (1 to 10, 2 at first).
+- Werewolf: Carnage and Rampage are never held, also checked by what the key does at that moment.
+- Size: about 20 lines and 4 texts in each language.
+
+## 2027.01.01.16
+- New: Werewolf, under "Do it for me". Three switches that only work while you are a werewolf: hold the key to confirm Pounce and turning back into a human, hide the feeding prompt in a fight, and Feeding Frenzy first when several synergies are on offer.
+- There is a new file: restart the game once, /reloadui is not enough.
+- Size: about 155 lines and 9 texts in each language. Nothing runs until a switch is on and you are in wolf form.
+
+## 2027.01.01.15
+- Housefly: the recording of the Rough Crate Lid's moves is out again, and the lid is placed at its right height from the start.
+- Size: about 15 lines fewer.
+
+## 2027.01.01.14
+- Housefly: the height the game gives for a Rough Crate Lid is checked before it is used, so a wrong one can't send the lid deep under the floor.
+- Housefly: the last moves of the lid are kept in the saved file, to find out what went wrong if it still isn't under you.
+- Size: about 20 lines.
+
+## 2027.01.01.13
+- Housefly, new: it also rides the Rough Crate Lid, 100 gold from the furnishing vendors and small enough for any home. In your own house it works straight from your bags. It is small, so it is sent a little ahead of you as you walk.
+- Housefly: in a small home a smaller ride from your bags comes before Rough Planks, Wide.
+- Housefly: with nothing to ride it now says what to buy and where.
+- Size: about 40 lines.
+
+## 2027.01.01.12
+- Housefly, fixed: if you left the house while flying and came back, the Revolving Celestiodrome could follow you without holding you up. Housefly now gives the house three seconds to load, then takes the piece you left behind out and places it anew at its old spot. In other people's houses, and for carpets, planks and a linked Celestiodrome, the piece is moved back after the same three seconds.
+- Housefly, fixed: leaving the house right after you stop no longer makes it forget where the piece belongs.
+- Size: a few lines.
+
+## 2027.01.01.11
+- Start here, last step: it names the eight kinds of help of the main window, and says each feature has its own row there. It still named six older groups.
+- Size: a few lines.
+
+## 2027.01.01.10
+- Chat times and copy: the button that brings over the settings of your chat addon shows only while a chat addon is on that it can read. What it does is the same.
+- Clearer words in the notice that another addon changes the same windows as your UI tweaks.
+- Size: one look through the addon list while the settings are built.
+
+## 2027.01.01.09
+- README: the credits list is complete. Nothing changes in the game.
+- Size: no code.
+
+## 2027.01.01.08
+- Fixed: with the UI tweak "Menus don't stop what you are doing" on, the mail window stayed empty or showed mails you could not open, take from or delete. The switch no longer gets in the way of the mailbox.
+
+## 2027.01.01.07
+- **Restart the game once after this update** (a reload of the UI is not enough): the addon has new files, and the game only finds new files at a start.
+- Tidied up the code: long files and functions are split by job. Nothing you see or do changes.
+
+## 2027.01.01.06
+- UI tweaks: when another addon changes the same windows as a UI tweak, a line in chat and on screen can say so once at login.
+
+## 2027.01.01.05
+- UI tweaks, "Taller lists": the game's armory station window reaches from top to bottom like its background, and the campaign drop-down goes up with its window.
+
+## 2027.01.01.04
+- Chat times and copy: after a login or /reloadui each chat box gets its old lines in one go again. In .03 they came a few per frame and every box scrolled through them. They are still made ready over several frames, so the freeze stays away.
+
+## 2027.01.01.03
+- Chat times and copy: the old chat lines come back a few per frame after a login or /reloadui. All at once froze the game for about a second (measured). New lines still land after the old ones.
+- UI tweaks, "Dark backs": the dark back of the right-hand window (bag, merchant, transmute, scribing) reaches 40 further left, over the lighter band at its edge.
+
+## 2027.01.01.02
+- UI tweaks, "Slimmer rows": with the switch off, rows that another addon adds to the bag lists have their own height again.
+- UI tweaks: leaving a crafting station shows only the background parts that were hidden for it.
+- Chat: an address that starts with "www." and has no "https://" in front is now a link you can click.
+- Small clean-up inside, nothing else to see.
+
+## 2027.01.01.01
+- Copy chat: Find marks the word you searched for. It marked a spot further along when lines before it held accented letters or other special signs.
+
+## 2026.12.31.62
+- UI tweaks, "Taller Add-Ons list": the dark sheet under the window is as wide as the window.
+
+## 2026.12.31.61
+- UI tweaks, "Taller Add-Ons list": a dark sheet under the window, so the chat no longer shows through it, and a little more room under the bottom buttons.
+
+## 2026.12.31.60
+- UI tweaks, "Taller lists": windows that other addons build on the game's own right-hand window frame now grow too, so their list no longer sits small in a tall background.
+
+## 2026.12.31.59
+- UI tweaks: the hidden background behind another addon's own station window now also works at the enchanting table, and follows that addon's button that switches back to the game's window.
+
+## 2026.12.31.58
+- Fixed a Lua error when the Add-Ons window opened with "Taller Add-Ons list" on.
+
+## 2026.12.31.57
+- UI tweaks: at a crafting station where another addon shows its own smaller window, the game's tall window background is hidden too, with Taller lists or Dark backs on.
+
+## 2026.12.31.56
+- UI tweaks, "Taller Add-Ons list": the window now uses the whole height of the screen, with its buttons at the bottom, lies on top of the chat, and its background reaches behind the buttons.
+- UI tweaks, "Dark backs": at a crafting station where another addon shows its own smaller window, the big dark background no longer stands behind it.
+- Move my windows: the game's loot window (Take All) has a box too. Drag it where you want the window to open; right-click puts it back where the game has it.
+- UI tweaks, "Loot window fits the loot": the window opens at once, without sliding in.
+
+## 2026.12.31.55
+- UI tweaks: new switch "Loot window fits the loot". The game's loot window is as high as what is in it, up to ten rows, in place of always five, and each row shows what its items sell for. Off at first. A reload of the UI is enough.
+
+## 2026.12.31.54
+- UI tweaks: new switch "Taller Add-Ons list". The Add-Ons list in the Esc menu starts near the top of the screen and shows more addons at once. Off at first. A reload of the UI is enough.
+- UI tweaks, Quick menus: fixed. It made the game's screen parts, which the game hides at once, take the set time to hide, so a window opened from the world (a crafting station, a bank) came one step late and other addons that looked for it right away could miss it. Times are now only ever made shorter.
+
+## 2026.12.31.53
+- Run Scorecard: the group is checked again at the start of every fight, so someone the card missed when they joined is counted in "Sharing damage" and listed as "not sharing". A reload of the UI is enough.
+
+## 2026.12.31.52
+- UI tweaks: new switch "Menus don't stop what you are doing". Opening a menu no longer stops fishing, gathering or a siege weapon. Off at first. A reload of the UI is enough.
+
+## 2026.12.31.51
+- UI tweaks, Dark backs: the dark back of the bag, bank and store windows also covers the line with the free space and the gold below the list. A reload of the UI is enough.
+
+## 2026.12.31.50
+- UI tweaks: new switch "No camera turn in menus". The camera stays where it is when you open the bag, the skills or the journal; it still turns while you preview an item on your character. Off at first. A reload of the UI is enough.
+
+## 2026.12.31.49
+- UI tweaks, Dark backs: fixed the error "Too many anchors processed" when the switch was turned on.
+- UI tweaks, Short numbers under the bag: works beside addons that write the space line themselves (the line kept its sentence); a count such an addon adds behind the numbers stays. A reload of the UI is enough.
+
+## 2026.12.31.48
+- UI tweaks, Dark backs: a Darkness slider (0 to 100, 100 = solid black) sets how dark the backs are, and the list windows (bag, bank, store, crafting and the like) get a dark back too, so chat and other windows no longer show through them. A reload of the UI is enough.
+
+## 2026.12.31.47
+- UI tweaks: new switch "Short numbers under the bag". The space line under the bag and the banks shows as an icon with two numbers, like 150 / 210, red when full. At a fence the haggling bonus shows as a plain percent, like +10%. Off at first. A reload of the UI is enough.
+
+## 2026.12.31.46
+- UI tweaks, Compass turns red in combat: the compass also gets a soft red glow around it during a fight, the same glow as the outline of the role boxes. Needs LibFury 2026.12.31.07 or newer. A reload of the UI is enough.
+
+## 2026.12.31.45
+- UI tweaks: new switch "Dark backs". Tooltips, pop-up boxes and the frame rate and latency meter get a near-black back, so that what lies under them does not show through. Starts off.
+- A reload of the UI is enough.
+
+## 2026.12.31.44
+- UI tweaks: new switch "Compass turns red in combat". The frame of the compass is red while you are in combat. Starts off.
+- UI tweaks, bank, house storage and guild bank: when another addon takes the search box out of its row, the NAME and VALUE headings no longer slide up under the filter row, and the search box sits level with the window's title. Works while Taller lists, Slimmer rows or Shorter top is on.
+- This build has a new file: restart the game once, a reload of the UI is not enough.
+
+## 2026.12.31.43
+- UI tweaks, Taller lists: the bag's kind of window did not start higher beside the top menu on a wide screen. The check now measures that window against the menu's buttons.
+- UI tweaks, Shorter top in the bag: the quickslot, currency and quest item tabs move up like the bag, and the quickslot search box sits level with the title.
+- A reload of the UI is enough.
+
+## 2026.12.31.42
+- UI tweaks, Slimmer rows: on low rows the price with its coin is as small as the item's name, and the stack count on the icon is smaller too. The same in the bank, store, quickslot and crafting lists.
+- A reload of the UI is enough.
+
+## 2026.12.31.41
+- Destroy event writs in the key bar, and its key, now show a pop-up that lists the writs and asks first. Only the listed writs are destroyed. /fqol destroywrits and the button in the settings still do not ask.
+- UI tweaks, Taller lists: on a wide screen, where the game's top menu does not reach the windows at the sides, those windows start higher.
+- UI tweaks, Slimmer rows: group headings that another addon adds to the bag lists get lower with the rows.
+- This build has a new file: restart the game once, a reload of the UI is not enough.
+
+## 2026.12.31.40
+- UI tweaks, Shorter top in the bag: the search box on the title row sits higher, level with the word ITEMS and clear of the line under it.
+- A reload of the UI is enough.
+
+## 2026.12.31.39
+- Open all, Fillet all and Destroy event writs moved from the buttons beside the bag into the key bar at the bottom of the inventory screen. Each shows only while there is something for it to do. A click runs it as before.
+- New key you can set in Controls: Destroy event writs. The key asks before it destroys.
+- Lock worn gear and Unlock worn gear now sit side by side, centered under the worn gear and stats.
+- A reload of the UI is enough.
+
+## 2026.12.31.38
+- UI tweaks, Shorter top in the bag: a search box that another addon has put on the title row now stays on that row, on the left and level with ITEMS, instead of going beside the filter icons.
+- A reload of the UI is enough.
+
+## 2026.12.31.37
+- Chat times and copy: a list for testing is no longer saved.
+- Size: 3 lines less.
+
+## 2026.12.31.36
+- UI tweaks, Shorter top in the bag: the title row (ITEMS and its tabs) is now smaller, and a search box that another addon has put on that row moves down beside the filter icons.
+- A reload of the UI is enough.
+
+## 2026.12.31.35
+- UI tweaks: new switch "Smaller key bar". The bar with the keys at the bottom of the screen is about half as high and its text is smaller. Starts off. Taller lists uses the room this frees.
+- A reload of the UI is enough.
+
+## 2026.12.31.34
+- UI tweaks, Taller lists: now also the skills, quest journal, character (with Advanced Stats), collections, achievements, lore library, mail, friends, guild, group, Alliance War, help and guild store windows. Windows with nothing that can grow (send mail, trade and a few more) only move up with the rest.
+- UI tweaks, Taller lists: uses more of the screen. Where the game's top menu is not on screen (bank, store, crafting) the windows start near the top of the screen; with the top menu they start right under it. The bottom ends closer to the key bar.
+- A window that another addon has already moved is left alone.
+- A reload of the UI is enough.
+
+## 2026.12.31.33
+- Chat times and copy: new switch "Travel in the menu of a name". Right-click a name in the chat to travel to a player of your group, your friends or your guilds who is online.
+- Chat times and copy: new switch "Show when new lines come below". While you are scrolled up, a small sign at the bottom of the main chat says so; a click takes you down.
+- Both are off at first; on if the chat settings you brought over said so.
+- Size: about 140 lines, nothing runs while the switches are off.
+
+## 2026.12.31.32
+- UI tweaks: new switch "Shorter top in the bag". The row with ITEMS and the bag's tabs moves to just above the window and the list starts higher. Starts off. A reload of the UI is enough.
+- UI tweaks: the row height slider of Slimmer rows now goes down to 28 (was 36).
+
+## 2026.12.31.31
+- Chat times and copy: new switch "Same chat on all characters". The chat's spot, size, tabs, channels and colors are the same on every character of an account. Off at first; on if the chat settings you brought over said so.
+- Size: about 130 lines. It works once at login and once as you leave the world.
+
+## 2026.12.31.30
+- Chat windows: dragging the first chat tab moves the whole chat again. The other tabs drag off as before.
+- Removing a chat tab that stands on its own no longer leaves a gap in the row of tabs.
+- Size: 2 lines less.
+
+## 2026.12.31.29
+- Chat times and copy: new switch "The chat never hides by itself". The main chat and your chat windows stay open in the Esc menu, in Settings and on the other screens where the game tucks the chat away. Off at first; on if the chat settings you brought over said so.
+- Size: about 20 lines, nothing runs while the switch is off.
+
+## 2026.12.31.28
+- UI tweaks: turning on Slimmer rows no longer gives an error when the quickslot window had not been opened yet. A reload of the UI is enough.
+
+## 2026.12.31.27
+- Chat times and copy: with Background darkness above 0 the main chat's black starts under the tabs and ends at the window's edge. It reached behind the tabs when no other addon had changed the chat window.
+- Size: 4 lines.
+
+## 2026.12.31.26
+- UI tweaks: new box "Lists fully open". Quests and rumors, and skill lines (companions too), show every heading open at once. Two switches, both start off.
+- New file UiTweaksTrees.lua: restart the game once.
+- Size: about 45 lines. Nothing runs while the switches are off.
+
+## 2026.12.31.25
+- Chat times and copy: a copy window with all your saved chat as text. Pick the account, channels, zone languages and guilds, search it, turn the pages, copy.
+- "Copy this chat tab" opens it with that tab's channels. It is also a button in the settings.
+- The notes taken while a chat tab is dragged are gone again.
+- A yellow circle with an exclamation mark stands in front of your words when they light up in chat (can be turned off).
+- New files ChatCopy.lua and Art/NameMark.dds: restart the game once.
+- Size: about 460 lines. The window is made when you open it the first time, and its texts are let go when you close it.
+
+## 2026.12.31.24
+- New group of settings, UI tweaks. Everything in it starts off.
+- Taller lists: the bag, bank, store, fence, stable and crafting windows reach from under the top menu down to the key bar.
+- Slimmer rows: item rows in those lists get lower, with a slider for the height.
+- Item icons keep their size while the mouse is on a row.
+- Quick menus: menus open and close almost at once, with a slider for the time.
+- New files UiTweaksLists.lua, UiTweaksMenus.lua, SettingsUiTweaks.lua: restart the game once.
+- Size: about 230 lines. Nothing runs while the switches are off.
+
+## 2026.12.31.23
+- Chat times and copy: web addresses in chat can be clicked; the game asks before it opens the browser.
+- Words you pick, such as your name, light up in what others write, in a color of yours and with a sound if you like. A sound for tells.
+- Repeated zone messages show once every 3 minutes. Each tab can remember the channel you talk in.
+- All of this takes over what you had set in your other chat addon, if you brought its settings over.
+- New file ChatWords.lua: restart the game once.
+- Size: about 250 lines. The word search runs once per chat line, and only when you have picked words.
+
+## 2026.12.31.22
+- For now a few notes are saved when you drag a chat tab, to find the cause if the main chat still moves along.
+- A reload of the UI is enough.
+- Size: 60 short lines in the saved file at most, new at each login. They go again in a later build.
+
+## 2026.12.31.21
+- Fixed: dragging a tab off the main chat moved the whole chat instead. The chat now stays where it is, and the tab comes off.
+- The notes about the chat's background at login are gone again, also from the saved file.
+- A reload of the UI is enough.
+- Size: nothing runs unless you hold a tab with the mouse.
+
+## 2026.12.31.20
+- Main chat's background at login, another try: once the chat is on the screen it gets what the mouse gives it when it passes over.
+- For now the first half minute of that background is noted in the saved file, to find the cause if it still starts clear.
+- A reload of the UI is enough.
+- Size: a few lines that run in the first 30 seconds, only while the feature is on. The notes go again in a later build.
+
+## 2026.12.31.19
+- Fixed: with Background darkness above 0 and the game's own chat look, the dark background was smaller than the main chat window.
+- A reload of the UI is enough.
+- Size: a few lines.
+
+## 2026.12.31.18
+- Fixed: Background darkness at 100 was not solid black, the game's Minimum Transparency thinned it out while the chat rested. Above 0 the background now stays exactly as dark as the slider says, in the main chat and in the windows that match it.
+- A note at the button that brings over your chat settings says that it changes the game's own channel colors.
+- A reload of the UI is enough.
+- Size: a few lines and one text.
+
+## 2026.12.31.17
+- **Coming from another chat addon: its channel colors now go into the game's own channel colors,** once for each character, and the game's colors are used from then on. The switch for its colors is gone. The game has one color a channel, so a name has the same color as its words.
+- The colors of non-player characters can be picked in the chat settings too.
+- A reload of the UI is enough.
+- Size: a little smaller, one setting less.
+
+## 2026.12.31.16
+- Fixed: with Chat times and copy on, the main chat could still start out with a clear background after a login. It was asked to wait before fading while it was still clear, so it waited clear until the mouse touched it.
+- Coming from .15 a reload of the UI is enough.
+- Size: a few lines.
+
+## 2026.12.31.15
+- **New in Chat windows: drag a tab off the main chat and it becomes a window.** An outline shows where it will be. The tab leaves the main chat and keeps its channels. Drag the window's tab onto the main chat until that lights up to put it back, or right-click it > Put back in the main chat.
+- As many windows as you have tabs, less the one the main chat keeps. It was three.
+- Renaming a tab in the game's menu renames its window too.
+- New files: restart the game, a reload of the UI is not enough.
+- Size: one new file for the dragging, and one with the background code, moved from another file. The mouse is looked at only while a tab is held.
+
+## 2026.12.31.14
+- Fixed: Chat times and copy lost the start of long messages in the chat.
+- Fixed: chat windows and the main chat now show the same lines, all with times. With Chat times and copy on they share one history.
+- Chat log: system lines are saved without the time in front, which they had twice.
+- **New in Chat times and copy: how a line looks.** Player names, brackets, guild numbers, short lines and the colors of your other chat addon. What you brought over from it is used.
+- **New in Chat times and copy: Background darkness** for the main chat, up to solid black, and a switch that keeps the background from fading.
+- **The game's own chat settings are here too:** text size, minimum transparency and a color for each channel.
+- All chat features have a group of their own in the main window, Chat.
+- New files: restart the game, a reload of the UI is not enough.
+- Size: two new files with how a line and the main chat look, and one with the chat settings, moved from another file. Nothing runs while the feature is off.
+
+## 2026.12.31.13
+- Fixed: with Chat times and copy on, the main chat rested with no background at all after a login. It now rests as dark as the game's own Minimum Transparency setting says.
+- A reload of the UI is enough.
+- Size: a few lines.
+
+## 2026.12.31.12
+- Fixed: Chat times and copy stopped a second after login when another addon adds something to chat lines (Loot Log does): no times, no old lines, nothing saved. Now it steps aside only for an addon that writes the whole chat.
+- Fixed: with Chat times and copy on, the chat can be dragged as big as your screen. The game alone stops it at a small size.
+- Fixed: with Chat times and copy on, the chat's background is at its resting darkness from login on. It could start out clear until you clicked it.
+- **New in Chat times and copy: how the chat fades.** Old lines fade away or stay, how long a line stays, how long it takes to fade, how long the background stays dark. Your other chat addon's choice is used if you brought it over. Text size, colors and resting darkness stay in the game's own settings.
+- A reload of the UI is enough.
+- Size: three hooks on the game's chat window, only while the feature is on, and four settings with their texts.
+
+## 2026.12.31.11
+- **Chat times and copy: a button brings over the settings and saved chat of your chat addon**, for all your accounts at once. Press it while that addon is still on. The chat lines, the time format, its color and the hours that come back at login are used right away; colors, name format, alerts and more are kept until this addon can use them. The other addon itself is not changed.
+- Size: the button, its texts and the reading of the other addon's data. It runs only when you press it.
+
+## 2026.12.31.10
+- **New, a first test: Chat times and copy** (off until you turn it on). The time in front of every chat line, 14 days of history for each account with the last 24 hours back after a login, and a right-click on a line copies the message, the whole line or the whole tab. While another chat addon writes your chat lines, it does nothing.
+- One new file: restart the game, a reload of the UI is not enough.
+- Size: a new feature with its texts. Off means nothing is registered.
+
+## 2026.12.31.09
+- **New: Chat log** (off until you turn it on). The game can write your chat to a file, but leaves out the account, the guild names, the names of linked items and every system message. This keeps those for 14 days, with the events you tick: achievements, collectibles, leads and motifs; deaths; dungeon and trial runs; group members; guild events; levels and research; loot and gold; mail; places; quests; system messages.
+- It turns the game's own chat log on for you at login (a switch of its own). One switch leaves an account out.
+- Two new files: restart the game, a reload of the UI is not enough.
+- Size: a new feature with 13 switches and their texts. It listens to nothing while it is off; each kind of event listens only while ticked.
+
+## 2026.12.31.08
+- Fixed: Chat windows, with a chat addon that lets you click a message's text: after a reload, clicking the text of an old line could copy another message or start a reply to the wrong player. The text of saved lines is plain now, lines saved before this version too. Names, items and web links in them work as before. A reload of the UI is enough.
+
+## 2026.12.31.07
+- **Auto eat: one key press in a fight.** With "When a fight starts without food" ticked, your role's default food is your quickslot for 5 seconds when a fight starts without a food buff, and a pop-up names the key to hit. Then, or as soon as you have eaten, your own quickslot is back. Not pressed: it eats after the fight, as before. Works in every place now.
+- The default food of your role goes on a free slot of your quickslot wheel by itself, outside combat. Nothing of yours on the wheel is changed; the Food settings say so when the wheel is full. Change your role and the new role's food takes that slot.
+- New file FoodKey.lua: restart the game, a reload of the UI is not enough.
+
+## 2026.12.31.06
+- Link my gear: the next links are in the chat box the moment your message shows up in chat, without the half second wait. A reload of the UI is enough.
+
+## 2026.12.31.05
+- Link my gear: with more sets than fit in one message, the rest is in the chat box by itself after you press Enter. Keep pressing Enter until every set is posted; Escape stops it. No second use needed anymore. A reload of the UI is enough.
+
+## 2026.12.31.04
+- **Auto eat: a default food for each role.** Pick one for tank, healer and damage from a list of the food and drinks in your bag (Quality of Life settings > Food). With no food buff, it eats the one for your Group Finder role. A food you eat yourself still comes first in that role. Nothing changes until you pick one.
+- **Where to eat is check boxes now:** group dungeons, trials, arenas, the Endless Archive, battlegrounds and everywhere else. What you had picked is ticked for you.
+- **New box: When a fight starts without food**, for the places you didn't tick, such as overland or training dummies. The game doesn't let addons use items in combat, so it eats as soon as that fight is over.
+- A reload of the UI is enough.
+
+## 2026.12.31.03
+- **Link my gear links one worn piece of every set**, not only helm, chest and neck: both weapon bars, monster set and mythic too, the set with the most pieces first. About four links fit in one message; with more sets, use it again within a minute for the rest. A reload of the UI is enough.
+
+## 2026.12.31.02
+- **The main window (/fqol) now lists everything Quality of Life can do**, also what has no settings: Link my gear, Move my windows, Undaunted pledges (today's and tomorrow's dungeons, right there) and the Command Center lights are new rows. Before, a search for "link my gear" found nothing.
+- **Each feature's section shows its slash commands and keys**, the troubleshooting commands too, and a "How it works" part with the details that were not shown anywhere since the window changed on December 29. The search box finds those words as well.
+- Overview lists every command and every key in one place.
+- Fixed: /fqol fillet stood under Bite alert and /fqol pledges under Dungeons in A to Z order. They are with Fillet all and the pledges now.
+- A reload of the UI is enough.
+
+## 2026.12.31.01
+- **New: Link my gear.** Type /flinkgear, pick Link my gear on the side panel's QoL Features button, or set a key in Controls: links to your worn helm, chest and neck go in the chat box, on the channel you are on. Press Enter to send. Handy in trials to sort out who wears which sets. A reload of the UI is enough.
+
+## 2026.12.30.04
+- **New: Share with your group** (off until you turn it on). Sends your damage and healing per second to your group through LibGroupCombatStats, so the Run scorecard and other group addons can show them. Before, Quality of Life shared them only while Run scorecard was on in a run, and your damage while Who pulled was on.
+- **Start here** has a step for it, with the reasons why sharing is good. It is suggested there.
+- Needs LibFury 2026.12.30.10. New file: restart the game once.
+- Size: one new switch with its texts and one more step in the guide.
+
+## 2026.12.30.03
+- Run scorecard: "Monsters killed" now counts every monster death the game reports, whoever made the kill. Until now it counted only your own, so a healer or tank often saw 0. A new line under it, "Your killing blows", shows yours. Runs you already have show only your own. A reload of the UI is enough.
+
+## 2026.12.30.02
+- The settings profiles of Fury's Account Sync can now keep the spots of the chat windows and Fury's Loot History, and move them when you switch. Needs Fury's Account Sync 2026.12.30.01. A reload of the UI is enough.
+
+## 2026.12.30.01
+- Tidied the code of the settings and the House editor. Nothing you see or use changed. A reload of the UI is enough.
+
 ## 2026.12.29.04
 - The Overview page's "How it works" describes the settings window as it is now: groups on the left with a count, one row per feature, Only what is on. It still described the old list. A reload of the UI is enough.
 

@@ -22,7 +22,7 @@ local KINDS = {
         name = "Boats and portals", about = "Boats of High Isle and where they go, portals, and the Bitterblade Stables." },
     { "shards", theirs = function() return SkyShards and SkyShards.PINS_UNKNOWN end, icon = "/esoui/art/mappins/skyshard_seen.dds", name = "Skyshards", about = "Those you still miss, with the game's hint. A small crystal on an entrance: it is inside." },
     { "books", theirs = function() return LoreBooks_Internal and LoreBooks_Internal.PINS_UNKNOWN end, icon = MEDIA:format("book"), name = "Mages Guild lorebooks", about = "Where the books lie that you have not read yet. Most have several spots: one is enough." },
-    { "skills", icon = MEDIA:format("star"), name = "Skill point quests", about = "Where quests start that give a skill point, who gives them and what comes first." },
+    { "skills", icon = MEDIA:format("star"), name = "Skill point quests", about = "Where quests start that give a skill point. Only those that you can start now." },
     { "maiq", 1, deed = 872, theirs = "DEST_PinSet_Maiq", name = "M'aiq the Liar", about = "Spots where M'aiq can stand. Talk to him in every zone for I Like M'aiq." },
     { "poor", 2, deed = 871, theirs = "DEST_PinSet_Other", name = "Good and bad deeds", about = "Lightbringer, Give to the Poor and Crime Pays: give to beggars, or take from merchants." },
     { "peace", 3, deed = 716, theirs = "DEST_PinSet_Peacemaker", name = "Peacemaker", about = "Help the allies in Grahtwood get along." },
@@ -231,7 +231,10 @@ local function SkillQuests()
     for _, quest in ipairs(quests) do
         quests.byName[quest.name] = quest
         Want(quest, quest.kind == "main")
-        for _, step in ipairs(quest.steps or {}) do Want(step) end
+        for _, need in ipairs(quest.needs or {}) do
+            need.id, need.name, need.begun = need[1], need[2], need[3] == 1
+            Want(need, true)
+        end
     end
     for id = 1, 9000 do
         local name = GetQuestName(id)
@@ -249,20 +252,19 @@ local function Any(quest, check)
     return false
 end
 
--- Where a player goes for it now: its own start, or the first open step of its story.
-local function SkillSpots(quest, done)
-    if quest.spots then return quest.spots end
-    if done or not quest.steps then return end
-    local from
-    for _, step in ipairs(quest.steps) do
-        if Any(step, HasCompletedQuest) then break end
-        if Any(step, HasQuest) then return end
-        from = step
+-- The first quest that still has to be done before this one; nil when it can be started. A quest
+-- that the game does not know by number or name counts as not done.
+local function Missing(quest)
+    for _, need in ipairs(quest.needs or {}) do
+        if not Any(need, HasCompletedQuest) and not (need.begun and Any(need, HasQuest)) then return need.name end
     end
-    if from then return from.spots, from end
 end
 
-local function OnTheWay(quest) return quest.before and HasCompletedQuest(quest.before) end
+-- Only quests that this character can pick up now, and with that option the finished ones.
+local function Wanted(quest, done)
+    if done then return HUD.sv.placesDone end
+    return not Any(quest, HasQuest) and not Missing(quest)
+end
 
 -- One mark can stand for several quests of the same giver.
 local function AddSkillMarks(key, zone, zoneIndex, show, marks)
@@ -281,13 +283,10 @@ local function AddSkillMarks(key, zone, zoneIndex, show, marks)
     end
     for _, quest in ipairs(quests) do
         local done = Any(quest, HasCompletedQuest)
-        local first = quest.kind == "main" and quest.after and quests.byName[quest.after]
-        local waiting = first and not Any(first, HasCompletedQuest)
-        if not waiting and (HUD.sv.placesDone or not done) and not Any(quest, HasQuest) then
-            local spots, step = SkillSpots(quest, done)
-            for _, spot in ipairs(spots or {}) do
+        if Wanted(quest, done) then
+            for _, spot in ipairs(quest.spots or {}) do
                 if spot[1] == key and (quest.kind ~= "main" or HARBOR[key] == GetUnitAlliance("player")) then
-                    Mark(spot[2], spot[3], { quest = quest, step = step, done = done, near = spot[4] })
+                    Mark(spot[2], spot[3], { quest = quest, done = done, near = spot[4] })
                 end
             end
         end
@@ -295,7 +294,7 @@ local function AddSkillMarks(key, zone, zoneIndex, show, marks)
     for poi, name in pairs(zoneIndex and HUD.SKILL_DUNGEONS and HUD.SKILL_DUNGEONS[zone] or {}) do
         local quest = quests.byName[name]
         local done = quest and Any(quest, HasCompletedQuest)
-        if quest and (HUD.sv.placesDone or not done) and not Any(quest, HasQuest) then
+        if quest and Wanted(quest, done) then
             local x, y = GetPOIMapInfo(zoneIndex, poi)
             -- Beside the symbol of the dungeon, not on top of it.
             if x and x > 0 and x < 1 and y > 0 and y < 1 then
@@ -326,7 +325,7 @@ function HUD.CountSkillQuests(zone, main)
     return got, all, open
 end
 function HUD.SkillQuestStarted(quest) return Any(quest, HasQuest) end
-function HUD.SkillQuestAfter(quest) return quest.after and not OnTheWay(quest) and quest.after or nil end
+HUD.SkillQuestAfter = Missing
 
 -- Skyshards. The game knows where they are, and already draws those you came close to: these
 -- go to our compass only. Those you have are the game's own marks too.
@@ -598,19 +597,12 @@ end
 local function TellSkill(spot)
     Say(#spot.skill == 1 and "Quest for a skill point" or string.format("%d quests for a skill point", #spot.skill), GOLD)
     for _, entry in ipairs(spot.skill) do
-        local quest, step = entry.quest, entry.step
+        local quest = entry.quest
         Say(entry.done and quest.name .. " (done)" or quest.name, entry.done and DONE or WHITE)
         if not entry.done then
-            if step then
-                Say(string.format(step == quest.steps[#quest.steps] and "Its story starts here with: %s" or "Its story goes on here with: %s", step.name), QUIET, true)
-                if step.giver ~= "" then Say("Given by " .. step.giver, QUIET, true) end
-            else
-                if entry.inside then Say("Starts inside " .. entry.inside, QUIET, true) end
-                if quest.giver ~= "" then Say("Given by " .. quest.giver, QUIET, true) end
-                local after = HUD.SkillQuestAfter(quest)
-                if after then Say("Comes after: " .. after, QUIET, true) end
-                if entry.near then Say("Somewhere around here", QUIET, true) end
-            end
+            if entry.inside then Say("Starts inside " .. entry.inside, QUIET, true) end
+            if quest.giver ~= "" then Say("Given by " .. quest.giver, QUIET, true) end
+            if entry.near then Say("Somewhere around here", QUIET, true) end
         end
     end
 end
@@ -676,6 +668,7 @@ local function Refresh()
     for _, pin in ipairs(PINS) do HUD.Pins.Refresh(pin) end
     HUD.Pins.RefreshCompass()
 end
+HUD.RefreshPlaces = Refresh
 
 -- Many things can change at once: one new look for all of them.
 local function Later()

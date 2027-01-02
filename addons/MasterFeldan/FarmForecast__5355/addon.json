@@ -1,0 +1,45 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/MasterFeldan/FarmForecast__5355",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "MasterFeldan",
+  "canonical_id": "esoui:5355",
+  "category_id": "155",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5355",
+  "deleted": false,
+  "directories": [
+    "FarmForecast"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5355/",
+  "fingerprint": "eea137249398c7f5bc224153ff48dd12c838c0c8d63fff2bab9f21bc64c3d1ce",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw20032.png",
+    "https://cdn-eso.mmoui.com/preview/pvw20033.png",
+    "https://cdn-eso.mmoui.com/preview/pvw20034.png",
+    "https://cdn-eso.mmoui.com/preview/pvw20035.png",
+    "https://cdn-eso.mmoui.com/preview/pvw20036.png",
+    "https://cdn-eso.mmoui.com/preview/pvw20029.png",
+    "https://cdn-eso.mmoui.com/preview/pvw20031.png",
+    "https://cdn-eso.mmoui.com/preview/pvw20030.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5355",
+  "source_url": "https://www.esoui.com/downloads/info5355-FarmForecast.html",
+  "stats": {
+    "downloads": 8,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "FarmForecast",
+  "updated_at": 1798850618000,
+  "version": "0.9.21-alpha"
+}

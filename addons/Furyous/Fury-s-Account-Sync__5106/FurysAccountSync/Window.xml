@@ -11,7 +11,7 @@
             <OnMouseUp>if upInside and button == MOUSE_BUTTON_INDEX_LEFT then FurysAccountSync.PartLabelClicked(self) end</OnMouseUp>
         </Label>
         <TopLevelControl name="FurysAccountSync_Window" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
-            <Dimensions x="760" y="680" />
+            <Dimensions x="760" y="730" />
             <Anchor point="CENTER" />
             <OnMoveStop>FurysAccountSync.SaveWindowPlace()</OnMoveStop>
             <Controls>
@@ -41,12 +41,12 @@
 
                 <Label name="$(parent)Sub" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS">
                     <Dimensions x="720" y="24" />
-                    <Anchor point="TOPLEFT" offsetX="20" offsetY="56" />
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="134" />
                 </Label>
 
                 <Button name="$(parent)Snapshot" inherits="ZO_DefaultButton" text="SI_FURYSACCOUNTSYNC_TAKE_SNAPSHOT">
                     <Dimensions x="260" y="30" />
-                    <Anchor point="TOPLEFT" offsetX="20" offsetY="90" />
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="168" />
                     <OnClicked>FurysAccountSync.FirstButton()</OnClicked>
                     <OnMouseEnter>FurysAccountSync.ButtonTip(self, "first")</OnMouseEnter>
                     <OnMouseExit>FurysAccountSync.Theme.HideTip()</OnMouseExit>
@@ -70,14 +70,14 @@
 
                 <Backdrop name="$(parent)ReportBg" inherits="ZO_EditBackdrop" hidden="true">
                     <Dimensions x="720" y="28" />
-                    <Anchor point="TOPLEFT" offsetX="20" offsetY="128" />
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="206" />
                     <Controls>
                         <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Edit" inherits="ZO_DefaultEditForBackdrop" maxInputCharacters="6000" />
                     </Controls>
                 </Backdrop>
 
                 <Control name="$(parent)Body" inherits="ZO_ScrollContainer">
-                    <Anchor point="TOPLEFT" offsetX="20" offsetY="134" />
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="212" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-240" />
                 </Control>
 

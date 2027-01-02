@@ -1,7 +1,7 @@
 <Bindings>
 <Layer name="KeybindWindow">
 <Category>
-<Action name="LT_VOTANS_KEYBINDER_TOGGLE" hideAction="true" inheritsBindFrom="UI_SHORTCUT_PRIMARY" allowFallthrough="false">
+<Action name="LT_VOTANS_KEYBINDER_TOGGLE" hideAction="true" inheritsBindFrom="UI_SHORTCUT_PRIMARY" >
 <Down>LT_VOTANS_KEYBINDER:ToggleShareState()</Down>
 </Action>
 </Category>

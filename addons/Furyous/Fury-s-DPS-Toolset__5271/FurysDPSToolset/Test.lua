@@ -61,10 +61,30 @@ local function Tick(run)
     end
 end
 
+-- The test ended early: your numbers up to now. The level is what this damage would give with the dummy killed; on
+-- another dummy there is none.
+local function SoFar(run)
+    local now = GetFrameTimeMilliseconds()
+    local rec = run.rec
+    if not rec then
+        local F = FirstHit(run) and DT.Fight.Current()
+        if not F or F.casts == 0 or F.dmg == 0 then return nil end
+        rec = DT.Fight.Record(now)
+    end
+    local right = rec.tgtMax >= DUMMY_LOW and rec.tgtMax <= DUMMY_HIGH
+    return { ms = rec.ms, tier = right and DT.Report.Level(rec, true) or nil, rec = rec, Draw = function(L)
+        L.Add(string.format(GetString(SI_FURYSDPSTOOLSET_CARD_DPS), DT.Theme.Num(zo_round(rec.dps)),
+            DT.Clock(rec.ms), rec.target or ""), "warn")
+        L.Add(GetString(SI_LIBFURY_YOUR_NUMBERS), "title")
+        DT.Report.Rows(L, rec)
+    end }
+end
+
 -- The fight ended: judge it.
 local function OnFightEnd(rec)
     local run = Q.Run()
     if not run or not run.started then return end
+    run.rec = rec
     if rec.tgtMax < DUMMY_LOW or rec.tgtMax > DUMMY_HIGH then
         return Q.Fail(GetString(SI_FURYSDPSTOOLSET_FAIL_NOT_DUMMY))
     end
@@ -95,6 +115,34 @@ local function AddDiscord(out, card)
     end
 end
 
+-- What LibFury draws on the card (RoleCard.lua there): three numbers, then the lines with a check or a cross.
+local OK_ICON, NO_ICON = "/esoui/art/cadwell/check.dds", "/esoui/art/buttons/decline_up.dds"
+local function Spec(card)
+    local AIM, Num, rec = DT.Report.AIM, DT.Theme.Num, card.rec
+    local rows = {}
+    for i, line in ipairs(DT.Report.Lines(rec)) do
+        rows[i] = { name = line.name, text = line.you, icon = line.ok and OK_ICON or NO_ICON, level = line.ok and 2 or 0 }
+    end
+    local why = ""   -- what the next level asks for
+    if card.tier == 1 then
+        why = string.format(GetString(SI_FURYSDPSTOOLSET_CARD_ADVANCED), Num(AIM.dps[2]), card.need, card.lines)
+    elseif card.tier == 2 then
+        why = string.format(GetString(SI_FURYSDPSTOOLSET_CARD_EXPERT), Num(AIM.dps[3]))
+    end
+    return {
+        where = DT.Theme.DateTime(card.time),
+        tiles = {
+            { "DPS", Num(zo_round(card.dps)), rec.target or "" },
+            { zo_strupper(GetString(SI_LIBFURY_TIME)), DT.Clock(card.ms), GetString(SI_FURYSDPSTOOLSET_TILE_KILL) },
+            { zo_strupper(GetString(SI_FURYSDPSTOOLSET_THE_LINES)), string.format("%d / %d", card.ok, card.lines),
+                string.format(GetString(SI_FURYSDPSTOOLSET_CARD_LINES), card.ok, card.lines) },
+        },
+        rowsHead = GetString(SI_LIBFURY_YOUR_NUMBERS), rows = rows, valueWidth = 110,
+        why = why,
+    }
+end
+
+-- Page 2 of the card: the card as a list, with the buttons of both sheets.
 local function FillCard(L, card)
     local AIM = DT.Report.AIM
     local Num = DT.Theme.Num
@@ -112,8 +160,8 @@ local function FillCard(L, card)
     L.Add(Mark(card.dps >= AIM.dps[3])
         .. string.format(GetString(SI_FURYSDPSTOOLSET_CARD_DPS_NEEDS), Num(zo_round(card.dps)), Num(AIM.dps[3])))
     L.Add(Mark(card.ok == card.lines) .. string.format(GetString(SI_FURYSDPSTOOLSET_CARD_LINES), card.ok, card.lines))
-    L.Add(GetString(SI_FURYSDPSTOOLSET_THE_LINES), "title")
-    for _, line in ipairs(DT.Report.Lines(rec)) do L.Add(Mark(line.ok) .. line.text) end
+    L.Add(GetString(SI_LIBFURY_YOUR_NUMBERS), "title")
+    DT.Report.Rows(L, rec)
     Q.AddCode(L, card)
 end
 
@@ -121,7 +169,7 @@ Q = RoleTest.New(DT, {
     name = "FurysDPSToolset_Test", key = "FurysDPSToolset-Qualify-1", command = "/fdps",
     cards = "cards", count = "cardCount", kept = "kept", boxPos = "testBoxPos",
     checks = { RoleTest.House(SI_FURYSDPSTOOLSET_NOT_IN_A_HOUSE), RoleTest.ALONE },
-    tick = Tick,
+    tick = Tick, soFar = SoFar,
     elapsed = function(run)
         local hitAt = FirstHit(run)
         return hitAt and GetFrameTimeMilliseconds() - hitAt or 0
@@ -140,6 +188,7 @@ Q = RoleTest.New(DT, {
             string.format(GetString(SI_FURYSDPSTOOLSET_VERIFY_LINES), ok)
     end,
     width = 760,
+    drawn = { brand = "FURY'S DPS TOOLSET", spec = Spec, tips = { page2 = SI_FURYSDPSTOOLSET_CARD_PAGE_TIP } },
     buttons = {
         { key = "One", text = SI_FURYSDPSTOOLSET_SHEET_1_SHORT, width = 90, tip = SI_FURYSDPSTOOLSET_SHEET_1_TIP,
             click = function(card) DT.Sheets.Show(card.rec, 1) end },

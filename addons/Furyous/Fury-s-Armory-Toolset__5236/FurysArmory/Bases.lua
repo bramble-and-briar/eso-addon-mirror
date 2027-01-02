@@ -380,21 +380,7 @@ function A.StarsAdvice(need)
         A.StarNames(need), table.concat(short, "; "), LibFury.Num(GetChampionRespecCost()))
 end
 
--- Bases as copy text: one block per base, lines "Part:<tab>Value", a blank line between bases.
-function A.BasesCopyText()
-    local armory = A.ArmoryBases()
-    local needed, order = {}, {}
-    for _, var in pairs(A.Char().vars) do
-        local key = A.BaseText(var.snap)
-        if not needed[key] then
-            needed[key] = { snap = var.snap, names = {}, snaps = {} }
-            order[#order + 1] = key
-        end
-        table.insert(needed[key].names, var.name)
-        table.insert(needed[key].snaps, var.snap)
-    end
-    if #order == 0 then return GetString(SI_FURYSARMORY_NO_VARIATIONS_SAVED_YET) end
-    table.sort(order)
+local function SlotsForBases(armory, needed, order)
     -- which bases get a slot: the ones already in your armory, then Vampire and Werewolf, then Clean
     local total = GetNumUnlockedArmoryBuilds()
     local where, free = {}, total
@@ -410,6 +396,40 @@ function A.BasesCopyText()
             end
         end
     end
+    return total, where
+end
+
+-- The armory builds no variation's base needs, as words.
+local function UnusedBases(armory, needed, order)
+    local unused = {}
+    for _, base in ipairs(armory) do
+        local used = false
+        for _, key in ipairs(order) do
+            if A.SameBase(base, needed[key].snap) then used = true break end
+        end
+        if not used then
+            unused[#unused + 1] = zo_strformat(GetString(SI_FURYSARMORY_SLOT_3), base.slot, base.name, A.BaseText(base))
+        end
+    end
+    return unused
+end
+
+-- Bases as copy text: one block per base, lines "Part:<tab>Value", a blank line between bases.
+function A.BasesCopyText()
+    local armory = A.ArmoryBases()
+    local needed, order = {}, {}
+    for _, var in pairs(A.Char().vars) do
+        local key = A.BaseText(var.snap)
+        if not needed[key] then
+            needed[key] = { snap = var.snap, names = {}, snaps = {} }
+            order[#order + 1] = key
+        end
+        table.insert(needed[key].names, var.name)
+        table.insert(needed[key].snaps, var.snap)
+    end
+    if #order == 0 then return GetString(SI_FURYSARMORY_NO_VARIATIONS_SAVED_YET) end
+    table.sort(order)
+    local total, where = SlotsForBases(armory, needed, order)
     local blocks, slots, curses = {}, 0, {}
     for _, key in ipairs(order) do
         local n = needed[key]
@@ -454,16 +474,7 @@ function A.BasesCopyText()
         Add(GetString(SI_FURYSARMORY_NOT_ENOUGH_SLOTS),
             zo_strformat(GetString(SI_FURYSARMORY_BASES_SLOTS_FEWEST_POSSIBLE_ONE_PER), #order, total, curseCount))
     end
-    local unused = {}
-    for _, base in ipairs(armory) do
-        local used = false
-        for _, key in ipairs(order) do
-            if A.SameBase(base, needed[key].snap) then used = true break end
-        end
-        if not used then
-            unused[#unused + 1] = zo_strformat(GetString(SI_FURYSARMORY_SLOT_3), base.slot, base.name, A.BaseText(base))
-        end
-    end
+    local unused = UnusedBases(armory, needed, order)
     if #unused > 0 then
         Add(GetString(SI_FURYSARMORY_NOT_USED_BY_ANY_VARIATION_2), table.concat(unused, "; "))
     end

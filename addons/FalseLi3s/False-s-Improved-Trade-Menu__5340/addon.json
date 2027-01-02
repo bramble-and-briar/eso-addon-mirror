@@ -18,7 +18,7 @@
     "FalsesImprovedTradeMenu"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5340/",
-  "fingerprint": "2fc16c83f5ecda5b76f9bbd9941464ec610d78560b420d1bc61150fd233a1b86",
+  "fingerprint": "5603d717c87bf58e68790ba55599495aaf145f4e67bf7e469e688260c22dddf3",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19959.png",
     "https://cdn-eso.mmoui.com/preview/pvw19958.png"
@@ -29,11 +29,11 @@
   "source_id": "5340",
   "source_url": "https://www.esoui.com/downloads/info5340-FalsesImprovedTradeMenu.html",
   "stats": {
-    "downloads": 9,
+    "downloads": 23,
     "favorites": 1,
-    "monthly_downloads": 0
+    "monthly_downloads": 21
   },
   "title": "False's Improved Trade Menu",
-  "updated_at": 1798670341000,
-  "version": "1.0"
+  "updated_at": 1798832629000,
+  "version": "1.1"
 }

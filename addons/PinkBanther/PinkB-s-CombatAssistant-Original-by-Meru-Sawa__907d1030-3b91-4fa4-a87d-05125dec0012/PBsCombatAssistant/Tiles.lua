@@ -49,6 +49,8 @@ local COLOR = {
 	gone = { frame = { 0.78, 0.82, 0.90 }, digit = { 0.62, 0.66, 0.74 }, label = { 0.72, 0.75, 0.82 } },
 	-- a skill tile whose cooldown is over (Skills.lua): mint green, "OK"
 	ready = { frame = { 0.52, 0.94, 0.70 }, digit = { 0.62, 0.98, 0.78 }, label = { 1, 1, 1 } },
+	-- the curse timer (Curse.lua): violet, with tenths all the way
+	curse = { frame = { 0.72, 0.52, 1.00 }, digit = { 0.86, 0.74, 1.00 }, label = { 1, 1, 1 } },
 }
 
 local sin, floor, min = math.sin, math.floor, math.min
@@ -243,7 +245,7 @@ local function Spell(tile, state, value)
 		p[1], tile.count = OK_PART, 1
 	elseif value == DASH then
 		p[1], tile.count = DASH_PART, 1
-	elseif state == "warn" then
+	elseif state == "warn" or state == "curse" then
 		p[1], p[2], p[3], tile.count = DIGIT_PART[floor(value / 10)], DOT_PART, DIGIT_PART[value % 10], 3
 	elseif value >= 10 then
 		p[1], p[2], tile.count = DIGIT_PART[floor(value / 10)], DIGIT_PART[value % 10], 2

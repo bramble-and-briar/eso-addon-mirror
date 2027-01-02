@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/j3ss/HidePVPBPRank__4b1eafdb-0e35-43ae-b9b1-d32f3847594c",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "j3ss.",
+  "canonical_id": "bethesda:4b1eafdb-0e35-43ae-b9b1-d32f3847594c",
+  "content_id": "4b1eafdb-0e35-43ae-b9b1-d32f3847594c",
+  "deleted": false,
+  "fingerprint": "c21a2dfc5d27bdebc91c24560475de4863af9e860939099f4240c2d1d2858300",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "4b1eafdb-0e35-43ae-b9b1-d32f3847594c",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/4b1eafdb-0e35-43ae-b9b1-d32f3847594c",
+  "title": "HidePVPBPRank"
+}

@@ -5,11 +5,12 @@ local VisualName="Fishing Map"
 local Localization={
 	en={Lake="Lake",Foul="Foul",River="River",Salt="Salt",Oily="Oily",Mystic="Mystic"},
 	de={Lake="Seewasser",Foul="Brackwasser",River="Flusswasser",Salt="Salzwasser",Oily="Ölwasser",Mystic="Mythenwasser"},
-	es={Lake = "Lago", Foul = "Sucia", River = "Río", Salt = "Salada", Oily = "Aceitos", Mystic = "Mística"},
+	es={Lake="Lago",Foul="Sucia",River="Río",Salt="Salada",Oily="Aceitos",Mystic="Mística"},
 	fr={Lake="Lac",Foul="Sale",River="Rivière",Salt="Mer",Salt2="Salée",Oily="Huile",Mystic="Mystique"},
-	jp={Lake="湖",Foul="脏水",Foul2="污秽",River="川",Salt="塩",Oily="油",Mystic="秘術"},
+	jp={Lake="湖",Foul="汚水",River="川",Salt="塩",Oily="油",Mystic="秘術"},
 	ru={Lake="озерная вода",Foul="сточная вода",River="речная вода",Salt="морская вода",Oily="маслянистая вода",Mystic="мистическая вода"},
-	zh={Lake="湖泊",Foul="脏水",River="河流",Salt="咸水",Oily="油污",Mystic="神秘"},
+	zh={Lake="湖泊",Foul="脏水",Foul2="污秽",River="河流",Salt="咸水",Oily="油污",Mystic="神秘"},
+	
 	br={Lake="Lago",Foul="Sujo",River="Rio",Salt="Sal",Oily="Óleo",Mystic="Místico"},
 	ua={Lake="Озерна",Foul="Стічна",River="Річкова",Salt="Морська",Oily="Масляниста",Mystic="Містична"},
 	it={Lake="Lago",Foul="Acqua Sporca",River="Fiume",Salt="Mare",Oily="Oleosa",Mystic="Mistico"},
@@ -227,7 +228,7 @@ local function GetFishingAchievement(subzone)
 		for i=1,GetAchievementNumCriteria(id) do
 			local AchName,a,b=GetAchievementCriterion(id,i)
 			if LangFix and LangFix[i] then
-			
+				total[NumToFish[LangFix[i] ] ]=total[NumToFish[LangFix[i] ] ]+b-a
 			else
 				for water in pairs(total) do
 					if string.match(AchName:lower(),Loc(water):lower()) then

@@ -31,7 +31,7 @@ local function TrackerNeedsSnapshot()
 end
 
 function prepared.HasSummaryConsumer()
-    if this.SettingsVersion < 17 or this.GetPanelSettings("Currency").showCurrencyPanel == false then return false end
+    if this.GetPanelSettings("Currency").showCurrencyPanel == false then return false end
     for _, rule in pairs(this.GetRuntimeRules()) do
         if rule.summary and not rule.display.isHidden and not rule.isInactive then return true end
     end
@@ -261,7 +261,7 @@ function prepared.IsIndexCurrent(slotIndex, activeRules)
     local profile, revision = this.GetTrackerContext()
     if profile ~= slotIndex.profile or revision ~= slotIndex.revision
         or this.GetRuntimeRules() ~= slotIndex.runtimeRules or IsESOPlusSubscriber() ~= slotIndex.subscriber
-        or this.SettingsVersion >= 17 and IsBankOpen() ~= slotIndex.bankOpen then
+        or IsBankOpen() ~= slotIndex.bankOpen then
         return false
     end
     for ruleName in pairs(activeRules) do
@@ -534,11 +534,7 @@ local function StartSlicedTrackerRefresh(reason, targetGroup, layoutActions)
             or IsBankOpen() ~= bankOpen or IsESOPlusSubscriber() ~= subscriber
             or not prepared.HasConsumers() then
             TraceTrackerInventory("scan-invalidated", nil, nil, nil, nil)
-            if this.SettingsVersion >= 17 then prepared.RequestRefresh()
-            else
-                snapshotState.slicedTrackerJob = nil
-                this.RefreshItemTrackerPanel("inventory")
-            end
+            prepared.RequestRefresh()
             return
         end
         job.sliceStarted = GetGameTimeMilliseconds()
@@ -598,8 +594,8 @@ local function StartSlicedTrackerRefresh(reason, targetGroup, layoutActions)
             local renderStartedAt = GetGameTimeMilliseconds()
             if generation == snapshotState.trackerRefreshGeneration and snapshotState.slicedTrackerJob == nil
                 and snapshotState.trackerSlotIndex == slotIndex and prepared.HasConsumers()
-                and not (this.SettingsVersion >= 17 and job.rerun) then
-                if this.SettingsVersion >= 17 and not SlotIndexIsCurrent(slotIndex, this.GetActiveTrackedRules()) then
+                and not job.rerun then
+                if not SlotIndexIsCurrent(slotIndex, this.GetActiveTrackedRules()) then
                     local layoutReason, layoutTarget, actions = CurrentTrackerLayout(render)
                     prepared.RequestRefresh(layoutReason, layoutTarget, actions)
                 else
@@ -612,11 +608,11 @@ local function StartSlicedTrackerRefresh(reason, targetGroup, layoutActions)
                     if TrackerNeedsSnapshot() then
                         local renderRules = render.layoutReason and this.GetActiveTrackedRules() or rules
                         local showEmpty = this.GetPanelSettings("Tracker").showEmptyTrackedItems ~= false
-                        this.RenderTrackerSnapshot(snapshot, renderRules, currentItems, showEmpty,
+                        this.Changes.Announce("TrackerSnapshot", snapshot, renderRules, currentItems, showEmpty,
                             render.layoutReason or reason, render.layoutTarget or targetGroup, true,
                             render.layoutActions)
                     end
-                    if prepared.HasSummaryConsumer() then this.RefreshCurrencyPanel() end
+                    if prepared.HasSummaryConsumer() then this.Changes.Announce("Summary") end
                 end
             end
             this.DiagnosticLog.Sample("trackerScan", {
@@ -632,12 +628,8 @@ local function StartSlicedTrackerRefresh(reason, targetGroup, layoutActions)
                 rows = job.work.entries, bankOpen = bankOpen,
             })
             if job.rerun then
-                if this.SettingsVersion >= 17 then
-                    local layoutReason, layoutTarget, actions = CurrentTrackerLayout(render)
-                    StartSlicedTrackerRefresh(layoutReason or "inventory", layoutTarget, actions)
-                else
-                    StartSlicedTrackerRefresh(render.layoutReason or reason, render.layoutTarget or targetGroup)
-                end
+                local layoutReason, layoutTarget, actions = CurrentTrackerLayout(render)
+                StartSlicedTrackerRefresh(layoutReason or "inventory", layoutTarget, actions)
             end
         end
         ScheduleTrackerRender(render)
@@ -713,10 +705,8 @@ local function QueueIncrementalTrackerRender(slotIndex, scanMs, count, layout)
         local trackedItems, rules = this.GetActiveTrackedItems(), this.GetActiveTrackedRules()
         if not SlotIndexIsCurrent(slotIndex, rules) then
             snapshotState.trackerSlotIndex = nil
-            if this.SettingsVersion >= 17 then
-                local reason, target, actions = CurrentTrackerLayout(render)
-                prepared.RequestRefresh(reason, target, actions)
-            else this.RefreshItemTrackerPanel("inventory") end
+            local reason, target, actions = CurrentTrackerLayout(render)
+            prepared.RequestRefresh(reason, target, actions)
             return
         end
         local renderStarted = GetGameTimeMilliseconds()
@@ -726,10 +716,10 @@ local function QueueIncrementalTrackerRender(slotIndex, scanMs, count, layout)
         snapshotState.snapshotTrackedItems = CopyTrackedItems(trackedItems)
         if TrackerNeedsSnapshot() then
             local reason, target, actions = CurrentTrackerLayout(render)
-            this.RenderTrackerSnapshot(snapshot, rules, trackedItems, showEmpty, reason or "inventory", target,
-                false, actions)
+            this.Changes.Announce("TrackerSnapshot", snapshot, rules, trackedItems, showEmpty,
+                reason or "inventory", target, false, actions)
         end
-        if prepared.HasSummaryConsumer() then this.RefreshCurrencyPanel() end
+        if prepared.HasSummaryConsumer() then this.Changes.Announce("Summary") end
         this.DiagnosticLog.Sample("trackerRefresh", {
             reason = "incremental", scanMs = render.scanMs,
             renderMs = GetGameTimeMilliseconds() - renderStarted,
@@ -756,12 +746,10 @@ local function ApplyTrackerSlotUpdates()
     if not SlotIndexIsCurrent(slotIndex, rules) then
         TraceTrackerInventory("pending-index-invalid", nil, nil, nil, nil)
         snapshotState.trackerSlotIndex = nil
-        if this.SettingsVersion >= 17 then
-            local render = snapshotState.pendingIncrementalRender
-            layout = layout or render
-            local reason, target, actions = CurrentTrackerLayout(layout)
-            prepared.RequestRefresh(reason, target, actions)
-        else this.RefreshItemTrackerPanel("inventory") end
+        local render = snapshotState.pendingIncrementalRender
+        layout = layout or render
+        local reason, target, actions = CurrentTrackerLayout(layout)
+        prepared.RequestRefresh(reason, target, actions)
         return
     end
     local count = ApplySlotsToIndex(slotIndex, pending, rules, "apply-pending")
@@ -781,8 +769,7 @@ function this.QueueTrackerSlotUpdate(bagId, slotIndex)
     if snapshotState.slicedTrackerJob then MarkSlot(snapshotState.slicedTrackerJob.dirty, bagId, slotIndex) end
     if not snapshotState.trackerSlotIndex then
         if not snapshotState.slicedTrackerJob then
-            if this.SettingsVersion >= 17 then prepared.RequestRefresh()
-            else this.RefreshItemTrackerPanel("inventory") end
+            prepared.RequestRefresh()
         end
         return
     end
@@ -804,14 +791,14 @@ function this.NoteTrackerFullInventoryUpdate()
     TraceTrackerInventory("full-update", nil, nil, nil, nil)
     if snapshotState.trackerSlotIndex then snapshotState.trackerSlotIndex.fullUpdateSeen = true end
     if snapshotState.slicedTrackerJob then snapshotState.slicedTrackerJob.rerun = true
-    elseif this.SettingsVersion >= 17 then
+    else
         prepared.RequestRefresh()
-    else this.RefreshItemTrackerPanel("inventory") end
+    end
 end
 
 local function MarkerPollAllowed()
-    if InventoryCompanion_ItemTrackerFloat:IsHidden()
-        and not (prepared.HasSummaryConsumer() and not InventoryCompanion_CurrencyFloat:IsHidden()) then return false end
+    if this.PanelLayout.IsPanelHidden("Tracker")
+        and not (prepared.HasSummaryConsumer() and not this.PanelLayout.IsPanelHidden("Currency")) then return false end
     local scene = SCENE_MANAGER:GetCurrentScene()
     return scene ~= nil and scene:GetName() ~= "hud"
 end
@@ -827,23 +814,16 @@ function this.PollTrackerMarkers()
         if snapshotState.markerPollPass and snapshotState.markerPollPass.handle then zo_removeCallLater(snapshotState.markerPollPass.handle) end
         snapshotState.markerPollPass = nil
         this.InvalidateRuleCache()
-        if this.SettingsVersion < 17 then this.CancelSlicedTrackerRefresh() end
         this.AutoCategoryIntegration.OnFCOAvailabilityChanged()
-        this.RefreshGroupsEditor()
-        this.RefreshAutoCategoryEditor()
-        if this.SettingsVersion >= 17 then
-            prepared.RequestRefresh()
-            this.UpdateEventRegistry()
-        else
-            this.RefreshItemTrackerPanel()
-        end
+        this.Changes.Announce("MarkerAvailability")
+        prepared.RequestRefresh()
+        this.UpdateEventRegistry()
     end
     if not this.FCOItemSaver.IsReady() then return end
     if snapshotState.markerPollPass or not snapshotState.trackerSlotIndex or not MarkerPollAllowed() then return end
     local rules = this.GetActiveTrackedRules()
     if not SlotIndexIsCurrent(snapshotState.trackerSlotIndex, rules) then
-        if this.SettingsVersion >= 17 then prepared.RequestRefresh()
-        else this.RefreshItemTrackerPanel("inventory") end
+        prepared.RequestRefresh()
         return
     end
     local slotIndex = snapshotState.trackerSlotIndex
@@ -924,9 +904,7 @@ function this.StopTrackerMarkerPolling()
 end
 
 
-prepared.StartSlicedTrackerRefresh = StartSlicedTrackerRefresh
 prepared.CancelPendingIncrementalRender = CancelPendingIncrementalRender
-prepared.CancelPendingTrackerSlotUpdates = CancelPendingTrackerSlotUpdates
 
 function prepared.DeferTrackerLayout(reason, targetGroup)
     local work = snapshotState.slicedTrackerJob or snapshotState.pendingTrackerRender

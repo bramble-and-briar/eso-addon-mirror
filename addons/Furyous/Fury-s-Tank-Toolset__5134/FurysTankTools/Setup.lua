@@ -9,7 +9,6 @@ local Roles, FR = LibFury.Roles, LibFury.Fight
 local Defense = Roles.Defense
 local RESIST_CAP, BLOCK_CAP, Taken = Defense.RESIST_CAP, Defense.BLOCK_CAP, Defense.Taken
 local HIT = 100000             -- the example hit
-local GOOD_UP, FAIR_UP = 0.9, 0.5
 
 local TIPS = {
     ["Major Resolve"] = SI_FURYSTANKTOOLS_MORE_PHYSICAL_AND_SPELL_RESISTANCE_ALREADY,
@@ -49,7 +48,7 @@ end
 
 local function DrawCaps(L, s)
     Title(L, SI_LIBFURY_YOUR_NUMBERS)
-    L.Heads(GetString(SI_FURYSTANKTOOLS_NOW), GetString(SI_FURYSTANKTOOLS_CAP))
+    L.Heads(GetString(SI_LIBFURY_H_NOW), GetString(SI_LIBFURY_H_CAP))
     local cap = { Num(RESIST_CAP), "muted" }
     for _, row in ipairs({ { SI_LIBFURY_PHYSICAL_RESIST, s.physical, SI_FURYSTANKTOOLS_STOPS_PHYSICAL_BLEED_POISON_AND_DISEASE },
         { SI_LIBFURY_SPELL_RESIST, s.spell, SI_FURYSTANKTOOLS_STOPS_FLAME_FROST_SHOCK_AND_MAGIC } }) do
@@ -136,12 +135,12 @@ end
 local function Uptime(count, looks)
     if looks == 0 then return { "-", "muted" } end
     local share = (count or 0) / looks
-    local color = share >= GOOD_UP and "good" or share >= FAIR_UP and "warn" or share > 0 and "low" or "muted"
+    local color = share > 0 and LibFury.Roles.UpKind(share) or "muted"
     return { zo_round(share * 100) .. "%", color }
 end
 
 local function DrawEffects(L, names, has, counts, looks)
-    L.Heads(GetString(SI_FURYSTANKTOOLS_NOW), GetString(SI_LIBFURY_TRK_H_UP))
+    L.Heads(GetString(SI_LIBFURY_H_NOW), GetString(SI_LIBFURY_TRK_H_UP))
     for _, name in ipairs(names) do
         local shown = Roles.EffectName(name)
         local now = has[shown] and { GetString(SI_FURYSTANKTOOLS_UP), "good" } or { "-", "muted" }
@@ -190,7 +189,7 @@ local function DrawChampion(L, s)
     if #s.cp.stars == 0 then
         return L.Add(GetString(SI_FURYSTANKTOOLS_NO_POINTS_IN_HARDY_ELEMENTAL_AEGIS), "sub")
     end
-    L.Heads(GetString(SI_FURYSTANKTOOLS_POINTS), GetString(SI_FURYSTANKTOOLS_SLOT), GetString(SI_FURYSTANKTOOLS_IN_THE_NUMBERS))
+    L.Heads(GetString(SI_LIBFURY_H_POINTS), GetString(SI_FURYSTANKTOOLS_SLOT), GetString(SI_FURYSTANKTOOLS_IN_THE_NUMBERS))
     for _, star in ipairs(s.cp.stars) do
         local slot = star.slottable and (star.slotted and SI_FURYSTANKTOOLS_SLOTTED or SI_FURYSTANKTOOLS_NOT_SLOTTED)
             or SI_FURYSTANKTOOLS_PASSIVE

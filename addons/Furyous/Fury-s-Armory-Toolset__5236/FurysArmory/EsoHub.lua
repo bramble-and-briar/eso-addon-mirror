@@ -561,6 +561,65 @@ function A.HubSave(b, name, example)
     return id
 end
 
+-- The class skill lines a code names.
+local function HubClassLines(s)
+    local lines = {}
+    if s.partial then
+        local seen = {}
+        for _, e in ipairs(A.Skills(s)) do
+            local line = SKILLS_DATA_MANAGER:GetSkillLineDataById(e.l)
+            if line and line:IsClassSkillLine() and not (line.IsClassMastery and line:IsClassMastery()) and not seen[e.l] then
+                seen[e.l] = true lines[#lines + 1] = e.l
+            end
+        end
+    else
+        -- the three class lines only, not the Class Mastery line (as Combat Metrics)
+        for _, id in ipairs(s.lines or {}) do
+            local line = SKILLS_DATA_MANAGER:GetSkillLineDataById(id)
+            if not (line and line.IsClassMastery and line:IsClassMastery()) then lines[#lines + 1] = id end
+        end
+    end
+    return lines
+end
+
+local function HubPassives(s)
+    local passives = {}
+    for _, e in ipairs(A.Skills(s)) do
+        -- crafting passives stay out, as in Combat Metrics' export
+        local skillType = GetSkillLineIndicesFromSkillLineId(e.l)
+        if e.p and skillType ~= SKILL_TYPE_TRADESKILL then
+            local text = SkillText(e.l, e.i, e.k)
+            -- Below its top rank a passive says so ("id:rank"), so it comes back at the same rank; at
+            -- its top rank it stays a plain id, as ESO-Hub writes it
+            local skill = A.SkillData(e.l, e.i)
+            if text ~= "0" and skill and (e.k or 1) < skill:GetNumRanks() then
+                text = text .. ":" .. zo_max(1, e.k or 1)
+            end
+            if text ~= "0" then passives[#passives + 1] = text end
+        end
+    end
+    return passives
+end
+
+local function HubGearTexts(s)
+    -- The enchant goes out as its GLYPH item id, the way ESO-Hub's own codes write it (was the enchant
+    -- id, as Combat Metrics writes it; ESO-Hub and other readers want glyphs)
+    local function Glyph(en)
+        local glyph = A.GlyphFor(EnchantKind(en))
+        return glyph or en or 0
+    end
+    local gear = {}
+    if s.hubGear then
+        for _, d in ipairs(s.hubGear) do gear[#gear + 1] = table.concat({ d.e, d.t, d.set, d.tr, Glyph(d.en) }, ":") end
+    else
+        for _, g in ipairs(s.gear or {}) do
+            local d = A.HubPiece(g.e, g.link)
+            gear[#gear + 1] = table.concat({ d.e, d.t, d.set, d.tr, Glyph(d.en) }, ":")
+        end
+    end
+    return gear
+end
+
 -- Writing a string (export)
 function A.HubString(var)
     local s = var.snap
@@ -578,22 +637,7 @@ function A.HubString(var)
         if boons[stone] then ids[#ids + 1] = boons[stone] end
     end
     f[6] = #ids > 0 and table.concat(ids, ",") or "0"
-    local lines = {}
-    if s.partial then
-        local seen = {}
-        for _, e in ipairs(A.Skills(s)) do
-            local line = SKILLS_DATA_MANAGER:GetSkillLineDataById(e.l)
-            if line and line:IsClassSkillLine() and not (line.IsClassMastery and line:IsClassMastery()) and not seen[e.l] then
-                seen[e.l] = true lines[#lines + 1] = e.l
-            end
-        end
-    else
-        -- the three class lines only, not the Class Mastery line (as Combat Metrics)
-        for _, id in ipairs(s.lines or {}) do
-            local line = SKILLS_DATA_MANAGER:GetSkillLineDataById(id)
-            if not (line and line.IsClassMastery and line:IsClassMastery()) then lines[#lines + 1] = id end
-        end
-    end
+    local lines = HubClassLines(s)
     f[7] = #lines > 0 and table.concat(lines, ",") or "0"
     for n, cat in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
         local out, bySlot = {}, {}
@@ -604,21 +648,7 @@ function A.HubString(var)
         end
         f[7 + n] = table.concat(out, ",")
     end
-    local passives = {}
-    for _, e in ipairs(A.Skills(s)) do
-        -- crafting passives stay out, as in Combat Metrics' export
-        local skillType = GetSkillLineIndicesFromSkillLineId(e.l)
-        if e.p and skillType ~= SKILL_TYPE_TRADESKILL then
-            local text = SkillText(e.l, e.i, e.k)
-            -- Below its top rank a passive says so ("id:rank"), so it comes back at the same rank; at
-            -- its top rank it stays a plain id, as ESO-Hub writes it
-            local skill = A.SkillData(e.l, e.i)
-            if text ~= "0" and skill and (e.k or 1) < skill:GetNumRanks() then
-                text = text .. ":" .. zo_max(1, e.k or 1)
-            end
-            if text ~= "0" then passives[#passives + 1] = text end
-        end
-    end
+    local passives = HubPassives(s)
     f[10] = #passives > 0 and table.concat(passives, ",") or "0"
     -- The champion bar tree by tree in the game's tree order, 4 stars each (the order Combat Metrics
     -- sends), not in bar slot order
@@ -635,21 +665,7 @@ function A.HubString(var)
     local points = {}
     for _, e in ipairs(A.Spent(s) or {}) do points[#points + 1] = e.id .. ":" .. e.p end
     f[12] = #points > 0 and table.concat(points, ",") or "0"
-    -- The enchant goes out as its GLYPH item id, the way ESO-Hub's own codes write it (was the enchant
-    -- id, as Combat Metrics writes it; ESO-Hub and other readers want glyphs)
-    local function Glyph(en)
-        local glyph = A.GlyphFor(EnchantKind(en))
-        return glyph or en or 0
-    end
-    local gear = {}
-    if s.hubGear then
-        for _, d in ipairs(s.hubGear) do gear[#gear + 1] = table.concat({ d.e, d.t, d.set, d.tr, Glyph(d.en) }, ":") end
-    else
-        for _, g in ipairs(s.gear or {}) do
-            local d = A.HubPiece(g.e, g.link)
-            gear[#gear + 1] = table.concat({ d.e, d.t, d.set, d.tr, Glyph(d.en) }, ":")
-        end
-    end
+    local gear = HubGearTexts(s)
     f[13] = #gear > 0 and table.concat(gear, ",") or "0"
     f[14] = ""   -- food and potions: Armory doesn't keep them (empty, as Combat Metrics)
     f[15] = ""

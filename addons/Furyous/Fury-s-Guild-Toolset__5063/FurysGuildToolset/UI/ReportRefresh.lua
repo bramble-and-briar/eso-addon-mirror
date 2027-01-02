@@ -122,15 +122,21 @@ end
 
 -- The line over the list.
 local function SetTopLine(self, tab, offText, isEmpty, page)
-    local summary = tab.GetSummary and tab.GetSummary() or ""
+    local summary, hints = tab.GetSummary and tab.GetSummary() or "", ""
     for _, row in ipairs(page.rows) do
         if row.OnRightClick and not tab.noMenuHint then
-            summary = (summary ~= "" and (summary .. "  ") or "") .. Report.MENU_HINT
+            hints = Report.MENU_HINT
             break
         end
     end
     if tab.selectable and #page.rows > 0 then
-        summary = (summary ~= "" and (summary .. "  ") or "") .. GetString(SI_FURYSGUILDTOOLSET_CTRL_CLICK_OR_SHIFT_CLICK_PICKS)
+        hints = (hints ~= "" and (hints .. "  ") or "") .. GetString(SI_FURYSGUILDTOOLSET_CTRL_CLICK_OR_SHIFT_CLICK_PICKS)
+    end
+    if hints ~= "" then
+        -- The hints go on a line of their own when the line would be cut short (pixels to UI units).
+        local one = summary ~= "" and (summary .. "  " .. hints) or hints
+        local wide = self.summary:GetStringWidth(GT.Theme.Scrub(one)) / GetUIGlobalScale() > self.summary:GetWidth()
+        summary = (wide and summary ~= "" and not summary:find("\n")) and (summary .. "\n" .. hints) or one
     end
     if offText then
         summary = "|c" .. GT.Theme.HEX.ORANGE .. offText .. "|r" .. (summary ~= "" and ("  " .. summary) or "")

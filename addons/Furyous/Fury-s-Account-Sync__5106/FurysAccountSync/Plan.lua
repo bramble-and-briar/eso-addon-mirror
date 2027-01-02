@@ -82,9 +82,37 @@ local function PlanKeys(plan, snap)
     end
 end
 
+-- The settings of one page that differ here from a saved list.
+local function PlanSettings(plan, list, pageName)
+    for _, e in ipairs(list or {}) do
+        local cur = GetSetting(e.s, e.i)
+        if Captureable(cur) and tostring(cur) ~= tostring(e.v) then
+            plan.settings[#plan.settings + 1] = { s = e.s, i = e.i, v = e.v, t = e.t, old = cur, page = pageName }
+        end
+    end
+end
+
+local function PlanChat(plan, chat)
+    local differs = (chat.fontSize ~= KEYBOARD_CHAT_SYSTEM:GetFontSizeFromSetting())
+                 or (math.abs((chat.minAlpha
+                     or 0) - KEYBOARD_CHAT_SYSTEM:GetMinAlpha()) > 0.002)   -- saved numbers come back with fewer digits
+    for category, rgb in pairs(chat.colors or {}) do
+        local r, g, b = GetChatCategoryColor(category)
+        if r and (math.abs(r - rgb[1]) > 0.002 or math.abs(g - rgb[2]) > 0.002 or math.abs(b - rgb[3]) > 0.002) then
+            differs = true
+        end
+    end
+    plan.chat = differs
+    plan.chatData = chat
+end
+
+local function NewPlan()
+    return { settings = {}, unbind = {}, bind = {}, steal = {}, keysMissing = 0, chat = false, addons = {}, layout = {} }
+end
+
 function AS.Plan(gameOnly, skipAddons, keysOnly, settingsOnly)
     local snap = AS.SV().snapshot
-    local plan = { settings = {}, unbind = {}, bind = {}, steal = {}, keysMissing = 0, chat = false, addons = {}, layout = {} }
+    local plan = NewPlan()
     if not snap then return plan end
     local what = AS.SV().what
     if keysOnly then
@@ -98,32 +126,11 @@ function AS.Plan(gameOnly, skipAddons, keysOnly, settingsOnly)
         if what.addons and not skipAddons then plan.addons = AS.AddonPlan() end
         if what.layout then plan.layout = AS.LayoutPlan() end
     end
-
     for _, p in ipairs(AS.PANELS) do
-        for _, e in ipairs(what.panels[p.key] and snap.settings[p.key] or {}) do
-            local cur = GetSetting(e.s, e.i)
-            if Captureable(cur) and tostring(cur) ~= tostring(e.v) then
-                plan.settings[#plan.settings + 1] = { s = e.s, i = e.i, v = e.v, t = e.t, old = cur, page = p.name }
-            end
-        end
+        if what.panels[p.key] then PlanSettings(plan, snap.settings[p.key], p.name) end
     end
-
     if what.keybinds then PlanKeys(plan, snap) end
-
-    if what.chat and snap.chat then
-        local c = snap.chat
-        local differs = (c.fontSize ~= KEYBOARD_CHAT_SYSTEM:GetFontSizeFromSetting())
-                     or (math.abs((c.minAlpha
-                         or 0) - KEYBOARD_CHAT_SYSTEM:GetMinAlpha()) > 0.002)   -- saved numbers come back with fewer digits
-        for category, rgb in pairs(c.colors or {}) do
-            local r, g, b = GetChatCategoryColor(category)
-            if r and (math.abs(r - rgb[1]) > 0.002 or math.abs(g - rgb[2]) > 0.002 or math.abs(b - rgb[3]) > 0.002) then
-                differs = true
-            end
-        end
-        plan.chat = differs
-        plan.chatData = c
-    end
+    if what.chat and snap.chat then PlanChat(plan, snap.chat) end
     return plan
 end
 
@@ -141,3 +148,4 @@ function AS.PlanCount(plan)
 end
 
 I.KeyCount, I.ReloadCount = KeyCount, ReloadCount
+I.NewPlan, I.PlanSettings, I.PlanKeys, I.PlanChat = NewPlan, PlanSettings, PlanKeys, PlanChat

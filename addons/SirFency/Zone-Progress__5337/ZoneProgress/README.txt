@@ -1,5 +1,5 @@
 Zone Progress
-Version: 1.0.1
+Version: 1.0.2
 Colors each zone on the Tamriel map by Zone Guide completion, with percentage labels, a color key, and a highlight for the zone closest to done.
 
 Requires: LibAddonMenu-2.0

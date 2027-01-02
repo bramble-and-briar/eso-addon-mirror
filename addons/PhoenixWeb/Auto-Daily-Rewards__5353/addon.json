@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/PhoenixWeb/Auto-Daily-Rewards__5353",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "PhoenixWeb",
+  "canonical_id": "esoui:5353",
+  "category_id": "33",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5353",
+  "deleted": false,
+  "directories": [
+    "AutoDailyRewards"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5353/",
+  "fingerprint": "460e8171bc946c19dcb978a4e691afbd2cd5546f9497417796cdd91c19f765f9",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5353",
+  "source_url": "https://www.esoui.com/downloads/info5353-AutoDailyRewards.html",
+  "stats": {
+    "downloads": 4,
+    "favorites": 0,
+    "monthly_downloads": 1
+  },
+  "title": "Auto Daily Rewards ",
+  "updated_at": 1798823587000,
+  "version": "1.8"
+}

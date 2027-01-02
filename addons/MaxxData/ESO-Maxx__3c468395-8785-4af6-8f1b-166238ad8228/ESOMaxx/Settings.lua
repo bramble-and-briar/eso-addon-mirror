@@ -283,8 +283,8 @@ local function Shown(item)
 	return item
 end
 
-local RELEASE_NOTES = "ESO Maxx 1.3.4 adds a Route text setting to Map Routing and fixes which point counts as nearest. By default the route text under the reticle, such as Route 1: 2/4, 120 m, now appears only while a route point is near the center of your view, and it describes the point you are facing. Choose Nearest point for the old always-on text, or Off to hide it; the compass cues and the map drawing stay either way. Nearest is now judged by distance on the map, so a point whose distance in meters is not yet known, such as a waypoint point before the distance calibration is ready, is no longer ranked behind farther points. 1.3.3 renamed Routes to Map Routing, moved it after Map Profiler in the feature menus, and hides routes while the world map zooms, drawing them once shortly after the map stops changing size. 1.3.2 made routes follow the map's zoom, including Map Magnifier zoom, and panning. 1.3.1 turned the 1.3.0 Route Test into Routes, and shows distances of 1000 meters or more in kilometers with one decimal, for example 1.3 km; shorter distances stay in whole meters. Routes are off by default. Settings you saved earlier are kept, and a 1.3.0 Route Test is converted into Route 1 on its map.\n\n"
-	.. "Map Routing: each map can hold up to ten routes, and each route up to twelve points: a Start, up to ten Middle points and an End. Open ESO Maxx settings on the map you want to plan, go to the Map Routing section (after Map Profiler) and turn on Show routes. Choose Route to edit, then Add point at my position or Add point at my waypoint. A new point is inserted after the point chosen in Point to edit, so keep adding to build a route in order. Replace, Move earlier, Move later, Remove point and Clear route fix mistakes. Whatever way a point is marked it is only a copy of the coordinates, so your waypoint is free to mark every other point. Show selected route turns one route on or off without erasing it, and the Routes on this map rows list all ten.\n\n"
+local RELEASE_NOTES = "ESO Maxx 1.3.5 lets you name routes and allows 25 points in a route: a Start, up to 23 Middle points and an End. Route name, next to Route to edit, renames the chosen route on its map, for example Galen vent run; the name shows in the route lists and in the text under the reticle, and an empty name restores Route 1, Route 2 and so on. Compass cues shown now goes up to 25 but defaults to 5, and a row under it warns when more than 5 are chosen, because many cues can slow the game; a number you saved earlier is kept. Warning Messages (Help / Support, Version) now also controls the lighting warnings, a My Position heading warning and a skipped in-world marker notice; before, lighting warnings could appear in chat with it off. Errors caused by a missing game feature and the result of a button you press are still always shown. 1.3.4 added the Route text setting, which shows the point you are facing, and judges nearest by distance on the map. 1.3.3 renamed Routes to Map Routing, moved it after Map Profiler and hides routes while the world map zooms. 1.3.2 made routes follow the map's zoom, including Map Magnifier zoom, and panning. 1.3.1 turned the 1.3.0 Route Test into Routes, and shows distances of 1000 meters or more in kilometers with one decimal, for example 1.3 km; shorter distances stay in whole meters. Routes are off by default. Settings you saved earlier are kept, and a 1.3.0 Route Test is converted into Route 1 on its map.\n\n"
+	.. "Map Routing: each map can hold up to ten routes, and each route up to 25 points: a Start, up to 23 Middle points and an End. Open ESO Maxx settings on the map you want to plan, go to the Map Routing section (after Map Profiler) and turn on Show routes. Choose Route to edit, then Add point at my position or Add point at my waypoint. A new point is inserted after the point chosen in Point to edit, so keep adding to build a route in order. Replace, Move earlier, Move later, Remove point and Clear route fix mistakes. Whatever way a point is marked it is only a copy of the coordinates, so your waypoint is free to mark every other point. Route name renames the chosen route (up to 32 characters, different from the other routes on the map). Show selected route turns one route on or off without erasing it, and the Routes on this map rows list all ten.\n\n"
 	.. "What you see: on that map's world map each shown route is drawn as lines between its points and a flare on each, with an X/Y label where X is the point's place in the route and Y the number of points, for example 3/7. Map style chooses lines, flares or both. Line width and color, Start, Middle and End colors, flare motion, size and time, and label size are adjustable. On the compass, points near you show as cues below it, nearest first and larger, with the text under the reticle naming the point you are facing and its distance, as set by Route text. Distant points fade or, if chosen, disappear beyond the Fade distance (default 500 meters), and become solid as you get closer. Route cue image, size, offset, Route text, text size and Compass cues shown are adjustable. Routes only point the way; they do not track your progress.\n\n"
 	.. "Distance: a point added at your position has an exact distance. A point at your waypoint only has coordinates, so ESO Maxx learns a scale for each map while Show routes is on and you move: walk a short way in both directions and the Distance calibration row changes from none to partial to ready. If the learned scale proves wrong it starts over. Until then such points show on the map and compass without a distance or fade.\n\n"
 	.. "Limits: routes belong to the map they were added on and appear only there. Adding at your position works only where the map shows your position, so some interiors cannot be used. Restore defaults does not erase routes. Distance assumes ESO's world units are centimeters. There are no in-world markers or custom images for routes.\n\n"
@@ -302,7 +302,7 @@ local RELEASE_NOTES = "ESO Maxx 1.3.4 adds a Route text setting to Map Routing a
 	.. "Play sample: plays the chosen sound with your Sound repeat interval across your Skill bar warning time, so you can judge them together. It is unavailable while the sound is Off.\n\n"
 	.. "Needs: ESO's Action Bar Timers setting (Settings > Combat) turned on. Only the active bar is styled. Enemy debuffs and damage over time are not shown. ESO Maxx and Skill bar timers must both be on.\n\n"
 	.. "Not included: a choice of where the number sits, and a pulse when a skill is ready.\n\n"
-	.. "Not yet verified on PS5: Map Routing, including the Route text setting and its aim of about 10 degrees (the 1.3.4 change), nearest-point ordering by map distance, drawing on the world map while panning, draw order against ESO's pins, the distance calibration, fading by distance, the compass cues, ten routes of twelve points, and whether position and map data are correct while the settings menu is open; also the Skill Bar Timers overlay number and its size, hiding ESO's number, the repeating cue during a real warning, the Play sample sequence, and how the red row names look. The remaining sounds other than Countdown tick have not been confirmed to be distinct. PS5 testing is needed."
+	.. "Not yet verified on PS5: Map Routing, including the Route text setting and its aim of about 10 degrees (1.3.4), nearest-point ordering by map distance, drawing on the world map while panning, draw order against ESO's pins, the distance calibration, fading by distance, the compass cues and their warning above 5, Route name, ten routes of 25 points, the chat Warning Messages now covering lighting, and whether position and map data are correct while the settings menu is open; also the Skill Bar Timers overlay number and its size, hiding ESO's number, the repeating cue during a real warning, the Play sample sequence, and how the red row names look. The remaining sounds other than Countdown tick have not been confirmed to be distinct. PS5 testing is needed."
 
 function ESOMaxxInitializeSettings(onChange, version, diagnose, diagnoseSkillBar)
 	if type(version) ~= "string" or version == "" then Fail("add-on version is unavailable") end
@@ -693,24 +693,30 @@ function ESOMaxxInitializeSettings(onChange, version, diagnose, diagnoseSkillBar
 	end
 	local function AddRouteSection()
 		local route = ESOMaxxRoute
-		panel:AddSetting({ type = lib.ST_SECTION, label = "Map Routing", tooltip = Description("Map Routing", "Plan up to ten routes on each map. A route is a Start, up to ten Middle points and an End, marked where you stand or at your personal waypoint. Routes are drawn on that map's world map and shown on the compass, and never track your progress.") })
+		panel:AddSetting({ type = lib.ST_SECTION, label = "Map Routing", tooltip = Description("Map Routing", "Plan up to ten routes on each map. A route is a Start, up to 23 Middle points and an End, marked where you stand or at your personal waypoint. You can name each route. Routes are drawn on that map's world map and shown on the compass, and never track your progress.") })
 		Heading("ROUTES", false, HEADING_COLORS.compass)
 		Add(lib.ST_CHECKBOX, "Show routes", "Show your routes on the world map and on the compass. Requires ESO Maxx. Default: Off.", "routeEnabled")
 		Heading("EDIT ROUTES", true, HEADING_COLORS.worldMap)
 		local routeNumber, pointIndex = 1, 1
-		local routeItems = {}
-		for number = 1, route.MaxRoutes do routeItems[number] = { name = "Route " .. number } end
 		local function Report(ok, message)
 			d("ESO Maxx route: " .. (ok and message or ("not done, " .. tostring(message))))
 			Changed()
 		end
-		panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Route to edit", items = routeItems, default = "Route 1", ignoreDefault = true,
-			tooltip = Description("Route to edit", "Choose which of this map's ten routes the other buttons change. Routes belong to the map you are standing on, and Restore defaults does not erase them."),
-			getFunction = function() return routeItems[routeNumber] end,
+		panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Route to edit", default = "Route 1", ignoreDefault = true,
+			items = function() return route.RouteItems(saved, route.CurrentMap()) end,
+			tooltip = Description("Route to edit", "Choose which of this map's ten routes the other buttons change. Routes belong to the map you are standing on, and Restore defaults does not erase them. A route shows the name you gave it."),
+			getFunction = function() return route.RouteItems(saved, route.CurrentMap())[routeNumber] end,
 			setFunction = function(_, name)
-				for number, item in ipairs(routeItems) do if item.name == name then routeNumber, pointIndex = number, 1 end end
+				local number = route.RouteIndex(saved, route.CurrentMap(), name)
+				if number then routeNumber, pointIndex = number, 1 end
 				Changed()
 			end })
+		if lib.ST_EDIT then
+			panel:AddSetting({ type = lib.ST_EDIT, label = "Route name", maxChars = route.MaxNameBytes, ignoreDefault = true,
+				tooltip = Description("Route name", "Rename the chosen route on this map, for example Galen vent run. The name replaces Route 1, Route 2 and so on in the lists and in the text under the reticle.\n\nNames on one map must be different (capital letters do not count). Leave it empty to use the default name. Names are shortened if too long."),
+				getFunction = function() return route.NameOf(saved, route.CurrentMap(), routeNumber) end,
+				setFunction = function(text) Report(route.SetName(saved, route.CurrentMap(), routeNumber, text)) end })
+		end
 		panel:AddSetting({ type = lib.ST_CHECKBOX, label = "Show selected route", ignoreDefault = true,
 			tooltip = Description("Show selected route", "Turn the chosen route on or off for the world map and compass without erasing it. A new route is shown. Routes are per map, so this works on the map you are standing on."),
 			getFunction = function() return route.IsActive(saved, route.CurrentMap(), routeNumber) end,
@@ -740,7 +746,7 @@ function ESOMaxxInitializeSettings(onChange, version, diagnose, diagnoseSkillBar
 					Report(ok, message)
 				end })
 		end
-		Edit("Add point at my position", "Add", "Insert a new point after the chosen point, where you stand now. It stores the position and a world position, so it has an exact distance. Works only where the map shows your position, not in some interiors. The route holds up to twelve points.",
+		Edit("Add point at my position", "Add", "Insert a new point after the chosen point, where you stand now. It stores the position and a world position, so it has an exact distance. Works only where the map shows your position, not in some interiors. The route holds up to 25 points.",
 			function() return route.Add(saved, routeNumber, pointIndex, "player") end)
 		Edit("Add point at my waypoint", "Add", "Insert a new point after the chosen point, at your personal waypoint on this map. The point keeps only its coordinates, so moving the waypoint afterwards does not move it and you can reuse the waypoint for every point.",
 			function() return route.Add(saved, routeNumber, pointIndex, "waypoint") end)
@@ -817,7 +823,10 @@ function ESOMaxxInitializeSettings(onChange, version, diagnose, diagnoseSkillBar
 			getFunction = function() for _, mode in ipairs(route.FarModes) do if mode.value == saved.routeFarMode then return mode end end end,
 			setFunction = function(_, name) for _, mode in ipairs(route.FarModes) do if mode.name == name then Set("routeFarMode", mode.value) end end end })
 		Slider("Fade distance", "Distance at which a point reaches its faintest or, with Hide beyond fade distance, disappears. Points at your waypoint need the distance calibration. Default: 500 meters.", "routeFadeDistance", "%.0f", "m")
-		Slider("Compass cues shown", "The most points shown on the compass at once, nearest first. Default: 6.", "routeCueCount", "%.0f", "")
+		Slider("Compass cues shown", "The most points shown on the compass at once, nearest first. More than 5 can slow the game, especially with routes on. Default: 5.", "routeCueCount", "%.0f", "")
+		panel:AddSetting({ type = lib.ST_LABEL, canSelect = true,
+			label = function() return saved.routeCueCount > route.CueWarningAbove and (Colored("FF9999", "Warning: ") .. saved.routeCueCount .. " compass cues can slow the game. Lower Compass cues shown to 5 or fewer if it does.") or ("Compass cues: " .. saved.routeCueCount .. ", within the 5 that keep the game smooth.") end,
+			tooltip = Description("Compass cue warning", "Every compass cue is redrawn several times a second. Above 5 cues, routes may make the game stutter. Nothing is limited for you; lower Compass cues shown if you notice it.") })
 	end
 	local function AddWaypointSection()
 	panel:AddSetting({ type = lib.ST_SECTION, label = "My Waypoint", tooltip = Description("My Waypoint", "Personal waypoint map flare, pointer and distance settings.") })
@@ -909,7 +918,7 @@ function ESOMaxxInitializeSettings(onChange, version, diagnose, diagnoseSkillBar
 		Add(lib.ST_CHECKBOX, "Map diagnostics", "Show the six-line map and quest/compass information below the compass, refreshed once per second while visible. Independent of Debugging; requires ESO Maxx. No names or coordinates. Existing display preference is preserved. Default: Off.", "mapDiagnosticsEnabled")
 		mapProfiler.AddDebug()
 		skillBarMenu.AddDebug()
-		Add(lib.ST_CHECKBOX, "Warning Messages", "Show direction and distance unavailable messages. Default: Off. Essential feature errors are always reported.", "waypointWarnings")
+		Add(lib.ST_CHECKBOX, "Warning Messages", "Show ESO Maxx's warning messages in chat: direction and distance unavailable, a My Position heading problem, a skipped in-world marker, and lighting problems such as a memento that is locked or did not activate. Default: Off. Errors that a missing game feature makes unavoidable, and the result of a button you press, are always reported.", "waypointWarnings")
 	end
 	local function AddTutorialRows()
 		Add(lib.ST_CHECKBOX, "Lore Reader tutorial", "Explain how to enable unavailable lore narration. Tutorial messages use system chat; enable ESO Narrate Chat to hear them. Off suppresses all enable-narration guidance, including short reminders. Re/Read and Stop require Accessibility Mode and Screen Narration. Technical errors remain reported. Default: On.", "loreReaderTutorial")

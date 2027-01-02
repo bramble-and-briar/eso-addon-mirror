@@ -7,7 +7,7 @@ local DT = FurysDPSToolset
 
 DT.name    = "FurysDPSToolset"
 DT.title   = "Fury's DPS Toolset"
-DT.version = "2026.12.28.04"
+DT.version = "2027.01.01.04"
 
 DT.defaults = {
     welcomed = false,
@@ -35,7 +35,7 @@ function DT.Sec(ms) return DT.Theme.Fmt("%.2f", (ms or 0) / 1000) end
 local STEPS = {
     { key = "start",   name = GetString(SI_LIBFURY_STEP_STARTING_OUT),
       text = GetString(SI_FURYSDPSTOOLSET_SH2_1_1),
-      on = { "rhythmOn", "fightsOn", "fightsOpen" } },
+      on = { "rhythmOn", "fightsOn" } },
     { key = "dungeon", name = GetString(SI_LIBFURY_STEP_DUNGEONS),
       text = GetString(SI_FURYSDPSTOOLSET_SH2_1_2),
       on = { "keepOn", "alertsOn", "liveOn" } },
@@ -54,10 +54,10 @@ DT.START_SECTIONS = {
         GetString(SI_FURYSDPSTOOLSET_GUIDE_3_A), GetString(SI_FURYSDPSTOOLSET_GUIDE_3_B) } },
     { title = GetString(SI_LIBFURY_ALERTS), lines = { GetString(SI_FURYSDPSTOOLSET_GUIDE_4_A) } },
     { title = GetString(SI_LIBFURY_FIGHTS), lines = {
-        GetString(SI_FURYSDPSTOOLSET_GUIDE_5_A), GetString(SI_FURYSDPSTOOLSET_GUIDE_5_B) } },
+        GetString(SI_FURYSDPSTOOLSET_GUIDE_5_A), GetString(SI_FURYSDPSTOOLSET_GUIDE_5_B), GetString(SI_FURYSDPSTOOLSET_GUIDE_5_C) } },
     { title = GetString(SI_FURYSDPSTOOLSET_DPS_TEST), lines = {
         GetString(SI_FURYSDPSTOOLSET_GUIDE_6_A), GetString(SI_FURYSDPSTOOLSET_GUIDE_6_B), GetString(SI_FURYSDPSTOOLSET_GUIDE_6_C) } },
-    { title = GetString(SI_FURYSDPSTOOLSET_GUIDE_7_TITLE), lines = { GetString(SI_FURYSDPSTOOLSET_GUIDE_7_A) } },
+    { title = GetString(SI_LIBFURY_COMMANDS_AND_KEYS), lines = { GetString(SI_FURYSDPSTOOLSET_GUIDE_7_A) } },
 }
 
 -- Saved settings of older versions: the switches of a box are the ticked lines of it now.
@@ -67,6 +67,11 @@ local function Upgrade(sv)
         { alertFinisher = "finisher", alertOff = "off", alertUlt = "ult", alertDry = "dry", alertPotion = "potion" })
     Roles.FieldsToLines(sv, "live", { liveTime = "time", liveDps = "dps", liveBoss = "boss" })
     for _, rec in ipairs(sv.fights or {}) do rec.ended = rec.ended or rec.time end
+    -- Parts of a fight that came later: each shows when the older part it belongs to does.
+    local shows = sv.fightsLines
+    for part, from in pairs(shows and { ["dps.kept"] = "dps.lines", ["dps.skills"] = "dps.fix", ["dps.replay"] = "dps.lines" } or {}) do
+        if shows[part] == nil then shows[part] = shows[from] end
+    end
 end
 
 -- Boxes, windows, moving, when a box shows, steps, Start here, slash command, settings page and load are

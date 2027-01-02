@@ -1,7 +1,8 @@
-## Title: |c8334ebDismiss|rThis v1.3
-## Description: Provides hotkey options (found in "Controls") for summoning/dismissing pets and assistants, as well as slash commands for summoning/dismissing assistants (banker, merchant, and fence.) 
-## APIVersion: 100033
-## Version: 1.4
+## Title: |c8334ebDismiss|rThis v1.8
+## Description: Provides hotkey options (found in "Controls") for summoning/dismissing combat pets, vanity pets, companions, and assistants, as well as slash commands for summoning/dismissing assistants.
+## APIVersion: 101052 101053
+## AddOnVersion: 18
+## Version: 1.8
 ## Author: PhoenixWeb
 
 
@@ -11,5 +12,7 @@
 ; States and/or other countries. All rights reserved.
 ; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
 
+lang/en.lua
+lang/$(language).lua
 DismissThis.lua
 Bindings.xml

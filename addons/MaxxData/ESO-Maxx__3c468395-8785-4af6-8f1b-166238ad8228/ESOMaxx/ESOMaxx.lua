@@ -1,5 +1,5 @@
 local ADDON_NAME = "ESOMaxx"
-local VERSION = "1.3.4"
+local VERSION = "1.3.5"
 local UPDATE_MS = 16
 local CIRCLE_POINTS = 64
 local COLORS = {
@@ -58,7 +58,7 @@ local function PositionFlareHeading()
 	if symbolic then return 0, true end
 	local heading = type(GetPlayerCameraHeading) == "function" and GetPlayerCameraHeading() or nil
 	if not IsFinite(heading) then
-		if not positionHeadingErrorReported then
+		if not positionHeadingErrorReported and settings.waypointWarnings then
 			d("ESO Maxx: My Position flare unavailable: camera heading is missing or invalid.")
 			positionHeadingErrorReported = true
 		end

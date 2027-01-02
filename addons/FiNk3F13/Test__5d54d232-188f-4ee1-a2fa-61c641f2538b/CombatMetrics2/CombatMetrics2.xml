@@ -297,7 +297,8 @@
 
 					<Anchor point="LEFT" />
 
-					<OnMouseEnter> if self:GetParent().id then CMX2.SkillTooltip_OnMouseEnter(self) end </OnMouseEnter>
+					<OnMouseEnter> self.cmxSkill = true </OnMouseEnter>
+					<OnMouseUp> if upInside and (self:GetParent().id or 0) > 0 then CMX2.SkillTooltip_OnMouseEnter(self) end </OnMouseUp>
 					<OnMouseExit> CMX2.SkillTooltip_OnMouseExit(self) </OnMouseExit>
 
 				</Control>
@@ -308,7 +309,8 @@
 					<Anchor point="LEFT" relativeTo="$(parent)Icon" relativePoint="RIGHT" offsetX="4" />
 					<Dimensions x="134" y="20" />
 
-					<OnMouseEnter> if self:GetParent().id then CMX2.SkillTooltip_OnMouseEnter(self) end </OnMouseEnter>
+					<OnMouseEnter> self.cmxSkill = true </OnMouseEnter>
+					<OnMouseUp> if upInside and (self:GetParent().id or 0) > 0 then CMX2.SkillTooltip_OnMouseEnter(self) end </OnMouseUp>
 					<OnMouseExit> CMX2.SkillTooltip_OnMouseExit(self) </OnMouseExit>
 
 				</Label>
@@ -804,7 +806,8 @@
 
 		<Control name="CombatMetrics2_ScribedSkillControl" virtual="true" mouseEnabled="true">
 			<Dimensions x="330" y="35" />
-			<OnMouseEnter> CMX2.ScribedSkillTooltip_OnMouseEnter(self) </OnMouseEnter>
+			<OnMouseEnter> self.cmxSkill = true </OnMouseEnter>
+			<OnMouseUp> if upInside then CMX2.ScribedSkillTooltip_OnMouseEnter(self) end </OnMouseUp>
 			<OnMouseExit> CMX2.ScribedSkillTooltip_OnMouseExit(self) </OnMouseExit>
 			<Controls>
 				<Control name="$(parent)Icon" inherits="CombatMetrics2_InfoSkillIcon">

@@ -40,24 +40,64 @@ local function Say(lines, fine, id, ...)
     lines.Add((fine and MARK or "") .. string.format(GetString(id), ...), fine and "good" or "warn")
 end
 
-function Roles.Checks(A, o)
-    local C = {}
-    A.Check = C
-
-    -- Your gear, in general terms: never a named set or piece.
-    function C.Gear(lines)
-        lines.Add(GetString(SI_LIBFURY_YOUR_GEAR), "title")
-        local n = L.Loadout.GearCounts()
-        local found = false
-        for _, fact in ipairs({ { n.notGold, SI_LIBFURY_GEAR_NOT_GOLD }, { n.under, SI_LIBFURY_GEAR_UNDER_LEVEL },
-            { n.noEnchant, SI_LIBFURY_GEAR_NO_ENCHANT }, { n.noTrait, SI_LIBFURY_GEAR_NO_TRAIT } }) do
-            if fact[1] > 0 then
-                found = true
-                Say(lines, false, fact[2], fact[1], n.total)
-            end
+-- Your gear, in general terms: never a named set or piece. A row for each thing that is not as good as it can be.
+local function Gear(lines)
+    lines.Add(GetString(SI_LIBFURY_YOUR_GEAR), "title")
+    local n = L.Loadout.GearCounts()
+    local found = false
+    for _, fact in ipairs({ { n.notGold, SI_LIBFURY_R_NOT_GOLD, SI_LIBFURY_GEAR_NOT_GOLD },
+        { n.under, SI_LIBFURY_R_UNDER_LEVEL, SI_LIBFURY_GEAR_UNDER_LEVEL },
+        { n.noEnchant, SI_LIBFURY_R_NO_ENCHANT, SI_LIBFURY_GEAR_NO_ENCHANT },
+        { n.noTrait, SI_LIBFURY_R_NO_TRAIT, SI_LIBFURY_GEAR_NO_TRAIT } }) do
+        if fact[1] > 0 then
+            found = true
+            lines.Row(GetString(fact[2]), { false, false, { string.format(GetString(SI_LIBFURY_N_OF_N), fact[1], n.total), "warn" } },
+                string.format(GetString(fact[3]), fact[1], n.total))
         end
-        if not found then Say(lines, true, SI_LIBFURY_GEAR_GOOD, n.total) end
     end
+    if not found then Say(lines, true, SI_LIBFURY_GEAR_GOOD, n.total) end
+end
+
+-- Ready to go. slotted = how many skills are on your bars. The sentence each row stands for is its hover text.
+local function Ready(lines, slotted)
+    lines.Add(GetString(SI_LIBFURY_READY_TO_GO), "title")
+    local none = { GetString(SI_LIBFURY_GEAR_NONE), "warn" }
+    local left, food = L.Ready.Food()
+    if food then
+        lines.Heads("", GetString(SI_LIBFURY_H_LEFT))
+        lines.Row(GetString(SI_LIBFURY_R_FOOD), { false, TimeLeft(left), { food, "good" } },
+            string.format(GetString(SI_LIBFURY_SETUP_FOOD), food, TimeLeft(left)))
+    else
+        lines.Row(GetString(SI_LIBFURY_R_FOOD), { false, false, none }, GetString(SI_LIBFURY_SETUP_NO_FOOD))
+    end
+    local mundus = L.Loadout.Mundus()
+    if #mundus > 0 then
+        local names = table.concat(mundus, ", ")
+        lines.Row(GetString(SI_LIBFURY_R_MUNDUS), { false, false, { names, "good" } },
+            string.format(GetString(SI_LIBFURY_SETUP_MUNDUS), names))
+    else
+        lines.Row(GetString(SI_LIBFURY_R_MUNDUS), { false, false, none }, GetString(SI_LIBFURY_SETUP_NO_MUNDUS))
+    end
+    local condition, charge = WornLeft()
+    lines.Row(GetString(SI_LIBFURY_R_CONDITION),
+        { false, false, { condition .. "%", condition >= CONDITION_LOW and "good" or "warn" } },
+        string.format(GetString(SI_LIBFURY_SETUP_CONDITION), condition))
+    lines.Row(GetString(SI_LIBFURY_R_CHARGE), { false, false, { charge .. "%", charge >= CHARGE_LOW and "good" or "warn" } },
+        string.format(GetString(SI_LIBFURY_SETUP_CHARGE), charge))
+    for _, unused in ipairs({ { BAR_SLOTS - slotted, SI_LIBFURY_R_EMPTY_SLOTS, SI_LIBFURY_SETUP_EMPTY_SLOTS },
+        { GetAvailableSkillPoints(), SI_LIBFURY_R_SKILL_POINTS, SI_LIBFURY_SETUP_SKILL_POINTS },
+        { GetAttributeUnspentPoints(), SI_LIBFURY_R_ATTRIBUTE_POINTS, SI_LIBFURY_SETUP_ATTRIBUTE_POINTS },
+        { ChampionLeft(), SI_LIBFURY_R_CHAMPION_POINTS, SI_LIBFURY_SETUP_CHAMPION_POINTS } }) do
+        if unused[1] > 0 then
+            lines.Row(GetString(unused[2]), { false, false, { tostring(unused[1]), "warn" } },
+                string.format(GetString(unused[3]), unused[1]))
+        end
+    end
+end
+
+function Roles.Checks(A, o)
+    local C = { Gear = Gear, Ready = Ready }
+    A.Check = C
 
     -- Compare gear (LibFury.Compare), saved per character.
     function C.Compare(lines)
@@ -69,32 +109,6 @@ function Roles.Checks(A, o)
                 sv.compare[id] = saved
             end,
             redraw = function() A.RefreshPage("setup") end })
-    end
-
-    -- Ready to go. slotted = how many skills are on your bars.
-    function C.Ready(lines, slotted)
-        lines.Add(GetString(SI_LIBFURY_READY_TO_GO), "title")
-        local left, food = L.Ready.Food()
-        if food then
-            Say(lines, true, SI_LIBFURY_SETUP_FOOD, food, TimeLeft(left))
-        else
-            Say(lines, false, SI_LIBFURY_SETUP_NO_FOOD)
-        end
-        local mundus = L.Loadout.Mundus()
-        if #mundus > 0 then
-            Say(lines, true, SI_LIBFURY_SETUP_MUNDUS, table.concat(mundus, ", "))
-        else
-            Say(lines, false, SI_LIBFURY_SETUP_NO_MUNDUS)
-        end
-        local condition, charge = WornLeft()
-        Say(lines, condition >= CONDITION_LOW, SI_LIBFURY_SETUP_CONDITION, condition)
-        Say(lines, charge >= CHARGE_LOW, SI_LIBFURY_SETUP_CHARGE, charge)
-        for _, unused in ipairs({ { BAR_SLOTS - slotted, SI_LIBFURY_SETUP_EMPTY_SLOTS },
-            { GetAvailableSkillPoints(), SI_LIBFURY_SETUP_SKILL_POINTS },
-            { GetAttributeUnspentPoints(), SI_LIBFURY_SETUP_ATTRIBUTE_POINTS },
-            { ChampionLeft(), SI_LIBFURY_SETUP_CHAMPION_POINTS } }) do
-            if unused[1] > 0 then Say(lines, false, unused[2], unused[1]) end
-        end
     end
 
     -- A tab as plain text with tabs between the columns. copying = links are left out.

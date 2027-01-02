@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/sinisterpoet/KoS-Clever-Alchemy__5357",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "sinisterpoet",
+  "canonical_id": "esoui:5357",
+  "category_id": "40",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5357",
+  "deleted": false,
+  "directories": [
+    "KoSCleverAlchemy"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5357/",
+  "fingerprint": "7f23cb9a163edcd8710a39a88c51e6d2507b9cd2329d6c78bb382815b0534fbe",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw20039.jpg"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5357",
+  "source_url": "https://www.esoui.com/downloads/info5357-KoSCleverAlchemy.html",
+  "stats": {
+    "downloads": 3,
+    "favorites": 1,
+    "monthly_downloads": 0
+  },
+  "title": "KoS Clever Alchemy",
+  "updated_at": 1798873591000,
+  "version": "2.4.8"
+}

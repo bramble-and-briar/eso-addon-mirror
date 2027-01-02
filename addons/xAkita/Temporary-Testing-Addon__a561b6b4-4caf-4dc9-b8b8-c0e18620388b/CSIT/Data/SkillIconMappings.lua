@@ -1,51 +1,19 @@
--- Morph-based custom icon definitions.
--- One entry per base ability/morph; ranks are never configured separately.
+-- Central registry for morph-based skill icon mappings.
+-- Individual skill-line files register their entries after this file loads.
 
 CSIT = CSIT or {}
-CSIT.SkillIconMappings = {
-    -- Assault: War Horn
-    {
-        skillLine = "Assault",
-        morph = "Base",
-        name = "War Horn",
-        original = "/esoui/art/icons/ability_ava_003.dds",
-        replacement = "CSIT/Icons/Assault/WarHorn.dds",
-    },
-    {
-        skillLine = "Assault",
-        morph = "Morph 1",
-        name = "Aggressive Horn",
-        original = "/esoui/art/icons/ability_ava_003_a.dds",
-        replacement = "CSIT/Icons/Assault/AgressiveHorn.dds",
-    },
-    {
-        skillLine = "Assault",
-        morph = "Morph 2",
-        name = "Sturdy Horn",
-        original = "/esoui/art/icons/ability_ava_003_b.dds",
-        replacement = "CSIT/Icons/Assault/SturdyHorn.dds",
-    },
+CSIT.SkillIconMappings = CSIT.SkillIconMappings or {}
 
-    -- Dragonknight: Ardent Flame - Standard
-    {
-        skillLine = "Dragonknight - Ardent Flame",
-        morph = "Base",
-        name = "Dragonknight Standard",
-        original = "/esoui/art/icons/ability_dragonknight_006.dds",
-        replacement = "CSIT/Icons/Dragonknight/ArdentFlame/DragonknightStandard.dds",
-    },
-    {
-        skillLine = "Dragonknight - Ardent Flame",
-        morph = "Morph 1",
-        name = "Standard of Might",
-        original = "/esoui/art/icons/ability_dragonknight_006_a.dds",
-        replacement = "CSIT/Icons/Dragonknight/ArdentFlame/StandardofMight.dds",
-    },
-    {
-        skillLine = "Dragonknight - Ardent Flame",
-        morph = "Morph 2",
-        name = "Shifting Standard",
-        original = "/esoui/art/icons/ability_dragonknight_006_b.dds",
-        replacement = "CSIT/Icons/Dragonknight/ArdentFlame/ShiftingStandard.dds",
-    },
-}
+function CSIT.SkillIconMappings.Register(mappings)
+    if type(mappings) ~= "table" then
+        return false
+    end
+
+    for _, mapping in ipairs(mappings) do
+        if type(mapping) == "table" then
+            table.insert(CSIT.SkillIconMappings, mapping)
+        end
+    end
+
+    return true
+end

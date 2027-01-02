@@ -1,7 +1,5 @@
 # Fury's Account Sync
 
-**AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game on my own accounts before it goes up, and I maintain it.
-
 <!-- md-only -->
 **Set up one account. Your others copy it.**
 <!-- /md-only -->
@@ -15,7 +13,7 @@ Got more than one account on this PC? Setting up each one the same way takes for
 You need two small libraries. They are free, and the addon won't load without them. In Minion, search for each one and install it.
 
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 or newer). It makes the settings page.
-- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.21.07 or newer). It holds the look, pop-ups and settings windows that all Fury addons share.
+- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.29.08 or newer). It holds the look, pop-ups and settings windows that all Fury addons share.
 
 The addon is made for keyboard and mouse. It is not built or tested for gamepad mode.
 
@@ -35,7 +33,7 @@ That's it. To have later changes follow by themselves, click **At login** on tha
 Start here is a short guide with the addon's real switches in it. What you set in the guide is really set. It has 7 steps and takes about 2 minutes.
 
 - It opens by itself the first time you open the `/fas` window.
-- **Back**, **Next** and **Skip** are at the bottom. **Skip** goes to the last step. Click a dot to jump to any step.
+- **Back**, **Next** and **Skip** are at the bottom. **Skip** closes the guide for good, the X closes it for now. Click a dot to jump to any step.
 - Nothing changes on any account until you say so there. The automatic snapshot is tagged **(suggested)** as a good first try; it stays off until you click it. Only the safe things to copy are ticked to begin with: the game settings pages, keybinds and chat look.
 - The last step shows what is on and what is off.
 - The first and the last step have a button for the intro video.
@@ -96,7 +94,7 @@ Only a small set of well-known addons is ticked to begin with. **Tick starter se
 
 An addon that isn't on the list is left alone. In Account Sync settings > **Addons that aren't on the list** you can add one by the name it saves its settings under. Then everything it keeps for the whole account is copied, data included, so only add addons that hold settings.
 
-**Fury's Guild Toolset** is on the list (as FuryGMT_SV) and ticked to begin with. Its settings are copied: switches, ads, messages, limits and window spots. Each account keeps its own guild records (history, raffles, applications, bank alerts), its own list of guilds to get alerts from, the Guild rules of guilds your main isn't in, its own choice of whether a report opens at login, and its own choice for what acts by itself: auto-demote, raffle confirmation mails sent automatically and welcome mails sent without a click. Fury's other addons need no copy: they already keep one set of settings for every account on the PC. Only the in-game copy does this; the Windows tool leaves Fury's addons alone.
+**Fury's Guild Toolset** is on the list (as FuryGMT_SV) and ticked to begin with. Its settings are copied: switches, ads, messages, limits and window spots. Each account keeps its own guild records (history, raffles, applications, bank alerts), its own list of guilds to get alerts from (unless you turn on copying it under What to copy), the Guild rules of guilds your main isn't in, its own choice of whether a report opens at login, and its own choice for what acts by itself: auto-demote, raffle confirmation mails sent automatically and welcome mails sent without a click. Fury's other addons need no copy: they already keep one set of settings for every account on the PC. Only the in-game copy does this; the Windows tool leaves Fury's addons alone.
 
 ## Your main account's characters
 
@@ -107,6 +105,21 @@ The game keeps keybinds, game settings and where the chat window sits separately
 - **Same game settings on all this account's characters:** every other character on the main account takes the main character's game settings and chat colors, text size and fade when you log in on it (Loot History, for one). It follows the pages ticked under 3. What to copy. No reload needed. The **Copy settings here** button or `/fas game` copies them right away.
 
 The main character is the one you last pressed **Take snapshot** on. Automatic snapshots only come from it.
+
+## Settings profiles
+
+Want one setup for playing and another for recording? Save the game's own settings under a name and switch between them. It works with one account too, and no main account is needed.
+
+1. Type `/fas` and click the **Profiles** tab.
+2. Type a name, tick what the profile holds and press **Save and switch to it**. How things are at that moment stays your normal setup. Then set the game up the way you want it and press **Update** to keep it in the profile.
+3. Later, choose the profile and press **Switch**. **Back to normal** puts this character back exactly as it was before you left your normal setup.
+
+- **What a profile can hold:** game settings, keybinds, chat look, window spots and sound. Window spots and sound start unticked. Video settings are not part of it. Other addons' settings are not touched.
+- **What is different** lists what differs between two profiles, or between a profile and your normal setup, setting by setting. The column **Changes for** says whether a setting changes for this character, for every character on the account or for the whole PC. Mouse, camera and sound settings are shared by every account on the PC, for example.
+- A switch works on the character you're on. **Update** saves how the game is set up now into the chosen profile. It asks first, with the profile's name.
+- **Syncing waits** on every account on this PC while a character is on a profile, so a recording setup never ends up on your other accounts. It goes on after **Back to normal**. Your other characters get a chat line about it at login, if they would have copied or saved something.
+- **One game window while a profile is on.** The game keeps an addon's saved data in memory and writes all of it back. So a second window that was open before the switch can overwrite your saved normal setup.
+- If the window spots differ, a switch ends with a UI reload. A pop-up asks first. The chat windows and Loot History of **Fury's Quality of Life** move at once, for every account on this PC.
 
 ## If something goes wrong
 
@@ -161,6 +174,8 @@ Open them with the gear in the window, or Settings > Addons > Fury's Account Syn
 - `/fas keys` on the main account: give this character the main character's keybinds
 - `/fas windows` on the main account: give this character the main character's chat window and meter spots
 - `/fas game` on the main account: give this character the main character's game settings and chat look
+- `/fas profile NAME` switch this character to a settings profile
+- `/fas normal` go back from the profile to your normal setup
 - `/fas undo` put back the addon settings and window spots the account had before it copied
 - `/fas undo NAME` put back one addon's settings and untick it
 - `/fas report` one line to paste into a comment when something goes wrong

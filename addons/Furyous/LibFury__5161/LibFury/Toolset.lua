@@ -302,8 +302,20 @@ local function Sections(own)
     return list
 end
 
--- "What each part does": one page on how the addon works (T.StartPage). o.guide.extra(win) may add a
--- button after the title.
+-- The Video tutorial button of "What each part does", right after the title: for a toolset with o.video.
+local function VideoButton(A, o, win)
+    local T = A.Theme
+    local video = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual(A.name .. "_StartHereVideo", win, "ZO_DefaultButton"))
+    video:SetDimensions(170, 28)
+    video:SetAnchor(LEFT, win:GetNamedChild("Title"), RIGHT, T.StartOffset(win), 0)
+    video:SetText(GetString(SI_LIBFURY_W_VIDEO_TUTORIAL))
+    video:SetHandler("OnClicked", function() RequestOpenUnsafeURL(o.video) end)
+    T.Tip(video, GetString(SI_LIBFURY_SH_VIDEO_HINT))
+    return video
+end
+
+-- "What each part does": one page on how the addon works (T.StartPage). o.guide.extra(win) may add its own
+-- button after the title; without one, a toolset with o.video gets the Video tutorial button.
 local function AddGuide(A, o)
     local ready, sections = false, nil
     local function Window() return _G[A.name .. "_StartHere"] end
@@ -316,7 +328,8 @@ local function AddGuide(A, o)
         ready = true
         T.SetTitle(win, A.title, A.version)
         local gear = T.Gear(win, win:GetNamedChild("Close"), A.OpenSettings, GetString(SI_LIBFURY_TOOL_SETTINGS_TIP))
-        T.TitleIcons(win, gear, o.guide.extra and o.guide.extra(win))
+        local extra = o.guide.extra and o.guide.extra(win) or not o.guide.extra and o.video and VideoButton(A, o, win)
+        T.TitleIcons(win, gear, extra or nil)
     end
     function A.HideGuide() SCENE_MANAGER:HideTopLevel(Window()) end
     function A.ToggleGuide()
@@ -594,10 +607,13 @@ local function AddOptions(A, o)
 
     -- "Where are you?": the text and a button for each step.
     function A.StepButtons()
-        local group = { { type = "description", text = GetString(SI_LIBFURY_TOOL_STEPS) } }
+        local group = { { type = "description", text = GetString(SI_LIBFURY_BH_KIT_NOTE) } }
         for index, step in ipairs(o.steps) do
             group[#group + 1] = { type = "button", name = step.name, tooltip = step.text, width = "full",
-                func = function() A.PickStep(index) end }
+                func = function()
+                    A.PickStep(index)
+                    Roles.BattleHud.Kits.Ask(A, index)   -- as in Start here: the list first, then your yes
+                end }
         end
         return group
     end
@@ -766,9 +782,53 @@ local function AddWalk(A, o)
     end
 end
 
--- Start here in five steps, the same in every role toolset. What differs comes in def: { title, idea, will = { ids },
--- where = id, whereMore = { { field, hint } }, fightsHint, test = { title, idea, steps, hint }, done = { follow, open,
--- again, settings } }. def.act and def.glance are not shown any more: the kit of step two turns the boxes on.
+-- The step "Share with your group". Always (suggested), but no kit turns it on: what leaves your game is your own click.
+local function ShareStep(walk, guide)
+    local switch = walk.Option("shareOn", true)
+    switch.hint = SI_LIBFURY_ROLE_SHARE_HINT
+    local why = guide.List(SI_LIBFURY_ROLE_SHARE_WHY_1, SI_LIBFURY_ROLE_SHARE_WHY_2, SI_LIBFURY_ROLE_SHARE_WHY_3)
+    why.title = SI_LIBFURY_ROLE_SHARE_WHY
+    local controls = { switch, why, guide.Know(SI_LIBFURY_ROLE_SHARE_KNOW) }
+    if not Roles.Share.Ready() then
+        controls[#controls + 1] = guide.Heads(SI_LIBFURY_ROLE_SHARE_MISSING)
+    elseif not LibGroupCombatStats then
+        controls[#controls + 1] = guide.Know(SI_LIBFURY_ROLE_SHARE_MORE)
+    end
+    return { title = SI_LIBFURY_SHARE_NAME, idea = SI_LIBFURY_ROLE_SHARE_IDEA, controls = controls }
+end
+
+local function Hint(button, hint)
+    button.hint = hint
+    return button
+end
+
+-- The list "In this guide you will" of a toolset, with the rotation bar as its third line.
+local function WithRotation(will)
+    local list = { unpack(will) }
+    table.insert(list, math.min(3, #list + 1), SI_LIBFURY_ROLE_ROT_WILL)
+    return list
+end
+
+-- The step "Rotation bar": its switch, how to read it, and the way to My skills.
+local function RotationStep(A, walk, guide)
+    local Rot = Roles.Rotation
+    local function Marks()
+        return string.format(GetString(SI_LIBFURY_ROLE_ROT_READ_3), GetString(SI_LIBFURY_ROT_SWAP_NOW),
+            GetString(SI_LIBFURY_ROT_HEAVY_NOW), GetString(SI_LIBFURY_ROT_ATTACK_NOW))
+    end
+    local switch = walk.Option("rotOn")
+    switch.hint, switch.recap = SI_LIBFURY_ROLE_ROT_HINT, SI_LIBFURY_ROT_TITLE
+    local read = guide.List(SI_LIBFURY_ROLE_ROT_READ_1, SI_LIBFURY_ROLE_ROT_READ_2, Marks, SI_LIBFURY_ROLE_ROT_READ_4)
+    read.title = SI_LIBFURY_ROLE_ROT_READ
+    local skills = walk.Away(nil, SI_LIBFURY_ROT_WINDOW, SI_LIBFURY_ROT_OPEN_TIP, function() Rot.Show(A) end, Rot.Shown)
+    skills.hint = SI_LIBFURY_ROLE_ROT_SKILLS
+    return { title = SI_LIBFURY_ROT_TITLE, idea = SI_LIBFURY_ROLE_ROT_IDEA,
+        controls = { switch, read, skills, guide.Know(SI_LIBFURY_ROLE_ROT_KNOW) } }
+end
+
+-- Start here in seven steps, the same in every role toolset. What differs comes in def: { title, idea, will = { ids },
+-- where = id, whereMore = { { field, hint } }, fightsHint, fightsKnow (a Good to know box), test = { title, idea,
+-- steps, hint }, done = { follow, open, again, settings } }.
 local function AddGuideSteps(A, o)
     local W = A.Walk
     local G   -- T.Guide; the theme is made after this file ran
@@ -779,11 +839,6 @@ local function AddGuideSteps(A, o)
         option.hint, option.recap = hint, short
         return option
     end
-    local function Hint(button, hint)
-        button.hint = hint
-        return button
-    end
-
     -- "See them and place them": the boxes that are on, on the screen, ready to drag.
     function W.Place()
         local function Move(back) A.Theme.StartMoving(back) end
@@ -820,6 +875,7 @@ local function AddGuideSteps(A, o)
             Switch("fightsBossOnly", SI_LIBFURY_ROLE_SH5_BOSS),
             Switch("fightsOpen", SI_LIBFURY_ROLE_SH5_OPEN),
             Page(SI_LIBFURY_FIGHTS, o.fightsTip, "fights", def.fightsHint),
+            def.fightsKnow and G.Know(def.fightsKnow) or nil,
         } }
     end
 
@@ -857,10 +913,12 @@ local function AddGuideSteps(A, o)
         end
         Add(function()
             G = A.Theme.Guide
-            return G.Welcome(def.title, def.idea, def.will, { G.Word(SI_LIBFURY_ROLE_SH1_BOX) })
+            return G.Welcome(def.title, def.idea, WithRotation(def.will), { G.Word(SI_LIBFURY_ROLE_SH1_BOX) })
         end)
         Add(function() return Keep(Where(def)) end)
+        Add(function() return Keep(RotationStep(A, W, G)) end)
         Add(function() return Keep(Fights(def)) end)
+        Add(function() return Keep(ShareStep(W, G)) end)
         Add(function() return Test(def.test) end)
         Add(function() return Done(def.done, made) end)
         return { where = def.where, steps = steps, dots = true }

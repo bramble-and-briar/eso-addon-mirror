@@ -2,7 +2,7 @@ InventoryCompanion = {
     Name = "InventoryCompanion",
 	DisplayName = "Inventory Companion",
     Author = "@Tim-P",
-    Version = "1.11.2",
+    Version = "1.11.3",
     SettingsVersion = 17,
     SettingsName = "InventoryCompanion_SavedVariables",
 }
@@ -20,54 +20,6 @@ this.state = {
 ------------------------------------------------------------------
 -- Core Initialization
 ------------------------------------------------------------------
-function this.ValidateTrackerSettings()
-    local value = this.GetPanelSettings("Tracker").trackerMaxRows
-    if value == nil then
-        value = this.defaultsAccount.PanelSettings.Tracker.trackerMaxRows
-    end
-    assert(type(value) == "number" and value == value and value >= 5 and value <= 50
-        and value == math.floor(value), "Saved trackerMaxRows must be an integer from 5 to 50")
-    this.GetPanelSettings("Tracker").trackerMaxRows = value
-    local titleSize = this.GetPanelSettings("Tracker").trackerTitleSize
-    if titleSize == nil then titleSize = this.defaultsAccount.PanelSettings.Tracker.trackerTitleSize end
-    assert(type(titleSize) == "number" and titleSize == titleSize and titleSize >= 16
-        and titleSize <= 28 and titleSize == math.floor(titleSize),
-        "Saved trackerTitleSize must be an integer from 16 to 28")
-    this.GetPanelSettings("Tracker").trackerTitleSize = titleSize
-end
-
-function this.ValidateDebugSettings()
-    local threshold = this.accountWide.autoCategoryTimingThresholdMs
-    if threshold == nil then threshold = this.defaultsAccount.autoCategoryTimingThresholdMs end
-    assert(type(threshold) == "number" and threshold == threshold and threshold >= 50 and threshold <= 5000
-        and threshold == math.floor(threshold), "Saved autoCategoryTimingThresholdMs must be an integer from 50 to 5000")
-    this.accountWide.autoCategoryTimingThresholdMs = threshold
-    if this.accountWide.debug == nil then this.accountWide.debug = {} end
-    assert(type(this.accountWide.debug) == "table", "Saved debug data must be a table")
-    for key in pairs(this.accountWide.debug) do
-        assert(key == "autoCategoryRemovedLines", "Saved debug data has an unknown field: " .. tostring(key))
-    end
-    if this.accountWide.debug.autoCategoryRemovedLines == nil then
-        this.accountWide.debug.autoCategoryRemovedLines = {}
-    end
-    assert(type(this.accountWide.debug.autoCategoryRemovedLines) == "table",
-        "Saved AutoCategory removed-line log must be a table")
-end
-
-function this.ValidateGuildBankPartialWithdrawSetting()
-    local enabled = this.accountWide.guildBankPartialWithdrawEnabled
-    if enabled == nil then enabled = this.defaultsAccount.guildBankPartialWithdrawEnabled end
-    assert(type(enabled) == "boolean", "Saved guildBankPartialWithdrawEnabled must be a boolean")
-    this.accountWide.guildBankPartialWithdrawEnabled = enabled
-end
-
-function this.ValidateDiagnosticLoggingSetting()
-    local enabled = this.accountWide.diagnosticLoggingEnabled
-    if enabled == nil then enabled = this.defaultsAccount.diagnosticLoggingEnabled end
-    assert(type(enabled) == "boolean", "Saved diagnosticLoggingEnabled must be a boolean")
-    this.accountWide.diagnosticLoggingEnabled = enabled
-end
-
 local function Initialize()
     local firstRun = _G[this.SettingsName] == nil
     this.DiagnosticLog.Initialize()
@@ -110,7 +62,7 @@ local function Initialize()
     this.InitializeItemTransfersPanel()
     this.CreateSettingsPanel()
     this.PanelLayout.CompleteInitialization()
-    if this.SettingsVersion >= 17 then this.TrackingSnapshot.UpdateConsumers() end
+    this.TrackingSnapshot.UpdateConsumers()
     this.UpdateEventRegistry()
 
     this.state.isLoaded = true
@@ -142,7 +94,7 @@ end
 
 function this.ToggleAllPanels()
     this.SetAllPanelsHidden(not this.accountWide.hideAllPanels)
-    this.RefreshSettingsPanel()
+    this.Changes.Announce("AllPanelsHidden")
 end
 
 ------------------------------------------------------------------
@@ -150,7 +102,7 @@ end
 ------------------------------------------------------------------
 SLASH_COMMANDS["/icclearoverrides"] = function()
     local modeText = ""
-    local profile, customGroups = this.GetAutoCategoryProfile(), {}
+    local profile, customGroups = this.GetSettingsProfile(), {}
     for ruleName in pairs(profile.trackedRules) do
         if not this.preLoadedRulesets[ruleName] then customGroups[ruleName] = true end
     end
@@ -168,24 +120,8 @@ SLASH_COMMANDS["/icclearoverrides"] = function()
     
     d(string.format("[InventoryCompanion] Cleared all rule overrides for current mode (%s). All rules restored to baseline defaults.", modeText))
     
-    this.RefreshTrackedItemsEditor()
-    this.RefreshGroupsEditor()
-    this.RefreshAutoCategoryEditor()
-    this.RefreshItemTrackerPanel()
-end
-
-SLASH_COMMANDS["/iccleanautocategory"] = function()
-    assert(type(GetDisplayName) == "function", "ESO account-name API is unavailable; no cleanup was performed")
-    local accountName = GetDisplayName()
-    assert(type(accountName) == "string" and accountName ~= "",
-        "ESO account-name API returned an invalid name; no cleanup was performed")
-    if accountName:lower():gsub("^@", "") ~= "tim-p" then
-        d("[InventoryCompanion] AutoCategory saved-data cleanup is restricted to the @Tim-P account; no data was changed.")
-        return
-    end
-
-    local profiles, assignments = this.CleanAutoCategorySavedData(accountName)
-    d(string.format("[InventoryCompanion] Cleared AutoCategory integration data from %d @Tim-P IC profile(s) and removed %d IC-owned AutoCategory assignment(s). Other accounts and unrelated settings were preserved. Run /reloadui to finish.", profiles, assignments))
+    this.Changes.Announce("Groups")
+    this.Changes.Announce("TrackedList")
 end
 
 SLASH_COMMANDS["/icactest"] = function(arguments)
@@ -207,64 +143,6 @@ end
 ------------------------------------------------------------------
 -- Debug Key
 ------------------------------------------------------------------
-function this.RunWritInvestigation()
-    local context = this.GetItemTransferContext()
-    local lines = {
-        "[InventoryCompanion investigation] Master writ candidates; API=" .. tostring(GetAPIVersion()),
-        context and ("[InventoryCompanion investigation] Open storage: " .. context.key .. ", bag=" .. tostring(context.bagId))
-            or "[InventoryCompanion investigation] No supported bank or chest open.",
-    }
-    local bags = { BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK }
-    if context and context.key == "houseBank" then
-        bags[#bags + 1] = context.bagId
-    end
-    local contents = this.InventoryScanner.GetBagContents(bags)
-    local byItemId, writs = {}, {}
-    for _, item in ipairs(contents) do
-        if GetItemLinkItemType(item.link) == ITEMTYPE_MASTER_WRIT then
-            writs[#writs + 1] = item
-        else
-            if not byItemId[item.itemId] then byItemId[item.itemId] = {} end
-            local matches = byItemId[item.itemId]
-            matches[#matches + 1] = item
-        end
-    end
-    lines[#lines + 1] = string.format("[InventoryCompanion investigation] Sealed writs found: %d", #writs)
-    for _, writ in ipairs(writs) do
-        local icon = writ.icon and writ.icon:lower()
-        local kind = icon == "/esoui/art/icons/master_writ_provisioning.dds" and "provisioning"
-            or icon == "/esoui/art/icons/master_writ_enchanting.dds" and "enchanting" or nil
-        lines[#lines + 1] = string.format("[InventoryCompanion investigation] Writ: bag=%s slot=%s kind=%s link=%s",
-            tostring(writ.bagId), tostring(writ.slotIndex), kind or "other/unidentified", writ.link)
-        lines[#lines + 1] = "[InventoryCompanion investigation] Requirement: " .. tostring(GenerateMasterWritBaseText(writ.link))
-        if kind then
-            local fields = { ZO_LinkHandler_ParseLink(writ.link) }
-            local resultId = tonumber(fields[10])
-            if resultId and resultId > 0 then
-                local candidates = byItemId[resultId] or {}
-                lines[#lines + 1] = string.format("[InventoryCompanion investigation] Same-ID candidates: id=%d slots=%d writLevel=%s writQuality=%s",
-                    resultId, #candidates, tostring(fields[11]), tostring(fields[12]))
-                for _, item in ipairs(candidates) do
-                    lines[#lines + 1] = string.format("[InventoryCompanion investigation] Candidate: bag=%s slot=%s count=%s quality=%s level=%s cp=%s link=%s",
-                        tostring(item.bagId), tostring(item.slotIndex), tostring(item.count),
-                        tostring(GetItemLinkQuality(item.link)), tostring(GetItemLinkRequiredLevel(item.link)),
-                        tostring(GetItemLinkRequiredChampionPoints(item.link)), item.link)
-                end
-            else
-                lines[#lines + 1] = "[InventoryCompanion investigation] Result item ID unavailable; no candidate comparison."
-            end
-        end
-    end
-    lines[#lines + 1] = "[InventoryCompanion investigation] Same-ID candidates are not proof of a match or readiness."
-    local report, reason = this.DiagnosticLog.RecordTestReport(lines)
-    if not report then
-        LibTimsUtilities.Messages.UserError(this.LibraryRegistration, "Writ investigation report could not be saved: " .. tostring(reason), "Writ investigation")
-        return
-    end
-    d(string.format("[InventoryCompanion investigation] Report #%d recorded. /reloadui or log out to save it to disk.",
-        report.sequence))
-end
-
 function this.Debug()
     this.RunTests("copy autocategory")
 end

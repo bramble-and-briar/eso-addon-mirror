@@ -1,10 +1,8 @@
--- LibFury: the shared library of Fury's addons. This library's code was written with the assistance of
--- an AI coding assistant (Claude by Anthropic), working from my designs and instructions. License:
--- PolyForm Noncommercial 1.0.0.
+-- LibFury: the shared library of Fury's addons. License: PolyForm Noncommercial 1.0.0.
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122908  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2027010111  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt.
 
 L.inner = {}         -- shared by LibFury's own files only: an addon must not use what is in here

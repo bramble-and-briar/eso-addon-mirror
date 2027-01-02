@@ -35,5 +35,10 @@
 			<Dimensions x="372" y="40"/>
 			<Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" offsetX="0" offsetY="215"/>
 		</TopLevelControl>
+		<!-- The curse timer: the seconds to the explosion (Curse.lua builds the tile in it). -->
+		<TopLevelControl name="PBsCombatAssistantCurse" hidden="true" mouseEnabled="false" tier="HIGH">
+			<Dimensions x="100" y="96"/>
+			<Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" offsetX="200" offsetY="50"/>
+		</TopLevelControl>
 	</Controls>
 </GuiXml>

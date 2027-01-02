@@ -1,6 +1,6 @@
 -- DO NOT MANUALLY EDIT THIS FILE, USE THE WEBINTERFACE PIPELINE INSTEAD
 
-LFCGeneratedConstants={
+LibFurnitureCatalogue.Internal.GeneratedConstants={
   ["containerKinds"]={"books","folio"},
   ["format"]=2,
   ["ids"]={

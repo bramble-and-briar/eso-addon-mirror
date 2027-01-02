@@ -37,7 +37,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Vesiath's emotes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vesiath/Vesiath-s-emotes__2401) | Vesiath | PC / Mac | 1.1.5 |
 | [Vestige Mirror](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wrynch/Vestige-Mirror__76fce7e2-297a-472f-bdf6-3e80756e7e8c) | Wrynch | Console | — |
 | [Vestige Mirror](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wrynch/Vestige-Mirror__4564) | Wrynch | PC / Mac | 1.4.1 |
-| [Vestige's Epic Quest](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/Vestige-s-Epic-Quest__3228) | Masteroshi430 | PC / Mac | 2026.11.15 |
+| [Vestige's Epic Quest](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/Vestige-s-Epic-Quest__3228) | Masteroshi430 | PC / Mac | 2027.01.02 |
 | [VeterancyAutoClaim](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/NPViral/VeterancyAutoClaim__4759) | NPViral | PC / Mac | 1.0.2 |
 | [VeterancyBar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/noxenrom/VeterancyBar__4748) | noxenrom | PC / Mac | 1.7.3 |
 | [VFXFade](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/VFXFade__4887) | Masteroshi430 | PC / Mac | 2026.09.29 |
@@ -49,6 +49,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [VisitHouse](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheNickm2/VisitHouse__2933) | TheNickm2 | PC / Mac | 2.0.0 |
 | [Visual Keybinds](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mystara/Visual-Keybinds__5302) | Mystara | PC / Mac | 1.1.2 |
 | [Visual Swap - Lightweight & Clean Swap Indicator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lahabria/Visual-Swap---Lightweight-Clean-Swap-Indicator__2670) | Lahabria | PC / Mac | 1.0 |
+| [Vixen Bug Report](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Vixen-Bug-Report__e97ebb52-f64c-41e5-8d81-bfe950a286ef) | Vixen_Hunny | Console | — |
 | [Vixen's Combat Text](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Vixen-s-Combat-Text__06c46d53-3301-44b3-92fe-8d19165f5d93) | Vixen_Hunny | Console | — |
 | [Vixen's Effect Viewer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Vixen-s-Effect-Viewer__7a48fb7e-4903-4ff4-8d74-c6050c85363a) | Vixen_Hunny | Console | — |
 | [Vixen's Gamepad Scene](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Vixen-s-Gamepad-Scene__172f8b4f-bfe0-48c6-8108-584c738c28e3) | Vixen_Hunny | Console | — |

@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "2026.12.29.04"
+GT.version = "2027.01.01.03"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -278,6 +278,34 @@ function GT:DoFullReset()
     ReloadUI("ingame")
 end
 
+-- /fgt status
+local function PrintStatus()
+    GT.History:PrintStatus()
+    local bank = GT:GetModule("bank")
+    if bank and bank.sv then bank:PrintStatus() end
+    local capacity = GT:GetModule("capacity")
+    if capacity and capacity.sv then capacity:PrintStatus() end
+end
+
+local function PrintHelp()
+    GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_V_COMMANDS), GT.version)
+    GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_OPEN_THE_REPORT_WINDOW))
+    GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_START_OPEN_THE_START_HERE))
+    -- No "|" here: ESO treats it as a text-formatting character and hides it.
+    GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_GUILD_FGT_BANK_FGT_BADGUYS))
+    GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_REPORT_NAME_THE_BANK_REPORT))
+    GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_TOUR_START_OR_STOP_THE))
+    GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_CONGRATS_PUT_THE_NEXT_MEMBER))
+    GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_RAFFLE_OPEN_THE_RAFFLE_TAB))
+    GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_CRIER_OR_FCRIER_OPEN_THE))
+    GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_GUILDS_SHOW_WHICH_GUILDS_SEND))
+    GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_RESET_REBUILD_BANK_ALERTS_AND))
+    GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_RESET_FULL_ALSO_WIPE_THE))
+    GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_STATUS_SHOW_WHAT_HISTORY_HAS))
+    GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_SETTINGS_OPEN_THE_SETTINGS_PANEL))
+    GT.Theme.SlashHelp("/fgt", "move", "help")
+end
+
 function GT.RegisterSlashCommands()
     local function Slash(arg)
         -- /gt raffle add @Name 3: names keep their capitals, so this goes first.
@@ -328,11 +356,7 @@ function GT.RegisterSlashCommands()
         elseif arg == "history" or arg == "log" then
             GT.Report:Show("log")
         elseif arg == "status" then
-            GT.History:PrintStatus()
-            local bank = GT:GetModule("bank")
-            if bank and bank.sv then bank:PrintStatus() end
-            local capacity = GT:GetModule("capacity")
-            if capacity and capacity.sv then capacity:PrintStatus() end
+            PrintStatus()
         elseif arg == "reset" or arg == "rescan" then
             GT:Rescan()
         elseif arg == "reset full" then
@@ -348,22 +372,7 @@ function GT.RegisterSlashCommands()
         elseif GT.Theme.SlashWord(arg) then
             -- The same words after every Fury command (LibFury): move, options
         else
-            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_V_COMMANDS), GT.version)
-            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_OPEN_THE_REPORT_WINDOW))
-            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_START_OPEN_THE_START_HERE))
-            -- No "|" here: ESO treats it as a text-formatting character and hides it.
-            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_GUILD_FGT_BANK_FGT_BADGUYS))
-            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_REPORT_NAME_THE_BANK_REPORT))
-            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_TOUR_START_OR_STOP_THE))
-            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_CONGRATS_PUT_THE_NEXT_MEMBER))
-            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_RAFFLE_OPEN_THE_RAFFLE_TAB))
-            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_CRIER_OR_FCRIER_OPEN_THE))
-            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_GUILDS_SHOW_WHICH_GUILDS_SEND))
-            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_RESET_REBUILD_BANK_ALERTS_AND))
-            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_RESET_FULL_ALSO_WIPE_THE))
-            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_STATUS_SHOW_WHAT_HISTORY_HAS))
-            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_SETTINGS_OPEN_THE_SETTINGS_PANEL))
-            GT.Theme.SlashHelp("/fgt", "move", "help")
+            PrintHelp()
         end
     end
     -- /furygt is the addon's own command; /gt is only taken when it is free. F names for every slash

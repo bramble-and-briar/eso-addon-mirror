@@ -4,8 +4,6 @@
 
 *This is the full guide. The [ESOUI page](https://www.esoui.com/downloads/info5063.html) has the short version. Download it there or in Minion.*
 
-**AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game in my own guilds before it goes up, and I maintain it.  
-
 **Credits**
 
 - Guild history is read through **LibHistoire** by sirinsidiator (Artistic License 2.0).
@@ -38,7 +36,7 @@ FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   
 Start here is a short guide with the addon's real switches in it. What you set in the guide is really set. It has 7 steps and takes about 2 minutes.
 
 - It opens by itself the first time you open the report window.
-- **Back**, **Next** and **Skip** are at the bottom. **Skip** goes to the last step. Click a dot to jump to any step.
+- **Back**, **Next** and **Skip** are at the bottom. **Skip** closes the guide for good, the X closes it for now. Click a dot to jump to any step.
 - Nothing turns on by itself. Some switches are tagged **(suggested)** as a good first setup for an officer, but each one stays off until you click it.
 - The first and the last step have a button for the intro video.
 - The last step shows what is on and what is off.
@@ -193,6 +191,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 - The **Bank** tab (`/fgt bank`) lists everyone over a limit: how many stacks and items they took, and how many came back. Alerts you haven't looked at yet are marked **NEW**; the tag goes away when you leave the tab or close the window, or with **Mark seen** (right-click) or **Mark all seen**. Seen alerts stay in the list until you deal with them. Hover for the full item list.
 - Right-click an alert for **Whisper**, **Mail**, **Warn** (by whisper or mail), **Demote**, **Set rank**, **Add to guild note**, **Kick**, **Kick and blacklist** and **Dismiss**. Anything that changes the guild asks first.
 - Warn and Demote open a filled-in message: the date, what they took, and your bank rules (from your saved "Guild Bank 101" message unless you write your own). Every text can be changed in the guild's rules.
+- Optional, for each guild: **Mail the bank rules on a promotion**. Someone you promote with Guild Toolset gets a congratulations mail with your bank rules, the current warn limit and what happens to bank abusers. Only for ranks that may take from the bank; the text can be changed.
 
 **Good to know**
 

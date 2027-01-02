@@ -6,7 +6,7 @@ local CT = FurysCharacterTracker
 
 CT.name = "FurysCharacterTracker"
 CT.displayName = "Fury's Character Toolset"
-CT.version = "2026.12.29.04"
+CT.version = "2027.01.01.01"
 -- The offline viewer and the Excel export are in Fury's Tools, a Windows program; this page has the download.
 CT.toolsUrl = "https://toolset.furyous.me/windows-tools/"
 
@@ -113,6 +113,27 @@ function CT.Accounts()
         return a.world < b.world
     end)
     return list
+end
+
+-- The saved data of one account, one for each megaserver it has played on.
+local function SavedOn(account)
+    local list = {}
+    for world in pairs(FuryCT_SV or {}) do
+        list[#list + 1] = Profile({ world = world, account = account })
+    end
+    return list
+end
+
+-- The choice is kept with the account it is about, so it is the same whichever account you are on.
+function CT.InAlerts(account)
+    for _, data in ipairs(SavedOn(account)) do
+        if data.notInAlerts then return false end
+    end
+    return true
+end
+
+function CT.SetInAlerts(account, on)
+    for _, data in ipairs(SavedOn(account)) do data.notInAlerts = (not on) or nil end
 end
 
 -- "@Furyous · NA"

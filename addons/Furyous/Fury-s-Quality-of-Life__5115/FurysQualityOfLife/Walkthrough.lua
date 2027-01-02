@@ -7,13 +7,13 @@ local QOL = FurysQualityOfLife
 
 local VIDEO_URL = "https://www.youtube.com/watch?v=6ZNde13Ybws"
 local walk
-local G   -- LibFury's guide parts; the theme is made after this file ran
+local Guide   -- LibFury's guide parts; the theme is made after this file ran
 
 -- The same switch as in the settings (same saved value), under a name that reads well on its own.
 local function W(field, name, hint, suggested)
     local option = QOL.walkSwitches[field]
     return { type = "checkbox", name = GetString(name), tooltip = option.tooltip, hint = hint,
-             getFunc = option.getFunc, setFunc = option.setFunc, suggested = suggested }
+             getFunc = option.getFunc, setFunc = option.setFunc, disabled = option.disabled, suggested = suggested }
 end
 
 local function Button(name, hint, tooltip, func)
@@ -21,10 +21,10 @@ local function Button(name, hint, tooltip, func)
 end
 
 local function StepWelcome()
-    return G.Welcome(SI_FURYSQUALITYOFLIFE_WELCOME_TO_FURY_S_QUALITY_OF, SI_FURYSQUALITYOFLIFE_SH1_IDEA,
+    return Guide.Welcome(SI_FURYSQUALITYOFLIFE_WELCOME_TO_FURY_S_QUALITY_OF, SI_FURYSQUALITYOFLIFE_SH1_IDEA,
         { SI_FURYSQUALITYOFLIFE_SH1_2_1, SI_FURYSQUALITYOFLIFE_SH1_2_2, SI_FURYSQUALITYOFLIFE_SH1_2_3,
           SI_FURYSQUALITYOFLIFE_SH1_2_4, SI_FURYSQUALITYOFLIFE_SH1_2_5 },
-        { G.Know(SI_FURYSQUALITYOFLIFE_SH1_3) })
+        { Guide.Know(SI_FURYSQUALITYOFLIFE_SH1_3) })
 end
 
 local function StepBags()
@@ -53,6 +53,20 @@ local function StepGroups()
     } }
 end
 
+local function StepShare()
+    local why = Guide.List(SI_FURYSQUALITYOFLIFE_SHARE_WHY, SI_LIBFURY_ROLE_SHARE_WHY_2, SI_LIBFURY_ROLE_SHARE_WHY_3)
+    why.title = SI_LIBFURY_ROLE_SHARE_WHY
+    local controls = {
+        W("shareNumbers", SI_LIBFURY_SHARE_SWITCH, SI_FURYSQUALITYOFLIFE_SHARE_HINT, true),
+        why,
+        Guide.Know(SI_FURYSQUALITYOFLIFE_SHARE_KNOW),
+    }
+    if not QOL.CanShareNumbers() then
+        controls[#controls + 1] = Guide.Heads(SI_FURYSQUALITYOFLIFE_SHARE_MISSING)
+    end
+    return { title = SI_LIBFURY_SHARE_NAME, idea = SI_LIBFURY_ROLE_SHARE_IDEA, controls = controls }
+end
+
 local function StepUpkeep()
     return { title = SI_FURYSQUALITYOFLIFE_SH4_TITLE, idea = SI_FURYSQUALITYOFLIFE_SH4_IDEA, controls = {
         W("foodWarn", SI_FURYSQUALITYOFLIFE_NO_FOOD_WARNING, SI_FURYSQUALITYOFLIFE_SH4_1, true),
@@ -71,7 +85,7 @@ local function StepPopUps()
         W("mailNoAsk", SI_FURYSQUALITYOFLIFE_DELETE_EMPTY_MAIL_WITHOUT_ASKING, SI_FURYSQUALITYOFLIFE_SH5_2),
         W("leaveNoAsk", SI_FURYSQUALITYOFLIFE_LEAVE_GROUP_WITHOUT_ASKING, SI_FURYSQUALITYOFLIFE_SH5_3),
         W("booksClose", SI_FURYSQUALITYOFLIFE_CLOSE_BOOKS_AT_ONCE, SI_FURYSQUALITYOFLIFE_SH5_4),
-        G.Heads(SI_FURYSQUALITYOFLIFE_SH5_5),
+        Guide.Heads(SI_FURYSQUALITYOFLIFE_SH5_5),
     } }
 end
 
@@ -95,11 +109,18 @@ local function StepScreen()
     } }
 end
 
+-- The names of the main window's kinds of help, in the order they stand there.
+local function Kinds()
+    local names = {}
+    for i, kind in ipairs(QOL.kinds) do names[i] = kind.title end
+    return string.format(GetString(SI_FURYSQUALITYOFLIFE_SH7_3_3), table.concat(names, ", "))
+end
+
 local function StepDone(steps)
     return { title = SI_LIBFURY_W_YOURE_SET, idea = SI_LIBFURY_SH_GOOD_WORK, controls = {
-        G.Recap(steps),
-        G.Know(SI_FURYSQUALITYOFLIFE_SH7_2),
-        G.Remember(SI_FURYSQUALITYOFLIFE_SH7_3_1, SI_FURYSQUALITYOFLIFE_SH7_3_2, SI_FURYSQUALITYOFLIFE_SH7_3_3),
+        Guide.Recap(steps),
+        Guide.Know(SI_FURYSQUALITYOFLIFE_SH7_2),
+        Guide.Remember(SI_FURYSQUALITYOFLIFE_SH7_3_1, SI_FURYSQUALITYOFLIFE_SH7_3_2, Kinds),
         Button(SI_LIBFURY_W_OPEN_SETTINGS, SI_FURYSQUALITYOFLIFE_SH7_4, SI_FURYSQUALITYOFLIFE_OPENS_THE_SAME_SETTINGS_IN_THE,
             function()
                 walk:Hide()
@@ -112,8 +133,8 @@ function QOL.ShowWalkthrough()
     QOL.SV().walkthroughPending = nil
     -- The main window stays open behind the guide, as in the other Fury addons.
     if not walk then
-        G = QOL.Theme.Guide
-        local steps = { StepWelcome(), StepBags(), StepGroups(), StepUpkeep(), StepPopUps(), StepScreen() }
+        Guide = QOL.Theme.Guide
+        local steps = { StepWelcome(), StepBags(), StepGroups(), StepShare(), StepUpkeep(), StepPopUps(), StepScreen() }
         steps[#steps + 1] = StepDone(steps)
         walk = QOL.Theme.SettingsWindow(nil, {
             title = GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_START), version = QOL.version,

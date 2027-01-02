@@ -278,12 +278,19 @@ local function onActionSlotUsed(actionSlotIndex)
         return
     end
 
+    -- A werewolf's Rampage sits in this slot and costs Fury (combat/resources.lua counts it). A cast without an
+    -- Ultimate cost reads back as one whose cost is unknown, which hides the fight's spent and lost Ultimate
+    local cost = GetSlotAbilityCost(actionSlotIndex, COMBAT_MECHANIC_FLAGS_ULTIMATE) or 0
+    if cost == 0 then
+        return
+    end
+
     local u = state.ultimate
     u.casts[#u.casts + 1] = {
         timeMs = GetGameTimeMilliseconds() - state.fightStartTimeMs,
         abilityId = abilityId,
         poolBefore = u.lastUltValue,
-        cost = GetSlotAbilityCost(actionSlotIndex, COMBAT_MECHANIC_FLAGS_ULTIMATE) or 0,
+        cost = cost,
     }
 end
 

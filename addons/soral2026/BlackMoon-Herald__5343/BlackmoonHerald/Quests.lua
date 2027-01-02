@@ -1,8 +1,9 @@
 -- Blackmoon Herald. Copyright 2026 Soral. All rights reserved. Free for personal use, see LICENSE.txt.
 -- Quest list as a page of a journal: the quest you follow with its tasks, and under it the
 -- next ones, which a click follows. The game's own list is hidden, but keeps working: it still
--- decides which quest is followed. Zone guide, golden pursuits, endeavours and achievements are
--- sections of the page. The game's other small lists (activity finder...) hang under it.
+-- decides which quest is followed. The zone guide is a section of the page. Golden pursuits, tomes,
+-- a tracked achievement and event quests stand apart at its end, under "Extras".
+-- The game's other small lists (activity finder...) hang under it.
 local HUD = BlackmoonHerald
 local WM, EM = WINDOW_MANAGER, EVENT_MANAGER
 local MEDIA = "BlackmoonHerald/media/"
@@ -12,10 +13,10 @@ local GOLD, CREAM, DONE, OTHER = { 0.93, 0.74, 0.36 }, { 0.93, 0.9, 0.83 }, { 0.
 local TITLE_COLOUR = { 0.93, 0.79, 0.5 }
 local SIDE, HEADER, CAP = 24, 60, 40 -- text margin, height of the title, unstretched ends of the page
 local Events -- defined below
-local MOST_OTHERS = 5
+local MOST_OTHERS, MOST_EXTRAS = 5, 3
 local TALL = 700 -- a list this long shows no further quests
 
-local panel, page, title, quill, key, under
+local panel, page, title, quill, key, note, under
 local lines, count = {}, 0
 local width, dirty = 390, true
 
@@ -164,24 +165,40 @@ local function FollowedQuest()
     end
 end
 
--- The quests that the game's "next quest" key would go to.
-local function NextQuests(followed)
-    local list, seen, index = {}, { [followed or 0] = true }, followed
-    for _ = 1, MAX_JOURNAL_QUESTS do
-        if not index or #list >= MOST_OTHERS then break end
-        index = QUEST_JOURNAL_MANAGER:GetNextSortedQuestForQuestIndex(index)
-        if not index or seen[index] then break end
-        seen[index] = true
-        list[#list + 1] = index
+-- What kind of extra a quest is, or nothing for a quest of the story, a zone, a guild and so on.
+-- These are the kinds that the game's journal keeps out of its zones and that come with events and
+-- seasons. The quests of an event zone are ordinary ones while you are in that zone.
+local APART = { [QUEST_TYPE_HOLIDAY_EVENT or -1] = true, [QUEST_TYPE_FAVOR or -1] = true, [QUEST_TYPE_TAMRIEL_TALE or -1] = true }
+local function ExtraKind(index)
+    local kind = GetJournalQuestType(index)
+    if APART[kind] then return GetString("SI_QUESTTYPE", kind) end
+    if GetJournalQuestZoneDisplayType(index) == ZONE_DISPLAY_TYPE_ADVENTURE_ZONE then
+        return GetJournalQuestStartingZone(index) ~= GetUnitZoneIndex("player") and "Event zone" or nil
     end
-    for i = 1, MAX_JOURNAL_QUESTS do
-        if #list >= MOST_OTHERS then break end
-        if not seen[i] and IsValidQuestIndex(i) then
-            seen[i] = true
+    return GetJournalQuestRepeatType(index) == QUEST_REPEAT_EVENT_RESET and "Event" or nil
+end
+
+-- The quests that the game's "next quest" key would go to, and apart from them the extras.
+local function NextQuests(followed)
+    local list, extras, seen, index = {}, {}, { [followed or 0] = true }, followed
+    local function Add(i)
+        seen[i] = true
+        if ExtraKind(i) then
+            if #extras < MOST_EXTRAS then extras[#extras + 1] = i end
+        elseif #list < MOST_OTHERS then
             list[#list + 1] = i
         end
     end
-    return list
+    for _ = 1, MAX_JOURNAL_QUESTS do
+        if not index then break end
+        index = QUEST_JOURNAL_MANAGER:GetNextSortedQuestForQuestIndex(index)
+        if not index or seen[index] then break end
+        Add(index)
+    end
+    for i = 1, MAX_JOURNAL_QUESTS do
+        if not seen[i] and IsValidQuestIndex(i) then Add(i) end
+    end
+    return list, extras
 end
 
 local function QuestName(index)
@@ -226,6 +243,7 @@ local function Wanted(section)
 end
 
 local function AddSection(y, section, tracker)
+    local size, side = section.first and 20 or 17, section.first and 28 or 24
     local texture = section.icon or tracker.headerIcon and tracker.headerIcon:GetTextureFileName()
     if texture and texture ~= "" then
         usedIcons = usedIcons + 1
@@ -235,18 +253,18 @@ local function AddSection(y, section, tracker)
             icon:SetMouseEnabled(false)
             icon:SetDrawLayer(DL_BACKGROUND)
             icon:SetDrawLevel(4)
-            icon:SetDimensions(28, 28)
             icons[usedIcons] = icon
         end
         local tone = HUD.sv.tone
+        icon:SetDimensions(side, side)
         icon:SetTexture(texture)
         icon:SetColor(GOLD[1] * tone * 1.15, GOLD[2] * tone * 1.15, GOLD[3] * tone * 1.15, 1)
         icon:ClearAnchors()
         icon:SetAnchor(TOPLEFT, page, TOPLEFT, SIDE - 4, y - 2)
         icon:SetHidden(false)
-        y = AddLine(y, tracker.headerText, BOLD, 20, GOLD, 30) + 2
+        y = AddLine(y, tracker.headerText, BOLD, size, GOLD, 30) + 2
     else
-        y = AddLine(y, tracker.headerText, BOLD, 20, GOLD, 14, true) + 2
+        y = AddLine(y, tracker.headerText, BOLD, size, GOLD, 14, true) + 2
     end
     local text, bar = tracker.subLabel:GetText(), tracker.progressBar
     if bar and not bar:IsControlHidden() and bar.progressBarLabel then text = string.format("%s: %s", text, bar.progressBarLabel:GetText()) end
@@ -378,6 +396,15 @@ function Events()
     return list
 end
 
+-- Which key goes to the next quest, at the right end of a line.
+local function ShowKey(y)
+    local ok, binding = pcall(ZO_Keybindings_GetHighestPriorityBindingStringFromAction, "ASSIST_NEXT_TRACKED_QUEST")
+    key:SetText(ok and binding and binding ~= "" and string.format("%s: next", binding) or "")
+    key:ClearAnchors()
+    key:SetAnchor(TOPRIGHT, page, TOPRIGHT, -SIDE, y)
+    key:SetHidden(false)
+end
+
 local function Fill()
     count, usedRules, usedIcons = 0, 0, 0
     local first, later = nil, {}
@@ -397,7 +424,9 @@ local function Fill()
     local filled = false
     Colour(title, TITLE_COLOUR)
     Colour(key, DONE)
+    Colour(note, DONE)
     key:SetHidden(true)
+    note:SetHidden(true)
     local followed
     if first then
         y, filled = AddSection(y, first[1], first[2]), true
@@ -406,6 +435,8 @@ local function Fill()
         if followed then
             filled = true
             y = AddLine(y, QuestName(followed), BOLD, 20, GOLD, 14, true, followed) + 2
+            local kind = ExtraKind(followed)
+            if kind then y = AddLine(y, kind, NARROW, 15, DONE, 14) end
             panel.section = false
             y = AddStep(y, followed, QUEST_MAIN_STEP_INDEX)
             for _, visibility in ipairs({ QUEST_STEP_VISIBILITY_OPTIONAL, QUEST_STEP_VISIBILITY_HINT }) do
@@ -414,25 +445,20 @@ local function Fill()
             end
         end
     end
-    for _, item in ipairs(later) do
-        if filled then y = Divider(y) end
-        y, filled = AddSection(y + 2, item[1], item[2]), true
-    end
-    local others = quests and NextQuests(followed) or {}
+    local others, extras = {}, {}
+    if quests then others, extras = NextQuests(followed) end
     local objectives = HUD.sv.questObjectives - (followed and 1 or 0)
+    local named = 0
     if #others > 0 then
         if filled then
             y = Divider(y)
-            local ok, binding = pcall(ZO_Keybindings_GetHighestPriorityBindingStringFromAction, "ASSIST_NEXT_TRACKED_QUEST")
-            key:SetText(ok and binding and binding ~= "" and string.format("%s: next", binding) or "")
-            key:ClearAnchors()
-            key:SetAnchor(TOPRIGHT, page, TOPRIGHT, -SIDE, y + 2)
-            key:SetHidden(false)
+            ShowKey(y + 2)
         end
         for i, index in ipairs(others) do
             if y > TALL and i > 1 then break end
             local before, open = width, i <= objectives
             if i > zo_max(objectives, 3) then break end
+            named = i
             if i == 1 and filled then width = width - 70 end -- room for the key
             y = AddLine(y + (open and i > 1 and 9 or 3), QuestName(index), open and BOLD or NARROW, 17, open and GOLD or OTHER, 14, true, index)
             width = before
@@ -443,6 +469,27 @@ local function Fill()
         if filled or #others > 0 then y = Divider(y) end
         y = AddLine(y + 2, "In this zone", BOLD, 20, GOLD, 14, true) + 2
         for _, event in ipairs(events) do y = AddLine(y + 3, event[1], NARROW, 17, event[2] and CREAM or OTHER, 30, true) end
+        filled = true
+    end
+    -- What belongs to no story and no zone: more room, a heading of its own and smaller names.
+    if #later > 0 or #extras > 0 then
+        if filled or #others > 0 then y = Divider(y + 8) + 4 end
+        note:ClearAnchors()
+        note:SetAnchor(TOPRIGHT, page, TOPRIGHT, -SIDE, y + 6)
+        note:SetHidden(false)
+        y = AddLine(y, "Extras", TITLE, 21, TITLE_COLOUR, 0) + 3
+        for i, item in ipairs(later) do y = AddSection(y + (i > 1 and 9 or 3), item[1], item[2]) end
+        if #later > 0 and #extras > 0 then y = y + 6 end
+        for i, index in ipairs(extras) do
+            if i > 1 and named + i > zo_max(objectives, 3) then break end -- the page stays short
+            local before, first = width, i == 1 and followed and #others == 0
+            if first then
+                ShowKey(y + 3)
+                width = width - 70
+            end
+            y = AddLine(y + 3, QuestName(index), NARROW, 17, OTHER, 14, true, index)
+            width = before
+        end
     end
     for i = count + 1, #lines do
         lines[i].label:SetHidden(true)
@@ -529,11 +576,12 @@ function HUD.InitQuests()
     width = zo_clamp(HUD.sv.questWidth, 280, 600)
     panel = HUD.NewPanel("Quests", width, 1, function(root)
         if HUD.mapPanel then
-            root:SetAnchor(TOPRIGHT, HUD.mapPanel.root, BOTTOMRIGHT, 0, 8)
+            root:SetAnchor(TOPRIGHT, HUD.mapPanel.root, BOTTOMRIGHT, 0, 8 + (HUD.mapPanel.below or 0)) -- below: the name of the place
         else
             root:SetAnchor(TOPRIGHT, GuiRoot, TOPRIGHT, -10 - (HUD.layout and HUD.layout.inset or 0), 24)
         end
     end)
+    HUD.questPanel = panel
     page = WM:CreateControl(NAME .. "Page", panel.root, CT_CONTROL)
     page:SetAnchor(TOPLEFT, panel.root, TOPLEFT, 0, 0)
     page:SetAnchor(BOTTOMRIGHT, panel.root, BOTTOMRIGHT, 0, 0)
@@ -566,6 +614,8 @@ function HUD.InitQuests()
     quill:SetDimensions(74, 74)
     quill:SetAnchor(TOPRIGHT, page, TOPRIGHT, -26, -15)
     key = Text("Key", page, NARROW, 14, DONE)
+    note = Text("Note", page, NARROW, 14, DONE)
+    note:SetText("events, seasons, goals")
     panel.grip:SetAnchor(TOP, panel.root, TOP, 0, -4)
     HUD.PlacePanel(panel)
     HUD.StartGrips()

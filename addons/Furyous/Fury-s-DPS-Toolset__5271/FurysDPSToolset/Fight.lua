@@ -65,7 +65,7 @@ local function NewFight(startMs)
         series = {}, seriesN = 0,   -- damage per 2 seconds from your first hit, for the graph on Fights
         abil = {}, targets = {}, enchN = {}, setN = {}, statusN = {},
         keep = {}, early = 0, line = {},
-        finCasts = 0, ultCasts = 0, ultLong = 0,
+        finCasts = 0, ultCasts = 0, ultLong = 0, ultWait = 0,
         main = magMax >= stamMax and COMBAT_MECHANIC_FLAGS_MAGICKA or COMBAT_MECHANIC_FLAGS_STAMINA,
         low = 1, res = { magicka = { g = 0, s = 0 }, stamina = { g = 0, s = 0 }, ultimate = { g = 0, s = 0 } },
         stat = {}, statDmg = 0, pen = { sum = 0, w = 0, max = 0, overW = 0, base = 0 },
@@ -83,30 +83,28 @@ local function OnSlotUsed(slot)
     local now = GetFrameTimeMilliseconds()
     local bar = GetActiveHotbarCategory()
     F.bar = bar
-    if slot == 1 or slot == 2 then
-        if slot == 1 then
-            F.lights = F.lights + 1
-            local la = F.la[bar]
-            if not la then
-                la = { n = 0, waitMs = 0, waitN = 0 }
-                F.la[bar] = la
-            end
-            la.n = la.n + 1
-            F.lightAt, F.lightBar = now, bar
-        else
-            F.heavies = F.heavies + 1
-        end
-        F.weaponSince = true
+    if slot ~= 1 then return end
+    F.lights = F.lights + 1
+    local la = F.la[bar]
+    if not la then
+        la = { n = 0, waitMs = 0, waitN = 0 }
+        F.la[bar] = la
     end
+    la.n = la.n + 1
+    F.lightAt, F.lightBar, F.weaponSince = now, bar, true
 end
 
--- Every cast is kept as a line of its own, to see later where the time went: ms since the first cast, bar, skill, ms
--- lost before it, ms since the light attack before it, and what the rotation bar asked for ("-" = none).
-local function KeepLine(now, bar, name, light)
+-- LibFury tells a heavy attack from a bash; the slot can't.
+local function OnHeavy()
+    if F then F.heavies, F.weaponSince = F.heavies + 1, true end
+end
+
+-- Every cast is kept on its own, to see later where the time went (Replay.lua writes them down): when, bar, skill, ms
+-- lost before it, ms since the light attack before it, what the rotation bar asked for, and a bash before it.
+local function KeepLine(now, bar, slot, id, name, light)
     if #F.line >= MAX_LINE then return end
-    local lost = F.readyAt and math.max(0, now - F.readyAt) or 0
-    local asked = DT.Rotation and DT.Rotation.Asked()
-    F.line[#F.line + 1] = table.concat({ now - (F.firstCast or now), bar, name, lost, light, asked or "-" }, "|")
+    F.line[#F.line + 1] = { at = now, bar = bar, slot = slot, id = id, name = name, lost = F.readyAt and math.max(0, now - F.readyAt) or 0,
+        light = light, asked = DT.Rotation and DT.Rotation.Asked(), bash = F.bashed }
 end
 
 -- A skill of yours that went off. pressedAt = set for the cast that started the fight (LibFury tells it right after
@@ -116,7 +114,8 @@ local function OnCast(slot, bar, id, _, pressedAt)
     local now = GetFrameTimeMilliseconds()
     local sk = F.sk
     local info = DT.Skills.Info(sk, id, slot)
-    KeepLine(now, bar, info.name, F.weaponSince and F.lightAt and now - F.lightAt or "-")
+    KeepLine(now, bar, slot, id, info.name, F.weaponSince and F.lightAt and now - F.lightAt or nil)
+    F.bashed = false
     -- the dead time since the skill before this one
     if F.readyAt then
         local gap = math.max(0, now - F.readyAt)
@@ -187,7 +186,7 @@ local function OnCastStopped(slot, bar, id)
     local e = F.by[bar .. ":" .. info.name]
     if not e or e.n == 0 then return end
     e.n, e.stopped = e.n - 1, (e.stopped or 0) + 1
-    if #F.line < MAX_LINE then F.line[#F.line] = F.line[#F.line] .. "|stopped" end
+    if #F.line < MAX_LINE then F.line[#F.line].stopped = true end
     F.casts, F.stopped = F.casts - 1, F.stopped + 1
     if info.line then F.finCasts = F.finCasts - 1 end
     if info.ult then F.ultCasts = F.ultCasts - 1 end
@@ -275,6 +274,7 @@ local function OnDamage(pet, result, isError, abilityName, _, _, _, _, targetNam
     local now = GetFrameTimeMilliseconds()
     F.firstHit = F.firstHit or now
     F.lastHit = now
+    F.ultLong = F.ultWait   -- a wait counts once you hit again: after your last hit there is nothing to use it on
     F.dmg = F.dmg + hitValue
     local bucket = math.floor((now - F.firstHit) / SERIES_MS) + 1
     if bucket <= SERIES_MAX then
@@ -423,7 +423,7 @@ local function Tick()
         F.ultNow = ult
         if ult >= F.sk.ultCost then
             F.readySince = F.readySince or now
-            if now - F.readySince > F.ultLong then F.ultLong = now - F.readySince end
+            if now - F.readySince > F.ultWait then F.ultWait = now - F.readySince end
         else
             F.readySince = nil
         end
@@ -542,7 +542,7 @@ function FI.Record(endMs)
         casts = F.casts, stopped = Stopped(), lights = F.lights, heavies = F.heavies, misses = F.misses, swapMisses = F.swapMisses,
         weave = Avg(F.weaveMs, F.weaveN), longGap = F.longGap, breaks = F.breaks, lostMs = F.lostMs,
         bossDmg = F.bosses and DT.SV().bossDmgOnly or nil, heavyBuild = DT.SV().heavyBuild or nil, tgtMax = F.tgtMax,
-        version = DT.version, line = F.line, ping = GetLatency(), pressEarly = DT.SV().rotOn and DT.SV().rotEarly or nil,
+        version = DT.version, ping = GetLatency(), pressEarly = DT.SV().rotOn and DT.SV().rotEarly or nil,
         setup = DT.Report.Snapshot(),
         series = F.series, seriesMs = SERIES_MS,
         trk = DT.Trk.Report(),
@@ -622,20 +622,7 @@ function FI.Record(endMs)
         abil[#abil + 1] = rest
     end
     rec.abil = abil
-    -- weapon enchants: fired, and how often the cooldown allowed while you stood on that bar
-    rec.ench = {}
-    for _, e in ipairs(sk.enchants) do
-        local barIndex = e.bar == HOTBAR_CATEGORY_BACKUP and 2 or 1
-        local n = F.enchN[e] or 0
-        for _, b in ipairs(rec.buffs) do   -- lean-ok: takes the highest count of several effects, searches for nothing
-            if EnchantOf(sk, b.name) == e then n = math.max(n, b.n) end
-        end
-        for _, b in ipairs(rec.debuffs) do   -- lean-ok: as above
-            if EnchantOf(sk, b.name) == e then n = math.max(n, b.n) end
-        end
-        local could = math.floor(rec.ms * rec.bars[barIndex].time / e.cd)
-        rec.ench[#rec.ench + 1] = { name = e.name, bar = barIndex, n = n, could = math.max(could, n), poison = e.poison or nil }
-    end
+    DT.Did.Enchants(F, rec, EnchantOf)
     DT.Did.Collect(F, rec, lastHit)
     rec.procs = ProcRows(sk, rec.ms, rec.bars)
     return rec
@@ -674,8 +661,10 @@ local FEEDS = {
     fight = OnFight,
     fightBreak = OnBreak,
     slotUsed = OnSlotUsed,
+    heavy = OnHeavy,
     cast = OnCast,
     castStopped = OnCastStopped,
+    bash = function() if F then F.bashed = true end end,
     statusGiven = OnStatus,
     playerDamage = function(...) OnDamage(false, ...) end,
     petDamage = function(...) OnDamage(true, ...) end,
@@ -705,6 +694,7 @@ end
 -- A kept fight has its charges only while LibFury's fight counter runs: its clock is asked for, also with no box on.
 LibFury.Roles.Now.User(function(Want)
     if listening then Want("time") end
+    if listening and DT.Replay.KeepsSynergies() then Want("took") end
     return listening
 end)
 

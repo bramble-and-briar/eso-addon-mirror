@@ -1,6 +1,5 @@
 -- False's Improved Trade Menu: adds up TTC's suggested range (min ~ max) plus offered gold for each side of the trade window.
-FalsesImprovedTradeMenu = { name = "FalsesImprovedTradeMenu" }
-local TT = FalsesImprovedTradeMenu
+local TT = { name = "FalsesImprovedTradeMenu" }
 
 local MAX_OVER_MIN = 1.25 -- TTC shows its suggested range as X ~ X * 1.25
 local WIDTH = 350
@@ -20,9 +19,8 @@ local netLabel
 local refreshQueued = false
 
 local function UnitPrice(itemLink)
-    -- An item TTC can't read counts as "no price" instead of breaking the total.
-    local ok, info = pcall(function() return TamrielTradeCentrePrice:GetPriceInfo(itemLink) end)
-    if ok and info then return info.SuggestedPrice end
+    local info = TamrielTradeCentrePrice:GetPriceInfo(itemLink) -- nil if TTC has no data for the item
+    return info and info.SuggestedPrice
 end
 
 -- Returns min total, max total, items in the trade, items without a suggested price, gold offered
@@ -30,7 +28,7 @@ function TT.GetTotals(who)
     local min, items, unpriced = 0, 0, 0
     for slot = 1, TRADE_NUM_SLOTS do
         local _, _, stack = GetTradeItemInfo(who, slot)
-        if stack and stack > 0 then
+        if stack > 0 then
             items = items + 1
             local price = UnitPrice(GetTradeItemLink(who, slot, LINK_STYLE_DEFAULT))
             if price then
@@ -41,7 +39,7 @@ function TT.GetTotals(who)
         end
     end
     -- Gold is worth exactly itself, so it goes on both ends without the TTC markup.
-    local gold = GetTradeMoneyOffer(who) or 0
+    local gold = GetTradeMoneyOffer(who)
     return min + gold, min * MAX_OVER_MIN + gold, items, unpriced, gold
 end
 
@@ -145,8 +143,8 @@ local function OnLoaded(_, addonName)
     if addonName ~= TT.name then return end
     EVENT_MANAGER:UnregisterForEvent(TT.name, EVENT_ADD_ON_LOADED)
 
-    FalsesImprovedTradeMenuVars = FalsesImprovedTradeMenuVars or { showNet = true }
-    TT.vars = FalsesImprovedTradeMenuVars
+    -- Shared by all characters and servers on purpose: it's only a display option.
+    TT.vars = ZO_SavedVars:NewAccountWide("FalsesImprovedTradeMenuVars", 1, nil, { showNet = true })
 
     -- All three lines sit in the gap between the two offers.
     netLabel = CreateLabel("FalsesImprovedTradeMenuNet", TOPRIGHT, ZO_TradeTheirControls, BOTTOMRIGHT, 0)

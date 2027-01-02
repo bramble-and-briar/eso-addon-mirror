@@ -8,16 +8,6 @@ TT.WALK = TT.Walk.Guide({
     idea = SI_FURYSTANKTOOLS_SH1_IDEA,
     will = { SI_FURYSTANKTOOLS_SH1_2_1, SI_LIBFURY_ROLE_PICK_BOXES, SI_LIBFURY_ROLE_SAVE_FIGHTS, SI_FURYSTANKTOOLS_SH1_2_4 },
     where = SI_FURYSTANKTOOLS_SH2_TITLE,
-    act = {
-        title = SI_FURYSTANKTOOLS_SH3_TITLE,
-        boxes = { "cross", "list", "warn" },
-        more = { { "tauntSoundOn", SI_FURYSTANKTOOLS_SH3_4 }, { "listPriority", SI_FURYSTANKTOOLS_SH3_5 } },
-    },
-    glance = {
-        idea = SI_FURYSTANKTOOLS_SH4_IDEA,
-        boxes = { "meter", "live", "deb", "sets", "keep", "trk" },
-        others = SI_FURYSTANKTOOLS_SH4_MORE,
-    },
     fightsHint = SI_FURYSTANKTOOLS_SH5_4,
     test = {
         title = SI_FURYSTANKTOOLS_SH6_TITLE,

@@ -1,8 +1,7 @@
 -- One independent addon namespace. The legacy addon is optional.
-local A={name="CZMapStyles2",version="1.2.3",aurbis={}}
+local A={name="CZMapStyles2",version="1.2.5",aurbis={}}
 CZMapStyles2=A
 local TAMRIEL_ID=27
-local LEGACY_VERSION="1.3.15"
 local ART=A.name.."/art/"
 local defaults={mode="palette",language="auto",fx=true,clouds=true,inkClouds=true,cloudOpacity=38,hover=true,pixelFx=true,pixelOcean=true,pixelLandFx=true}
 local function tr(en,zh) return A.activeLanguage=="zh" and zh or en end
@@ -172,13 +171,14 @@ local function renderCustom(kind,theme)
     if kind and A.navigation and A.navigation.installed then A.navigation.scan(kind) end
 end
 
--- Preserve the published 1.3.15 files and renderer. The integration only
--- takes effect in this UI session when the exact supported version loads.
+-- Preserve the realistic map renderer. Coordinate only when the actual
+-- renderer, suspension and selector interfaces are compatible.
 local function hideLegacyPanel()
     local L=A.legacy
     if not L or not L.panel then return end
     if L.combo and L.combo:IsDropdownVisible() then L.combo:HideDropdown() end
     if L.variantCombo and L.variantCombo:IsDropdownVisible() then L.variantCombo:HideDropdown() end
+    if L.daynight then L.daynight.hideControls(L) end
     L.panel:SetHidden(true)
 end
 local function suspendLegacy()
@@ -193,6 +193,7 @@ local function suspendLegacy()
         if L.skinRoot then L.skinRoot:SetHidden(true) end
         A.legacySuspended=true
     end
+    if L.daynight then L.daynight.hide() end
     hideLegacyPanel()
 end
 function A.selectStyle(id,kind)
@@ -241,9 +242,11 @@ local function updateVariantSelector(kind)
         A.panel:SetDimensions(224,available and 126 or 62);A.variantAvailable=available
     end
     if A.variantVisible~=visible then
+        A.variantVisible=visible
         if not visible and A.variantCombo:IsDropdownVisible() then A.variantCombo:HideDropdown() end
-        A.variantTitle:SetHidden(not visible);A.variantControl:SetHidden(not visible);A.variantVisible=visible
+        A.variantTitle:SetHidden(not visible);A.variantControl:SetHidden(not visible)
     end
+    if A.legacy and A.legacy.daynight then A.legacy.daynight.updateControls(A,kind,available) end
     if not visible then return end
     local order,labels=variantChoices(kind)
     if A.variantKind~=kind then
@@ -286,6 +289,8 @@ local function createSelector()
     A.variantCombo:SetSortsItems(false);A.variantAvailable=false;A.variantVisible=false
     ZO_PostHook(A.combo,"ShowDropdownOnMouseUp",function() updateVariantSelector(mapKind()) end)
     ZO_PostHook(A.combo,"HideDropdownInternal",function() updateVariantSelector(mapKind()) end)
+    ZO_PostHook(A.variantCombo,"ShowDropdownOnMouseUp",function() updateVariantSelector(mapKind()) end)
+    ZO_PostHook(A.variantCombo,"HideDropdownInternal",function() updateVariantSelector(mapKind()) end)
 end
 local function updateSelector(kind)
     if not kind then
@@ -342,7 +347,7 @@ function A.refresh()
 end
 local function sceneChanged(_,state)
     if state==SCENE_SHOWING or state==SCENE_SHOWN then
-        -- When paired, 1.3.15 already maintains the 200 ms visible
+        -- When paired, the realistic renderer already maintains the 200 ms visible
         -- refresh loop, and its callback calls the wrapped refresh.
         if not A.legacy then
             A.refresh()
@@ -373,7 +378,7 @@ function A.command(arg)
     arg=(arg or ""):lower():match("^%s*(.-)%s*$")
     local id,kind=styleCommand(arg)
     if id then
-        if not A.selectStyle(id,kind) then message("That style needs CZMapStyles 1.3.15.","该样式需要 CZMapStyles 1.3.15。") end
+        if not A.selectStyle(id,kind) then message("That style needs a compatible CZMapStyles renderer.","该样式需要接口兼容的 CZMapStyles。") end
     elseif arg=="settings" then A.openSettings()
     elseif arg=="probe" then local info=A.navigation.probe();message(info,info)
     elseif arg=="status" then
@@ -382,10 +387,32 @@ function A.command(arg)
     elseif arg=="clouds on" or arg=="clouds off" then A.saved.inkClouds=arg=="clouds on";A.refresh()
     else message("/czmap2 ink | nautical | pixel | palette | glass | classic | satellite (optional) | settings | status | clouds on/off","/czmap2 ink 水墨 | nautical 航海 | pixel 像素 | palette 刮刀油画 | glass 教堂彩玻璃 | classic 经典 | satellite 卫星（可选）| settings 设置 | status 状态 | clouds on/off 流云") end
 end
-local function supported(L)
-    return L and L.version==LEGACY_VERSION and L.saved and L.selectStyle and L.refresh and
-        L.effects and L.hover and L.aurbis and L.terrainVariant and L.setTamrielTexture and L.setAurbisBackground
+-- Interface contract rather than a version allow-list. Do not call or
+-- wrap an unknown renderer until every interface used by coordination is
+-- present. DayNight is optional for older realistic-map builds, but an
+-- active DayNight module must expose its stop and menu lifecycle.
+local function methods(t, names)
+    if type(t)~="table" then return false end
+    for _, name in ipairs(names) do
+        if type(t[name])~="function" then return false end
+    end
+    return true
 end
+local function supported(L)
+    if type(L)~="table" or type(L.name)~="string" or type(L.saved)~="table" then return false end
+    if type(L.saved.style)~="string" or type(L.saved.aurbisStyle)~="string"
+        or type(L.saved.aurbisBackground)~="string" then return false end
+    if not methods(L, {"selectStyle","refresh","terrainVariant","setTamrielTexture","setAurbisBackground"})
+        or not methods(L.effects, {"stop"})
+        or not methods(L.hover, {"stop"})
+        or not methods(L.aurbis, {"hide"}) then return false end
+    if L.daynight~=nil and not methods(L.daynight, {"hide","hideControls","updateControls"}) then return false end
+    -- Check the selector shape without mutating saved settings. This getter
+    -- is read-only in both currently supported renderer generations.
+    local ok, terrain=pcall(L.terrainVariant)
+    return ok and type(terrain)=="table" and type(terrain.id)=="string" or false
+end
+A.isLegacyCompatible=supported
 local function init()
     if A.ready then return end
     local L=CZMapStyles
@@ -401,7 +428,7 @@ local function init()
     A.activeLanguage=lang
     if L and not supported(L) then
         A.incompatible=true;A.ready=true;A.initSettings();SLASH_COMMANDS["/czmap2"]=A.command
-        message("Use CZMapStyles 1.3.15 or disable the other version to enable this addon. No map changes were made.","请使用 CZMapStyles 1.3.15，或停用其他版本后再启用地图插件。当前未修改地图。")
+        message("The installed CZMapStyles does not expose the required map integration interfaces. Update it or disable it to use standalone artistic maps. No map changes were made.","当前 CZMapStyles 缺少兼容所需接口。请更新写实地图或停用它以独立使用艺术地图。当前未修改地图。")
         return
     end
     if supported(L) then
@@ -446,7 +473,7 @@ end
 local function loaded(_,name)
     if name~=A.name then return end
     EVENT_MANAGER:UnregisterForEvent(A.name,EVENT_ADD_ON_LOADED)
-    -- Optional dependency normally loads 1.3.15 first. Wait until player
+    -- Optional dependency normally loads the realistic renderer first. Wait until player
     -- activation regardless, so disabled/missing/late addon load states
     -- are resolved before either selector or integration is created.
     EVENT_MANAGER:RegisterForEvent(A.name,EVENT_PLAYER_ACTIVATED,function()

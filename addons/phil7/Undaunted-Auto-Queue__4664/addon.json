@@ -1,24 +1,25 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/phil7/Undaunted-Auto-Queue__4664",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "phil7",
   "canonical_id": "esoui:4664",
   "category_id": "26",
   "compatibility": [
     {
-      "name": "Season Zero Pt.2",
-      "version": "12.0.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4664",
   "deleted": false,
   "directories": [
-    "UndauntedAutoQueue",
+    "",
     "__MACOSX"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4664/",
-  "fingerprint": "bee4484c0b68c3154e4fa57d46c0df6fc4cb13e7e10c4b47bf06fd3199def5d0",
+  "fingerprint": "5d3c82b81ba68a034c3fda0f6fbb47bb45cd90a32367a135eae3a82a62504fec",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +27,11 @@
   "source_id": "4664",
   "source_url": "https://www.esoui.com/downloads/info4664-UndauntedAutoQueue.html",
   "stats": {
-    "downloads": 123,
-    "favorites": 0,
-    "monthly_downloads": 108
+    "downloads": 292,
+    "favorites": 1,
+    "monthly_downloads": 36
   },
   "title": "Undaunted Auto Queue",
-  "updated_at": 1783082414000,
-  "version": "1.1.2"
+  "updated_at": 1798846303000,
+  "version": "1.2.0"
 }

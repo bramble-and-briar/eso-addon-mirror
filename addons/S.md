@@ -75,6 +75,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Set Hunter - Gear Finder & XP Guide](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/brianmit/Set-Hunter---Gear-Finder-XP-Guide__4882) | brianmit | PC / Mac | 1.1.0 |
 | [Set Junker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HerrPulaRau/Set-Junker__2572) | HerrPulaRau | PC / Mac | 1.3.1 |
 | [Set Master](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BoltActionBalrog/Set-Master__3192) | BoltActionBalrog | PC / Mac | 1.3.1 |
+| [Set Memory](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Bucketmore/Set-Memory__c591fafc-8537-488d-a2f6-c1e0605a40db) | Bucketmore | Console | — |
 | [Set Name in Inventory (Two Line)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/nerondarkiuss/Set-Name-in-Inventory-Two-Line__5167) | nerondarkiuss | PC / Mac | 3 |
 | [Set Perk Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/Set-Perk-Tracker__9e3a7462-c06e-4ee2-a7da-ac5279f979c8) | SugaComa | Console | — |
 | [Set Tracker updated 2025 01](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shinntarou/Set-Tracker-updated-2025-01__4019) | Shinntarou | PC / Mac | 3.2.0 |

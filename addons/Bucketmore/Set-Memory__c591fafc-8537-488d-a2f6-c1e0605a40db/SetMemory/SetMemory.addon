@@ -1,0 +1,7 @@
+## Title: SetMemory
+## Description: 再構築で最後に選んだ装備と特性を覚えます
+## Version: 1.0.0
+## AddOnVersion: 1
+## APIVersion: 101051 101052
+
+SetMemory.lua

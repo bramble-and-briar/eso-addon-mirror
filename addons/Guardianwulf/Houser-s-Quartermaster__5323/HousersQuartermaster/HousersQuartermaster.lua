@@ -890,13 +890,18 @@ local function OnLoaded(_, addon)
     end)
     EVENT_MANAGER:RegisterForEvent(HQ.name, EVENT_CLOSE_BANK, function() if HQ.job then Finish("closed") end end)
     -- keep the counts right when pieces are moved by hand
-    EVENT_MANAGER:RegisterForEvent(HQ.name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function()
+    local function CountAgain()
         if HQ.job or HQ.win:IsHidden() then return end
         EVENT_MANAGER:RegisterForUpdate(HQ.name .. "Recount", 250, function()
             EVENT_MANAGER:UnregisterForUpdate(HQ.name .. "Recount")
             if not HQ.job and not HQ.win:IsHidden() then HQ.Refresh() end
         end)
-    end)
+    end
+    -- only when a piece is moved or locked, not for wear, charges or dyes (one filter value per registration)
+    for name, reason in pairs({ Moved = INVENTORY_UPDATE_REASON_DEFAULT, Locked = INVENTORY_UPDATE_REASON_PLAYER_LOCKED }) do
+        EVENT_MANAGER:RegisterForEvent(HQ.name .. name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, CountAgain)
+        EVENT_MANAGER:AddFilterForEvent(HQ.name .. name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON, reason)
+    end
 end
 
 EVENT_MANAGER:RegisterForEvent(HQ.name, EVENT_ADD_ON_LOADED, OnLoaded)

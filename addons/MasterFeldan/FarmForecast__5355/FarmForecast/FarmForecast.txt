@@ -1,0 +1,21 @@
+## Title: FarmForecast
+## Description: Farming And Fishing Analytics, TTC Sale Value Rankings, Resource Goals, And Material Retrieval.
+## Author: MasterFeldan
+## Version: 0.9.21-alpha
+## AddOnVersion: 32
+## APIVersion: 101050 101051
+## OptionalDependsOn: TamrielTradeCentre LibAddonMenu-2.0
+## SavedVariables: FarmForecastSaved
+
+Core.lua
+Forecast.lua
+Activity.lua
+Value.lua
+Retrieval.lua
+Catalog.lua
+History.lua
+CollectionLog.xml
+Dashboard.lua
+Menu.lua
+Main.lua
+Bindings.xml

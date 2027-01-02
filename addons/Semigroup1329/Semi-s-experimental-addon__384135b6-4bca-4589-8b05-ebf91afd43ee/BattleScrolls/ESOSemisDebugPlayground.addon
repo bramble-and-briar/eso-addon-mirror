@@ -1,8 +1,8 @@
 ## Title: Semi's Debug Playground
 ## Author: Semigroup1329
 ## APIVersion: 101050 101051
-## AddOnVersion: 630
-## Version: 0.0.630
+## AddOnVersion: 633
+## Version: 0.0.633
 ## IsLibrary: False
 ## DependsOn: LibGroupBroadcast LibAsync>=30100
 ## OptionalDependsOn: LibHarvensAddonSettings WizardsWardrobe LibCharacterKnowledge TSCPriceFetcher2 DolgubonsLazyWritCreator
@@ -40,6 +40,8 @@ combat/arithmancer.lua
 combat/accumulators.lua
 combat/weaving.lua
 combat/ultimate.lua
+combat/resources.lua
+combat/resource_trace.lua
 combat/crux.lua
 combat/resurrections.lua
 combat/zen.lua

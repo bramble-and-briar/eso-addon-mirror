@@ -18,15 +18,16 @@ local KEEP_PAST = 20            -- casts kept for the past side of the bar
 local GCD_MS = 1000
 local LOCKED_MS = 3000          -- the game also locks your bar for a moment after every swap: that is no one-bar build
 local LIGHT_SLOT = 1
-local WHEEL = HOTBAR_CATEGORY_QUICKSLOT_WHEEL
+local WHEEL, WOLF = HOTBAR_CATEGORY_QUICKSLOT_WHEEL, HOTBAR_CATEGORY_WEREWOLF
 
 local HasWord, Plain = L.Text.HasWord, L.Text.Plain
 local light = Rot.NewLight()
 local casts, castAt, shown = {}, {}, {}
 local readyAt, bashed, immuneUntil, openerAt = 0, false, 0, 1
+local pauseEnds = 0              -- when the short wait after your last skill is over
 local trend = {}
 local running = false
-local state = { ends = {}, charges = {}, on = {}, ult = 0, opener = 1, combat = false, bar = HOTBAR_CATEGORY_PRIMARY }
+local state = { ends = {}, charges = {}, on = {}, dark = {}, ult = 0, opener = 1, combat = false, bar = HOTBAR_CATEGORY_PRIMARY }
 Track.casts, Track.state = casts, state
 
 -- Your skills
@@ -47,6 +48,7 @@ local function NewSkill(sk, id, slot, bar)
     if info.ult then skill.cost = GetSlotAbilityCost(slot, COMBAT_MECHANIC_FLAGS_ULTIMATE, bar) end
     return skill
 end
+Track.NewSkill = NewSkill
 
 -- The skills on both bars, each once: { key, name, icon, where = { [bar] = slot }, ... }.
 Track.Skills = L.Loadout.Cached(function()
@@ -90,11 +92,17 @@ local function EndOf(skill, saved, now)
     return now - seen.at > TELL_MS and math.min(seen.at, seen.ends) or seen.ends
 end
 
+-- Can you pay for a skill? The game's own answer counts only for the bar you are on: for the other one it can say no
+-- although you have plenty (seen for all of a bar, until it was swapped to). There the cost is held against what you have.
+local POOLS = { COMBAT_MECHANIC_FLAGS_MAGICKA, COMBAT_MECHANIC_FLAGS_STAMINA }
 local function CanPay(skill)
-    for bar, slot in pairs(skill.where) do
-        if not ActionSlotHasCostFailure(slot, bar) then return true end
+    local here = skill.where[state.bar]
+    if here then return not ActionSlotHasCostFailure(here, state.bar) end
+    local bar, slot = next(skill.where)
+    for _, power in ipairs(POOLS) do
+        if GetSlotAbilityCost(slot, power, bar) > GetUnitPower("player", power) then return false end
     end
-    return false
+    return true
 end
 
 -- A skill that takes a corpse can't be cast without one. The game answers that only for the bar you are on.
@@ -103,11 +111,20 @@ local function NoCorpse(skill)
     return slot ~= nil and skill.corpse and ActionSlotHasNonCostStateFailure(slot, state.bar)
 end
 
+-- "Only with a corpse up": the game lights the button while a corpse is there, and tells it only for the bar you are
+-- on. Just after its key it counts as dark: the game needs a moment to see that the corpse is used up.
+local function IsDark(skill, now)
+    if now - (castAt[skill.key] or -TELL_MS) < TELL_MS then return true end
+    local slot = skill.where[state.bar]
+    return slot == nil or not ActionSlotHasActivationHighlight(slot, state.bar)
+end
+
 -- Skills you want to cast all the time. Only when one of these can't be paid does a heavy attack help: an ultimate
 -- that is not full yet says nothing about your resources.
 local STEADY = { dot = true, buff = true, spam = true, build = true, charge = true, execute = true }
 
 local function ReadUse(skill)
+    if skill.shut ~= nil then return end        -- the werewolf's ultimate: Wolf.Ult knows
     local pays = CanPay(skill)
     if pays and not NoCorpse(skill) then return end
     state.broke = state.broke or {}
@@ -116,6 +133,7 @@ local function ReadUse(skill)
 end
 
 local lockedBar, lockedAt
+local readAt, told = 0, {}
 
 -- The one bar you can use, or nil: only when it stays locked for longer than a swap does.
 local function OnlyBar(now)
@@ -127,6 +145,27 @@ local function OnlyBar(now)
     if lockedBar ~= state.bar then lockedBar, lockedAt = state.bar, now end
     return now - lockedAt >= LOCKED_MS and lockedBar or nil
 end
+
+-- The bar you are on: "yours" (front or back), "wolf", or "other" for one that replaces yours (Volendrung's, one a quest
+-- gives you): none of your skills is on that one and no swap leads back.
+local YOURS = { [HOTBAR_CATEGORY_PRIMARY] = true, [HOTBAR_CATEGORY_BACKUP] = true }
+local function BarKind()
+    local bar = GetActiveHotbarCategory()
+    if YOURS[bar] then return "yours" end
+    return bar == WOLF and Rot.Wolf.Has() and "wolf" or "other"
+end
+
+-- Is there nothing to ask for on this bar? After a change of the kind, what was going on before counts no more.
+local kindWas
+function Track.Away()
+    local kind = BarKind()
+    if kindWas and kind ~= kindWas then
+        light, bashed, readyAt, readAt, told, lockedBar = Rot.NewLight(), false, 0, 0, {}, nil
+    end
+    kindWas = kind
+    return kind == "other"
+end
+function Track.IsWolf() return GetActiveHotbarCategory() == WOLF end
 
 -- The enemy's health as a share, and how much of it goes each millisecond.
 local function ReadEnemy(now)
@@ -166,12 +205,11 @@ local function ReadYou(setup, now)
     state.magicka, state.stamina = ShareOf(COMBAT_MECHANIC_FLAGS_MAGICKA), ShareOf(COMBAT_MECHANIC_FLAGS_STAMINA)
     local health, most = GetUnitPower("player", POWERTYPE_HEALTH)
     state.low = setup.healAt ~= nil and most > 0 and health / most < setup.healAt
-    state.ult = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_ULTIMATE)
     state.bar, state.combat = GetActiveHotbarCategory(), IsUnitInCombat("player")
-    state.onlyBar = OnlyBar(now)
+    local wolf = state.bar == WOLF
+    state.ult = wolf and Rot.Wolf.Ult(now) or GetUnitPower("player", COMBAT_MECHANIC_FLAGS_ULTIMATE)
+    state.onlyBar = not wolf and OnlyBar(now) or nil
 end
-
-local readAt, told = 0, {}
 
 -- Your charges. Just after a cast that builds or spends some, what it will make of them: without that the bar asks for
 -- the builder once more until the game shows the new charge.
@@ -198,6 +236,7 @@ function Track.Read(setup, saved, now)
         if skill.dur > 0 then state.ends[skill.key] = EndOf(skill, saved, now) end
         if skill.job == "toggle" then state.on[skill.key] = IsOn(skill, now) end
         if skill.charge then state.charges[skill.charge.key] = ChargesOf(skill.charge.key, now) end
+        if skill.onCorpse then state.dark[skill.key] = IsDark(skill, now) end
         ReadUse(skill)
     end
     return state
@@ -213,18 +252,24 @@ end
 
 -- While skills wait on each other the game may tell that short wait instead of the potion's own: then the time read
 -- before it counts.
-local drinkAt = 0
+local drinkAt, drankAt = 0, nil
 
--- The potion in your quickslot and when you can drink it: { what, name, icon, at }, or nil without one.
+-- The potion in your quickslot: { what, name, icon, due, at, drankAt }, or nil without one. due = its own wait is over,
+-- at = the game takes it: the short wait after a skill must be over too, a channel needn't be.
+-- drankAt = when you drank the last one, nil when that is not known.
 function Track.Potion(now)
     local slot = GetCurrentQuickslot()
     local link = GetSlotItemLink(slot, WHEEL)
     if link == "" or GetItemLinkItemType(link) ~= ITEMTYPE_POTION then return nil end
     if (GetSlotItemCount(slot, WHEEL) or 0) == 0 then return nil end
-    local left, _, shared = GetSlotCooldownInfo(slot, WHEEL)
-    if not shared then drinkAt = now + left end
+    local left, whole, shared = GetSlotCooldownInfo(slot, WHEEL)
+    if not shared then
+        drinkAt = now + left
+        if left > 0 then drankAt = drinkAt - whole end
+    end
+    local due = math.max(now, drinkAt)
     return { what = "potion", name = zo_strformat("<<1>>", GetItemLinkName(link)), icon = GetSlotTexture(slot, WHEEL),
-        at = math.max(now, drinkAt) }
+        due = due, at = math.max(due, pauseEnds, shared and now + left or 0), drankAt = drankAt }
 end
 
 -- What you can use beside your skills: the synergy you are offered, and in a fight your potion.
@@ -256,32 +301,37 @@ end
 local listeners = {}
 function Track.OnCast(owner, cast, over) listeners[owner] = cast and { cast = cast, over = over } or nil end
 
-local function SkillOf(id)
-    for _, skill in ipairs(Track.Skills()) do   -- lean-ok: at most twelve skills
-        if skill.key == id then return skill end
+local function SkillOf(id, slot, bar)
+    local wolf = bar == WOLF
+    local key = wolf and Rot.Wolf.KeyOf(id, slot) or id
+    for _, skill in ipairs(wolf and Rot.Wolf.Skills() or Track.Skills()) do   -- lean-ok: at most twelve skills
+        if skill.key == key then return skill end
     end
 end
 
-local function OnCast(_, bar, id, _, pressedAt)
-    local skill = SkillOf(id)
+local function OnCast(slot, bar, id, _, pressedAt)
+    local skill = SkillOf(id, slot, bar)
     if not skill then return end
+    local key = skill.key
     local at = pressedAt or GetFrameTimeMilliseconds()
     local before = casts[1]
     local mark = { skill = skill, at = at, bar = bar, lost = before and Track.Lost(at) or 0, bash = bashed,
-        swap = before ~= nil and before.bar ~= bar }
+        swap = before ~= nil and before.bar ~= bar and YOURS[bar] and YOURS[before.bar] or false }
     light:Cast(mark, at)
     table.insert(casts, 1, mark)
     casts[KEEP_PAST + 1] = nil
-    castAt[id], shown[id], readyAt, bashed, readAt = at, nil, at + skill.busyMs, false, 0
+    readyAt, bashed, readAt, pauseEnds = at + skill.busyMs, false, 0, at + GCD_MS
+    if not (bar == WOLF and Rot.Wolf.IsFar(id)) then castAt[key], shown[key] = at, nil end
     Expect(skill, GetFrameTimeMilliseconds())
     for _, listener in pairs(listeners) do listener.cast(mark) end
 end
 
 -- The skill was stopped before it went off: as if it was never cast.
-local function OnStopped(_, _, id)
-    if not casts[1] or casts[1].skill.key ~= id then return end
+local function OnStopped(slot, bar, id)
+    local key = bar == WOLF and Rot.Wolf.KeyOf(id, slot) or id
+    if not casts[1] or casts[1].skill.key ~= key then return end
     table.remove(casts, 1)
-    castAt[id], shown[id], readAt, told = nil, nil, 0, {}
+    castAt[key], shown[key], readAt, told, pauseEnds = nil, nil, 0, {}, 0
 end
 
 local function OnSlot(slot)

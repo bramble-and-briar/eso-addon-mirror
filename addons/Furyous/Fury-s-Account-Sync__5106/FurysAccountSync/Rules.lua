@@ -191,7 +191,24 @@ local function KeepTree(keep)
     return tree
 end
 
-function AS.CopyRule(name)
+-- Guild Toolset's "Guilds to get alerts from". Each account keeps its own, unless the player ticks copying it.
+AS.GUILD_LIST = { "alertsDisabledGuilds", "alertGuilds", "alertGuildsOptIn" }
+
+function AS.CopiesGuildList(name)
+    return name == "FuryGMT_SV" and AS.SV().what.guildList == true
+end
+
+-- The kept parts with the guild list taken out, so the list is copied like any other setting.
+local function WithoutGuildList(rule)
+    if not rule.treeNoList then
+        rule.treeNoList = ZO_ShallowTableCopy(rule.tree)
+        for _, key in ipairs(AS.GUILD_LIST) do rule.treeNoList[key] = nil end
+    end
+    return rule.treeNoList
+end
+
+-- forUndo: the guild list counts as kept whatever the switch says; its undo is a part of its own.
+function AS.CopyRule(name, forUndo)
     local rule = AS.Rule(name)
     -- addons the player added in the settings are copied whole
     if rule == nil and AS.SV().extra[name] then return true, {} end
@@ -199,6 +216,7 @@ function AS.CopyRule(name)
     if type(rule) == "table" then
         -- Worked out once per rule.
         if not rule.tree then rule.tree = KeepTree(rule.keep) end
+        if not forUndo and AS.CopiesGuildList(name) then return true, WithoutGuildList(rule) end
         return true, rule.tree
     end
     return false, {}

@@ -128,6 +128,8 @@ local SECTION = {
     -- Storage layout only: the wire layout never carries them
     INFINITE_ARCHIVE = 20,
     GROUP_MEMBERS = 21,
+    -- Both layouts; last in the stream, so readers from before it stop short of it
+    RESOURCES = 22,
 }
 
 ---@param mask number
@@ -1237,6 +1239,125 @@ local function readUltimate(decoder, registry, version)
     end
 
     return ult
+end
+
+---Writes amounts by ability, sorted by registry index
+---@param encoder BitEncoder
+---@param amounts table<number, ResourceAmount>
+---@param registry EncounterRegistry
+local function writeResourceAmounts(encoder, amounts, registry)
+    local entries = sortedAbilityEntries(registry, amounts)
+    local count = writeVarCount(encoder, #entries)
+    local prevIndex = 0
+    for i = 1, count do
+        local entry = entries[i]
+        encoder:writeVarUInt(entry.index - prevIndex - 1)
+        prevIndex = entry.index
+        encoder:writeVarUInt(entry.value.total)
+        encoder:writeVarUInt(entry.value.count)
+    end
+end
+
+---@param decoder BitDecoder
+---@param registry RegistryArrays
+---@return table<number, ResourceAmount>
+local function readResourceAmounts(decoder, registry)
+    local amounts = {}
+    local count = decoder:readVarUInt()
+    if count > MAX_MAP_COUNT then count = MAX_MAP_COUNT end
+    local prevIndex = 0
+    for _ = 1, count do
+        local abilityId
+        abilityId, prevIndex = readDeltaAbilityRef(decoder, registry, prevIndex)
+        amounts[abilityId] = { total = decoder:readVarUInt(), count = decoder:readVarUInt() }
+    end
+    return amounts
+end
+
+---@param encoder BitEncoder
+---@param pool ResourcePoolData
+---@param registry EncounterRegistry
+local function writeResourcePool(encoder, pool, registry)
+    encoder:writeVarUInt(pool.max)
+    writeZigZag(encoder, pool.change)
+    encoder:writeVarUInt(pool.wasted)
+    encoder:writeVarUInt(pool.recovered)
+    encoder:writeVarUInt(pool.activeMs)
+    encoder:writeVarUInt(pool.fullMs)
+    encoder:writeVarUInt(pool.dryMs)
+    encoder:writeVarUInt(pool.dryCount)
+    if pool.dryCount > 0 then
+        encoder:writeVarUInt(pool.firstDryMs or 0)
+    end
+    encoder:writeVarUInt(pool.biggestCost)
+    writeResourceAmounts(encoder, pool.gains, registry)
+    writeResourceAmounts(encoder, pool.spending, registry)
+end
+
+---@param decoder BitDecoder
+---@param registry RegistryArrays
+---@return ResourcePoolData
+local function readResourcePool(decoder, registry)
+    ---@type ResourcePoolData
+    local pool = {
+        max = decoder:readVarUInt(),
+        change = readZigZag(decoder),
+        wasted = decoder:readVarUInt(),
+        recovered = decoder:readVarUInt(),
+        activeMs = decoder:readVarUInt(),
+        fullMs = decoder:readVarUInt(),
+        dryMs = decoder:readVarUInt(),
+        dryCount = decoder:readVarUInt(),
+        biggestCost = 0,
+        gains = {},
+        spending = {},
+    }
+    if pool.dryCount > 0 then
+        pool.firstDryMs = decoder:readVarUInt()
+    end
+    pool.biggestCost = decoder:readVarUInt()
+    pool.gains = readResourceAmounts(decoder, registry)
+    pool.spending = readResourceAmounts(decoder, registry)
+    return pool
+end
+
+---Writes ResourcesData: both bars, then a byte that says whether Fury follows
+---@param encoder BitEncoder
+---@param resources ResourcesData
+---@param registry EncounterRegistry
+local function writeResources(encoder, resources, registry)
+    writeResourcePool(encoder, resources.magicka, registry)
+    writeResourcePool(encoder, resources.stamina, registry)
+    local fury = resources.fury
+    encoder:writeUInt(fury and 1 or 0, 8)
+    if fury then
+        encoder:writeVarUInt(fury.max)
+        encoder:writeVarUInt(fury.gained)
+        encoder:writeVarUInt(fury.fullMs)
+        encoder:writeVarUInt(fury.rampages)
+        writeResourceAmounts(encoder, fury.gains, registry)
+    end
+end
+
+---@param decoder BitDecoder
+---@param registry RegistryArrays
+---@return ResourcesData
+local function readResources(decoder, registry)
+    ---@type ResourcesData
+    local resources = {
+        magicka = readResourcePool(decoder, registry),
+        stamina = readResourcePool(decoder, registry),
+    }
+    if decoder:readUInt(8) == 1 then
+        resources.fury = {
+            max = decoder:readVarUInt(),
+            gained = decoder:readVarUInt(),
+            fullMs = decoder:readVarUInt(),
+            rampages = decoder:readVarUInt(),
+            gains = readResourceAmounts(decoder, registry),
+        }
+    end
+    return resources
 end
 
 ---Writes a sparse id -> count map with raw ability ids, sorted
@@ -3297,6 +3418,7 @@ local function encodeEncounterImpl(encounter, setupPooled, registry, wireDuratio
             -- per-encounter framing (network/export.lua), outside this blob
             [SECTION.INFINITE_ARCHIVE] = encounter.infiniteArchive ~= nil and wireDurationMs == nil,
             [SECTION.GROUP_MEMBERS] = #(encounter.groupMembers or {}) > 0 and wireDurationMs == nil,
+            [SECTION.RESOURCES] = encounter.resources ~= nil,
         }
 
         local mask = 0
@@ -3434,6 +3556,10 @@ local function encodeEncounterImpl(encounter, setupPooled, registry, wireDuratio
         end
         if present[SECTION.GROUP_MEMBERS] then
             writeGroupMembers(encoder, encounter.groupMembers, registry)
+            encoder:alignToByte()
+        end
+        if present[SECTION.RESOURCES] then
+            writeResources(encoder, encounter.resources, registry)
             encoder:alignToByte()
         end
         flushProgress(progress)
@@ -3699,6 +3825,10 @@ function binaryStorage.decodeEncounterAsync(binaryEncounter, registry)
             end
             if hasSection(mask, SECTION.GROUP_MEMBERS) then
                 result.groupMembers = readGroupMembers(decoder, registry)
+                alignSection()
+            end
+            if hasSection(mask, SECTION.RESOURCES) then
+                result.resources = readResources(decoder, registry)
                 alignSection()
             end
         end

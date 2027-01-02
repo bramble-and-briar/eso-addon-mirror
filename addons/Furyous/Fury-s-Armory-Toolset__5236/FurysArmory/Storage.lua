@@ -6,7 +6,7 @@
 local A = FurysArmory
 local EVENTS = A.name .. "Storage"
 local G = LibFury.Gear
-local MOVE_MS = 200   -- for the wait estimate only: each move waits for the game's answer
+local MOVE_MS = 60    -- for the wait estimate only: several pieces are on their way at once
 -- The bank and chest code lives once, in LibFury (LibFury.Gear): telling copies apart, the open bank
 -- bags, what each storage chest held, where each piece is, the moves, the banker.
 local function Clean(text) return zo_strformat("<<1>>", text or "") end
@@ -246,7 +246,7 @@ function A.SummonBanker()
 end
 
 -- The bank or a chest was opened: finish the gear of the variation you are on
-local function BankOpened()
+local function BankOpened(early)
     if not A.StorageOn() or A.IsLoading() or IsUnitInCombat("player") or not IsBankOpen() then return end
     local c = A.Char()
     local pending = c.pending
@@ -260,10 +260,13 @@ local function BankOpened()
         if not var or c.current ~= pending.id then return end
         target = A.VarSnap(var)
     end
-    local out = 0
+    local out, unseen = 0, 0
     for _, p in ipairs(A.GearPlan(target)) do
         if p.src == "open" then out = out + 1 end
+        if p.near or (p.src ~= "open" and p.src ~= "worn" and p.src ~= "bag") then unseen = unseen + 1 end
     end
+    -- the first look only goes on when every piece can be seen already
+    if early and (out == 0 or unseen > 0) then return end
     local back = A.Storage().putBack and #A.BackMoves(pending.back, target, pending.id) or 0
     if out + back == 0 then return end
     -- Asks first, because the load can be days old by now. An open checklist already asked you to
@@ -272,6 +275,7 @@ local function BankOpened()
         A.LoadGear(pending.id)
         return
     end
+    if early then return end
     local name = pending.name or A.Var(pending.id).name
     local function Count(n) return n == 1 and (GetString(SI_FURYSARMORY_N1_PIECE))
         or (zo_strformat(GetString(SI_FURYSARMORY_PIECES_5), tostring(n))) end
@@ -298,6 +302,7 @@ end
 
 local function OnOpenBank(_, bankBag)
     if bankBag ~= BAG_BANK and not IsHouseBankBag(bankBag) then return end
+    zo_callLater(function() BankOpened(true) end, 100)
     -- a moment later, so the game has the bank's items ready
     zo_callLater(function()
         A.RememberOpenChest()   -- LibFury reads it too; this one makes sure it is read before the plan below

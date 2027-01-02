@@ -93,10 +93,8 @@ function A.read()
     return g
 end
 
-function A.classify(e)
-    local override=A.db.tags[e.id]
+function A.autoCategory(e)
     local known=A.catalog[e.id] or (A.online or {})[e.id]
-    if override then return override,T("手动分类","Custom category") end
     if known and known.group~="unknown" then
         if A.lang=="en" then
             return known.group,(A.reasonEnglish or {})[known.reason] or A.groups[known.group] or "Catalog match"
@@ -104,6 +102,14 @@ function A.classify(e)
         return known.group,known.reason
     end
     return "unknown",T("待你确认用途","Needs a category")
+end
+
+function A.classify(e)
+    local override=A.db.tags[e.id]
+    if not override then return A.autoCategory(e) end
+    local group,why=A.autoCategory(e)
+    if group=="unknown" then why=T("手动分类","Custom category") end
+    return override,why
 end
 
 function A.newProfile(g,scene,name)
@@ -410,7 +416,7 @@ function A.plan(g,p,restore,scope)
         if target(e) then
             local suggested=p.enables and p.enables[e.id]
             need(e,nil,false,e.on and not (p.current and p.states[e.id]) and not suggested)
-            if suggested then r.why[e.id]=T("已选开启建议","Selected suggestion") end
+            if suggested and A.classify(e)==p.scene then r.why[e.id]=T("已选开启建议","Selected suggestion") end
         end
     end
     r.candidate=candidates(g,want,manual)
@@ -540,8 +546,14 @@ function A.edit(p,e,on,suggestion,confirmed)
 end
 
 function A.resetTag(e,group)
+    if not e or e.lib or e.id==A.key or (group~=nil and (not A.groups[group] or group=="original")) then return false end
+    local before=A.classify(e)
     A.db.tags[e.id]=group
+    if A.classify(e)==before then return false end
+    -- A disable choice is already in states. Accepted enables are dependency
+    -- roots, so retain them even when this item leaves the suggestion list.
     for _,p in ipairs(A.db.profiles) do p.picks[e.id]=nil end
+    return true
 end
 
 local function same(g,a,b)

@@ -1,9 +1,9 @@
 -- LibFurnitureCatalogue - Furniture Catalogue database library, startup file
 
-local MAJOR, MINOR = "LibFurnitureCatalogue", 1005000 -- AUTOREPLACED with AddOnVersion
+local MAJOR, MINOR = "LibFurnitureCatalogue", 1006000 -- AUTOREPLACED with AddOnVersion
 
 -- set up key maps for "id -> SI_" (used in locale files)
-local lib = _G[MAJOR] or {}
+local lib = rawget(_G, MAJOR) or {}
 _G[MAJOR] = lib
 lib.Internal = lib.Internal or {}
 lib.Internal.StringKeys = lib.Internal.StringKeys or {}
@@ -23,7 +23,6 @@ end
 
 lib.version = MINOR
 lib.name = MAJOR
-_G[MAJOR] = lib
 
 lib.API = lib.API or {} -- public API for DB queries and stuff
 lib.Internal = lib.Internal or {} -- internal use only
@@ -68,8 +67,9 @@ lifecycle.notifying = lifecycle.notifying == true
 lib.Internal.DBReady = lifecycle.current == lifecycle.State.READY
 
 -- Legacy alias, same table
-FurC = FurC or {}
-FurC.DB = lib.Internal.DB
+local FC = rawget(_G, "FurC") or {}
+_G.FurC = FC
+FC.DB = lib.Internal.DB
 
 -- Optional LibDebugLogger
 local noop = function() end
@@ -80,8 +80,17 @@ local fallbackLogger = setmetatable({}, {
 })
 local logger
 function lib.Internal.GetLogger()
-  if not logger and LibDebugLogger then
-    logger = LibDebugLogger(MAJOR)
+  if not logger then
+    local factory = rawget(_G, "LibDebugLogger")
+    if factory then
+      logger = factory(MAJOR)
+    end
   end
   return logger or fallbackLogger
+end
+
+-- trust LibDebugLogger to handle errors
+function lib.Internal.Log(method, ...)
+  local target = lib.Internal.GetLogger()
+  target[method](target, ...)
 end

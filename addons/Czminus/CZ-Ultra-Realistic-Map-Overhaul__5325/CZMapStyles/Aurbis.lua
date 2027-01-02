@@ -22,12 +22,56 @@ function C.applyBackground()
     C.background:SetTextureCoords(u,u+CROP,v,v+CROP)
     C.backgroundFile=file
 end
+-- The original globe and realm art stay exactly as shipped. The approved
+-- neutral surface uses four aligned 2048 DDS tiles, and the former original
+-- shadow is a *separate* four-tile layer. The original foreground underneath
+-- is only visible outside the opaque correction (rim and seven realms)
+-- or at the exact Original-light endpoint.
 function C.applyForeground()
     if not C.foreground then return end
     local file=A.terrainVariant().globe
-    if C.foregroundFile==file then return end
-    C.foreground:SetTexture(ROOT..file)
-    C.foregroundFile=file
+    if C.foregroundFile~=file then
+        C.foreground:SetTexture(ROOT..file);C.foregroundFile=file
+    end
+    if C.surfaceParts and C.surfaceFile~=file then
+        local stem=file:gsub("%.dds$","")
+        for i=1,4 do
+            C.surfaceParts[i]:SetTexture(ROOT..stem.."_surface_"..(i-1)..".dds")
+            C.originalShadeParts[i]:SetTexture(ROOT..stem.."_originalshade_"..(i-1)..".dds")
+        end
+        C.surfaceFile=file
+    end
+end
+function C.layoutSurface()
+    if not C.surfaceParts or not C.root then return end
+    local w,h=C.root:GetWidth(),C.root:GetHeight()
+    if w<=1 or h<=1 or (w==C.surfaceWidth and h==C.surfaceHeight) then return end
+    C.surfaceWidth,C.surfaceHeight=w,h
+    for i=1,4 do
+        local x=(.21875+((i-1)%2)*.28125)*w
+        local y=(.21875+math.floor((i-1)/2)*.28125)*h
+        for _,v in ipairs({C.surfaceParts[i],C.originalShadeParts[i]}) do
+            v:SetAnchor(TOPLEFT,C.root,TOPLEFT,x,y)
+            v:SetDimensions(w*.28125,h*.28125)
+        end
+    end
+end
+function C.setNeutralMix(mix)
+    if not C.surfaceParts then return end
+    mix=math.max(0,math.min(1,mix or 0))
+    if C.neutralMix==mix then return end
+    C.neutralMix=mix
+    -- Keep the same neutral surface constant for all dynamic phases.
+    -- Fade only the independently reconstructed original-light mask;
+    -- at zero use the untouched source instead of a lossy reconstruction.
+    local visible=mix>.0005
+    local shadeAlpha=1-mix
+    for i=1,4 do
+        local b,s=C.surfaceParts[i],C.originalShadeParts[i]
+        b:SetHidden(not visible)
+        s:SetHidden(not visible or shadeAlpha<=.0005)
+        if visible then s:SetAlpha(shadeAlpha) end
+    end
 end
 local function clamp(v) return math.max(0,math.min(1,v)) end
 local function smooth(v) v=clamp(v);return v*v*(3-2*v) end
@@ -235,6 +279,7 @@ end
 local function render(t)
     C.ticks=(C.ticks or 0)+1;C.lastTick=t
     if not A.aurbisActive or A.mapKind()~="aurbis" then C.hide();return end
+    C.layoutSurface()
     if A.saved.fx then
         if A.saved.stars then moveBackground(t)
         else C.starTick=nil;if not C.scrollU then moveBackground(t) end end
@@ -251,6 +296,7 @@ function C.refresh()
     if not A.aurbisActive or A.mapKind()~="aurbis" then C.hide();return end
     C.applyBackground()
     C.applyForeground()
+    C.layoutSurface()
     if not C.running then
         C.running=true
         C.nextAt=nil;C.lastHoverTick=nil;C.lastHoverPoll=nil
@@ -258,6 +304,25 @@ function C.refresh()
         tick()
         EVENT_MANAGER:RegisterForUpdate(UPDATE,16,tick)
     end
+end
+function C.prepareSurface()
+    if C.surfaceParts or not C.foreground or not C.root then return end
+    local root=C.root
+    local tier,drawLayer,level=C.foreground:GetDrawTier(),C.foreground:GetDrawLayer(),C.foreground:GetDrawLevel()
+    local stem=C.foregroundFile:gsub("%.dds$","")
+    C.surfaceParts,C.originalShadeParts={},{}
+    -- Draw all neutral tiles before their corresponding light masks,
+    -- below the existing moving atmosphere and hover controls.
+    for i=1,4 do
+        C.surfaceParts[i]=layer("CZMapStylesAurbisSurface"..i,stem.."_surface_"..(i-1)..".dds",root,tier,drawLayer,level)
+        C.surfaceParts[i]:SetHidden(true)
+    end
+    for i=1,4 do
+        C.originalShadeParts[i]=layer("CZMapStylesAurbisOrigShade"..i,stem.."_originalshade_"..(i-1)..".dds",root,tier,drawLayer,level)
+        C.originalShadeParts[i]:SetAlpha(0);C.originalShadeParts[i]:SetHidden(true)
+    end
+    C.surfaceFile=C.foregroundFile;C.neutralMix=0
+    C.layoutSurface()
 end
 function C.show(parent,tile,style)
     local tier,drawLayer,level=tile:GetDrawTier(),tile:GetDrawLayer(),tile:GetDrawLevel()+1
@@ -279,14 +344,14 @@ function C.show(parent,tile,style)
         C.foreground:SetAnchorFill(root)
         C.clouds={}
         for i=1,2 do
-            C.clouds[i]=layer("CZMapStylesAurbisCloud"..i,"fx/globe_cloud_atlas.dds",root,tier,drawLayer,level)
+            C.clouds[i]=layer("CZMapStylesAurbisCloud"..i,"fx/globe_cloud_atlas.dds",root,tier,drawLayer,level+1)
             C.clouds[i]:SetHidden(true);C.clouds[i].czCloudHidden=true
         end
         C.hovers={}
         C.hovers[1]=layer("CZMapStylesAurbisHoverTamriel","fx/hover_tamriel.dds",root,tier,drawLayer,level)
         C.hovers[1]:SetAnchorFill(root)
         for i=1,7 do C.hovers[i+1]=layer("CZMapStylesAurbisHover"..i,"fx/hover_"..(i-1)..".dds",root,tier,drawLayer,level) end
-        for _,c in ipairs(C.hovers) do c:SetAlpha(0);c:SetHidden(true);c.czHoverAlpha=0;c.czHoverHidden=true end
+        for _,c in ipairs(C.hovers) do c:SetDrawLevel(level+2);c:SetAlpha(0);c:SetHidden(true);c.czHoverAlpha=0;c.czHoverHidden=true end
         C.nativeBlob=parent:GetNamedChild("MouseoverBlob")
         seed=((math.abs(GetTimeStamp())+math.abs(GetFrameTimeMilliseconds())*31)%2147483646)+1
     end

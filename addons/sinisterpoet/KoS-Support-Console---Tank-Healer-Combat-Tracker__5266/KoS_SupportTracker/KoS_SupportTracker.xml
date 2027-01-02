@@ -184,7 +184,7 @@
                     <Dimensions x="250" y="24" />
                 </Label>
 
-                <Button name="$(parent)_GradeBtn" mouseEnabled="true">
+                <Button name="$(parent)_GradeBtn" mouseEnabled="true" level="6">
                     <Anchor point="RIGHT" relativeTo="$(parent)_ScaleBtn" relativePoint="LEFT" offsetX="-6" offsetY="0" />
                     <Dimensions x="86" y="24" />
                 </Button>
@@ -555,14 +555,14 @@
                             <Dimensions y="132" />
                         </Backdrop>
 
-                        <Label name="$(parent)_Chart1Hdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|c5BB988EFFECTIVE HPS|r  |cA8A49B&amp; OVERHEAL TIMELINE|r">
+                        <Label name="$(parent)_Chart1Hdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|c5BB988HEALING YOU DID|r  |cA8A49B(Green=Real, Gray=Extra)|r">
                             <Anchor point="TOPLEFT" relativeTo="$(parent)_Chart1BG" relativePoint="TOPLEFT" offsetX="12" offsetY="6" />
-                            <Dimensions x="390" y="20" />
+                            <Dimensions x="420" y="20" />
                         </Label>
 
                         <Label name="$(parent)_Chart1Stats" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
                             <Anchor point="TOPRIGHT" relativeTo="$(parent)_Chart1BG" relativePoint="TOPRIGHT" offsetX="-12" offsetY="7" />
-                            <Dimensions x="510" y="18" />
+                            <Dimensions x="480" y="18" />
                         </Label>
 
                         <Control name="$(parent)_Chart1Plot">
@@ -582,9 +582,9 @@
                             <Dimensions y="132" />
                         </Backdrop>
 
-                        <Label name="$(parent)_Chart2Hdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cC90D0EINCOMING DAMAGE|r  |cA8A49B&amp; MITIGATION TIMELINE|r">
+                        <Label name="$(parent)_Chart2Hdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cC90D0EDAMAGE YOU TOOK|r  |cA8A49B(Gold=Blocked, Red=Health)|r">
                             <Anchor point="TOPLEFT" relativeTo="$(parent)_Chart2BG" relativePoint="TOPLEFT" offsetX="12" offsetY="6" />
-                            <Dimensions x="460" y="20" />
+                            <Dimensions x="480" y="20" />
                         </Label>
 
                         <Label name="$(parent)_Chart2Stats" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
@@ -609,9 +609,9 @@
                             <Dimensions y="132" />
                         </Backdrop>
 
-                        <Label name="$(parent)_Chart3Hdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cE0B229BUFF / DEBUFF COVERAGE|r  |cA8A49B&amp; BURST MARKERS|r">
+                        <Label name="$(parent)_Chart3Hdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cE0B229BUFFS &amp; BOSS DEBUFFS|r  |cA8A49B(Gold=Buffs, Red=Debuffs)|r">
                             <Anchor point="TOPLEFT" relativeTo="$(parent)_Chart3BG" relativePoint="TOPLEFT" offsetX="12" offsetY="6" />
-                            <Dimensions x="460" y="20" />
+                            <Dimensions x="480" y="20" />
                         </Label>
 
                         <Label name="$(parent)_Chart3Stats" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
@@ -624,7 +624,7 @@
                             <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)_Chart3BG" relativePoint="BOTTOMRIGHT" offsetX="-12" offsetY="-18" />
                         </Control>
 
-                        <Label name="$(parent)_Chart3Legend" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cE0B229Gold Bar:|r Buff Coverage   |cC90D0ECrimson Bar:|r Boss Debuff Coverage   |cEAE4D8Tall Gold Tick:|r Ult/Horn Cast   |cC90D0ERed Tick:|r Death   |cA8A49BHover any bar for exact second details|r">
+                        <Label name="$(parent)_Chart3Legend" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cEAE4D8Lines:|r   |cE0B229Gold = You Used Ult|r   |cA8A49B/|r   |cFFF0B8White = You Died|r   |cA8A49B/|r   |cC90D0ERed = Teammate Died|r   |cA8A49B(Hover any bar for info)|r">
                             <Anchor point="BOTTOMLEFT" relativeTo="$(parent)_Chart3BG" relativePoint="BOTTOMLEFT" offsetX="12" offsetY="-2" />
                             <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)_Chart3BG" relativePoint="BOTTOMRIGHT" offsetX="-12" offsetY="-2" />
                             <Dimensions y="14" />
@@ -709,7 +709,7 @@
                     <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-8" offsetY="8" />
                 </Button>
 
-                <Label name="$(parent)_Hint" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cA8A49BLeft-click to inspect a fight  -  Right-click to pin as Compare Baseline  -  Esc to close|r">
+                <Label name="$(parent)_Hint" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cA8A49BClick: inspect  -  Right-click: Compare  -  Middle/Shift+Right-click: Pin [P]  -  Esc: close|r">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="14" offsetY="34" />
                     <Dimensions x="632" y="18" />
                 </Label>
@@ -797,9 +797,22 @@
                     </Controls>
                 </Button>
 
+                <Button name="$(parent)_ClearTrashBtn" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)_BossOnlyBtn" relativePoint="RIGHT" offsetX="8" offsetY="0" />
+                    <Dimensions x="98" y="24" />
+                    <Controls>
+                        <Backdrop name="$(parent)_BG">
+                            <AnchorFill />
+                        </Backdrop>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER" text="|cC90D0EClear Trash|r">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
                 <Label name="$(parent)_PageLabel" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
                     <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-14" offsetY="-12" />
-                    <Dimensions x="200" y="20" />
+                    <Dimensions x="170" y="20" />
                 </Label>
             </Controls>
         </TopLevelControl>
@@ -848,7 +861,7 @@
 
                 <Button name="$(parent)_SelectAllBtn" mouseEnabled="true">
                     <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" offsetX="14" offsetY="-12" />
-                    <Dimensions x="110" y="24" />
+                    <Dimensions x="104" y="24" />
                     <Controls>
                         <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER" text="|cE0B229Select All|r">
                             <AnchorFill />
@@ -856,9 +869,19 @@
                     </Controls>
                 </Button>
 
+                <Button name="$(parent)_NightBossesBtn" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)_SelectAllBtn" relativePoint="RIGHT" offsetX="8" offsetY="0" />
+                    <Dimensions x="116" y="24" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER" text="|c5BB988Night Bosses|r">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
                 <Label name="$(parent)_Hint" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="CENTER" text="|cCCCCCCAuto-selected: press Ctrl+C, then paste into Discord.|r">
                     <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-14" offsetY="-14" />
-                    <Dimensions x="520" y="20" />
+                    <Dimensions x="410" y="20" />
                 </Label>
             </Controls>
         </TopLevelControl>

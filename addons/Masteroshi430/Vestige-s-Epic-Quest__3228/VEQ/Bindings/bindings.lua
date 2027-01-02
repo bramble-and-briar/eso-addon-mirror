@@ -1,6 +1,4 @@
 ZO_CreateStringId("SI_BINDING_NAME_VEQ_TOOGLE_HIDDEN", "Show/Hide VEQ")
-ZO_CreateStringId("SI_BINDING_NAME_VEQ_TOGGLE_LOCK", "Toggle Tracker Lock On/Off")
-ZO_CreateStringId("SI_BINDING_NAME_VEQ_RESET_POS", "Reset Tracker Position")
 ZO_CreateStringId("SI_BINDING_NAME_VEQ_TOGGLE_ZONES", "Toggle Zones On/Off")
 ZO_CreateStringId("SI_BINDING_NAME_VEQ_TOGGLE_HYBRID", "Toggle Category/Zones View")
 ZO_CreateStringId("SI_BINDING_NAME_VEQ_TOGGLE_AUTO_HIDE_ZONES", "Toggle Auto Hide Zones")

@@ -1,0 +1,10 @@
+## Title: Hide Enemy Rank
+## Description: Hides the PvP battle pass (Veterancy) rank on enemy players, with optional CP and class.
+## Author: You
+## Version: 1.1
+## AddOnVersion: 2
+## APIVersion: 101050 101051
+## SavedVariables: HideEnemyRankSV
+## OptionalDependsOn: LibHarvensAddonSettings
+
+HideEnemyRank.lua

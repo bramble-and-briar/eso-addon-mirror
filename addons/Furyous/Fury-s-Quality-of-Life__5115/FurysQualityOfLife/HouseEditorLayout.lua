@@ -4,7 +4,7 @@
 local QOL = FurysQualityOfLife
 local HE = QOL.HE
 local U = HE.UI
-local G = GetString
+local Text = GetString
 local S = QOL.SV
 local Btn, Choice, Label, Num, Row, YesNo = U.Btn, U.Choice, U.Label, U.Num, U.Row, U.YesNo
 local Done, Start, Status = U.Done, U.Start, U.Status
@@ -69,25 +69,25 @@ local function Opt()
 end
 
 local function ShapeChoices()
-    return { { id = "square", label = G(SI_FURYSQUALITYOFLIFE_HE_SQUARE) },
-        { id = "rectangle", label = G(SI_FURYSQUALITYOFLIFE_HE_RECTANGLE) },
-        { id = "round", label = G(SI_FURYSQUALITYOFLIFE_HE_ROUND) }, { id = "octagon", label = G(SI_FURYSQUALITYOFLIFE_HE_OCTAGON) } }
+    return { { id = "square", label = Text(SI_FURYSQUALITYOFLIFE_HE_SQUARE) },
+        { id = "rectangle", label = Text(SI_FURYSQUALITYOFLIFE_HE_RECTANGLE) },
+        { id = "round", label = Text(SI_FURYSQUALITYOFLIFE_HE_ROUND) }, { id = "octagon", label = Text(SI_FURYSQUALITYOFLIFE_HE_OCTAGON) } }
 end
 
 local function OrderChoices()
-    return { { id = "picked", label = G(SI_FURYSQUALITYOFLIFE_HE_ORDER_PICKED) },
-        { id = "az", label = G(SI_FURYSQUALITYOFLIFE_HE_ORDER_AZ) },
-        { id = "shuffle", label = G(SI_FURYSQUALITYOFLIFE_HE_ORDER_SHUFFLE) } }
+    return { { id = "picked", label = Text(SI_FURYSQUALITYOFLIFE_HE_ORDER_PICKED) },
+        { id = "az", label = Text(SI_FURYSQUALITYOFLIFE_HE_ORDER_AZ) },
+        { id = "shuffle", label = Text(SI_FURYSQUALITYOFLIFE_HE_ORDER_SHUFFLE) } }
 end
 
 local function PlaceChoices()
-    return { { id = "front", label = G(SI_FURYSQUALITYOFLIFE_HE_PLACE_FRONT) },
-        { id = "here", label = G(SI_FURYSQUALITYOFLIFE_HE_PLACE_HERE) } }
+    return { { id = "front", label = Text(SI_FURYSQUALITYOFLIFE_HE_PLACE_FRONT) },
+        { id = "here", label = Text(SI_FURYSQUALITYOFLIFE_HE_PLACE_HERE) } }
 end
 
 local function UseChoices()
-    return { { id = "group", label = G(SI_FURYSQUALITYOFLIFE_HE_USE_GROUP) },
-        { id = "bags", label = G(SI_FURYSQUALITYOFLIFE_HE_USE_BAGS) } }
+    return { { id = "group", label = Text(SI_FURYSQUALITYOFLIFE_HE_USE_GROUP) },
+        { id = "bags", label = Text(SI_FURYSQUALITYOFLIFE_HE_USE_BAGS) } }
 end
 
 -- What will happen, in words
@@ -100,9 +100,9 @@ local function BagPick()
 end
 
 local function GroupSays(o)
-    local text = " " .. G(o.place == "here" and SI_FURYSQUALITYOFLIFE_HE_S_HERE or SI_FURYSQUALITYOFLIFE_HE_S_FRONT)
-    if o.order == "az" then return text .. " " .. G(SI_FURYSQUALITYOFLIFE_HE_S_AZ) end
-    if o.order == "shuffle" then return text .. " " .. G(SI_FURYSQUALITYOFLIFE_HE_S_SHUFFLE) end
+    local text = " " .. Text(o.place == "here" and SI_FURYSQUALITYOFLIFE_HE_S_HERE or SI_FURYSQUALITYOFLIFE_HE_S_FRONT)
+    if o.order == "az" then return text .. " " .. Text(SI_FURYSQUALITYOFLIFE_HE_S_AZ) end
+    if o.order == "shuffle" then return text .. " " .. Text(SI_FURYSQUALITYOFLIFE_HE_S_SHUFFLE) end
     return text
 end
 
@@ -113,14 +113,14 @@ local function Sentence()
     if bags then
         local kind
         kind, n = BagPick()
-        if not kind then return QOL.Theme.WARN:Colorize(G(SI_FURYSQUALITYOFLIFE_HE_NO_KIND)) end
+        if not kind then return QOL.Theme.WARN:Colorize(Text(SI_FURYSQUALITYOFLIFE_HE_NO_KIND)) end
     end
-    if n == 0 then return QOL.Theme.WARN:Colorize(G(SI_FURYSQUALITYOFLIFE_HE_NO_GROUP)) end
-    local text = zo_strformat(G(PATTERN_SAYS[o.pattern]), n) .. (bags and " " .. G(SI_FURYSQUALITYOFLIFE_HE_S_BAGS) or GroupSays(o))
-    text = text .. " " .. G(SI_FURYSQUALITYOFLIFE_HE_S_BACKUP)
+    if n == 0 then return QOL.Theme.WARN:Colorize(Text(SI_FURYSQUALITYOFLIFE_HE_NO_GROUP)) end
+    local text = zo_strformat(Text(PATTERN_SAYS[o.pattern]), n) .. (bags and " " .. Text(SI_FURYSQUALITYOFLIFE_HE_S_BAGS) or GroupSays(o))
+    text = text .. " " .. Text(SI_FURYSQUALITYOFLIFE_HE_S_BACKUP)
     local fewest = HE.FEWEST[o.pattern]
     if fewest and n < fewest then
-        text = text .. "\n" .. QOL.Theme.WARN:Colorize(zo_strformat(G(SI_FURYSQUALITYOFLIFE_HE_FEW), fewest))
+        text = text .. "\n" .. QOL.Theme.WARN:Colorize(zo_strformat(Text(SI_FURYSQUALITYOFLIFE_HE_FEW), fewest))
     end
     return text
 end
@@ -131,15 +131,15 @@ end
 local function LayoutPlan()
     local o = Opt()
     if o.use ~= "bags" then
-        if #HE.group == 0 then return nil, G(SI_FURYSQUALITYOFLIFE_HE_NO_GROUP) end
+        if #HE.group == 0 then return nil, Text(SI_FURYSQUALITYOFLIFE_HE_NO_GROUP) end
         return HE.LayoutMoves(o.pattern, o)
     end
     local kind, count = BagPick()
-    if not kind then return nil, G(SI_FURYSQUALITYOFLIFE_HE_NO_KIND) end
+    if not kind then return nil, Text(SI_FURYSQUALITYOFLIFE_HE_NO_KIND) end
     local bag, slot = HE.FindInBags(kind.itemId)   -- where one is now (the list may be older)
-    if not bag then return nil, G(SI_FURYSQUALITYOFLIFE_HE_NO_KIND) end
+    if not bag then return nil, Text(SI_FURYSQUALITYOFLIFE_HE_NO_KIND) end
     local size = HE.SizeInBag(bag, slot)
-    if not size then return nil, G(SI_FURYSQUALITYOFLIFE_HE_SIZE_UNKNOWN), true end
+    if not size then return nil, Text(SI_FURYSQUALITYOFLIFE_HE_SIZE_UNKNOWN), true end
     return HE.LayoutBagMoves(o.pattern, o, kind.itemId, count, size)
 end
 
@@ -148,7 +148,7 @@ local function ShowPreview()
     previewed = moves
     HE.Marks.Preview(moves)
     if moves then
-        Status(G(SI_FURYSQUALITYOFLIFE_HE_PREVIEW_ON))
+        Status(Text(SI_FURYSQUALITYOFLIFE_HE_PREVIEW_ON))
     else
         Status(why)
     end
@@ -216,7 +216,8 @@ local function KindChoices(tab)
     local choices = {}
     for _, kind in ipairs(tab.kinds) do
         if #choices < MOST_KINDS and (find == "" or zo_plainstrfind(zo_strlower(kind.name), find)) then
-            choices[#choices + 1] = { id = kind.itemId, label = zo_strformat(G(SI_FURYSQUALITYOFLIFE_HE_KIND_LINE), kind.name, kind.count) }
+            choices[#choices + 1] = { id = kind.itemId,
+                label = zo_strformat(Text(SI_FURYSQUALITYOFLIFE_HE_KIND_LINE), kind.name, kind.count) }
         end
     end
     return choices
@@ -230,30 +231,30 @@ local function FillKinds(rescan)
     end
     local choices = KindChoices(tab)
     if #choices == 0 then
-        choices[1] = { id = 0, label = G(SI_FURYSQUALITYOFLIFE_HE_NO_KINDS) }
+        choices[1] = { id = 0, label = Text(SI_FURYSQUALITYOFLIFE_HE_NO_KINDS) }
         tab.bagItem = nil
     elseif Choice(choices, tab.bagItem).id ~= tab.bagItem then
         tab.bagItem = choices[1].id
     end
-    QOL.Theme.SetDrop(tab.drops.kind, { choices = choices, value = tab.bagItem or 0, tip = G(SI_FURYSQUALITYOFLIFE_HE_KIND_TIP),
+    QOL.Theme.SetDrop(tab.drops.kind, { choices = choices, value = tab.bagItem or 0, tip = Text(SI_FURYSQUALITYOFLIFE_HE_KIND_TIP),
         onPick = function(v) tab.bagItem = v; FillLayout() end })
 end
 
 local function FillPatterns(tab, o)
-    tab.chosen:SetText(zo_strformat(G(SI_FURYSQUALITYOFLIFE_HE_CHOSEN), G(PATTERN_NAMES[o.pattern])))
-    local more = { { id = "", label = G(SI_FURYSQUALITYOFLIFE_HE_MORE) } }
-    for _, kind in ipairs(HE.MORE) do more[#more + 1] = { id = kind, label = G(PATTERN_NAMES[kind]) } end
-    QOL.Theme.SetDrop(tab.more, { choices = more, value = Choice(more, o.pattern).id, tip = G(SI_FURYSQUALITYOFLIFE_HE_MORE_TIP),
+    tab.chosen:SetText(zo_strformat(Text(SI_FURYSQUALITYOFLIFE_HE_CHOSEN), Text(PATTERN_NAMES[o.pattern])))
+    local more = { { id = "", label = Text(SI_FURYSQUALITYOFLIFE_HE_MORE) } }
+    for _, kind in ipairs(HE.MORE) do more[#more + 1] = { id = kind, label = Text(PATTERN_NAMES[kind]) } end
+    QOL.Theme.SetDrop(tab.more, { choices = more, value = Choice(more, o.pattern).id, tip = Text(SI_FURYSQUALITYOFLIFE_HE_MORE_TIP),
         onPick = function(v) if v ~= "" then o.pattern = v; FillLayout() end end })
 end
 
 local function FillOption(tab, o, key, choices, tip)
-    QOL.Theme.SetDrop(tab.drops[key], { choices = choices, value = o[key], tip = G(tip),
+    QOL.Theme.SetDrop(tab.drops[key], { choices = choices, value = o[key], tip = Text(tip),
         onPick = function(v) o[key] = v; FillLayout() end })
 end
 
 local function FillOptions(tab, o, rescan)
-    QOL.Theme.SetDrop(tab.drops.use, { choices = UseChoices(), value = o.use or "group", tip = G(SI_FURYSQUALITYOFLIFE_HE_USE_TIP),
+    QOL.Theme.SetDrop(tab.drops.use, { choices = UseChoices(), value = o.use or "group", tip = Text(SI_FURYSQUALITYOFLIFE_HE_USE_TIP),
         onPick = function(v) o.use = v; FillLayout(true) end })
     if o.use == "bags" then FillKinds(rescan) end
     FillOption(tab, o, "checker", YesNo(), SI_FURYSQUALITYOFLIFE_HE_CHECKER_TIP)
@@ -322,7 +323,7 @@ local function MakePatterns(tab, p)
     tab.patterns = {}
     local row, controls = 0, {}
     for i, kind in ipairs(HE.PATTERNS) do
-        local button = Btn(NAME .. "Pat" .. kind, p, G(PATTERN_NAMES[kind]), G(SI_FURYSQUALITYOFLIFE_HE_PATTERN_TIP),
+        local button = Btn(NAME .. "Pat" .. kind, p, Text(PATTERN_NAMES[kind]), Text(SI_FURYSQUALITYOFLIFE_HE_PATTERN_TIP),
             function() Opt().pattern = kind; FillLayout() end)
         button:SetWidth(PATTERN_W)
         tab.patterns[kind] = button
@@ -339,7 +340,7 @@ local function MakePatterns(tab, p)
 end
 
 local function MakeFind(tab, p)
-    tab.find = Num(NAME .. "OptFind", p, 160, G(SI_FURYSQUALITYOFLIFE_HE_FIND_TIP), function()
+    tab.find = Num(NAME .. "OptFind", p, 160, Text(SI_FURYSQUALITYOFLIFE_HE_FIND_TIP), function()
         if tab.says then FillLayout() end
     end)
     tab.find:SetMaxInputChars(40)
@@ -347,7 +348,7 @@ local function MakeFind(tab, p)
 end
 
 local function MakeCount(tab, p)
-    local box = Num(NAME .. "OptCount", p, 80, G(SI_FURYSQUALITYOFLIFE_HE_COUNT_TIP), function(v)
+    local box = Num(NAME .. "OptCount", p, 80, Text(SI_FURYSQUALITYOFLIFE_HE_COUNT_TIP), function(v)
         if not v then return end
         tab.bagCount = v
         NumberChanged(tab)
@@ -358,7 +359,7 @@ local function MakeCount(tab, p)
 end
 
 local function MakeNumber(tab, p, key)
-    local box = Num(NAME .. "OptN" .. key, p, 80, G(NUMBER_TIPS[key]), function(v)
+    local box = Num(NAME .. "OptN" .. key, p, 80, Text(NUMBER_TIPS[key]), function(v)
         if not v then return end
         Opt()[key] = v
         NumberChanged(tab)
@@ -379,7 +380,7 @@ local function MakeOptions(tab, p)
     local T = QOL.Theme
     tab.pairs, tab.drops = {}, {}
     for _, key in ipairs(OPTIONS) do
-        local label = Label(NAME .. "OptL" .. key, p, T.FONT_BODY, T.SUB, G(OPTION_NAMES[key]))
+        local label = Label(NAME .. "OptL" .. key, p, T.FONT_BODY, T.SUB, Text(OPTION_NAMES[key]))
         tab.pairs[key] = { label = label, control = MakeOptionBox(tab, p, key), wide = WHOLE_LINE[key] }
     end
 end
@@ -390,9 +391,10 @@ function U.makers.layout(tab)
     MakePatterns(tab, p)
     MakeOptions(tab, p)
     tab.says = Label(NAME .. "Says", p, T.FONT_BODY, T.TEXT)
-    local go = Btn(NAME .. "LayOut", p, G(SI_FURYSQUALITYOFLIFE_HE_LAY_OUT), G(SI_FURYSQUALITYOFLIFE_HE_LAY_OUT_TIP), LayOut)
+    local go = Btn(NAME .. "LayOut", p, Text(SI_FURYSQUALITYOFLIFE_HE_LAY_OUT), Text(SI_FURYSQUALITYOFLIFE_HE_LAY_OUT_TIP), LayOut)
     go:SetAnchor(BOTTOMLEFT, p, BOTTOMLEFT, 0, 0)
-    local preview = Btn(NAME .. "Preview", p, G(SI_FURYSQUALITYOFLIFE_HE_PREVIEW), G(SI_FURYSQUALITYOFLIFE_HE_PREVIEW_TIP), TogglePreview)
+    local preview = Btn(NAME .. "Preview", p, Text(SI_FURYSQUALITYOFLIFE_HE_PREVIEW),
+        Text(SI_FURYSQUALITYOFLIFE_HE_PREVIEW_TIP), TogglePreview)
     preview:SetAnchor(LEFT, go, RIGHT, 8, 0)
     tab.Fill = function() FillLayout(U.bagsStale) end
 end

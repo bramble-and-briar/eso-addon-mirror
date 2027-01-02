@@ -1,5 +1,5 @@
 Toffee Addon Profiles · 插件分类
-1.4.2  /  Toffee  /  ESO PC, keyboard and mouse
+1.4.3  /  Toffee  /  ESO PC, keyboard and mouse
 
 Install
 Extract the AddonProfilesCN folder into Documents\Elder Scrolls Online\live\AddOns.
@@ -19,6 +19,14 @@ In Enable, check add-ons to turn on. In Disable, check add-ons to turn off.
 In All Add-ons, a check means enabled. Click a name for details or a category to edit it.
 Click Preview changes, then Apply & Reload when you are out of combat and ready.
 Undo last switch restores the last set of switches after you review it.
+
+1.4.3 · Choose an add-on’s category
+
+In Original, a custom profile or the new add-ons list, click the add-on’s category.
+Choose PvE, PvP, Crafting (including gathering), General or Untagged.
+Your choice applies to all profiles in the selected list (Personal or Shared).
+Filters and suggestions use the new category immediately. Your switches stay as they are.
+To follow the catalog again, restore automatic categorization.
 
 1.4.2 · Switching profiles
 
@@ -89,6 +97,13 @@ Install missing dependencies separately. This add-on does not download or delete
 在「全部插件」里打勾表示启用，点名称查看依赖。点击「预览变更」核对，脱战后「确认并重载」。
 关闭必需库会先列出受影响的项目，确认后一起取消勾选。可选依赖信息不全时会保留可能共用的库。
 目录随版本更新，无需额外程序。LibAddonMenu-2.0 仅作为备用设置入口。
+
+1.4.3 · 自选插件分类
+
+在「原始配置」、自定义配置或「新插件」列表里，点击插件所在行的分类。
+可选 PVE、PVP、采集制造、通用或未分类。选好后会自动保存到当前列表（当前角色或账号共享），
+同一列表里的所有配置共用这个分类。筛选和推荐会立即更新，插件开关保持不变。
+想重新跟随目录时，选择「恢复自动分类」。
 
 1.4.2 · 配置切换
 

@@ -1,0 +1,10 @@
+## Title: Remp Gear Care 0.1.7
+## Author: RempTrommel
+## Version: 0.1.7
+## APIVersion: 101051
+## AddOnVersion: 107
+## SavedVariables: RempGearCareSaved
+## Description: 武器のチャージと防具の耐久度を一覧管理します。 / View and maintain equipped gear.
+
+RempGearCare.lua
+Bindings.xml

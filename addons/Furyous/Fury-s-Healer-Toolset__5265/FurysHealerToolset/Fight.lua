@@ -7,6 +7,8 @@ local HT = FurysHealerToolset
 local Now = LibFury.Roles.Now
 local FI = {}
 HT.Fight = FI
+FI.inner = {}   -- what the Fight files share
+local I = FI.inner
 
 local NAME = "FurysHealerToolset_Fight"
 local TICK = 200            -- ms between samples
@@ -15,7 +17,6 @@ local REVIEW_MS = 5000      -- a death review looks back this far
 local KEEP_MS = 6000        -- health and heals are kept this long
 local WINDOW_MS = 5000      -- report: raw healing and activity in 5 second windows
 local FULL = 0.99           -- report: main resource counts as full at 99%
-local MAX_SKILLS = 12       -- report: skills listed in healing by skill
 local DRY = 0.02
 local OFF_BALANCE_ID = 62988 -- Off Balance (LibCombat's id; the name is matched too)
 local REACH_MS = 1000       -- More facts: gains of one buff within 1 second are one cast
@@ -26,14 +27,13 @@ local SHIELD_MS = 3000      -- report: who gets your shield this long after the 
 local LANDS_EARLY = 300     -- a shield can land this long before its cast is told
 local CAST_CUT = 1000       -- a cast this close to the end of the fight is not judged
 local GROUP_SHIELD = 3      -- a shield that never reached this many players is not one for the group
-local MAX_SHIELDS, MOST_MISSED = 8, 3
 local TOP_HEALS = 5         -- More facts: your biggest heals
 local MENDING = { "Major Mending", "Minor Mending" }
 
 local DIRECT = { [ACTION_RESULT_HEAL] = true, [ACTION_RESULT_CRITICAL_HEAL] = true }
 
 local listening = false
-local Spike, ReadTarget, Extra
+local Spike, ReadTarget
 local F           -- the fight now (nil out of a fight)
 local waiting     -- the fight while its bosses are dead and adds keep you in combat
 local resting = false   -- out of combat for a moment (the fight ends 3 seconds later, or goes on)
@@ -42,7 +42,6 @@ local endListeners = {}
 
 local Clean = LibFury.Text.Clean
 local ENGLISH = LibFury.LANG == "en"
-local ENEMY_ARMOR = 18200   -- an instanced (dungeon and trial) enemy's physical and spell resistance
 local function Norm(name) return (string.gsub(zo_strlower(name or ""), "%-", " ")) end
 
 -- The skill scan only while a fight runs.
@@ -54,13 +53,16 @@ function FI.Rows(fight, skills)
     local list = {}
     if not fight or not skills or fight.samples == 0 then return list end
     for _, row in ipairs(skills.rows) do
-        local share = (fight.up[row.key] or 0) / fight.samples
+        local share, given = (fight.up[row.key] or 0) / fight.samples, (fight.given[row.key] or 0) / fight.samples
         -- A set's "once every N seconds" limit only when no slotted skill also gives this effect.
         local limit = not row.fromSkill and skills.limits[row.name] or nil
-        if limit then share = math.min(1, share / (limit.dur / limit.cd)) end
+        if limit then
+            local most = limit.dur / limit.cd
+            share, given = math.min(1, share / most), math.min(1, given / most)
+        end
         -- A class passive's effect that never showed this fight (it may only reach others) is left out.
         if not (row.passive and share == 0) then
-            list[#list + 1] = { key = row.key, name = row.name, kind = row.kind, pct = share, limited = limit ~= nil }
+            list[#list + 1] = { key = row.key, name = row.name, kind = row.kind, pct = share, given = given, limited = limit ~= nil }
         end
     end
     table.sort(list, function(a, b)
@@ -445,6 +447,15 @@ Now.OnSynergy(function(name)
     if F and F.took then F.took[name] = (F.took[name] or 0) + 1 end
 end)
 
+-- What the test counts: the rows that are up and reach others.
+local function CountGiven(up, now)
+    local target = LibFury.Fight.Target()
+    for key in pairs(up) do
+        local row = sk.byKey[key]
+        if row and HT.Skills.ForOthers(sk, row, now, target) then F.given[key] = (F.given[key] or 0) + 1 end
+    end
+end
+
 local function Sample()
     if not F or resting then return end
     local now = GetFrameTimeMilliseconds()
@@ -492,6 +503,7 @@ local function Sample()
         if DoesUnitExist("boss1") and (HT.SV().fightsOn or HT.Test.Running()) then Members() end
         F.samples = F.samples + 1
         for key in pairs(up) do F.up[key] = (F.up[key] or 0) + 1 end
+        CountGiven(up, now)
     end
 end
 
@@ -525,7 +537,7 @@ local function Start()
         casts = 0, woven = 0, lightAt = 0, castAt = 0, early = 0, healing = 0, overheal = 0, shielded = 0,
         absorbed = {}, reaching = {}, reach = {}, landed = {},
         syn = {}, heals = {}, health = {}, deaths = {},
-        ticks = 0, samples = 0, up = {}, dryMs = 0, fullMs = 0, backTicks = 0,
+        ticks = 0, samples = 0, up = {}, given = {}, dryMs = 0, fullMs = 0, backTicks = 0,
         rawBy = {}, rawWin = {}, winBy = {}, castBy = {}, activeWin = {}, members = {},
         took = CountsTaken() and {} or nil,
         low = { [POWERTYPE_MAGICKA] = 1, [POWERTYPE_STAMINA] = 1 },
@@ -533,166 +545,6 @@ local function Start()
     }
     if HT.Fights.Needed() and HT.AnyFacts() then F.x = NewExtra() end
     Loop(true)
-end
-
--- More facts as a record (information only).
-Extra = function(fight, skills, minutes)
-    local x = fight.x
-    for name, open in pairs(x.open) do CloseReach(x, name, open) end
-    x.open = {}
-    local first = {}
-    for _, row in ipairs(FI.Rows(fight, skills)) do
-        first[#first + 1] = { name = row.name, at = x.first[row.key] }
-    end
-    local ench = {}
-    for name, n in pairs(x.ench) do ench[#ench + 1] = { name = name, pct = fight.samples > 0 and n / fight.samples or 0 } end
-    table.sort(ench, function(a, b) return a.name < b.name end)
-    local reach = {}
-    for name, r in pairs(x.reach) do reach[#reach + 1] = { name = name, casts = r.casts, avg = r.players / r.casts } end
-    table.sort(reach, function(a, b) return a.name < b.name end)
-    local big = {}
-    for _, english in ipairs(MENDING) do
-        local name = LibFury.Roles.EffectName(english)
-        local n = 0
-        for _, heal in ipairs(x.top) do if heal.on[name] then n = n + 1 end end
-        big[#big + 1] = { name = name, n = n }
-    end
-    local stacks = {}
-    for name, st in pairs(x.stacks) do
-        local most = 0
-        for n in pairs(st) do if n > most then most = n end end
-        local parts = {}
-        for n = 1, most >= 2 and most or 0 do
-            if st[n] then
-                parts[#parts + 1] = { n = n, pct = fight.samples > 0 and st[n] / fight.samples or 0 }
-            end
-        end
-        if most >= 2 then stacks[#stacks + 1] = { name = name, parts = parts } end
-    end
-    table.sort(stacks, function(a, b) return a.name < b.name end)
-    local sv = HT.SV()
-    local on = {}
-    for _, key in ipairs(HT.X_REPORT) do on[key] = sv[key] == true end
-    return {
-        on = on, stacks = stacks, armorAvg = x.targetSamples > 0 and x.armorSum / x.targetSamples or 0,
-        armorMax = x.armorMax, armorOf = ENEMY_ARMOR,
-        burst = fight.casts > 0 and x.burst / fight.casts or 0, first = first,
-        target = x.targetSamples > 0, ob = fight.samples > 0 and x.ob / fight.samples or 0,
-        obMine = fight.samples > 0 and x.obMine / fight.samples or 0, obFirst = x.obFirst,
-        ench = ench, hadEnchants = #x.enchants > 0, reach = reach,
-        spikes = x.spikes, spikeAvg = x.spikes > 0 and x.spikeMag / x.spikes or 0, spikeLow = x.spikeLow,
-        ultPm = minutes > 0 and x.ultGain / minutes or 0, ults = x.ults, big = big, bigN = #x.top,
-    }
-end
-
--- The players one shield missed most: { who, n = casts, far = of them out of your heal range }.
-local function MissedMost(missed)
-    local list = {}
-    for who, miss in pairs(missed) do list[#list + 1] = { who = who, n = miss.n, far = miss.far } end
-    table.sort(list, function(a, b)
-        if a.n ~= b.n then return a.n > b.n end
-        return a.who < b.who
-    end)
-    for i = #list, MOST_MISSED + 1, -1 do list[i] = nil end
-    return list
-end
-
--- Your shields that absorbed something, the biggest first.
-local function Shields(fight)
-    local list = {}
-    for name, amount in pairs(fight.absorbed) do
-        local row, by, cast = { name = name, absorbed = amount }, fight.reach[name], fight.castBy[name]
-        row.casts = cast and cast.n or nil
-        if by and by.most >= GROUP_SHIELD then
-            row.casts, row.avg, row.most, row.group, row.missed = by.casts, by.players / by.casts, by.most, by.group, MissedMost(by.missed)
-        end
-        list[#list + 1] = row
-    end
-    table.sort(list, function(a, b)
-        if a.absorbed ~= b.absorbed then return a.absorbed > b.absorbed end
-        return a.name < b.name
-    end)
-    for i = #list, MAX_SHIELDS + 1, -1 do list[i] = nil end
-    return list
-end
-
--- The fight as a record to keep (no live tables in it).
-local function Record(fight, skills, ms)
-    local minutes = ms / 60000
-    local syn = {}
-    for name, n in pairs(fight.syn) do syn[#syn + 1] = { name = name, casts = n } end
-    table.sort(syn, function(a, b) return a.name < b.name end)
-    local took
-    if fight.took then
-        took = {}
-        for name, n in pairs(fight.took) do took[#took + 1] = { name = name, n = n } end
-        table.sort(took, function(a, b) return a.name < b.name end)
-    end
-    local deaths = {}
-    for _, d in ipairs(fight.deaths) do
-        deaths[#deaths + 1] = { who = d.who, at = d.at, lines = d.lines, healAgo = d.healAgo, inRange = d.inRange }
-    end
-    local total = fight.healing + fight.overheal
-    -- Report numbers.
-    local windows = math.max(1, math.ceil(ms / WINDOW_MS))
-    local active, dips, dipMs = 0, 0, 0
-    local perWindow = total / windows
-    for w = 1, windows do
-        if fight.activeWin[w] then active = active + 1 end
-        -- A dip: a whole window under half your average raw healing.
-        if w < windows and (fight.rawWin[w] or 0) < perWindow / 2 then
-            dips = dips + 1
-            dipMs = dipMs + WINDOW_MS
-        end
-    end
-    -- The healing graph: every window's raw healing and the skill that healed most in it.
-    local graph = { v = {}, top = {} }
-    for w = 1, windows do
-        graph.v[w] = zo_round(fight.rawWin[w] or 0)
-        local best, most = "", 0
-        for name, raw in pairs(fight.winBy[w] or {}) do
-            if raw > most then best, most = name, raw end
-        end
-        graph.top[w] = best
-    end
-    local bySkill = {}
-    for name, raw in pairs(fight.rawBy) do
-        local by = fight.castBy[name]
-        bySkill[#bySkill + 1] = { name = name, share = total > 0 and raw / total or 0, casts = by and by.n or 0, gap = by and by.gap or 0 }
-    end
-    for name, by in pairs(fight.castBy) do
-        if not fight.rawBy[name] then
-            bySkill[#bySkill + 1] = { name = name, share = 0, casts = by.n, gap = by.gap }
-        end
-    end
-    table.sort(bySkill, function(a, b)
-        if a.share ~= b.share then return a.share > b.share end
-        return a.name < b.name
-    end)
-    while #bySkill > MAX_SKILLS do table.remove(bySkill) end
-    local members = {}
-    for who, m in pairs(fight.members) do
-        local buffs = {}
-        for _, col in ipairs(fight.cols or {}) do
-            buffs[#buffs + 1] = { name = col, pct = m.samples > 0 and (m.has[col] or 0) / m.samples or 0,
-                                  mine = m.samples > 0 and (m.mine[col] or 0) / m.samples or 0 }
-        end
-        members[#members + 1] = { who = who, far = m.samples > 0 and m.far / m.samples or 0, buffs = buffs }
-    end
-    table.sort(members, function(a, b) return a.who < b.who end)
-    return LibFury.Fight.Record({
-        time = fight.time, casts = fight.casts, woven = fight.woven, cpm = minutes > 0 and fight.casts / minutes or 0, early = fight.early,
-        healing = fight.healing, overheal = fight.overheal, hps = ms > 0 and fight.healing * 1000 / ms or 0,
-        shields = Shields(fight), shielded = fight.shielded, shieldPs = ms > 0 and fight.shielded * 1000 / ms or 0,
-        overPct = total > 0 and fight.overheal / total or 0,
-        rows = FI.Rows(fight, skills), syn = syn, took = took, deaths = deaths,
-        lowMag = fight.low[POWERTYPE_MAGICKA], lowStam = fight.low[POWERTYPE_STAMINA], dryMs = fight.dryMs,
-        crux = fight.oh.crux, cure = fight.oh.cure, mael = fight.oh.mael, flow = fight.oh.flow,
-        rawHps = ms > 0 and total * 1000 / ms or 0, active = active / windows, dips = dips, dipMs = dipMs,
-        fullMs = fight.fullMs, back = fight.ticks > 0 and fight.backTicks / fight.ticks or 0,
-        skills = bySkill, members = members, extra = fight.x and Extra(fight, skills, minutes) or nil,
-        graph = graph, trk = HT.Trk.Report(),
-    }, ms, fight.zone, fight.boss)
 end
 
 local function Finish(endMs)
@@ -705,7 +557,7 @@ local function Finish(endMs)
     F = nil
     local ms = ended - fight.startMs
     if ms < 3000 then return end
-    local record = Record(fight, skills, ms)
+    local record = I.Record(fight, skills, ms)
     for _, fn in ipairs(endListeners) do fn(record, fight, skills) end
     return record
 end
@@ -736,7 +588,7 @@ local function Rescan()
     if old then
         for _, row in ipairs(sk.rows) do
             local before = old.byKey[row.key]
-            if before then row.untilMs = before.untilMs end
+            if before then row.untilMs, row.groupUntil = before.untilMs, before.groupUntil end
         end
     end
 end
@@ -808,3 +660,5 @@ function FI.Refresh()
     ListenFeed("ultimate", facts and sv.xUlt)
 end
 HT.OnRefresh(FI.Refresh)
+
+I.FI, I.WINDOW_MS, I.GROUP_SHIELD, I.MENDING, I.CloseReach = FI, WINDOW_MS, GROUP_SHIELD, MENDING, CloseReach

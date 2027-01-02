@@ -745,8 +745,8 @@ end
 function EventLog:GapDone(added)
     self.dirty = false
     -- Bank alerts and hoppers are worked out again from the log, as Rescan does: actions you already
-    -- took are kept, and nothing automatic happens for these older events. An alert they make for the
-    -- current period pops up as usual.
+    -- took are kept. An alert they make for the current period pops up as usual, and auto-demote acts on
+    -- it; nothing automatic happens for older days.
     local bank, hoppers = GT:GetModule("bank"), GT:GetModule("hoppers")
     if bank and bank.sv then
         local oldCases = bank.sv.cases

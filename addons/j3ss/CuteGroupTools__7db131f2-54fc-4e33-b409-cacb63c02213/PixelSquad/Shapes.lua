@@ -14,9 +14,22 @@ function PS.Tex(parent, level, file)
 end
 local Tex = PS.Tex
 
+-- The game can only move so many pieces in one frame, so a piece that is already in place is left alone.
+-- Where it is gets remembered on the piece itself. A piece always keeps the same parent.
 function PS.Move(control, parent, x, y)
+    if control.psX == x and control.psY == y then return end
+    if x ~= x or y ~= y then return end                 -- not a number
+    control.psX, control.psY = x, y
     control:ClearAnchors()
     control:SetAnchor(TOPLEFT, parent, TOPLEFT, x, y)
+end
+
+function PS.Size(control, w, h)
+    if control.psW == w and control.psH == h then return end
+    if w ~= w or h ~= h then return end
+    w, h = zo_clamp(w, 0, 8000), zo_clamp(h, 0, 8000)
+    control.psW, control.psH = w, h
+    control:SetDimensions(w, h)
 end
 
 -- Every edge lands on a screen pixel, and shapes that share an edge round it the same way.
@@ -24,9 +37,8 @@ end
 function PS.Put(control, parent, px, x, y, w, h)
     local left, top = PS.Snap(x * px), PS.Snap(y * px)
     local one = 1 / GetUIGlobalScale()
-    control:ClearAnchors()
-    control:SetAnchor(TOPLEFT, parent, TOPLEFT, left, top)
-    control:SetDimensions(zo_max(one, PS.Snap((x + w) * px) - left), zo_max(one, PS.Snap((y + h) * px) - top))
+    PS.Move(control, parent, left, top)
+    PS.Size(control, zo_max(one, PS.Snap((x + w) * px) - left), zo_max(one, PS.Snap((y + h) * px) - top))
 end
 local Put = PS.Put
 
@@ -209,7 +221,7 @@ end
 -- lap: reaches a hair under the next piece, so no seam can show between them.
 local function Piece(self, control, from, to, stops, full, shift, lap)
     PS.Move(control, self.parent, self.x + from, self.y)
-    control:SetDimensions(to - from + (lap or 0), self.height)
+    PS.Size(control, to - from + (lap or 0), self.height)
     if #stops == 1 then
         local c = stops[1]
         control:SetColor(c[1], c[2], c[3], c[4])

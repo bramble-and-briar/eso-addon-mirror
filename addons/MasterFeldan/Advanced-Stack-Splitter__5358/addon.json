@@ -1,0 +1,41 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/MasterFeldan/Advanced-Stack-Splitter__5358",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "MasterFeldan",
+  "canonical_id": "esoui:5358",
+  "category_id": "20",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5358",
+  "deleted": false,
+  "directories": [
+    "AdvancedStackSplitter"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5358/",
+  "fingerprint": "7db24ad5c38d8fa61a339eb7b28650f4fd6ba61294cdb99087125b66b1d024d8",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw20041.png",
+    "https://cdn-eso.mmoui.com/preview/pvw20042.png",
+    "https://cdn-eso.mmoui.com/preview/pvw20043.png",
+    "https://cdn-eso.mmoui.com/preview/pvw20044.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5358",
+  "source_url": "https://www.esoui.com/downloads/info5358-AdvancedStackSplitter.html",
+  "stats": {
+    "downloads": 0,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Advanced Stack Splitter",
+  "updated_at": 1798890050000,
+  "version": "0.1.2-alpha"
+}

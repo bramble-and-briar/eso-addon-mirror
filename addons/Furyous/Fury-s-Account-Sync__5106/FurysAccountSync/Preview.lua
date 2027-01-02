@@ -8,15 +8,27 @@ local KeyCount, ReloadCount = I.KeyCount, I.ReloadCount
 -- A setting's value the way the game's Settings menu words it: Off and On for a tickbox, the
 -- game's own text for a choice where the game has one. Anything else is shown as it is stored.
 local optionData
-local function ValueText(system, settingId, value)
-    local text = tostring(value)
+local function OptionData(system, settingId)
     if not optionData then
         optionData = {}
-        for _, p in ipairs(AS.PANELS) do
-            ForEachSetting(p.panel, function(s, i, _, data) optionData[s .. ":" .. i] = data end)
-        end
+        local function note(s, i, _, data) optionData[s .. ":" .. i] = data end
+        for _, p in ipairs(AS.PANELS) do ForEachSetting(p.panel, note) end
+        ForEachSetting(SETTING_PANEL_AUDIO, note, SETTING_TYPE_AUDIO)
     end
-    local data = optionData[system .. ":" .. settingId]
+    return optionData[system .. ":" .. settingId]
+end
+
+-- The game's own hover text of a setting, nil when it has none.
+function I.SettingTip(system, settingId)
+    local data = OptionData(system, settingId)
+    local id = data and data.tooltipText
+    if type(id) == "number" then return GetString(id) end
+    return type(id) == "string" and id or nil
+end
+
+local function ValueText(system, settingId, value)
+    local text = tostring(value)
+    local data = OptionData(system, settingId)
     if not data then return text end
     if data.controlType == OPTIONS_CHECKBOX then
         if text == "1" or text == "true" then return GetString(SI_CHECK_BUTTON_ON) end
@@ -127,6 +139,7 @@ function AS.ReportLine()
     if what.keybinds then copies[#copies + 1] = "keybinds" end
     if what.chat then copies[#copies + 1] = "chat" end
     if what.addons then copies[#copies + 1] = "addons" end
+    if what.guildList then copies[#copies + 1] = "guild list" end
     if what.layout then copies[#copies + 1] = "layout" end
     local ticked = {}
     for _, name in ipairs(AS.SortedCopiedNames()) do
@@ -407,4 +420,4 @@ function AS.PreviewText()
     return table.concat(lines, "\n")
 end
 
-I.PlanLines = PlanLines
+I.PlanLines, I.ValueText, I.KeyLabel = PlanLines, ValueText, KeyLabel

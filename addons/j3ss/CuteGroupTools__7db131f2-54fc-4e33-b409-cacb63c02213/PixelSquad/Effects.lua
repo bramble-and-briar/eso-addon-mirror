@@ -42,7 +42,9 @@ end
 local function Show(piece, x, y, w, h, r, g, b, a)
     if a < 0.02 or w < 0.5 or h < 0.5 then return Off(piece) end
     local tex = piece.tex
-    if zo_abs(w - piece.w) > 0.2 or zo_abs(h - piece.h) > 0.2 then
+    -- A size change under 5% cannot be seen on something this small and quick, so most frames only move the piece.
+    local least = zo_max(0.3, piece.w * 0.05)
+    if piece.w < 0 or zo_abs(w - piece.w) > least or zo_abs(h - piece.h) > least then
         piece.w, piece.h = w, h
         tex:SetDimensions(w, h)
     end

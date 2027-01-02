@@ -250,12 +250,21 @@ local function releaseFocus()
     if U.newPanel and U.newPanel.search then U.newPanel.search:LoseFocus() end
     if U.healthPanel and U.healthPanel.search then U.healthPanel.search:LoseFocus() end
 end
+local function dismissTag()
+    if U.action~="tag" then return end
+    U.tag:SetHidden(true)
+    U.action=U.tagReturn
+    U.tagReturn,U.tagItem,U.onTag=nil,nil,nil
+    clearTip()
+end
 local function close()
+    dismissTag()
     clearTip()
     releaseFocus()
     SCENE_MANAGER:HideTopLevel(U.win)
 end
 local function body(which)
+    dismissTag()
     releaseFocus()
     local width=which=="main" and W+guideWidth or W
     U.win:SetDimensions(width,H)
@@ -274,7 +283,6 @@ local function body(which)
     if which~="main" then U.anchor=nil end
     U.main:SetHidden(which~="main")
     U.form:SetHidden(which~="form")
-    U.tag:SetHidden(which~="tag")
     U.action=which
     clearTip()
 end
@@ -405,6 +413,32 @@ local function classifyText(e,group,why)
         (info and info.group~="unknown" and T("目录匹配","Catalog match") or T("尚未分类","Untagged")))
     return e.title.."\n"..e.name.."\n"..source.." · "..A.groups[group].." · "..why
 end
+-- The row's category is an independent control, including in Original.
+-- Draw the arrow with lines so both game fonts display it consistently.
+local function categoryButton(parent,x,y,w,h,left,top,changed)
+    local b=btn(parent,x,y,w,h,"",function(self)
+        showTag(self.entry,left+w/2,top,h,changed)
+    end)
+    b.txt:SetDimensions(w-18,h)
+    b.txt:SetFont("ZoFontGame")
+    for i=0,3 do
+        local line=box(b,w-14+i,math.floor(h/2)-2+i,8-2*i,1,C.muted)
+        line:SetDrawLayer(DL_OVERLAY)
+        line:SetDrawLevel(7)
+    end
+    return b
+end
+local function paintCategory(b,e,group)
+    b.entry=e
+    local manual=A.db.tags[e.id]~=nil
+    style(b,A.groups[group],C[group],manual and C.active or C.alt,manual and C[group] or "3A5662")
+    b.tip=(manual and T("手动分类","Manual category") or T("自动分类","Auto category"))
+        ..T("   ·   点击修改","   ·   Click to change")
+        ..(A.isShared() and T("\n对同服账号共享配置生效","\nApplies to shared profiles on this server")
+            or T("\n对当前角色的私人配置生效","\nApplies to this character's personal profiles"))
+end
+A.widgets.categoryButton=categoryButton
+A.widgets.paintCategory=paintCategory
 local function rowInfo(row,e)
     row.item=e
     local r=U.plan
@@ -414,7 +448,8 @@ local function rowInfo(row,e)
     local pinned=A.pinned(A.profile(),e.id)
     local original=A.profile().original
     local edit=not U.review
-    local customize=edit and not original and not e.lib
+    local canTag=edit and not e.lib
+    local canPin=canTag and not original
     local checked=edit and A.checked(A.profile(),e)
     local group,why=A.classify(e)
     local state=on and T("已勾选","On") or T("未勾选","Off")
@@ -426,7 +461,7 @@ local function rowInfo(row,e)
     elseif offer then state=on and T("已选择","Selected") or T("可开启","Available") shade=on and C.teal or C.gold
     elseif e.lib and not r.live then state=on and T("保留","Kept") or T("已关闭","Off") end
     if r.used[e.id] and on and not e.lib and not original then state=T("其他项需要","Required") shade=C.gold end
-    if pinned and customize then state=T("始终开启","Pinned") shade=C.teal end
+    if pinned and canPin then state=T("始终开启","Pinned") shade=C.teal end
     local reason=why
     if e.lib then reason=r.why[e.id] or T("依赖库","Library")
     elseif U.review then reason=r.why[e.id] or (on and T("配置已勾选","On in profile") or T("配置未勾选","Off in profile"))
@@ -477,12 +512,10 @@ local function rowInfo(row,e)
     write(row.author,e.author~="" and e.author or "—",on and C.muted or C.dim)
     write(row.old,e.old and T("过时","Old") or "",C.gold)
     write(row.why,reason,C.muted)
-    row.tag:SetHidden(not customize)
-    row.pin:SetHidden(not customize)
-    write(row.static,customize and "" or (e.lib and T("依赖库","Library") or A.groups[group]),e.lib and C.muted or C[group])
-    style(row.tag,A.groups[group],C[group],C.dark,C.dark)
-    row.tag.tip=A.isShared() and T("修改此插件在所有账号共享配置中的分类。","Set the category across shared profiles.")
-        or T("修改此插件在当前角色私人配置中的分类。","Set the category across this character's personal profiles.")
+    row.tag:SetHidden(not canTag)
+    row.pin:SetHidden(not canPin)
+    write(row.static,canTag and "" or (e.lib and T("依赖库","Library") or A.groups[group]),e.lib and C.muted or C[group])
+    if canTag then paintCategory(row.tag,e,group) end
     write(row.state,state,shade)
     style(row.pin,pinned and T("常开","Unpin") or T("保护","Pin"),pinned and C.dark or C.muted,pinned and C.teal or bg,pinned and C.teal or bg)
     row.pin.tip=(A.isShared() and T("账号共享  ·  ","Shared profiles  ·  ") or T("当前角色  ·  ","Personal profiles  ·  "))
@@ -706,14 +739,11 @@ refresh=function()
         or (p.original and T("当前角色   /   直接勾选插件，预览并确认后生效","Current character   /   Select add-ons, then preview changes.") or A.profileName(p)..T("   ·   编辑自动保存，预览后才生效","   ·   Edits saved. Preview to apply.")),C.muted)
     local advice=({
         T("勾选表示关闭  ·  已选 ","Check to disable  ·  Selected  ")..picks,
-        T("勾选启用  ·  点击分类改用途","Check to enable  ·  Click a category to edit"),
+        T("勾选启用  ·  点击分类修改用途","Check to enable  ·  Click a category to edit"),
         T("点击“未分类”指定用途","Click Untagged to set a category"),
         T("批量关闭会保留仍在使用的库","Bulk edits keep libraries in use"),
         T("勾选表示开启  ·  已选 ","Check to enable  ·  Selected  ")..adds
     })[U.tab]
-    if p.original then
-        advice=U.tab==4 and advice or T("勾选启用  ·  自动同步必需依赖","Check to enable with required libraries")
-    end
     if U.review then
         advice=T("仅列出实际变更。确认后立即重载界面，请在安全时操作。","Only changes are shown. Confirming will reload the UI.")
         write(U.reviewTitle,T("变更清单    ·    ","Changes    ·    ")..#r.changes..T(" 项",""),C.text)
@@ -727,6 +757,7 @@ refresh=function()
         advice=advice..T("   /   Shift 连选","   /   Shift-click")
     end
     write(U.hint,advice,C.text)
+    write(U.categoryHeading,(U.review or U.tab==4) and T("分类","Category") or T("分类 · 点选","Category"),C.muted)
     write(U.col,U.review and T("目标   名称","Set   Name") or (U.tab==1 and T("关闭   名称","Off    Name") or U.tab==4 and T("启用   依赖库","On    Library") or T("启用   名称","On    Name")),C.muted)
     write(U.reasonHeading,(U.review or U.tab==4) and T("原因 / 使用方","Reason / Used by") or T("用途","Purpose"),C.muted)
     if r.live then
@@ -1053,24 +1084,90 @@ local function saveForm()
     end
 end
 
-showTag=function(e)
-    if not e or e.lib or U.review or A.profile().original then return end
-    U.tagItem=e
-    body("tag")
-    local group,why=A.classify(e)
-    write(U.tagName,e.title,C.text)
-    write(U.tagDetail,e.name.."   /   "..why,C.muted)
+local menuW,menuH=328,310
+showTag=function(e,center,top,height,changed)
+    if not e or e.lib or U.review or (U.action~="main" and U.action~="discovery") then return end
+    releaseFocus()
+    U.tagReturn,U.tagItem,U.onTag=U.action,e,changed
+    U.action="tag"
+    local width=U.win:GetWidth()
+    U.tag:SetDimensions(width,H)
+    U.tagOutside:SetDimensions(width,H)
+    local y=top+height+3
+    if y+menuH>H-5 then y=top-menuH-3 end
+    U.tagCard:ClearAnchors()
+    place(U.tagCard,U.tag,math.floor(center-menuW/2),y,menuW,menuH)
+    local manual=A.db.tags[e.id]
+    local auto=A.autoCategory(e)
+    local current=manual or auto
+    write(U.tagName,e.title,C.gold)
+    write(U.tagDetail,scopeText(A.isShared()).."  ·  "..(manual and T("手动","Manual") or T("自动","Auto")).."  ·  "..A.groups[current],C.muted)
     for _,b in ipairs(U.choices) do
-        local selected=group==b.group
-        style(b,A.groups[b.group],C[b.group],selected and C.active or C.row,selected and C[b.group] or C.line)
+        local key=b.group
+        local selected=manual==key
+        local text=key=="life" and T("采集制造","Crafting & Gathering") or A.groups[key]
+        style(b,text,C[key],selected and C.active or C.row,selected and C[key] or C.line)
+        b.tick:SetHidden(not selected)
     end
+    style(U.autoTag,T("恢复自动分类","Use auto category").."  ·  "..A.groups[auto],C.teal,manual and C.dark or C.active,manual and C.line or C.teal)
+    U.autoTag.tick:SetHidden(manual~=nil)
+    U.tag:SetHidden(false)
 end
 local function changeTag(group)
-    U.batchUndo=nil
-    A.resetTag(U.tagItem,group)
-    body("main")
+    if U.action~="tag" then return end
+    local e,callback=U.tagItem,U.onTag
+    local changed=A.resetTag(e,group)
+    dismissTag()
+    local msg=(group and T("已手动分类","Category saved") or T("已恢复自动分类","Auto category restored"))
+        .."  ·  "..A.groups[A.classify(e)]..T("  ·  开关不变","  ·  Switches unchanged")
+    if changed then U.anchor,U.batchUndo=nil,nil end
+    if callback then callback(e,changed,msg) return end
     refresh()
-    notice(T("分类已保存。已勾选的开关保持不变。","Category saved. Your selection is unchanged."))
+    if #U.plan.issues==0 then notice(msg) end
+end
+
+-- Keep the list, search, draft, and window size intact. The click catcher
+-- consumes outside clicks so dismissing the menu never toggles a row.
+local function buildTagMenu(win)
+    local function overlay(c,level)
+        c:SetDrawLayer(DL_OVERLAY)
+        c:SetDrawLevel(level)
+        return c
+    end
+    local t=node(win,0,0,W,H)
+    U.tag=t
+    t:SetHidden(true)
+    U.tagOutside=overlay(node(t,0,0,W,H,CT_BUTTON),20)
+    U.tagOutside:SetMouseEnabled(true)
+    U.tagOutside:SetHandler("OnClicked",dismissTag)
+    U.tagOutside:SetHandler("OnMouseWheel",dismissTag)
+    local card=overlay(node(t,0,0,menuW,menuH),21)
+    U.tagCard=card
+    card:SetMouseEnabled(true)
+    overlay(box(card,-3,-3,menuW+6,menuH+6,"020A0E"),22):SetAlpha(0.62)
+    overlay(box(card,0,0,menuW,menuH,C.side,C.teal),23)
+    U.tagName=overlay(label(card,14,6,264,28,"",C.gold,"ZoFontGameBold"),24)
+    U.tagDetail=overlay(label(card,14,33,299,24,"",C.muted),24)
+    local function menuButton(x,y,w,h,s,fn)
+        local b=overlay(btn(card,x,y,w,h,s,fn),25)
+        overlay(b.back,26)
+        overlay(b.txt,27)
+        return b
+    end
+    U.cancelTag=menuButton(menuW-40,10,30,30,"X",dismissTag)
+    U.cancelTag.tip=T("取消修改","Cancel")
+    local function option(y,key)
+        local b=menuButton(10,y,menuW-20,35,"",function(self) changeTag(self.group) end)
+        b.group=key
+        b.tick=overlay(icon(b,"check",8,7,21),28)
+        b.tick:SetColor(rgb(C.teal))
+        return b
+    end
+    U.choices={}
+    for i,key in ipairs({"pve","pvp","life","common","unknown"}) do
+        U.choices[i]=option(62+(i-1)*40,key)
+    end
+    U.autoTag=option(265)
 end
 local function makeRow(p,i)
     local row={base=i%2==1 and "12242E" or "0C1A24"}
@@ -1078,7 +1175,7 @@ local function makeRow(p,i)
     row.wrap=wrap
     local w=node(wrap,0,0,927,30)
     row.normal=w
-    row.endShade=box(w,642,0,285,30,row.base)
+    row.endShade=box(w,631,0,296,30,row.base)
     local function toggleDetails()
         if not row.item then return end
         local id=row.item.id
@@ -1089,7 +1186,7 @@ local function makeRow(p,i)
         end
         render()
     end
-    row.arrow=btn(w,41,0,601,30,"",toggleDetails)
+    row.arrow=btn(w,41,0,590,30,"",toggleDetails)
     row.hit=btn(w,0,0,41,30,"",function() clickRow(row) end)
     row.check=box(row.hit,10,5,20,20,C.dark,C.muted,7)
     row.mark=icon(row.hit,"check",7,2,26)
@@ -1101,9 +1198,9 @@ local function makeRow(p,i)
     row.info:SetHandler("OnMouseEnter",function() hoverName(row) end)
     row.info:SetHandler("OnMouseExit",function() if U.hover==row then hoverName(nil) end end)
     row.author=label(row.arrow,271,0,134,30,"",C.muted)
-    row.why=label(row.arrow,416,0,181,30,"",C.muted)
-    row.tag=btn(w,648,2,90,26,"",function() showTag(row.item) end)
-    row.static=label(w,648,0,90,30,"",C.muted,nil,TEXT_ALIGN_CENTER)
+    row.why=label(row.arrow,416,0,170,30,"",C.muted)
+    row.tag=categoryButton(w,637,2,102,26,246+guideWidth+637,228+(i-1)*30)
+    row.static=label(w,637,0,102,30,"",C.muted,nil,TEXT_ALIGN_CENTER)
     row.old=label(w,742,0,42,30,"",C.gold,nil,TEXT_ALIGN_CENTER)
     row.state=label(w,786,0,85,30,"",C.text,nil,TEXT_ALIGN_CENTER)
     row.pin=btn(w,874,2,52,26,"",function() pinRow(row) end)
@@ -1152,7 +1249,7 @@ local function buildSidebar(win)
     box(side,224,1,1,H-2,C.line)
     icon(side,"shield",17,17,43):SetColor(rgb(C.gold))
     label(side,65,11,155,38,T("插件分类","Addon Profiles"),C.text,T("ZoFontWinH2","ZoFontWinH4"))
-    label(side,67,46,146,23,"Toffee    /    1.4.2",C.gold)
+    label(side,67,46,146,23,"Toffee    /    1.4.3",C.gold)
     side=node(side,0,0,225,H)
     U.sideContent=side
     local function scope(shared)
@@ -1301,8 +1398,8 @@ local function buildMain(win)
     p=U.main
     U.col=label(p,4,199,296,24,"",C.muted)
     label(p,312,199,124,24,T("作者","Author"),C.muted)
-    U.reasonHeading=label(p,457,199,188,24,"",C.muted)
-    label(p,647,199,94,24,T("分类","Category"),C.muted,nil,TEXT_ALIGN_CENTER)
+    U.reasonHeading=label(p,457,199,174,24,"",C.muted)
+    U.categoryHeading=label(p,637,199,102,24,"",C.muted,nil,TEXT_ALIGN_CENTER)
     label(p,783,199,90,24,T("状态","Status"),C.muted,nil,TEXT_ALIGN_CENTER)
     U.empty=label(p,0,300,926,60,"",C.muted,"ZoFontWinH4",TEXT_ALIGN_CENTER)
     for i=1,U.visible do makeRow(p,i) end
@@ -1375,20 +1472,7 @@ local function buildEditors(win)
     U.reset=btn(f,426,441,182,42,T("从当前开关重新读取","Use current add-ons"),function() showForm("reset") end)
     U.delete=btn(f,620,441,126,42,"",function() showForm("delete") end)
     style(U.delete,T("删除配置","Delete profile"),C.danger,C.row,C.line)
-    local t=node(win,247,70,782,550)
-    U.tag=t
-    label(t,34,15,710,34,T("修改用途分类","Set category"),C.gold,"ZoFontWinH4")
-    U.tagName=label(t,34,59,710,51,"",C.text,"ZoFontWinH2")
-    U.tagDetail=label(t,34,117,710,32,"",C.muted)
-    label(t,34,166,716,34,T("手动分类会优先于在线目录。通用和未分类的插件不参与推荐。","Custom categories take priority. General and untagged items have no suggestions."),C.text)
-    U.choices={}
-    for i,key in ipairs({"pvp","pve","life","common","unknown"}) do
-        local b=btn(t,34+(i-1)*140,230,130,49,"",function(self) changeTag(self.group) end)
-        b.group=key
-        U.choices[i]=b
-    end
-    btn(t,34,319,200,42,T("恢复自动分类","Use auto category"),function() changeTag(nil) end)
-    btn(t,246,319,126,42,T("取消","Cancel"),cancel)
+    buildTagMenu(win)
 end
 
 local function build()
@@ -1414,7 +1498,7 @@ local function build()
     buildGuide(win)
     buildMain(win)
     buildEditors(win)
-    win:SetHandler("OnEffectivelyHidden",releaseFocus)
+    win:SetHandler("OnEffectivelyHidden",function() dismissTag() releaseFocus() end)
     local nextCheck=0
     win:SetHandler("OnUpdate",function(self)
         if U.action~="main" or U.review or A.db.selected~=0 or self:IsControlHidden() then return end

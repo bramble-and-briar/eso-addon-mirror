@@ -22,21 +22,21 @@
                     <Anchor point="LEFT" offsetX="4" />
                 </Texture>
                 <Label name="$(parent)Name" font="$(ANTIQUE_FONT)|17|soft-shadow-thin" color="ECEAF8" wrapMode="ELLIPSIS">
-                    <Dimensions x="192" y="24" />
+                    <Dimensions x="184" y="24" />
                     <Anchor point="LEFT" offsetX="28" />
                 </Label>
                 <!-- 2026.12.16.02 (SB8): the class a variation was made on -->
                 <Label name="$(parent)Class" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS">
-                    <Dimensions x="100" y="24" />
-                    <Anchor point="LEFT" offsetX="224" />
+                    <Dimensions x="92" y="24" />
+                    <Anchor point="LEFT" offsetX="216" />
                 </Label>
                 <Label name="$(parent)Base" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS">
-                    <Dimensions x="168" y="24" />
-                    <Anchor point="LEFT" offsetX="328" />
+                    <Dimensions x="160" y="24" />
+                    <Anchor point="LEFT" offsetX="312" />
                 </Label>
                 <Label name="$(parent)Saved" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" horizontalAlignment="RIGHT">
-                    <Dimensions x="84" y="24" />
-                    <Anchor point="LEFT" offsetX="500" />
+                    <Dimensions x="108" y="24" />
+                    <Anchor point="LEFT" offsetX="476" />
                 </Label>
             </Controls>
         </Control>

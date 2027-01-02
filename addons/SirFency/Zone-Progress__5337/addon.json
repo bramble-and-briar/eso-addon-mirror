@@ -18,19 +18,25 @@
     "ZoneProgress"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5337/",
-  "fingerprint": "c3ac09b53fbc3d0d71e3fcb7e0002dcd31e1c5b3fd605ad3ba9bea2ccbacc59b",
-  "images": [],
+  "fingerprint": "d69c80794fc680c86012915a04d0879a71fcf97249d336e49baad0b20e5d8790",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw20022.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw20023.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw20024.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw20025.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw20027.jpg"
+  ],
   "platform": "pc",
   "published": true,
   "source": "esoui",
   "source_id": "5337",
   "source_url": "https://www.esoui.com/downloads/info5337-ZoneProgress.html",
   "stats": {
-    "downloads": 35,
+    "downloads": 57,
     "favorites": 0,
-    "monthly_downloads": 20
+    "monthly_downloads": 53
   },
   "title": "Zone Progress",
-  "updated_at": 1798668826000,
-  "version": "1.0.1"
+  "updated_at": 1798835991000,
+  "version": "1.0.2"
 }

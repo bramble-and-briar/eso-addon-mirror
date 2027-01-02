@@ -2,18 +2,21 @@
 
 local AS = FurysAccountSync
 
+local TABS_HEIGHT = 78   -- the tabs and the "On now" line, above the rest of the window
+
 local win, body, bodyText, combo
-local partBoxes = {}
+local shownTab = "sync"
+local SYNC_ONLY = { "Sub", "Snapshot", "Preview", "Apply", "Body", "ReportBg", "Builds" }   -- not on the Profiles tab
 
 -- What Load build puts on the character: one tickbox each, next to the Load build button.
 local PARTS = {
-    { key = "skills", text = GetString(SI_FURYSACCOUNTSYNC_SKILL_BARS),    x = 130,
+    { sv = "buildParts", key = "skills", text = GetString(SI_FURYSACCOUNTSYNC_SKILL_BARS),    x = 130,
         tip = GetString(SI_FURYSACCOUNTSYNC_LOAD_THE_FIVE_SKILLS_AND_THE) },
-    { key = "cp",    text = GetString(SI_LIBFURY_W_CHAMPION_STARS), x = 260,
+    { sv = "buildParts", key = "cp",    text = GetString(SI_LIBFURY_W_CHAMPION_STARS), x = 260,
         tip = GetString(SI_FURYSACCOUNTSYNC_SLOT_THE_BUILD_S_CHAMPION_STARS) },
-    { key = "quick", text = GetString(SI_FURYSACCOUNTSYNC_QUICKSLOTS_2),     x = 420,
+    { sv = "buildParts", key = "quick", text = GetString(SI_FURYSACCOUNTSYNC_QUICKSLOTS_2),     x = 420,
         tip = GetString(SI_FURYSACCOUNTSYNC_PUT_THE_BUILD_S_POTIONS_FOOD) },
-    { key = "gear",  text = GetString(SI_LIBFURY_W_GEAR),           x = 550,
+    { sv = "buildParts", key = "gear",  text = GetString(SI_LIBFURY_W_GEAR),           x = 550,
         tip = GetString(SI_FURYSACCOUNTSYNC_PUT_ON_THE_BUILD_S_ARMOR) },
 }
 local PART_GAP = 16   -- room between one box's words and the next box
@@ -44,6 +47,10 @@ local START = {
     { title = GetString(SI_FURYSACCOUNTSYNC_N5_IF_SOMETHING_GOES_WRONG), lines = {
         GetString(SI_FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_CAN_BREAK_AN_2),
         GetString(SI_FURYSACCOUNTSYNC_EVERYTHING_STARTS_TURNED_OFF_THE_GEAR),
+    } },
+    { title = GetString(SI_FURYSACCOUNTSYNC_P_TITLE), lines = {
+        GetString(SI_FURYSACCOUNTSYNC_P_WHAT_IT_DOES),
+        GetString(SI_FURYSACCOUNTSYNC_P_SYNC_WAITS),
     } },
 }
 
@@ -101,10 +108,10 @@ local function FillCombo()
     end
 end
 
-local function SyncParts()
-    local parts = AS.SV().buildParts
-    for _, part in ipairs(PARTS) do
-        ZO_CheckButton_SetCheckState(partBoxes[part.key], parts[part.key] == true)
+-- Tick boxes: part.sv names the saved table a box stands in, part.key its place there.
+function AS.SyncParts(list)
+    for _, part in ipairs(list) do
+        ZO_CheckButton_SetCheckState(part.box, AS.SV()[part.sv][part.key] == true)
     end
 end
 
@@ -114,36 +121,42 @@ end
 
 -- The words next to a box tick it too.
 function AS.PartLabelClicked(label)
-    local key = label.furyPart.key
-    local parts = AS.SV().buildParts
-    parts[key] = not parts[key]
-    ZO_CheckButton_SetCheckState(partBoxes[key], parts[key])
+    local part = label.furyPart
+    local parts = AS.SV()[part.sv]
+    parts[part.key] = not parts[part.key]
+    ZO_CheckButton_SetCheckState(part.box, parts[part.key])
     PlaySound(SOUNDS.DEFAULT_CLICK)
 end
 
 local function PartToggled(box, checked)
-    AS.SV().buildParts[box.furyPart.key] = checked
+    AS.SV()[box.furyPart.sv][box.furyPart.key] = checked
 end
 
-local function MakePartBoxes(builds)
-    local prefix = builds:GetName() .. "Part"
+-- One row of boxes in `parent`, y down from its top. A box that doesn't fit starts a new row. Returns the last row's y.
+function AS.MakePartBoxes(parent, list, y)
+    local prefix = parent:GetName() .. "Part"
     local free = 0   -- where the words of the box before end: a longer translation pushes the next box right
-    for index, part in ipairs(PARTS) do
-        local box = WINDOW_MANAGER:CreateControlFromVirtual(prefix .. index, builds, "FurysAccountSync_PartBox")
+    for index, part in ipairs(list) do
+        local box = WINDOW_MANAGER:CreateControlFromVirtual(prefix .. index, parent, "FurysAccountSync_PartBox")
         box.furyPart = part
-        local x = zo_max(part.x, free)
-        box:SetAnchor(TOPLEFT, builds, TOPLEFT, x, 138)
+        part.box = box
         ZO_CheckButton_SetToggleFunction(box, PartToggled)
 
-        local label = WINDOW_MANAGER:CreateControlFromVirtual(prefix .. "Label" .. index, builds, "FurysAccountSync_PartLabel")
+        local label = WINDOW_MANAGER:CreateControlFromVirtual(prefix .. "Label" .. index, parent, "FurysAccountSync_PartLabel")
         label.furyPart = part
         label:SetFont(AS.Theme.Font(LibFury.FONT_18))
         label:SetColor(AS.Theme.TEXT:UnpackRGBA())
         label:SetText(part.text)
         label:SetAnchor(LEFT, box, RIGHT, 6, 0)
-        free = x + box:GetWidth() + 6 + zo_ceil(label:GetTextWidth()) + PART_GAP
-        partBoxes[part.key] = box
+        local width = box:GetWidth() + 6 + zo_ceil(label:GetTextWidth())
+        local x = zo_max(part.x, free)
+        if x > 0 and x + width > parent:GetWidth() then
+            x, y = 0, y + 28
+        end
+        box:SetAnchor(TOPLEFT, parent, TOPLEFT, x, y)
+        free = x + width + PART_GAP
     end
+    return y
 end
 
 -- The first button does what this account needs: choose the main while there is none, take a
@@ -205,11 +218,12 @@ function AS.ButtonTip(control, which)
 end
 
 local function Layout()
+    for _, name in ipairs(SYNC_ONLY) do win:GetNamedChild(name):SetHidden(false) end
     local buildsOn = AS.BuildsShown()
     local builds = win:GetNamedChild("Builds")
     builds:SetHidden(not buildsOn)
     body:ClearAnchors()
-    body:SetAnchor(TOPLEFT, win, TOPLEFT, 20, reportShown and 166 or 134)
+    body:SetAnchor(TOPLEFT, win, TOPLEFT, 20, (reportShown and 166 or 134) + TABS_HEIGHT)
     body:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, buildsOn and -240 or -16)
     win:GetNamedChild("ReportBg"):SetHidden(not reportShown)
 
@@ -232,11 +246,17 @@ end
 
 -- Shows the given text in the body, or the preview of what Apply would change when there is none.
 local function Refresh(report)
+    if report or note or reportShown then shownTab = "sync" end   -- a report is on the Sync tab
+    AS.DrawTabs(win, shownTab)
+    if shownTab == "profiles" then
+        for _, name in ipairs(SYNC_ONLY) do win:GetNamedChild(name):SetHidden(true) end
+        return
+    end
     win:GetNamedChild("Sub"):SetText(AS.Theme.Scrub(StatusLine()))
     Layout()
     if AS.BuildsShown() then
         FillCombo()
-        SyncParts()
+        AS.SyncParts(PARTS)
     end
     local text = report or AS.PreviewText()
     if note then text = "|c" .. AS.Theme.HEX.WARN .. note .. "|r\n\n" .. text end
@@ -249,12 +269,20 @@ function AS.RefreshWindow(report)
     Refresh(report)
 end
 
+-- "sync" or "profiles".
+function AS.ShowTab(tab)
+    shownTab = tab
+    reportShown = false
+    if SCENE_MANAGER:IsShowing(AS.SCENE) then Refresh() else AS.OpenWindow() end
+end
+
 function AS.ShowReport(text)
     if not win then return end
+    shownTab = "sync"
     if win:IsHidden() then
         SCENE_MANAGER:Show(AS.SCENE)
-        Refresh()
     end
+    Refresh()
     SetBodyText(text)
 end
 
@@ -387,7 +415,7 @@ function AS.InitWindow()
 
     combo = ZO_ComboBox_ObjectFromContainer(win:GetNamedChild("BuildsCombo"))
     combo:SetSortsItems(false)
-    MakePartBoxes(win:GetNamedChild("Builds"))
+    AS.MakePartBoxes(win:GetNamedChild("Builds"), PARTS, 138)
 
     local scene = ZO_Scene:New(AS.SCENE, SCENE_MANAGER)
     scene:AddFragmentGroup(FRAGMENT_GROUP.MOUSE_DRIVEN_UI_WINDOW)

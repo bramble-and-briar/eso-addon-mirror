@@ -315,12 +315,19 @@ local function CopyHarvest(e, undo, known, main, me)
     return 1
 end
 
+-- Notes this account's own guild list in its undo item before the main's replaces it the first time.
+local function KeepGuildList(item, old)
+    if not AS.CopiesGuildList(item.name) or item.guildList then return end
+    item.guildList = {}
+    for _, key in ipairs(AS.GUILD_LIST) do item.guildList[key] = CopyCapped(old[key]) end
+end
+
 function AS.CopyAddons(list, undo)
     local sv = AS.SV()
     local main, me = sv.main, GetDisplayName()
     local copied = 0
     local have = {}
-    for _, item in ipairs(undo.items) do have[item.name .. "/" .. tostring(item.profile)] = true end
+    for _, item in ipairs(undo.items) do have[item.name .. "/" .. tostring(item.profile)] = item end
     for _, e in ipairs(list) do
         local root = _G[e.name]
         local profile = type(root) == "table" and root[e.profile]
@@ -343,14 +350,18 @@ function AS.CopyAddons(list, undo)
             local new = Merge(mainWide, hadOld and old or nil, keep) or {}
             -- for undo: this account's settings without the kept parts
             local stash = false
-            if hadOld then stash = Merge(old, nil, keep) or {} end
+            local _, undoKeep = AS.CopyRule(e.name, true)
+            if hadOld then stash = Merge(old, nil, undoKeep) or {} end
             -- A new table, not a change to the old one: the running addon keeps writing to the old
             -- one until the reload, and that must not land on top of the copy.
             mine[WIDE] = new
             RememberCopy(AddonKey(e.name, e.profile), mainWide, keep)
-            if not have[e.name .. "/" .. tostring(e.profile)] then
-                undo.items[#undo.items + 1] = { name = e.name, profile = e.profile, old = stash, madeNode = madeNode or nil }
+            local item = have[e.name .. "/" .. tostring(e.profile)]
+            if not item then
+                item = { name = e.name, profile = e.profile, old = stash, madeNode = madeNode or nil }
+                undo.items[#undo.items + 1] = item
             end
+            if hadOld then KeepGuildList(item, old) end
             copied = copied + 1
         end
     end
@@ -396,6 +407,22 @@ function AS.LayoutPlan()
     return list
 end
 
+-- A chat addon may save the running window's spot at the reload and put it back after it. So the running game
+-- gets the new spot too: these are the numbers it would save.
+local function NoteChatSpot(key, value)
+    if key ~= "Chat" then return end
+    local spots = value.containers
+    local live = KEYBOARD_CHAT_SYSTEM.primaryContainer.settings
+    if not spots or not spots[1] or not live then return end
+    for k, v in pairs(spots[1]) do live[k] = v end
+end
+
+-- Puts a part in place. A new table: the running game keeps writing to the old one until the reload.
+local function PutLayout(node, part, value)
+    node[part.key] = CopyCapped(value)
+    NoteChatSpot(part.key, value)
+end
+
 -- Returns how many parts were copied. The old ones go into the undo record.
 function AS.CopyLayout(list, undo)
     local n = 0
@@ -408,7 +435,7 @@ function AS.CopyLayout(list, undo)
                 undo.layouts[undoKey] = old
             end
             if old[part.key] == nil then old[part.key] = to[part.key] or false end
-            to[part.key] = CopyCapped(from[part.key])
+            PutLayout(to, part, from[part.key])
             RememberCopy(LayoutKey(part), from[part.key])
             n = n + 1
         end
@@ -444,7 +471,7 @@ function AS.CopyMainLayout(list)
     local n = 0
     for _, part in ipairs(list) do
         if type(from[part.key]) == "table" then
-            to[part.key] = CopyCapped(from[part.key])
+            PutLayout(to, part, from[part.key])
             RememberCopy(LayoutKey(part), from[part.key])
             n = n + 1
         end
@@ -510,12 +537,15 @@ local function RestoreItem(item, me)
     local profile = type(root) == "table" and root[item.profile]
     local mine = type(profile) == "table" and profile[me]
     if type(mine) ~= "table" then return false end
-    local _, keep = AS.CopyRule(item.name)
+    local _, keep = AS.CopyRule(item.name, true)
     local current = mine[WIDE]
     local old = type(item.old) == "table" and item.old or nil
     -- the kept parts (stats, logs) never left, so they stay as they are now
     local restored = Merge(old, type(current) == "table" and current or nil, keep)
     if old and not restored then restored = {} end
+    if restored and item.guildList then
+        for _, key in ipairs(AS.GUILD_LIST) do restored[key] = item.guildList[key] end
+    end
     mine[WIDE] = restored
     if item.madeNode and next(mine) == nil then profile[me] = nil end
     return true
@@ -569,6 +599,18 @@ function AS.UndoOneAddon(name)
     return n
 end
 
+local function UndoLayout(me, character, parts)
+    local to = CharacterNode(me, character)
+    if not to then return 0 end
+    local n = 0
+    for key, old in pairs(parts) do
+        to[key] = old or nil
+        if old and character == GetUnitName("player") then NoteChatSpot(key, old) end
+        n = n + 1
+    end
+    return n
+end
+
 -- Puts back the addon settings and window layout this account had before copying replaced them.
 -- Returns how many things were put back. The caller reloads the UI.
 function AS.UndoAddons()
@@ -582,13 +624,7 @@ function AS.UndoAddons()
         if RestoreItem(item, me) then n = n + 1 AS.ForgetCopies(item.name) else left[#left + 1] = item end
     end
     for character, parts in pairs(undo.layouts or {}) do
-        local to = CharacterNode(me, character)
-        if to then
-            for key, old in pairs(parts) do
-                to[key] = old ~= false and old or nil
-                n = n + 1
-            end
-        end
+        n = n + UndoLayout(me, character, parts)
     end
     if #left > 0 then
         undo.items, undo.layouts = left, {}
@@ -628,3 +664,7 @@ function AS.PruneUndo()
         if type(undo) ~= "table" or (undo.time or 0) < cutoff then sv.undo[account] = nil end
     end
 end
+
+local I = AS.inner
+I.LAYOUT_PARTS, I.CharacterNode, I.CopyCapped, I.WIDE = LAYOUT_PARTS, CharacterNode, CopyCapped, WIDE
+I.PutLayout = PutLayout

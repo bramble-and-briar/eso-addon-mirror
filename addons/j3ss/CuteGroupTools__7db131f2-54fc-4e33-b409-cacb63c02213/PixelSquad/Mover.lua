@@ -27,7 +27,7 @@ local function Speed(value, seconds)
     return value * zo_abs(value) * 900 * seconds + value * 40 * seconds
 end
 
-function Mover:UpdateDirectionalInput(seconds)
+local function Steer(self, seconds)
     seconds = zo_min(seconds or 0, 0.05)
     local x, y = DIRECTIONAL_INPUT:GetXY(ZO_DI_LEFT_STICK)
     if x ~= 0 or y ~= 0 then Nudge(Speed(x, seconds), -Speed(y, seconds)) end
@@ -55,8 +55,10 @@ function Mover:UpdateDirectionalInput(seconds)
     end
 end
 
+function Mover:UpdateDirectionalInput(seconds) PS.Safe(Steer)(self, seconds) end
+
 local function Button(name, keybind, callback, side)
-    return { name = name, keybind = keybind, callback = callback, alignment = side }
+    return { name = name, keybind = keybind, callback = PS.Safe(callback), alignment = side }
 end
 
 local function Build()
@@ -74,7 +76,7 @@ local function Build()
         Button("Shorter bars", "UI_SHORTCUT_LEFT_TRIGGER", function() Lengthen(-4) end, KEYBIND_STRIP_ALIGN_RIGHT),
         Button("Longer bars", "UI_SHORTCUT_RIGHT_TRIGGER", function() Lengthen(4) end, KEYBIND_STRIP_ALIGN_RIGHT),
     }
-    scene:RegisterCallback("StateChange", function(_, state)
+    scene:RegisterCallback("StateChange", PS.Safe(function(_, state)
         if state == SCENE_SHOWING then
             Mover.active, Mover.held, Mover.sizing = true, nil, 0
             Mover.hadPreview = PS.preview
@@ -89,7 +91,7 @@ local function Build()
             PS.sv.x, PS.sv.y = zo_round(PS.sv.x), zo_round(PS.sv.y)
             PS.SetPreview(Mover.hadPreview)
         end
-    end)
+    end))
     Mover.scene = scene
 end
 

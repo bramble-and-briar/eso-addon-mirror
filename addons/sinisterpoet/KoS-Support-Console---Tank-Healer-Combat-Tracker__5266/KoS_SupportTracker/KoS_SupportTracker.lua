@@ -126,6 +126,10 @@ local function HandleCommand(args)
         if K.CycleBossDebuffFilter then K.CycleBossDebuffFilter() end
     elseif cmd == "bossonly" or cmd == "bo" then
         if K.ToggleBossOnlyMode then K.ToggleBossOnlyMode(true) end
+    elseif cmd == "cleartrash" or cmd == "ct" then
+        if K.ClearTrashEncounters then K.ClearTrashEncounters() end
+    elseif cmd == "exportnight" or cmd == "night" then
+        if K.ShowNightBossesDiscordModal then K.ShowNightBossesDiscordModal() end
     elseif cmd == "sync" then
         sv.syncEnabled = not (sv.syncEnabled == false)
         d("|cE0B229[KoS Sync]|r Peer Sync is now " .. (sv.syncEnabled and "|c5BB988ON|r" or "|cC90D0EOFF|r")
@@ -232,7 +236,7 @@ local function HandleCommand(args)
         K.UpdateLiveHUD()
         d("|cE0B229[KoS]|r Reset HUD position, unlocked movement, and set mode/roster to Auto.")
     else
-        d("|cE0B229[KoS Support v" .. K.VERSION .. "]|r /kost, /kost alerts [off|minimal|full], /kost sumhide [0-120], /kost inc, /kost tl, /kost fights, /kost bossonly, /kost sync, /kost horn, /kost boss, /kost stats, /kosmode, /koshud, /koslock, /kosdiscord")
+        d("|cE0B229[KoS Support v" .. K.VERSION .. "]|r /kost, /kost inc, /kost tl, /kost fights, /kost bossonly, /kost cleartrash, /kost exportnight, /kost sync, /kost horn, /kost boss, /kosmode, /koshud, /koslock, /kosdiscord [night]")
     end
 end
 
@@ -240,7 +244,14 @@ local function RegisterSlashCommands()
     -- Use /kost (not /kos) so KoS Support Console coexists cleanly with KoS Gaming Hub (/kos).
     SLASH_COMMANDS["/kost"] = HandleCommand
     SLASH_COMMANDS["/kosmode"] = HandleModeCommand
-    SLASH_COMMANDS["/kosdiscord"] = function() K.ShowDiscordModal() end
+    SLASH_COMMANDS["/kosdiscord"] = function(arg)
+        local sub = string.lower(string.gsub(arg or "", "^%s*(.-)%s*$", "%1"))
+        if sub == "night" or sub == "bosses" then
+            if K.ShowNightBossesDiscordModal then K.ShowNightBossesDiscordModal() end
+        else
+            K.ShowDiscordModal()
+        end
+    end
     SLASH_COMMANDS["/koslock"] = function()
         local sv = K.savedVars
         K.SetLocked(not sv.locked, true)
@@ -314,6 +325,7 @@ local function BindUIHandlers()
     end
     local gradeBtn = KoS_SupportTracker_DetailWindow_GradeBtn
     if gradeBtn then
+        if gradeBtn.SetDrawLevel then gradeBtn:SetDrawLevel(6) end
         gradeBtn:SetHandler("OnClicked", function()
             if K.ToggleGradePopup then K.ToggleGradePopup() end
         end)
@@ -446,27 +458,39 @@ local function BindUIHandlers()
     if K.AttachControlTooltip then
         -- Header Title & Subtitle (dynamic Active vs In-Combat time for CMX parity)
         K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_Title, function()
+            local curMode = K.DetectModeProfile and K.DetectModeProfile() or "Solo"
+            local curOvr = (K.savedVars and K.savedVars.modeOverride) or "auto"
+            local lockTxt = (curOvr ~= "auto") and (" |cE0B229(LOCKED: " .. curOvr .. ")|r") or " (auto)"
             return {
                 "|cE0B229KoS Support Console v" .. tostring(K.VERSION) .. "|r",
-                "Mode: " .. tostring(state.modeProfile or "Auto") .. "   Active Role: " .. tostring(state.role or "healer"),
+                "Mode: " .. tostring(curMode) .. lockTxt .. "   Active Role: " .. tostring(state.role or "healer"),
                 "Slash: /kost   HUD: /koshud [auto|on|off]",
                 "|cA8A49BStandalone endgame Tank & Healer tracker.|r",
             }
         end, TOP, 0, 6)
-        K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_Subtitle, function()
-            local enc = (state.selectedEncounterIndex and state.encounters[state.selectedEncounterIndex]) or state.current
-            local combatSec = math.max(0, Num(enc and enc.activeTimeMs, 0) / 1000)
-            local actSec = (K.GetEncounterActionDurationSec and K.GetEncounterActionDurationSec(enc)) or combatSec
-            local effH = Num(enc and enc.effectiveHealing, 0)
-            local cHps = (combatSec > 0) and (effH / combatSec) or 0
-            local aHps = (actSec > 0) and (effH / actSec) or 0
-            return {
-                "|cE0B229Encounter Timer & CMX Parity|r",
-                string.format("In-Combat: |cEAE4D8%.1fs|r   Active: |c5BB988%.1fs|r", combatSec, actSec),
-                string.format("HPS (In-Combat): |cEAE4D8%s/s|r   HPS (Active): |c5BB988%s/s|r", K.FormatCompactNumber(cHps), K.FormatCompactNumber(aHps)),
-                "|cA8A49BCMX rates use Active time; KoS uses In-Combat.|r",
-            }
-        end, TOP, 0, 6)
+        local subCtrl = KoS_SupportTracker_DetailWindow_Subtitle
+        if subCtrl then
+            K.AttachControlTooltip(subCtrl, function()
+                local enc = (state.selectedEncounterIndex and state.encounters[state.selectedEncounterIndex]) or state.current
+                local combatSec = math.max(0, Num(enc and enc.activeTimeMs, 0) / 1000)
+                local actSec = (K.GetEncounterActionDurationSec and K.GetEncounterActionDurationSec(enc)) or combatSec
+                local effH = Num(enc and enc.effectiveHealing, 0)
+                local cHps = (combatSec > 0) and (effH / combatSec) or 0
+                local aHps = (actSec > 0) and (effH / actSec) or 0
+                return {
+                    "|cE0B229Encounter Timer & CMX Parity|r",
+                    string.format("In-Combat: |cEAE4D8%.1fs|r   Active: |c5BB988%.1fs|r", combatSec, actSec),
+                    string.format("HPS (In-Combat): |cEAE4D8%s/s|r   HPS (Active): |c5BB988%s/s|r", K.FormatCompactNumber(cHps), K.FormatCompactNumber(aHps)),
+                    "|cA8A49BCMX rates use Active time; KoS uses In-Combat.|r",
+                    "|cE0B229Click anywhere here for full Grade Breakdown.|r",
+                }
+            end, TOP, 0, 6)
+            subCtrl:SetHandler("OnMouseUp", function(_, button, upInside)
+                if upInside and button == MOUSE_BUTTON_INDEX_LEFT and K.ToggleGradePopup then
+                    K.ToggleGradePopup()
+                end
+            end)
+        end
 
         -- Header / Action / History buttons
         K.AttachControlTooltip(KoS_SupportTracker_DetailWindow_ScaleBtn, {
@@ -523,7 +547,8 @@ local function BindUIHandlers()
         }, TOP, 0, 6)
         K.AttachControlTooltip(KoS_SupportTracker_LiveHUD_ModeBtn, {
             "|cE0B229Content Mode|r",
-            "Click to cycle Auto / Solo / 4-Man / 12-Man / PvP.",
+            "Left-click: cycle Auto / Solo / 4-Man / 12-Man / PvP.",
+            "Right-click: reset to Auto (* marks a locked mode).",
         }, TOP, 0, 6)
         K.AttachControlTooltip(KoS_SupportTracker_LiveHUD_RoleBtn, {
             "|cE0B229Active Support Role|r",
@@ -693,6 +718,35 @@ local function BindUIHandlers()
         fbBossOnly:SetHandler("OnClicked", function()
             if K.ToggleBossOnlyMode then K.ToggleBossOnlyMode(true) end
         end)
+    end
+
+    local fbClearTrash = KoS_SupportTracker_FightBrowser_ClearTrashBtn
+    if fbClearTrash then
+        fbClearTrash:SetHandler("OnClicked", function()
+            if K.ClearTrashEncounters then K.ClearTrashEncounters() end
+        end)
+        if K.AttachControlTooltip then
+            K.AttachControlTooltip(fbClearTrash, {
+                "|cC90D0EClear Trash Pulls|r",
+                "Deletes non-boss, unpinned trash pulls.",
+                "All Boss fights and Pinned [P] pulls stay safe.",
+                "Cmd: /kost cleartrash",
+            }, TOP, 0, 6)
+        end
+    end
+
+    local nightBtn = KoS_SupportTracker_DiscordModal_NightBossesBtn
+    if nightBtn then
+        nightBtn:SetHandler("OnClicked", function()
+            if K.ShowNightBossesDiscordModal then K.ShowNightBossesDiscordModal() end
+        end)
+        if K.AttachControlTooltip then
+            K.AttachControlTooltip(nightBtn, {
+                "|c5BB988Night Boss Summary|r",
+                "Formats all saved Boss pulls into one Discord block.",
+                "Cmd: /kosdiscord night",
+            }, TOP, 0, 6)
+        end
     end
 
     local fbWin = KoS_SupportTracker_FightBrowser
@@ -887,6 +941,10 @@ local function OnAddonLoaded(_, addonName)
         sv.hudMode = (sv.hudHidden == true) and "off" or "auto"
         sv.migratedHudModeV414 = true
     end
+    if not sv.migratedModeAutoV419 then
+        sv.modeOverride = "auto"
+        sv.migratedModeAutoV419 = true
+    end
     if sv.hudMode ~= "auto" and sv.hudMode ~= "on" and sv.hudMode ~= "off" then
         sv.hudMode = "auto"
     end
@@ -906,8 +964,8 @@ local function OnAddonLoaded(_, addonName)
     if sv.hornCalloutEnabled == nil then sv.hornCalloutEnabled = true end
     if sv.tauntCountdownEnabled == nil then sv.tauntCountdownEnabled = true end
     if sv.bossOnlyFilter == nil then sv.bossOnlyFilter = false end
-    if sv.modeOverride == "solo" and IsUnitGrouped and IsUnitGrouped("player") then
-        d("|cE0B229[KoS Mode]|r You are grouped, but mode is locked to |cE0B229Solo|r. Use |cFFFFFF/kosmode auto|r for automatic [4-Man]/[12-Man] labels.")
+    if sv.modeOverride ~= "auto" then
+        d(string.format("|cE0B229[KoS Mode]|r Mode is locked to |cE0B229%s|r. Right-click the HUD mode badge or type |cFFFFFF/kosmode auto|r for automatic Solo/4-Man/12-Man switching.", tostring(sv.modeOverride)))
     end
     BindUIHandlers()
     K.ApplyThemeColors()
@@ -1008,6 +1066,11 @@ local function OnAddonLoaded(_, addonName)
         end
     end)
     EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_GROUP_MEMBER_LEFT, function()
+        if K.RefreshLiveContext then
+            K.RefreshLiveContext(true)
+        end
+    end)
+    EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_PLAYER_ACTIVATED, function()
         if K.RefreshLiveContext then
             K.RefreshLiveContext(true)
         end

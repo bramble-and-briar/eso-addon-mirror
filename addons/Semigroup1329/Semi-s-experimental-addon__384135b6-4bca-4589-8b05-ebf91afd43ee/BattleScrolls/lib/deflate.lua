@@ -14,9 +14,14 @@
 --   * LZ77 hash updates use ESO's native BitAnd when available (the hash
 --     domain is 24-bit, safely inside ESO's 32-bit bit natives). Wider
 --     values keep the original arithmetic - the natives are 32-bit.
---   * A cooperative yield hook fires about every 4096 input positions and
---     once per 32KB block, so compression can be paced across frames via
---     the BattleScrolls Effect system (compressAsync).
+--   * A cooperative yield hook fires about every 4096 input positions, so
+--     compression can be paced across frames via the BattleScrolls Effect
+--     system (compressAsync). A second hook between blocks collects the
+--     garbage of the last one.
+--   * The search for repeats uses two flat arrays, as zlib does, in place of
+--     one table per distinct 3-byte sequence, which took 50 MB and more on a
+--     large archive. It tries the same candidates in the same order, so the
+--     output is byte for byte that of the original.
 --   * Wrapped into the BattleScrolls namespace.
 -----------------------------------------------------------
 --[[
@@ -59,6 +64,8 @@ local band = BitAnd or function(a, b) return a % (b + 1) end -- used as mask-and
 -- Module-level on purpose: compression runs are serialized by the caller.
 local yield_hook = nil
 local yield_budget = 4096
+-- Runs between blocks, when nothing of the last one is needed any more
+local block_hook = nil
 
 -- localize Lua api for faster access.
 local assert = assert
@@ -319,6 +326,11 @@ do
     end
   end
 end
+-- How far back a repeat may refer
+local _window_size = 32768
+-- A prime, so that the remainder depends on all three bytes of a sequence
+local _max_buckets = 32749
+
 local _compression_level_configs = {
   [0] = {false, nil, 0, 0, 0}, -- level 0, no compression
   [1] = {false, nil, 4, 8, 4}, -- level 1, similar to zlib level 1
@@ -820,10 +832,10 @@ end
 -- algorithm.txt above to understand what is the hash function and the
 -- lazy evaluation.
 --
--- The special optimization used here is hash functions used here.
--- The hash function is just the multiplication of the three consective
--- characters. So if the hash matches, it guarantees 3 characters are matched.
--- This optimization can be implemented because Lua table is a hash table.
+-- Every position is entered into the chain of its bucket, which is picked by
+-- the value of the three bytes there. A chain runs from the newest position to
+-- older ones. Different sequences can share a bucket, so a candidate counts
+-- only if its three bytes are the same.
 --
 -- @param level integer that describes compression level.
 -- @param string_table table that stores the value of string to be compressed.
@@ -833,14 +845,9 @@ end
 --			Assume "str" is the origin input string into the compressor
 --			str[block_start]..str[block_end+3] needs to be loaded into
 --			string_table[block_start-offset]..string_table[block_end-offset]
---			If dictionary is presented, the last 258 bytes of the dictionary
---			needs to be loaded into sing_table[-257..0]
---			(See more in the description of offset.)
--- @param hash_tables. The table key is the hash value (0<=hash<=16777216=256^3)
---			The table value is an array0 that stores the indexes of the
---			input data string to be compressed, such that
---			hash == str[index]*str[index+1]*str[index+2]
---			Indexes are ordered in this array.
+-- @param heads Newest position of each bucket, 0 for an empty one
+-- @param previous Next older position in the chain of a position, a ring of
+--			one window, so it forgets what is too far back to refer to
 -- @param block_start The indexes of the input data string to be compressed.
 --				that starts the LZ77 block.
 -- @param block_end The indexes of the input data string to be compressed.
@@ -848,15 +855,14 @@ end
 -- @param offset str[index] is stored in string_table[index-offset],
 --			This offset is mainly an optimization to limit the index
 --			of string_table, so lua can access this table quicker.
--- @param dictionary See LibDeflate:CreateDictionary
 -- @return literal/LZ77_length deflate codes.
 -- @return the extra bits of literal/LZ77_length deflate codes.
 -- @return the count of each literal/LZ77 deflate code.
 -- @return LZ77 distance deflate codes.
 -- @return the extra bits of LZ77 distance deflate codes.
 -- @return the count of each LZ77 distance deflate code.
-local function GetBlockLZ77Result(level, string_table, hash_tables, block_start,
-                                  block_end, offset, dictionary)
+local function GetBlockLZ77Result(level, string_table, heads, previous,
+                                  block_start, block_end, offset)
   local config = _compression_level_configs[level]
   local config_use_lazy, config_good_prev_length, config_max_lazy_match,
         config_nice_length, config_max_hash_chain = config[1], config[2],
@@ -868,44 +874,10 @@ local function GetBlockLZ77Result(level, string_table, hash_tables, block_start,
   local config_good_hash_chain =
     (config_max_hash_chain - config_max_hash_chain % 4 / 4)
 
-  local hash
+  local bucket_count = #heads
 
-  local dict_hash_tables
-  local dict_string_table
-  local dict_string_len = 0
-
-  if dictionary then
-    dict_hash_tables = dictionary.hash_tables
-    dict_string_table = dictionary.string_table
-    dict_string_len = dictionary.strlen
-    assert(block_start == 1)
-    if block_end >= block_start and dict_string_len >= 2 then
-      hash = dict_string_table[dict_string_len - 1] * 65536 +
-               dict_string_table[dict_string_len] * 256 + string_table[1]
-      local t = hash_tables[hash]
-      if not t then
-        t = {};
-        hash_tables[hash] = t
-      end
-      t[#t + 1] = -1
-    end
-    if block_end >= block_start + 1 and dict_string_len >= 1 then
-      hash =
-        dict_string_table[dict_string_len] * 65536 + string_table[1] * 256 +
-          string_table[2]
-      local t = hash_tables[hash]
-      if not t then
-        t = {};
-        hash_tables[hash] = t
-      end
-      t[#t + 1] = 0
-    end
-  end
-
-  local dict_string_len_plus3 = dict_string_len + 3
-
-  hash = (string_table[block_start - offset] or 0) * 256 +
-           (string_table[block_start + 1 - offset] or 0)
+  local hash = (string_table[block_start - offset] or 0) * 256 +
+                 (string_table[block_start + 1 - offset] or 0)
 
   local lcodes = {}
   local lcode_tblsize = 0
@@ -939,36 +911,20 @@ local function GetBlockLZ77Result(level, string_table, hash_tables, block_start,
       if yield_hook then yield_hook() end
     end
     local string_table_index = index - offset
-    local offset_minus_three = offset - 3
     prev_len = cur_len
     prev_dist = cur_dist
     cur_len = 0
 
     hash = band(hash * 256 + (string_table[string_table_index + 2] or 0), 16777215)
 
-    local chain_index
-    local cur_chain
-    local hash_chain = hash_tables[hash]
-    local chain_old_size
-    if not hash_chain then
-      chain_old_size = 0
-      hash_chain = {}
-      hash_tables[hash] = hash_chain
-      if dict_hash_tables then
-        cur_chain = dict_hash_tables[hash]
-        chain_index = cur_chain and #cur_chain or 0
-      else
-        chain_index = 0
-      end
-    else
-      chain_old_size = #hash_chain
-      cur_chain = hash_chain
-      chain_index = chain_old_size
+    local bucket = hash % bucket_count + 1
+    local candidate = heads[bucket]
+    if index <= block_end then
+      previous[(index - 1) % _window_size + 1] = candidate
+      heads[bucket] = index
     end
 
-    if index <= block_end then hash_chain[chain_old_size + 1] = index end
-
-    if (chain_index > 0 and index + 2 <= block_end and
+    if (candidate > 0 and index + 2 <= block_end and
       (not config_use_lazy or prev_len < config_max_lazy_match)) then
 
       local depth =
@@ -979,44 +935,36 @@ local function GetBlockLZ77Result(level, string_table, hash_tables, block_start,
       max_len_minus_one = (max_len_minus_one >= 257) and 257 or
                             max_len_minus_one
       max_len_minus_one = max_len_minus_one + string_table_index
-      local string_table_index_plus_three = string_table_index + 3
+      local byte1 = string_table[string_table_index]
+      local byte2 = string_table[string_table_index + 1]
+      local byte3 = string_table[string_table_index + 2]
 
-      while chain_index >= 1 and depth > 0 do
-        local prev = cur_chain[chain_index]
+      while candidate > 0 and depth > 0 do
+        local distance = index - candidate
+        if distance > _window_size then break end
 
-        if index - prev > 32768 then break end
-        if prev < index then
-          local sj = string_table_index_plus_three
-
-          if prev >= -257 then
-            local pj = prev - offset_minus_three
-            while (sj <= max_len_minus_one and string_table[pj] ==
-              string_table[sj]) do
-              sj = sj + 1
-              pj = pj + 1
-            end
-          else
-            local pj = dict_string_len_plus3 + prev
-            while (sj <= max_len_minus_one and dict_string_table[pj] ==
-              string_table[sj]) do
-              sj = sj + 1
-              pj = pj + 1
-            end
+        local pj = candidate - offset
+        if string_table[pj + 2] == byte3 and string_table[pj + 1] == byte2 and
+          string_table[pj] == byte1 then
+          local sj = string_table_index + 3
+          pj = pj + 3
+          while (sj <= max_len_minus_one and string_table[pj] ==
+            string_table[sj]) do
+            sj = sj + 1
+            pj = pj + 1
           end
           local j = sj - string_table_index
           if j > cur_len then
             cur_len = j
-            cur_dist = index - prev
+            cur_dist = distance
           end
           if cur_len >= config_nice_length then break end
+          depth = depth - 1
         end
 
-        chain_index = chain_index - 1
-        depth = depth - 1
-        if chain_index == 0 and prev > 0 and dict_hash_tables then
-          cur_chain = dict_hash_tables[hash]
-          chain_index = cur_chain and #cur_chain or 0
-        end
+        -- A full window back, the ring slot already holds this position's own link
+        if distance == _window_size then break end
+        candidate = previous[(candidate - 1) % _window_size + 1]
       end
     end
 
@@ -1074,12 +1022,9 @@ local function GetBlockLZ77Result(level, string_table, hash_tables, block_start,
       for i = index + 1, index + prev_len - (config_use_lazy and 2 or 1) do
         hash = band(hash * 256 + (string_table[i - offset + 2] or 0), 16777215)
         if prev_len <= config_max_insert_length then
-          hash_chain = hash_tables[hash]
-          if not hash_chain then
-            hash_chain = {}
-            hash_tables[hash] = hash_chain
-          end
-          hash_chain[#hash_chain + 1] = i
+          local skipped_bucket = hash % bucket_count + 1
+          previous[(i - 1) % _window_size + 1] = heads[skipped_bucket]
+          heads[skipped_bucket] = i
         end
       end
       index = index + prev_len - (config_use_lazy and 1 or 0)
@@ -1381,10 +1326,11 @@ end
 -- the memory usage does not grow unboundly. If the data size is less than
 -- 64KB, then memory cleanup won't happen.
 -- This function determines whether to use store/fixed/dynamic blocks by
-local function Deflate(configs, WriteBits, WriteString, FlushWriter, str,
-                       dictionary)
+local function Deflate(configs, WriteBits, WriteString, FlushWriter, str)
   local string_table = {}
-  local hash_tables = {}
+  local heads = {}
+  for i = 1, math.max(1, math.min(#str, _max_buckets)) do heads[i] = 0 end
+  local previous = {}
   local is_last_block = nil
   local block_start
   local block_end
@@ -1443,14 +1389,6 @@ local function Deflate(configs, WriteBits, WriteString, FlushWriter, str,
 
       -- GetBlockLZ77 needs block_start to block_end+3 to be loaded.
       LoadStringToTable(str, string_table, block_start, block_end + 3, offset)
-      if block_start == 1 and dictionary then
-        local dict_string_table = dictionary.string_table
-        local dict_strlen = dictionary.strlen
-        for i = 0, (-dict_strlen + 1) < -257 and -257 or (-dict_strlen + 1), -1 do
-          string_table[i] = dict_string_table[dict_strlen + i]
-        end
-      end
-
       if strategy == "huffman_only" then
         lcodes = {}
         LoadStringToTable(str, lcodes, block_start, block_end, block_start - 1)
@@ -1466,8 +1404,8 @@ local function Deflate(configs, WriteBits, WriteString, FlushWriter, str,
         dcodes_counts = {}
       else
         lcodes, lextra_bits, lcodes_counts, dcodes, dextra_bits, dcodes_counts =
-          GetBlockLZ77Result(level, string_table, hash_tables, block_start,
-                             block_end, offset, dictionary)
+          GetBlockLZ77Result(level, string_table, heads, previous, block_start,
+                             block_end, offset)
       end
 
       -- LuaFormatter off
@@ -1522,47 +1460,15 @@ local function Deflate(configs, WriteBits, WriteString, FlushWriter, str,
 
     assert(bitlen_written == total_bitlen)
 
-    -- Memory clean up, so memory consumption does not always grow linearly
-    -- , even if input string is > 64K.
-    -- Not a very efficient operation, but this operation won't happen
-    -- when the input data size is less than 64K.
+    -- Keep one window of the input for the next block to refer to
     if not is_last_block then
-      local j
-      if dictionary and block_start == 1 then
-        j = 0
-        while (string_table[j]) do
-          string_table[j] = nil
-          j = j - 1
-        end
-      end
-      dictionary = nil
-      j = 1
+      local j = 1
       for i = block_end - 32767, block_end do
         string_table[j] = string_table[i - offset]
         j = j + 1
       end
-
-      for k, t in pairs(hash_tables) do
-        local tSize = #t
-        if tSize > 0 and block_end + 1 - t[1] > 32768 then
-          if tSize == 1 then
-            hash_tables[k] = nil
-          else
-            local new = {}
-            local newSize = 0
-            for i = 2, tSize do
-              j = t[i]
-              if block_end + 1 - j <= 32768 then
-                newSize = newSize + 1
-                new[newSize] = j
-              end
-            end
-            hash_tables[k] = new
-          end
-        end
-      end
+      if block_hook then block_hook() end
     end
-    if yield_hook then yield_hook() end
   end
 end
 
@@ -1578,10 +1484,9 @@ end
 -- do no LZ77 compression. Only do huffman compression.
 
 -- @see LibDeflate:CompressDeflate(str, configs)
--- @see LibDeflate:CompressDeflateWithDict(str, dictionary, configs)
-local function CompressDeflateInternal(str, dictionary, configs)
+local function CompressDeflateInternal(str, configs)
   local WriteBits, WriteString, FlushWriter = CreateWriter()
-  Deflate(configs, WriteBits, WriteString, FlushWriter, str, dictionary)
+  Deflate(configs, WriteBits, WriteString, FlushWriter, str)
   local total_bitlen, result = FlushWriter(_FLUSH_MODE_OUTPUT)
   local padding_bitlen = (8 - total_bitlen % 8) % 8
   return result, padding_bitlen
@@ -1623,7 +1528,8 @@ end
 function deflate.compress(str, level)
   -- The synchronous path handles errors locally.
   yield_hook = nil
-  local ok, result = pcall(CompressDeflateInternal, str, nil, { level = level or 1 })
+  block_hook = nil
+  local ok, result = pcall(CompressDeflateInternal, str, { level = level or 1 })
   if not ok then
     error(result)
   end
@@ -1631,7 +1537,9 @@ function deflate.compress(str, level)
 end
 
 ---Compresses bytes to a raw DEFLATE stream, yielding to the frame scheduler
----about every 4096 input positions.
+---about every 4096 input positions. The garbage of each block is collected
+---before the next one, and the work tables before this resolves: a large
+---archive leaves tens of MB behind otherwise.
 ---
 ---Keep error handling in the effect chain for runtime compatibility;
 ---cleanup runs in Ensure.
@@ -1644,8 +1552,14 @@ function deflate.compressAsync(str, level)
       LibEffect.Yield():Await()
     end
     yield_budget = 4096
-    return (CompressDeflateInternal(str, nil, { level = level or 1 }))
+    block_hook = function()
+      BattleScrolls.gc:CollectFullAsync():Await()
+    end
+    local compressed = CompressDeflateInternal(str, { level = level or 1 })
+    BattleScrolls.gc:CollectFullAsync():Await()
+    return compressed
   end):Ensure(function()
     yield_hook = nil
+    block_hook = nil
   end)
 end

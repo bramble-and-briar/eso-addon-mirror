@@ -121,6 +121,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Advanced Nameplates](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sharlikran/Advanced-Nameplates__2558) | Sharlikran | PC / Mac | 2.34 |
 | [Advanced Nameplates Updated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ErianKalil/Advanced-Nameplates-Updated__2375) | ErianKalil | PC / Mac | 1.3.1 |
 | [Advanced Smart Auto Loot](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Archshot/Advanced-Smart-Auto-Loot__2611) | @Archshot | PC / Mac | 1.0.2 |
+| [Advanced Stack Splitter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MasterFeldan/Advanced-Stack-Splitter__5358) | MasterFeldan | PC / Mac | 0.1.2-alpha |
 | [Advanced Synergies](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/marlonbrando/Advanced-Synergies__2017) | marlonbrando | PC / Mac | 1.0.7 |
 | [AdvancedGuildRosterFilters](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/AdvancedGuildRosterFilters__462) | sirinsidiator | PC / Mac | 1.7 |
 | [Advancing Yokeda Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/Advancing-Yokeda-Tracker__3cd8f841-6502-49d4-866c-a49b12a16460) | codeWarrior82 | Console | — |
@@ -311,7 +312,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Arena - 1v1 Ranked & Unranked Duels](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HeyJensen/Arena---1v1-Ranked-Unranked-Duels__5246) | HeyJensen | PC / Mac | 0.3.0 |
 | [Arena - 1v1 Ranked and Unranked Duels](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hey-Jensen/Arena---1v1-Ranked-and-Unranked-Duels__8d586c14-a6bd-4b95-8693-82e79cb64129) | Hey-Jensen | Console | — |
 | [AreYouSlow? (Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Th3rtythr33/AreYouSlow-Beta__11615176-cc74-452d-a5b3-cd3fe5272a2a) | Th3rtythr33 | Console | — |
-| [Aries Furniture Catalog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aries13th/Aries-Furniture-Catalog__5300) | Aries13th | PC / Mac | 0.8.2 |
+| [Aries Housing Assistant (and Furniture Catalog)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aries13th/Aries-Housing-Assistant-and-Furniture-Catalog__5300) | Aries13th | PC / Mac | 0.9.0 |
 | [Aries Logs Encounter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aries13th/Aries-Logs-Encounter__4633) | Aries13th | PC / Mac | 1.0.1 |
 | [ArkaCruX - pour Arcaniste](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Takadol/ArkaCruX---pour-Arcaniste__4467) | Takadol | PC / Mac | 1.6 |
 | [Arkadium's Extended Guild Notes (EGN)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Carter_DC/Arkadium-s-Extended-Guild-Notes-EGN__1689) | Carter_DC | PC / Mac | 1.4 |
@@ -335,6 +336,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Artaeum Group Tool](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/M0R/Artaeum-Group-Tool__dc653131-c684-4f94-b875-35a29506436b) | M0R | Console | — |
 | [Artaeum Group Tool 2.0](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/M0R/Artaeum-Group-Tool-2.0__3012) | M0R | PC / Mac | 5.0.2 |
 | [Artempapa Guild Hall](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Artempapa/Artempapa-Guild-Hall__3135) | Artempapa | PC / Mac | 2.0 |
+| [Ascencia Graphics Profiles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ascencia/Ascencia-Graphics-Profiles__5356) | Ascencia | PC / Mac | 0.3.0 |
 | [Asquart's Authentic Icons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Asquart/Asquart-s-Authentic-Icons__4195) | Asquart | PC / Mac | 1.4.1 |
 | [Asquart's Ossein Cage Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Asquart/Asquart-s-Ossein-Cage-Helper__4098) | Asquart | PC / Mac | 1.8.4 |
 | [Assist Rapid Riding](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/cloudor/Assist-Rapid-Riding__1554) | cloudor | PC / Mac | 3.4 |
@@ -383,6 +385,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Auto Complete](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/Auto-Complete__e1ed5f61-10b6-43bf-baaf-3da81a8c26a3) | Dolgubon | Console | — |
 | [Auto Complete](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/Auto-Complete__2026) | Dolgubon | PC / Mac | 1.0.2 |
 | [Auto Daily Rewards](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SDPhantom/Auto-Daily-Rewards__2041) | SDPhantom | PC / Mac | 1.2 |
+| [Auto Daily Rewards](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PhoenixWeb/Auto-Daily-Rewards__5353) | PhoenixWeb | PC / Mac | 1.8 |
 | [Auto Daily Rewards - Notifications](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SDPhantom/Auto-Daily-Rewards---Notifications__2051) | SDPhantom | PC / Mac | 1.0 |
 | [Auto Decorate](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Auto-Decorate__5291) | dragonskaterxx | PC / Mac | 3.3.2 |
 | [Auto Destroy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Auto-Destroy__4139) | atharti | PC / Mac | 2.6 |

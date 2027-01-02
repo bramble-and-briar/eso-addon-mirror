@@ -1,22 +1,15 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/PhoenixWeb/DismissThis__2716",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "PhoenixWeb",
   "canonical_id": "esoui:2716",
   "category_id": "22",
   "compatibility": [
     {
-      "name": "Markarth",
-      "version": "6.2.5"
-    },
-    {
-      "name": "Stonethorn",
-      "version": "6.1.5"
-    },
-    {
-      "name": "Greymoor",
-      "version": "6.0.5"
+      "name": "Season One",
+      "version": "12.1.0"
     }
   ],
   "content_id": "esoui:2716",
@@ -25,7 +18,7 @@
     "DismissThis"
   ],
   "download_url": "https://www.esoui.com/downloads/dl2716/",
-  "fingerprint": "43b76e8e8210bd7307379452dfca35d1dfe59a72952ef49dde930a551c4e0adc",
+  "fingerprint": "844071e7ea728409e488390fbabd8b57ab8fca5eaa3da73f308a2c8b4eeb20e1",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw9301.jpg"
   ],
@@ -35,11 +28,11 @@
   "source_id": "2716",
   "source_url": "https://www.esoui.com/downloads/info2716-DismissThis.html",
   "stats": {
-    "downloads": 4848,
+    "downloads": 4923,
     "favorites": 6,
-    "monthly_downloads": 6
+    "monthly_downloads": 20
   },
   "title": "DismissThis",
-  "updated_at": 1608903130000,
-  "version": "v1.4"
+  "updated_at": 1798815435000,
+  "version": "v1.8"
 }

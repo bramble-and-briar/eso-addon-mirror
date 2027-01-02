@@ -956,6 +956,9 @@ function K.OnUnitDeathStateChanged(_, unitTag, isDead)
     end
 
     if isPlayer then
+        if K.RecordTimelinePulse then
+            K.RecordTimelinePulse(enc, "selfDeath", 1)
+        end
         if K.RecordPlayerDeathRecap then
             K.RecordPlayerDeathRecap(enc)
         elseif K.RecordTimelinePulse then

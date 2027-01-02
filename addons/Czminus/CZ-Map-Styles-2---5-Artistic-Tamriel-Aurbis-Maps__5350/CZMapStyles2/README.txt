@@ -1,5 +1,5 @@
 CZ Map Styles 2 / CZ 地图样式 2
-Version 1.2.3 | Author: @CZminus
+Version 1.2.5 | Author: @CZminus
 
 ABOUT
 Independent cosmetic map theme for the Elder Scrolls Online PC/Mac
@@ -40,7 +40,7 @@ The original CZMapStyles is OPTIONAL; this folder does not replace it.
 Standalone: Classic, Ink Wash, Nautical Chart, Pixel Map, Palette Knife and Stained Glass in the
 world-map selector. Both layers of each custom style switch together. Palette Knife is the first-use and reset-to-default style. Existing explicitly chosen styles are retained.
 
-Together with CZMapStyles 1.3.15: the same map selector offers Classic,
+Together with interface-compatible CZMapStyles: the same map selector offers Classic,
 Satellite, Ink Wash, Nautical Chart, Pixel Map, Palette Knife and Stained Glass. Palette Knife is the default in combined mode as well. Previously selected explicit styles and the original addon's satellite preferences are retained. When any custom style is selected the legacy map
 renderer and effects are suspended, without overwriting its settings.
 Selecting the original Satellite or Classic style restores the legacy
@@ -48,13 +48,13 @@ renderer, and its satellite variant selector remains contextual. The
 old addon's files and saved variable table are not replaced or migrated.
 Each addon has its own settings panel; the new panel provides a button
 to open the original satellite settings. Support is intentionally scoped
-to the published CZMapStyles 1.3.15, not later combined experimental builds.
-If another CZMapStyles version is detected, map overrides from
-CZMapStyles2 are disabled to avoid overlapping renderers.
+to the required renderer, selector and suspension interfaces, not a particular version number. If the realistic renderer exposes the solar-lighting integration interface, the unified Satellite selector also displays its controls. Future builds with the same interfaces can coexist without an artistic-map update. A genuinely incompatible interface is rejected safely.
+If a CZMapStyles renderer with incompatible interfaces is detected, map
+overrides from CZMapStyles2 are disabled to avoid overlapping renderers.
 When disabling either addon, reload the UI using the normal addon menu.
 
 COMMANDS
-/czmap2 ink, /czmap2 nautical, /czmap2 pixel, /czmap2 palette, /czmap2 glass, /czmap2 classic, /czmap2 satellite (requires 1.3.15),
+/czmap2 ink, /czmap2 nautical, /czmap2 pixel, /czmap2 palette, /czmap2 glass, /czmap2 classic, /czmap2 satellite (requires interface-compatible CZMapStyles),
 /czmap2 settings, /czmap2 status, /czmap2 clouds on/off.
 /czmap2 probe reports the region and native navigation target under the cursor.
 In compatible combined mode, the original /czmap style commands also
@@ -88,7 +88,7 @@ intellectual property belong to their respective owners.
 中文说明
 把 CZMapStyles2 文件夹独立放入 AddOns，不覆盖原 CZMapStyles。
 必需 LibAddonMenu-2.0（43 或以上）。可单独安装，也可与已发布的
-CZMapStyles 1.3.15 同时启用。两者共存时一个地图下拉菜单提供
+接口兼容的 CZMapStyles 同时启用。两者共存时一个地图下拉菜单提供
 经典、卫星、水墨、航海、像素、刮刀油画和教堂彩玻璃；只装本插件则提供经典、水墨、航海、像素、刮刀油画和教堂彩玻璃。两层自定义地图联动，
 切回原地图时原卫星设置及特效保留。原插件设置与本插件设置分别保存。首次安装和恢复默认均采用刮刀油画，保留玩家已明确选择的样式。
 水墨模式仅有淡墨流云，不含瀑布或火山动态。像素风格自带横纹海浪、
@@ -105,3 +105,5 @@ This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc
 
 This is an independent, free, non-commercial fan project. It is not
 affiliated with or endorsed by ZeniMax, Bethesda, Game Science, Firaxis, 2K, Mojang or Microsoft.
+
+兼容检测：不再限定写实地图的具体版本号，仅检查联合菜单、渲染器、暂停及可选昼夜光照接口。接口保持一致时无需随写实地图版本更新。接口不兼容时安全停用联合渲染，可单独启用艺术地图。

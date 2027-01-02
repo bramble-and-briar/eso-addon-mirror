@@ -3,9 +3,10 @@ local EM = EVENT_MANAGER
 
 PS.preview = false
 PS.previewCount = 4
-PS.layoutId = 1
+PS.layoutId, PS.paintId = 1, 1
 local rows, list, shownCount = {}, {}, 0
 local window, content, header
+local stale = 0         -- 1 while a changed setting still has to reach some rows
 local nextRow = 1       -- next row waiting for its texts, colours and icons
 local Tick              -- set further down
 local fade = 1          -- fades back in after a menu closes
@@ -47,10 +48,22 @@ local function RefreshHeader(sv)
     header:SetText(text)
 end
 
+-- Puts one row in place. A whole group is never done in one frame: see Animate.
+local metrics, metricsFor
+local function LayRow(i)
+    local sv, row = PS.sv, rows[i]
+    local px = PixelSize()
+    if metricsFor ~= PS.layoutId then metrics, metricsFor = PS.Row.Metrics(sv, px), PS.layoutId end
+    row.layout, row.paint = PS.layoutId, PS.paintId
+    local column = zo_floor((i - 1) / sv.perColumn)
+    row:Layout(sv, px, column * (metrics.width + sv.columnGap), HeaderHeight(sv) + ((i - 1) % sv.perColumn) * metrics.height, metrics)
+    row:Paint(sv)
+end
+
 local function Arrange(count)
     local sv = PS.sv
     local px = PixelSize()
-    local metrics = PS.Row.Metrics(sv, px)
+    if metricsFor ~= PS.layoutId then metrics, metricsFor = PS.Row.Metrics(sv, px), PS.layoutId end
     local width, height = metrics.width, metrics.height
     PS.headerDirty = true
     local top = HeaderHeight(sv)
@@ -60,12 +73,8 @@ local function Arrange(count)
             row = PS.Row:New(content)
             rows[i] = row
         end
-        if row.layout ~= PS.layoutId then
-            row.layout = PS.layoutId
-            local column = zo_floor((i - 1) / sv.perColumn)
-            row:Layout(sv, px, column * (width + sv.columnGap), top + ((i - 1) % sv.perColumn) * height, metrics)
-            row:Paint(sv)
-        end
+        -- Someone new is laid out before they are shown. Rows already on screen take their turn, one per frame.
+        if not row.layout or i > shownCount and row.layout ~= PS.layoutId then LayRow(i) end
         row:SetHidden(false)
     end
     for i = count + 1, #rows do rows[i]:SetHidden(true) end
@@ -104,6 +113,11 @@ local function Try(func, ...)
         end
     end
     return ok
+end
+
+-- The same protection for anything the game calls directly.
+function PS.Safe(func)
+    return function(...) Try(func, ...) end
 end
 
 -- The game swaps its two play screens (cursor on and off) without always saying so, so both count as playing.
@@ -168,7 +182,7 @@ local function Update(force)
         end
     end
     if ZO_UnitFramesGroups then
-        local hide = PS.sv.hideGameFrames and not PS.preview and count > 0
+        local hide = PS.sv.hideGameFrames and count > 0 and (PS.preview or GetGroupSize() > 0)
         if hide and not ZO_UnitFramesGroups:IsHidden() then PS.gameFramesHidden = nil end
         if hide ~= PS.gameFramesHidden and (hide or PS.gameFramesHidden) then
             PS.gameFramesHidden = hide
@@ -192,6 +206,8 @@ local function Update(force)
     if fade >= 1 then content:SetAlpha(1) end
     content:SetHidden(false)
     -- Quiet moments are used to build ahead, one small piece at a time, so a fight never has to.
+    -- Two spares are enough; a whole unused group would only fill up memory.
+    local spares = count > 1 and zo_min(PS.MAX_MEMBERS, count + 2) or 1
     if count > 0 and not PS.idle and not IsUnitInCombat("player") then
         local busy = false
         for i = 1, #rows do
@@ -199,20 +215,20 @@ local function Update(force)
             if busy then break end
         end
         if not busy then
-            if #rows < (count > 1 and PS.MAX_MEMBERS or 1) then
+            if #rows < spares then
                 local spare = PS.Row:New(content)
                 spare:SetHidden(true)
                 rows[#rows + 1] = spare
             else
-                PS.idle = count
+                PS.idle = spares
             end
         end
-    elseif PS.idle and PS.idle < 2 and count > 1 then
+    elseif PS.idle and PS.idle < spares then
         PS.idle = nil
     end
     if count > 0 and onScreen then
         RefreshHeader(PS.sv)
-        if force == true or not settled then
+        if force == true and settled then
             for i = 1, count do Try(rows[i].Refresh, rows[i], PS.sv, list[i], now) end
             nextRow = count + 1
         else
@@ -235,16 +251,40 @@ local function Animate()
         for i = nextRow, last do Try(rows[i].Refresh, rows[i], PS.sv, list[i], now) end
         nextRow = last + 1
     end
+    -- Changed settings reach one row per frame, so even twelve players are never a heavy moment.
+    if stale > 0 then
+        local done = 0
+        for i = 1, shownCount do
+            local row = rows[i]
+            if row.layout ~= PS.layoutId or row.paint ~= PS.paintId then
+                if done == 1 then done = 2 break end
+                done = 1
+                if row.layout ~= PS.layoutId then
+                    Try(LayRow, i)
+                else
+                    row.paint = PS.paintId
+                    Try(row.Paint, row, PS.sv)
+                end
+                if list[i] then Try(row.Refresh, row, PS.sv, list[i], now) end
+            end
+        end
+        if done < 2 then stale = 0 end
+    end
     for i = 1, shownCount do Try(rows[i].Animate, rows[i], PS.sv, now, delta) end
 end
 
 function Tick(force)
     -- Looked at again every time, so a missed scene change can never leave the bars hidden.
     if force ~= true then Try(UpdateVisibility) end
-    if PS.changed then
+    -- A new change waits until the last one has reached everybody, so holding a slider never piles work up.
+    if PS.changed and (stale == 0 or not onScreen) then
+        local what = PS.changed
         PS.changed = nil
-        PS.layoutId = PS.layoutId + 1
-        Try(PS.PlaceWindow)
+        if what == "layout" then PS.layoutId = PS.layoutId + 1 elseif what == "paint" then PS.paintId = PS.paintId + 1 end
+        if what ~= "paint" then Try(PS.PlaceWindow) end
+        stale = what == "place" and 0 or 1
+        PS.headerDirty = true
+        header:SetColors(PS.sv.colors.readyCount, PS.sv.colors.textOutline)
     end
     Try(Update, force)
 end
@@ -255,18 +295,24 @@ local function Check()
         PS.sv.x, PS.sv.y, zo_round(PS.sv.size * 50), PS.sv.opacity))
     local now = GetGameTimeMilliseconds()
     for _, hide in ipairs(hides) do Say(string.format("hid %d seconds ago for: %s", (now - hide.at) / 1000, hide.scene)) end
+    Say(PS.MemoryReport())
+    Say(#PS.sv.errors == 0 and "no error messages seen" or #PS.sv.errors .. " different error messages seen, the last from " .. PS.sv.errors[1].who .. ". /squaderrors shows them")
     Say("last problem: " .. (PS.lastError or "none"))
 end
 
 function PS.Rebuild()
-    PS.changed = true
+    PS.changed = "layout"
     Tick(true)
 end
 
 -- For the settings menu: only notes that something changed. The next tick draws it once, however many steps a slider took,
 -- and never from inside the menu.
-function PS.Changed()
-    PS.changed = true
+function PS.Changed(what)
+    what = what or "layout"
+    if PS.changed ~= "layout" then
+        -- Two different kinds at once: the bigger one covers both.
+        PS.changed = (PS.changed and PS.changed ~= what) and "layout" or what
+    end
 end
 
 function PS.SetPreview(on)
@@ -288,22 +334,31 @@ EM:RegisterForEvent(PS.name, EVENT_ADD_ON_LOADED, function(_, addon)
         PS.sv.compactMoved = true
         if PS.sv.rowGap == 6 then PS.sv.rowGap = PS.defaults.rowGap end
     end
+    -- The game's own group list used to stay visible unless it was switched off by hand.
+    if not PS.sv.gameFramesMoved then
+        PS.sv.gameFramesMoved = true
+        PS.sv.hideGameFrames = true
+        if PS.sv.gradient > 1 then PS.sv.gradientCount = PS.sv.gradient end
+    end
     -- The ults ready message used to share the callout font.
     if not PS.sv.readyFontMoved then
         PS.sv.readyFontMoved = true
         PS.sv.readyFont = PS.sv.calloutFont
     end
+    PS.Say = Say
+    PS.StartErrors()
+    PS.StartMemory()
     PS.ConnectLibraries()
 
     window = WINDOW_MANAGER:CreateTopLevelWindow("PixelSquadWindow")
     window:SetClampedToScreen(true)
     window:SetDrawTier(DT_LOW)
     window:SetHidden(true)
-    window:SetHandler("OnMoveStop", function()
+    window:SetHandler("OnMoveStop", PS.Safe(function()
         PS.sv.x, PS.sv.y = zo_round(window:GetLeft()), zo_round(window:GetTop())
         PS.PlaceWindow()
-    end)
-    window:SetHandler("OnUpdate", Animate)
+    end))
+    window:SetHandler("OnUpdate", PS.Safe(Animate))
     content = WINDOW_MANAGER:CreateControl(nil, window, CT_CONTROL)
     content:SetAnchor(TOPLEFT, window, TOPLEFT, 0, 0)
     header = PS.Text:New(content, 24)
@@ -312,19 +367,29 @@ EM:RegisterForEvent(PS.name, EVENT_ADD_ON_LOADED, function(_, addon)
     PS.BuildSettings()
     UpdateVisibility()
     PS.Rebuild()
-    SCENE_MANAGER:RegisterCallback("SceneStateChanged", UpdateVisibility)
-    SLASH_COMMANDS["/squadcheck"] = Check
-    SLASH_COMMANDS["/squadmove"] = function() PS.Mover:Start() end
+    SCENE_MANAGER:RegisterCallback("SceneStateChanged", PS.Safe(UpdateVisibility))
+    SLASH_COMMANDS["/squadcheck"] = PS.Safe(Check)
+    SLASH_COMMANDS["/squaderrors"] = PS.Safe(PS.ShowErrors)
+    SLASH_COMMANDS["/squadclear"] = PS.Safe(PS.ClearErrors)
+    SLASH_COMMANDS["/squadreset"] = function()
+        for key, value in pairs(PS.defaults) do
+            if key ~= "colors" then PS.sv[key] = value end
+        end
+        for key, c in pairs(PS.defaults.colors) do PS.sv.colors[key] = { c[1], c[2], c[3], c[4] } end
+        PS.Changed()
+        Say("every setting is back to how it came.")
+    end
+    SLASH_COMMANDS["/squadmove"] = PS.Safe(function() PS.Mover:Start() end)
 
     EM:RegisterForUpdate(PS.name .. "Tick", 100, Tick)
-    EM:RegisterForEvent(PS.name, EVENT_ALL_GUI_SCREENS_RESIZED, PS.Rebuild)
+    EM:RegisterForEvent(PS.name, EVENT_ALL_GUI_SCREENS_RESIZED, PS.Safe(PS.Rebuild))
     -- Loading screens can reset values, which must not read as a cast.
-    EM:RegisterForEvent(PS.name, EVENT_PLAYER_ACTIVATED, function()
+    EM:RegisterForEvent(PS.name, EVENT_PLAYER_ACTIVATED, PS.Safe(function()
         PS.quietUntil = GetGameTimeMilliseconds() + 4000
         UpdateVisibility()
-    end)
-    EM:RegisterForEvent(PS.name, EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
+    end))
+    EM:RegisterForEvent(PS.name, EVENT_PLAYER_COMBAT_STATE, PS.Safe(function(_, inCombat)
         if inCombat and PS.preview and not PS.Mover.active then PS.SetPreview(false) end
         UpdateVisibility()
-    end)
+    end))
 end)

@@ -1,6 +1,6 @@
 <Bindings>
   <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
-    <Category name="|c8334ebDismiss|rThis">
+    <Category name="SI_KEYBINDINGS_CATEGORY_DISMISSTHIS">
       <Action name="SUMMON_BANKER">
         <Up>DismissThis:SummonBanker()</Up>
 	  </Action>
@@ -26,8 +26,14 @@
         <Up>DismissThis:DismissAssistants()</Up>
       </Action>
       <Action name="DISMISS_ALL">
-        <Up>DismissThis:DismissAllPetsAssistants()</Up>
-      </Action>	  
+        <Up>DismissThis:DismissAll()</Up>
+      </Action>
+      <Action name="DISMISS_VANITY_PETS">
+        <Up>DismissThis:DismissVanityPets()</Up>
+      </Action>
+      <Action name="DISMISS_COMPANIONS">
+        <Up>DismissThis:DismissCompanions()</Up>
+      </Action>
     </Category>
   </Layer>
 </Bindings>

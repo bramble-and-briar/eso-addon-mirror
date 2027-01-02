@@ -5,15 +5,18 @@
 -- Chat is never touched, and neither is anything the player has moved: an element
 -- is only slid while it sits at the stock position remembered for it.
 local NAME = "BlackmoonHerald"
-local DEFAULTS = { enabled = true, ratio = 16 / 9, compass = true, compassSize = 0.85, bar = true, barScale = 1.25, dragons = true, xp = true, chat = true, windows = true,
+local DEFAULTS = { enabled = true, ratio = 16 / 9, compass = true, compassSize = 0.85, bar = true, barScale = 1.25, dragons = true, xp = true, level = true, chat = true, windows = true,
     own = true, frames = true, frameDragons = false, text = true, info = true, flash = true, tone = 0.45,
-    map = true, mapSize = 390, mapZoom = 1, quests = true, questWidth = 390, textSize = 1, mapFrame = true, messages = true, progressTab = true, padLines = false, messageKinds = { partyloot = true, exp = false }, chatFade = false, statsScale = 0.9, bosses = true, placesOn = true, placesInfo = true, placesDone = false, placesCompass = true, places = {}, craft = {}, craftFavourites = {}, windowFrames = true, ownEffects = true, ultimateReady = true, warnings = true, icons = true, reminders = true, junk = true, clock = true, writs = true, writBank = true, writQuests = true, writBoxes = true,
-    mapShape = "round", mapCoords = true, groupColours = true, mapFinds = true, mapChests = true,
+    map = true, mapSize = 390, mapZoom = 1, quests = true, questWidth = 390, textSize = 1, mapFrame = true, messages = true, progressTab = true, padLines = false, messageKinds = { partyloot = true, exp = false }, chatFade = false, statsScale = 0.9, bosses = true, placesOn = true, placesInfo = true, placesDone = false, placesCompass = true, places = {}, craft = {}, craftFavourites = {}, windowFrames = true, windowInside = true, windowClose = true, padClose = true, ownEffects = true, ultimateReady = true, warnings = true, icons = true, reminders = true, junk = true, junkSell = true, setSign = true, setMark = true, buffTracker = true, buffMinor = false, groupFrame = true, groupLow = true, todayOn = true, today = {}, morphHelp = true, advisor = true, clock = true, writs = true, writBank = true, writQuests = true, writBoxes = true,
+    traderSearch = true, padLoot = true, mapShape = "round", mapCoords = true, mapPlace = true, mapTitle = true, groupColours = true, mapFinds = true, mapChests = true,
+    companionRapport = true, companionXp = true, companionDislikes = true, companionGear = true, companionItems = true, companionXpQuiet = true, companionCall = true, recharge = true, repair = true, poison = true, poisonRefill = true,
     xpText = false, potion = true, questObjectives = 3, events = true, watch = { Riding = true, Research = true, Writs = true, Bag = true, Food = true, Mail = true } }
 local MIN_SCREEN_RATIO = 2.0
 local sv
 -- VERSION is what players see. BUILD only ever rises and equals AddOnVersion in the manifest.
-BlackmoonHerald = { VERSION = "0.0.6", BUILD = 327, WEBSITE = "https://operationblackmoon.com" }
+BlackmoonHerald = { VERSION = "0.0.8", BUILD = 359, WEBSITE = "https://operationblackmoon.com" }
+-- Stands in for CraftLook.lua: a /reloadui before the first full restart loads this file, not the new one.
+BlackmoonHerald.Look = setmetatable({ SCENES = {}, ABOVE = 0 }, { __index = function() return function() end end })
 
 -- While the settings window changes something, a reload waits until it closes and the lines
 -- that a typed command writes in the chat are left out.
@@ -27,13 +30,16 @@ end
 
 -- With HDR on, the game shows interface pictures about 2.7 times as bright as they are, and
 -- bronze turns into silver. All painted pieces are darkened by sv.tone to make up for it.
--- Bar fillings keep their colours. colour: a piece's own tint.
+-- Bar fillings keep their colours. colour: a piece's own tint. Without a fourth value the alpha stays as it is: the
+-- game fades some of its pictures itself, and SetColor would overwrite that.
 local toned = {}
 local function ApplyTone(texture, colour)
     local tone = BlackmoonHerald.sv and BlackmoonHerald.sv.tone or 0.45
-    texture:SetColor(colour[1] * tone, colour[2] * tone * (0.85 + 0.15 * tone), colour[3] * tone * (0.7 + 0.3 * tone), colour[4])
+    local alpha = not colour[4] and texture:GetControlAlpha()
+    texture:SetColor(colour[1] * tone, colour[2] * tone * (0.85 + 0.15 * tone), colour[3] * tone * (0.7 + 0.3 * tone), colour[4] or 1)
+    if alpha then texture:SetAlpha(alpha) end
 end
-local PAINTED = { "^bar_", "^chat_", "^compass_", "^ouro_", "^gr_", "^pl_", "^tg_", "^role_", "^xp_", "^fr_bar", "^map_", "^quest_" }
+local PAINTED = { "^bar_", "^chat_", "^compass_", "^ouro_", "^gr_", "^pl_", "^tg_", "^role_", "^xp_", "^fr_bar", "^map_", "^quest_", "^st_" }
 function BlackmoonHerald.Tone(texture, file, colour)
     if file == "xp_fill.dds" or file == "xp_glow.dds" then return end
     for _, pattern in ipairs(PAINTED) do
@@ -70,12 +76,12 @@ local LAYOUTS = {
         sizes = { barScale = 1.25, statsScale = 0.9, mapSize = 370, questWidth = 370, questObjectives = 3, compassSize = 0.85, textSize = 1, ratio = 16 / 9 } },
     ["16:9-1440"] = { name = "16:9 at 1440p", about = "2560 x 1440", shape = 16 / 9, height = 1440,
         frames = { Target = { scale = 0.8 }, TargetTarget = { above = true, scale = 0.8 },
-            Companion = { overChat = true, scale = 0.85 }, Group = { scale = 0.9 }, Warning = { centred = true, x = 0, top = 300, scale = 0.95 } },
+            Companion = { overChat = true, scale = 0.85 }, Group = { scale = 0.9 }, Effects = { scale = 0.9 }, Loot = { scale = 0.95 }, Warning = { centred = true, x = 0, top = 300, scale = 0.95 } },
         text = { incoming = -400, outgoing = 400, gains = 640 },
         sizes = { barScale = 1.15, statsScale = 0.8, mapSize = 340, questWidth = 340, questObjectives = 2, compassSize = 0.85, textSize = 0.9, ratio = 16 / 9 } },
     ["16:9-1080"] = { name = "16:9 at 1080p", about = "1920 x 1080", shape = 16 / 9, height = 1080,
         frames = { Target = { centred = true, x = 0, top = 158, scale = 0.75 }, TargetTarget = { x = 290, top = 162, scale = 0.9 },
-            Companion = { overChat = true, scale = 0.8 }, Group = { scale = 0.8 }, Warning = { centred = true, x = 0, top = 372, scale = 0.8 } },
+            Companion = { overChat = true, scale = 0.8 }, Group = { scale = 0.8 }, Effects = { scale = 0.85 }, Loot = { scale = 0.8 }, Warning = { centred = true, x = 0, top = 372, scale = 0.8 } },
         text = { incoming = -290, outgoing = 290, gains = 440 },
         sizes = { barScale = 1, statsScale = 0.7, mapSize = 260, questWidth = 300, questObjectives = 1, compassSize = 0.85, textSize = 0.7, ratio = 16 / 9 } },
 }
@@ -233,6 +239,15 @@ function BlackmoonHerald.DressGrip(grip, name, onReset)
     grip:SetHandler("OnMouseEnter", function() move:SetEdgeColor(1, 0.9, 0.6, 1) end)
     grip:SetHandler("OnMouseExit", function() move:SetEdgeColor(0.55, 0.4, 0.2, 1) end)
     return grip
+end
+
+-- Changes in these bags only. The game takes one bag for each registration, so each has a name of its own.
+function BlackmoonHerald.HearBags(name, func, ...)
+    for i = 1, select("#", ...) do
+        local own = i == 1 and name or name .. "Bag" .. i
+        EVENT_MANAGER:RegisterForEvent(own, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, func)
+        EVENT_MANAGER:AddFilterForEvent(own, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, (select(i, ...)))
+    end
 end
 
 -- Elements that are not always attached to the HUD scene. Missing names are skipped.
@@ -506,8 +521,8 @@ end
 -- the control that holds them are not touched, so quest, skyshard, lorebook and
 -- other addon pins keep working.
 local MEDIA = NAME .. "/media/"
-local HALF_WIDTH, HEIGHT, CENTRE_SHIFT = 466.1, 117.65, 1 -- lower than the symbols' middle: the distance is under them
-local MEDALLION_REACH = 61 -- from the middle of the bar to the medallion's lower tip
+local HALF_WIDTH, HEIGHT, CENTRE_SHIFT = 466.1, 117.65, -9 -- the ring's middle is 10 below the middle of the picture: this puts it on the letters
+local MEDALLION_REACH = 51 -- from the middle of the bar to the medallion's lower tip
 local compassParts
 
 local function MakeHalf(suffix, file, point)
@@ -819,9 +834,15 @@ end
 -- Every typed command: the word, what may follow it ("number" for any number), and what it does.
 -- The settings window (Settings.lua) runs these too, and its page of commands explains them.
 local H = BlackmoonHerald
+local function Turn(key, what)
+    sv[key] = not sv[key]
+    BlackmoonHerald.Print(string.format("Blackmoon Herald: %s %s", what, sv[key] and "on." or "off."))
+end
+
 local COMMANDS = {
     { "frames", run = function() H.OnFramesCommand("") end },
     { "frames", "reset", run = function() H.OnFramesCommand("reset") end },
+    { "frames", "loot", run = function() Turn("padLoot", "the list of what you get, with a controller, is") end },
     { "frames", "dragons", run = function() H.OnFramesCommand("dragons") end },
     { "frames", "off", run = function() H.OnFramesCommand("off") end },
     { "frames", "on", run = function() H.OnFramesCommand("on") end },
@@ -834,12 +855,27 @@ local COMMANDS = {
         BlackmoonHerald.Print("Blackmoon Herald: your own effects on the target " .. (sv.ownEffects and "come first and are larger." or "stand among the others."))
     end },
     { "warnings", run = function() H.OnWarningsCommand() end },
+    { "recharge", run = function() if H.OnRechargeCommand then H.OnRechargeCommand() end end },
+    { "repair", run = function() if H.OnRepairCommand then H.OnRepairCommand() end end },
+    { "poison", run = function() if H.OnPoisonCommand then H.OnPoisonCommand() end end },
+    { "poison", "refill", run = function() if H.OnPoisonRefillCommand then H.OnPoisonRefillCommand() end end },
     { "icons", run = function() H.OnIconsCommand() end },
     { "reminders", run = function()
         sv.reminders = not sv.reminders
         BlackmoonHerald.Print("Blackmoon Herald: reminders are " .. (sv.reminders and "on, once for each thing." or "off."))
     end },
     { "junk", run = function() H.OnJunkCommand() end },
+    { "junk", "sell", run = function() Turn("junkSell", "selling the trash in your junk at merchants is") end },
+    { "sets", run = function() Turn("setSign", "the sign for set pieces missing in your collection is") end },
+    { "sets", "mark", run = function() Turn("setMark", "the mark at set pieces missing in your collection is") end },
+    { "effects", run = function() Turn("buffTracker", "the major effects beside the skill bar are") end },
+    { "effects", "minor", run = function() Turn("buffMinor", "the minor effects beside the skill bar are") end },
+    { "group", run = function() H.OnGroupCommand() end },
+    { "group", "low", run = function() Turn("groupLow", "the red pulse of a group member low on health is") end },
+    { "today", run = function() Turn("todayOn", "the list of what is left today is") H.RefreshToday() end },
+    { "morphs", run = function() H.sv.morphHelp = not H.sv.morphHelp end },
+    { "advisor", run = function() if H.OnAdvisorCommand then H.OnAdvisorCommand() end end },
+    { "advisor", "open", run = function() if H.ShowAdvisor then zo_callLater(H.ShowAdvisor, 300) end end },
     { "progress", run = function() H.OnProgressCommand() end },
     { "materials", run = function() H.ToggleMaterials(300) end },
     { "potions", run = function() H.TogglePotions(300) end },
@@ -870,6 +906,7 @@ local COMMANDS = {
         BlackmoonHerald.Print("Blackmoon Herald: the potion countdown is " .. (sv.potion and "on." or "off."))
     end },
     { "xp", run = function() H.OnExperienceCommand() end },
+    { "xp", "level", run = function() H.OnLevelCommand() end },
     { "xp", "numbers", run = function()
         sv.xpText = not sv.xpText
         BlackmoonHerald.Print("Blackmoon Herald: experience numbers at every kill are " .. (sv.xpText and "on." or "off."))
@@ -885,6 +922,8 @@ local COMMANDS = {
     { "shape", "round", run = function() H.OnShapeCommand("round") end },
     { "shape", "square", run = function() H.OnShapeCommand("square") end },
     { "map", "coordinates", run = function() H.OnMapPart("mapCoords") end },
+    { "map", "place", run = function() H.OnMapPart("mapPlace") end },
+    { "map", "title", run = function() H.OnMapTitleCommand() end },
     { "map", "colours", run = function() H.OnMapPart("groupColours") end },
     { "map", "finds", run = function() H.OnMapPart("mapFinds") end },
     { "map", "chests", run = function() H.OnMapPart("mapChests") end },
@@ -922,9 +961,20 @@ local COMMANDS = {
     { "say", "companion", run = function(kind) H.OnMessagesCommand(kind) end },
     { "say", "partyloot", run = function(kind) H.OnMessagesCommand(kind) end },
     { "say", "exp", run = function(kind) H.OnMessagesCommand(kind) end },
+    { "companion", "rapport", run = function() Turn("companionRapport", "the rapport of your companion is") end },
+    { "companion", "experience", run = function() Turn("companionXp", "the experience of your companion is") end },
+    { "companion", "dislikes", run = function() Turn("companionDislikes", "the line before something your companion dislikes is") end },
+    { "companion", "quiet", run = function() Turn("companionXpQuiet", "hiding the game's messages about companion experience is") end },
+    { "companion", "items", run = function() Turn("companionItems", "the sign for companion items is") end },
+    { "companion", "gear", run = function() Turn("companionGear", "the sign for better companion gear is") end },
+    { "companion", "call", run = function() Turn("companionCall", "the reminder to call your companion back is") end },
     { "windows", run = function() H.OnWindowsCommand("") end },
     { "windows", "frame", run = function() H.OnWindowFramesCommand() end },
+    { "windows", "inside", run = function() H.OnWindowInsideCommand() end },
+    { "windows", "close", run = function() Turn("windowClose", "the X at the top right of windows is") end },
+    { "windows", "exit", run = function() Turn("padClose", "the line about the button that closes everything, with a controller, is") end },
     { "windows", "reset", run = function() H.OnWindowsCommand("reset") end },
+    { "windows", "trader", run = function() Turn("traderSearch", "\"Start search\" at guild traders, with a controller, is") end },
     { "keys", "save", run = OnKeysCommand },
     { "keys", "load", run = OnKeysCommand },
     { "keys", "undo", run = OnKeysCommand },
@@ -985,6 +1035,15 @@ EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, function(_, addonName)
         BlackmoonHerald.InitCombatText()
         BlackmoonHerald.InitInfo()
         BlackmoonHerald.InitWarnings()
+        if BlackmoonHerald.InitMorphs then
+            local ok, message = pcall(BlackmoonHerald.InitMorphs)
+            if not ok then sv.morphError = tostring(message) end
+        end
+        if BlackmoonHerald.InitAdvisor then
+            local ok, message = pcall(BlackmoonHerald.InitAdvisor)
+            if not ok then sv.advisorError = tostring(message) end
+        end
+        if BlackmoonHerald.InitCompanion then BlackmoonHerald.InitCompanion() end -- a new file: not there before a full restart of the game
     end
     BlackmoonHerald.QuietGameExperience()
     BlackmoonHerald.InitSettings()
@@ -992,9 +1051,12 @@ EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, function(_, addonName)
     if not ok then sv.mapError = tostring(message) end
     ok, message = pcall(BlackmoonHerald.InitQuests)
     if not ok then sv.questError = tostring(message) end
+    ok, message = pcall(BlackmoonHerald.InitUpkeep or function() end)
+    if not ok then sv.upkeepError = tostring(message) end
     if BlackmoonHerald.InitSkillBar then BlackmoonHerald.InitSkillBar() end
     if BlackmoonHerald.InitWindows then BlackmoonHerald.InitWindows() end
     BlackmoonHerald.InitWindowFrames()
+    if BlackmoonHerald.InitWays then BlackmoonHerald.InitWays() end
     if BlackmoonHerald.InitChat then BlackmoonHerald.InitChat() end
     sv.moved = {}
     sv.stock = sv.stock or {}

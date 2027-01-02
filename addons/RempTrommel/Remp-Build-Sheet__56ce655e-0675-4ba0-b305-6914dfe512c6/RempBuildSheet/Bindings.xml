@@ -6,8 +6,14 @@
                 <Up>return RempBuildSheet:LayerUp(true)</Up>
             </Action>
             <AllowAction name="UI_SHORTCUT_PRIMARY"/>
-            <AllowAction name="UI_SHORTCUT_SECONDARY"/>
-            <AllowAction name="UI_SHORTCUT_TERTIARY"/>
+            <Action name="REMP_BUILD_SHEET_PASSIVES" hideAction="true" rebindable="false" inheritsBindFrom="UI_SHORTCUT_SECONDARY">
+                <Down>return RempBuildSheet:LayerPassives(false)</Down>
+                <Up>return RempBuildSheet:LayerPassives(true)</Up>
+            </Action>
+            <Action name="REMP_BUILD_SHEET_CHAMPION" hideAction="true" rebindable="false" inheritsBindFrom="UI_SHORTCUT_TERTIARY">
+                <Down>return RempBuildSheet:LayerChampion(false)</Down>
+                <Up>return RempBuildSheet:LayerChampion(true)</Up>
+            </Action>
             <AllowAction name="UI_SHORTCUT_QUATERNARY"/>
             <AllowAction name="UI_SHORTCUT_QUINARY"/>
             <AllowAction name="UI_SHORTCUT_NEGATIVE"/>

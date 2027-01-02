@@ -177,6 +177,14 @@ function layout.RegisterPanel(key, control)
     layout.ApplyPanelPosition(key)
 end
 
+-- Looks at the window itself, because the marker check asks while the addon starts, before every panel is registered.
+function layout.IsPanelHidden(key)
+    local window = key == "Tracker" and InventoryCompanion_ItemTrackerFloat
+        or key == "Currency" and InventoryCompanion_CurrencyFloat
+    assert(window, "No window for panel: " .. tostring(key))
+    return window:IsHidden()
+end
+
 function layout.RegisterItemTransfersPanel(control)
     assert(storagePanel == nil or storagePanel == control, "Quick Transfers registered with a different control")
     storagePanel = control
@@ -223,7 +231,7 @@ local function NormalVisible(key)
     if key == "Tracker" then return this.GetPanelSettings(key).showTrackedItemsPanel end
     if key == "Currency" then
         return this.HasVisibleCurrencyResources() or this.HasVisibleCapacityResources()
-            or this.SettingsVersion >= 17 and this.HasVisibleSummaryGroups()
+            or this.HasVisibleSummaryGroups()
     end
     if not this.GetProgressBarSettings(key).showBar then return false end
     for _, resource in ipairs(this.GetProgressBarResources()) do
@@ -533,8 +541,7 @@ function layout.UpdateVisibility()
             or not (visible and not otherSettings and (not inCutscene or exception)))
     end
     this.SetVisibilityTickerNeeded(needsTicker)
-    if this.SettingsVersion >= 17 then this.TrackingSnapshot.UpdateConsumers()
-    else this.StartTrackerMarkerPolling() end
+    this.TrackingSnapshot.UpdateConsumers()
 end
 
 function layout.UpdateContext()
@@ -589,14 +596,4 @@ function layout.OnMoveStop(key)
     positions[key] = position
     drag = nil
     if position ~= dropped then layout.ApplyPanelPosition(key) end
-end
-
-function layout.ResetPanelPosition(key)
-    this.ResetPanelLayouts(key)
-    positions[key] = CopyPosition(this.GetPanelLayout(key, NORMAL))
-    local context, window = ResolveContext()
-    if IsWindowLayout(context) then
-        CorrectPositions(CollectObstacles(context, window), key)
-    end
-    layout.ApplyPanelPosition(key)
 end

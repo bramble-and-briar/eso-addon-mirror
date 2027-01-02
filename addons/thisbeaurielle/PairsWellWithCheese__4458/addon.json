@@ -18,7 +18,7 @@
     "PairsWellWithCheese"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4458/",
-  "fingerprint": "f3e62c3c3537f2391dae27dfc3f46773b474deffdc451f34e3936fbf42161279",
+  "fingerprint": "d0bb5918e04b8f26187bc3ce1d6fb8d6ad6b70d098fa3fded79f3b78ede577f2",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +26,11 @@
   "source_id": "4458",
   "source_url": "https://www.esoui.com/downloads/info4458-PairsWellWithCheese.html",
   "stats": {
-    "downloads": 226,
-    "favorites": 1,
-    "monthly_downloads": 10
+    "downloads": 406,
+    "favorites": 2,
+    "monthly_downloads": 48
   },
   "title": "PairsWellWithCheese",
-  "updated_at": 1789856908000,
-  "version": "0.2.9"
+  "updated_at": 1798822741000,
+  "version": "0.2.10"
 }

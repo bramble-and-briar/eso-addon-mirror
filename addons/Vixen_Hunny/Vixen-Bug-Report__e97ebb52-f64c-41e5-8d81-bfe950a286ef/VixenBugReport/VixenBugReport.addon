@@ -1,0 +1,12 @@
+## Title: Vixen Bug Report
+## Author: Vixen Hunny
+## Version: 1.0.0
+## AddOnVersion: 10000
+## APIVersion: 101051 101052
+## Description: Report a bug in any of Vixen Hunny's add-ons from the settings menu. Made for console, works on PC.
+## DependsOn: LibAddonMenu-2.0>=44 LibHarvensAddonSettings
+## SavedVariables: VixenBugReport_SV
+
+Addons.lua
+Sign.lua
+VixenBugReport.lua

@@ -86,6 +86,7 @@ function I.DoAttributes()
     local target = I.job.target
     local d, any = Deltas(target)
     if not any then I.Next() return end
+    if not I.Settled(I.DoAttributes) then return end
     -- When it only adds unspent points, they are simply spent (the game's own PurchaseAttributes, like
     -- the Character window's Confirm): no respec, so no cooldown wait
     if d[1] >= 0 and d[2] >= 0 and d[3] >= 0 and d[1] + d[2] + d[3] <= GetAttributeUnspentPoints() then

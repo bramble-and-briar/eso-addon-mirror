@@ -15,7 +15,7 @@ end
 function ESOMaxxFloatingMarkers.Initialize(settings)
 	local current = settings
 	local active = settings.enabled and settings.inWorldQuestEnabled
-	local writing, originals, types, applied = false, {}, {}, {}
+	local writing, originals, types, applied, skippedReported = false, {}, {}, {}, {}
 	for _, entry in ipairs(ESOMaxxFloatingMarkers.Types) do
 		local pinType = _G["MAP_PIN_TYPE_" .. entry.key]
 		if pinType ~= nil then types[pinType] = entry end
@@ -60,7 +60,10 @@ function ESOMaxxFloatingMarkers.Initialize(settings)
 	SecurePostHook(_G, "SetFloatingMarkerInfo", function(pinType, size, ...)
 		if writing or not types[pinType] then return end
 		if type(size) ~= "number" or size ~= size or size <= 0 or size == math.huge then
-			d("ESO Maxx: floating quest marker skipped: invalid native size for type " .. tostring(pinType))
+			if current.waypointWarnings and not skippedReported[pinType] then
+				skippedReported[pinType] = true
+				d("ESO Maxx: floating quest marker skipped: invalid native size for type " .. tostring(pinType))
+			end
 			originals[pinType], applied[pinType] = nil, nil
 			return
 		end

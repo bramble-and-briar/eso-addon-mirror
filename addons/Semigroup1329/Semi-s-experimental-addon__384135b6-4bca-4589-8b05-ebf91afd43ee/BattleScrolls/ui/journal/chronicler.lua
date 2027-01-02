@@ -559,6 +559,7 @@ function chronicler.computeTabVisibility(decodedEncounter)
         hasActivity = (decodedEncounter.procs and #decodedEncounter.procs > 0)
             or decodedEncounter.weaving ~= nil
             or decodedEncounter.ultimate ~= nil
+            or decodedEncounter.resources ~= nil
             or decodedEncounter.crux ~= nil
             or decodedEncounter.zen ~= nil
             or (decodedEncounter.resurrections or 0) > 0,

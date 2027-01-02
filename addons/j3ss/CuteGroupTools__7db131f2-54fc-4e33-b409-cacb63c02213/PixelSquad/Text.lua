@@ -86,7 +86,12 @@ local function DrawFallback(self)
     end
     -- Letters here are sized to match the capital height of the pixel font.
     local label, px, k = self.label, self.px, self.k * self.font.capHeight / 10
-    label:SetFont(string.format("$(GAMEPAD_BOLD_FONT)|%d|thick-outline", zo_max(8, zo_round(13 * px * k))))
+    -- Every new size makes the game build a whole font, so sizes go in steps of four and only change when they must.
+    local size = zo_clamp(zo_round(13 * px * k / 4) * 4, 8, 96)
+    if self.labelSize ~= size then
+        self.labelSize = size
+        label:SetFont(string.format("$(GAMEPAD_BOLD_FONT)|%d|thick-outline", size))
+    end
     label:SetColor(unpack(self.color))
     label:ClearAnchors()
     if self.maxWidth then
@@ -104,8 +109,7 @@ end
 function Text:Draw()
     if not self.str then return end
     self.drawnX, self.drawnY = self.x, self.y
-    self.control:ClearAnchors()
-    self.control:SetAnchor(TOPLEFT, self.control:GetParent(), TOPLEFT, 0, 0)
+    PS.Move(self.control, self.control:GetParent(), 0, 0)
     local font = self.font
     local glyphs, cellW, cellH, sheet = font.glyphs, font.cellWidth, font.cellHeight, font.sheet
     local count, known = 0, true
@@ -161,9 +165,8 @@ function Text:Draw()
             for layer = 1, 2 do
                 local tex = layer == 1 and pair.edge or pair.fill
                 tex:SetTextureCoords(l / sheet, (l + w) / sheet, t / sheet, (t + cellH) / sheet)
-                tex:SetDimensions(w * px, cellH * px)
-                tex:ClearAnchors()
-                tex:SetAnchor(TOPLEFT, self.control, TOPLEFT, left, top)
+                PS.Size(tex, w * px, cellH * px)
+                PS.Move(tex, self.control, left, top)
                 tex:SetHidden(false)
             end
         end
@@ -196,8 +199,7 @@ function Text:Place(px, k, x, y, align, maxWidth)
     self.px, self.k, self.x, self.y, self.align, self.maxWidth = px, k, x, y, align, maxWidth
     if onlyMoved and self.str and self.used > 0 then
         -- Slide the whole word instead of rebuilding every letter.
-        self.control:ClearAnchors()
-        self.control:SetAnchor(TOPLEFT, self.control:GetParent(), TOPLEFT, (x - self.drawnX) * px, (y - self.drawnY) * px)
+        PS.Move(self.control, self.control:GetParent(), (x - self.drawnX) * px, (y - self.drawnY) * px)
         return
     end
     self:Draw()

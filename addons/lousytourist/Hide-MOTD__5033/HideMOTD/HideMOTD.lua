@@ -9,6 +9,9 @@ local ZO_PreHook = ZO_PreHook
 local ZO_ChatSystem_GetEventHandlers = ZO_ChatSystem_GetEventHandlers
 local EVENT_ADD_ON_LOADED = EVENT_ADD_ON_LOADED
 local EVENT_PLAYER_ACTIVATED = EVENT_PLAYER_ACTIVATED
+local EVENT_GUILD_DATA_LOADED = EVENT_GUILD_DATA_LOADED
+local EVENT_GUILD_MOTD_CHANGED = EVENT_GUILD_MOTD_CHANGED
+local EVENT_GUILD_SELF_JOINED_GUILD = EVENT_GUILD_SELF_JOINED_GUILD
 
 local ALLOWED_NOTIFICATION_TYPES = {
     [NOTIFICATION_TYPE_RESURRECT] = true,
@@ -39,7 +42,7 @@ function HideMOTD.SuppressChatHandlers()
     end
 end
 
-function HideMOTD.OnPlayerActivated()
+function HideMOTD.OnRefreshTrigger()
     HideMOTD.SuppressChatHandlers()
 end
 
@@ -60,11 +63,22 @@ function HideMOTD.OnAddOnLoaded(_, addonName)
         local nType = data.notificationType
         if nType and not ALLOWED_NOTIFICATION_TYPES[nType] then
             if HideMOTD.debug then
-                d(string.format("[HideMOTD] Blocked notificationType=%s", tostring(nType)))
+                d(string.format(
+                    "[HideMOTD] Blocked AddData type=%s age=%s msg=%s",
+                    tostring(nType),
+                    tostring(data.secsSinceCreated),
+                    tostring(data.message)
+                ))
             end
             return true
         end
     end)
+
+    if NOTIFICATIONS.RefreshData then
+        ZO_PreHook(NOTIFICATIONS, "RefreshData", function()
+            HideMOTD.SuppressChatHandlers()
+        end)
+    end
 
     SLASH_COMMANDS["/hidemotd"] = function(args)
         local cmd = (args or ""):lower():match("^%s*(.-)%s*$")
@@ -79,7 +93,17 @@ function HideMOTD.OnAddOnLoaded(_, addonName)
     EVENT_MANAGER:RegisterForEvent(
         HideMOTD.name .. "_Activated",
         EVENT_PLAYER_ACTIVATED,
-        HideMOTD.OnPlayerActivated
+        HideMOTD.OnRefreshTrigger
+    )
+    EVENT_MANAGER:RegisterForEvent(
+        HideMOTD.name .. "_GuildDataLoaded",
+        EVENT_GUILD_DATA_LOADED,
+        HideMOTD.OnRefreshTrigger
+    )
+    EVENT_MANAGER:RegisterForEvent(
+        HideMOTD.name .. "_GuildMotdChanged",
+        EVENT_GUILD_MOTD_CHANGED,
+        HideMOTD.OnRefreshTrigger
     )
 end
 

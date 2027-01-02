@@ -49,6 +49,11 @@ PBS_COMBAT_ASSISTANT_STRINGS = {
 	boundSize = "Crystals: size (%)",
 	boundX = "Crystals: left-right position (from the middle of the screen, right is plus)",
 	boundY = "Crystals: up-down position (from the middle of the screen, down is plus)",
+	curseSection = "Sorcerer curses: time to the explosion (both designs)",
+	curse = "After you curse an enemy (Daedric Curse, Haunting Curse, Daedric Prey), count down to the explosion",
+	curseSize = "Curse timer: size (%)",
+	curseX = "Curse timer: left-right position (from the middle of the screen, right is plus)",
+	curseY = "Curse timer: up-down position (from the middle of the screen, down is plus)",
 	condSection = "When to tell you",
 	major = "Major Resolve is about to run out",
 	minor = "Minor Resolve is about to run out",
@@ -127,7 +132,7 @@ PBS_COMBAT_ASSISTANT_STRINGS = {
 	off = "The alerts are off.",
 	on = "The alerts are on.",
 	styleSet = "Design: %s.",
-	help = "/pbca [status | test | buffs | cc | hits | on | off | style ember|meru | size <50-200> | flip]  -  status: what the add-on knows; test: plays every alert; style: switch the design; buffs: your buffs and how each was recognised; cc: the last crowd controls and where their time came from; hits: what hit you last and who did it; flip: turn the direction of texture rotation round (only if her head and face come apart)",
+	help = "/pbca [status | test | buffs | cc | hits | curse | on | off | style ember|meru | size <50-200> | flip]  -  status: what the add-on knows; test: plays every alert; style: switch the design; buffs: your buffs and how each was recognised; cc: the last crowd controls and where their time came from; hits: what hit you last and who did it; curse: what the game told about your last curses; flip: turn the direction of texture rotation round (only if her head and face come apart)",
 	testStarted = "The test plays on the game screen.",
 	sizeSet = "Size is now %d%%.",
 	flipSet = "Texture rotation direction: %s.",
@@ -137,6 +142,7 @@ PBS_COMBAT_ASSISTANT_STRINGS = {
 	buffsNone = "You have no buffs right now.",
 	ccNone = "No crowd control seen since you logged in.",
 	hitsNone = "Nothing has hit you since you logged in.",
+	curseNone = "The game has told of no curse since you logged in.",
 }
 
 PBS_COMBAT_ASSISTANT_MARK("strings")

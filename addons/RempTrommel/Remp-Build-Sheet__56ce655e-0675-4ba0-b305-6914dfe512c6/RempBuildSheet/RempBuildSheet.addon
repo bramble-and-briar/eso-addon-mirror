@@ -1,8 +1,8 @@
-## Title: Remp Build Sheet 0.1.39
+## Title: Remp Build Sheet 0.1.53
 ## Author: RempTrommel
-## Version: 0.1.39
+## Version: 0.1.53
 ## APIVersion: 101051
-## AddOnVersion: 139
+## AddOnVersion: 153
 ## Description: 現在のビルドを一覧表示します。 / Displays your current build at a glance.
 
 RempBuildSheet.lua

@@ -7,6 +7,8 @@ local function Paint(control, color)
     control:SetColor(color:UnpackRGBA())
 end
 
+local SOFT = "LibFury/Art/Soft.dds"   -- white, full in its middle, fading out to its edge
+
 -- A color with its own alpha at each corner of a texture (tl, tr, bl, br: 0 to 1).
 local function Corners(texture, color, tl, tr, bl, br)
     local r, g, b = color:UnpackRGB()
@@ -17,7 +19,7 @@ local function Corners(texture, color, tl, tr, bl, br)
     texture:SetVertexColors(VERTEX_POINTS_BOTTOMRIGHT, r, g, b, br)
 end
 
-Inner.Paint, Inner.Corners = Paint, Corners
+Inner.Paint, Inner.Corners, Inner.SOFT = Paint, Corners, SOFT
 
 Inner.AddPart(function(T)
     T.Paint, T.Corners = Paint, Corners
@@ -40,6 +42,35 @@ Inner.AddPart(function(T)
         texture:SetVertexColors(VERTEX_POINTS_TOPRIGHT, r1, g1, b1, a1)
         texture:SetVertexColors(VERTEX_POINTS_BOTTOMLEFT, r2, g2, b2, a2)
         texture:SetVertexColors(VERTEX_POINTS_BOTTOMRIGHT, r2, g2, b2, a2)
+    end
+
+    -- A soft halo around a control, `out` wide, from our own picture (Art/Soft.dds: white, fading out from
+    -- its middle). The picture carries the fade, so it does not depend on the corners' own transparency.
+    -- Returns a function: a color with its strength shows the halo, nil hides it.
+    function T.Halo(name, control, out)
+        local pieces = {}
+        local function Piece(key, from, x1, y1, to, x2, y2, left, right, top, bottom)
+            local piece = T.Rect(name .. "Halo" .. key, control, T.TEXT, DL_BACKGROUND, 0)
+            piece:SetTexture(SOFT)
+            piece:SetTextureCoords(left, right, top, bottom)
+            piece:SetAnchor(TOPLEFT, control, from, x1, y1)
+            piece:SetAnchor(BOTTOMRIGHT, control, to, x2, y2)
+            pieces[#pieces + 1] = piece
+        end
+        Piece("Top", TOPLEFT, 0, -out, TOPRIGHT, 0, 0, 0.5, 0.5, 0, 0.5)
+        Piece("Bottom", BOTTOMLEFT, 0, 0, BOTTOMRIGHT, 0, out, 0.5, 0.5, 0.5, 1)
+        Piece("Left", TOPLEFT, -out, 0, BOTTOMLEFT, 0, 0, 0, 0.5, 0.5, 0.5)
+        Piece("Right", TOPRIGHT, 0, 0, BOTTOMRIGHT, out, 0, 0.5, 1, 0.5, 0.5)
+        Piece("TopLeft", TOPLEFT, -out, -out, TOPLEFT, 0, 0, 0, 0.5, 0, 0.5)
+        Piece("TopRight", TOPRIGHT, 0, -out, TOPRIGHT, out, 0, 0.5, 1, 0, 0.5)
+        Piece("BottomLeft", BOTTOMLEFT, -out, 0, BOTTOMLEFT, 0, out, 0, 0.5, 0.5, 1)
+        Piece("BottomRight", BOTTOMRIGHT, 0, 0, BOTTOMRIGHT, out, out, 0.5, 1, 0.5, 1)
+        return function(color)
+            for _, piece in ipairs(pieces) do
+                piece:SetHidden(color == nil)
+                if color then Paint(piece, color) end
+            end
+        end
     end
 
     -- A line that is `color` at its left end and fades out to the right (page titles, row lights).

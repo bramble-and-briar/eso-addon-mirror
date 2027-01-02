@@ -35,6 +35,12 @@ end
 
 -- My skills
 
+local function MoreTip(skill)
+    local tip = GetString(SI_LIBFURY_ROT_MORE_TIP)
+    if not Rot.MayWait(W.Saved(), skill) then return tip end
+    return tip .. "\n" .. GetString(SI_LIBFURY_ROT_CORPSE_TIP)
+end
+
 local rows = {}
 local function SkillRow(parent, i)
     if rows[i] then return rows[i] end
@@ -45,7 +51,7 @@ local function SkillRow(parent, i)
     row.choice = T.DropDown(name .. "Choice", row)
     row.choice:SetAnchor(LEFT, row, LEFT, JOB_X + JOB_W + GAP, 0)
     row.more = T.Button(name .. "More", row, GetString(SI_LIBFURY_ROT_MORE) .. T.ARROW, function() W.More(row.more, row.skill) end,
-        GetString(SI_LIBFURY_ROT_MORE_TIP))
+        function() return MoreTip(row.skill) end)
     row.more:SetWidth(MORE_W)
     row.more:SetAnchor(RIGHT, row, RIGHT, 0, 0)
     rows[i] = row
@@ -59,6 +65,7 @@ local function SubText(skill, saved, damage)
     if own then parts[#parts + 1] = Say(SI_LIBFURY_ROT_PER_CAST, L.Num(own)) end
     if saved.fresh and saved.fresh[skill.key] then parts[#parts + 1] = GetString(SI_LIBFURY_ROT_NEW) end
     if saved.also[skill.key] then parts[#parts + 1] = GetString(SI_LIBFURY_ROT_ALSO_SHORT) end
+    if skill.onCorpse then parts[#parts + 1] = GetString(SI_LIBFURY_ROT_CORPSE_SHORT) end
     if saved.free[skill.key] then parts[#parts + 1] = GetString(SI_LIBFURY_ROT_FREE_SHORT) end
     return table.concat(parts, " · ")
 end

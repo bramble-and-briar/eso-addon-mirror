@@ -1,11 +1,11 @@
 ## To release a new version, edit the version in the two lines below and nothing else.
 ## |cRRGGBB...|r in Title and Author colours them in the in-game add-on list; the version
 ## is read back through that markup, so it can sit inside or outside the colour.
-## Title: |cFF69B4PB's Combat Assistant|r 0.10.1
+## Title: |cFF69B4PB's Combat Assistant|r 0.11.0
 ## Author: |cFF69B4PinkBanther|r
-## Description: Three hand-lettered countdown tiles for Major Brutality, Major Resolve and Minor Resolve (Meru-Sawa Style). Or pick the Ember Style: a tiny two-head-tall mascot pops up during a fight and tells you in a speech bubble when one is about to run out and when your health falls low. When you are crowd controlled or slowed, a sound and a blue face with a bar of the time left tell you (a red face and its own sound for Corrosive Armor, Petrify, Frozen Colossus and Negate Magic), a row of tiles can show the cooldowns of the skill slots you pick, and rows of crystals light up with Molten Whip's Seething Fury and Bound Armaments' stacks.
-## Version: 0.10.1
-## AddOnVersion: 15
+## Description: Three hand-lettered countdown tiles for Major Brutality, Major Resolve and Minor Resolve (Meru-Sawa Style). Or pick the Ember Style: a tiny two-head-tall mascot pops up during a fight and tells you in a speech bubble when one is about to run out and when your health falls low. When you are crowd controlled or slowed, a sound and a blue face with a bar of the time left tell you (a red face and its own sound for Corrosive Armor, Petrify, Frozen Colossus and Negate Magic), a row of tiles can show the cooldowns of the skill slots you pick, a tile counts down to your curse's explosion, and rows of crystals light up with Molten Whip's Seething Fury and Bound Armaments' stacks.
+## Version: 0.11.0
+## AddOnVersion: 16
 ## APIVersion: 101050 101051
 ## OptionalDependsOn: LibHarvensAddonSettings>=20106
 ## SavedVariables: PBsCombatAssistant_Data
@@ -24,6 +24,7 @@ Skills.lua
 CcFace.lua
 Incoming.lua
 Crystals.lua
+Curse.lua
 Watch.lua
 Settings.lua
 Main.lua

@@ -9,19 +9,21 @@ local MISS_EVERY = 7            -- every so many casts one light attack is left 
 local LATE_EVERY, LATE_MS = 9, 400
 local KEEP_PAST = 12
 local POTION_MS = 45000         -- between two potions
+local PAUSE_MS = 1000           -- the short wait after a skill, no potion goes off in it
 local OFFER_EVERY, OFFER_AT, OFFER_MS = 15000, 5000, 3000       -- a made-up synergy: how often, when, how long
 local OFFER_ICON = "/esoui/art/icons/ability_undaunted_004.dds"
 
 local Preview = {}
 Preview.__index = Preview
 
-function Rot.NewPreview(now) return setmetatable({ startAt = now }, Preview):Restart(now) end
+-- wolf = with the werewolf bar
+function Rot.NewPreview(now, wolf) return setmetatable({ startAt = now, wolf = wolf == true }, Preview):Restart(now) end
 
 function Preview:Restart(now)
     self.startAt, self.readyAt, self.n, self.casts, self.step, self.slips = now, now + 1000, 0, {}, 1, 0
-    self.potionAt = now
+    self.potionAt, self.pauseEnds = now, now
     self.made = { now = now, combat = true, ends = {}, charges = {}, on = {}, ult = 0, opener = 1, share = 1, fall = 1 / FIGHT_MS,
-        bar = HOTBAR_CATEGORY_PRIMARY }
+        bar = self.wolf and HOTBAR_CATEGORY_WEREWOLF or HOTBAR_CATEGORY_PRIMARY, made = true }
     return self
 end
 
@@ -46,7 +48,7 @@ function Preview:Cast(setup, now)
     table.insert(self.casts, 1, { skill = skill, at = now, bar = bar, swap = before ~= nil and bar ~= before.bar, step = place,
         lost = before and math.max(0, now - self.readyAt) or 0, light = self.n % MISS_EVERY == 0 and "notPressed" or "hit" })
     self.casts[KEEP_PAST + 1] = nil
-    state.bar, self.readyAt = bar, now + skill.busyMs
+    state.bar, self.readyAt, self.pauseEnds = bar, now + skill.busyMs, now + PAUSE_MS
     if self.potionAt <= now then self.potionAt = now + POTION_MS end
     if skill.dur > 0 then state.ends[skill.key] = now + skill.dur end
     if skill.job == "ult" then state.ult = 0 end
@@ -63,7 +65,8 @@ function Preview:Extras(now, look)
     end
     local potion = look.potion and Rot.Track.Potion(now)
     if potion then
-        potion.at = math.max(now, self.potionAt)
+        potion.due = math.max(now, self.potionAt)
+        potion.at = math.max(potion.due, self.pauseEnds)
         list[#list + 1] = potion
     end
     return list

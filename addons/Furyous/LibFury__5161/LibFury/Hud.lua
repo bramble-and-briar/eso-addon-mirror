@@ -58,39 +58,32 @@ function Hud.SetGlow(key, value)
 end
 
 -- Returns a function that shows it for a role ("tank", "healer", "dps": always the same one) or hides it (nil).
+-- A thin line on the box's edge and a halo that fades out around it.
 function RoleBox.Glow(T, name, box)
-    local pieces, drawn = nil, nil
-    -- Each piece: its two anchors on the box with their offsets, and how bright its four corners are.
+    local lines, Halo, drawn = nil, nil, nil
     local function Build()
-        pieces = {}
-        local far, line, a = GLOW_OUT, GLOW_LINE, GLOW_ALPHA
-        local function Piece(key, from, x1, y1, to, x2, y2, tl, tr, bl, br)
+        lines, Halo = {}, T.Halo(name .. "Glow", box, GLOW_OUT)
+        local line = GLOW_LINE
+        local function Line(key, from, x1, y1, to, x2, y2)
             local piece = T.Rect(name .. "Glow" .. key, box, T.TEXT, DL_BACKGROUND, 0)
             piece:SetAnchor(TOPLEFT, box, from, x1, y1)
             piece:SetAnchor(BOTTOMRIGHT, box, to, x2, y2)
-            pieces[#pieces + 1] = { piece, tl, tr, bl, br }
+            lines[#lines + 1] = piece
         end
-        Piece("Top", TOPLEFT, 0, -far, TOPRIGHT, 0, 0, 0, 0, a, a)
-        Piece("Bottom", BOTTOMLEFT, 0, 0, BOTTOMRIGHT, 0, far, a, a, 0, 0)
-        Piece("Left", TOPLEFT, -far, 0, BOTTOMLEFT, 0, 0, 0, a, 0, a)
-        Piece("Right", TOPRIGHT, 0, 0, BOTTOMRIGHT, far, 0, a, 0, a, 0)
-        Piece("TopLeft", TOPLEFT, -far, -far, TOPLEFT, 0, 0, 0, 0, 0, a)
-        Piece("TopRight", TOPRIGHT, 0, -far, TOPRIGHT, far, 0, 0, 0, a, 0)
-        Piece("BottomLeft", BOTTOMLEFT, -far, 0, BOTTOMLEFT, 0, far, 0, a, 0, 0)
-        Piece("BottomRight", BOTTOMRIGHT, 0, 0, BOTTOMRIGHT, far, far, a, 0, 0, 0)
-        Piece("LineTop", TOPLEFT, 0, -line, TOPRIGHT, 0, 0, 1, 1, 1, 1)
-        Piece("LineBottom", BOTTOMLEFT, 0, 0, BOTTOMRIGHT, 0, line, 1, 1, 1, 1)
-        Piece("LineLeft", TOPLEFT, -line, -line, BOTTOMLEFT, 0, line, 1, 1, 1, 1)
-        Piece("LineRight", TOPRIGHT, 0, -line, BOTTOMRIGHT, line, line, 1, 1, 1, 1)
+        Line("LineTop", TOPLEFT, 0, -line, TOPRIGHT, 0, 0)
+        Line("LineBottom", BOTTOMLEFT, 0, 0, BOTTOMRIGHT, 0, line)
+        Line("LineLeft", TOPLEFT, -line, -line, BOTTOMLEFT, 0, line)
+        Line("LineRight", TOPRIGHT, 0, -line, BOTTOMRIGHT, line, line)
     end
     return function(role)
-        if drawn == glowChanges or not (role or pieces) then return end
+        if drawn == glowChanges or not (role or lines) then return end
         drawn = glowChanges
-        if not pieces then Build() end
-        for _, piece in ipairs(pieces) do piece[1]:SetHidden(role == nil) end
-        if not role then return end
+        if not lines then Build() end
+        for _, piece in ipairs(lines) do piece:SetHidden(role == nil) end
+        if not role then return Halo(nil) end
         local r, g, b = Hud.GlowColor(role)
-        for _, piece in ipairs(pieces) do T.Corners(piece[1], ZO_ColorDef:New(r, g, b, 1), unpack(piece, 2)) end
+        Halo(ZO_ColorDef:New(r, g, b, GLOW_ALPHA))
+        for _, piece in ipairs(lines) do T.Paint(piece, ZO_ColorDef:New(r, g, b, 1)) end
     end
 end
 

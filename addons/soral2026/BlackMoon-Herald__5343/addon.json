@@ -18,7 +18,7 @@
     "BlackmoonHerald"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5343/",
-  "fingerprint": "d782abd0e0dceda5edb64d117b8589b307f5afea2526e2271977f59ecea42448",
+  "fingerprint": "4fcab78f57c17588fccc39e541ce4ecf256c01387f20620883a5781cc4aa2507",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19968.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw19969.jpg",
@@ -37,11 +37,11 @@
   "source_id": "5343",
   "source_url": "https://www.esoui.com/downloads/info5343-BlackMoonHerald.html",
   "stats": {
-    "downloads": 41,
+    "downloads": 54,
     "favorites": 0,
-    "monthly_downloads": 18
+    "monthly_downloads": 46
   },
   "title": "BlackMoon Herald",
-  "updated_at": 1798730036000,
-  "version": "0.0.6"
+  "updated_at": 1798838469000,
+  "version": "0.0.8"
 }

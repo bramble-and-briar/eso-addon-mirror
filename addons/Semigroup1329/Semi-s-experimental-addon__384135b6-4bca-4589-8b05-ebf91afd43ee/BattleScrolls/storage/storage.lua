@@ -119,6 +119,7 @@ BattleScrolls = BattleScrolls or {}
 ---@field infiniteArchive InfiniteArchiveRecord|nil Infinite Archive run state and boons the fight began with (storage section 20; the web export frames it per encounter, outside the wire blob)
 ---@field groupMembers SeenMember[]|nil What the player's own client saw of group members who had not sent their data by the end of the fight, or of all in a build with debugUploads (storage section 21; the web export has it only in the debug block)
 ---@field ultimate UltimateData|nil Ultimate generation/usage data (v19+)
+---@field resources ResourcesData|nil Magicka, Stamina and Fury (fights recorded before it lack it)
 ---@field crux CruxData|nil Arcanist Crux economy data (v19+)
 ---@field resurrections number|nil Successful resurrection casts by the player (v19+)
 ---@field resurrectionLog ResurrectionEvent[]|nil Who was resurrected and when (v20+)
@@ -227,6 +228,7 @@ BattleScrolls = BattleScrolls or {}
 ---@field ownSetups table<number, OwnSetupPoolEntry>|nil Full personal setups keyed by encoded-payload hash with collision resolution; referenced by CompactEncounter._setupHash
 ---@field effectChecks EffectCheckLog What the reconciliation check found (combat/effects_reconcile.lua)
 ---@field crutchMarks string[]|nil What the Crutch Alerts marker trial did (crutch_marks.lua)
+---@field resourceTraces ResourceTrace[]|nil Bars, presses and gains of the last long fights (combat/resource_trace.lua)
 ---@field migrationDoneV20Setups boolean|nil True once encounters and shared setups are migrated (failed entries excluded). Never in defaults: existing saves must be checked
 
 ---@class SizePreset

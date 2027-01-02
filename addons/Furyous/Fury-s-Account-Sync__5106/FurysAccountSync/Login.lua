@@ -13,6 +13,9 @@ local function Defaults()
                                 --                  chars = { [characterId] = snapshot time copied }, last = {...},
                                 --                  addonsAt = snapshot time (its "seen" time since 1.0.4) addon settings were copied for }
         undo         = {},      -- ["@Account"] = the addon settings the account had before copying, see AddonCopy.lua
+        profiles     = {},      -- ["Profile name"] = the game's own settings under that name, see Profiles.lua
+        profilesOn   = {},      -- [characterId] = the profile that character is on and its normal setup
+        profileParts = { settings = true, keybinds = true, chat = true, layout = false, sound = false },   -- what Save keeps
         builds       = {},      -- ["Build name"] = build, see Builds.lua
         extra        = {},      -- ["SavedVariableName"] = true: addons the player added to the copy list
         pick         = {},      -- ["SavedVariableName"] = true / false: the player's tick for that addon, see Rules.lua
@@ -20,6 +23,7 @@ local function Defaults()
             keybinds = true,
             chat     = true,
             addons   = false,   -- settings of the addons listed in Rules.lua (ends with a UI reload)
+            guildList = false,  -- Guild Toolset's "Guilds to get alerts from" (off: each account keeps its own)
             layout   = false,   -- base game chat window, meters, quest tracker and HUD positions (ends with a UI reload)
             panels   = { gameplay = true, camera = true, interface = true, nameplates = true,
                          social = true, combat = true, accessibility = true },
@@ -51,12 +55,23 @@ local function SetTextColors()
     I.C_MUTED, I.C_GOOD, I.C_WARN = "|c" .. H.MUTED, "|c" .. H.GOOD, "|c" .. H.WARN
 end
 
+-- Whether this character would save or copy something by itself at login.
+local function SyncsByItself()
+    local sv = AS.SV()
+    if AS.IsMain() and AS.IsMainChar() then return sv.autoSnapshot end
+    if not sv.main or not sv.snapshot then return false end
+    if AS.IsMain() then return sv.mainKeys or sv.mainLayout or sv.mainSettings end
+    return AS.AccountRecord().mode ~= "off"
+end
+
 -- Login: offer or apply a newer snapshot
 local function OnFirstActivation()
     local rec = AS.AccountRecord()
     local firstTime = (rec.seen or 0) == 0
     rec.seen = GetTimeStamp()
     local snap = AS.SV().snapshot
+    AS.DropGoneProfiles()
+    AS.AddWindowSpots()
     if AS.IsMain() and AS.OtherSyncActive() then AS.Msg(OTHER_SYNC_MAIN_TEXT, nil, "imp") end
 
     -- The first time an account logs in with this addon: LibFury's small welcome pop-up with a button that opens
@@ -79,7 +94,10 @@ local function OnFirstActivation()
     -- This login is the UI reload that followed a copy or an undo: say how it went.
     local reloaded = rec.reloaded
     rec.reloaded = nil
-    if reloaded == "undoone" then
+    if reloaded == "profile" then
+        AS.SayProfile()
+        return
+    elseif reloaded == "undoone" then
         AS.Msg(GetString(SI_FURYSACCOUNTSYNC_THAT_ADDON_HAS_ITS_OWN_SETTINGS))
         return
     elseif reloaded == "undo" then
@@ -94,6 +112,12 @@ local function OnFirstActivation()
         if reloaded == "manual" and rec.report then
             AS.OpenWindow()
         end
+        return
+    end
+
+    -- While a profile is on, nothing is copied. A character that is behind catches up at its next login.
+    if I.SyncWaits(true) then
+        if AS.ProfileHere() or SyncsByItself() then AS.Msg(I.WaitText(), nil, "minor") end
         return
     end
 
@@ -140,6 +164,10 @@ local function Slash(arg)
     arg = zo_strlower(typed)
     if arg:sub(1, 5) == "undo " then
         AS.UndoOne(typed:sub(6))
+    elseif arg:sub(1, 8) == "profile " then
+        AS.SwitchByName(typed:sub(9))
+    elseif arg == "normal" then
+        AS.BackToNormal()
     elseif arg == "report" then
         AS.ShowReportBox()
     elseif arg == "snapshot" then
@@ -177,6 +205,8 @@ local function Slash(arg)
         AS.Msg(GetString(SI_FURYSACCOUNTSYNC_FAS_GAME_ON_THE_MAIN_ACCOUNT))
         AS.Msg(GetString(SI_FURYSACCOUNTSYNC_FAS_KEYS_ON_THE_MAIN_ACCOUNT))
         AS.Msg(GetString(SI_FURYSACCOUNTSYNC_FAS_WINDOWS_ON_THE_MAIN_ACCOUNT))
+        AS.Msg(GetString(SI_FURYSACCOUNTSYNC_FAS_PROFILE_NAME))
+        AS.Msg(GetString(SI_FURYSACCOUNTSYNC_FAS_NORMAL))
         AS.Msg(GetString(SI_FURYSACCOUNTSYNC_FAS_UNDO_PUT_BACK_THIS_ACCOUNT))
         AS.Msg(GetString(SI_FURYSACCOUNTSYNC_FAS_REPORT_MAKE_A_LINE_TO))
         AS.Msg(GetString(SI_FURYSACCOUNTSYNC_FAS_SETTINGS_OPEN_THE_SETTINGS))

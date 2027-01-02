@@ -370,7 +370,7 @@ function A.CloseWindow()
     end
 end
 
--- Closes the main window for a guide or checklist that opens in its place, and keeps the mouse cursor
+-- Closes the main window for the guide that opens in its place, and keeps the mouse cursor
 -- when the main window had it.
 function A.CloseWindowKeepMouse()
     if not I.built then return end
@@ -381,6 +381,17 @@ function A.CloseWindowKeepMouse()
             if not SCENE_MANAGER:IsInUIMode() then SCENE_MANAGER:SetInUIMode(true) end
         end, 300)
     end
+end
+
+-- Closes the main window for a load and hands the controls back, so you can walk and use the armory.
+-- At a bank or in a game menu that screen stays. The cursor key brings the cursor for the checklist.
+function A.CloseWindowFree()
+    A.CloseWindow()
+    zo_callLater(function()
+        if SCENE_MANAGER:IsShowing("hudui") and not ZO_Dialogs_IsShowingDialog() then
+            SCENE_MANAGER:SetInUIMode(false)
+        end
+    end, 300)
 end
 
 function A.ConfirmArmoryToVariations()

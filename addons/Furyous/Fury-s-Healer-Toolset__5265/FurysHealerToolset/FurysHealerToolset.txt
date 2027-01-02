@@ -1,11 +1,11 @@
-## Title: |cA08CFFFury's Healer Toolset|r |c8A86B0v2026.12.28.01|r
+## Title: |cA08CFFFury's Healer Toolset|r |c8A86B0v2027.01.01.02|r
 ## Description: Tools for healers: alerts for low health, cleanses, deaths, running dry and heavy hits; what you keep up (heals over time, buffs, debuffs, synergies, overheal sets); a group buff grid; the horn; a fight summary with a death review; and a 10 minute Healer Qualification test.
 ## Author: Furyous
-## Version: 2026.12.28.01
-## AddOnVersion: 2026122801
+## Version: 2027.01.01.02
+## AddOnVersion: 2027010102
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysHealerToolset_SV
-## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026122802
+## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2027010111
 
 lang/strings.lua
 lang/$(language).lua
@@ -13,6 +13,7 @@ FurysHealerToolset.lua
 Fury.lua
 StartHere.xml
 Fight.lua
+FightRecord.lua
 Summary.lua
 Test.lua
 Settings.lua

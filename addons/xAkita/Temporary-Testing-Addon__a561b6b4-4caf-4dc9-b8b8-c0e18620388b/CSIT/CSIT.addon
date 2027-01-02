@@ -1,6 +1,6 @@
 ## Title: Custom Skill Icon Testing
 ## APIVersion: 101051
-## Version: 0.10.12
+## Version: 0.10.15
 ## Author: |c8000FFxAkita-|r, |c84A8FFx-Alysia|r
 ## Description: Custom skill icon testing for ESO.
 ## DependsOn: LibHarvensAddonSettings
@@ -9,12 +9,17 @@ CSIT.lua
 Core/Logger.lua
 Core/Settings.lua
 Data/SkillIconMappings.lua
+Data/SkillIconMappings/AllianceWar/Assault.lua
+Data/SkillIconMappings/Dragonknight/ArdentFlame.lua
 UI/TextureRedirects.lua
 UI/SettingsMenu.lua
 Core/Bootstrap.lua
-Icons/Assault/WarHorn.dds
-Icons/Assault/AgressiveHorn.dds
-Icons/Assault/SturdyHorn.dds
+Icons/AllianceWar/Assault/WarHorn.dds
+Icons/AllianceWar/Assault/AgressiveHorn.dds
+Icons/AllianceWar/Assault/SturdyHorn.dds
+Icons/AllianceWar/Assault/Caltrops.dds
+Icons/AllianceWar/Assault/AntiCavalryCaltrops.dds
+Icons/AllianceWar/Assault/RazorCaltrops.dds
 Icons/Dragonknight/ArdentFlame/DragonknightStandard.dds
 Icons/Dragonknight/ArdentFlame/StandardofMight.dds
 Icons/Dragonknight/ArdentFlame/ShiftingStandard.dds

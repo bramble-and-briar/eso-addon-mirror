@@ -6,6 +6,7 @@ local KeyCount, SendKeybinds, KeyCalls, SetSettingsAndChat = I.KeyCount, I.SendK
 
 -- Whether this character can take the main character's things now; says why not, unless it runs by itself.
 local function MayCopy(snap, auto, onMainCharacter)
+    if I.SyncWaits(auto) then return false end
     if not AS.IsMain() then
         if not auto then AS.Msg(GetString(SI_FURYSACCOUNTSYNC_THIS_WORKS_ON_THE_MAIN_ACCOUNT)) end
         return false
@@ -128,6 +129,7 @@ end
 -- and ping meter and quest tracker. The game reads them when the UI loads, so a reload pop-up follows.
 -- auto: called at login, quiet when nothing differs.
 function AS.CopyLayoutHere(auto)
+    if I.SyncWaits(auto) then return false end
     if not AS.IsMain() then
         if not auto then AS.Msg(GetString(SI_FURYSACCOUNTSYNC_THIS_WORKS_ON_THE_MAIN_ACCOUNT)) end
         return false

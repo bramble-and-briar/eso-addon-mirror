@@ -13,7 +13,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [PadMerchant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mcdonnelldean/PadMerchant__1616) | mcdonnelldean | PC / Mac | 2.0 |
 | [PadUI Reload](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ckau/PadUI-Reload__1596) | Ckau | PC / Mac | 2.3.3 |
 | [PairsWellWithCheese](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/saranicole1980/PairsWellWithCheese__b57202fe-9b3a-4021-ad86-f2db8dfe0c5e) | saranicole1980 | Console | — |
-| [PairsWellWithCheese](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thisbeaurielle/PairsWellWithCheese__4458) | thisbeaurielle | PC / Mac | 0.2.9 |
+| [PairsWellWithCheese](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thisbeaurielle/PairsWellWithCheese__4458) | thisbeaurielle | PC / Mac | 0.2.10 |
 | [Palantir - with toggle button](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/Palantir---with-toggle-button__925) | manavortex | PC / Mac | 1.0a |
 | [Pale Order Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Phinix/Pale-Order-Tracker__3370) | Phinix | PC / Mac | 1.0 |
 | [Pandalore's Coral Aerie Guide Companion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thepandalore/Pandalore-s-Coral-Aerie-Guide-Companion__4825) | thepandalore | PC / Mac | 1.1.0 |

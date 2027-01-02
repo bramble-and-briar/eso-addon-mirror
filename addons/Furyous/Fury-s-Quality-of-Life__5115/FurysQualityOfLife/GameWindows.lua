@@ -7,10 +7,35 @@ local QOL = FurysQualityOfLife
 
 local NAME = QOL.name .. "GameWin"
 
+-- The loot window (Take All): the game hangs it and its title on the crosshair's prompt at every
+-- opening, so its place is put back after each one, and a moved window opens without its slide.
+local LOOT_W, LOOT_H, LOOT_DX, LOOT_DY = 405, 350, 165, -37
+local LOOT_TITLE_X, LOOT_TITLE_Y = 60, 37
+
+-- where the game puts it, as the box's middle from the screen's middle
+local function LootHome()
+    local prompt = GetControl("ZO_ReticleContainerInteractContext")
+    if not prompt then return 0, 0 end
+    local x = prompt:GetLeft() + LOOT_DX + LOOT_W / 2 - GuiRoot:GetWidth() / 2
+    local y = prompt:GetBottom() + LOOT_DY + LOOT_H / 2 - GuiRoot:GetHeight() / 2
+    return zo_round(x), zo_round(y)
+end
+
+local function PlaceLoot(control, x, y)
+    control:ClearAnchors()
+    control:SetAnchor(TOPLEFT, GuiRoot, CENTER, x - LOOT_W / 2, y - LOOT_H / 2)
+    local title = control:GetNamedChild("Title")
+    title:ClearAnchors()
+    title:SetAnchor(BOTTOMLEFT, control, TOPLEFT, LOOT_TITLE_X, LOOT_TITLE_Y)
+end
+
 -- point: the game's own anchor point (against GuiRoot). x, y: the game's own spot.
 -- w, h: the box drawn while moving. dy: where the game's point sits inside the box (prompts:
 -- the name line ends at the point, the buttons hang under it).
 local WINDOWS = {
+    { key = "loot", point = CENTER, x = 0, y = 0, w = LOOT_W, h = LOOT_H, dy = 0,
+      label = GetString(SI_FURYSQUALITYOFLIFE_GAME_LOOT_WINDOW), sample = GetString(SI_LOOT_TAKE_ALL),
+      control = function() return ZO_Loot end, home = LootHome, place = PlaceLoot },
     { key = "prompts", point = BOTTOM, x = 0, y = -285, w = 600, h = 74, dy = -40,
       label = GetString(SI_FURYSQUALITYOFLIFE_GAME_PROMPTS_READY_CHECK_VOTES_INVITES),
       sample = GetString(SI_FURYSQUALITYOFLIFE_READY_CHECK_F_READY_G_NOT),
@@ -31,19 +56,37 @@ local function Places()
     return QOL.SV().gameWindows
 end
 
--- the game's window to its saved place (or back to the game's own spot)
-local function Apply(win)
+-- the saved place, or the game's own
+local function Spot(win)
     local places = Places()
     local place = places and places[win.key]
-    local x, y = win.x, win.y
-    if place then x, y = place[1], place[2] end
+    if place then return place[1], place[2], true end
+    if win.home then return win.home() end
+    return win.x, win.y
+end
+
+-- the game's window to its saved place (or back to the game's own spot)
+local function Apply(win)
+    local x, y, moved = Spot(win)
     local control = win.control()
+    if win.place then
+        -- the game places such a window itself at every opening: only a moved one is touched
+        if moved then win.place(control, x, y) end
+        return
+    end
     control:ClearAnchors()
     control:SetAnchor(win.point, GuiRoot, win.point, x, y)
 end
 
 local function ApplyAll()
     for _, win in ipairs(WINDOWS) do Apply(win) end
+end
+
+local lootHooked = false
+
+local function NoLootSlide(fragment)
+    local places = Places()
+    if places and places.loot then fragment.animateShow = nil end
 end
 
 -- Listens only once something was moved: after every loading screen and a keyboard/gamepad
@@ -53,6 +96,11 @@ local function Listen()
     local want = places ~= nil and next(places) ~= nil
     if want == listening then return end
     listening = want
+    if want and not lootHooked then
+        lootHooked = true
+        SecurePostHook(LOOT_WINDOW_FRAGMENT, "AnimateNextShow", NoLootSlide)
+        SecurePostHook(LOOT_WINDOW_FRAGMENT, "Show", function() Apply(WINDOWS[1]) end)
+    end
     if want then
         EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, ApplyAll)
         EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, function() zo_callLater(ApplyAll, 100) end)
@@ -68,10 +116,7 @@ local function FY(point) return point == BOTTOM and 1 or 0.5 end
 
 -- the box over the game's window, where the window is now
 local function PlaceBox(win, box)
-    local places = Places()
-    local place = places and places[win.key]
-    local x, y = win.x, win.y
-    if place then x, y = place[1], place[2] end
+    local x, y = Spot(win)
     box:ClearAnchors()
     box:SetAnchor(win.point, GuiRoot, win.point, x, y - win.dy)
 end

@@ -1,3 +1,6 @@
+local atlasCurrent, atlasEscape
+local atlasSuffix = ""
+local atlasMap = nil
 local active, seq = false, 0
 local status, lastNotice, lastTime = 'Idle', nil, 0
 local function report(msg, force)
@@ -33,7 +36,22 @@ local function tick()
         assert(type(h)=='number','Heading unavailable')
         stage='QR render'
         seq=seq+1
-        render(string.format('TCC9|%d|%d|%.5f|%.5f|%.4f|%d',zone,map,x,y,h,seq))
+        if atlasMap~=map or atlasSuffix=='' then
+            atlasSuffix=''; atlasMap=map
+            pcall(function()
+                local id,c,r,first,last=atlasCurrent()
+                local prefix=first:lower():match('^(art/maps/[%w_/%-]+)_0%.dds$')
+                if id~=map or not prefix or c*r>65536 or last:lower()~=prefix..'_'..(c*r-1)..'.dds' then return end
+                for i=1,c*r do
+                    local fn=GetMapTileTextureForMapId or GetMapTileTexture
+                    local value
+                    if GetMapTileTextureForMapId then value=fn(map,i) else value=fn(i) end
+                    if type(value)~='string' or value:lower()~=prefix..'_'..(i-1)..'.dds' then return end
+                end
+                atlasSuffix=string.format('|%d|%d|%s',c,r,prefix)
+            end)
+        end
+        render(string.format('TCC9|%d|%d|%.5f|%.5f|%.4f|%d',zone,map,x,y,h,seq)..atlasSuffix)
         status=string.format('Live: zone %d map %d X %.5f Y %.5f heading %.4f',zone,map,x,y,h)
         if lastNotice~='Live' then d('TCC: '..status); lastNotice='Live' end
     end)
@@ -66,10 +84,10 @@ local function atlasCall(fn,...)
     if ok then return a,b end
     return nil
 end
-local function atlasEscape(value)
+atlasEscape=function(value)
     return (tostring(value or ''):gsub('([^%w%-%_%.%~%/])',function(c) return string.format('%%%02X',string.byte(c)) end))
 end
-local function atlasCurrent()
+atlasCurrent=function()
     local map=atlasCall(GetCurrentMapId)
     assert(type(map)=='number' and map>0,'No valid current map')
     local cols,rows=atlasCall(GetMapNumTilesForMapId,map)

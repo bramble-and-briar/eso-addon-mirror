@@ -22,6 +22,9 @@ Destinations by SnowmanDK, MasterLenman and Sharlikran: the map marks are based 
 LoreBooks by Kyoma, Ayantir, Garkin and Sharlikran: the lorebook positions are its data. Used with permission. They were joined with other map data and packed into one list.
 SkyShards by AssemblerManiac, Ayantir, Garkin and Sharlikran: the idea of marking skyshards on the map. The positions come from the game itself.
 PotionMaker by facit, Khrill and votan: the idea of the filters and of learning mixes, and the item numbers of the 38 herbs. None of its code or pictures was copied. The effects of the herbs: eso.enemoriana.com.
+Alcast HQ and Hack the Minotaur: their build guides helped with the skill advisor, the morph advice and the champion points. The words are ours.
+UESP and ESO-Hub: facts about skills, morphs, champion points, quests, boss positions and what companions dislike. The skill data collected by UESP (uesp-esolog) is under the MIT licence.
+WeaponCharger: the item numbers of the soul gems.
 Data from these addons is not covered by the copyright of Blackmoon Herald.
 
 ZeniMax

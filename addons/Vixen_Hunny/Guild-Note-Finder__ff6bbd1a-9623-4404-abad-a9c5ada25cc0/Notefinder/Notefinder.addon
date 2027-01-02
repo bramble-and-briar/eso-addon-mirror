@@ -1,0 +1,13 @@
+## Title: Notefinder
+## Description: Logs changes to guild member notes: guild, member, before, after, time and editor (when it can be known).
+## Author: Notefinder
+## Version: 2.2.0
+## AddOnVersion: 4
+## APIVersion: 101051 101052
+## SavedVariables: NotefinderSavedVars
+
+Notefinder.lua
+NotefinderTag.lua
+Notefinder.xml
+NotefinderEditorsGamepad.lua
+NotefinderGamepad.lua

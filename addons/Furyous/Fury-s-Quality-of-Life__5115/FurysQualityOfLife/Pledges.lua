@@ -83,9 +83,16 @@ function QOL.IsTodaysPledge(location)
     return false
 end
 
--- /qol pledges: today's and tomorrow's pledges in chat.
-function QOL.PledgesChat()
+-- Today's and tomorrow's pledges, a line each: for the chat and for the main window.
+function QOL.PledgeLines()
     local today, tomorrow = QOL.TodaysPledges(0), QOL.TodaysPledges(1)
-    QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_MAJ_GLIRION_URGARLAG), today[1], today[2], today[3]))
-    QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_TOMORROW_MAJ_GLIRION_URGARLAG), tomorrow[1], tomorrow[2], tomorrow[3]))
+    return zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_MAJ_GLIRION_URGARLAG), today[1], today[2], today[3]),
+        zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_TOMORROW_MAJ_GLIRION_URGARLAG), tomorrow[1], tomorrow[2], tomorrow[3])
+end
+
+-- /qol pledges
+function QOL.PledgesChat()
+    local today, tomorrow = QOL.PledgeLines()
+    QOL.Msg(today)
+    QOL.Msg(tomorrow)
 end

@@ -31,6 +31,61 @@ end
 -- What the build holds
 local function Count(n, one, many) return n == 1 and ("1 " .. one) or (LibFury.Num(n) .. " " .. many) end
 
+local function AddSkillsLine(b, s, Add)
+    -- skills
+    local actives, passives = 0, 0
+    for _, e in ipairs(A.Skills(s)) do if e.p then passives = passives + 1 else actives = actives + 1 end end
+    local skipped = #b.skipped
+    Add(GetString(SI_CHARACTER_MENU_SKILLS),
+        zo_strformat(GetString(SI_FURYSARMORY_AND_2),
+            tostring(Count(actives, GetString(SI_FURYSARMORY_SKILL), GetString(SI_FURYSARMORY_SKILLS_2))),
+            tostring(Count(passives, GetString(SI_FURYSARMORY_PASSIVE), GetString(SI_FURYSARMORY_PASSIVES)))),
+        skipped == 0 and (GetString(SI_FURYSARMORY_ALL_ON_YOUR_LINES))
+            or (Count(skipped, GetString(SI_FURYSARMORY_LEFT_OUT), GetString(SI_FURYSARMORY_LEFT_OUT))), skipped == 0 and T().GOOD
+            or T().ORANGE,
+        skipped > 0 and (zo_strformat(GetString(SI_FURYSARMORY_LEFT_OUT_NEVER_GUESSED_2), table.concat(b.skipped, ", "))) or nil)
+end
+
+local function AddGearLine(s, Add)
+    -- gear
+    local _, matches = A.HubMatch(s.hubGear)
+    local found, close, missing = 0, 0, 0
+    for _, row in ipairs(matches) do
+        if not row.item then
+            missing = missing + 1
+        elseif #row.why > 0 then
+            close = close + 1
+        else
+            found = found + 1
+        end
+    end
+    local gearStatus = zo_strformat(GetString(SI_FURYSARMORY_FOUND), found)
+    if close > 0 then gearStatus = gearStatus .. zo_strformat(GetString(SI_FURYSARMORY_CLOSE_2), close) end
+    if missing > 0 then
+        gearStatus = gearStatus .. zo_strformat(GetString(SI_FURYSARMORY_MISSING_2), missing)
+    end
+    Add(GetString(SI_LIBFURY_W_GEAR),
+        zo_strformat(GetString(SI_FURYSARMORY_MATCHED_BY_DESCRIPTION_2),
+            tostring(Count(#s.hubGear, GetString(SI_FURYSARMORY_PIECE), GetString(SI_FURYSARMORY_PIECES_4)))),
+        gearStatus,
+        (close + missing) == 0 and T().GOOD or T().ORANGE, GetString(SI_FURYSARMORY_PRESS_SHOW_GEAR_TO_SEE_EACH))
+end
+
+local function AddMundusLine(s, live, Add)
+    -- mundus
+    if s.hubMundus then
+        local same = A.MundusText(s.hubMundus) == A.MundusText(live.mundus)
+        -- The variation's base is your curse with this mundus
+        Add(GetString(SI_STATS_MUNDUS_TITLE), A.MundusText(s.hubMundus), same and (GetString(SI_FURYSARMORY_SAME_AS_YOUR_BASE))
+            or GetString(SI_FURYSARMORY_HUB_NEW_BASE), same and T().GOOD or T().ORANGE,
+            same and nil
+                or (zo_strformat(GetString(SI_FURYSARMORY_HUB_BASE_TIP), tostring(A.BaseText(s)), tostring(A.MundusText(s.hubMundus)))))
+    else
+        Add(GetString(SI_STATS_MUNDUS_TITLE), GetString(SI_FURYSARMORY_NONE_IN_THE_BUILD), GetString(SI_FURYSARMORY_YOUR_BASE_KEPT),
+            T().MUTED)
+    end
+end
+
 -- One line per part: { part, value, status, color, tip }
 local function Lines(b)
     local s, live = b.snap, A.Capture()
@@ -46,18 +101,7 @@ local function Lines(b)
     Add(GetString(SI_LIBFURY_W_CLASS), table.concat(who, ", "), mine and (GetString(SI_FURYSARMORY_MATCHES_YOU))
         or GetString(SI_FURYSARMORY_NOT_YOUR_CLASS), mine and T().GOOD or T().ORANGE,
         mine and nil or GetString(SI_FURYSARMORY_CLASS_SKILLS_OF_ANOTHER_CLASS_LOAD))
-    -- skills
-    local actives, passives = 0, 0
-    for _, e in ipairs(A.Skills(s)) do if e.p then passives = passives + 1 else actives = actives + 1 end end
-    local skipped = #b.skipped
-    Add(GetString(SI_CHARACTER_MENU_SKILLS),
-        zo_strformat(GetString(SI_FURYSARMORY_AND_2),
-            tostring(Count(actives, GetString(SI_FURYSARMORY_SKILL), GetString(SI_FURYSARMORY_SKILLS_2))),
-            tostring(Count(passives, GetString(SI_FURYSARMORY_PASSIVE), GetString(SI_FURYSARMORY_PASSIVES)))),
-        skipped == 0 and (GetString(SI_FURYSARMORY_ALL_ON_YOUR_LINES))
-            or (Count(skipped, GetString(SI_FURYSARMORY_LEFT_OUT), GetString(SI_FURYSARMORY_LEFT_OUT))), skipped == 0 and T().GOOD
-            or T().ORANGE,
-        skipped > 0 and (zo_strformat(GetString(SI_FURYSARMORY_LEFT_OUT_NEVER_GUESSED_2), table.concat(b.skipped, ", "))) or nil)
+    AddSkillsLine(b, s, Add)
     -- bars
     for _, cat in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
         local names = b.barNames[cat] or {}
@@ -89,40 +133,8 @@ local function Lines(b)
         b.need <= earned and (GetString(SI_FURYSARMORY_FITS))
             or (zo_strformat(GetString(SI_FURYSARMORY_YOU_HAVE_4), tostring(LibFury.Num(earned)))), b.need <= earned and T().GOOD
             or T().ORANGE)
-    -- gear
-    local _, matches = A.HubMatch(s.hubGear)
-    local found, close, missing = 0, 0, 0
-    for _, row in ipairs(matches) do
-        if not row.item then
-            missing = missing + 1
-        elseif #row.why > 0 then
-            close = close + 1
-        else
-            found = found + 1
-        end
-    end
-    local gearStatus = zo_strformat(GetString(SI_FURYSARMORY_FOUND), found)
-    if close > 0 then gearStatus = gearStatus .. zo_strformat(GetString(SI_FURYSARMORY_CLOSE_2), close) end
-    if missing > 0 then
-        gearStatus = gearStatus .. zo_strformat(GetString(SI_FURYSARMORY_MISSING_2), missing)
-    end
-    Add(GetString(SI_LIBFURY_W_GEAR),
-        zo_strformat(GetString(SI_FURYSARMORY_MATCHED_BY_DESCRIPTION_2),
-            tostring(Count(#s.hubGear, GetString(SI_FURYSARMORY_PIECE), GetString(SI_FURYSARMORY_PIECES_4)))),
-        gearStatus,
-        (close + missing) == 0 and T().GOOD or T().ORANGE, GetString(SI_FURYSARMORY_PRESS_SHOW_GEAR_TO_SEE_EACH))
-    -- mundus
-    if s.hubMundus then
-        local same = A.MundusText(s.hubMundus) == A.MundusText(live.mundus)
-        -- The variation's base is your curse with this mundus
-        Add(GetString(SI_STATS_MUNDUS_TITLE), A.MundusText(s.hubMundus), same and (GetString(SI_FURYSARMORY_SAME_AS_YOUR_BASE))
-            or GetString(SI_FURYSARMORY_HUB_NEW_BASE), same and T().GOOD or T().ORANGE,
-            same and nil
-                or (zo_strformat(GetString(SI_FURYSARMORY_HUB_BASE_TIP), tostring(A.BaseText(s)), tostring(A.MundusText(s.hubMundus)))))
-    else
-        Add(GetString(SI_STATS_MUNDUS_TITLE), GetString(SI_FURYSARMORY_NONE_IN_THE_BUILD), GetString(SI_FURYSARMORY_YOUR_BASE_KEPT),
-            T().MUTED)
-    end
+    AddGearLine(s, Add)
+    AddMundusLine(s, live, Add)
     Add(GetString(SI_FURYSARMORY_NOT_USED), GetString(SI_FURYSARMORY_FOOD_POTIONS_CURSE), GetString(SI_FURYSARMORY_LEFT_OUT_2), T().MUTED,
         GetString(SI_FURYSARMORY_ARMORY_DOESN_T_KEEP_FOOD_OR))
     return out, earned
@@ -303,12 +315,8 @@ local function Save()
     A.HideHubImport()
 end
 
-local function Build()
-    if built then return end
-    built = true
-    win = FurysArmoryHub
-    T().Window(win)
-    T().CloseTip(win:GetNamedChild("Close"))
+-- The example builds with their warning, the box to paste a code in, and the name.
+local function AddTop()
     -- Example builds, with a warning that always shows
     local exHead = Label("FurysArmoryHubExHead", win, T().FONT_BODY, T().BLUE)
     exHead:SetText(GetString(SI_FURYSARMORY_EX_HEAD))
@@ -339,6 +347,10 @@ local function Build()
     nameBox:SetAnchor(TOPLEFT, win, TOPLEFT, 80, 244)
     nameBox.edit:SetMaxInputChars(60)
     T().Tip(nameBox, GetString(SI_FURYSARMORY_THE_NEW_VARIATION_S_NAME_FILLED))
+end
+
+-- What the build holds: one row per part, the note under them, and the gear text.
+local function AddRows()
     local head = Label("FurysArmoryHubHead", win, T().FONT_HEADER, T().BLUE)
     head:SetText(GetString(SI_FURYSARMORY_WHAT_THIS_BUILD_HOLDS))
     head:SetAnchor(TOPLEFT, win, TOPLEFT, 18, 290)
@@ -369,6 +381,9 @@ local function Build()
     gearText = Label("FurysArmoryHubGear", win, T().FONT_SMALL, T().TEXT)
     gearText:SetAnchor(TOPLEFT, win, TOPLEFT, 18, TOP)
     gearText:SetWidth(744)
+end
+
+local function AddButtons()
     saveBtn = T().Button("FurysArmoryHubSave", win, GetString(SI_FURYSARMORY_SAVE_AS_VARIATION), Save,
         GetString(SI_FURYSARMORY_SAVES_THE_BUILD_AS_A_NEW), "main")
     saveBtn:SetDimensions(170, 30)
@@ -383,6 +398,17 @@ local function Build()
         GetString(SI_FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_IS_SAVED))
     cancel:SetDimensions(110, 30)
     cancel:SetAnchor(LEFT, gearBtn, RIGHT, 8, 0)
+end
+
+local function Build()
+    if built then return end
+    built = true
+    win = FurysArmoryHub
+    T().Window(win)
+    T().CloseTip(win:GetNamedChild("Close"))
+    AddTop()
+    AddRows()
+    AddButtons()
     T().SkinAll(win)
 end
 

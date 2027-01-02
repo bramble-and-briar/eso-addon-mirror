@@ -220,6 +220,7 @@ end
 -- auto: called at login, not from the Apply button. Addon settings are then copied once per account
 -- for each snapshot, not again for every character.
 function AS.Apply(auto)
+    if I.SyncWaits(auto) then return false end
     local snap = AS.SV().snapshot
     if not snap then
         AS.Msg(GetString(SI_FURYSACCOUNTSYNC_THERE_IS_NO_SNAPSHOT_YET_LOG))

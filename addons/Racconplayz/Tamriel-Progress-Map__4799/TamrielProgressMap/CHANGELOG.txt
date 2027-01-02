@@ -1,3 +1,35 @@
+3.0.0 - 2027-01-01
+
+DEUTSCH
+- Angepasst an die aktuelle ESO-Version (Update 51, API 101051) und vorbereitet
+  für Update 52 (API 101052): neue Gebietskategorie "Mechaniken" und neue
+  Währung "Jerall-Marken". Beides erscheint erst, wenn das Spiel es kennt.
+- Neues Design "Nordlicht": Reiter oben, Fortschrittsring, Kategorien als Kacheln.
+- Neues Design "Foliant": Seitenleiste, Leder und Gold, zehn Gebiete auf einmal.
+- "Foliant" ist bei neuen Installationen voreingestellt. Wer schon ein Design
+  nutzt, behält es und wechselt über das Zahnrad oder in den Einstellungen.
+- Behoben: Die Fragment-Übersicht auf der Wirtschaftsseite öffnete sich nicht.
+- Behoben: "Magiergilden-Bücher" fehlte in der Kategorienliste.
+- Behoben: Die Allianzseite schlug Gebiete ohne offene Ziele vor.
+- Behoben: Bosse ab dem siebten Bossrahmen wurden nicht gezählt.
+- Behoben: unzuverlässige Sortierung in der Gebietsauswahl der Wirtschaftsseite.
+- Behoben: Lange Kategorienamen liefen in die nächste Zeile.
+
+ENGLISH
+- Updated for the current ESO version (Update 51, API 101051) and prepared for
+  Update 52 (API 101052): new "Mechanics" zone category and "Jerall Marks"
+  currency. Both only appear once the game client provides them.
+- New "Aurora" design: tabs on top, completion ring, category tiles.
+- New "Tome" design: sidebar, leather and gold, ten zones at a glance.
+- "Tome" is the default for new installations. Existing users keep their design
+  and can switch with the gear in the journal or in the settings.
+- Fixed: the fragment overview on the Economy page did not open.
+- Fixed: "Lorebooks" was missing from the category list.
+- Fixed: the Alliance page suggested zones without open objectives.
+- Fixed: bosses beyond the sixth boss frame were not counted.
+- Fixed: unreliable sorting in the Economy zone selector.
+- Fixed: long category names ran into the next row.
+
 2.9.0 - 2026-10-31
 
 DEUTSCH

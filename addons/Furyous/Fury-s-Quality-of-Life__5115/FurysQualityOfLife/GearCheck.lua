@@ -294,6 +294,104 @@ function QOL.GearCheckOnJoin()
     Check(false)
 end
 
+-- Link my gear: one worn piece of every set, both weapon bars, as links in the chat box on the channel you
+-- are on. Addons can't send chat: you press Enter. A message holds about four links: once you send it, the
+-- rest is in the box for the next Enter, until every set is posted. A link is never cut.
+local CHAT_MAX = 350
+local GO_ON_S = 60           -- a message you drop (Escape) ends it: after this long nothing comes anymore
+local TYPING_MS = 200        -- while you type something else, it looks again this often
+local LINK_EVENT = QOL.name .. "LinkGear"
+local rest = nil             -- { links, needs, till }: links still to post, what the sent message must hold
+
+-- The set with the most pieces first; body before jewelry before weapons.
+local function OnePerSet()
+    local front, back = CountBar(FRONT), CountBar(BACK)
+    local found, seen = {}, {}
+    for _, slots in ipairs({ ARMOR, JEWELRY, FRONT, BACK }) do
+        for _, slot in ipairs(slots) do
+            local link = GetItemLink(BAG_WORN, slot, LINK_STYLE_BRACKETS)
+            local hasSet, setName, _, _, _, setId = GetItemLinkSetInfo(link, false)
+            local key = hasSet and SetKey(setId, setName)
+            if key and not seen[key] then
+                seen[key] = true
+                local count = zo_max(front[key] and front[key].count or 0, back[key] and back[key].count or 0)
+                found[#found + 1] = { link = link, count = count, order = #found }
+            end
+        end
+    end
+    table.sort(found, function(a, b)
+        if a.count ~= b.count then return a.count > b.count end
+        return a.order < b.order
+    end)
+    local links = {}
+    for i, piece in ipairs(found) do links[i] = piece.link end
+    return links
+end
+
+local function StopLinking()
+    rest = nil
+    EVENT_MANAGER:UnregisterForEvent(LINK_EVENT, EVENT_CHAT_MESSAGE_CHANNEL)
+end
+
+local FillLinks
+
+-- Your message is out: the next links. While you type something else, they wait.
+local function GoOn(mine)
+    if rest ~= mine then return end
+    if GetFrameTimeSeconds() > mine.till then
+        StopLinking()
+    elseif CHAT_SYSTEM:IsTextEntryOpen() then
+        zo_callLater(function() GoOn(mine) end, TYPING_MS)
+    else
+        FillLinks(mine.links)
+    end
+end
+
+-- A whisper you sent carries the other player's name.
+local function OnChat(_, channel, _, text, _, fromDisplayName)
+    local mine = rest
+    if not mine or mine.sent then return end
+    if channel ~= CHAT_CHANNEL_WHISPER_SENT and fromDisplayName ~= GetDisplayName() then return end
+    if not string.find(text, mine.needs, 1, true) then return end
+    mine.sent = true
+    GoOn(mine)
+end
+
+function FillLinks(links)
+    StopLinking()
+    local typing = CHAT_SYSTEM:IsTextEntryOpen()
+    local room = CHAT_MAX - (typing and #CHAT_SYSTEM.textEntry:GetText() or 0)
+    local fits, left = {}, {}
+    for _, link in ipairs(links) do
+        room = room - #link - 1
+        if room < -1 or #left > 0 then   -- the last link needs no space after it
+            left[#left + 1] = link
+        else
+            fits[#fits + 1] = link
+        end
+    end
+    if #left > 0 then
+        rest = { links = left, needs = #fits > 0 and "|H" or "", till = GetFrameTimeSeconds() + GO_ON_S }
+        EVENT_MANAGER:RegisterForEvent(LINK_EVENT, EVENT_CHAT_MESSAGE_CHANNEL, OnChat)
+    end
+    if typing then
+        for _, link in ipairs(fits) do ZO_LinkHandler_InsertLink(link) end   -- keeps what you were typing
+    else
+        QOL.Theme.ChatThenGame(table.concat(fits, " "))
+    end
+end
+
+function QOL.LinkGear()
+    local links = OnePerSet()
+    if #links == 0 then
+        QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_LINK_GEAR_NONE))
+    else
+        FillLinks(links)
+    end
+end
+
 function QOL.InitGearCheck()
     QOL.RefreshGearCheck()
+    -- The command itself was typed in the chat box: open it again once it has closed
+    QOL.Theme.Slash(function() zo_callLater(function() QOL.LinkGear() end, 100) end, "/flinkgear")
 end

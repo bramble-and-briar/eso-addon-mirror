@@ -379,8 +379,9 @@ do
     -- The same frame as the help page.
     local function Frame()
         local rail, over, cx, cy, part = 9, 2.5, 63 / 64, 66 / 128, 13 / 16
-        Flat(page, "Ground", WIDTH - 8, HEIGHT - 8, 0, 0.035, 0.032, 0.028, 0.97):SetAnchor(TOPLEFT, page, TOPLEFT, 4, 4)
-        Art(page, "Stone", "chat_panel", WIDTH - 8, HEIGHT - 8, { 0, 1, 0, 1 }, 1):SetAnchor(TOPLEFT, page, TOPLEFT, 4, 4)
+        local ground = Art(page, "Ground", "st_ground", WIDTH - 8, HEIGHT - 8, { 0, 1, 0, 1 }, 0)
+        HUD.Tone(ground, "st_ground", HUD.Look.BLACK)
+        ground:SetAnchor(TOPLEFT, page, TOPLEFT, 4, 4)
         Art(page, "Top", "chat_edge_h", WIDTH - 80, rail, { 0, 1, 0, part }, 2):SetAnchor(TOP, page, TOP, 0, 0)
         Art(page, "Bottom", "chat_edge_h", WIDTH - 80, rail, { 0, 1, part, 0 }, 2):SetAnchor(BOTTOM, page, BOTTOM, 0, 0)
         Art(page, "Left", "chat_edge_v", rail, HEIGHT - 80, { 0, part, 0, 1 }, 2):SetAnchor(LEFT, page, LEFT, 0, 0)
@@ -562,6 +563,7 @@ do
         page.spend = Button("Spend", 260, -145, -24, BOTTOM, "Spend these points", function() Spend() end)
         page.close = Button("Close", 170, 125, -24, BOTTOM, "Close", function() HUD.HideWindow(page) end)
         page.note = Text(page, "Note", "$(MEDIUM_FONT)|15|soft-shadow-thin", 30, HEIGHT - 82, WIDTH - 60, 22, TEXT_ALIGN_CENTER, 0.75, 0.72, 0.65)
+        HUD.AddCross(page, function() HUD.HideWindow(page) end)
         SCENE_MANAGER:RegisterTopLevel(page, false) -- closed by Escape, shows the mouse
     end
 

@@ -2,8 +2,6 @@
 
 **Website:** guides, videos and what's new. [toolset.furyous.me](https://toolset.furyous.me/addons/libfury.html)
 
-This library's code was written with the assistance of AI, working from my designs and direction. I test every release in game in my own guilds and on my own characters before it goes up, and I maintain it.
-
 The shared library of Fury's addons. It holds what they all have in common, once: the Fury Night look (colors, fonts, window header, tabs, Start here page, buttons, text boxes, hover tips, settings boxes and the settings window), numbers, dates and times, chat lines, confirm pop-ups, "More from Fury" and each addon's place in Fury's Command Center.
 
 Download: [ESOUI](https://www.esoui.com/downloads/info5161-LibFury.html), or in Minion search for **LibFury**.

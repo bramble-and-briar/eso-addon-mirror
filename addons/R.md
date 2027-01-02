@@ -107,6 +107,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Remp Clean Compass](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RempTrommel/Remp-Clean-Compass__c066437d-42eb-4850-a564-c71975802347) | RempTrommel | Console | — |
 | [Remp Emote Wheel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RempTrommel/Remp-Emote-Wheel__3be6d19f-ade3-4be2-8c1a-aec1b5eeb23d) | RempTrommel | Console | — |
 | [Remp Furniture Stock](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RempTrommel/Remp-Furniture-Stock__0f4cab92-6e08-41b7-a64c-1196ec0512a7) | RempTrommel | Console | — |
+| [Remp Gear Care](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RempTrommel/Remp-Gear-Care__07adfe25-78e9-4e1c-ad05-77eb06b95ba3) | RempTrommel | Console | — |
 | [Rengaru's Antiquarian's Eye](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rengaru/Rengaru-s-Antiquarian-s-Eye__3493) | Rengaru | PC / Mac | 1 |
 | [Rengaru's Oakensoul Swap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rengaru/Rengaru-s-Oakensoul-Swap__3513) | Rengaru | PC / Mac | 1.1 |
 | [Rengaru's Status Display](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rengaru/Rengaru-s-Status-Display__3868) | Rengaru | PC / Mac | 0.97 |
@@ -145,7 +146,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Rhythmos - ESO Combat Overhaul](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Nickxon/Rhythmos---ESO-Combat-Overhaul__4586) | Nickxon | PC / Mac | 1.0 |
 | [Ride Along](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Ride-Along__e6c08a97-e33e-4716-83c6-a46ad3c43fbb) | clubwratt | Console | — |
 | [Ride Along](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Ride-Along__5092) | Schrodi | PC / Mac | 2.0.0 |
-| [RidinDirty](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinnereso/RidinDirty__3560) | sinnereso | PC / Mac | 2026.12.28 |
+| [RidinDirty](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinnereso/RidinDirty__3560) | sinnereso | PC / Mac | 2027.01.01 |
 | [Riding School](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shadowfen/Riding-School__2491) | Shadowfen | PC / Mac | 1.4.22 |
 | [Riding Trainer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mawneer/Riding-Trainer__5285) | mawneer | PC / Mac | 1.1.0 |
 | [RipFilter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kadeer/RipFilter__1844) | kadeer | PC / Mac | 0.75 |

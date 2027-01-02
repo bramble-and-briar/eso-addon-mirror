@@ -373,12 +373,14 @@ function this.RefreshItemTransfersPanel(contents)
     ZO_Scroll_UpdateScrollBar(GetControl(panel, "Rows"))
     displayedProfile, displayedRules = profile, rules
 end
+this.Changes.SignUp("Transfers", function(contents) this.RefreshItemTransfersPanel(contents) end)
 
 function this.RefreshItemTransferStatus()
     if panel:IsHidden() then return end
     UpdateStatus(this.GetGroupItemTransferProgress(), this.GetSharedItemTransferProgress())
     UpdateResult(this.GetLastItemTransferResult())
 end
+this.Changes.SignUp("TransferProgress", function() this.RefreshItemTransferStatus() end)
 
 local function OpenItemTransfers(remember)
     local context = this.GetItemTransferContext()

@@ -1,0 +1,13 @@
+## Title: |c8b5cf6Kozy|r Build Share & Export
+## Author: |c8b5cf6Kozy|r
+## Version: 0.14.0
+## AddOnVersion: 1400
+## Description: /kbc shows your build on one screen, /kbs shares it in the chat, /kbe opens it in the kozy-eso.com Build Editor.
+## APIVersion: 101051 101052
+## DependsOn: LibAddonMenu-2.0>=43 LibChatMessage>=120 LibMainMenu-2.0>=40500
+## SavedVariables: KozyEsoBuildPort_SV
+
+Passives.lua
+KozyEsoBuildPort.lua
+Card.lua
+Share.lua

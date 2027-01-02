@@ -93,8 +93,8 @@ local function AddContextMenuItems(rowControl)
                 }
             end
 
+            this.Changes.Announce("TrackedList")
             this.UpdateEventRegistry()
-            if this.RefreshItemTrackerPanel then this.RefreshItemTrackerPanel() end
         end, MENU_ADD_OPTION_LABEL)
     end
 

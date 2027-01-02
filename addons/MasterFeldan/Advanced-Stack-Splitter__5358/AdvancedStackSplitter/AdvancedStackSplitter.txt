@@ -1,0 +1,10 @@
+## Title: Advanced Stack Splitter
+## Description: Split a selected inventory stack into custom quantities with one confirmation.
+## Author: MasterFeldan
+## Version: 0.1.2-alpha
+## AddOnVersion: 3
+## APIVersion: 101051
+## DependsOn: LibCustomMenu>=730
+
+StackEngine.lua
+AdvancedStackSplitter.lua

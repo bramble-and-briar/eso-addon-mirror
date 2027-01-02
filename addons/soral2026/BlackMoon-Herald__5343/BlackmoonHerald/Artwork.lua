@@ -6,9 +6,10 @@
 local HUD = BlackmoonHerald
 local MEDIA = "BlackmoonHerald/media/"
 local SLOT = 50                 -- size of a skill slot
-local DRAGON, RING, RAIL = 240, 54.5, 58
+local DRAGON, RING, RAIL = 240, 62.5, 70
 local XP_HEIGHT, XP_CAP, XP_MIDDLE = 40.6, 50.1, 102.6
-local XP_INSET, XP_GLOW, XP_TICK = 14.8, 26.3, 4.8
+local XP_INSET, XP_GLOW, XP_TICK = 8.4, 26.3, 4.8
+local XP_COVERED = 11.5         -- the inset at the left while the emblem lies over that end
 local END = 16                  -- the frame goes this far past the outer slots, room for the dragons' heads
 local XP_REACH = 24 + 2 * END   -- how far the experience bar goes past the middle of the outer slots, both together
 local KEY_ROOM = 12.7           -- between a slot and the experience bar, for the key names
@@ -17,6 +18,9 @@ local BELOW = 77                -- from the middle of a slot to the bottom of th
 local NOTHING_BELOW = 47        -- the same without the experience bar
 local ROW_ROOM = 17             -- between the two rows of skills
 local TICKS = 10
+local EMBLEM, EMBLEM_X, EMBLEM_Y = 46, -5, 17 -- the round emblem with your level: size, and where its middle is
+local LEVEL_FONT = { "$(BOLD_FONT)|21|thick-outline", "$(BOLD_FONT)|21|thick-outline", "$(BOLD_FONT)|17|thick-outline", "$(BOLD_FONT)|13|thick-outline" } -- by the number of digits
+local PULSE = 6                 -- seconds
 local PAD_BAR_Y = -25           -- where the game puts its bar in gamepad mode
 
 local made, xp = {}, nil
@@ -52,12 +56,12 @@ local function Spacer(name, parent, width, height)
 end
 
 function HUD.AddRing(slot)
-    local t = Texture(slot:GetName() .. "Ring", slot, "bar_ring.dds", RING, RING, DT_MEDIUM, DL_OVERLAY, 5)
+    local t = Texture(slot:GetName() .. "Ring", slot, "bar_slot.dds", RING, RING, DT_MEDIUM, DL_OVERLAY, 5)
     t:SetAnchor(CENTER, slot, CENTER, 0, 0)
 end
 
 function HUD.AddRail(name, parent, first, last, portion, ends)
-    ends = ends and END or 0
+    ends = ends and END + 7 or 0 -- up to the feet of the dragons
     local t = Texture(name, parent, "bar_rail.dds", RAIL, RAIL, DT_LOW, DL_BACKGROUND, 0)
     t:SetTextureCoords(0, portion, 0, 1)
     t:SetAnchor(LEFT, first, LEFT, -ends, 0)
@@ -121,6 +125,9 @@ local function ShowNumbers()
         return
     end
     InformationTooltip:AddLine(head, "ZoFontWinH4", 0.95, 0.78, 0.42)
+    if CanUnitGainChampionPoints("player") then
+        InformationTooltip:AddLine(string.format("Level %d, %s champion points earned", GetUnitLevel("player"), ZO_CommaDelimitNumber(GetPlayerChampionPointsEarned())), "ZoFontGame", 0.93, 0.89, 0.8)
+    end
     InformationTooltip:AddLine(string.format("%s of %s experience (%d%%)", ZO_CommaDelimitNumber(have), ZO_CommaDelimitNumber(size), zo_floor(have / size * 100)), "ZoFontGame", 0.93, 0.89, 0.8)
     InformationTooltip:AddLine(string.format("%s still to go", ZO_CommaDelimitNumber(zo_max(size - have, 0))), "ZoFontGame", 0.93, 0.89, 0.8)
 end
@@ -130,11 +137,54 @@ local function ChannelWidth()
     local slotWidth = xp.left:GetRight() - xp.left:GetLeft()
     if slotWidth <= 0 then return end
     local distance = (xp.right:GetLeft() - xp.left:GetLeft()) / (slotWidth / SLOT)
-    return distance + XP_REACH - 2 * XP_INSET
+    return distance + XP_REACH - XP_INSET - xp.inset
+end
+
+-- The emblem: the level, from level 50 on the champion points. It glows softly for a while when the number rises.
+local function Pulse()
+    local t = GetFrameTimeSeconds() - xp.pulseAt
+    local over = t >= PULSE
+    xp.shine:SetHidden(over)
+    if over then
+        EVENT_MANAGER:UnregisterForUpdate("BlackmoonHeraldLevel")
+        return
+    end
+    xp.shine:SetAlpha((0.4 - 0.4 * math.cos(t * math.pi * 2 / 1.5)) * zo_min(1, (PULSE - t) / 1.5))
+end
+
+local function UpdateLevel()
+    local shown = HUD.sv.level ~= false
+    xp.emblem:SetHidden(not shown)
+    xp.inset = shown and XP_COVERED or XP_INSET
+    made.XPInsetLeft:SetWidth(xp.inset)
+    if not shown then return end
+    local points = CanUnitGainChampionPoints("player") and GetPlayerChampionPointsEarned() or 0
+    local champion = points > 0
+    local number = champion and points or GetUnitLevel("player")
+    if number == xp.number and champion == xp.champion then return end
+    local before = xp.number
+    local rose = before and (champion and not xp.champion or champion == xp.champion and number > before)
+    xp.number, xp.champion = number, champion
+    local text = tostring(number)
+    xp.level:SetFont(LEVEL_FONT[zo_min(#text, #LEVEL_FONT)])
+    xp.level:SetText(text)
+    if champion then xp.level:SetColor(0.72, 0.86, 1, 1) else xp.level:SetColor(1, 0.85, 0.55, 1) end
+    if rose then
+        xp.pulseAt = GetFrameTimeSeconds()
+        EVENT_MANAGER:UnregisterForUpdate("BlackmoonHeraldLevel")
+        EVENT_MANAGER:RegisterForUpdate("BlackmoonHeraldLevel", 30, Pulse)
+    end
+end
+
+function HUD.OnLevelCommand()
+    HUD.sv.level = HUD.sv.level == false
+    HUD.UpdateExperience()
+    HUD.Print("Blackmoon Herald: your level at the experience bar is " .. (HUD.sv.level and "on." or "off."))
 end
 
 local function UpdateExperience()
     if not xp then return end
+    UpdateLevel()
     local width, progress = ChannelWidth(), Progress()
     if not width or width < 50 then return end
     if xp.width == width and xp.progress == progress then return end
@@ -155,18 +205,20 @@ end
 function HUD.AddExperienceBar(left, right, scale)
     if not xp then
         local root = WINDOW_MANAGER:CreateTopLevelWindow("BlackmoonHeraldExperience")
-        root:SetMouseEnabled(true)
-        root:SetHandler("OnMouseEnter", function()
-            hovered = true
-            local ok, message = pcall(ShowNumbers)
-            if not ok then HUD.sv.xpError = tostring(message) end
-        end)
-        root:SetHandler("OnMouseExit", function()
-            hovered = false
-            ClearTooltip(InformationTooltip)
-        end)
         root:SetHidden(true)
-        xp = { root = root, ticks = {} }
+        xp = { root = root, ticks = {}, emblem = Spacer("XPEmblem", root, EMBLEM, EMBLEM) }
+        for _, area in ipairs({ root, xp.emblem }) do
+            area:SetMouseEnabled(true)
+            area:SetHandler("OnMouseEnter", function()
+                hovered = true
+                local ok, message = pcall(ShowNumbers)
+                if not ok then HUD.sv.xpError = tostring(message) end
+            end)
+            area:SetHandler("OnMouseExit", function()
+                hovered = false
+                ClearTooltip(InformationTooltip)
+            end)
+        end
         -- Its own window, so it stays on screen even when the game fades the skill bar.
         local fragment = ZO_HUDFadeSceneFragment:New(root)
         for _, name in ipairs({ "hud", "hudui" }) do
@@ -223,6 +275,26 @@ function HUD.AddExperienceBar(left, right, scale)
         rail:SetTextureCoords(0, 1, 0, 68 / 128)
         rail:SetAnchor(TOPLEFT, ends[1], TOPRIGHT, 0, 0)
         rail:SetAnchor(TOPRIGHT, ends[2], TOPLEFT, 0, 0)
+    end
+
+    -- The bar grows out of it: it covers the left end.
+    local emblem = xp.emblem
+    emblem:ClearAnchors()
+    emblem:SetAnchor(CENTER, root, TOPLEFT, EMBLEM_X, EMBLEM_Y)
+    Texture("XPLevel", emblem, "xp_level.dds", EMBLEM, EMBLEM, low, back, 5):SetAnchor(CENTER, emblem, CENTER, 0, 0)
+    if not xp.shine then
+        xp.shine = Texture("XPLevelShine", emblem, "xp_level.dds", EMBLEM, EMBLEM, low, back, 6)
+        xp.shine:SetAnchor(CENTER, emblem, CENTER, 0, 0)
+        HUD.NoTone(xp.shine)
+        xp.shine:SetColor(1, 0.6, 0.25, 1)
+        xp.shine:SetBlendMode(TEX_BLEND_MODE_ADD)
+        xp.shine:SetHidden(true)
+        xp.level = WINDOW_MANAGER:CreateControl("BlackmoonHeraldXPLevelText", emblem, CT_LABEL)
+        xp.level:SetAnchor(CENTER, emblem, CENTER, 0, 0)
+        xp.level:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+        xp.level:SetDrawTier(low)
+        xp.level:SetDrawLayer(back)
+        xp.level:SetDrawLevel(7)
     end
     HUD.UpdateExperience()
 end

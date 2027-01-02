@@ -68,12 +68,8 @@ local function CompanionsToAccount(a)
     end
 end
 
-local function OnLoaded(_, addonName)
-    if addonName ~= FIL.name then return end
-    EVENT_MANAGER:UnregisterForEvent(FIL.name, EVENT_ADD_ON_LOADED)
-
-    local newInstall
-    I.SV, newInstall = FIL.Theme.SavedVars("FurysInventoryLedger_SV")
+-- Saved data of older builds put right, once, and the settings made ready.
+local function TidySaved(newInstall)
     -- Version 2: items packed one line each. Containers saved by an older build are packed here once;
     -- Seal checks every line and leaves a container alone if it cannot.
     local unpacked = (I.SV.dataVersion or 1) < 2 and I.SV.accounts or {}
@@ -108,6 +104,15 @@ local function OnLoaded(_, addonName)
     -- The Excel list is only built by Prepare the Excel file (and again at logout if something
     -- changed after it was prepared in this session).
     I.exportDirty = false
+end
+
+local function OnLoaded(_, addonName)
+    if addonName ~= FIL.name then return end
+    EVENT_MANAGER:UnregisterForEvent(FIL.name, EVENT_ADD_ON_LOADED)
+
+    local newInstall
+    I.SV, newInstall = FIL.Theme.SavedVars("FurysInventoryLedger_SV")
+    TidySaved(newInstall)
 
     local acctKey = GetDisplayName() .. " (" .. GetWorldName() .. ")"
     FIL.accountKey = acctKey

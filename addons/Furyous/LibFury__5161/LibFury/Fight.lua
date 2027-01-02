@@ -145,7 +145,7 @@ end
 -- Fight bounds (the "fight" feed): from the first combat until 3 s out of combat. The "fightBreak"
 -- feed says when you leave combat (true, ms) and when the same fight goes on (false, ms). With a third true it is
 -- the last boss that died, or a boss that came back.
-local OWN_FEEDS = { fight = true, fightBreak = true, shieldGiven = true, cast = true, castStopped = true, pressOut = true }
+local OWN_FEEDS = { fight = true, fightBreak = true, shieldGiven = true, cast = true, castStopped = true, pressOut = true, heavy = true }
 local fightStart, outToken = nil, 0
 
 -- A boss that joins trash you still fight starts a fight of its own. Once a boss is in, nothing cuts the fight again:
@@ -355,6 +355,36 @@ end
 local CAST_FEEDS = { slotUsed = OnPress, cooldowns = OnPause, ownBegin = OnBegin, ownFailed = OnFailed }
 local CASTS = NAME .. "Casts"
 
+-- The "heavy" feed: a heavy attack of yours. The game reports the heavy attack's slot for a bash and for a press that
+-- did nothing, too, so that press counts only when a heavy attack began before it. One that hits or misses counts always.
+local HEAVY_SLOT = 2
+local SAME_HEAVY_MS = 1000  -- the press and every hit of one heavy attack come closer together than this
+local heavyBegun, heavyAt = false, 0
+
+local function TellHeavy()
+    local now = GetFrameTimeMilliseconds()
+    local new = now - heavyAt > SAME_HEAVY_MS
+    heavyBegun, heavyAt = false, now
+    if new then Dispatch("heavy") end
+end
+
+local function OnHeavyAnswer(_, _, _, _, slotType)
+    if slotType == ACTION_SLOT_TYPE_HEAVY_ATTACK then TellHeavy() end
+end
+
+local HEAVY_FEEDS = {
+    ownBegin = function(_, _, _, _, slotType)
+        if slotType == ACTION_SLOT_TYPE_HEAVY_ATTACK then heavyBegun = true end
+    end,
+    slotUsed = function(slot)
+        if heavyBegun and slot == HEAVY_SLOT then TellHeavy() end
+        heavyBegun = false
+    end,
+    bash = function() heavyBegun = false end,
+    playerDamage = OnHeavyAnswer, playerMiss = OnHeavyAnswer,
+}
+local HEAVIES = NAME .. "Heavies"
+
 -- The opener: a skill that starts a fight is over before a fight's readers listen, because the game tells the hit
 -- first. So the last press outside a fight is kept ("pressOut"), and a fight that starts within OPENER_MS of one
 -- whose damage landed gets it as a "cast" right after its "start", with the time of the press as fifth value.
@@ -427,6 +457,8 @@ function FR.On(owner, feed, fn)
         for name, handler in pairs(SHIELD_FEEDS) do FR.On(SHIELDS, name, handler) end
     elseif feed == "cast" and new then
         for name, handler in pairs(CAST_FEEDS) do FR.On(CASTS, name, handler) end
+    elseif feed == "heavy" and new then
+        for name, handler in pairs(HEAVY_FEEDS) do FR.On(HEAVIES, name, handler) end
     elseif FEEDS[feed] and not live[feed] then
         Register(feed)
     end
@@ -456,6 +488,9 @@ function FR.Off(owner, feed)
     elseif feed == "cast" then
         for name in pairs(CAST_FEEDS) do FR.Off(CASTS, name) end
         press, went = nil, nil
+    elseif feed == "heavy" then
+        for name in pairs(HEAVY_FEEDS) do FR.Off(HEAVIES, name) end
+        heavyBegun = false
     elseif live[feed] then
         Unregister(feed)
     end

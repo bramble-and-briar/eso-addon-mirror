@@ -146,29 +146,32 @@ local function OnIncoming(_, result, _, _, _, _, _, sourceType, _, _, hitValue)
 end
 
 -- Kills, deaths, experience (for the whole run)
-local function KeyFromCharacter(name)
-    local plain = zo_strformat(SI_UNIT_NAME, name)
-    for i = 1, GetGroupSize() do
-        local tag = GetGroupUnitTagByIndex(i)
-        if tag and zo_strformat(SI_UNIT_NAME, GetUnitName(tag)) == plain then return KeyOf(tag) end
-    end
-    return plain
+-- The game can tell about one death twice (DIED and DIED_XP): the same monster counts once.
+local SAME_DEATH_MS = 1000
+local diedAt = {}   -- unit id = when it died, emptied at each fight
+
+local function IsNewDeath(unitId)
+    if unitId == 0 then return true end   -- not told which one
+    local now, before = Now(), diedAt[unitId]
+    diedAt[unitId] = now
+    return not before or now - before >= SAME_DEATH_MS
 end
 
-local function OnKill(_, _, _, _, _, _, sourceName, sourceType, targetName, targetType)
+local function OnKill(_, _, _, _, _, _, _, sourceType, targetName, targetType, _, _, _, _, _, targetUnitId)
     if FRIENDLY[targetType] then return end
     -- the game's own death message for a boss: the only sure sign of a kill (bosses like
     -- Varaine Pellingare vanish for a phase, which must not count as dead)
     if I.fight and I.fight.bossNames[1] and IsBoss(targetName) then I.fight.bossDied = true end
-    local key
-    if sourceType == COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET then
-        key = MyKey()
-    elseif sourceType == COMBAT_UNIT_TYPE_GROUP then
-        key = KeyFromCharacter(sourceName)
-    else
-        return
+    -- Monsters have the type NONE; players, pets and companions have others.
+    -- A run begun before this count existed has no died.
+    if I.run.died and targetType == COMBAT_UNIT_TYPE_NONE and IsNewDeath(targetUnitId) then
+        I.run.died = I.run.died + 1
     end
-    I.run.kills[key] = (I.run.kills[key] or 0) + 1
+    -- who else made a kill is never named, so only yours are kept by name
+    if sourceType == COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET then
+        local key = MyKey()
+        I.run.kills[key] = (I.run.kills[key] or 0) + 1
+    end
 end
 
 -- Everyone in the group dead at once (offline members don't count): a wipe.
@@ -285,10 +288,27 @@ local function ListenFight(on)
     end
 end
 
+-- Who is in the group: kept on the run so "not sharing" can name them.
+-- Asked again at every fight: someone can be missing at the join.
+local function NoteMembers()
+    if not I.run then return end
+    I.run.members = I.run.members or {}
+    if IsUnitGrouped("player") then
+        for i = 1, GetGroupSize() do
+            local tag = GetGroupUnitTagByIndex(i)
+            if tag and DoesUnitExist(tag) then I.run.members[KeyOf(tag)] = true end
+        end
+    else
+        I.run.members[MyKey()] = true
+    end
+end
+
 local function StartFight()
+    diedAt = {}
     I.fight = { start = Now(), dps = {}, hps = {}, deaths = {}, bossRaw = {}, bossName = {}, bossNames = {},
               isBoss = {}, bossMax = 0, bossLow = 100, myDmg = 0, myBossDmg = 0 }
     CheckBosses()
+    NoteMembers()
     ListenFight(true)
 end
 
@@ -396,7 +416,7 @@ local function ListenRun(on)
         EVENT_MANAGER:AddFilterForEvent(deaths, EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
         EVENT_MANAGER:RegisterForEvent(solo, EVENT_UNIT_DEATH_STATE_CHANGED, OnDeathState)
         EVENT_MANAGER:AddFilterForEvent(solo, EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
-        -- a monster dying shows as DIED or DIED_XP, with its killer as the source
+        -- a monster dying shows as DIED or DIED_XP, whoever killed it
         EVENT_MANAGER:RegisterForEvent(kills, EVENT_COMBAT_EVENT, OnKill)
         EVENT_MANAGER:AddFilterForEvent(kills, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_DIED)
         EVENT_MANAGER:RegisterForEvent(killsXp, EVENT_COMBAT_EVENT, OnKill)
@@ -419,7 +439,7 @@ local function NewRun()
     I.run = {
         zone = zoneName, zoneId = ZoneId(), diff = GetCurrentZoneDungeonDifficulty(),
         started = GetTimeStamp(), lastSeen = GetTimeStamp(), fightMs = 0,
-        people = {}, sharing = {}, kills = {}, deaths = {}, deathAt = {}, bosses = {},
+        people = {}, sharing = {}, died = 0, kills = {}, deaths = {}, deathAt = {}, bosses = {},
         me = { dmg = 0, hits = 0, crits = 0, big = 0, bigName = "", taken = 0, takenHits = 0, blocked = 0, deadMs = 0 },
         xp = 0, cp = 0,
     }
@@ -486,5 +506,5 @@ local function OnActivated()
     end
 end
 
-I.NAME, I.MyKey, I.KeyOf, I.InInstance, I.ListenFight, I.ListenRun = NAME, MyKey, KeyOf, InInstance, ListenFight, ListenRun
+I.NAME, I.InInstance, I.ListenFight, I.ListenRun, I.NoteMembers = NAME, InInstance, ListenFight, ListenRun, NoteMembers
 I.OnTrialComplete, I.OnActivityComplete, I.OnActivated = OnTrialComplete, OnActivityComplete, OnActivated

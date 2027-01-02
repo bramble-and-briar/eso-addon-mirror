@@ -1,0 +1,15 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="KoS Clever Alchemy">
+            <Action name="KOS_ALCHEMIST_TOGGLE">
+                <Down>KoSAlchemist:ToggleWindow()</Down>
+            </Action>
+            <Action name="KOS_ALCHEMIST_TURN_IN_WRIT">
+                <Down>KoSAlchemist:TurnInNextWrit()</Down>
+            </Action>
+            <Action name="KOS_ALCHEMIST_OPEN_UNKNOWN_WRIT">
+                <Down>KoSAlchemist:OpenNextUnknownWrit()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

@@ -65,6 +65,7 @@ end
 -- Promote / Demote one rank, only where your rank allows it (like the game's roster).
 local function StepItems(m, done)
     local items = {}
+    items[1] = GT.PromotionMail:MenuItem(m)
     local cur = U.GetMemberRank(m.guildId, m.name)
     local mine = U.GetMemberRank(m.guildId, GetDisplayName())
     if not cur or not mine or cur <= mine then return items end
@@ -322,17 +323,23 @@ function Members:BulkSetRank(guildId, list, rankIndex)
         return
     end
     local skipped = #list - #targets
+    local promoted = {}
+    for _, entry in ipairs(targets) do
+        if rankIndex < U.GetMemberRank(guildId, entry.name) then promoted[#promoted + 1] = entry.name end
+    end
+    local mailLine = GT.PromotionMail:ConfirmLine(guildId, promoted, rankIndex)
     GT.Theme.Confirm(GetString(SI_FURYSGUILDTOOLSET_SET_GUILD_RANK),
         string.format(GetString(SI_FURYSGUILDTOOLSET_SET_MEMBERS_IN_TO_THEY_ARE_DONE),
             string.format(GetString(#targets == 1 and SI_FURYSGUILDTOOLSET_N_MEMBER_ONE or SI_FURYSGUILDTOOLSET_N_MEMBERS_MANY), #targets),
                 U.GuildName(guildId), rankName, GT.Report.NameList(targets),
             skipped > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_LEFT_OUT_ALREADY_THAT_RANK_AT), skipped) or "",
-            math.ceil(#targets * GT.Report.BULK_GAP_MS / 1000)),
+            math.ceil(#targets * GT.Report.BULK_GAP_MS / 1000)) .. (mailLine and ("\n\n" .. mailLine) or ""),
         GetString(SI_FURYSGUILDTOOLSET_SET_RANK), function()
             GT.Report:RunBulk(GT.Report:GetTab("members"), string.format(GetString(SI_FURYSGUILDTOOLSET_SET_RANK_TO_RANK), rankName),
                 targets, function(entry)
                 local theirs = U.GetMemberRank(guildId, entry.name)
                 if not theirs or not Allowed(theirs) then return false end
+                if rankIndex < theirs then GT.PromotionMail:Expect(guildId, entry.name, rankIndex) end
                 GuildSetRank(guildId, entry.name, rankIndex)
                 return true
             end)
@@ -375,4 +382,117 @@ function Members:BulkKick(guildId, list)
                 return true
             end)
         end, nil, "danger")
+end
+
+-- Promotion mail: congratulations with the bank rules for someone you promote.
+
+local PromotionMail = { waiting = {} }
+GT.PromotionMail = PromotionMail
+
+local RANK_EVENT = "FurysGuildToolset_PromotionMail"
+local RANK_WAIT_MS = 30000   -- no word from the game about the new rank for this long = not promoted
+
+-- Only for ranks that may take from the bank: the rules mean nothing to the others.
+function PromotionMail:IsFor(guildId, rankIndex)
+    return GT:IsAlertGuild(guildId) and GT:GetModule("bank"):G(guildId).promoteMail
+        and DoesGuildRankHavePermission(guildId, rankIndex, GUILD_PERMISSION_BANK_WITHDRAW)
+end
+
+-- A rank's name can hold a color, which would color the rest of the mail too.
+local function PlainRankName(guildId, rankIndex)
+    return (GetFinalGuildRankName(guildId, rankIndex):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""))
+end
+
+-- The bank rules, and under them the "warn at" limits as they are set now.
+local function RulesWithLimits(guildId)
+    local bank = GT:GetModule("bank")
+    local g, lines = bank:G(guildId), { bank:GetBankRules(guildId) }
+    local function Add(amount)
+        lines[#lines + 1] = zo_strformat(GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_LIMIT), amount, bank:PeriodLabel(guildId))
+    end
+    if bank.sv.enabled and g.warnAt > 0 then
+        Add(zo_strformat(GetString(g.countMode == "withdrawals" and SI_FURYSGUILDTOOLSET_N_STACKS or SI_FURYSGUILDTOOLSET_N_ITEMS),
+            g.warnAt))
+    end
+    if bank.sv.enabled and g.goldWarnAt > 0 then Add(LibFury.Num(g.goldWarnAt) .. "g") end
+    return zo_strtrim(table.concat(lines, "\n"))
+end
+
+function PromotionMail:Body(guildId, name, rankIndex)
+    local g = GT:GetModule("bank"):G(guildId)
+    local demoteTo = g.demoteToRank > 0 and g.demoteToRank or GetNumGuildRanks(guildId)
+    local values = { name, PlainRankName(guildId, rankIndex), U.GuildName(guildId), PlainRankName(guildId, demoteTo), "",
+        RulesWithLimits(guildId) }
+    local body = g.promoteText:gsub("<<(%d)>>", function(n) return values[tonumber(n)] or "" end)
+    return zo_strtrim((body:gsub("\n\n\n+", "\n\n")))
+end
+
+-- The line in the question before a promotion: that a mail goes out, or that it can't because it is too long.
+function PromotionMail:ConfirmLine(guildId, names, rankIndex)
+    if #names == 0 or not self:IsFor(guildId, rankIndex) then return nil end
+    local longest = 0
+    for _, name in ipairs(names) do longest = math.max(longest, ZoUTF8StringLength(self:Body(guildId, name, rankIndex))) end
+    if longest > MAIL_MAX_BODY_CHARACTERS then
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_TOO_LONG), longest, MAIL_MAX_BODY_CHARACTERS)
+    end
+    return GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_GOES_OUT)
+end
+
+local function WaitKey(guildId, name) return guildId .. ":" .. zo_strlower(name) end
+
+function PromotionMail:Take(key)
+    local wait = self.waiting[key]
+    self.waiting[key] = nil
+    if not next(self.waiting) then
+        EVENT_MANAGER:UnregisterForEvent(RANK_EVENT, EVENT_GUILD_MEMBER_RANK_CHANGED)
+    end
+    return wait
+end
+
+-- Called right before the promotion. The mail goes out once the game reports the new rank.
+function PromotionMail:Expect(guildId, name, rankIndex)
+    if not self:IsFor(guildId, rankIndex) then return end
+    if ZoUTF8StringLength(self:Body(guildId, name, rankIndex)) > MAIL_MAX_BODY_CHARACTERS then return end
+    if not next(self.waiting) then
+        EVENT_MANAGER:RegisterForEvent(RANK_EVENT, EVENT_GUILD_MEMBER_RANK_CHANGED, function(_, inGuild, who, newRank)
+            local wait = self.waiting[WaitKey(inGuild, who)]
+            if wait and wait.rankIndex == newRank then self:Send(self:Take(WaitKey(inGuild, who))) end
+        end)
+    end
+    local key, wait = WaitKey(guildId, name), { guildId = guildId, name = name, rankIndex = rankIndex }
+    self.waiting[key] = wait
+    zo_callLater(function()
+        if self.waiting[key] ~= wait then return end
+        self:Take(key)
+        if U.GetMemberRank(guildId, name) == rankIndex then
+            self:Send(wait)
+        else
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_NO_RANK), name)
+        end
+    end, RANK_WAIT_MS)
+end
+
+-- The text is made when the mail leaves. Someone who has another rank again by then gets none.
+function PromotionMail:Send(wait)
+    local function Build()
+        if U.GetMemberRank(wait.guildId, wait.name) ~= wait.rankIndex then return nil end
+        return GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_SUBJECT), self:Body(wait.guildId, wait.name, wait.rankIndex)
+    end
+    A.SendMailNow(wait.name, "", "", function(ok, why)
+        if ok then
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_SENT), wait.name, U.GuildName(wait.guildId))
+        elseif why ~= "skipped" then
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_FAILED), wait.name, why or GetString(SI_FURYSGUILDTOOLSET_UNKNOWN))
+        end
+    end, Build)
+end
+
+-- The same mail by hand, for one that failed or to read it first: it opens filled in, you press Send.
+function PromotionMail:MenuItem(m)
+    local rankIndex = U.GetMemberRank(m.guildId, m.name)
+    if not rankIndex or m.name == GetDisplayName() or not self:IsFor(m.guildId, rankIndex) then return nil end
+    return { label = GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_WRITE), tip = GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_WRITE_TIP),
+        fn = function()
+            A.Warn(m.name, GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_SUBJECT), self:Body(m.guildId, m.name, rankIndex), "mail")
+        end }
 end

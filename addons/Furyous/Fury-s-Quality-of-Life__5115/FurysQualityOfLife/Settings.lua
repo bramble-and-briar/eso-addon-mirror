@@ -1,10 +1,10 @@
 -- Fury's Quality of Life - settings page (Settings > Addons > Fury's Quality of Life). Each feature
 -- is built as a box in the file of its group (SettingsCombat, Gear, Groups, Popups, Upkeep, World) and
--- sorted into six kinds of help (SettingsKinds.lua). The same kinds fill the main window (/fqol), so
+-- sorted into eight kinds of help (SettingsKinds.lua). The same kinds fill the main window (/fqol), so
 -- both always hold the same settings.
 
 local QOL = FurysQualityOfLife
-local G = GetString
+local Text = GetString
 
 local PANEL = "FurysQualityOfLife_Settings"
 local CHAT_WINDOWS = 3
@@ -13,13 +13,17 @@ local panel
 -- Every box, in the order the Start here guide goes through them. The page sorts them A to Z.
 local BOXES = {
     "Deconstruct", "RefineAll", "Fishing", "QueueAlert", "ArmorLock", "DungeonOrder", "StickerbookQueue",
-    "CloudrestSwap", "CombatLog", "GroupNames", "Callouts", "WhoPulled", "RunSummary", "SkillBars", "GroupFrames",
+    "CloudrestSwap", "CombatLog", "GroupNames", "Callouts", "WhoPulled", "RunSummary", "GroupShare", "SkillBars", "GroupFrames",
     "ResourceBars", "SidePanel", "StackTracker", "ArmoryStyle", "StickerbookBind", "Food", "Reminders",
     "AutoRepair", "AutoCharge", "DismissPets", "MailNotices", "GroupNotices", "LeaderPrompt", "FriendLines",
-    "Wayshrine", "AutoConfirm", "SneakLoot", "AutoInvite", "Leads", "SurveyMaps", "ChatWindows", "LootHistory",
+    "Wayshrine", "AutoConfirm", "SneakLoot", "AutoInvite", "Leads", "SurveyMaps", "ChatWindows", "ChatNotes", "OwnChat",
+    "LootHistory",
     "GroupFinder", "CloseBooks", "Containers", "CraftOrder", "GearSets", "DestroyWrits", "HouseEditor",
     "HouseLights", "Housefly", "Rapport", "SkipDialog", "TomeChallenges", "GearCheck", "QuestTracker",
-    "QuickslotPicker",
+    "QuickslotPicker", "UiLists", "UiAddons", "UiMenus", "UiTurn", "UiActions", "UiKeyBar", "UiOpen", "UiCompass", "UiDark", "UiShort",
+    "UiLoot", "Werewolf",
+    -- Not in the guide: nothing to turn on, listed so the window has everything
+    "CommandCenter", "LinkGear", "MoveWindows", "Pledges",
 }
 
 -- The "Jump to" row at the top of this page: one link per kind of help. A click scrolls the page so that
@@ -49,12 +53,12 @@ local function JumpRow(control)
     local label = WINDOW_MANAGER:CreateControl(nil, control, CT_LABEL)
     label:SetFont(T.FONT_BODY)
     label:SetColor(T.SUB:UnpackRGBA())
-    label:SetText(G(SI_FURYSQUALITYOFLIFE_JUMP_TO))
+    label:SetText(Text(SI_FURYSQUALITYOFLIFE_JUMP_TO))
     label:SetAnchor(TOPLEFT, control, TOPLEFT, 0, 4)
     local x, y, gap = label:GetTextWidth() + 12, 4, 18
     for _, kind in ipairs(QOL.kinds) do
         local link = TextLink(control, kind.title,
-            zo_strformat(G(SI_FURYSQUALITYOFLIFE_SCROLLS_THIS_PAGE_TO_THE_GROUP), kind.title),
+            zo_strformat(Text(SI_FURYSQUALITYOFLIFE_SCROLLS_THIS_PAGE_TO_THE_GROUP), kind.title),
             function() ScrollTo(_G[kind.reference]) end)
         local w, h = link:GetDimensions()
         if x + w > width and x > 0 then x, y = 0, y + h + 4 end
@@ -67,8 +71,8 @@ local function BackToTopLinks()
     for _, kind in ipairs(QOL.kinds) do
         local header = _G[kind.reference]
         if header and not header.furyTop then
-            header.furyTop = TextLink(header, G(SI_FURYSQUALITYOFLIFE_BACK_TO_TOP),
-                G(SI_FURYSQUALITYOFLIFE_SCROLLS_THIS_PAGE_BACK_TO_THE),
+            header.furyTop = TextLink(header, Text(SI_FURYSQUALITYOFLIFE_BACK_TO_TOP),
+                Text(SI_FURYSQUALITYOFLIFE_SCROLLS_THIS_PAGE_BACK_TO_THE),
                 function() ZO_Scroll_ResetToTop(panel.container) end)
             header.furyTop:SetFont(QOL.Theme.FONT_SMALL)
             header.furyTop:SetDimensions(header.furyTop:GetLabelControl():GetTextDimensions())
@@ -134,14 +138,12 @@ end
 -- The big button comes first: it opens the settings window, where the same settings are easier to find.
 local function TopOfPage()
     local P = QOL.SettingsParts
+    local moveWindows, resetPlaces = P.MoveButtons()
     return {
         QOL.Theme.DoorOption(function() QOL.settingsWindow:Show() end),
-        P.Note(G(SI_FURYSQUALITYOFLIFE_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_FQOL_OPENS)),
-        P.Button(G(SI_LIBFURY_START_HERE), G(SI_FURYSQUALITYOFLIFE_A_SHORT_GUIDE_THROUGH_THE_FIRST), QOL.ShowWalkthrough),
-        P.HalfButton(G(SI_FURYSQUALITYOFLIFE_MOVE_MY_WINDOWS), G(SI_FURYSQUALITYOFLIFE_CLOSES_THE_SETTINGS_AND_SHOWS_EVERY),
-            QOL.StartMoving),
-        P.HalfButton(G(SI_FURYSQUALITYOFLIFE_RESET_PLACES), G(SI_FURYSQUALITYOFLIFE_PUTS_EVERY_QUALITY_OF_LIFE_WINDOW),
-            QOL.ResetPlaces),
+        P.Note(Text(SI_FURYSQUALITYOFLIFE_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_FQOL_OPENS)),
+        P.Button(Text(SI_LIBFURY_START_HERE), Text(SI_FURYSQUALITYOFLIFE_A_SHORT_GUIDE_THROUGH_THE_FIRST), QOL.ShowWalkthrough),
+        moveWindows, resetPlaces,
         { type = "custom", width = "full", minHeight = 30, createFunc = JumpRow },
     }
 end
@@ -177,14 +179,13 @@ end
 
 -- The main window, Start here and these settings in one (LibFury, T.SettingsWindow).
 local function MakeWindow(options)
-    local _, overview = QOL.StartGuide()
     QOL.settingsWindow = QOL.Theme.SettingsWindow(options, {
         panel = panel, title = QOL.title, version = QOL.version,
-        kinds = QOL.kinds, overview = overview,
+        kinds = QOL.kinds, overview = QOL.Overview(),
         start = function() QOL.ShowWalkthrough() end,   -- Start here opens the walkthrough
-        startTip = G(SI_FURYSQUALITYOFLIFE_NEW_HERE_A_SHORT_GUIDE_THROUGH),
+        startTip = Text(SI_FURYSQUALITYOFLIFE_NEW_HERE_A_SHORT_GUIDE_THROUGH),
         gear = function() QOL.OpenSettings() end,
-        gearTip = G(SI_FURYSQUALITYOFLIFE_THE_SAME_SETTINGS_IN_THE_GAME),
+        gearTip = Text(SI_FURYSQUALITYOFLIFE_THE_SAME_SETTINGS_IN_THE_GAME),
     })
     -- Made ahead of time, hidden, once you stand idle after login (LibFury).
     QOL.settingsWindow:Prebuild()
@@ -202,9 +203,9 @@ function QOL.InitSettings()
     Add(rest, T.ChatOptions())
     Add(rest, T.ThemeOptions())
     rest = T.Boxes(rest)
-    -- The page: the big button, then every setting under the six kinds, each row a box, A to Z (LibFury).
+    -- The page: the big button, then every setting under its kind of help, each row a box, A to Z (LibFury).
     local options = TopOfPage()
-    Add(options, T.Boxes(T.KindOptions(QOL.kinds)))
+    Add(options, T.Boxes(QOL.KindPage(QOL.kinds)))
     Add(options, rest)
     T.MoreOptions(options)
     LibAddonMenu2:RegisterOptionControls(PANEL, options)

@@ -50,14 +50,14 @@ local function PlaceOf(order, key)
     end
 end
 
--- Gives every skill on your bars its job. Returns the new ones, which were guessed.
+-- Gives every skill on your bars its job. Returns the new ones that were guessed.
 function Rot.Learn(saved, skills, Facts)
     local fresh = {}
     for _, skill in ipairs(skills) do
         if not saved.jobs[skill.key] then
-            local job = Rot.Guess(Facts(skill))
+            local job = skill.preset or Rot.Guess(Facts(skill))
             saved.jobs[skill.key] = Rot.Refuses(skill, job) and "never" or job
-            fresh[#fresh + 1] = skill
+            if not skill.preset then fresh[#fresh + 1] = skill end
         end
         if not PlaceOf(saved.order, skill.key) then saved.order[#saved.order + 1] = skill.key end
     end
@@ -75,6 +75,7 @@ function Rot.Setup(saved, skills, options)
         if skill then
             local seconds = saved.seconds[key]
             skill.job, skill.also, skill.free = saved.jobs[key], saved.also[key], saved.free[key]
+            skill.onCorpse = saved.corpse ~= nil and saved.corpse[key] == true
             skill.refill = skill.job == "refill" and RefillOf(saved, key) or nil
             skill.dur = seconds and seconds * 1000 or skill.ownDur
             setup.skills[#setup.skills + 1] = skill
@@ -107,6 +108,16 @@ function Rot.SetAlso(saved, key, also)
     if NO_ALSO[saved.jobs[key]] then return false end
     saved.also[key] = also or nil
     return true
+end
+
+-- Which skills wait for a corpse. Offered for one whose text speaks of a corpse, or that has it on.
+function Rot.MayWait(saved, skill)
+    if saved.corpse and saved.corpse[skill.key] then return true end
+    return skill.corpse == true and skill.job ~= "never" and skill.job ~= "toggle" and skill.job ~= "ult"
+end
+function Rot.SetCorpse(saved, key, on)
+    saved.corpse = saved.corpse or {}
+    saved.corpse[key] = on or nil
 end
 
 -- Puts your skills in the order of a value (your damage per cast), the highest first.

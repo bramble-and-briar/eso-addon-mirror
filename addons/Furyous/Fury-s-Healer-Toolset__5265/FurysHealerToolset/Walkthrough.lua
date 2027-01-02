@@ -9,12 +9,6 @@ HT.WALK = HT.Walk.Guide({
     will = { SI_FURYSHEALERTOOLSET_SH1_2_1, SI_LIBFURY_ROLE_PICK_BOXES, SI_LIBFURY_ROLE_SAVE_FIGHTS,
         SI_FURYSHEALERTOOLSET_SH1_2_4 },
     where = SI_FURYSHEALERTOOLSET_SH2_TITLE,
-    act = { title = SI_FURYSHEALERTOOLSET_SH3_TITLE, boxes = { "alerts", "grid", "res" } },
-    glance = {
-        idea = SI_LIBFURY_ROLE_SH4_IDEA,
-        boxes = { "keep", "deb", "live", "rhythm", "sets", "trk" },
-        others = SI_FURYSHEALERTOOLSET_SH4_MORE,
-    },
     fightsHint = SI_FURYSHEALERTOOLSET_SH5_4,
     test = {
         title = SI_FURYSHEALERTOOLSET_SH6_TITLE,

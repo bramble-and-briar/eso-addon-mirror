@@ -1,5 +1,60 @@
 # Fury's Tank Toolset changelog
 
+## 2027.01.01.03
+- Two texts said the boxes and the taunt sound are set in the settings. They are in Battle HUD: the line on top of the settings page and the taunt sound line in "What each part does" say so now.
+- Size: no code.
+
+## 2027.01.01.02
+- The manifest asks for the same LibFury as before (2026.12.30.10). The last version asked for a newer one by mistake. Nothing you see changes. A reload of the UI is enough.
+
+## 2027.01.01.01
+- "What each part does": the first lines now send you to Start here and to Battle HUD (/ftank hud) for the boxes. They still said every feature has its own box on the settings page.
+- Removed texts of two guide steps that are no longer shown. A reload of the UI is enough.
+
+## 2026.12.30.10
+- **Start here: opening a fight by itself is no longer suggested**, and the Starting out kit no longer turns it on. The switch "Open the fight when it ends" is still there, and if you have it on it stays on.
+- **Start here: new step "Share with your group"**, with the reasons why sharing your fight numbers is good. The switch is suggested and stays off until you click it.
+- Needs LibFury 2026.12.30.10.
+
+## 2026.12.30.09
+- **The Qualification Card is the same card in all three role toolsets now.** Tank's card looks as it did; its window moved into LibFury so the Healer and DPS Toolset can show it too. The two page buttons read "Page 1" and "Page 2" (they were "1 Card" and "2 Stats"). Nothing on the card or on the stats page changed.
+- Needs LibFury 2026.12.30.08.
+
+## 2026.12.30.07
+- **One color rule for how long something was up**, the same on every page of the Tank, Healer and DPS Toolset: green from 90% of the time, yellow from 70%, red under that.
+- Setup check: an effect that was up under 70% of your last fight is red now (yellow used to go down to 50%). The Tank test keeps its own pass marks.
+- Needs LibFury 2026.12.30.06.
+
+## 2026.12.30.06
+- **Tank test: results so far.** Stop the test, or fail it, and the Test tab shows your taunt uptime, each buff, debuff and synergy with its percent, and the level those numbers would give. A test that ends early still gives no card.
+- Needs LibFury 2026.12.30.05.
+
+## 2026.12.30.05
+- **Same look as the Healer and DPS Toolset.** A fight on the Fights tab now comes in the same order in all three: What to fix, Your numbers, what you kept up, the graph, Deaths, Resources, Your skills, then the tank's own parts.
+- "Your deaths" is "Deaths" and "Taunts and skills" is "Your skills", the same names as in the other two. The parts you ticked stay ticked.
+- "What each part does": the headings no longer carry leftover numbers.
+- Needs LibFury 2026.12.30.04.
+
+## 2026.12.30.04
+- Tidied up the code: the rule for Lucent Echoes is now in LibFury, shared with the Healer test. The Tank test counts as in 2026.12.30.03.
+- Needs LibFury 2026.12.30.02.
+
+## 2026.12.30.03
+- **Tank test**: Lucent Echoes (Perfected too) now counts, for the time you are above 50% health. It raises your group's Critical Damage and Critical Healing but never your own, so there is no buff on you and the test never saw it. At 50% health or less it only protects you, so that time does not count.
+- When you wear it on one bar only, it counts while you hold that bar.
+- The Test tab says so when you wear it. English game text only, like the other group buffs in the test.
+
+## 2026.12.30.02
+- Tidied up the code: the check for buffs that only you get is now in LibFury, shared with the Healer test. The Tank test counts as in 2026.12.30.01.
+- Needs LibFury 2026.12.30.01.
+
+## 2026.12.30.01
+- **Tank test**: a buff that only you get no longer counts, as the card always said. Revealing Flare and its morphs gave credit for Major Protection when another skill on your bars, or a set you wear, gives that buff to the group.
+- The same goes for every Major or Minor buff that a skill or set gives only to you, also when the same skill helps your group in another way: Major Protection from Hearth and Home, Minor Protection from Runic Defense, Major Mending from Igneous Shield.
+- When you use both, one for the group and one for you alone, the buff counts from each cast of the group skill, for as long as that skill lasts.
+- Cards you already earned stay as they are.
+- Needs LibFury 2026.12.28.04.
+
 ## 2026.12.28.01
 - Texts only: the addon page and the READMEs now say that the Setup check counts Protection, Aegis and the 10% every character has. The notes of 2026.12.27.04 now say that it needs one full game restart.
 

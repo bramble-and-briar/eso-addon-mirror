@@ -58,10 +58,11 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [KMarkers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aeric_ESO/KMarkers__5339) | Aeric_ESO | PC / Mac | 1.0.0 |
 | [Known Vendor Filter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ypselon/Known-Vendor-Filter__5049) | Ypselon | PC / Mac | 1.1 |
 | [KoMGuild](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/awfuldead/KoMGuild__2656) | awfuldead | PC / Mac | 1.2.3b |
+| [KoS Clever Alchemy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinisterpoet/KoS-Clever-Alchemy__5357) | sinisterpoet | PC / Mac | 2.4.8 |
 | [KoS Gaming Hub](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinisterpoet/KoS-Gaming-Hub__5247) | sinisterpoet | PC / Mac | 1.2.13 |
-| [KoS Support Console - Tank & Healer Combat Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinisterpoet/KoS-Support-Console---Tank-Healer-Combat-Tracker__5266) | sinisterpoet | PC / Mac | 4.1.8 |
+| [KoS Support Console - Tank & Healer Combat Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinisterpoet/KoS-Support-Console---Tank-Healer-Combat-Tracker__5266) | sinisterpoet | PC / Mac | 4.2.1 |
 | [KOTATSU' STATION JP](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/fujisanndei/KOTATSU-STATION-JP__3504) | fujisanndei | PC / Mac | 1.0 |
-| [Kozy Build Share & Export](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KozyESO/Kozy-Build-Share-Export__4938) | KozyESO | PC / Mac | 0.13.2 |
+| [Kozy Build Share & Export](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KozyESO/Kozy-Build-Share-Export__4938) | KozyESO | PC / Mac | 0.14.0 |
 | [KR Patch for Arkadius' Trade Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/whya5448/KR-Patch-for-Arkadius-Trade-Tools__2372) | whya5448 | PC / Mac | 1.0.3 |
 | [KR Patch for Bandits User Interface](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/whya5448/KR-Patch-for-Bandits-User-Interface__2371) | whya5448 | PC / Mac | 1.0.0 |
 | [KR Patch for CraftStore](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/whya5448/KR-Patch-for-CraftStore__2361) | whya5448 | PC / Mac | 1.1.0 |

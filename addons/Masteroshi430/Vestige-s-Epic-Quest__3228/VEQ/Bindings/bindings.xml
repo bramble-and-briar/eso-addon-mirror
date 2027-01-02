@@ -6,12 +6,6 @@
       <Action name="VEQ_TOOGLE_HIDDEN">
         <Down>VEQ.ToggleHidden()</Down>
       </Action>
-      <Action name="VEQ_TOGGLE_LOCK">
-        <Down>VEQ.CMD_ToggleLock()</Down>
-      </Action>
-      <Action name="VEQ_RESET_POS">
-        <Down>VEQ.CMD_Position()</Down>
-      </Action>	  
 <!-- 	  <Action name="VEQ_TOGGLE_HYBRID">
         <Down>VEQ.ToggleHybrid()</Down>
       </Action> -->	

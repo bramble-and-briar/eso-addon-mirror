@@ -119,6 +119,52 @@ local function EachEffect(text, found)
     if ENGLISH then EachOtherEffect(text, seen, found) end
 end
 
+-- Words that give an effect to you alone, words that do so when nobody else is named before them, and words that name
+-- others. "Members within 12 meters of you gain" is about the members.
+local YOURS = { "you gain ", "you also gain ", ", gain ", "gaining ", "grants? you ", "granting you ", "while slotted" }
+local YOURS_ALONE = { "%.%s*gain ", " and gain ", " to gain " }
+local THEIRS = { "group", "allies", " ally" }
+local NOT_YOU = { "of you gain ", "near you gain ", "around you gain " }
+
+-- Where the last of these words ends, or 0.
+local function LastOf(low, words)
+    local last = 0
+    for _, word in ipairs(words) do
+        local _, at = string.find(low, "^.*" .. word)
+        last = math.max(last, at or 0)
+    end
+    return last
+end
+
+-- Who gets an effect named after this part of its sentence: "yours", "theirs" (the group too) or nil when it does not
+-- say. The nearest word decides: "you gain Major X, and you and group members gain Minor Y".
+local function WhoGets(before)
+    local low = "." .. zo_strlower(before)
+    for _, word in ipairs(NOT_YOU) do low = string.gsub(low, word, "allies ") end
+    local theirs = LastOf(low, THEIRS)
+    local yours = LastOf(low, YOURS)
+    if theirs == 0 then yours = math.max(yours, LastOf(low, YOURS_ALONE)) end
+    if yours > theirs then return "yours" end
+    return theirs > 0 and "theirs" or nil
+end
+
+-- The Major and Minor effects a text gives to you alone, also when the rest of it helps the group: name -> true.
+-- English only; empty in other languages.
+function S.OnlyYours(text)
+    local who, only = {}, {}
+    if not ENGLISH then return only end
+    for sentence in string.gmatch(text, "[^%.\n]+") do
+        for at, name in string.gmatch(sentence, "()(M[ai][jn]or %u%a+)") do
+            local gets = WhoGets(string.sub(sentence, 1, at - 1))
+            who[name] = (who[name] == "theirs" and "theirs") or gets or who[name] or "unsaid"
+        end
+    end
+    for name, gets in pairs(who) do
+        if gets == "yours" then only[name] = true end
+    end
+    return only
+end
+
 -- Rows: what you can keep up
 local function NewRow(sk, key, name, kind, dur, icon)
     local row = sk.byKey[key]
@@ -126,7 +172,7 @@ local function NewRow(sk, key, name, kind, dur, icon)
         if dur > row.dur then row.dur = dur end
         return row
     end
-    row = { key = key, name = name, kind = kind, dur = dur, untilMs = 0, icon = icon }
+    row = { key = key, name = name, kind = kind, dur = dur, untilMs = 0, icon = icon, givers = {} }
     sk.byKey[key] = row
     sk.rows[#sk.rows + 1] = row
     return row
@@ -152,6 +198,22 @@ end
 
 S.OverTime = OverTime
 
+-- Notes who gives a buff: givers = the skills (id) and sets (name) that give it to the group, sk.yours = something you
+-- use gives it to you alone.
+local function NoteGiver(sk, row, giver, onlyYours)
+    if onlyYours[row.name] then
+        sk.yours[row.name] = true
+    else
+        row.givers[giver] = true
+    end
+end
+
+local function NoteYours(sk, text)
+    EachEffect(text, function(effect, isDebuff)
+        if not isDebuff then sk.yours[effect] = true end
+    end)
+end
+
 local function ReadRows(sk, id, info, text)
     local low = zo_strlower(text)
     local dur = info.dur
@@ -168,11 +230,13 @@ local function ReadRows(sk, id, info, text)
     if HasWord(low, SI_LIBFURY_MATCH_HEAL) and dur > 0 and OverTime(low) and not info.channeled then
         Link(sk, id, NewRow(sk, "hot:" .. info.name, info.name, "hot", dur, info.icon))
     end
-    local group = ReachesGroup(low)
+    local group, onlyYours = ReachesGroup(low), S.OnlyYours(text)
+    if not group then NoteYours(sk, text) end
     EachEffect(text, function(effect, isDebuff)
-        if isDebuff or group then
-            Link(sk, id, NewRow(sk, effect, effect, isDebuff and "debuff" or "buff", dur, info.icon))
-        end
+        if not (isDebuff or group) then return end
+        local row = NewRow(sk, effect, effect, isDebuff and "debuff" or "buff", dur, info.icon)
+        Link(sk, id, row)
+        NoteGiver(sk, row, id, onlyYours)
     end)
 end
 
@@ -281,12 +345,13 @@ end
 local function ReadPassive(sk, id, icon)
     local text = Plain(GetAbilityDescription(id, nil, "player"))
     for sentence in Sentences(text) do
-        local group = ReachesGroup(zo_strlower(sentence))
+        local group, onlyYours = ReachesGroup(zo_strlower(sentence)), S.OnlyYours(sentence)
         EachEffect(sentence, function(effect, isDebuff)
             if not (isDebuff or group) then return end
             local row = NewRow(sk, effect, effect, isDebuff and "debuff" or "buff", 0, icon)
             if not row.fromSkill then row.passive = true end
             row.fromSkill = true
+            if not onlyYours[effect] then row.givers[id] = true end
         end)
     end
 end
@@ -316,13 +381,14 @@ local function ReadBonus(sk, set, bonus)
     local limited = bonus.every and bonus.lasts and bonus.lasts < bonus.every
     local limit = limited and { dur = bonus.lasts, cd = bonus.every } or nil
     if limit then sk.limits[set.name] = limit end
-    if not ReachesGroup(bonus.low) then return end
+    if not ReachesGroup(bonus.low) then return NoteYours(sk, bonus.text) end
     -- A set that gives a named effect (Spell Power Cure: Major Courage) shows as that effect, never by its own name.
     local named = false
     EachEffect(bonus.text, function(effect) named = named or effect ~= set.name end)
-    if not named then NewRow(sk, set.name, set.name, "set", 0, nil) end
+    if not named then NewRow(sk, set.name, set.name, "set", 0, nil).givers[set.name] = true end
+    local onlyYours = S.OnlyYours(bonus.text)
     EachEffect(bonus.text, function(effect, isDebuff)
-        NewRow(sk, effect, effect, isDebuff and "debuff" or "buff", 0, nil)
+        NoteGiver(sk, NewRow(sk, effect, effect, isDebuff and "debuff" or "buff", 0, nil), set.name, onlyYours)
         if limit then sk.limits[effect] = limit end
     end)
 end
@@ -397,14 +463,39 @@ function S.SetFor(sk, abilityName)
     return nil
 end
 
+-- Worn sets that help your group but never you, so no buff of theirs is ever on you to see. Read from the set's own text
+-- (English): "While you have more than 50% Health, ... of any group members not wearing <the set>" (Lucent Echoes).
+-- each: name, icon, need, pieces (worn on the body, front and back bar), above (works over this % of your health; 0 = always)
+function S.SetsForOthers()
+    local list = {}
+    for _, set in ipairs(L.Loadout.Sets()) do
+        for _, bonus in ipairs(set.bonuses) do
+            if bonus.active and string.find(bonus.low, "group members not wearing", 1, true) then
+                list[#list + 1] = { name = set.name, icon = GetItemLinkIcon(set.link), need = bonus.need,
+                    pieces = bonus.perfected and set.perfected or set.all,
+                    above = tonumber(string.match(bonus.low, "more than (%d+)%% health")) or 0 }
+            end
+        end
+    end
+    return list
+end
+
+-- Does such a set help your group right now: enough pieces on the bar you hold, and enough health?
+function S.HelpsOthers(set)
+    local bar = GetActiveWeaponPairInfo() == ACTIVE_WEAPON_PAIR_BACKUP and "back" or "front"
+    local health, most = GetUnitPower("player", POWERTYPE_HEALTH)
+    return set.pieces.body + set.pieces[bar] >= set.need and health * 100 > most * set.above
+end
+
 -- Everything your bars and gear give right now.
 function S.Scan()
     local sk = { rows = {}, byKey = {}, byAbility = {}, setNames = {}, wornById = {}, limits = {}, oneBarSets = {}, procSets = {},
-        hasCleanse = false, skills = {}, info = {}, byName = {}, timed = {}, enchants = {}, ultCost = 0, ults = 0, slotted = 0 }
+        yours = {}, hasCleanse = false, skills = {}, info = {}, byName = {}, timed = {}, enchants = {}, ultCost = 0, ults = 0, slotted = 0 }
     L.Loadout.EachSkill(function(id, slot, bar) NoteSlot(sk, id, slot, bar) end)
     ReadPassives(sk)
     ReadSets(sk)
     ReadEnchants(sk)
+    sk.forOthers = S.SetsForOthers()
     return sk
 end
 
@@ -426,6 +517,7 @@ function S.Cast(sk, id, now)
         local renews = row.kind == "hot" or row.kind == "buff"
         if row.dur > 0 and renews and row.untilMs - now > row.dur / 3 then early = true end
         if row.dur > 0 then row.untilMs = now + row.dur end
+        if row.givers[id] then row.groupUntil = info.dur > 0 and now + info.dur or math.huge end
     end
     return early
 end
@@ -457,10 +549,23 @@ function S.Up(sk, now, target)
         row.endsMs = row.kind ~= "synergy" and (seen[row.name] or 0) * 1000 or 0
         if row.untilMs > now or (row.kind ~= "synergy" and seen[row.name]) then up[row.key] = true end
     end
+    for _, set in ipairs(sk.forOthers) do
+        if S.HelpsOthers(set) then up[set.name] = true end
+    end
     for _, info in ipairs(sk.timed) do
         if info.untilMs > now then up[info.key] = true end
     end
     return up, seen
+end
+
+-- For the tests: does a row that is up reach others? A buff only you get does not. When something else you use gives the
+-- same buff to you alone, it counts only while your group skill lasts, from its cast. A set's own effect counts on the
+-- boss, or when the set reaches the group.
+function S.ForOthers(sk, row, now, target)
+    local given = next(row.givers) ~= nil
+    if row.kind == "set" then return given or (target ~= nil and L.Fight.Names(target)[row.name] ~= nil) end
+    if row.kind ~= "buff" then return true end
+    return given and (not sk.yours[row.name] or (row.groupUntil or 0) > now)
 end
 
 -- /ftank, /fheal and /fdps skills: what the addon read from your bars and gear.

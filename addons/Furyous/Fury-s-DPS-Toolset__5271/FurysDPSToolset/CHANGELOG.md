@@ -1,5 +1,80 @@
 # Fury's DPS Toolset changelog
 
+## 2027.01.01.04
+- Sheet 1 grows with a long gear list, so its text no longer runs out the bottom of the window. A reload of the UI is enough.
+
+## 2027.01.01.03
+- **Help for "Your rotation".** The Learn tab has a new card, "How to read Your rotation": read the totals, go to the widest yellow gaps, point at a small X, pick one thing, fight again and compare. A short line under the strip says what yellow and the small X mean and points to that card.
+- Learn: the goals "A light attack before every skill" and "No pauses" now name Your rotation as a place to see them.
+- Start here: the step Look back at your fights tells you about Your rotation. "What each part does" has a line about it too.
+- The settings page's first line says that Battle HUD has every box.
+- Removed texts of two guide steps that are no longer shown. A reload of the UI is enough.
+
+## 2027.01.01.02
+- Tidied up the code: long files and functions are split by job. Nothing you see or do changes.
+- A reload of the UI is enough.
+
+## 2027.01.01.01
+- **"Your rotation": hold the mouse on a skill and the tip is about that skill.** It says when you cast it, what was lost before it, and for a small X: "light attack lost, pressed too early". How the strip works is still told on an empty place of it.
+- The tip stands under the strip now, so it no longer covers the two lines above it.
+- A click on a small X or on lost time brings the skill behind it to the green line, not the one before. A reload of the UI is enough.
+
+## 2026.12.31.01
+- **A Weapon Damage enchant is counted now.** "What to fix" said it fired 0 times, because its effect has another name (Berserker). Fights you already have keep their numbers.
+- "Your rotation": the tip says how a lost light attack looks (a small X between two skills), and that a letter or number on an icon is its key.
+
+## 2026.12.30.09
+- **"Your rotation" shows by itself.** If you already had the DPS Toolset, its tick in Parts of a fight was off, so you never saw it. It is on now when "Your numbers" is on, and you can still untick it. A reload of the UI is enough.
+- Fixed: the small icon of what the bar asked for, and the name of a skill without a picture, could stay behind or stretch when the strip moved.
+
+## 2026.12.30.08
+- **A bash no longer counts as a light or heavy attack.** The game reports both the same way, so "Weapon attacks" was too high and a missed light attack could hide behind a bash. Fights you already have keep their numbers.
+- Needs LibFury 2026.12.30.11.
+
+## 2026.12.30.07
+- **Start here: opening a fight by itself is no longer suggested**, and the Starting out kit no longer turns it on. The switch "Open the fight when it ends" is still there, and if you have it on it stays on.
+- **Start here: new step "Share with your group"**, with the reasons why sharing your fight numbers is good. The switch is suggested and stays off until you click it.
+- Needs LibFury 2026.12.30.10.
+
+## 2026.12.30.06
+- **Your rotation, after the fight.** A kept fight on the Fights tab shows every skill you cast on a strip that looks like the rotation bar, with your keys on the skills: yellow for lost time, an X for a lost light attack, and SWAP with its key as a tile of its own. Go to start, back, forward and go to end are at its ends; hold back or forward to keep going. You can also drag the strip, turn the mouse wheel, or click a skill.
+- **Time around a bar swap** stands where it was lost: yellow before SWAP is the time after your skill, yellow behind SWAP is the time until the next one.
+- **Potions you drank and synergies you took** stand among the skills, when you have them turned on for the rotation bar.
+- The lines above it tell you about the skill at the green line: when, how much time was lost before it, and what happened to its light attack.
+- With the rotation bar on, a small icon above a skill shows what the bar asked for when you cast something else, and the line under the strip counts how often you followed it.
+- New fights keep what became of each light attack, bashes, the skill icons, their keys and the moment of each bar swap. Fights you already have work too: there each X is worked out from your timing, and all the time around a swap stands before it. Without the rotation bar you still see your casts and the lost time.
+- It has its own tick, "Your rotation", in Parts of a fight.
+- **Restart the game after this update**: it has new files, and a reload of the UI does not find those.
+- Needs LibFury 2026.12.30.09.
+
+## 2026.12.30.05
+- **A drawn Qualification Card**, the same one the Tank Toolset has: the crest with your level, three big numbers (DPS, time, lines at their aim), each line with a check or a cross, the ladder of levels and the verify code. It is made for a screenshot. Cards you already have show this way too.
+- **Page 2** holds what the old card listed (what each level asks for and your numbers) and the buttons of both sheets. "Page 1" brings the card back.
+- No number and no aim changed.
+- Needs LibFury 2026.12.30.08.
+
+## 2026.12.30.04
+- **One color rule for how long something was up**, the same on every page of the Tank, Healer and DPS Toolset: green from 90% of the time, yellow from 70%, red under that.
+- "What you kept up" and "What to fix": an effect turns red under 70% (it was 75%). The DPS test keeps its own aims.
+- Needs LibFury 2026.12.30.06.
+
+## 2026.12.30.03
+- **DPS test: results so far.** Stop the test, or fail it, and the Test tab shows your DPS up to then, each line with your number and the aim, what to fix, and the level those numbers would give with the dummy killed. A test that ends early still gives no card.
+- Needs LibFury 2026.12.30.05.
+
+## 2026.12.30.02
+- **Same look as the Tank and Healer Toolset.** The Fights tab and the Setup check tab show rows with columns instead of sentences. Point at a row for the full sentence. No number changed.
+- A fight now comes in the same order in all three toolsets: What to fix, Your numbers, What you kept up, the graph, Your skills, the two sheets. "The lines" are in "Your numbers" with your number and the aim side by side. "What your skills did" is "Your skills" and has its own tick in Parts of a fight.
+- New part "What you kept up": each long effect with its casts, how long it lasts and how much of the fight it was up. It shows when "Your numbers" was ticked.
+- The test card shows the lines the same way.
+- Learn: where each goal is shown is a small line under it. "What each part does" has a Video tutorial button at the top.
+- Size: 16 new short texts in each language file for the rows and headings. Nothing new is read from the game or saved.
+- Needs LibFury 2026.12.30.04.
+
+## 2026.12.30.01
+- Fixed: the time your ultimate sat ready and unused kept counting after your last hit, until combat ended. So you could be blamed for time with nothing left to hit. It now stops at your last hit. Fights you kept before keep their old number.
+- The heading "The 6 lines" is now "The lines", because a line that doesn't fit your build is left out.
+
 ## 2026.12.28.04
 - A kept fight now also holds every cast one by one: when, how much time was lost before it, the light attack before it and what the rotation bar asked for. It is for finding out where the time goes; the windows don't show it yet.
 - Size: about 40 letters more for each cast of a kept fight, 600 casts at most. Nothing new is read from the game.

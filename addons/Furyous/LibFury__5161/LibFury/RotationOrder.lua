@@ -15,6 +15,13 @@ Rot.HEAVY = { key = "heavy", heavy = true, busyMs = HEAVY_MS, where = {} }
 
 local TIMED = { dot = true, buff = true }
 
+-- "Only with a corpse up": such a skill counts only on the bar you are on, where the game shows the corpse, and only
+-- while there is one. So the bar never asks for a swap to a skill that is then gone.
+local function NoCorpse(state, skill)
+    if not skill.onCorpse then return false end
+    return skill.where[state.bar] == nil or (state.dark ~= nil and state.dark[skill.key] == true)
+end
+
 -- The first skill with this job that may be used now.
 local function FirstOf(setup, job, May)
     for _, skill in ipairs(setup.skills) do
@@ -135,7 +142,9 @@ end
 -- The next skill at a moment. state.low = your health is under your line; state.opener = the place in your opener.
 function Rot.Pick(setup, state, at)
     local function Usable(skill)
+        if skill.shut and not state.made then return false end
         if state.onlyBar and not skill.where[state.onlyBar] then return false end
+        if NoCorpse(state, skill) then return false end
         return not (state.broke and state.broke[skill.key])
     end
     local first, why = Urgent(setup, state, at, Usable)
@@ -167,6 +176,7 @@ local function After(state, skill, at, why)
     if skill.dur and skill.dur > 0 then state.ends[skill.key] = at + skill.dur end
     if skill.job == "ult" then state.ult = 0 end
     if skill.charge then state.charges[skill.charge.key] = 0 end
+    if skill.onCorpse then state.dark[skill.key] = true end      -- it used the corpse up
     local builds = skill.builds
     if builds then
         state.charges[builds.key] = math.min(builds.most, (state.charges[builds.key] or 0) + (builds.count or 1))
@@ -192,6 +202,7 @@ end
 function Rot.Ahead(setup, state, at, untilMs)
     local sim = CopyOf(state)
     sim.ends, sim.charges, sim.on = CopyOf(state.ends), CopyOf(state.charges), state.on and CopyOf(state.on)
+    sim.dark = CopyOf(state.dark or {})
     local list, bar = {}, state.bar
     for _ = 1, MOST do
         if at > untilMs then break end
@@ -218,7 +229,7 @@ function Rot.NextDue(setup, state, at)
     for _, skill in ipairs(setup.skills) do
         local counts = TIMED[skill.job] and (not executing or skill.also)
             and (state.combat or (setup.beforePull and skill.job == "buff"))
-            and not (state.onlyBar and not skill.where[state.onlyBar])
+            and not (state.onlyBar and not skill.where[state.onlyBar]) and not NoCorpse(state, skill)
         local due = counts and (state.ends[skill.key] or 0) - DUE_MS
         if due and due > at and due < (soonest or math.huge) then soonest = due end
     end

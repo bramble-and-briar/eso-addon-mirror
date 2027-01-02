@@ -124,8 +124,8 @@ function Row:Layout(sv, px, x, y, M)
     local radius = Radius(sv, zo_min(W, H))
     self.bar:Set(sv, px, 0, top, W, H, radius, M.outline, M.border)
     self.fillLeft, self.fillTop = PS.Snap(inset * px), PS.Snap((top + inset) * px)
-    self.fillWidth = PS.Snap((W - inset) * px) - self.fillLeft
-    self.fillHeight = PS.Snap((top + H - inset) * px) - self.fillTop
+    self.fillWidth = zo_max(1, PS.Snap((W - inset) * px) - self.fillLeft)
+    self.fillHeight = zo_max(0.5, PS.Snap((top + H - inset) * px) - self.fillTop)
     local inner = zo_min(zo_max(0, radius - inset) * px, self.fillHeight / 2)
     self.fillRadius = inner
     self.fill:Shape(inner, self.fillHeight)
@@ -196,9 +196,6 @@ function Row:Layout(sv, px, x, y, M)
         Put(ult.glow, ult.holder, px, -uw * spill, -uh * spill, uw * (1 + spill * 2), uh * (1 + spill * 2))
         ult.text:UseFont(sv.numberFont)
         ult.text:Place(px, ultScale * numbers, uw / 2, (uh - 10 * ultScale) / 2, CENTER)
-        PS.HideEffect(ult)
-        PS.HideBurst(ult)
-        if sv.showUlts then PS.PrepareEffects(ult, sv) end
     end
 
     -- Top line
@@ -234,6 +231,9 @@ function Row:Paint(sv)
     self.poolStops = { { c.magicka }, { c.stamina } }
     for i = 1, 2 do
         local ult = self.ults[i]
+        PS.HideEffect(ult)
+        PS.HideBurst(ult)
+        if sv.showUlts then PS.PrepareEffects(ult, sv) end
         ult.box:PaintBack(c.ultBack)
         ult.box.outer:Paint(c.outline)
         if ult.corners then for n = 1, 4 do Paint(ult.corners[n], c.ultBack) end end
@@ -292,7 +292,8 @@ function Row:Refresh(sv, m, now)
 
     local wide = sv.fillGaps and sv.showUlts and not m.hasUlts
     local tall = sv.fillGaps and sv.showLines and not m.hasPools
-    if wide ~= (self.wide or false) or tall ~= (self.tall or false) then
+    -- A row still waiting for changed settings is left as it is; its turn comes within a few frames.
+    if self.layout == PS.layoutId and (wide ~= (self.wide or false) or tall ~= (self.tall or false)) then
         self.wide, self.tall = wide, tall
         self:Layout(sv, self.px, self.sizeX, self.sizeY, self.M)
         self:Paint(sv)

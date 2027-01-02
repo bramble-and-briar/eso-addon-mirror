@@ -125,9 +125,10 @@ end)
 Inner.AddPart(function(T, K)
     local ADDON_NAME = K.ADDON_NAME
 
-    -- The Command Center gets these helpers too.
-    function T.BackToGame()
+    -- The Command Center gets these helpers too. notWhileTyping: an open chat box keeps the cursor.
+    function T.BackToGame(notWhileTyping)
         zo_callLater(function()
+            if notWhileTyping and CHAT_SYSTEM:IsTextEntryOpen() then return end
             if T.ConfirmOpen and T.ConfirmOpen() then return end   -- a pop-up keeps it
             if SCENE_MANAGER:IsShowing("hudui") and not SCENE_MANAGER:GetNextScene() then
                 SCENE_MANAGER:ConsiderExitingUIMode(true)
@@ -144,7 +145,7 @@ Inner.AddPart(function(T, K)
         EVENT_MANAGER:RegisterForUpdate(CHAT_WATCH, 200, function()
             if CHAT_SYSTEM:IsTextEntryOpen() then return end
             EVENT_MANAGER:UnregisterForUpdate(CHAT_WATCH)
-            T.BackToGame()
+            T.BackToGame(true)   -- the next message may be in the box already
         end)
     end
 

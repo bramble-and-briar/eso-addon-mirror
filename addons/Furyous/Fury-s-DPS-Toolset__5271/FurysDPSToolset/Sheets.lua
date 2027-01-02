@@ -109,6 +109,24 @@ local function Place(p, made)
     end
 end
 
+-- A wrapped line of a panel, under what is there.
+local function PanelText(key, w, T, p, host, text, color)
+    p.t = p.t + 1
+    local label = p.texts[p.t]
+    if not label then
+        label = WINDOW_MANAGER:CreateControl(NAME .. key .. "T" .. p.t, host, CT_LABEL)
+        label:SetFont(T.Font(LibFury.FONT_15))
+        label:SetWidth(w)
+        p.texts[p.t] = label
+    end
+    T.Paint(label, color or T.SUB)
+    label:SetText(text)
+    label:ClearAnchors()
+    label:SetAnchor(TOPLEFT, host, TOPLEFT, 0, p.y)
+    label:SetHidden(false)
+    p.y = p.y + label:GetTextHeight() + 4
+end
+
 -- A panel: rows of cells in columns, titles, and wrapped lines, flowing down.
 local function NewPanel(key, x, w)
     local T = DT.Theme
@@ -171,20 +189,7 @@ local function NewPanel(key, x, w)
         if sub then p.Text(sub, T.SUB) end
     end
     function p.Text(text, color)
-        p.t = p.t + 1
-        local label = p.texts[p.t]
-        if not label then
-            label = WINDOW_MANAGER:CreateControl(NAME .. key .. "T" .. p.t, host, CT_LABEL)
-            label:SetFont(T.Font(LibFury.FONT_15))
-            label:SetWidth(w)
-            p.texts[p.t] = label
-        end
-        T.Paint(label, color or T.SUB)
-        label:SetText(text)
-        label:ClearAnchors()
-        label:SetAnchor(TOPLEFT, host, TOPLEFT, 0, p.y)
-        label:SetHidden(false)
-        p.y = p.y + label:GetTextHeight() + 4
+        PanelText(key, w, T, p, host, text, color)
     end
     function p.Done()
         for i = p.n + 1, #p.cells do p.cells[i]:SetHidden(true) end
@@ -300,41 +305,8 @@ local function FillOne()
     for _, key in ipairs({ "a", "b", "c", "wide" }) do panels[key].Hide() end
 end
 
--- Sheet 2: Damage and stats
-local function FillTwo()
-    local T = DT.Theme
-    local a, b, c, wide = panels.a, panels.b, panels.c, panels.wide
-    a.Reset(88); b.Reset(88); c.Reset(88)
-    local total = math.max(rec.dmg, 1)
-
-    a.Big(T.Num(zo_round(rec.dps)), nil)
-    a.Cols({ { 150 }, { 162, true } })
-    a.Row({ "DPS" }, nil, { GetString(SI_FURYSDPSTOOLSET_NOTE_DPS) }, true)
-    a.Row({ GetString(SI_FURYSDPSTOOLSET_ACTIVE_TIME), DT.Clock(rec.ms) }, nil, { GetString(SI_FURYSDPSTOOLSET_NOTE_ACTIVE) })
-    a.Row({ GetString(SI_FURYSDPSTOOLSET_IN_COMBAT), DT.Clock(rec.combatMs) })
-    a.Row({ GetString(SI_LIBFURY_DAMAGE), T.Num(rec.dmg) })
-    a.Row({ GetString(SI_FURYSDPSTOOLSET_NORMAL), T.Num(rec.normal) .. " · " .. Pct1(rec.normal / total) }, nil,
-        { GetString(SI_FURYSDPSTOOLSET_NOTE_SPLIT) })
-    a.Row({ GetString(SI_FURYSDPSTOOLSET_COL_CRITICAL), T.Num(rec.crit) .. " · " .. Pct1(rec.crit / total) })
-    a.Row({ GetString(SI_LIBFURY_BLOCKED), T.Num(rec.blocked) })
-    a.Row({ GetString(SI_LIBFURY_SHIELDED), T.Num(rec.shielded) })
-    a.Row({ GetString(SI_FURYSDPSTOOLSET_HITS_SPLIT), rec.hitsN .. " / " .. rec.hitsC })
-    a.Title(GetString(SI_FURYSDPSTOOLSET_RESOURCES_EACH_SECOND), GetString(SI_FURYSDPSTOOLSET_NOTE_RESOURCES))
-    a.Cols({ { 130 }, { 86, true }, { 86, true } })
-    a.Row({ "", GetString(SI_FURYSDPSTOOLSET_GAINED), GetString(SI_LIBFURY_SPENT) }, nil, nil, true)
-    local RES = { { "magicka", GetString("SI_ATTRIBUTES", ATTRIBUTE_MAGICKA) },
-        { "stamina", GetString("SI_ATTRIBUTES", ATTRIBUTE_STAMINA) },
-        { "ultimate", GetString(SI_LIBFURY_ULTIMATE) } }
-    for _, r in ipairs(RES) do
-        local v = rec.res[r[1]]
-        if v then
-            local fmt = r[1] == "ultimate" and "%.1f" or "%d"
-            a.Row({ r[2], DT.Theme.Fmt(fmt, v.g), DT.Theme.Fmt(fmt, v.s) },
-                { [3] = (r[1] ~= "ultimate" and v.s > v.g * 1.15) and "warn" or nil })
-        end
-    end
-    a.Done()
-
+-- Sheet 2, middle panel: your stats in the fight, and what fired.
+local function FillStats(T, b)
     b.Title(GetString(SI_LIBFURY_YOUR_STATS), GetString(SI_FURYSDPSTOOLSET_NOTE_STATS))
     b.Cols({ { 150 }, { 80, true }, { 74, true } })
     b.Row({ "", GetString(SI_FURYSDPSTOOLSET_IN_THE_FIGHT), GetString(SI_FURYSDPSTOOLSET_HIGHEST) }, nil, nil, true)
@@ -370,6 +342,44 @@ local function FillTwo()
         for _, e in ipairs(procs) do b.Row({ e.name, e.n, e.could or "·" }) end
     end
     b.Done()
+end
+
+-- Sheet 2: Damage and stats
+local function FillTwo()
+    local T = DT.Theme
+    local a, b, c, wide = panels.a, panels.b, panels.c, panels.wide
+    a.Reset(88); b.Reset(88); c.Reset(88)
+    local total = math.max(rec.dmg, 1)
+
+    a.Big(T.Num(zo_round(rec.dps)), nil)
+    a.Cols({ { 150 }, { 162, true } })
+    a.Row({ "DPS" }, nil, { GetString(SI_FURYSDPSTOOLSET_NOTE_DPS) }, true)
+    a.Row({ GetString(SI_LIBFURY_ACTIVE_TIME), DT.Clock(rec.ms) }, nil, { GetString(SI_FURYSDPSTOOLSET_NOTE_ACTIVE) })
+    a.Row({ GetString(SI_FURYSDPSTOOLSET_IN_COMBAT), DT.Clock(rec.combatMs) })
+    a.Row({ GetString(SI_LIBFURY_DAMAGE), T.Num(rec.dmg) })
+    a.Row({ GetString(SI_FURYSDPSTOOLSET_NORMAL), T.Num(rec.normal) .. " · " .. Pct1(rec.normal / total) }, nil,
+        { GetString(SI_FURYSDPSTOOLSET_NOTE_SPLIT) })
+    a.Row({ GetString(SI_FURYSDPSTOOLSET_COL_CRITICAL), T.Num(rec.crit) .. " · " .. Pct1(rec.crit / total) })
+    a.Row({ GetString(SI_LIBFURY_BLOCKED), T.Num(rec.blocked) })
+    a.Row({ GetString(SI_LIBFURY_SHIELDED), T.Num(rec.shielded) })
+    a.Row({ GetString(SI_FURYSDPSTOOLSET_HITS_SPLIT), rec.hitsN .. " / " .. rec.hitsC })
+    a.Title(GetString(SI_FURYSDPSTOOLSET_RESOURCES_EACH_SECOND), GetString(SI_FURYSDPSTOOLSET_NOTE_RESOURCES))
+    a.Cols({ { 130 }, { 86, true }, { 86, true } })
+    a.Row({ "", GetString(SI_FURYSDPSTOOLSET_GAINED), GetString(SI_LIBFURY_SPENT) }, nil, nil, true)
+    local RES = { { "magicka", GetString("SI_ATTRIBUTES", ATTRIBUTE_MAGICKA) },
+        { "stamina", GetString("SI_ATTRIBUTES", ATTRIBUTE_STAMINA) },
+        { "ultimate", GetString(SI_LIBFURY_ULTIMATE) } }
+    for _, r in ipairs(RES) do
+        local v = rec.res[r[1]]
+        if v then
+            local fmt = r[1] == "ultimate" and "%.1f" or "%d"
+            a.Row({ r[2], DT.Theme.Fmt(fmt, v.g), DT.Theme.Fmt(fmt, v.s) },
+                { [3] = (r[1] ~= "ultimate" and v.s > v.g * 1.15) and "warn" or nil })
+        end
+    end
+    a.Done()
+
+    FillStats(T, b)
 
     c.Cols({ { 186 }, { 40, true }, { 70, true } })
     local function Effects(title, list, mine)
@@ -413,7 +423,7 @@ local NOTES = {
       { SI_FURYSDPSTOOLSET_TIME_LOST, SI_FURYSDPSTOOLSET_NOTE_LOST },
           { SI_FURYSDPSTOOLSET_WEAPON_ATTACKS, SI_FURYSDPSTOOLSET_NOTE_ATTACKS },
       { SI_FURYSDPSTOOLSET_FIRED, SI_FURYSDPSTOOLSET_NOTE_ENCHANT } },
-    { { "DPS", SI_FURYSDPSTOOLSET_NOTE_DPS }, { SI_FURYSDPSTOOLSET_ACTIVE_TIME, SI_FURYSDPSTOOLSET_NOTE_ACTIVE },
+    { { "DPS", SI_FURYSDPSTOOLSET_NOTE_DPS }, { SI_LIBFURY_ACTIVE_TIME, SI_FURYSDPSTOOLSET_NOTE_ACTIVE },
         { SI_FURYSDPSTOOLSET_NORMAL, SI_FURYSDPSTOOLSET_NOTE_SPLIT },
       { SI_FURYSDPSTOOLSET_RESOURCES_EACH_SECOND, SI_FURYSDPSTOOLSET_NOTE_RESOURCES },
           { SI_LIBFURY_YOUR_STATS, SI_FURYSDPSTOOLSET_NOTE_STATS },
@@ -449,8 +459,10 @@ local function Fill()
     win.head:SetText(DT.Report.Head(rec) .. (rec.code and (" · " .. rec.code) or ""))
     win.other:SetText(GetString(page == 1 and SI_FURYSDPSTOOLSET_SHEET_2_SHORT or SI_FURYSDPSTOOLSET_SHEET_1_SHORT))
     if page == 1 then FillOne() else FillTwo() end
+    -- The window grows with the longer column, so a long gear list stays inside it.
     local wide = panels.wide
-    win:SetHeight(page == 1 and H or math.max(H, wide.top + wide.y + BUTTONS_H))
+    local tall = page == 1 and (88 + math.max(panels.left.y, panels.right.y)) or (wide.top + wide.y)
+    win:SetHeight(math.max(H, tall + BUTTONS_H))
 end
 
 local function Build()

@@ -248,7 +248,11 @@ local function SecondPass()
             Note(zo_strformat(GetString(SI_FURYSARMORY_COULD_NOT_BE_BOUGHT_2), table.concat(failed, ", ")))
         end
     end
+    local again = #(I.job.unbought or {}) + #(I.job.emptied or {}) > 0
     I.job.unbought, I.job.emptied = nil, nil
+    -- The settle wait only when the game doesn't show the saved skills and bars yet
+    local live = not again and A.Capture()
+    if live and A.SkillsMatch(I.job.target, live) and A.BarsMatch(I.job.target, live) then I.Next() return end
     Later(I.Next, 300)
 end
 
@@ -362,6 +366,7 @@ function I.DoSkills()
         return
     end
     if needRespec then
+        if not I.Settled(I.DoSkills) then return end
         WatchSkillsScene()
         I.job.wait = "start"
         Listen(EVENT_START_SKILL_RESPEC, OnSkillRespecStart)
@@ -384,10 +389,11 @@ function I.DoSkills()
             Note(zo_strformat(GetString(SI_FURYSARMORY_NOT_ON_YOUR_BARS_SKILL_NOT_FOUND), table.concat(missing, ", ")))
         end
         I.job.did[#I.job.did + 1] = "bars"
-        Later(I.Next, 200)
+        I.job.barsAt, I.job.barsAgain = GetGameTimeMilliseconds(), #missing > 0
+        I.Next()
     else
         I.Next()
     end
 end
 
-I.CooldownLeft = CooldownLeft
+I.CooldownLeft, I.AssignBars = CooldownLeft, AssignBars

@@ -1,0 +1,9 @@
+## Title: Ascencia Graphics Profiles
+## Author: Ascencia
+## APIVersion: 101051
+## Version: 0.3.0
+## AddOnVersion: 300
+## Description: Save and load named ESO PC graphics profiles. Type /ascenciagfx or /agfx.
+## SavedVariables: AscenciaGraphicsProfilesSaved
+
+AscenciaGraphicsProfiles.lua

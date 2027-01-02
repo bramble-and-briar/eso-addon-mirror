@@ -1,5 +1,26 @@
 # KoS Support Console — Changelog
 
+## v4.2.1 (AddOnVersion 40201) — Final Polish
+- **Plain-English Timeline Tab:** Rewrote chart headers, inline color keys, stat readouts, hover tooltips, and the bottom line key in everyday wording (**HEALING YOU DID**, **DAMAGE YOU TOOK**, **BUFFS & BOSS DEBUFFS**, **Gold = You Used Ult / White = You Died / Red = Teammate Died**) so graphs read cleanly at a glance.
+- **Recent Fights Strip Mode Fix:** Normalized saved fight labels through `K.NormalizeEncounterLabelMode` inside `FormatRecentFightsStrip()` so older 5+ player fights show **`[12-Man]`** instead of stale **`[4-Man]`** text under the tab bar.
+
+## v4.2.0 (AddOnVersion 40200) — Capstone Release
+- **Smart Boss vs. Trash Fight History (`60` max):** Raised saved fight limit from `50` to `60`, caps unpinned trash pulls at `15`, skips tiny `<5s` non-boss blips, and evicts oldest unpinned trash before any boss fight so a full raid night never pushes boss pulls off your history.
+- **Pin Favorite Pulls (`[P]`):** Middle-click or Shift+Right-click any row in the Fight Browser to pin/unpin a PB or prog kill so it never rotates out and survives **Clear Trash**.
+- **One-Click `Clear Trash`:** Added a **Clear Trash** button inside the Fight Browser (and `/kost cleartrash`) plus compact `X/60 (YB/ZT)` Boss/Trash counts.
+- **Full-Night Boss Summary Export:** Added a **Night Bosses** button inside the Discord Summary modal (plus `/kosdiscord night` / `/kost exportnight`) that formats all saved Boss and Pinned pulls into one copy-ready Discord block.
+- **`YOU DIED` Timeline Marker:** Recorded `selfDeath` pulses separately from ally deaths and rendered your own death tick in bright warm white (`#FFF0B8`) vs. red for ally deaths, with `Event: YOU DIED here` in the hover tooltip and updated chart legend.
+
+## v4.1.9 (AddOnVersion 40109)
+- **DPS → Healer Mini-Bar Fix:** Moved `K.ApplyVisibility()` outside `if changed then` in `K.SyncRoleFromESO` so switching from **Healer → DPS → Healer** (or **Tank → DPS → Tank**) immediately restores the LiveHUD mini-bar without needing to bounce through the opposite support role.
+- **Grade Breakdown Click Fix:** Raised `DetailWindow_GradeBtn` to `level="6"` above `DetailWindow_Subtitle` and wired left-click on `Subtitle` to also toggle the Grade Breakdown card — fixing the `v4.1.8` tooltip overlap that blocked clicking `[D 42%]`. Added In-Combat vs. Active Time (CMX parity) directly into the grade hover tooltip.
+- **Auto Mode Switching (`Solo` / `4-Man` / `12-Man`):**
+  - Added one-time migration `migratedModeAutoV419` to clear stale manual `modeOverride` locks back to `auto`.
+  - Registered `EVENT_PLAYER_ACTIVATED` to refresh mode immediately when porting into trials, dungeons, or solo overland.
+  - Upgraded `K.GetEncounterMode` and `K.NormalizeEncounterLabelMode` so encounters with 5+ observed group members display `[12-Man]` instead of staying mis-tagged as `[4-Man]`.
+  - Marked any manual mode lock clearly with an amber **`*`** on the LiveHUD badge (`[4M*]`, `[12M*]`, `[SL*]`, `[PvP*]`), header (`[4-Man*]`), and footer (`LOCKED: ...`) so locked overrides are unmistakable (right-click HUD badge or `/kosmode auto` resets to Auto).
+- **12-Man Test Polish:** Fixed `Flag:` advice wording (`SPC/Olorime` for Major Courage, `Combat Prayer` for Minor Berserk, `Horn/Saxhleel` for Major Force), widened `TOP TANK / SUPPORT SKILLS` labels so `Warding Contingency` isn't truncated, tightened `PER-PLAYER BUFF GAPS` / `TRACKED BUFFS` / `HEALING RECEIVED` line widths to stop wrapping and mid-word clipping in 12-man trials, and shortened Group Death Recap count footer (`(5 of 23 deaths shown)`).
+
 ## v4.1.8 (AddOnVersion 40108)
 - **Full Hover Tooltip Pass:** Added `K.AttachControlTooltip` and wired consistent hover tooltips across the console header (`Title`, dynamic `Subtitle` with In-Combat vs. Active Time & HPS), `[NS]` unslotted checklist rows (explicitly explaining *Not Slotted* and *no grade penalty*), `Meta Sets & Procs` bars, all action/history/filter buttons (`Size`, `Clear`, `Export`, `Discord`, `Prev`/`Next`/`Live`/`Fights`, `Boss Filter`, `Compare Target`), `LiveHUD` mini-bar controls, Summary Card `Prev`/`Next`, and panel abbreviation headers (`gXs`, `OH`, `Shd`, `P/S/BF`, `[Grp]`).
 - **`Compare` Tab `[NS]` Cleanup:** Unslotted checklist skills with `0%` uptime now display `[NS]` instead of a misleading bare `0%`.

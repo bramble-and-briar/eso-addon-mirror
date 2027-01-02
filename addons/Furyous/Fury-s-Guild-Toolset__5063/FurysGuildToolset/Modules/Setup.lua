@@ -425,6 +425,9 @@ function Setup:StepBank()
         self:LimitSlider("demoteAt", SI_FURYSGUILDTOOLSET_ITEMS_DEMOTE_AT_0_NEVER, SI_FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_IN_ONE,
             SI_FURYSGUILDTOOLSET_SH3_6),
         GT.Theme.Guide.Know(SI_FURYSGUILDTOOLSET_SH3_7),
+        GT.Theme.Guide.Know(function()
+            return string.format(GetString(SI_FURYSGUILDTOOLSET_SH3_9), GetString(SI_FURYSGUILDTOOLSET_N4_BANK_ACTIONS_AND_MAIL))
+        end),
         self:TabButton(SI_FURYSGUILDTOOLSET_OPEN_BANK_TAB, "bank", SI_FURYSGUILDTOOLSET_SH3_8),
     } }
 end

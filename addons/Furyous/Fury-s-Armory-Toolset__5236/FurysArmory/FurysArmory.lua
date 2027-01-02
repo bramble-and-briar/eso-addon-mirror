@@ -1,11 +1,10 @@
 -- Fury's Armory Toolset.
 -- Folder, saved data (FurysArmory_SV), globals and /farmory stay the same, so nobody loses anything.
--- This addon's code was written with the assistance of an AI coding assistant (Claude by
--- Anthropic), working from my designs and instructions. License: PolyForm Noncommercial 1.0.0.
+-- License: PolyForm Noncommercial 1.0.0.
 
 FurysArmory = {
     name    = "FurysArmory",
-    version = "2026.12.29.02",
+    version = "2027.01.01.05",
 }
 local A = FurysArmory
 local sv
@@ -131,6 +130,8 @@ function A.Listen(on)
                 local armoryName = zo_strformat("<<1>>", GetArmoryBuildName(buildIndex))
                 A.Char().lastArmory = armoryName
                 A.RefreshWindow()
+                -- a load that waits for this base goes on as soon as the game shows it
+                zo_callLater(function() A.RefreshChecklist(true) end, 300)
                 -- The armory can't tell an addon which passives a build bought, but once you load it
                 -- they are on you. A few seconds later every passive is copied: the variation made
                 -- from this build becomes a full one.

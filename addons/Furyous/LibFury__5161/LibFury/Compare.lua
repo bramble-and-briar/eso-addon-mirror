@@ -104,17 +104,17 @@ function Compare.Fill(cfg)
         if entry.pct then return T.Fmt("%.1f%%", value) end
         return T.Num(zo_round(value))
     end
+    Lines.Heads(GetString(SI_LIBFURY_H_SAVED), GetString(SI_LIBFURY_H_NOW), GetString(SI_LIBFURY_H_CHANGE))
     for _, entry in ipairs(Compare.Read(cfg.role)) do
         local old = saved[entry.key]
         if old then
             local diff = entry.value - old
-            local change, kind = GetString(SI_LIBFURY_COMPARE_SAME), nil
+            local change = { GetString(SI_LIBFURY_COMPARE_SAME), "muted" }
             if math.abs(diff) >= 0.05 then
-                change = (diff > 0 and "+" or "-") .. Text(entry, math.abs(diff))
-                kind = Kind(entry, old)
+                change = { (diff > 0 and "+" or "-") .. Text(entry, math.abs(diff)), Kind(entry, old) }
             end
-            Lines.Add(string.format(GetString(SI_LIBFURY_COMPARE_LINE), entry.name, Text(entry, old), Text(entry, entry.value), change),
-                kind)
+            Lines.Row(entry.name, { Text(entry, old), Text(entry, entry.value), change },
+                string.format(GetString(SI_LIBFURY_COMPARE_LINE), entry.name, Text(entry, old), Text(entry, entry.value), change[1]))
         end
     end
 end

@@ -1,11 +1,11 @@
-## Title: |cA08CFFFury's Guild Toolset|r |c8A86B0v2026.12.29.04|r
+## Title: |cA08CFFFury's Guild Toolset|r |c8A86B0v2027.01.01.03|r
 ## Description: Officer toolkit: bank theft and bank-space alerts, bank-hopper report, watchlist, automatic action log, member status and inactivity alerts, weekly trader sales, tax, bids, history log with export, recruiting, raffles, Discord sign-ups, weekly events mail, sesh calendar, messages.
 ## Author: Furyous
-## Version: 2026.12.29.04
-## AddOnVersion: 2026122904
+## Version: 2027.01.01.03
+## AddOnVersion: 2027010103
 ## APIVersion: 101051 101052
 ## SavedVariables: FuryGMT_SV
-## DependsOn: LibAddonMenu-2.0>=43 LibHistoire>=1112 LibCustomMenu>=730 LibAsync>=30106 LibFury>=2026122908
+## DependsOn: LibAddonMenu-2.0>=43 LibHistoire>=1112 LibCustomMenu>=730 LibAsync>=30106 LibFury>=2027010111
 ## OptionalDependsOn: FurysCommandCenter
 
 lang/strings.lua
@@ -16,6 +16,8 @@ UI/Fury.lua
 Core/Util.lua
 Core/History.lua
 Core/Actions.lua
+Core/ActionsMail.lua
+Core/ActionsRemove.lua
 Core/DatePicker.lua
 UI/ReportWindow.xml
 UI/ReportWindow.lua
@@ -34,6 +36,8 @@ Modules/BankWatchCases.lua
 Modules/BankWatchTab.lua
 Modules/AutoLog.lua
 Modules/HopperWatch.lua
+Modules/HopperWatchList.lua
+Modules/HopperWatchTab.lua
 Modules/BlacklistBy.lua
 Modules/EventLog.lua
 Modules/HistoryTab.lua
@@ -61,6 +65,7 @@ Modules/TraderWeekBids.lua
 Modules/TraderWeekTab.lua
 Data/Traders.lua
 Modules/TraderBids.lua
+Modules/TraderBidsTravel.lua
 Modules/Recruit.lua
 Modules/RecruitAds.lua
 Modules/RecruitTour.lua
@@ -69,6 +74,8 @@ Modules/RecruitScore.lua
 Modules/RecruitTab.lua
 Modules/RecruitSettings.lua
 Modules/Applications.lua
+Modules/ApplicationsActions.lua
+Modules/ApplicationsTab.lua
 Modules/Raffle.lua
 Modules/RaffleRouting.lua
 Modules/RaffleTickets.lua
@@ -103,6 +110,8 @@ Modules/GuildInfoRanks.lua
 Modules/Setup.lua
 Crier/Messages.lua
 Crier/Crier.lua
+Crier/CrierWindow.lua
+Crier/CrierModule.lua
 Crier/CrierList.lua
 Crier/CrierEditor.lua
 Crier/CrierTab.lua
@@ -111,4 +120,5 @@ Crier/CrierSettings.lua
 Settings.lua
 SettingsKinds.lua
 UI/CommandCenter.lua
+UI/CommandCenterLists.lua
 Bindings.xml

@@ -4,13 +4,15 @@
 
 local L = LibFury
 local RoleBox, Rot = L.RoleBox, L.Roles.Rotation
-local W = { pages = {}, page = "skills" }
+local Track = Rot.Track
+local W = { pages = {}, page = "skills", wolf = false }     -- wolf = it shows the werewolf bar
 Rot.Window = W
 
 local NAME = "LibFury_Rotation"
 local WIDTH, HEIGHT, PAGE_Y, PAD = 880, 700, 100, 20
 local NEW_STAYS = 30000         -- ms until the pop-up about new skills closes by itself
 local NEW_RETRY = 2000
+local BARS_W = 220
 W.NAME, W.WIDTH = NAME, WIDTH - 2 * PAD - 20
 
 W.JOB = { dot = SI_LIBFURY_ROT_JOB_DOT, spam = SI_LIBFURY_ROT_JOB_SPAM, execute = SI_LIBFURY_ROT_JOB_EXECUTE,
@@ -26,8 +28,8 @@ W.Say = Say
 function W.JobName(job) return GetString(W.JOB[job]) end
 
 -- Your skills in your order, with what you chose for each.
-function W.Skills() return W.A.Rotation.Setup().skills end
-function W.Saved() return Rot.SavedOf(W.A) end
+function W.Skills() return W.A.Rotation.Setup(W.wolf).skills end
+function W.Saved() return Rot.SavedOf(W.A, W.wolf) end
 -- Your damage per cast by skill, when the toolset counts it.
 function W.Damage() return W.A.DamagePerCast and W.A.DamagePerCast() or {} end
 
@@ -89,6 +91,9 @@ local function ChoicesOf(skill)
     if job == "heal" then return Numbers(SHARES.heal, ZERO.heal, SI_LIBFURY_ROT_HEAL_UNDER) end
     if job == "charge" then return Numbers(ChargeNumbers(skill), ZERO.charge, SI_LIBFURY_ROT_CHARGES_AT) end
     if job ~= "ult" then return nil end
+    if W.wolf then
+        return { { id = "ready", label = GetString(SI_LIBFURY_ROT_ULT_READY) }, { id = "off", label = GetString(SI_LIBFURY_ROT_ULT_OFF) } }
+    end
     return { { id = "ready", label = GetString(SI_LIBFURY_ROT_ULT_READY) }, { id = "250", label = Say(SI_LIBFURY_ROT_ULT_AT, 250) },
         { id = "500", label = Say(SI_LIBFURY_ROT_ULT_AT, 500) }, { id = "off", label = GetString(SI_LIBFURY_ROT_ULT_OFF) } }
 end
@@ -106,8 +111,9 @@ function W.Choice(skill)
     if not choices then return nil end
     local field = FIELD[skill.job]
     if field then
-        return { choices = choices, value = W.A.SV()[field], onPick = function(value)
-            W.A.SV()[field] = value
+        local sv, saved = W.A.SV(), W.Saved()
+        return { choices = choices, value = Rot.Own(sv, saved, field), onPick = function(value)
+            (saved.own or sv)[field] = value
             W.Changed()
         end }
     end
@@ -128,6 +134,14 @@ function W.More(control, skill)
         Item(saved.also[key], SI_LIBFURY_ROT_ALSO_NO, SI_LIBFURY_ROT_ALSO_YES, function()
             Rot.SetAlso(saved, key, not saved.also[key])
             W.Changed()
+        end)
+    end
+    if Rot.MayWait(saved, skill) then
+        local on = saved.corpse ~= nil and saved.corpse[key] == true
+        Item(on, SI_LIBFURY_ROT_CORPSE_NO, SI_LIBFURY_ROT_CORPSE_YES, function()
+            Rot.SetCorpse(saved, key, not on)
+            if on then return W.Changed() end
+            W.Changed(GetString(SI_LIBFURY_ROT_CORPSE_NOTE))
         end)
     end
     if skill.job ~= "never" and skill.job ~= "heal" then
@@ -162,19 +176,42 @@ function W.AddToOpener(skill)
     W.Changed(Say(SI_LIBFURY_ROT_OPENER_ADDED, skill.name, #opener))
 end
 
--- "Bar 1, Q: Name"
+local function WolfName() return GetString("SI_HOTBARCATEGORY", HOTBAR_CATEGORY_WEREWOLF) end
+
+-- "Bar 1, Q" or "Werewolf, Q"
 function W.PlaceName(skill)
     local bar = next(skill.where)
+    if bar == HOTBAR_CATEGORY_WEREWOLF then return WolfName() .. ", " .. (Rot.KeyOf(skill, bar) or "-") end
     return Say(SI_LIBFURY_ROT_PLACE, bar == HOTBAR_CATEGORY_BACKUP and 2 or 1, Rot.KeyOf(skill, bar) or "-")
 end
 
 -- The window
 
-local win, tabs, note, sort, preview
+local win, tabs, note, sort, preview, bars
+
+-- Which bar the window shows. A preview that runs goes on with the other bar.
+local function ShowBar(wolf)
+    local D = W.A.Rotation
+    W.wolf, W.note = wolf, nil
+    if D.preview then
+        D.TogglePreview()
+        D.TogglePreview(wolf)
+    end
+    W.Redraw()
+end
+
+local function DrawBars()
+    bars:SetHidden(not Rot.Wolf.Has())
+    W.T.SetDrop(bars, { value = W.wolf and "wolf" or "two", min = BARS_W, tip = GetString(SI_LIBFURY_ROT_BARS_TIP),
+        onPick = function(id) ShowBar(id == "wolf") end,
+        choices = { { id = "two", label = GetString(SI_LIBFURY_ROT_BARS_TWO) }, { id = "wolf", label = WolfName() } } })
+end
 
 local function Buttons(T)
+    bars = T.DropDown(NAME .. "Bars", win)
+    bars:SetAnchor(TOPRIGHT, win, TOPRIGHT, -60, 14)
     preview = T.Button(NAME .. "Preview", win, GetString(SI_LIBFURY_ROT_PREVIEW), function()
-        W.A.Rotation.TogglePreview()
+        W.A.Rotation.TogglePreview(W.wolf)
         W.Redraw()
     end, GetString(SI_LIBFURY_ROT_PREVIEW_TIP), "main")
     preview:SetAnchor(TOPRIGHT, win, TOPRIGHT, -PAD, 58)
@@ -219,6 +256,8 @@ end
 
 function W.Redraw()
     if not win or win:IsHidden() then return end
+    W.wolf = W.wolf and Rot.Wolf.Has()
+    DrawBars()
     for _, page in ipairs(W.pages) do
         local shown = page.key == W.page
         W.T.TabActive(tabs[page.key], shown)
@@ -226,14 +265,17 @@ function W.Redraw()
         if shown then page.Draw(page.child) end
     end
     note:SetText(W.note or GetString(SI_LIBFURY_ROT_NOTE))
-    sort:SetHidden(W.A.DamagePerCast == nil)
+    sort:SetHidden(W.wolf or W.A.DamagePerCast == nil)
     preview:SetText(GetString(W.A.Rotation.preview and SI_LIBFURY_ROT_PREVIEW_STOP or SI_LIBFURY_ROT_PREVIEW))
 end
+
+-- The My skills window, nil until it was opened once.
+function Rot.Shown() return win end
 
 function Rot.Show(A)
     A.HideGuide()
     A.HidePage()
-    W.A, W.note = A, nil
+    W.A, W.note, W.wolf = A, nil, Track.IsWolf()
     if not win then Build(A) end
     RoleBox.Show(W.T, win)
     W.Redraw()

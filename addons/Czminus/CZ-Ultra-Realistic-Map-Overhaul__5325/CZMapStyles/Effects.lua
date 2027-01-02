@@ -382,7 +382,7 @@ local function render(t)
     show(E.ocean[2],s.ocean and mix*seaGain or 0)
     -- An extremely subtle fictional day/night cycle, independent of ESO time.
     local day=pulse(t*TAU/180)
-    show(E.light,s.lighting and (1-day)*.15 or 0)
+    show(E.light,s.lighting and not A.daynight.isOverride() and (1-day)*.15 or 0)
     local lavaPulse=.46+.22*pulse(t*.63)
     if s.volcano then
         if place(E.glow,.7875,.3255,.075,.095) then show(E.glow,lavaPulse*.52) end

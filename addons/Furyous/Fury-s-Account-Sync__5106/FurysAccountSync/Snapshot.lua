@@ -23,29 +23,52 @@ end
 
 -- Reading the game's Settings pages The game keeps every option shown in its Settings menu in
 -- ZO_SharedOptions_SettingsData, by page, then setting group, then setting.
-local function OneSetting(system, settingId, data, fn)
+-- only: read just this setting group, also one that is skipped otherwise (the sound page of a profile).
+local function OneSetting(system, settingId, data, fn, only)
     if type(data) ~= "table" then return end
     local s = data.system or system
     local i = data.settingId or settingId
     local language = (s == SETTING_TYPE_UI and i == UI_SETTING_TEXT_LANGUAGE)
                   or s == SETTING_TYPE_LANGUAGE
-    if type(s) == "number" and type(i) == "number" and not SKIP_SYSTEM[s] and not language then
+    local wanted = not SKIP_SYSTEM[s]
+    if only then wanted = s == only end
+    if type(s) == "number" and type(i) == "number" and wanted and not language then
         fn(s, i, TextOf(data.text), data)
     end
 end
 
-local function ForEachSetting(panel, fn)
+local function ForEachSetting(panel, fn, only)
     local page = ZO_SharedOptions_SettingsData[panel]
     if type(page) ~= "table" then return end
     for system, settings in pairs(page) do
         for settingId, data in pairs(type(settings) == "table" and settings or {}) do
-            OneSetting(system, settingId, data, fn)
+            OneSetting(system, settingId, data, fn, only)
         end
     end
 end
 
 local function Captureable(value)
     return value ~= nil and value ~= ""
+end
+
+-- One Settings page as a list of { s = group, i = setting, v = value, t = name }.
+local function ReadPage(panel, only)
+    local list = {}
+    ForEachSetting(panel, function(system, settingId, text)
+        local value = GetSetting(system, settingId)
+        if Captureable(value) then list[#list + 1] = { s = system, i = settingId, v = value, t = text } end
+    end, only)
+    return list
+end
+
+-- Every page this addon copies, by its key, and how many settings that is.
+local function ReadPages()
+    local pages, count = {}, 0
+    for _, p in ipairs(AS.PANELS) do
+        pages[p.key] = ReadPage(p.panel)
+        count = count + #pages[p.key]
+    end
+    return pages, count
 end
 
 -- Calls fn(layer, category, action, actionName) for every action the player can rebind.
@@ -159,30 +182,20 @@ function AS.TakeSnapshot(quiet, auto)
         return false
     end
     if auto and not AS.IsMainChar() then return false end
+    if I.SyncWaits(quiet) then return false end
     if not auto then SetMainChar() end
     local actions, binds = ReadKeybinds()
+    local pages, count = ReadPages()
     local snap = {
         by       = GetDisplayName(),
         char     = GetUnitName("player"),
         charId   = GetCurrentCharacterId(),
         time     = GetTimeStamp(),
-        settings = {},
+        settings = pages,
         actions  = actions,
         binds    = binds,
         chat     = ReadChat(),
     }
-    local count = 0
-    for _, p in ipairs(AS.PANELS) do
-        local list = {}
-        ForEachSetting(p.panel, function(system, settingId, text)
-            local value = GetSetting(system, settingId)
-            if Captureable(value) then
-                list[#list + 1] = { s = system, i = settingId, v = value, t = text }
-                count = count + 1
-            end
-        end)
-        snap.settings[p.key] = list
-    end
     snap.seen = snap.time
     -- An automatic snapshot that holds exactly what the last one held keeps that one's time.
     local old = AS.SV().snapshot
@@ -206,3 +219,4 @@ function AS.TakeSnapshot(quiet, auto)
 end
 
 I.ForEachSetting, I.Captureable, I.ForEachAction, I.AddonStamp = ForEachSetting, Captureable, ForEachAction, AddonStamp
+I.ReadPage, I.ReadPages, I.ReadKeybinds, I.ReadChat, I.SameData = ReadPage, ReadPages, ReadKeybinds, ReadChat, SameData

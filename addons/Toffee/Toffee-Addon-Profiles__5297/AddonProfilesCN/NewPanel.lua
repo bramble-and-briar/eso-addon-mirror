@@ -43,6 +43,9 @@ local function rotate(b)
     if choices[b.uid]==true then choices[b.uid]=false
     elseif choices[b.uid]==false then choices[b.uid]=nil
     else choices[b.uid]=true end
+    local id=row.entry.id
+    N.edited[id]=N.edited[id] or {}
+    N.edited[id][b.uid]=true
     paintChoice(b,choices[b.uid])
     stats()
 end
@@ -63,13 +66,27 @@ local function showInfo(row)
     W.showInfoCard(c,e)
 end
 
+local function categoryChanged(e,changed,message)
+    -- Recompute only untouched suggestions. A player can explicitly select
+    -- Keep (nil) or clear the entire row, so raw values alone are insufficient.
+    local edited=N.edited[e.id] or {}
+    if changed and not edited.all then
+        local defaults=A.newChoices(N.graph,{e})[e.id]
+        for _,p in ipairs(A.db.profiles) do
+            if not edited[p.uid] then N.choices[e.id][p.uid]=defaults[p.uid] end
+        end
+    end
+    filter(N.category,N.offset)
+    stats()
+    W.write(N.note,message,C.gold)
+end
 local function makeRow(parent,i)
     local holder=W.node(parent,0,192+(i-1)*rowHeight,925,rowHeight)
     local row={holder=holder,cells={}}
     local bg=i%2==1 and C.row or C.alt
     W.box(holder,0,0,925,rowHeight-1,bg):SetAlpha(0.68)
     row.title=W.label(holder,11,1,230,39,"",C.text,"ZoFontGameBold")
-    row.group=W.label(holder,244,1,116,39,"",C.muted,nil,TEXT_ALIGN_CENTER)
+    row.group=W.categoryButton(holder,244,4,116,33,246+244,196+(i-1)*rowHeight,categoryChanged)
     local tip=W.nameTarget(holder,row.title,11,1,230,39)
     row.info=tip
     tip:SetHandler("OnMouseEnter",function()
@@ -94,7 +111,7 @@ local function makeRow(parent,i)
         stats()
     end)
     row.skip.tip=T("确认后从本账号待处理列表移除，不改任何配置。","On save, dismiss this item for the account without changing any profile.")
-    for _,c in ipairs({holder,tip,row.skip}) do
+    for _,c in ipairs({holder,tip,row.skip,row.group}) do
         c:SetMouseEnabled(true)
         c:SetHandler("OnMouseWheel",wheel)
     end
@@ -126,7 +143,7 @@ render=function()
             local skip=N.ignored[e.id]
             W.write(row.title,e.title,skip and C.dim or C.text)
             row.info:fit()
-            W.write(row.group,A.groups[group],skip and C.dim or C[group])
+            W.paintCategory(row.group,e,group)
             W.style(row.skip,skip and T("撤销","Undo") or T("忽略","Ignore"),skip and C.gold or C.muted,C.dark,skip and C.gold or C.line)
             for col,b in ipairs(row.cells) do
                 local p=profiles[N.left+col]
@@ -145,8 +162,9 @@ render=function()
     end
 end
 
-filter=function(key)
+filter=function(key,offset)
     showInfo(nil)
+    N.category=key
     local totals={all=#N.entries}
     N.list={}
     for _,e in ipairs(N.entries) do
@@ -159,10 +177,11 @@ filter=function(key)
         local fg=C[k] or C.gold
         W.style(N.filters[k],name.."   "..(totals[k] or 0),fg,k==key and C.active or C.row,k==key and fg or C.line)
     end
-    N.offset=0
     local limit=math.max(0,#N.list-N.visible)
+    local target=math.min(limit,offset or 0)
+    N.offset=target
     N.scroll:SetMinMax(0,math.max(1,limit))
-    N.scroll:SetValue(0)
+    N.scroll:SetValue(target)
     N.scroll:SetHidden(limit==0)
     local tex="/esoui/art/miscellaneous/scrollbox_elevator.dds"
     local thumb=math.max(25,math.floor(N.visible*N.visible*rowHeight/math.max(1,#N.list,N.visible)))
@@ -201,6 +220,8 @@ local function reset(useSuggestions)
     local defaults=useSuggestions and A.newChoices(N.graph,N.list) or {}
     for _,e in ipairs(N.list) do
         N.choices[e.id]=defaults[e.id] or {}
+        N.edited[e.id]=nil
+        if not useSuggestions then N.edited[e.id]={all=true} end
         N.ignored[e.id]=nil
     end
     render()
@@ -249,7 +270,7 @@ local function build()
         render()
     end)
     W.label(p,11,140,230,42,T("插件名称","Add-on"),C.muted)
-    W.label(p,244,140,116,42,T("分类","Category"),C.muted,nil,TEXT_ALIGN_CENTER)
+    W.label(p,244,140,116,42,T("分类 · 点选","Category"),C.muted,nil,TEXT_ALIGN_CENTER)
     for col=1,columns do
         local b=W.node(p,370+(col-1)*step,134,step-10,53)
         b.name=W.label(b,0,0,step-10,26,"",C.text,"ZoFontGameBold",TEXT_ALIGN_CENTER)
@@ -301,7 +322,7 @@ function A.openNew()
     end
     if not N.root then build() end
     N.choices=A.newChoices(N.graph,N.entries)
-    N.left,N.ignored=0,{}
+    N.left,N.ignored,N.edited=0,{},{}
     local scope=A.isShared() and T("账号共享","Shared") or T("当前角色","Personal")
     W.write(N.scope,scope..T("   /   已按玩法预选。通用和未分类默认不变，整行不变会留到下次处理。",
         "   /   Review suggestions. General and untagged start unchanged. Rows set entirely to Keep stay pending."))

@@ -153,6 +153,55 @@ local function MakeParts(control)
     return p
 end
 
+local function PlaceIcons(p, head, list)
+    -- Laid out from the right, ending left of the lock (or the arrow), so they never run into
+    -- the build's name. Armory Style Manager centers the name and adds its own buttons on the
+    -- right, so with it on, more room is kept free.
+    local headerWidth = p.header:GetWidth()
+    if headerWidth == 0 then headerWidth = 600 end
+    local asm = ArmoryStyleManager ~= nil
+    local textWidth = p.name:GetTextWidth()
+    local nameRight
+    if asm then nameRight = (headerWidth + textWidth) / 2 else nameRight = 10 + 48 + 15 + textWidth end
+    local right = RightReserve()
+    local room = headerWidth - nameRight - 20 - right
+    local size = ICON_SIZE
+    local fit = math.floor((room + ICON_GAP) / (size + ICON_GAP))
+    if fit < #list then
+        size = ICON_MIN
+        fit = math.floor((room + ICON_GAP) / (size + ICON_GAP))
+    end
+    local shown = #list
+    if fit < #list then shown = math.max(fit - 1, 0) end
+
+    local nextTo   -- the control the next icon (going left) sits against
+    if shown < #list then
+        local rest = {}
+        for k = shown + 1, #list do rest[#rest + 1] = list[k].tip end
+        p.more:ClearAnchors()
+        p.more:SetAnchor(RIGHT, p.header, RIGHT, -right, 0)
+        p.more:SetText("+" .. (#list - shown))
+        p.more.fqolTip = GetString(SI_FURYSQUALITYOFLIFE_ALSO_SAVED_WITH_THIS_BUILD) .. table.concat(rest, "\n")
+        p.more:SetHidden(false)
+        nextTo = p.more
+    end
+    -- make any icons still missing first, so icon k is always p.icons[k]
+    while #p.icons < shown do MakeIcon(p) end
+    for k = shown, 1, -1 do
+        local icon = p.icons[k]
+        if nextTo then
+            icon:SetAnchor(RIGHT, nextTo, LEFT, -ICON_GAP, 0)
+        else
+            icon:SetAnchor(RIGHT, p.header, RIGHT, -right, 0)
+        end
+        icon:SetDimensions(size, size)
+        icon:SetTexture(list[k].icon)
+        icon.fqolTip = head .. "\n" .. list[k].tip
+        icon:SetHidden(false)
+        nextTo = icon
+    end
+end
+
 RefreshEntry = function(control)
     local sv = S()
     local p = parts[control]
@@ -200,52 +249,7 @@ RefreshEntry = function(control)
         return
     end
 
-    -- Laid out from the right, ending left of the lock (or the arrow), so they never run into
-    -- the build's name. Armory Style Manager centers the name and adds its own buttons on the
-    -- right, so with it on, more room is kept free.
-    local headerWidth = p.header:GetWidth()
-    if headerWidth == 0 then headerWidth = 600 end
-    local asm = ArmoryStyleManager ~= nil
-    local textWidth = p.name:GetTextWidth()
-    local nameRight
-    if asm then nameRight = (headerWidth + textWidth) / 2 else nameRight = 10 + 48 + 15 + textWidth end
-    local right = RightReserve()
-    local room = headerWidth - nameRight - 20 - right
-    local size = ICON_SIZE
-    local fit = math.floor((room + ICON_GAP) / (size + ICON_GAP))
-    if fit < #list then
-        size = ICON_MIN
-        fit = math.floor((room + ICON_GAP) / (size + ICON_GAP))
-    end
-    local shown = #list
-    if fit < #list then shown = math.max(fit - 1, 0) end
-
-    local nextTo   -- the control the next icon (going left) sits against
-    if shown < #list then
-        local rest = {}
-        for k = shown + 1, #list do rest[#rest + 1] = list[k].tip end
-        p.more:ClearAnchors()
-        p.more:SetAnchor(RIGHT, p.header, RIGHT, -right, 0)
-        p.more:SetText("+" .. (#list - shown))
-        p.more.fqolTip = GetString(SI_FURYSQUALITYOFLIFE_ALSO_SAVED_WITH_THIS_BUILD) .. table.concat(rest, "\n")
-        p.more:SetHidden(false)
-        nextTo = p.more
-    end
-    -- make any icons still missing first, so icon k is always p.icons[k]
-    while #p.icons < shown do MakeIcon(p) end
-    for k = shown, 1, -1 do
-        local icon = p.icons[k]
-        if nextTo then
-            icon:SetAnchor(RIGHT, nextTo, LEFT, -ICON_GAP, 0)
-        else
-            icon:SetAnchor(RIGHT, p.header, RIGHT, -right, 0)
-        end
-        icon:SetDimensions(size, size)
-        icon:SetTexture(list[k].icon)
-        icon.fqolTip = head .. "\n" .. list[k].tip
-        icon:SetHidden(false)
-        nextTo = icon
-    end
+    PlaceIcons(p, head, list)
 end
 
 function I.RefreshEntries()

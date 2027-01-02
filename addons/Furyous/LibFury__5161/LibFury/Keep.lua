@@ -6,7 +6,6 @@ local N, S = Roles.Now, Roles.Skills
 
 local TICK, MAX_ROWS = 500, 18
 local LATE_MS = 3000             -- the seconds turn orange from here
-local GOOD = 0.8                 -- kept up this share of a finished fight: green
 local VERVE_TOTAL = 100000       -- Ink-Scribe's Verve: healing for one Crux
 
 local function Say(id, ...) return string.format(GetString(id), ...) end
@@ -17,7 +16,7 @@ local function Row(R, T, c, row, now)
     local share = (c.looks or 0) > 0 and (c.up[row.key] or 0) / c.looks or nil
     if c.over then
         if not share then return R.Add(row.name, "-", { color = T.MUTED }) end
-        return R.Add(row.name, Pct(share), { color = share >= GOOD and T.GOOD or T.WARN })
+        return R.Add(row.name, Pct(share), { color = T[string.upper(Roles.UpKind(share))] })
     end
     local left, percent = S.Left(row, now), share and "  " .. Pct(share) or ""
     if left > 0 then

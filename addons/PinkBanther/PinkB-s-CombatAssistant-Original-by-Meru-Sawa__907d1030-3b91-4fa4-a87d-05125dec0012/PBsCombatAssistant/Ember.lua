@@ -991,6 +991,9 @@ function A:SetPreview(on)
 	if self.StacksPreview then
 		self:StacksPreview(on)
 	end
+	if self.CursePreview then
+		self:CursePreview(on)
+	end
 	-- the preview of the chosen style: Ember here, the tiles in Tiles.lua
 	if self.TilesPreview then
 		self:TilesPreview(on and A.sv.style == 2)
@@ -1028,6 +1031,9 @@ function A:StartTest()
 	if self.StacksTest then
 		self:StacksTest()
 	end
+	if self.CurseTest then
+		self:CurseTest()
+	end
 	if A.sv.style == 2 then
 		return self:TilesTest()
 	end
@@ -1058,6 +1064,9 @@ function A:ApplyEnabled()
 	if self.StacksLayout then
 		self:StacksLayout()
 	end
+	if self.CurseLayout then
+		self:CurseLayout()
+	end
 end
 
 -- Called when the style changes: Ember leaves at once when the tiles take over.
@@ -1073,6 +1082,9 @@ function A:ApplyStyle()
 	end
 	if self.StacksLayout then
 		self:StacksLayout()
+	end
+	if self.CurseLayout then
+		self:CurseLayout()
 	end
 end
 

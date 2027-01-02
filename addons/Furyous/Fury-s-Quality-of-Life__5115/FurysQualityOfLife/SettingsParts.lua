@@ -2,7 +2,7 @@
 -- file of its own (SettingsCombat.lua and so on); Settings.lua puts them on the page.
 
 local QOL = FurysQualityOfLife
-local G = GetString
+local Text = GetString
 
 local P = {}
 QOL.SettingsParts = P
@@ -40,15 +40,7 @@ function P.Note(text, title)
 end
 
 function P.OtherAddons(text)
-    return P.Note(text or G(SI_FURYSQUALITYOFLIFE_IF_YOU_HAVE_AN_ADDON_THAT), G(SI_FURYSQUALITYOFLIFE_OTHER_ADDONS))
-end
-
--- Each feature with a command shows it in its box, so players see it while they set it up. The lines
--- are the same ones /fqol help prints.
-function P.Cmd(...)
-    local lines = {}
-    for _, id in ipairs({ ... }) do lines[#lines + 1] = G(id) end
-    return P.Note(table.concat(lines, "\n"), G(SI_FURYSQUALITYOFLIFE_CMD_TITLE))
+    return P.Note(text or Text(SI_FURYSQUALITYOFLIFE_IF_YOU_HAVE_AN_ADDON_THAT), Text(SI_FURYSQUALITYOFLIFE_OTHER_ADDONS))
 end
 
 -- Settings kept in a saved field. `refresh` runs after a change.
@@ -124,9 +116,9 @@ end
 -- "Fine (green)" and so on, one text per color.
 function P.QualityChoices()
     local names = QOL.QUALITY_NAMES
-    return { zo_strformat(G(SI_FURYSQUALITYOFLIFE_QUALITY_WHITE), names[1]),
-        zo_strformat(G(SI_FURYSQUALITYOFLIFE_QUALITY_GREEN), names[2]),
-        zo_strformat(G(SI_FURYSQUALITYOFLIFE_QUALITY_BLUE), names[3]),
-        zo_strformat(G(SI_FURYSQUALITYOFLIFE_QUALITY_PURPLE), names[4]),
-        zo_strformat(G(SI_FURYSQUALITYOFLIFE_QUALITY_GOLD), names[5]) }
+    return { zo_strformat(Text(SI_FURYSQUALITYOFLIFE_QUALITY_WHITE), names[1]),
+        zo_strformat(Text(SI_FURYSQUALITYOFLIFE_QUALITY_GREEN), names[2]),
+        zo_strformat(Text(SI_FURYSQUALITYOFLIFE_QUALITY_BLUE), names[3]),
+        zo_strformat(Text(SI_FURYSQUALITYOFLIFE_QUALITY_PURPLE), names[4]),
+        zo_strformat(Text(SI_FURYSQUALITYOFLIFE_QUALITY_GOLD), names[5]) }
 end

@@ -1,4 +1,4 @@
--- Routes. On a map you plan up to ten routes, each a Start, up to ten Middle points and an End, marked where you stand or at your
+-- Routes. On a map you plan up to ten routes, each a Start, up to 23 Middle points and an End, marked where you stand or at your
 -- personal waypoint. A route belongs to the map it was marked on and is only copied coordinates: it never follows the waypoint and
 -- never tracks your progress. On that map's world map the routes can be drawn as lines and flares with an X/Y label on each point; on
 -- the compass, points near you show as cues that grow more solid as you get closer, with the aimed-at point's name and distance as text.
@@ -21,7 +21,8 @@ local NEAREST_SCALE = 1.4
 local CIRCLE_POINTS = 64
 local MIN_SPAN = 0.005
 local TOLERANCE = 3000
-local MAX_CUES = 24
+local MAX_CUES = 25
+local MAX_NAME_BYTES = 32
 
 local COLOR_PARTS = { "Red", "Green", "Blue", "Alpha" }
 local COLOR_SETS = {
@@ -41,7 +42,7 @@ local ranges = {
 	routeCueOffset = { -850, 100, 5, -70 },
 	routeTextScale = { 50, 200, 10, 150 },
 	routeFadeDistance = { 100, 3000, 100, 500 },
-	routeCueCount = { 1, 24, 1, 6 },
+	routeCueCount = { 1, 25, 1, 5 },
 }
 
 ESOMaxxRoute = {
@@ -51,7 +52,7 @@ ESOMaxxRoute = {
 	TextModes = { { name = "When aimed at a point", value = "aimed" }, { name = "Nearest point", value = "nearest" }, { name = "Off", value = "off" } },
 	Motions = { { name = "Grow" }, { name = "Shrink" }, { name = "Static" } },
 	Ranges = ranges,
-	MaxRoutes = 10, MaxPoints = 12,
+	MaxRoutes = 10, MaxPoints = 25, MaxNameBytes = MAX_NAME_BYTES, CueWarningAbove = 5,
 	DefaultImage = "EsoUI/Art/TargetMarkers/Gamepad/Target_Gold_Star.dds",
 }
 local Route = ESOMaxxRoute
@@ -145,6 +146,7 @@ function Route.ValidateRoutes(routes)
 			if not IsInteger(number) or number < 1 or number > Route.MaxRoutes then Fail("invalid route number " .. tostring(number) .. " on map " .. mapId) end
 			local where = "route " .. number .. " on map " .. mapId
 			if type(route) ~= "table" or type(route.active) ~= "boolean" or type(route.points) ~= "table" then Fail("invalid " .. where) end
+			if route.name ~= nil and (type(route.name) ~= "string" or route.name == "" or #route.name > MAX_NAME_BYTES) then Fail("invalid name for " .. where) end
 			local count, seen = #route.points, 0
 			for _ in pairs(route.points) do seen = seen + 1 end
 			if seen ~= count or count > Route.MaxPoints then Fail("invalid points for " .. where) end
@@ -212,7 +214,7 @@ local function Prune(settings, mapId, number)
 	local onMap = settings.routes and settings.routes[mapId]
 	if not onMap then return end
 	local route = onMap[number]
-	if route and route.active and #route.points == 0 then onMap[number] = nil end
+	if route and route.active and #route.points == 0 and not route.name then onMap[number] = nil end
 	if next(onMap) == nil then settings.routes[mapId] = nil end
 end
 
@@ -249,9 +251,56 @@ function Route.MapName(mapId)
 	return nil
 end
 
+-- The name a route shows: the one you gave it, or "Route 3".
+function Route.NameOf(settings, mapId, number)
+	local route = mapId and RouteAt(settings, mapId, number)
+	return route and route.name or ("Route " .. number)
+end
+
+function Route.CleanName(text)
+	if type(text) ~= "string" then return "" end
+	text = text:gsub("|", ""):gsub("%c", " "):gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+	if #text > MAX_NAME_BYTES then
+		text = text:sub(1, MAX_NAME_BYTES):gsub("[\192-\255][\128-\191]*$", ""):gsub(" $", "")
+	end
+	return text
+end
+
+-- Renames a route on a map. Blank text, or the route's own default name, gives it back its default. Names on one map must differ, ignoring capitals.
+function Route.SetName(settings, mapId, number, text)
+	if not mapId or not IsInteger(number) or number < 1 or number > Route.MaxRoutes then return false, "the map is unavailable" end
+	local name = Route.CleanName(text)
+	if name == "" or name:lower() == ("route " .. number) then
+		local route = RouteAt(settings, mapId, number)
+		if route then route.name = nil Prune(settings, mapId, number) end
+		return true, "Route " .. number .. " now uses its default name"
+	end
+	for other = 1, Route.MaxRoutes do
+		if other ~= number and Route.NameOf(settings, mapId, other):lower() == name:lower() then
+			return false, "another route on this map is already named " .. Route.NameOf(settings, mapId, other)
+		end
+	end
+	Ensure(settings, mapId, number).name = name
+	return true, "Route " .. number .. " is now named " .. name
+end
+
+-- The choices of the route selector, using each route's name on the map.
+function Route.RouteItems(settings, mapId)
+	local items = {}
+	for number = 1, Route.MaxRoutes do items[number] = { name = Route.NameOf(settings, mapId, number) } end
+	return items
+end
+
+function Route.RouteIndex(settings, mapId, name)
+	for number, item in ipairs(Route.RouteItems(settings, mapId)) do
+		if item.name == name then return number end
+	end
+	return nil
+end
+
 -- A summary line for a route on a map.
 function Route.Summary(settings, mapId, number)
-	local label = "Route " .. number
+	local label = Route.NameOf(settings, mapId, number)
 	if not mapId then return label .. ": map unavailable" end
 	local route = RouteAt(settings, mapId, number)
 	if not route or #route.points == 0 then return label .. ": no points" .. (route and not route.active and ", hidden" or "") end
@@ -393,7 +442,7 @@ function Route.Entries(settings, mapId)
 		if route and route.active then
 			local count = #route.points
 			for index, point in ipairs(route.points) do
-				list[#list + 1] = { number = number, index = index, count = count, role = Route.Role(index, count), point = point }
+				list[#list + 1] = { number = number, name = route.name, index = index, count = count, role = Route.Role(index, count), point = point }
 			end
 		end
 	end
@@ -414,7 +463,7 @@ function Route.Nearer(a, b)
 end
 
 function Route.Describe(entry)
-	local name = string.format("Route %d: %d/%d", entry.number, entry.index, entry.count)
+	local name = string.format("%s: %d/%d", entry.name or ("Route " .. entry.number), entry.index, entry.count)
 	if entry.meters then return name .. ", " .. Route.FormatDistance(entry.meters) end
 	return name .. ", distance unavailable"
 end
@@ -503,7 +552,7 @@ function Route.Add(settings, number, after, source)
 	local place = math.max(0, math.min(count, IsFinite(after) and after or count)) + 1
 	table.insert(route.points, place, point)
 	Learn(settings, mapId, point)
-	return true, string.format("Route %d: point %d of %d added at %s", number, place, count + 1, SOURCE_NAMES[source] or SOURCE_NAMES.player), place
+	return true, string.format("%s: point %d of %d added at %s", Route.NameOf(settings, mapId, number), place, count + 1, SOURCE_NAMES[source] or SOURCE_NAMES.player), place
 end
 
 function Route.Replace(settings, number, index, source)
@@ -511,10 +560,10 @@ function Route.Replace(settings, number, index, source)
 	local point, mapId = Capture(source)
 	if not point then return false, mapId end
 	local route = RouteAt(settings, mapId, number)
-	if not route or not route.points[index] then return false, "Route " .. number .. " has no selected point on this map" end
+	if not route or not route.points[index] then return false, Route.NameOf(settings, mapId, number) .. " has no selected point on this map" end
 	route.points[index] = point
 	Learn(settings, mapId, point)
-	return true, string.format("Route %d: point %d of %d now at %s", number, index, #route.points, SOURCE_NAMES[source] or SOURCE_NAMES.player), index
+	return true, string.format("%s: point %d of %d now at %s", Route.NameOf(settings, mapId, number), index, #route.points, SOURCE_NAMES[source] or SOURCE_NAMES.player), index
 end
 
 function Route.Move(settings, mapId, number, index, delta)
@@ -524,7 +573,7 @@ function Route.Move(settings, mapId, number, index, delta)
 	if target < 1 then return false, "that point is already first" end
 	if target > #route.points then return false, "that point is already last" end
 	route.points[index], route.points[target] = route.points[target], route.points[index]
-	return true, string.format("Route %d: point moved to %d of %d", number, target, #route.points), target
+	return true, string.format("%s: point moved to %d of %d", Route.NameOf(settings, mapId, number), target, #route.points), target
 end
 
 function Route.Remove(settings, mapId, number, index)
@@ -533,14 +582,16 @@ function Route.Remove(settings, mapId, number, index)
 	table.remove(route.points, index)
 	local count = #route.points
 	Prune(settings, mapId, number)
-	return true, string.format("Route %d: point removed, %d left", number, count), math.max(1, math.min(index, count))
+	return true, string.format("%s: point removed, %d left", Route.NameOf(settings, mapId, number), count), math.max(1, math.min(index, count))
 end
 
 function Route.Clear(settings, mapId, number)
-	if not mapId or not CheckNumber(number) or not RouteAt(settings, mapId, number) then return false, "Route " .. tostring(number) .. " has nothing on this map" end
-	settings.routes[mapId][number] = nil
+	local route = mapId and CheckNumber(number) and RouteAt(settings, mapId, number)
+	if not route then return false, (CheckNumber(number) and Route.NameOf(settings, mapId, number) or ("Route " .. tostring(number))) .. " has nothing on this map" end
+	local name = Route.NameOf(settings, mapId, number)
+	settings.routes[mapId][number] = route.name and { active = true, points = {}, name = route.name } or nil
 	if next(settings.routes[mapId]) == nil then settings.routes[mapId] = nil end
-	return true, "Route " .. number .. " cleared"
+	return true, name .. " cleared"
 end
 
 -- Draws the shown routes on the world map. Every control is a pooled child of one layer that fills ESO's map container, and

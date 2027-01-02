@@ -59,7 +59,10 @@ local function Window(name, title, hint, height, free)
     Flat(w, w, "Side", LEFT_ROOM - 20, height - FIRST - 24, { 0, 0, 0, 0.3 }, 2):SetAnchor(TOPLEFT, w, TOPLEFT, 18, FIRST - 6)
     Flat(w, w, "SideLine", 2, height - FIRST - 24, { 0.45, 0.33, 0.17, 0.8 }, 3):SetAnchor(TOPLEFT, w, TOPLEFT, LEFT_ROOM, FIRST - 6)
     w.choices = {}
-    if not free then SCENE_MANAGER:RegisterTopLevel(w, false) end -- closed by Escape, shows the mouse
+    if not free then -- closed by Escape, shows the mouse
+        SCENE_MANAGER:RegisterTopLevel(w, false)
+        HUD.AddCross(w, function() HUD.HideWindow(w) end)
+    end
     return w
 end
 
@@ -217,7 +220,10 @@ local GROUPS = {
             Slide("ratio", "Room they may use", "Share of the screen's width, around the middle.", "width", 1.3, 3.5, 0.1, OfScreen),
             "#The game's windows",
             Switch("windows", "Movable windows", "Drag the bag, the character page and the others by the grip above them.", "windows"),
-            Switch("windowFrames", "Bronze borders", "Gives the game's windows the same border as this one.", "windows frame"),
+            Switch("windowFrames", "Bronze borders", "Gives the game's windows the same border as this one, also with a controller.", "windows frame"),
+            Switch("windowInside", "Stone inside the windows", "Carved title bars, buttons and rows in the bag, the skills and the others, in both modes.", "windows inside"),
+            Switch("windowClose", "An X to close windows", "At the top right of the game's windows and ours. It does the same as the key for Exit.", "windows close"),
+            Switch("traderSearch", "Start search at traders", "With a controller: an entry in the guild trader's list, and why a search found nothing.", "windows trader"),
             Act("Put the windows back", "All the game's windows return to their own places.", "Reset", function() HUD.OnWindowsCommand("reset") end, true, "windows reset"),
             "#Colour",
             Slide("tone", "Brightness of the bronze", "Lower is darker. 45% suits a screen with HDR, 100% one without.", "tone", 0.15, 1, 0.05, Percent) },
@@ -239,8 +245,15 @@ local GROUPS = {
             Switch("flash", "Red pulse when attacked", "Your bars pulse red while an enemy attacks you.", "flash"),
             Switch("frameDragons", "Dragons on your bars", "A dragon at each end of your bars.", "frames dragons"),
             "#Your target",
-            Switch("ownEffects", "Your own effects first", "What you put on the target comes first and larger, and flashes before it ends.", "mine"),
+            Switch("ownEffects", "Your own effects first", "What you put on the target comes first and larger, and flashes before it ends.", "mine") },
+        { "Companion and group",
+            "#Your companion",
+            Switch("companionRapport", "Rapport", "How much your companion likes you, under its bar, with every change.", "companion rapport"),
+            Switch("companionXp", "Experience", "A thin bar with the way to your companion's next level.", "companion experience"),
+            Switch("companionXpQuiet", "Hide the game's experience messages", "No message each time your companion gains experience. A new level still shows.", "companion quiet"),
             "#Your group",
+            Switch("groupFrame", "Our group frame", "Health, role and effects of each member. Off brings the game's own back.", "group"),
+            Switch("groupLow", "Red pulse at low health", "The frame of a member below 35% health pulses red.", "group low"),
             Switch("groupColours", "A colour for each member", "The same colour in the group frame and on the minimap. Your companion has one too.", "map colours") },
         { "Skill bar",
             "#The bar",
@@ -250,8 +263,14 @@ local GROUPS = {
             "#Signs on the skills",
             Switch("ultimateReady", "Glow of a ready ultimate", "A gold glow on your ultimate as soon as you can use it.", "ultimate"),
             Switch("potion", "Potion countdown", "Seconds until you can drink the next potion, on the quick slot.", "potion"),
+            "#Beside the bar",
+            Switch("buffTracker", "Major effects", "Large icons with name and time for the major buffs and debuffs on you.", "effects"),
+            Switch("buffMinor", "Minor effects too", "Their names are grey. Off: they stay among the small icons above the bar.", "effects minor"),
             "#Experience",
-            Switch("xp", "Experience bar", "A bar under the skills. Point at it to see what you have and what is missing.", "xp") },
+            Switch("xp", "Experience bar", "A bar under the skills. Point at it to see what you have and what is missing.", "xp"),
+            Switch("level", "Your level", "A round emblem at the left end of that bar. From level 50 on it shows your champion points.", "xp level"),
+            "#With a controller",
+            Switch("padLoot", "What you get", "Loot, gold and rewards for a moment near the skill bar, instead of the game's list.", "frames loot") },
         { "Fight numbers",
             "#Damage and healing",
             Switch("text", "Fight numbers", "What you deal, receive and heal, as numbers beside your character.", "text"),
@@ -266,6 +285,7 @@ local GROUPS = {
             Slide("mapSize", "Size of the minimap", "In pixels.", "map", 240, 700, 10, Pixels),
             Slide("mapZoom", "Zoom of the minimap", "Higher is closer. The mouse wheel over it works too.", "zoom", 0.3, 4, 0.1, Times),
             "#Beside it",
+            Switch("mapPlace", "Name of the place", "The city, dungeon or area you are in stands above the minimap, with its zone.", "map place"),
             Switch("clock", "Clock", "Your real time, and whether it is day or night in Tamriel.", "clock"),
             Switch("mapCoords", "Coordinates", "Where you stand, as two numbers. Handy to tell a friend about a spot.", "map coordinates"),
             "#What it shows",
@@ -276,6 +296,7 @@ local GROUPS = {
         { "Big map",
             "#The map",
             Switch("mapFrame", "Frame of the big map", "Dragons and swords around the map you open.", "map frame"),
+            Switch("mapTitle", "Name of the map", "At the two swords: the name of the map you are looking at.", "map title"),
             "#Marks on it",
             Switch("bosses", "Bosses in dungeons", "Where the bosses of delves and public dungeons stand. The minimap shows them too.", "bosses"),
             Switch("placesOn", "Places and achievements", "The main switch for all marks on the next three pages.", "places"),
@@ -347,7 +368,10 @@ local GROUPS = {
             Switch("watch:Bag", "Bag space", "The bag is nearly full."),
             Switch("watch:Food", "Food and drink", "Two minutes before the effect ends."),
             Switch("watch:Mail", "Mail", "Unread letters, guild store sales included."),
-            Switch("warnings", "Gear and soul gems", "Worn armour, a weapon without charge, or few soul gems.", "warnings") } },
+            Switch("warnings", "Gear and soul gems", "Worn armour, a weapon without charge, or few soul gems.", "warnings"),
+            "#Your companion",
+            Switch("companionDislikes", "Before it dislikes something", "A line above the crosshair, only while you aim at what would cost rapport.", "companion dislikes"),
+            Switch("companionCall", "Call your companion back", "Once, when a merchant or banker you called was not used for 5 minutes.", "companion call") } },
     { "CRAFTING",
         { "Crafting stations",
             "#Our own windows",
@@ -362,27 +386,59 @@ local GROUPS = {
             "#Materials",
             Act("Crafting materials", "What is in your bag, bank and craft bag, by craft, with a search.", "Open", Leave("materials", "BlackmoonHeraldMaterials"), nil, "materials"),
             Act("Potion planner", "Every potion and poison your herbs allow, and which mixes teach you effects. Opens anywhere.", "Open", Leave("potions", "BlackmoonHeraldCraftPotions"), nil, "potions") },
-        { "Daily writs",
+        { "Writs and today",
             "#The writ helper",
             Switch("writs", "Writ helper", "At a station, one button makes exactly what your writs ask for.", "writs"),
             { kind = "note", name = "What it is doing", about = function() return HUD.WritState() end },
             "#What it does for you",
             Switch("writQuests", "Take and hand in writs", "At the writ boards and delivery crates, without clicking through the talk.", "writs quests"),
             Switch("writBank", "Finished goods from the bank", "Opening the bank takes out what a writ asks for.", "writs bank"),
-            Switch("writBoxes", "Open the reward boxes", "Only the boxes a writ just gave you, never in a fight.", "writs boxes") } },
+            Switch("writBoxes", "Open the reward boxes", "Only the boxes a writ just gave you, never in a fight.", "writs boxes"),
+            "#What is left today",
+            Switch("todayOn", "What is left today", "A small list at the top left. It goes when all is done, and hides in fights, dungeons and PvP.", "today"),
+            "#What that list shows",
+            Switch("today:login", "Login reward", "Today's reward is not claimed yet."),
+            Switch("today:writs", "Crafting writs", "Those to fetch and those to hand in."),
+            Switch("today:quests", "Daily quests", "Those in your journal, and those you did yesterday and not yet today."),
+            Switch("today:challenges", "Daily challenges", "The game's own daily challenges that still give a reward."),
+            Switch("today:dungeon", "Random dungeon", "The daily bonus for a random dungeon is still open. From level 10.") } },
     { "YOUR CHARACTER AND HELP",
-        { "Progress and bag",
+        { "Progress and gear",
             "#Your progress",
             Act("Zone progress", "Delves, public dungeons, bosses, skyshards and lorebooks, zone by zone.", "Open", Leave("progress", "BlackmoonHeraldProgress"), nil, "progress"),
             Act("Champion points", "Explains the builds and spends your points. You confirm in that window.", "Open", Leave("champion", "BlackmoonHeraldChampion"), nil, "champion"),
-            "#Your bag",
-            Switch("junk", "Mark trash as junk", "Worthless trash goes to the junk tab, ready to sell. It is never sold by itself.", "junk") },
+            "#Your weapons and armour",
+            Switch("recharge", "Recharge weapons", "Below 10% charge, on both bars, with a soul gem. A crown soul gem only after your yes.", "recharge"),
+            Switch("repair", "Repair armour", "Below 10%, with a repair kit from your bag. Without one, a merchant's repair is offered.", "repair"),
+            Switch("poison", "Poison warning", "One sign when five or fewer are left on a weapon bar.", "poison"),
+            Switch("poisonRefill", "Refill poison", "When a bar runs out, poison from your bag goes on it, the same kind first.", "poison refill"),
+            "#Companion gear you find",
+            Switch("companionItems", "Companion items", "A sign instead of the game's message: small for white and green, clear for blue, large for purple.", "companion items"),
+            Switch("companionGear", "Better companion gear", "Says whether a find has a higher quality than what your companion wears.", "companion gear") },
+        { "Bag and collection",
+            "#Trash",
+            Switch("junk", "Mark trash as junk", "What the game itself calls trash goes to the junk tab. Take a thing out of it and it stays out.", "junk"),
+            Switch("junkSell", "Sell it at merchants", "Only that trash, each time you visit one. Never gear, materials, or what you lock.", "junk sell"),
+            "#Your set collection",
+            Switch("setSign", "Sign for a missing set piece", "A small sign when you find a piece that is not in your set collection yet.", "sets"),
+            Switch("setMark", "Mark in the list of loot", "The same pieces are marked in the Progression tab, and in the loot list with a controller.", "sets mark") },
+        { "Skill advice",
+            "#Our skill advisor",
+            Switch("advisor", "Skill advisor", "Beside your skills window (K): what to learn next and why, bars, combo, gear and professions.", "advisor"),
+            Act("Open it now", "With a controller it also has its own button in your skills menu.", "Open", function() HideForNow() zo_callLater(function() if HUD.ShowAdvisor then HUD.ShowAdvisor() end end, 200) end, nil, "advisor open"),
+            "#Morphs",
+            Switch("morphHelp", "Advice for morphs", "Beside the game's choice: what each one does, when it is better, and which fits your build.", "morphs"),
+            { kind = "menu", key = "morphBuild", name = "Build of this character", default = "auto", about = "For the morph advice and the champion points. Automatic looks at your attributes.",
+                get = function() return HUD.GetMorphBuild and HUD.GetMorphBuild() or "auto" end, set = function(value) if HUD.SetMorphBuild then HUD.SetMorphBuild(value) end end,
+                list = { { "auto", "Automatic" }, { "stamina", "Stamina" }, { "magicka", "Magicka" }, { "health", "Health (tank)" } } } },
         { "Keybindings",
             "#Copy your keys to another character",
             { kind = "button", name = "Save the keybindings", about = function() return HUD.sv.keysFrom and string.format("Saved now: those of %s. Saving again replaces them.", HUD.sv.keysFrom) or "Keeps the keys of this character, for your other characters." end,
                 text = "Save", command = "keys save", ask = function() return HUD.sv.keysFrom ~= nil end, run = function() HUD.Run("keys save") end },
             Act("Use the saved keybindings", "Replaces the keys of this character with the saved ones.", "Load", function() HUD.Run("keys load") end, true, "keys load"),
             Act("Take that back", "Returns to the keys this character had before.", "Undo", function() HUD.Run("keys undo") end, true, "keys undo"),
+            "#With a controller",
+            Switch("padClose", "Say how to close everything", "With a controller: a line below the keys names the button that closes all windows at once.", "windows exit"),
             "#Keys for this addon",
             { kind = "note", name = "Where to set them", about = "In the game's menu: Controls, Keybindings, Blackmoon Herald." } },
         { "Help",
@@ -398,7 +454,8 @@ local GROUPS = {
             { kind = "note", name = "Destinations by SnowmanDK, MasterLenman and Sharlikran", about = "The map marks are based on its data. Used with permission." },
             { kind = "note", name = "LoreBooks by Kyoma, Ayantir, Garkin and Sharlikran", about = "The lorebook positions are its data. Used with permission." },
             { kind = "note", name = "SkyShards by AssemblerManiac, Ayantir, Garkin and Sharlikran", about = "The idea of marking skyshards on the map. The positions come from the game itself." },
-            { kind = "note", name = "PotionMaker by facit, Khrill and votan", about = "The idea of the filters and of learning mixes, and the item numbers of the herbs." } } },
+            { kind = "note", name = "PotionMaker by facit, Khrill and votan", about = "The idea of the filters and of learning mixes, and the item numbers of the herbs." },
+            { kind = "note", name = "Alcast HQ, Hack the Minotaur, UESP and ESO-Hub", about = "Guides and data for the advice on skills, morphs, champion points and companions. The words are ours." } } },
 }
 
 local CATEGORIES, NAMES, BY_KEY = {}, {}, {}
@@ -415,11 +472,11 @@ for _, group in ipairs(GROUPS) do
 end
 
 -- Options that do nothing while another one is off. Their row says so.
-local NEEDS = { ratio = "enabled", statsScale = "frames", flash = "frames", frameDragons = "frames", ownEffects = "frames",
-    barScale = "bar", dragons = "bar", ultimateReady = "bar", potion = "bar", xp = "bar", textSize = "text", xpText = "text",
-    mapShape = "map", mapSize = "map", mapZoom = "map", clock = "map", mapCoords = "map", mapFinds = "map", harvest = "map", mapChests = "map",
+local NEEDS = { padLoot = "frames", buffTracker = "frames", buffMinor = "buffTracker", groupFrame = "frames", groupLow = "groupFrame", junkSell = "junk", setSign = "reminders", windowInside = "windowFrames", windowClose = "windowFrames", ratio = "enabled", statsScale = "frames", flash = "frames", frameDragons = "frames", ownEffects = "frames",
+    barScale = "bar", dragons = "bar", ultimateReady = "bar", potion = "bar", xp = "bar", level = "xp", textSize = "text", xpText = "text",
+    mapShape = "map", mapSize = "map", mapZoom = "map", clock = "map", mapCoords = "map", mapPlace = "map", mapTitle = "mapFrame", mapFinds = "map", harvest = "map", mapChests = "map",
     placesDone = "placesOn", placesInfo = "placesOn", placesCompass = "placesOn", compassSize = "compass",
-    questWidth = "quests", questObjectives = "quests", events = "quests", icons = "info", progressTab = "messages", padLines = "progressTab", writQuests = "writs", writBank = "writs", writBoxes = "writs" }
+    questWidth = "quests", questObjectives = "quests", events = "quests", icons = "info", companionRapport = "frames", companionXp = "frames", companionXpQuiet = "companionXp", companionItems = "reminders", companionGear = "reminders", companionCall = "reminders", morphBuild = "morphHelp", progressTab = "messages", padLines = "progressTab", writQuests = "writs", writBank = "writs", writBoxes = "writs" }
 
 -- Reading and changing ----------------------------------------------------------------------
 
@@ -427,7 +484,7 @@ local function Read(item)
     if item.get then return item.get() end
     local group, key = item.key:match("^(%a+):(%a+)$")
     if group == "say" then return HUD.sv.messageKinds[key] ~= false end
-    if group == "watch" then return HUD.sv.watch[key] ~= false end
+    if group == "watch" or group == "today" then return HUD.sv[group][key] ~= false end
     if group == "craft" then return HUD.CraftWanted(key) end
     if group == "place" then return HUD.PlaceShown(key) end
     return HUD.sv[item.key]
@@ -437,7 +494,7 @@ end
 local function Missing(item)
     if not item.key then return end
     local group = item.key:match("^(%a+):")
-    local other = BY_KEY[group == "say" and "messages" or group == "place" and "placesOn" or NEEDS[item.key] or ""]
+    local other = BY_KEY[group == "say" and "messages" or group == "today" and "todayOn" or group == "place" and "placesOn" or NEEDS[item.key] or ""]
     if other and not Read(other) then return other end
 end
 
@@ -445,7 +502,7 @@ local function Default(item)
     if item.default then return item.default end
     local group, key = item.key:match("^(%a+):(%a+)$")
     if group == "say" then return HUD.DEFAULTS.messageKinds[key] ~= false end
-    if group == "watch" or group == "craft" then return true end
+    if group == "watch" or group == "craft" or group == "today" then return true end
     if group == "place" then return HUD.PlaceFirst(key) end
     return HUD.FirstValue(item.key)
 end
@@ -498,6 +555,9 @@ local function Change(item, value)
         local group, key = item.key:match("^(%a+):(%a+)$")
         if group == "watch" then
             HUD.sv.watch[key] = value
+        elseif group == "today" then
+            HUD.sv.today[key] = value
+            HUD.RefreshToday()
         elseif group == "place" then
             HUD.SetPlace(key, value)
         elseif item.kind == "check" then
@@ -777,7 +837,7 @@ local function Create()
         help[#help + 1] = "#Lui Extended"
         help[#help + 1] = Act("Go back to Lui Extended", "Its frames and bars return, and ours rest. /herald lui off brings ours back.", "Go back", function() HUD.Run("lui back") end, true, "lui back")
     end
-    AddChoices(page, NAMES, Guard(ShowCategory), 32)
+    AddChoices(page, NAMES, Guard(ShowCategory), 27)
 end
 
 -- The typed commands --------------------------------------------------------------------------
@@ -854,7 +914,7 @@ function HUD.ToggleHelp()
                 HUD.HideWindow(list)
                 HUD.ToggleReport(100)
             end):SetAnchor(BOTTOMRIGHT, list, BOTTOMRIGHT, -MARGIN - 170, -24)
-            AddChoices(list, NAMES, Guard(ShowCommands), 32)
+            AddChoices(list, NAMES, Guard(ShowCommands), 27)
         end
         -- Sending a command closes the chat entry, and the game then hides all windows. Open after that.
         Toggle(list, 300, function() list.Choose(list.chosen or page and page.chosen or 1) end)
@@ -1182,7 +1242,10 @@ local function PlanSmithing(n)
             Boosters(plan, n, quality)
             local first = plan.uses[1]
             plan.step = quality
-            plan.run = function() ImproveSmithingItem(bag, slot, first[2]) end
+            plan.run = function()
+                HUD.craftGives = false -- see InitCrafting
+                ImproveSmithingItem(bag, slot, first[2])
+            end
             return plan
         end
     else
@@ -1261,7 +1324,7 @@ local function PlanGlyph(n)
         if possible < 1 then plan.problem = Or(Reason(why), "Not possible yet") end
         plan.run = function(crafts)
             at[7] = crafts
-            CraftEnchantingItem(unpack(at))
+            HUD.MakeGlyph(unpack(at))
         end
     end
     return plan
@@ -1395,11 +1458,11 @@ local function CreatePanel()
     panel:SetDimensions(W_WIDTH, 200)
     PlacePanel()
     panel:SetHandler("OnMoveStop", function() HUD.sv.writPos = { panel:GetLeft(), panel:GetTop() } end)
-    local ground = Flat(panel, panel, "Ground", W_WIDTH, 200, { 0.035, 0.032, 0.028, 0.95 }, 0)
+    local ground = Flat(panel, panel, "Ground", W_WIDTH, 200, { 0.035, 0.032, 0.028, 1 }, 0)
     ground:SetAnchor(TOPLEFT, panel, TOPLEFT, 3, 3)
     ground:SetAnchor(BOTTOMRIGHT, panel, BOTTOMRIGHT, -3, -3)
-    HUD.DressBorder(WP .. "Border", panel, { layer = DL_BACKGROUND, level = 2 }):SetAnchorFill(panel)
-    HUD.Page.Text(panel, "Title", "$(ANTIQUE_FONT)|24|soft-shadow-thick", 0, 14, W_WIDTH, 30, TEXT_ALIGN_CENTER, 0.96, 0.84, 0.56):SetText("Crafting writs")
+    local title = HUD.Page.Text(panel, "Title", "$(ANTIQUE_FONT)|24|soft-shadow-thick", 0, 14, W_WIDTH, 30, TEXT_ALIGN_CENTER, 0.96, 0.84, 0.56)
+    title:SetText("Crafting writs")
     panel.lines = {}
     for i = 1, LINES do panel.lines[i] = HUD.Page.Text(panel, "Line" .. i, BODY, 24, 48 + (i - 1) * LINE_H, W_WIDTH - 48, LINE_H, TEXT_ALIGN_LEFT, 1, 1, 1) end
     panel.button = Button(panel, panel, "Craft", "Craft", 220, function() Work() end)
@@ -1408,6 +1471,8 @@ local function CreatePanel()
     close:SetText("X")
     close:SetMouseEnabled(true)
     close:SetHandler("OnMouseUp", function(_, _, inside) if inside then panel:SetHidden(true) end end)
+    HUD.Look.Panel(panel, title)
+    HUD.Look.CloseSign(close, 34)
 end
 
 local function Draw(message)
@@ -1662,7 +1727,7 @@ function HUD.InitWrits()
     On(EVENT_QUEST_OFFERED, OnOffered)
     On(EVENT_QUEST_COMPLETE_DIALOG, OnReward)
     On(EVENT_QUEST_COMPLETE, OnHandedIn, "Done")
-    On(EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnSlot)
+    HUD.HearBags(WP, Guard(OnSlot), BAG_BACKPACK)
     On(EVENT_LOOT_UPDATED, OnLoot)
 end
 end

@@ -10,48 +10,13 @@ local function Pieces(n) return n == 1 and (GetString(SI_FURYSARMORY_N1_PIECE))
     or (zo_strformat(GetString(SI_FURYSARMORY_PIECES_5), tostring(n))) end
 local function ItemName(link) return Clean(GetItemLinkName(link)) end
 
--- One piece is sent each frame, without waiting for the game to answer (the way the fast gear addons
--- do it), then the load waits until every piece shows as worn (1.5 s at most).
-local LOOK_MS, EQUIP_MAX_MS = 50, 1500
-local function EquipEach(moves, onDone)
-    local at, j = 0, I.job
-    local name = A.name .. "Equip"
-    local function AllWorn()
-        for _, m in ipairs(moves) do
-            local worn = GetItemUniqueId(BAG_WORN, m.e)
-            if not (worn and Id64ToString(worn) == m.u) then return false end
-        end
-        return true
-    end
-    local waited = 0
-    local function Look()
-        if I.job ~= j then return end
-        if AllWorn() or waited >= EQUIP_MAX_MS then onDone() return end
-        waited = waited + LOOK_MS
-        zo_callLater(Look, LOOK_MS)
-    end
-    -- check-ok timer-every-frame: one piece of gear per frame while a set goes on; takes itself off after the last piece
-    EVENT_MANAGER:RegisterForUpdate(name, 0, function()
-        if I.job ~= j then EVENT_MANAGER:UnregisterForUpdate(name) return end
-        at = at + 1
-        local m = moves[at]
-        if not m then
-            EVENT_MANAGER:UnregisterForUpdate(name)
-            Look()
-            return
-        end
-        local id = GetItemUniqueId(BAG_BACKPACK, m.bag)
-        if id and Id64ToString(id) == m.u then RequestEquipItem(BAG_BACKPACK, m.bag, BAG_WORN, m.e) end
-    end)
-end
-
 -- A piece you wear in another slot is not in the bag yet. It goes there when the new piece takes its
 -- slot, so a second pass a moment later picks it up.
 local function GearPass(second)
     local moves, later = {}, 0
     for _, p in ipairs(A.GearPlan(I.job.target)) do
         if p.src == "bag" then
-            moves[#moves + 1] = { bag = p.item.slot, e = p.g.e, u = p.item.u }
+            moves[#moves + 1] = { slot = p.item.slot, e = p.g.e, u = p.item.u }
         elseif p.src == "later" and not second then
             later = later + 1
         end
@@ -61,6 +26,26 @@ end
 
 local function Progress(at, count)
     I.job.progress, I.job.progressAt = zo_strformat(GetString(SI_FURYSARMORY_OF_4), tostring(at), tostring(count)), at / count
+end
+
+-- What waits for the bank is kept with the character, so the next bank visit goes on with it.
+local function RememberPending(storage, wait, waitCount, waiting)
+    local c = A.Char()
+    if storage and (I.job.id or I.job.wear) and (waiting > 0 or waitCount > 0) then
+        -- old pieces still worn (their replacement waits in the bank) go back once they come off
+        for _, e in ipairs(A.Storage().putBack and waiting > 0 and A.GEAR or {}) do
+            local id = GetItemUniqueId(BAG_WORN, e)
+            local u = id and Id64ToString(id)
+            if u and I.job.back[u] then wait[u] = I.job.back[u] end
+        end
+        if I.job.wear then
+            c.pending = { gear = I.job.wear.gear, name = I.job.wear.name, back = wait }
+        else
+            c.pending = { id = I.job.id, back = wait }
+        end
+    else
+        c.pending = nil
+    end
 end
 
 -- The gear step is over: say what is still missing and where it is, and remember what waits for
@@ -129,22 +114,7 @@ local function SettleGear(backLeft)
         -- only said, never a lit step: nothing is wrong
         I.job.notes[#I.job.notes + 1] = zo_strformat(GetString(SI_FURYSARMORY_YOU_TOOK_OFF_CAN_GO_BACK), Pieces(waitCount))
     end
-    local c = A.Char()
-    if storage and (I.job.id or I.job.wear) and (waiting > 0 or waitCount > 0) then
-        -- old pieces still worn (their replacement waits in the bank) go back once they come off
-        for _, e in ipairs(A.Storage().putBack and waiting > 0 and A.GEAR or {}) do
-            local id = GetItemUniqueId(BAG_WORN, e)
-            local u = id and Id64ToString(id)
-            if u and I.job.back[u] then wait[u] = I.job.back[u] end
-        end
-        if I.job.wear then
-            c.pending = { gear = I.job.wear.gear, name = I.job.wear.name, back = wait }
-        else
-            c.pending = { id = I.job.id, back = wait }
-        end
-    else
-        c.pending = nil
-    end
+    RememberPending(storage, wait, waitCount, waiting)
     A.RememberOpenChest()
     WaitOver()
     I.Next()
@@ -188,7 +158,7 @@ local function PutBack()
         zo_strformat(GetString(SI_FURYSARMORY_PUTTING_BACK_THE_LAST_VARIATION_USED), Pieces(#moves)), A.MoveTime(#moves))
     A.RunMoves(moves, A.DepositSlot, Mine(function(at) Progress(at, #moves) end), Mine(function(stopped)
         Stopped(stopped)
-        Later(function()
+        local function Settle()
             local left = {}
             for _, m in ipairs(moves) do
                 local id = GetItemUniqueId(m.bag, m.slot)
@@ -201,7 +171,9 @@ local function PutBack()
                 return
             end
             SettleGear(left)
-        end, 800)
+        end
+        -- stopped early: pieces already sent can still arrive
+        if stopped then Later(Settle, 800) else Settle() end
     end), Alive())
 end
 
@@ -218,7 +190,7 @@ local function EquipGear()
             ((#moves2 == 1) and zo_strformat(GetString(SI_FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GOES_ON), Pieces(#moves2))
                 or zo_strformat(GetString(SI_FURYSARMORY_PLEASE_WAIT_WHILE_MORE_GO_ON), Pieces(#moves2))),
             #moves2 * 150 + 400)
-        EquipEach(moves2, Mine(function() Later(PutBack, 100) end))
+        LibFury.Gear.EquipAll(moves2, Alive(), Mine(function() Later(PutBack, 100) end))
     end
     if #moves == 0 then
         if later > 0 then Second() else PutBack() end
@@ -229,7 +201,7 @@ local function EquipGear()
         ((#moves + later == 1) and zo_strformat(GetString(SI_FURYSARMORY_PLEASE_WAIT_WHILE_GOES_ON_THE_GAME), Pieces(#moves + later))
             or zo_strformat(GetString(SI_FURYSARMORY_PLEASE_WAIT_WHILE_GO_ON_THE_GAME), Pieces(#moves + later))),
         (#moves + later) * 150 + 500)
-    EquipEach(moves, Mine(function()
+    LibFury.Gear.EquipAll(moves, Alive(), Mine(function()
         -- the pieces that came off are in the bag as soon as the new ones are worn
         Later(Second, 100)   -- picks up pieces worn elsewhere and any the game dropped
     end))
@@ -250,6 +222,6 @@ function I.DoGear()
         A.MoveTime(#take))
     A.RunMoves(take, A.BagSlot, Mine(function(at) Progress(at, #take) end), Mine(function(stopped)
         Stopped(stopped)
-        Later(EquipGear, 200)   -- each move already waited for the game's answer
+        if stopped then Later(EquipGear, 200) else EquipGear() end
     end), Alive())
 end

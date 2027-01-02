@@ -402,10 +402,12 @@ local function Batch(word)
     return batch
 end
 
-local function AddItem(word, link, count, icon)
+-- The game's own sign for a piece that is missing in your set collection.
+local MISSING = "EsoUI/Art/Inventory/Gamepad/gp_inventory_icon_locked_set_piece.dds"
+local function AddItem(word, link, count, icon, missing)
     local batch = Batch(word)
     if not batch.counts[link] then
-        batch.items[#batch.items + 1] = { link = link, icon = icon }
+        batch.items[#batch.items + 1] = { link = link, icon = icon, missing = missing }
         batch.counts[link] = 0
     end
     batch.counts[link] = batch.counts[link] + count
@@ -416,7 +418,7 @@ local function Write(batch)
     local parts, money = {}, {}
     for _, item in ipairs(batch.items) do
         local count = batch.counts[item.link]
-        parts[#parts + 1] = Link(item.link, item.icon) .. (count > 1 and " x" .. count or "")
+        parts[#parts + 1] = Link(item.link, item.icon) .. (count > 1 and " x" .. count or "") .. (item.missing and " " .. Icon(MISSING) .. "not collected" or "")
     end
     for currency, amount in pairs(batch.money) do
         amount = zo_abs(amount)
@@ -499,7 +501,7 @@ local HEAR = {
         [EVENT_INVENTORY_SINGLE_SLOT_UPDATE] = function(bag, slot, isNew, _, _, count)
             if not isNew or (count or 0) <= 0 or bag ~= BAG_BACKPACK and bag ~= BAG_VIRTUAL then return end
             local link = GetItemLink(bag, slot, LINK_STYLE_DEFAULT)
-            if link ~= "" then AddItem(Source(), link, count, GetItemLinkIcon(link)) end
+            if link ~= "" then AddItem(Source(), link, count, GetItemLinkIcon(link), HUD.sv.setMark and bag == BAG_BACKPACK and IsItemLockedSetPiece(bag, slot)) end
         end,
         [EVENT_SELL_RECEIPT] = function(name, count)
             local isLink = name:find("|H", 1, true)
@@ -625,9 +627,14 @@ function HUD.InitMessages()
     for kind, events in pairs(HEAR) do
         for event, func in pairs(events) do
             local Heard = HUD.Guarded("messageError", nil, func)
-            EVENT_MANAGER:RegisterForEvent("BlackmoonHeraldSay" .. kind, event, function(_, ...)
+            local function Hear(_, ...)
                 if On(kind) and not HUD.luiTalks then Heard(...) end
-            end)
+            end
+            if event == EVENT_INVENTORY_SINGLE_SLOT_UPDATE then
+                HUD.HearBags("BlackmoonHeraldSay" .. kind, Hear, BAG_BACKPACK, BAG_VIRTUAL)
+            else
+                EVENT_MANAGER:RegisterForEvent("BlackmoonHeraldSay" .. kind, event, Hear)
+            end
         end
     end
     EVENT_MANAGER:RegisterForUpdate("BlackmoonHeraldSay", 200, HUD.Guarded("messageError", nil, WriteReady))

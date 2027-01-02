@@ -140,7 +140,7 @@ end
 
 function C.HintText(control)
     if C.GetScrollOwner(control) and not control.tooltip then
-        return "Liste: rechter Stick hoch/runter. Linker Stick: Eintrag auswählen."
+        return ""
     end
     local text=control.tooltip
     local lines={}
@@ -167,7 +167,10 @@ end
 
 function C.ShowHint(control)
     if not C.hint then return end
-    if C.detailVisible then C.hint:SetHidden(true);return end
+    if C.detailVisible or control.cmxSkill or control.isMainCategory or control.isSecondaryCategory or control.menukey then
+        C.hint:SetHidden(true)
+        return
+    end
     local text=C.HintText(control)
     C.hint:SetHidden(text=="")
     if text=="" then return end

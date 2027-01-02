@@ -664,7 +664,7 @@ local function Resize()
     ring:SetDimensions(size, size)
     ring:SetHidden(square)
     if square and not map.box then
-        map.box = HUD.DressBorder(NAME .. "Box", map.root, { layer = DL_CONTROLS, level = 0 })
+        map.box = HUD.DressBorder(NAME .. "Box", map.root, { layer = DL_CONTROLS, level = 0, plain = true })
         map.box:SetAnchor(TOPLEFT, map.root, TOPLEFT, 0, 0)
         map.box:SetAnchor(BOTTOMRIGHT, map.root, BOTTOMRIGHT, 0, 0)
     end
@@ -712,6 +712,10 @@ function HUD.OnMapPart(key)
     RefreshPins()
     if lastX then PlaceHeld(lastX, lastY) end
     if key == "mapCoords" then HUD.LayFoot() end
+    if key == "mapPlace" then
+        HUD.PlacePanel(map)
+        HUD.ShowPlace()
+    end
 end
 
 function HUD.OnShapeCommand(shape)
@@ -748,6 +752,7 @@ local border
 -- The border of the game's windows (Windows.lua). The caller anchors
 -- the frame, HUD.BORDER outside of what it surrounds. "at" is the place in the drawing order.
 HUD.BORDER = BAND
+HUD.CREST = 34 -- how far the wolf reaches over it
 function HUD.DressBorder(name, parent, at)
     local frame = WM:CreateControl(name, parent, CT_CONTROL)
     frame:SetMouseEnabled(false)
@@ -794,9 +799,16 @@ function HUD.DressBorder(name, parent, at)
         corner:SetDimensions(63, 66.5)
         corner:SetAnchor(c[1], frame, c[1], c[2], c[3])
     end
-    local crest = Piece("chat_top", { 0, 192 / 256, 0, 24 / 32 }, 5)
-    crest:SetDimensions(240, 30)
-    crest:SetAnchor(BOTTOM, frame, TOP, 0, FRAME_RAIL)
+    local crest
+    if at.plain then -- the wolf would stand in the name of the place
+        crest = Piece("chat_top", { 0, 192 / 256, 0, 24 / 32 }, 5)
+        crest:SetDimensions(240, 30)
+        crest:SetAnchor(BOTTOM, frame, TOP, 0, FRAME_RAIL)
+    else
+        crest = Piece("st_crest", { 0, 1, 0, 1 }, 6)
+        crest:SetDimensions(240, 56)
+        crest:SetAnchor(TOP, frame, TOP, 0, -HUD.CREST)
+    end
     local foot = Piece("chat_top", { 0, 192 / 256, 24 / 32, 0 }, 5)
     foot:SetDimensions(240, 30)
     foot:SetAnchor(TOP, frame, BOTTOM, 0, -FRAME_RAIL)
@@ -838,6 +850,39 @@ local function DressWorldMap()
     local above, below = Piece("map_swords", 4), Piece("map_swords", 4)
     local left, right = Piece("map_dragon", 5), Piece("map_dragon", 5)
 
+    -- The name of the map that is open, on a plate that hangs from the blades. The game writes it only
+    -- in the corner of the screen; the small window and gamepad mode have it above the map already.
+    local sign = WM:CreateControl("BlackmoonHeraldWorldMapFrameName", frame, CT_LABEL)
+    sign:SetColor(0.96, 0.8, 0.45, 1)
+    sign:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    sign:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    sign:SetMaxLineCount(1)
+    sign:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    sign:SetMouseEnabled(false)
+    sign:SetDrawLayer(DL_CONTROLS)
+    sign:SetDrawLevel(8)
+    local board, face = WM:CreateControl("BlackmoonHeraldWorldMapFrameBoard", frame, CT_TEXTURE), Piece("chat_tab_on", 7)
+    board:SetTexture(MEDIA .. "fr_flat.dds")
+    board:SetMouseEnabled(false)
+    board:SetDrawLayer(DL_CONTROLS)
+    board:SetDrawLevel(6)
+    board:SetColor(0.03, 0.025, 0.019, 0.96)
+    face:SetTextureCoords(0, 104 / 128, 0, 52 / 64)
+    face:SetAnchor(CENTER, sign, CENTER, 0, 0)
+    board:SetAnchor(CENTER, sign, CENTER, 0, 0)
+    local signK
+    local function Name()
+        if not signK then return end
+        sign:SetDimensions(2000, 40 * signK)
+        sign:SetText(ZO_WorldMap_GetMapTitle())
+        local wide = zo_clamp(sign:GetTextWidth() + 20, 240 * signK, 620 * signK)
+        sign:SetDimensions(wide, 40 * signK)
+        face:SetDimensions(wide + 40 * signK, 44 * signK)
+        board:SetDimensions(wide + 28 * signK, 34 * signK)
+    end
+    CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", Guarded("mapFrameError", nil, Name))
+    CALLBACK_MANAGER:RegisterCallback("OnWorldMapCampaignChanged", Guarded("mapFrameError", nil, Name))
+
     local lastW, lastH, lastFloors
     local function Layout()
         local w, h = ZO_WorldMap:GetDimensions()
@@ -852,6 +897,15 @@ local function DressWorldMap()
         local pad = HUD.IsPad()
         if pad then k = k * 0.55 end
         local out = pad and 0 or (P.band - P.inside) * k
+        local named = HUD.sv.mapTitle and not pad and not small
+        for _, piece in ipairs({ sign, board, face }) do piece:SetHidden(not named) end
+        signK = named and k or nil
+        if named then
+            sign:SetFont(string.format("$(ANTIQUE_FONT)|%d|soft-shadow-thick", zo_max(zo_round(27 * k), 16)))
+            sign:ClearAnchors()
+            sign:SetAnchor(CENTER, frame, TOP, 0, 90 * k)
+            Name()
+        end
         for _, piece in ipairs({ above, below, left, right }) do piece:SetHidden(pad) end
         frame:ClearAnchors()
         frame:SetAnchor(TOPLEFT, ZO_WorldMap, TOPLEFT, -out, -out)
@@ -887,7 +941,7 @@ local function DressWorldMap()
         Lay(right, TOPRIGHT, 0, y, P.dragonW * k, P.dragonH * k, 0, P.dragonW / 256, 0, P.dragonH / 1024)
         -- The name of what the mouse points at stands below the blades.
         if ZO_WorldMapMouseoverName and ZO_WorldMapScroll and not pad then
-            local under = not small and HUD.sv.mapFrame and 40 or 10
+            local under = not small and HUD.sv.mapFrame and (named and zo_round(112 * k - out) + 6 or 40) or 10
             ZO_WorldMapMouseoverName:ClearAnchors()
             ZO_WorldMapMouseoverName:SetAnchor(TOPLEFT, ZO_WorldMapScroll, TOPLEFT, 20, under)
             ZO_WorldMapMouseoverName:SetAnchor(TOPRIGHT, ZO_WorldMapScroll, TOPRIGHT, -20, under)
@@ -910,6 +964,11 @@ local function InitBorder()
     border = DressWorldMap()
     ShowBorder()
     HUD.OnSwitch("mapFrame", function() ShowBorder() border.Layout() end)
+end
+
+function HUD.OnMapTitleCommand()
+    HUD.sv.mapTitle = not HUD.sv.mapTitle
+    if border then border.Layout() end
 end
 
 function HUD.OnMapFrameCommand()
@@ -1014,12 +1073,41 @@ local function BossTable()
     return bossTable
 end
 
+-- Most achievements count for the whole account, so they can't say what this character did. Our own
+-- list can: what the achievement gains while this character plays, what it is seen to defeat, and
+-- what the player says with a click on the mark. sv.bossKills[character][boss] is true or, by a
+-- click, false.
+local function Kills()
+    local all, id = HUD.sv.bossKills, GetCurrentCharacterId()
+    if not all then
+        all = {}
+        HUD.sv.bossKills = all
+    end
+    if not all[id] then all[id] = {} end
+    return all[id]
+end
+
+local function AccountDone(id, number)
+    local _, completed, required = GetAchievementCriterion(id, number)
+    return (required or 0) > 0 and completed >= required
+end
+
+-- Defeated by this character? If not: did some character of the account do it? And is it one of
+-- those that only our own list can tell?
+local function BossState(id, number)
+    if not AccountDone(id, number) then return false, false, false end
+    if GetAchievementPersistenceLevel(id) == ACHIEVEMENT_PERSISTENCE_CHARACTER then return true, false, false end
+    local mine = Kills()[id .. ":" .. number]
+    return mine or false, not mine, true
+end
+
 -- The bosses of a delve or public dungeon by its name, as { name, done }, for the progress window.
 -- Found through the name of its map, and through achievements that speak of the dungeon.
--- shared: their achievement counts for all characters.
+-- cleared: the game says that this character has cleared the delve. The second answer is true when
+-- one is known only from the account.
 local bossTexts
 local function Plain(text) return (zo_strformat("<<C:1>>", text or ""):lower():gsub("^the ", ""):gsub("[^%w]", "")) end
-function HUD.DungeonBosses(dungeon)
+function HUD.DungeonBosses(dungeon, cleared)
     local name, list, seen, shared = Plain(dungeon), {}, {}, false
     if name == "" then return list end
     if not bossTexts then
@@ -1043,19 +1131,23 @@ function HUD.DungeonBosses(dungeon)
     end
     for _, item in ipairs(bossTexts) do
         if item.maps[name] or #name >= 5 and item.text:find(name, 1, true) then
-            local boss, completed, required = GetAchievementCriterion(item.id, item.number)
+            local boss = GetAchievementCriterion(item.id, item.number)
             boss = zo_strformat("<<C:1>>", boss or "")
             -- A delve's line often only repeats the achievement.
             if boss ~= "" and not Plain(boss):find(name, 1, true) then
-                local old, done = seen[boss], (required or 0) > 0 and completed >= required
-                if old then old.done = old.done or done else
-                    seen[boss] = { name = boss, done = done }
-                    list[#list + 1] = seen[boss]
+                local old, done, account = seen[boss], BossState(item.id, item.number)
+                if not old then
+                    old = { name = boss }
+                    seen[boss] = old
+                    list[#list + 1] = old
                 end
-                if GetAchievementPersistenceLevel(item.id) == ACHIEVEMENT_PERSISTENCE_ACCOUNT then shared = true end
+                old.done, old.account = old.done or done, old.account or account
+                if Kills()[item.id .. ":" .. item.number] == false then old.denied = true end
             end
         end
     end
+    if cleared and #list == 1 and list[1].account and not list[1].denied then list[1].done = true end
+    for _, boss in ipairs(list) do shared = shared or boss.account and not boss.done end
     return list, shared
 end
 
@@ -1067,23 +1159,44 @@ local function SharedMap()
     return {}
 end
 
--- The bosses of the map that is open: { x, y, names, door, done }.
+-- Has this character cleared the delve whose map is open? That is a thing the game knows per character.
+local function DelveCleared()
+    local index = GetCurrentMapZoneIndex()
+    if not index or index == 0 then return false end
+    local name, zone = Plain(GetZoneNameByIndex(index)), GetZoneIndex(GetParentZoneId(GetZoneId(index)))
+    if name == "" or not zone then return false end
+    for poi = 1, GetNumPOIs(zone) do
+        if Plain((GetPOIInfo(zone, poi))) == name then
+            local kind, _, _, pin = GetPOIZoneCompletionType(zone, poi), GetPOIMapInfo(zone, poi)
+            return pin == MAP_PIN_TYPE_POI_COMPLETE and (kind == ZONE_COMPLETION_TYPE_DELVES or kind == ZONE_COMPLETION_TYPE_GROUP_DELVES)
+        end
+    end
+    return false
+end
+
+-- The bosses of the map that is open: { x, y, names, door, done, account, ids }.
 local function Bosses()
     local file = GetMapTileTexture():match("([^/]+)%.dds$")
     local key = file and MapKey(file)
     local list, at = {}, {}
     if not key or BOSS_ZONES[key] or BOSS_LEFT_OUT[key] or GetMapType() >= MAPTYPE_WORLD then return list end
-    local function Add(x, y, name, door, done)
+    local function Add(x, y, name, door, done, account, id, shared)
         local spot = string.format("%.2f %.2f %s", x, y, tostring(door or false))
         local boss = at[spot]
         if not boss then
-            boss = { x = x, y = y, names = {}, door = door, done = true }
+            boss = { x = x, y = y, names = {}, ids = {}, idsOf = {}, door = door, done = true, shared = true }
             at[spot] = boss
             list[#list + 1] = boss
         end
+        if id then
+            boss.ids[#boss.ids + 1] = id
+            boss.idsOf[name] = boss.idsOf[name] or {}
+            table.insert(boss.idsOf[name], id)
+        end
+        boss.shared = boss.shared and shared or false
+        boss.done, boss.account = boss.done and done or false, boss.account or account
         for _, known in ipairs(boss.names) do if known == name then return end end
         boss.names[#boss.names + 1] = name
-        boss.done = boss.done and done or false
     end
     if key == "u42_windcave" then
         for _, boss in ipairs(SharedMap()) do Add(boss[1], boss[2], boss[3]) end
@@ -1095,16 +1208,132 @@ local function Bosses()
     local theirs = HUD.Pins.Shown("DEST_PinSet_Champion") and HUD.Pins.Shown("DEST_PinSet_Champion_Done")
     for _, entry in ipairs(not theirs and BossTable()[home] or {}) do
         local id = entry[3] .. ":" .. entry[4]
-        local name, completed, required = GetAchievementCriterion(entry[3], entry[4])
+        local name = GetAchievementCriterion(entry[3], entry[4])
         local fix = fixes[id] or fixes[1]
         local x, y = fix and fix[1] or entry[1], fix and fix[2] or entry[2]
         local door = BOSS_FLOORS[key] and "floor" or BOSS_ON[id] and BOSS_ON[id] ~= home and "door"
         -- In the Lion's Den one of the two marks is the way down.
         if home == "thelionsden" and id == "371:1" and x > 0.5 then door = "door" end
-        if name and name ~= "" then Add(x, y, zo_strformat("<<C:1>>", name), door, required > 0 and completed == required) end
+        if name and name ~= "" then
+            local done, account, shared = BossState(entry[3], entry[4])
+            Add(x, y, zo_strformat("<<C:1>>", name), door, done, account, id, shared)
+        end
+    end
+    -- A delve with one boss: cleared means that this character defeated it.
+    if #list == 1 and list[1].account and not list[1].done then
+        local denied
+        for _, id in ipairs(list[1].ids) do denied = denied or Kills()[id] == false end
+        if not denied and DelveCleared() then list[1].done = true end
     end
     for _, boss in ipairs(BOSS_EXTRA[key] or {}) do Add(boss[1], boss[2], boss[3]) end
     return list
+end
+
+local BOSS_REACH = 45 -- metres: a boss that dies this near to a mark is the one of the mark
+local function RefreshBosses()
+    if not HUD.bossPins then return end
+    HUD.Pins.Refresh(BOSS_PIN)
+    HUD.Pins.Refresh(DOOR_PIN)
+end
+
+local function Remember(ids, value)
+    local mine, new = Kills(), false
+    for _, id in ipairs(ids) do
+        if mine[id] ~= value then mine[id], new = value, true end
+    end
+    if new then RefreshBosses() end
+end
+
+-- A boss died. Its mark has its name; a delve's line often only repeats the achievement, there the place tells.
+local function BossDied(name)
+    if not DoesCurrentMapMatchMapForPlayerLocation() then return end
+    local x, y = GetMapPlayerPosition("player")
+    local best, distance = nil, zo_clamp(HUD.Pins.Share(BOSS_REACH) or 0.05, 0.01, 0.15)
+    local plain, bosses = Plain(name), Bosses()
+    if plain == "" then return end
+    for _, boss in ipairs(bosses) do
+        if #boss.ids > 0 and not boss.door then
+            for known, ids in pairs(boss.idsOf) do
+                if Plain(known):find(plain, 1, true) then return Remember(ids, true) end
+            end
+            local away = math.sqrt((boss.x - x) ^ 2 + (boss.y - y) ^ 2)
+            if away < distance or #bosses == 1 then best, distance = boss, away end
+        end
+    end
+    if best then Remember(best.ids, true) end
+end
+
+local function WatchBosses()
+    if HUD.bossWatch then return end
+    HUD.bossWatch = true
+    -- What the achievements gain from now on was done by this character.
+    -- With one character only, the account's list is also that of the character.
+    local before, alone = {}, GetNumCharacters() == 1
+    local function Gains(first)
+        local new = {}
+        for _, entries in pairs(BossTable()) do
+            for _, entry in ipairs(entries) do
+                local id = entry[3] .. ":" .. entry[4]
+                if not before[id] and AccountDone(entry[3], entry[4]) then
+                    before[id] = true
+                    if alone and Kills()[id] == nil then Kills()[id] = true end
+                    new[#new + 1] = id
+                end
+            end
+        end
+        if not first and #new > 0 then Remember(new, true) end
+    end
+    Gains(true)
+    local gains = Guarded("bossError", nil, function() Gains(false) end)
+    local function Soon()
+        EM:UnregisterForUpdate(NAME .. "BossGains")
+        EM:RegisterForUpdate(NAME .. "BossGains", 500, function()
+            EM:UnregisterForUpdate(NAME .. "BossGains")
+            gains()
+        end)
+    end
+    EM:RegisterForEvent(NAME .. "BossGains", EVENT_ACHIEVEMENT_UPDATED, Soon)
+    EM:RegisterForEvent(NAME .. "BossGains", EVENT_ACHIEVEMENT_AWARDED, Soon)
+
+    -- Names of the bosses met, so that a death in the fight can be told from that of a common enemy.
+    local met = {}
+    local function Meet(unit)
+        if DoesUnitExist(unit) and not IsUnitPlayer(unit) and (unit ~= "reticleover" or GetUnitDifficulty(unit) >= MONSTER_DIFFICULTY_DEADLY) then
+            met[Plain(GetUnitName(unit))] = true
+        end
+    end
+    EM:RegisterForEvent(NAME .. "BossMet", EVENT_RETICLE_TARGET_CHANGED, function() Meet("reticleover") end)
+    EM:RegisterForEvent(NAME .. "BossMet", EVENT_BOSSES_CHANGED, function()
+        for i = BOSS_RANK_ITERATION_BEGIN, BOSS_RANK_ITERATION_END do Meet("boss" .. i) end
+    end)
+    local died = Guarded("bossError", nil, BossDied)
+    EM:RegisterForEvent(NAME .. "BossDead", EVENT_UNIT_DEATH_STATE_CHANGED, function(_, unit, dead)
+        if dead and (unit == "reticleover" or unit:find("^boss%d")) and IsUnitInCombat("player") then
+            Meet(unit)
+            if met[Plain(GetUnitName(unit))] then died(GetUnitName(unit)) end
+        end
+    end)
+    EM:RegisterForEvent(NAME .. "BossXp", EVENT_COMBAT_EVENT, function(_, _, _, _, _, _, _, _, name)
+        if name and name ~= "" and met[Plain(name)] then died(name) end
+    end)
+    EM:AddFilterForEvent(NAME .. "BossXp", EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_DIED_XP)
+end
+
+-- A click on the mark of a boss that the account has defeated: this character did, or did not.
+local function AllowClicks(name)
+    local kinds = ZO_MapPin and ZO_MapPin.PIN_CLICK_HANDLERS and ZO_MapPin.PIN_CLICK_HANDLERS[MOUSE_BUTTON_INDEX_LEFT]
+    if not kinds or not _G[name] then return end
+    local function Tag(pin) return select(2, pin:GetPinTypeAndTag()) end
+    local function Words(pin)
+        local boss = Tag(pin)
+        return string.format("%s: %s", boss.names[1] or "Boss", boss.done and "not defeated by this character" or "defeated by this character")
+    end
+    kinds[_G[name]] = { {
+        name = Words,
+        gamepadName = function(pins) return pins and #pins == 1 and pins[1].pin and (Tag(pins[1].pin).done and "Mark as not defeated" or "Mark as defeated") or "Change a boss mark" end,
+        show = function(pin) local boss = Tag(pin) return boss.shared and not boss.door end,
+        callback = Guarded("bossError", nil, function(pin) local boss = Tag(pin) Remember(boss.ids, not boss.done) end),
+    } }
 end
 
 local function InitBosses()
@@ -1124,11 +1353,15 @@ local function InitBosses()
         local head = boss.door == "door" and "Through here to the boss" or boss.door and "Boss on another floor" or boss.done and "Boss, defeated" or "Boss"
         HUD.Pins.Say(head, { 0.85, 0.66, 0.35 })
         for _, name in ipairs(boss.names) do HUD.Pins.Say(name, { 1, 1, 1 }) end
+        if boss.door or not boss.shared then return end
+        if not boss.done then HUD.Pins.Say("Defeated on your account, but not by this character as far as we know.", { 0.75, 0.72, 0.66 }, true) end
+        HUD.Pins.Say(HUD.Words(boss.done and "Click if this character has not." or "Click if this character has."), { 0.75, 0.72, 0.66 }, true)
     end)
     HUD.Pins.Add(BOSS_PIN, { level = 46, size = 46, texture = function(pin)
         local _, boss = pin:GetPinTypeAndTag()
         return boss and boss.done and "/esoui/art/icons/poi/poi_groupboss_complete.dds" or "/esoui/art/icons/poi/poi_groupboss_incomplete.dds"
     end }, Layer(BOSS_PIN, false), tell)
+    AllowClicks(BOSS_PIN)
     HUD.Pins.Add(DOOR_PIN, { level = 45, size = 34, texture = "/esoui/art/icons/poi/poi_delve_incomplete.dds" }, Layer(DOOR_PIN, true), tell)
 end
 
@@ -1182,6 +1415,12 @@ local function NewPlate(name, root, width)
     p.label:SetMouseEnabled(false)
     p.label:SetDrawLayer(DL_TEXT)
     p.width = width
+    function p:Fit(w, h) -- another size
+        self.width = w
+        self:SetDimensions(w, h)
+        dark:SetDimensions(w - 12, h - 8)
+        plate:SetDimensions(w, h)
+    end
     return p
 end
 
@@ -1216,6 +1455,89 @@ function HUD.LayFoot()
         coords:SetScale(s)
         coords:ClearAnchors()
         coords:SetAnchor(BOTTOM, map.root, BOTTOM, (all - coordsWidth) / 2 * s, -4)
+    end
+end
+
+-- The name of the place you are in, above the ring; under the clock where there is no room above.
+-- First the city, delve or area, then in small letters the zone that it lies in.
+local PLACE_ROOM = 48 -- what the plate may take, two lines high
+local place
+local function Named(name) return name and name ~= "" and zo_strformat("<<C:1>>", name) or nil end
+local function WhereAmI()
+    local zone, area = Named(GetPlayerActiveZoneName()), Named(GetPlayerActiveSubzoneName())
+    local dungeon = GetMapContentType() == MAP_CONTENT_DUNGEON
+    local city = not dungeon and GetMapType() == MAPTYPE_SUBZONE and Named(GetMapName()) or nil
+    local parent = GetParentZoneId(GetZoneId(GetUnitZoneIndex("player")))
+    parent = parent and parent ~= 0 and Named(GetZoneNameById(parent)) or nil
+    local main = city or dungeon and zone or area or zone or Named(GetMapName()) or ""
+    local list, seen = {}, { [main] = true }
+    for _, name in ipairs({ area or main, zone or main, parent or main }) do
+        if not seen[name] and #list < 2 then
+            seen[name] = true
+            list[#list + 1] = name
+        end
+    end
+    return main, table.concat(list, ", ")
+end
+
+local function MakePlace()
+    place = NewPlate("Place", map.root, 200)
+    place.label:SetFont("$(ANTIQUE_FONT)|20|soft-shadow-thick")
+    place.label:SetColor(0.96, 0.8, 0.45, 1)
+    place.label:SetMaxLineCount(1)
+    place.label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    local small = WM:CreateControl(NAME .. "PlaceZone", place, CT_LABEL)
+    small:SetFont("$(BOLD_FONT)|14|soft-shadow-thin")
+    small:SetColor(0.8, 0.75, 0.64, 1)
+    small:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    small:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    small:SetMaxLineCount(1)
+    small:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    small:SetMouseEnabled(false)
+    small:SetDrawLayer(DL_TEXT)
+    place.small = small
+end
+
+local function ShowPlace()
+    if map.root:IsHidden() or ZO_WorldMap_IsWorldMapShowing() then return end
+    local on = HUD.sv.mapPlace
+    local s = zo_min(1, HUD.sv.mapSize / 290)
+    if on then
+        if not place then MakePlace() end
+        local main, more = WhereAmI()
+        if place.main ~= main or place.more ~= more or place.scale ~= s or place.size ~= HUD.sv.mapSize then
+            place.main, place.more, place.scale, place.size = main, more, s, HUD.sv.mapSize
+            local two, most = more ~= "", HUD.sv.mapSize / s
+            place.label:SetDimensions(2000, 24)
+            place.small:SetDimensions(2000, 18)
+            place.label:SetText(main)
+            place.small:SetText(more)
+            local wide = zo_clamp(zo_max(place.label:GetTextWidth(), two and place.small:GetTextWidth() or 0) + 44, 120, most)
+            place:Fit(wide, two and 46 or 32)
+            place.label:SetDimensions(wide - 24, 24)
+            place.small:SetDimensions(wide - 24, 18)
+            place.label:ClearAnchors()
+            place.label:SetAnchor(TOP, place, TOP, 0, 4)
+            place.small:ClearAnchors()
+            place.small:SetAnchor(TOP, place, TOP, 0, 24)
+            place:SetScale(s)
+            place.high = nil
+        end
+        place:SetHidden(main == "")
+    elseif place then
+        place:SetHidden(true)
+    end
+    -- Above the ring, unless the map was dragged up to the edge of the screen.
+    local above = not (HUD.sv.panelPos and HUD.sv.panelPos.Map) or map.root:GetTop() >= PLACE_ROOM * s - 2
+    if place and place.high ~= above then
+        place.high = above
+        place:ClearAnchors()
+        if above then place:SetAnchor(BOTTOM, map.root, TOP, 0, 0) else place:SetAnchor(TOP, map.root, BOTTOM, 0, -2) end
+    end
+    local below = on and not above and PLACE_ROOM * s or 0
+    if map.below ~= below then
+        map.below = below
+        if HUD.questPanel then HUD.PlacePanel(HUD.questPanel) end -- the quest page hangs under it
     end
 end
 
@@ -1259,13 +1581,22 @@ function HUD.InitMinimap()
     EM:RegisterForEvent(NAME .. "Bosses", EVENT_PLAYER_ACTIVATED, function()
         EM:UnregisterForEvent(NAME .. "Bosses", EVENT_PLAYER_ACTIVATED)
         Guarded("bossError", nil, InitBosses)()
+        Guarded("bossError", nil, WatchBosses)()
         Guarded("placeError", nil, HUD.InitPlaces)()
+        -- The game lays out marks when the map changes. After /reloadui that has already happened, and
+        -- ours came too late for it: they would be missing until the next change of the map.
+        local draw = Guarded("bossError", nil, function()
+            RefreshBosses()
+            if HUD.RefreshPlaces then HUD.RefreshPlaces() end
+        end)
+        draw()
+        zo_callLater(draw, 1500) -- again when the map is surely that of the player
     end)
     Guarded("mapFrameError", nil, InitBorder)()
-    HUD.sv.mapError, HUD.sv.mapHarvestError, HUD.sv.mapQuestError, HUD.sv.clockError, HUD.sv.coordsError = nil, nil, nil, nil, nil
+    HUD.sv.mapError, HUD.sv.mapHarvestError, HUD.sv.mapQuestError, HUD.sv.clockError, HUD.sv.coordsError, HUD.sv.placeNameError = nil, nil, nil, nil, nil, nil
     if not HUD.sv.map then return end
     map = HUD.NewPanel("Map", 390, 390, function(root)
-        root:SetAnchor(TOPRIGHT, GuiRoot, TOPRIGHT, -GAP_RIGHT - (HUD.layout and HUD.layout.inset or 0), GAP_TOP)
+        root:SetAnchor(TOPRIGHT, GuiRoot, TOPRIGHT, -GAP_RIGHT - (HUD.layout and HUD.layout.inset or 0), GAP_TOP + (HUD.sv.mapPlace and PLACE_ROOM * zo_min(1, HUD.sv.mapSize / 290) or 0))
     end)
     HUD.mapPanel = map
     local root = map.root
@@ -1322,6 +1653,8 @@ function HUD.InitMinimap()
         HUD.PlacePanel(map)
         tilesFor = nil
     end)
+    HUD.ShowPlace = Guarded("placeNameError", NAME .. "Place", ShowPlace)
+    EM:RegisterForUpdate(NAME .. "Place", 500, HUD.ShowPlace)
     EM:RegisterForUpdate(NAME .. "Follow", 16, Guarded("mapError", NAME .. "Follow", Follow))
     EM:RegisterForUpdate(NAME .. "Pulse", 50, Guarded("mapError", NAME .. "Pulse", Pulse))
     EM:RegisterForUpdate(NAME .. "Look", 500, Guarded("mapError", NAME .. "Look", Look))

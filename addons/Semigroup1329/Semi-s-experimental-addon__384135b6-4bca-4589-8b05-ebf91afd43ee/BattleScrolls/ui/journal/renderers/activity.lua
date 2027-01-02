@@ -1,6 +1,6 @@
 -----------------------------------------------------------
 -- Activity Renderer
--- Renders the Activity tab: procs, ultimate, Crux, support,
+-- Renders the Activity tab: procs, ultimate, resources, Crux, support,
 -- Z'en and weaving. Receives a JournalRenderContext and
 -- populates the list; buildActivityPanelSpec builds the
 -- three-column overview panel from the same data.
@@ -516,6 +516,197 @@ local function renderUltimateSection(list, ult, durationSec, effectsOnPlayer)
 end
 
 -------------------------
+-- Magicka, Stamina, Fury
+-------------------------
+
+---@class ResourceRow
+---@field label string
+---@field value string
+---@field brief string|nil Shorter value for the narrow overview column
+---@field icon string
+---@field tooltip string|nil
+
+---@param perSecond number
+---@param signed boolean|nil
+---@return string
+local function formatResourceRate(perSecond, signed)
+    return zo_strformat(GetString(BATTLESCROLLS_STAT_PER_SECOND),
+        string.format(signed and "%+d" or "%d", math.floor(perSecond + 0.5)))
+end
+
+---@param fullMs number
+---@param totalMs number
+---@return string
+local function fullShare(fullMs, totalMs)
+    return string.format("%.0f%%", totalMs > 0 and fullMs / totalMs * 100 or 0)
+end
+
+---How one bar held up
+---@param pool ResourcePoolData
+---@return ResourceRow[]
+local function resourcePoolRows(pool)
+    local rows = {}
+    local net = BattleScrolls.resources.getNet(pool)
+    if net then
+        rows[#rows + 1] = {
+            label = GetString(BATTLESCROLLS_STAT_RESOURCE_NET),
+            value = net.isEven and GetString(BATTLESCROLLS_RESOURCE_EVEN) or formatResourceRate(net.perSecond, true),
+            icon = StatIcons.DURATION,
+            tooltip = GetString(BATTLESCROLLS_STAT_RESOURCE_NET_TT),
+        }
+        if net.lastsMs then
+            rows[#rows + 1] = {
+                label = GetString(BATTLESCROLLS_STAT_RESOURCE_LASTS),
+                value = utils.formatDuration(net.lastsMs),
+                icon = StatIcons.DURATION,
+            }
+        end
+    end
+    if pool.dryCount > 0 then
+        rows[#rows + 1] = {
+            label = GetString(BATTLESCROLLS_STAT_RESOURCE_DRY),
+            value = table.concat({
+                string.format("%d×", pool.dryCount),
+                zo_strformat(GetString(BATTLESCROLLS_RESOURCE_FIRST_AT), utils.formatDuration(pool.firstDryMs or 0)),
+                formatSeconds(pool.dryMs / 1000),
+            }, VALUE_SEP),
+            brief = string.format("%d×", pool.dryCount) .. VALUE_SEP .. formatSeconds(pool.dryMs / 1000),
+            icon = StatIcons.DAMAGE_TAKEN,
+            tooltip = GetString(BATTLESCROLLS_STAT_RESOURCE_DRY_TT),
+        }
+    end
+    local full = fullShare(pool.fullMs, pool.activeMs + pool.dryMs)
+    rows[#rows + 1] = {
+        label = GetString(BATTLESCROLLS_STAT_RESOURCE_FULL),
+        value = pool.wasted > 0
+            and full .. VALUE_SEP .. zo_strformat(GetString(BATTLESCROLLS_RESOURCE_WASTED), utils.formatNumber(pool.wasted))
+            or full,
+        brief = full,
+        icon = StatIcons.OVERHEAL,
+    }
+    return rows
+end
+
+---@param fury FuryData
+---@param durationSec number
+---@return ResourceRow[]
+local function furyRows(fury, durationSec)
+    return {
+        {
+            label = GetString(BATTLESCROLLS_STAT_FURY_GENERATED),
+            value = string.format("%s (%s)", utils.formatNumber(fury.gained), formatRate(durationSec > 0 and fury.gained / durationSec or 0)),
+            brief = utils.formatNumber(fury.gained),
+            icon = StatIcons.ULTIMATE,
+        },
+        { label = GetString(BATTLESCROLLS_STAT_RAMPAGES), value = tostring(fury.rampages), icon = StatIcons.DPS },
+        { label = GetString(BATTLESCROLLS_STAT_RESOURCE_FULL), value = fullShare(fury.fullMs, durationSec * 1000), icon = StatIcons.OVERHEAL },
+    }
+end
+
+---@class ResourceAmountRow
+---@field abilityId number
+---@field amount ResourceAmount
+
+---@param amounts table<number, ResourceAmount>
+---@return ResourceAmountRow[] rows Highest total first
+---@return number total
+local function sortedResourceAmounts(amounts)
+    local rows, total = {}, 0
+    for abilityId, amount in pairs(amounts) do
+        rows[#rows + 1] = { abilityId = abilityId, amount = amount }
+        total = total + amount.total
+    end
+    table.sort(rows, function(a, b) return a.amount.total > b.amount.total end)
+    return rows, total
+end
+
+---@param list any
+---@param rows ResourceRow[]
+---@param header string
+local function addResourceRows(list, rows, header)
+    for index, row in ipairs(rows) do
+        EntryBuilder.addEntry(list, {
+            label = row.label,
+            sublabel = row.value,
+            icon = row.icon,
+            header = index == 1 and header or nil,
+            tooltip = row.tooltip and { type = "text", title = row.label, text = row.tooltip } or nil,
+        })
+    end
+end
+
+---@param list any
+---@param amounts table<number, ResourceAmount>
+---@param header string|nil Nil when the section has begun
+---@param durationSec number
+---@param note string|nil
+local function addResourceAmounts(list, amounts, header, durationSec, note)
+    local rows, total = sortedResourceAmounts(amounts)
+    for index, row in ipairs(rows) do
+        local name = capitalized(utils.getAbilityDisplayName(row.abilityId))
+        local perSecond = formatResourceRate(durationSec > 0 and row.amount.total / durationSec or 0)
+        local lines = {
+            string.format("%s: %s (%.1f%%)", GetString(BATTLESCROLLS_TOOLTIP_TOTAL), utils.formatNumber(row.amount.total),
+                total > 0 and row.amount.total / total * 100 or 0),
+            perSecond,
+            "",
+        }
+        if note then
+            lines[#lines + 1] = note
+            lines[#lines + 1] = ""
+        end
+        utils.appendAbilityIdLine(lines, row.abilityId)
+        EntryBuilder.addEntry(list, {
+            label = name,
+            sublabel = string.format("%s (%.0f%%)%s%d×", perSecond, total > 0 and row.amount.total / total * 100 or 0,
+                VALUE_SEP, row.amount.count),
+            icon = utils.getAbilityIcon(row.abilityId),
+            frame = true,
+            header = index == 1 and header or nil,
+            tooltip = { type = "text", title = name, text = table.concat(lines, "\n") },
+        })
+    end
+end
+
+---The bars of a fight by combat mechanic, in display order
+---@param resources ResourcesData
+---@return { mechanic: number, regenStat: number, pool: ResourcePoolData }[]
+local function resourcePools(resources)
+    return {
+        { mechanic = COMBAT_MECHANIC_FLAGS_MAGICKA, regenStat = STAT_MAGICKA_REGEN_COMBAT, pool = resources.magicka },
+        { mechanic = COMBAT_MECHANIC_FLAGS_STAMINA, regenStat = STAT_STAMINA_REGEN_COMBAT, pool = resources.stamina },
+    }
+end
+
+---@param list any
+---@param resources ResourcesData
+---@param durationSec number
+local function renderResourcesSection(list, resources, durationSec)
+    for _, entry in ipairs(resourcePools(resources)) do
+        local pool = entry.pool
+        local barName = GetString("SI_COMBATMECHANICFLAGS", entry.mechanic)
+        addResourceRows(list, resourcePoolRows(pool), barName)
+
+        local measuredSec = (pool.activeMs + pool.dryMs) / 1000
+        EntryBuilder.addEntry(list, {
+            label = GetString("SI_DERIVEDSTATS", entry.regenStat),
+            sublabel = formatResourceRate(measuredSec > 0 and pool.recovered / measuredSec or 0),
+            icon = StatIcons.REGEN,
+            header = zo_strformat(GetString(BATTLESCROLLS_HEADER_RESOURCE_SOURCES), barName),
+        })
+        addResourceAmounts(list, pool.gains, nil, durationSec)
+        addResourceAmounts(list, pool.spending, zo_strformat(GetString(BATTLESCROLLS_HEADER_RESOURCE_SPENDING), barName),
+            durationSec, GetString(BATTLESCROLLS_RESOURCE_SPENDING_TT))
+    end
+    local fury = resources.fury
+    if fury then
+        local barName = GetString(BATTLESCROLLS_HEADER_FURY)
+        addResourceRows(list, furyRows(fury, durationSec), barName)
+        addResourceAmounts(list, fury.gains, zo_strformat(GetString(BATTLESCROLLS_HEADER_RESOURCE_SOURCES), barName), durationSec)
+    end
+end
+
+-------------------------
 -- Crux
 -------------------------
 
@@ -954,6 +1145,11 @@ function ActivityRenderer.renderActivity(ctx)
             LibEffect.Yield():Await()
         end
 
+        if encounter.resources then
+            renderResourcesSection(list, encounter.resources, durationSec)
+            LibEffect.Yield():Await()
+        end
+
         if encounter.crux then
             renderCruxSection(list, encounter.crux)
             LibEffect.Yield():Await()
@@ -1088,7 +1284,7 @@ end
 ---Builds a PanelSpec for the Activity tab overview panel
 ---Left: weaving summary + per-ability weaving (present in nearly every fight)
 ---Middle: ultimate (summary, sources, casts) and Z'en per boss
----Right: procs, support and Crux
+---Right: procs, Magicka, Stamina and Fury, support and Crux
 ---@param ctx { arithmancer: table, encounter: table, durationS: number, unitNames: table, filters: table, abilityInfo: table }
 ---@return PanelSpec
 function ActivityRenderer.buildActivityPanelSpec(ctx)
@@ -1224,6 +1420,24 @@ function ActivityRenderer.buildActivityPanelSpec(ctx)
                     rows[#rows + 1] = right:IconDetailRow(utils.getAbilityIcon(procData.abilityId), procDisplayName(procData), procDetail(procData))
                 end
                 rightSections[#rightSections + 1] = right:Section(GetString(BATTLESCROLLS_HEADER_PROC_TRACKING), rows)
+            end
+
+            local resources = encounter.resources
+            if resources then
+                local bars = {}
+                for _, entry in ipairs(resourcePools(resources)) do
+                    bars[#bars + 1] = { name = GetString("SI_COMBATMECHANICFLAGS", entry.mechanic), rows = resourcePoolRows(entry.pool) }
+                end
+                if resources.fury then
+                    bars[#bars + 1] = { name = GetString(BATTLESCROLLS_HEADER_FURY), rows = furyRows(resources.fury, durationS) }
+                end
+                for _, bar in ipairs(bars) do
+                    local rows = {}
+                    for _, row in ipairs(bar.rows) do
+                        rows[#rows + 1] = right:StatRow(row.label, row.brief or row.value)
+                    end
+                    rightSections[#rightSections + 1] = right:Section(bar.name, rows)
+                end
             end
 
             if encounter.resurrections and encounter.resurrections > 0 then

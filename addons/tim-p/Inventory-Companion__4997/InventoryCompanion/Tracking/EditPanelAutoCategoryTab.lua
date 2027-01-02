@@ -6,7 +6,6 @@ local selectionProfile
 local scrollAfterMove
 local context = "backpack"
 local mode = "display"
-local contextCombo
 local copyContextCombo
 
 local ROW_HEIGHT = 32
@@ -104,8 +103,7 @@ local function ConfigureCombo(containerName, selected, select)
 end
 
 local function ConfigureToolbar()
-    local topBar = Window("TopActionBar")
-    contextCombo = ConfigureCombo("ContextMode", context, function(value)
+    ConfigureCombo("ContextMode", context, function(value)
         context = value
         selectedReferences = {}
         this.RefreshAutoCategoryEditor()
@@ -491,7 +489,7 @@ function this.RefreshAutoCategoryEditor()
     end
     if inactive then return end
     Phase("RefreshAutoCategoryEditor", this.AutoCategoryIntegration.Run, function()
-        local profile = this.GetAutoCategoryProfile()
+        local profile = this.GetSettingsProfile()
         if selectionProfile ~= profile then
             selectedReferences = {}
             selectionProfile = profile
@@ -502,6 +500,8 @@ function this.RefreshAutoCategoryEditor()
         this.RefreshEditorChrome(InventoryCompanion_AutoCategoryWindow, "autocategory", context, mode)
     end)
 end
+this.Changes.SignUp("Groups", function() this.RefreshAutoCategoryEditor() end)
+this.Changes.SignUp("MarkerAvailability", function() this.RefreshAutoCategoryEditor() end)
 
 local autoCategoryScene = ZO_Scene:New("InventoryCompanion_AutoCategoryScene", SCENE_MANAGER)
 autoCategoryScene:AddFragment(ZO_FadeSceneFragment:New(InventoryCompanion_AutoCategoryWindow))

@@ -373,11 +373,11 @@ local function Build()
     close:SetAnchor(TOPRIGHT, win, TOPRIGHT, -24, 24)
     close:SetHandler("OnClicked", function() SCENE_MANAGER:HideTopLevel(win) end)
     T.CloseTip(close)
-    win.tab1 = T.Button(NAME .. "Tab1", win, GetString(SI_FURYSTANKTOOLS_N1_CARD), function() Q.ShowPage(1) end,
+    win.tab1 = T.Button(NAME .. "Tab1", win, GetString(SI_LIBFURY_CARD_PAGE_1), function() Q.ShowPage(1) end,
         GetString(SI_FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD))
     win.tab1:SetDimensions(110, 30)
     win.tab1:SetAnchor(TOPLEFT, win, TOPLEFT, 36, 26)
-    win.tab2 = T.Button(NAME .. "Tab2", win, GetString(SI_FURYSTANKTOOLS_N2_STATS), function() end,
+    win.tab2 = T.Button(NAME .. "Tab2", win, GetString(SI_LIBFURY_CARD_PAGE_2), function() end,
         GetString(SI_FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM_2))
     win.tab2:SetDimensions(110, 30)
     win.tab2:SetAnchor(LEFT, win.tab1, RIGHT, 8, 0)
